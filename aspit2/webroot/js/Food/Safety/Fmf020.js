@@ -19,6 +19,7 @@
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_GET_FDB_INFO: false */
+/*global URL_DELETE_TEMP_RECORD: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
 /*global URL_WAIT_VALIDATE: false */
@@ -336,9 +337,17 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".action-load-data-temp", function () {
         asOnClick_loadDataTemp(this);
     });
+    //一時保存データ：削除
+    $(document).on("click", ".action-delete-temp", function () {
+        asOnClick_deleteTemp(this);
+    });
     //未更新データ：読込
     $(document).on("click", ".action-load-data-work", function () {
         asOnClick_loadDataWork(this);
+    });
+    //未更新データ：削除
+    $(document).on("click", ".action-delete-work", function () {
+        asOnClick_deleteWork(this);
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
@@ -669,8 +678,11 @@ function asOnClick_loadDataNew() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    const xMergeData = [
+        {"name": "command", "value": "load"},
+    ];
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -685,6 +697,7 @@ function asOnClick_loadDataTemp(vObj) {
 
     const $obj = $(vObj);
     const xMergeData = [
+        {"name": "command", "value": "load"},
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
         {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
@@ -695,6 +708,34 @@ function asOnClick_loadDataTemp(vObj) {
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 一時保存データ読込：削除ボタン（一時保存）押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_deleteTemp(vObj) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
+    const $obj = $(vObj);
+    const xMergeData = [
+        {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
+        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
+        {"name": "makerCode", "value": $obj.data("makerCode")},
+        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
+    ];
+    //一時保存削除
+    as_deleteTempRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -709,6 +750,7 @@ function asOnClick_loadDataWork(vObj) {
 
     const $obj = $(vObj);
     const xMergeData = [
+        {"name": "command", "value": "load"},
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
         {"name": "aspitId", "value": $obj.data("aspitId")},
@@ -719,6 +761,34 @@ function asOnClick_loadDataWork(vObj) {
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 一時保存データ読込：削除ボタン（未更新）押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_deleteWork(vObj) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
+    const $obj = $(vObj);
+    const xMergeData = [
+        {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
+        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "aspitId", "value": $obj.data("aspitId")},
+        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "makerCode", "value": $obj.data("makerCode")},
+        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
+    ];
+    //一時保存削除
+    as_deleteTempRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -2184,6 +2254,46 @@ function asOnClick_openCalendar(vObj) {
 
 //endregion
 
+//region deleteTempRecord用の関数（一時保存削除処理）
+/**
+ * 一時保存データ削除実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteTempRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタン・FDB情報を非表示
+    asHideCommandList();
+    $("#resultContainer").hide();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteTempRecord"
+        , url: URL_DELETE_TEMP_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //再表示
+                const xMergeData = [
+                    {"name": "command", "value": "delete"}
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //削除処理エラー
+                asShowMainMessage(json.resultMessage);
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
 //region updateWorkRecord用の関数（ワーク登録処理）
 
 /**
@@ -3246,47 +3356,26 @@ function asOnClick_loadTableLayer(vObj) {
     const $obj = $(vObj);
 
     /**
-     * 項目連番キーの取得
-     * ・ numberKey と合わせること
-     *
-     * @param {string} vIndex 番号
-     * @return {array} 項目連番キー（numberKey）
-     * @private
-     */
-    const _getNumberKey = (vIndex) => {
-        return [
-            $obj.data("masterKeyCode"),
-            $obj.data("category"),
-            $obj.data("number" + vIndex),
-        ].join("_");
-    };
-
-    /**
      * 入力値の取得
-     * @param {string} vIndex 番号
+     * @param {string} vKey 'numberKey'
      * @return {string} 入力値
      * @private
      */
-    const _getInputData = (vIndex) => {
-        const xKey = _getNumberKey(vIndex);
-        return aspit.convertByRule($("#" + af_getIdOfFdbInput(xKey)).val());
+    const _getInputData = (vKey) => {
+        return aspit.convertByRule($("#" + af_getIdOfFdbInput(vKey)).val());
     };
 
     const xMergeData = [
         {"name": "title", "value": $obj.data("title")},
+        {"name": "key1", "value": $obj.data("key1")},
+        {"name": "key2", "value": $obj.data("key2")},
+        {"name": "key3", "value": $obj.data("key3")},
         {"name": "name1", "value": $obj.data("name1")},
         {"name": "name2", "value": $obj.data("name2")},
         {"name": "name3", "value": $obj.data("name3")},
-        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
-        {"name": "number1", "value": $obj.data("number1")},
-        {"name": "number2", "value": $obj.data("number2")},
-        {"name": "number3", "value": $obj.data("number3")},
-        {"name": "numberKey1", "value": _getNumberKey("1")},
-        {"name": "numberKey2", "value": _getNumberKey("2")},
-        {"name": "numberKey3", "value": _getNumberKey("3")},
-        {"name": "value1", "value": _getInputData("1")},
-        {"name": "value2", "value": _getInputData("2")},
-        {"name": "value3", "value": _getInputData("3")},
+        {"name": "value1", "value": _getInputData($obj.data("key1"))},
+        {"name": "value2", "value": _getInputData($obj.data("key2"))},
+        {"name": "value3", "value": _getInputData($obj.data("key3"))},
         {"name": "isSum", "value": +$obj.data("isSum")},
     ];
     //レイヤ表示
@@ -3332,22 +3421,25 @@ function asOnClick_inputFromTableLayer() {
     const xNumberKey1 = $("#tableLayerTheadName1").val();
     const xNumberKey2 = $("#tableLayerTheadName2").val();
     const xNumberKey3 = $("#tableLayerTheadName3").val();
+    const xDelimiter = $("#tableLayerDelimiter").val();
 
     /**
      * 親画面の項目連番に入力値を反映
      * @param {string} xNumberKey 項目連番キー
      * @private
      */
-    const _setFdbInput = (xNumberKey) => {
-        if (xNumberKey > "") {
-            //・列ごとに入力値を取得、「$」で結合
-            const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
-                return aspit.convertByRule(this.value);
-            }).get().join("$");
-            //・入力値反映
-            $("#" + af_getIdOfFdbInput(xNumberKey)).val(xValue);
-        }
-    };
+    const _setFdbInput = ((vDelimiter) => {
+        return (vNumberKey) => {
+            if (vNumberKey > "") {
+                //・列ごとに入力値を取得、「$」で結合
+                const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + vNumberKey).find("input, select").map(function () {
+                    return aspit.convertByRule(this.value);
+                }).get().join(vDelimiter);
+                //・入力値反映
+                $("#" + af_getIdOfFdbInput(vNumberKey)).val(xValue);
+            }
+        };
+    })(xDelimiter);
 
     //・未入力の行を削除
     $("#detailTable_loadTableLayer tbody tr").each((index, elem) => {

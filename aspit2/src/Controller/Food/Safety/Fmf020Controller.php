@@ -51,6 +51,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
+    /** 表入力レイヤ：区切り文字 */
+    const TABLE_INPUT_DELIMITER = '$';
     /** 許可拡張子のリスト（G09、G10、G99) */
     const EXTENSION_LIST_OTHER = ['.jpg', '.png', '.gif', '.eps', '.txt', '.doc', '.xls', '.xlsx', '.ppt', '.pdf', '.lzh', '.zip'];
     /** 許可拡張子のリスト */
@@ -163,7 +165,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['shiiresakiCode'] = '52526';
                     //$requestData['shiiresakiShokuzaiCode'] = '0002-1';
             }
-
             //TODO ↑テストデータ
 
             //・モード毎の事前チェックを実施
@@ -237,6 +238,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
+            $this->addJsUrlParameter('URL_DELETE_TEMP_RECORD', 'fmf020', 'deleteTempRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
             $this->addJsUrlParameter('URL_WAIT_VALIDATE', 'fmf020', 'waitValidate');
@@ -543,15 +545,29 @@ class Fmf020Controller extends BaseAspitSafetyController
      */
     private function getNextViewType(array $requestData, array $makerInfo): array
     {
+        $dao = new Fmf020Dao($this);
+        //・引継ぎ値
         $mode = $requestData['mode'];
         $isMaker = $requestData['isMaker'];
         $isUpdate = $requestData['isUpdate'];
         $enableApprove = $requestData['enableApprove'];
         $command = $requestData['command'];
 
-        $dao = new Fmf020Dao($this);
+        /**
+         * 一時保存読込画面か入力画面を判定し返却する。
+         * @return array [VIEWタイプ定数, ステップ]
+         * @throws AspitDatabaseException
+         * @private
+         */
+        $_getTempOrInput = function () use ($dao, $requestData, $makerInfo) {
+            if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
+                return [Fmf020Define::VIEW_TYPE_TEMP];
+            } else {
+                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+            }
+        };
 
-        //前画面による分岐
+        //・前画面とコマンドから次の画面を取得
         switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 switch ($command) {
@@ -560,12 +576,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                     case 'edit':
                         //-- 内容を修正する
-                        //・一時保存データ存在時
-                        if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
-                            return [Fmf020Define::VIEW_TYPE_TEMP];
-                        } else {
-                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                        }
+                        return $_getTempOrInput();
                     case 'publish':
                         //-- 公開設定
                         return [Fmf020Define::VIEW_TYPE_PUBLISH];
@@ -577,7 +588,17 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_TEMP:
-                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                switch ($command) {
+                    case 'load':
+                        //-- 読込
+                        return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                    case 'delete':
+                        //-- 削除
+                        return $_getTempOrInput();
+                    default:
+                        break;
+                }
+                break;
             case Fmf020Define::VIEW_TYPE_INPUT:
                 switch ($command) {
                     case 'next':
@@ -634,12 +655,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         if ($isUpdate) {
                             return [Fmf020Define::VIEW_TYPE_REFER];
                         } else {
-                            //・一時保存データ存在時
-                            if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
-                                return [Fmf020Define::VIEW_TYPE_TEMP];
-                            } else {
-                                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                            }
+                            return $_getTempOrInput();
                         }
                 }
         }
@@ -656,12 +672,13 @@ class Fmf020Controller extends BaseAspitSafetyController
      */
     private function getResultMessage(array $requestData): string
     {
+        //・引継ぎ値
         $mode = $requestData['mode'];
         $enableApprove = $requestData['enableApprove'];
         $viewType = $requestData['viewType'];
         $command = $requestData['command'];
 
-        //画面による分岐
+        //・画面とコマンドからメッセージを取得
         switch ($viewType) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 if ($mode === Fmf020Define::MODE_NORMAL) {
@@ -708,12 +725,17 @@ HTML;
 承認が完了しました。
 HTML;
                 } else {
-                    if ($command === 'confirm') {
-                        return <<<HTML
+                    switch ($command) {
+                        case 'confirm':
+                            return <<<HTML
 確認が完了しました。
 HTML;
-                    } else {
-                        return <<<HTML
+                        case 'temporary':
+                            return <<<HTML
+一時保存が完了しました。
+HTML;
+                        default:
+                            return <<<HTML
 登録が完了しました。
 HTML;
                     }
@@ -756,6 +778,40 @@ HTML;
     //endregion
 
     //region update/deleteメソッド
+
+    /**
+     * 一時保存データ削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/deleteTempRecord で呼ばれる。
+     */
+    public function deleteTempRecord()
+    {
+        $this->logger->operation('一時保存データ削除処理');
+        $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                //・一時保存削除
+                $dao->deleteRecordsByTemp($requestData);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteTempRecord：一時保存データ削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     /**
      * FDB情報ワーク更新処理。
@@ -1375,25 +1431,22 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
-            'title'         => '',
-            'name1'         => '',
-            'name2'         => '',
-            'name3'         => '',
-            'masterKeyCode' => '',
-            'number1'       => '',
-            'number2'       => '',
-            'number3'       => '',
-            'numberKey1'    => '',
-            'numberKey2'    => '',
-            'numberKey3'    => '',
-            'value1'        => '',
-            'value2'        => '',
-            'value3'        => '',
-            'isSum'         => 0,
+            'title'  => '',
+            'key1'   => '',
+            'key2'   => '',
+            'key3'   => '',
+            'name1'  => '',
+            'name2'  => '',
+            'name3'  => '',
+            'value1' => '',
+            'value2' => '',
+            'value3' => '',
+            'isSum'  => 0,
         ];
         $title = $requestData['title'];
         $isSum = $requestData['isSum'];
         $sum = 0;
+        $delimiter = self::TABLE_INPUT_DELIMITER;
 
         //・列と項目連番を紐づけ（hidden値に埋め込む）
         $numberKeyList = [];
@@ -1402,7 +1455,6 @@ HTML;
         //・列と行ごとの入力値
         $valueList = [];
         try {
-            $masterKeyCode = $requestData['masterKeyCode'];
             $valueList1 = [];
             $codeList1 = [];
             $valueList2 = [];
@@ -1410,48 +1462,51 @@ HTML;
             $valueList3 = [];
             $codeList3 = [];
             //カラム１
-            if ($requestData['number1'] > '') {
-                $numberKeyList['name1'] = $requestData['numberKey1'];
+            if ($requestData['key1'] > '') {
+                $numberKeyList['name1'] = $requestData['key1'];
                 $nameList['name1'] = $requestData['name1'];
-                $valueList1 = explode('$', $requestData['value1']);
-                $codeList1 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number1']);
+                $keys = explode('_', $requestData['key1']);
+                $codeList1 = $dao->selectFdbCodeListByNumber($keys[0], $keys[2]);
+                $valueList1 = explode(self::TABLE_INPUT_DELIMITER, $requestData['value1']);
             }
             //カラム２
-            if ($requestData['number2'] > '') {
-                $numberKeyList['name2'] = $requestData['numberKey2'];
+            if ($requestData['key2'] > '') {
+                $numberKeyList['name2'] = $requestData['key2'];
                 $nameList['name2'] = $requestData['name2'];
-                $valueList2 = explode('$', $requestData['value2']);
-                $codeList2 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number2']);
+                $keys = explode('_', $requestData['key2']);
+                $codeList2 = $dao->selectFdbCodeListByNumber($keys[0], $keys[2]);
+                $valueList2 = explode(self::TABLE_INPUT_DELIMITER, $requestData['value2']);
             }
             //カラム３
-            if ($requestData['number3'] > '') {
-                $numberKeyList['name3'] = $requestData['numberKey3'];
+            if ($requestData['key3'] > '') {
+                $numberKeyList['name3'] = $requestData['key3'];
                 $nameList['name3'] = $requestData['name3'];
-                $valueList3 = explode('$', $requestData['value3']);
-                $codeList3 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number3']);
+                $keys = explode('_', $requestData['key3']);
+                $codeList3 = $dao->selectFdbCodeListByNumber($keys[0], $keys[2]);
+                $valueList3 = explode(self::TABLE_INPUT_DELIMITER, $requestData['value3']);
             }
 
             //カラム１～３の最大値までリストを生成
             $count = max(count($valueList1), count($valueList2), count($valueList3));
             for ($i = 0; $i < $count; $i++) {
                 $values = ['name1' => [], 'name2' => [], 'name3' => [],];
-                if ($requestData['number1'] > '') {
+                if ($requestData['key1'] > '') {
                     $values['name1'] = [
-                        'number'   => $requestData['number1'],
+                        'key'      => $requestData['key1'],
                         'value'    => $valueList1[$i] ?: '',
                         'codeList' => $codeList1,
                     ];
                 }
-                if ($requestData['number2'] > '') {
+                if ($requestData['key2'] > '') {
                     $values['name2'] = [
-                        'number'   => $requestData['number2'],
+                        'key'      => $requestData['key2'],
                         'value'    => $valueList2[$i] ?: '',
                         'codeList' => $codeList2,
                     ];
                 }
-                if ($requestData['number3'] > '') {
+                if ($requestData['key3'] > '') {
                     $values['name3'] = [
-                        'number'   => $requestData['number3'],
+                        'key'      => $requestData['key3'],
                         'value'    => $valueList3[$i] ?: '',
                         'codeList' => $codeList3,
                     ];
@@ -1464,9 +1519,9 @@ HTML;
 
             //末尾カラムを合算
             if ($isSum) {
-                if ($requestData['number3'] > '') {
+                if ($requestData['key3'] > '') {
                     $sum = array_sum($valueList3);
-                } else if ($requestData['number2'] > '') {
+                } else if ($requestData['key2'] > '') {
                     $sum = array_sum($valueList2);
                 } else {
                     $sum = array_sum($valueList1);
@@ -1482,7 +1537,7 @@ HTML;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'title', 'numberKeyList', 'nameList', 'valueList', 'isSum', 'sum'));
+        $this->set(compact('resultCode', 'resultMessage', 'title', 'numberKeyList', 'nameList', 'valueList', 'isSum', 'sum', 'delimiter'));
     }
 
     /**

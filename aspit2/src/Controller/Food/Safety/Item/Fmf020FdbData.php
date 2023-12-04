@@ -132,8 +132,9 @@ class Fmf020FdbData
         $newList = [];
         //一意のキーを設定（項目連番、カテゴリCD）
         foreach ($list as $item) {
-            $newList[$item['項目連番']] = $item + [
-                    'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
+            $numberKey = "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
+            $newList[$numberKey] = $item + [
+                    'numberKey'   => $numberKey,
                     'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
                 ];
         }
@@ -168,8 +169,9 @@ class Fmf020FdbData
                 foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
                     if ($category === 'G99') {
                         for ($idx = 1; $idx <= 3; $idx++) {
-                            $this->fdbTabList["$idx"] = [
-                                'numberKey'    => "{$this->masterKeyCode}_{$category}_$idx",
+                            $numberKey = "{$this->masterKeyCode}_{$category}_$idx";
+                            $this->fdbTabList[$numberKey] = [
+                                'numberKey'    => $numberKey,
                                 'categoryKey'  => "{$this->masterKeyCode}_$category",
                                 '項目連番'     => "$idx",
                                 'ｶﾃｺﾞﾘｰCD'     => $category,
@@ -177,19 +179,20 @@ class Fmf020FdbData
                             ];
                         }
                     } else {
-                        $number = '1';
-                        $this->fdbTabList[$number] = [
-                            'numberKey'    => "{$this->masterKeyCode}_{$category}_$number",
+                        $numberKey = "{$this->masterKeyCode}_{$category}_1";
+                        $this->fdbTabList[$numberKey] = [
+                            'numberKey'    => $numberKey,
                             'categoryKey'  => "{$this->masterKeyCode}_$category",
-                            '項目連番'     => $number,
+                            '項目連番'     => '1',
                             'ｶﾃｺﾞﾘｰCD'     => $category,
                             '表示用項目名' => '画像ファイル',
                         ];
                         if ($category !== 'G09' && $category !== 'G10') {
                             foreach ($tempList as $item) {
+                                $numberKey = "{$this->masterKeyCode}_{$category}_{$item['項目連番']}";
                                 //ｶﾃｺﾞﾘｰCDを画像区分で上書きする
-                                $this->fdbTabList[$item['項目連番']] = array_merge($item, [
-                                    'numberKey'   => "{$this->masterKeyCode}_{$category}_{$item['項目連番']}",
+                                $this->fdbTabList[$numberKey] = array_merge($item, [
+                                    'numberKey'   => $numberKey,
                                     'categoryKey' => "{$this->masterKeyCode}_$category",
                                     'ｶﾃｺﾞﾘｰCD'    => $category
                                 ]);
@@ -214,10 +217,9 @@ class Fmf020FdbData
         //・左側データ設定
         //・右側データ設定
         foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $numberKey) {
-            $number =  explode('_', $numberKey)[2];
-            $column = $this->fdbFixedList[$number];
+            $column = $this->fdbFixedList[$numberKey];
             if (empty($column)) {
-                $column = $this->fdbTabList[$number];
+                $column = $this->fdbTabList[$numberKey];
                 if (empty($column)) {
                     continue;
                 }
@@ -326,12 +328,12 @@ class Fmf020FdbData
     /**
      * 項目名を取得
      *
-     * @param string $number 指定項目連番
+     * @param string $numberKey 'numberKey'
      * @return string 項目名
      */
-    public function getColumnName(string $number): string
+    public function getColumnName(string $numberKey): string
     {
-        return $this->fdbTabList[$number]['表示用項目名'];
+        return $this->fdbTabList[$numberKey]['表示用項目名'];
     }
 
     /**
@@ -681,56 +683,57 @@ class Fmf020FdbData
      */
     public function getDataAsTableLayer(array $column): array
     {
+        $category = $column['ｶﾃｺﾞﾘｰCD'];
         $number = $column['項目連番'];
 
         if ($this->masterKeyCode === MasterKeyCode::SHOHIN) {
-            if (in_array($number, [309, 310])) {
+            if ($category == 3 && in_array($number, [309, 310])) {
                 //使用資材
                 return [
-                    'title'   => '使用資材',
-                    'name1'   => $this->getColumnName('309'),
-                    'name2'   => $this->getColumnName('310'),
-                    'name3'   => '',
-                    'number1' => '309',
-                    'number2' => '310',
-                    'number3' => '',
-                    'isSum'   => 0,
+                    'title' => '使用資材',
+                    'key1'  => '0_3_309',
+                    'key2'  => '0_3_310',
+                    'key3'  => '',
+                    'name1' => $this->getColumnName('0_3_309'),
+                    'name2' => $this->getColumnName('0_3_310'),
+                    'name3' => '',
+                    'isSum' => 0,
                 ];
-            } else if (in_array($number, [336, 337, 338])) {
+            } else if ($category == 3 && in_array($number, [336, 337, 338])) {
                 //産地表示
                 return [
-                    'title'   => '産地表示',
-                    'name1'   => $this->getColumnName('336'),
-                    'name2'   => $this->getColumnName('337'),
-                    'name3'   => $this->getColumnName('338'),
-                    'number1' => '336',
-                    'number2' => '337',
-                    'number3' => '338',
-                    'isSum'   => 1,
+                    'title' => '産地表示',
+                    'key1'  => '0_3_336',
+                    'key2'  => '0_3_337',
+                    'key3'  => '0_3_338',
+                    'name1' => $this->getColumnName('0_3_336'),
+                    'name2' => $this->getColumnName('0_3_337'),
+                    'name3' => $this->getColumnName('0_3_338'),
+                    'isSum' => 1,
                 ];
-            } else if (in_array($number, [351, 352])) {
+            } else if ($category == 5 && in_array($number, [351, 352])) {
                 //原材料
                 return [
-                    'title'   => '原材料',
-                    'name1'   => $this->getColumnName('351'),
-                    'name2'   => $this->getColumnName('352'),
-                    'name3'   => '',
-                    'number1' => '351',
-                    'number2' => '352',
-                    'number3' => '',
-                    'isSum'   => 1,
+                    'title' => '原材料',
+                    'key1'  => '0_5_351',
+                    'key2'  => '0_5_352',
+                    'key3'  => '',
+                    'name1' => $this->getColumnName('0_5_351'),
+                    'name2' => $this->getColumnName('0_5_352'),
+                    'name3' => '',
+                    'isSum' => 1,
                 ];
-            } else if (in_array($number, [366, 367, 368])) {
+            } else if ($category == 5 && in_array($number, [366, 367, 368])) {
                 //品質規格
                 return [
-                    'title'   => '品質規格',
-                    'name1'   => $this->getColumnName('366'),
-                    'name2'   => $this->getColumnName('367'),
-                    'name3'   => $this->getColumnName('368'),
-                    'number1' => '366',
-                    'number2' => '367',
-                    'number3' => '368',
-                    'isSum'   => 0,
+                    'title' => '品質規格',
+                    'key1'  => '0_5_366',
+                    'key2'  => '0_5_367',
+                    'key3'  => '0_5_368',
+                    'name1' => $this->getColumnName('0_5_366'),
+                    'name2' => $this->getColumnName('0_5_367'),
+                    'name3' => $this->getColumnName('0_5_368'),
+                    'isSum' => 0,
                 ];
             }
         }

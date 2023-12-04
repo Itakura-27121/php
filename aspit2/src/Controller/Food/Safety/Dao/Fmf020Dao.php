@@ -3747,7 +3747,37 @@ SQL;
         }
 
         //・削除処理
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($requestData['masterKeyCode'], []);
+        $this->deleteWorkFdbData($requestData['masterKeyCode'], $criteria);
+    }
+
+    /**
+     * FDB情報ワークのレコード削除処理。
+     *
+     * @param array $criteria 抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkFdbInfo(array $criteria)
+    {
+        //・[M_FDBﾏｽﾀ項目名管理]に存在するテーブル
+        $this->deleteWorkFdbData(MasterKeyCode::SHOHIN, $criteria);
+        $this->deleteWorkFdbData(MasterKeyCode::ITF, $criteria);
+        $this->deleteWorkFdbData(MasterKeyCode::UCHIWAKE, $criteria);
+        $this->deleteWorkFdbData(MasterKeyCode::IMAGE, $criteria);
+
+        //・以下個別
+        $this->deleteWorkFdbDataPerTable('M_FDBASPIT添付ファイル', $criteria);
+    }
+
+    /**
+     * FDB情報ワークのレコード削除処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD
+     * @param array  $criteria      抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkFdbData(string $masterKeyCode, array $criteria)
+    {
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
         $tableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
@@ -5683,6 +5713,26 @@ SQL;
         //DELETE実行
         $stmt->executeSql();
     }
+
+    /**
+     * 一時保存データのレコード削除処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteRecordsByTemp(array $requestData)
+    {
+        //参照元：TMP or WM
+        $fdbTableType = $this->getFdbTableType($requestData);
+        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
+        //FDB情報削除
+        if ($fdbTableType === self::FDB_TABLE_TYPE_WORK) {
+            $this->deleteWorkFdbInfo($criteria);
+        } else {
+            $this->deleteFdbInfo($fdbTableType, $criteria);
+        }
+    }
+
     //endregion
 
     //region 一時保存機能での利用を想定したメソッド
