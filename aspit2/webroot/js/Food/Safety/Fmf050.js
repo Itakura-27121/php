@@ -2588,7 +2588,7 @@ function asOnClick_openWindowFmf020(obj) {
             openWindowFmf020FormKigyo.submit();
         } else {
             // [M_FDB商品情報_商品基本他]の商品情報への遷移
-            openWindowFmf020FormKigyo.mode.value = $div.find(".mode").val();
+            openWindowFmf020FormGM.mode.value = $div.find(".mode").val();
             openWindowFmf020FormGM.gyoshaCode.value = $div.find(".gyoshaCode").val();
             openWindowFmf020FormGM.makerCode.value = $div.find(".makerCode").val();
             openWindowFmf020FormGM.makerPrivateCode.value = $div.find(".makerPrivateCode").val();
