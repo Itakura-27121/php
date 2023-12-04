@@ -1183,20 +1183,15 @@ function dfd_getFdbInfo(vData) {
                 as_changeFdbData(json.dataList);
                 dfd.resolve();
             } else {
-                //取得エラー
                 asShowMainMessage(json.resultMessage);
                 dfd.reject();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             dfd.reject();
         }
-        , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 
     return dfd.promise();
@@ -1932,14 +1927,10 @@ function as_loadData(vData) {
         , url: URL_LOAD_DATA
         , data: vData
         , success: as_loadData_success
-        , error: () => {
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
@@ -2231,13 +2222,11 @@ function dfd_updateWorkRecord(vData) {
             if (json.resultCode === CODE_SUCCESSFUL) {
                 dfd.resolve(json);
             } else {
-                //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
                 dfd.reject();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             dfd.reject();
         }
@@ -2274,7 +2263,6 @@ function as_updateWorkRecords(vData) {
                     as_waitValidate(json);
                 }, 5000);
             } else {
-                //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -2337,14 +2325,12 @@ function as_waitValidate(jsonOfWaiting) {
                     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
                 }
             } else {
-                //待ち合わせエラー
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -2379,14 +2365,12 @@ function as_updateWorkPublish(vData) {
                 //FDB情報表示
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
-                //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -2422,15 +2406,13 @@ function dfd_deleteWorkRecord(vData) {
             if (json.resultCode === CODE_SUCCESSFUL) {
                 dfd.resolve(json);
             } else {
-                //ワーク削除エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
                 dfd.reject();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -2498,14 +2480,14 @@ function as_deleteTempRecord(vData) {
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
-                //削除処理エラー
                 asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
@@ -2578,7 +2560,6 @@ function as_updateRecord(vData) {
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
-                //更新エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -2636,7 +2617,6 @@ function as_updateConfirm(vData) {
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
-                //・確認処理エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -2691,8 +2671,7 @@ function as_deleteRecords(vData) {
             //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => aspit.closeLoadingWait() // 共通後処理
@@ -2754,7 +2733,6 @@ function as_updateTemporary(vData) {
                 //FDB情報表示
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
-                //・一時保存処理エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -2804,11 +2782,10 @@ function as_updatePublish(vData) {
         , url: URL_UPDATE_PUBLISH
         , data: vData
         , success: json => { // 正常系処理
-            //・更新処理エラー
+            //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => aspit.closeLoadingWait() // 共通後処理
@@ -2895,7 +2872,6 @@ function as_updateShonin(vData) {
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
-                //・確認処理エラー
                 asShowMainMessage(json.resultMessage);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -3531,6 +3507,7 @@ function as_showFdbImage(vNumberKey, vShow) {
 //endregion
 
 //region ITFコード選択レイヤ用の関数
+
 /**
  * ITFコード選択レイヤ表示処理。
  *
@@ -3568,8 +3545,12 @@ function as_loadLayerChoiceItf(vData) {
         , url: URL_LOAD_LAYER_CHOICE_ITF
         , data: vData
         , success: () => {
-            //レイヤを初期化して表示
-            aspit.openLayer(xLayerLevel);
+            if ($("#resultCode_loadItfChoiceLayer").val() - 0 === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            }
         }
         , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -3625,6 +3606,7 @@ function afValidate_itfChoice() {
 //endregion
 
 //region 却下レイヤ用の関数
+
 /**
  * 却下ボタン押下時処理。
  */
@@ -3733,7 +3715,7 @@ function as_updateReject(vData) {
             //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
         }
-        , error: () => { // Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => aspit.closeLoadingWait() // 共通後処理
@@ -3829,8 +3811,7 @@ function as_kickExeDownload(vData) {
                 aspit.closeLoadingWait();
             }
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -3877,7 +3858,7 @@ function as_waitDownload(jsonOfWaiting) {
                 aspit.closeLoadingWait();
             }
         }
-        , error: () => { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
