@@ -37,8 +37,8 @@ $names = array_map(function ($name) {
     </div>
     <div class="title-sub">
         <?= h(join('', $names) . 'の入力を行います。'); ?><br>
-        入力後のデータは区切り文字として$を使用します。<br>
-        使用資材(部位名)に$を使用しないでください。
+        入力後のデータは区切り文字として<?= h($delimiter) ?>を使用します。<br>
+        使用資材(部位名)に<?= h($delimiter) ?>を使用しないでください。
     </div>
     <div id="detailArea_loadTableLayer">
         <table id="detailTable_loadTableLayer" class="detail-table">
@@ -74,7 +74,7 @@ $names = array_map(function ($name) {
                         </td>
                     <?php endforeach; ?>
                     <td class="td-delete">
-                        <div class="table-layer-row-delete normal-button text-button base-color-button">行削除</div>
+                        <div class="action-delete-row normal-button text-button base-color-button">行削除</div>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -109,7 +109,7 @@ $names = array_map(function ($name) {
                     </td>
                 <?php endforeach; ?>
                 <td class="td-delete">
-                    <div class="table-layer-row-delete normal-button text-button base-color-button">行削除</div>
+                    <div class="action-delete-row normal-button text-button base-color-button">行削除</div>
                 </td>
             </tr>
         </table>

@@ -280,6 +280,14 @@ td img.required-icon {
 
 /*endregion*/
 
+/*region load_layer_output用 */
+/* メイン領域 */
+#detailArea_loadOutputLayer {
+    margin: 12px 0;
+}
+
+/*endregion*/
+
 /*region color */
 
 /* マスタ情報 */
