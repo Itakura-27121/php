@@ -127,6 +127,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['commonShohinCode'] = '0000000000000';
                     //$requestData['itfCode'] = 'AAAAAAAAAAA';
                     //$requestData['shiiresakiShokuzaiCode'] = 'AAAAAAAAAAA';
+                    //$requestData['mode'] = Fmf020Define::MODE_REFER;
                     //$requestData['approvedRequestId'] = '1529';
                     //$requestData['makerCode'] = '5252611';
                     //$requestData['makerPrivateCode'] = '2023120100001';
@@ -165,42 +166,56 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //TODO ↑テストデータ
 
-            //・承認モードは事前チェックを実施
+            //・モード毎の事前チェックを実施
+            switch ($requestData['mode']) {
+                case Fmf020Define::MODE_REFER:
+                    //存在チェック
+                    if (!$dao->selectExistFdbInfo($requestData)) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', 'ご指定の商品は存在しません。');
+                        //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                        $this->set('resultCode', CODE_DB_ERROR);
+                        return;
+                    }
+                    break;
+                case Fmf020Define::MODE_SHONIN:
+                    //存在チェック
+                    if (!$dao->selectExistFdbDataUnapproved($requestData)) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', 'ご指定の商品は存在しません。');
+                        //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                        $this->set('resultCode', CODE_DB_ERROR);
+                        return;
+                    }
+                    //却下チェック
+                    if ($dao->selectExistRejected($requestData)) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', 'ご指定の商品は却下済みです。');
+                        //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                        $this->set('resultCode', CODE_DB_ERROR);
+                        return;
+                    }
+                    //未承認チェック
+                    if (!$dao->selectExistUnapproved($requestData)) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', 'ご指定の商品は承認済みです。');
+                        //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                        $this->set('resultCode', CODE_DB_ERROR);
+                        return;
+                    }
+                    break;
+                default:
+                    break;
+            }
+
+            //・モード毎に取得値を変更
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
-                //存在チェック
-                if (!$dao->selectExistFdbDataUnapproved($requestData)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', 'ご指定の商品は存在しません。');
-                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
-                    $this->set('resultCode', CODE_DB_ERROR);
-                    return;
-                }
-
-                //却下チェック
-                if ($dao->selectExistRejected($requestData)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', 'ご指定の商品は却下済みです。');
-                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
-                    $this->set('resultCode', CODE_DB_ERROR);
-                    return;
-                }
-
-                //未承認チェック
-                if (!$dao->selectExistUnapproved($requestData)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', 'ご指定の商品は承認済みです。');
-                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
-                    $this->set('resultCode', CODE_DB_ERROR);
-                    return;
-                }
-
                 //承認機能利用可能チェック
                 $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
             } else {
-                //・承認前の承認依頼IDの取得
+                //承認前の承認依頼IDの取得
                 $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
-
-                //・業者食材CDから最新の商品情報を取得
+                //業者食材CDから最新の商品情報を取得
                 $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
             }
 
@@ -319,6 +334,23 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
 
+            //・画面右側の商品情報の参照元テーブルを特定する。
+            //-- 承認モードかつ確認画面 or 更新時かつ入力画面
+            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
+                || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
+            } else {
+                //参照無し
+                $requestData['typeTypeOfRight'] = '';
+            }
+            //・承認前テーブルを参照元とするかどうか判定する
+            //-- 画面右側の商品情報取得時 or 完了画面
+            if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                $requestData['isGetUnapproved'] = '1';
+            } else {
+                $requestData['isGetUnapproved'] = '';
+            }
+
             //・一時保存データ読込画面の表示
             if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
                 //-- 一時保存データの取得
@@ -365,24 +397,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                         'checkFilter_none'         => '',
                         'checkFilter_pits'         => '',
                     ];
-                }
-
-                //・参照元テーブル区分を取得（右側）
-                //-- 承認モードかつ確認画面, 更新時かつ入力画面
-                if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
-                    || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
-                } else {
-                    //参照無し
-                    $requestData['typeTypeOfRight'] = '';
-                }
-
-                //・承認前FDB情報の取得判定
-                //-- 参照元テーブル区分（右側）を取得時, 完了画面
-                if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                    $requestData['isGetUnapproved'] = '1';
-                } else {
-                    $requestData['isGetUnapproved'] = '';
                 }
 
                 //・商品情報用アイテムクラスを取得
@@ -1025,7 +1039,6 @@ HTML;
             //・トランザクションテーブルの更新
             [$rowCount, $approvedRequestId] = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
                 //・新規登録時、存在チェック
@@ -1207,8 +1220,9 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //・一括削除
-                $dao->deleteRecords($requestData);
+                $dao->deleteRecords($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
             $resultCode = CODE_DELETE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
@@ -1283,14 +1297,8 @@ HTML;
             $approvedRequestId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-
                 //・承認処理
-                $requestId = $dao->updateRecordsByShonin($requestData, $updateDateTime);
-                if ($requestId === '0') {
-                    //・最終承認後のマスタ登録
-                    $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
-                }
-                return $requestId;
+                return $dao->updateRecordsByShonin($requestData, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
             //・最終承認の場合、更新判定を更新

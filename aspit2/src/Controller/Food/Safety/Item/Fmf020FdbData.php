@@ -32,12 +32,12 @@ class Fmf020FdbData
 
     /** @var array FDB情報リスト */
     private $fdbDataList = [];
-    /** @var array FDB情報リスト（マスタ） */
-    private $fdbMasterDataList = [];
+    /** @var array FDB情報リスト（右側） */
+    private $fdbDataListMaster = [];
     /** @var array 添付ファイルリスト */
     private $fileList = [];
-    /** @var array 添付ファイルリスト（マスタ） */
-    private $fdbMasterFileList = [];
+    /** @var array 添付ファイルリスト（右側） */
+    private $fileListMaster = [];
 
     /** @var array 差異フラグリスト */
     private $diffFlgList = [];
@@ -168,7 +168,7 @@ class Fmf020FdbData
                 foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
                     if ($category === 'G99') {
                         for ($idx = 1; $idx <= 3; $idx++) {
-                            $this->fdbTabList[] = [
+                            $this->fdbTabList["$idx"] = [
                                 'numberKey'    => "{$this->masterKeyCode}_{$category}_$idx",
                                 'categoryKey'  => "{$this->masterKeyCode}_$category",
                                 '項目連番'     => "$idx",
@@ -177,17 +177,18 @@ class Fmf020FdbData
                             ];
                         }
                     } else {
-                        $this->fdbTabList[] = [
-                            'numberKey'    => "{$this->masterKeyCode}_{$category}_1",
+                        $number = '1';
+                        $this->fdbTabList[$number] = [
+                            'numberKey'    => "{$this->masterKeyCode}_{$category}_$number",
                             'categoryKey'  => "{$this->masterKeyCode}_$category",
-                            '項目連番'     => '1',
+                            '項目連番'     => $number,
                             'ｶﾃｺﾞﾘｰCD'     => $category,
                             '表示用項目名' => '画像ファイル',
                         ];
                         if ($category !== 'G09' && $category !== 'G10') {
                             foreach ($tempList as $item) {
                                 //ｶﾃｺﾞﾘｰCDを画像区分で上書きする
-                                $this->fdbTabList[] = array_merge($item, [
+                                $this->fdbTabList[$item['項目連番']] = array_merge($item, [
                                     'numberKey'   => "{$this->masterKeyCode}_{$category}_{$item['項目連番']}",
                                     'categoryKey' => "{$this->masterKeyCode}_$category",
                                     'ｶﾃｺﾞﾘｰCD'    => $category
@@ -210,31 +211,32 @@ class Fmf020FdbData
      */
     public function setDataList(array $leftList, array $rightList)
     {
+        //・左側データ設定
+        //・右側データ設定
+        foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $numberKey) {
+            $number =  explode('_', $numberKey)[2];
+            $column = $this->fdbFixedList[$number];
+            if (empty($column)) {
+                $column = $this->fdbTabList[$number];
+                if (empty($column)) {
+                    continue;
+                }
+            }
+            if ($column['型区分'] === '0') {
+                $this->fdbDataList[$numberKey] = floatval(number_format($leftList[$numberKey], 4));
+                if (!empty($rightList)) {
+                    $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightList[$numberKey], 4));
+                }
+            } else {
+                $this->fdbDataList[$numberKey] = $leftList[$numberKey];
+                if (!empty($rightList)) {
+                    $this->fdbDataListMaster[$numberKey] = $rightList[$numberKey];
+                }
+            }
+        }
+
         //・存在判定
         $this->existFdbData = !empty($leftList) || !empty($rightList);
-
-        //・左側データ設定（デフォルト値とマージ）
-        $this->fdbDataList = array_map(function ($value) {
-            // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
-            // TODO: "数値項目"をフォーマットする方法を考える
-            //小数の0から整数部分が消える事に対応したフォーマット
-            if ($value === '.0000') {
-                return '0.0000';
-            }
-            if ($value === '.000') {
-                return '0.000';
-            }
-            if ($value === '.00') {
-                return '0.00';
-            }
-            if ($value === '.0') {
-                return '0.0';
-            }
-            return $value;
-        }, array_merge($this->fdbDataList, $leftList));
-
-        //・右側データ設定
-        $this->fdbMasterDataList = $rightList;
 
         //・差異有りの場合フラグを保持
         if (!empty($leftList) && !empty($rightList)) {
@@ -253,7 +255,7 @@ class Fmf020FdbData
     public function setFileList(array $leftList, array $rightList)
     {
         $this->fileList = $leftList;
-        $this->fdbMasterFileList = $rightList;
+        $this->fileListMaster = $rightList;
     }
     //endregion
 
@@ -339,7 +341,7 @@ class Fmf020FdbData
      */
     public function isExistMaster(): bool
     {
-        return !empty($this->fdbMasterDataList);
+        return !empty($this->fdbDataListMaster);
     }
 
     /**
@@ -384,7 +386,7 @@ class Fmf020FdbData
     public function getData(string $key, bool $isMaster = false): string
     {
         if ($isMaster) {
-            $value = $this->fdbMasterDataList[$key];
+            $value = $this->fdbDataListMaster[$key];
         } else {
             $value = $this->fdbDataList[$key];
         }
@@ -615,7 +617,7 @@ class Fmf020FdbData
     public function getDataAsImageInfo(string $key, bool $isMaster = false): array
     {
         if ($isMaster) {
-            return $this->fdbMasterFileList[$key] ?: [];
+            return $this->fileListMaster[$key] ?: [];
         } else {
             return $this->fileList[$key] ?: [];
         }
