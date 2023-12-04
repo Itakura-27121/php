@@ -3934,6 +3934,9 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $createDateTime = $requestData['createDateTime'];
 
+        //却下される承認依頼ID
+        $latestId = '0';
+
         //登録先：企業 or 通常
         if ($requestData['kigyoCode'] > '0') {
             $toTableType = self::FDB_TABLE_TYPE_KIGYO;
@@ -3942,23 +3945,29 @@ SQL;
             $toTableType = self::FDB_TABLE_TYPE_MAIN;
             $toCriteria = $primaryKeys;
         }
-        //・排他ロック（承認依頼しない場合にテーブル更新がある）
+        //１．マスタの排他ロック（承認依頼しない場合に、企業 or 通常 テーブル更新がある）
         if ($requestData['isUpdate'] && $requestData['shoninRouteCode'] === '0') {
             $this->lockFdbTable($toTableType, $toCriteria);
+        }
+        //２．承認前の排他ロック（既に承認依頼されている場合、承認前テーブル削除がある）
+        if ($requestData['isUpdate']) {
+            //・最新の承認依頼IDを取得
+            $latestId = $this->selectApprovedRequestId($requestData);
+            if ($latestId > '0') {
+                $this->lockFdbTable(self::FDB_TABLE_TYPE_SHONIN, $primaryKeys + [
+                        'approvedRequestId' => $latestId,
+                    ]);
+            }
         }
 
         // '-------------------------------------------
         // ' 承認依頼～FDB情報の登録
         // '-------------------------------------------
         //・商品の更新時、既に承認依頼されている分を却下する
-        if ($requestData['isUpdate']) {
-            //・最新の承認依頼IDを取得
-            $latestId = $this->selectApprovedRequestId($requestData);
-            if ($latestId > '0') {
-                //・却下処理
-                $this->updateFdbShohinHistoryByReject($latestId, $primaryKeys, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
-            }
+        if ($requestData['isUpdate'] && $latestId > '0') {
+            $this->updateFdbShohinHistoryByReject($latestId, $primaryKeys, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
         }
+
         //・承認依頼の登録（承認ルートを選択した場合）
         $approvedRequestId = '0';
         if ($requestData['shoninRouteCode'] > '0') {
@@ -3980,7 +3989,7 @@ SQL;
                 'aspitId'        => $this->getAspitID(),
             ];
         //登録先：承認前 or 企業 or 通常
-        // （テーブルロック時に取得したものを流用）
+        // （排他ロック時に取得したものを流用しつつ上書き）
         if ($requestData['shoninRouteCode'] > '0') {
             $toTableType = self::FDB_TABLE_TYPE_SHONIN;
         }
@@ -5369,7 +5378,7 @@ SQL;
         //・抽出条件
         $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
 
-        //・テーブルロック
+        //・排他ロック
         $this->lockFdbTable($fdbTableType, $criteria);
 
         //・FDB情報の削除
@@ -6164,7 +6173,7 @@ SQL;
         $fromTableType = self::FDB_TABLE_TYPE_SHONIN;
         $fromCriteria = $this->getFdbDataCriteria($fromTableType, $requestData);
         //登録先：企業 or 通常
-        // （テーブルロック時に取得したものを流用）
+        // （排他ロック時に取得したものを流用しつつ上書き）
         //$toTableType = ...
         $toCriteria += [
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
