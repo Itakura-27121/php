@@ -21,14 +21,15 @@
     margin: 32px 0 16px;
 }
 
-.temp-list-table tbody tr td.td-load {
+.temp-list-table tbody tr td.td-load,
+.temp-list-table tbody tr td.td-delete {
     width: 56px;
     min-width: 56px;
 }
 
 .temp-list-table tbody tr td.td-date {
-    width: 120px;
-    min-width: 120px;
+    width: 132px;
+    min-width: 132px;
     text-align: center;
 }
 

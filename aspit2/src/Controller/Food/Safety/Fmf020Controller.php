@@ -238,6 +238,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
+            $this->addJsUrlParameter('URL_DELETE_TEMP_RECORD', 'fmf020', 'deleteTempRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
             $this->addJsUrlParameter('URL_WAIT_VALIDATE', 'fmf020', 'waitValidate');
@@ -544,15 +545,29 @@ class Fmf020Controller extends BaseAspitSafetyController
      */
     private function getNextViewType(array $requestData, array $makerInfo): array
     {
+        $dao = new Fmf020Dao($this);
+        //・引継ぎ値
         $mode = $requestData['mode'];
         $isMaker = $requestData['isMaker'];
         $isUpdate = $requestData['isUpdate'];
         $enableApprove = $requestData['enableApprove'];
         $command = $requestData['command'];
 
-        $dao = new Fmf020Dao($this);
+        /**
+         * 一時保存読込画面か入力画面を判定し返却する。
+         * @return array [VIEWタイプ定数, ステップ]
+         * @throws AspitDatabaseException
+         * @private
+         */
+        $_getTempOrInput = function () use ($dao, $requestData, $makerInfo) {
+            if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
+                return [Fmf020Define::VIEW_TYPE_TEMP];
+            } else {
+                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+            }
+        };
 
-        //前画面による分岐
+        //・前画面とコマンドから次の画面を取得
         switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 switch ($command) {
@@ -561,12 +576,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                     case 'edit':
                         //-- 内容を修正する
-                        //・一時保存データ存在時
-                        if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
-                            return [Fmf020Define::VIEW_TYPE_TEMP];
-                        } else {
-                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                        }
+                        return $_getTempOrInput();
                     case 'publish':
                         //-- 公開設定
                         return [Fmf020Define::VIEW_TYPE_PUBLISH];
@@ -578,7 +588,17 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_TEMP:
-                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                switch ($command) {
+                    case 'load':
+                        //-- 読込
+                        return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                    case 'delete':
+                        //-- 削除
+                        return $_getTempOrInput();
+                    default:
+                        break;
+                }
+                break;
             case Fmf020Define::VIEW_TYPE_INPUT:
                 switch ($command) {
                     case 'next':
@@ -635,12 +655,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         if ($isUpdate) {
                             return [Fmf020Define::VIEW_TYPE_REFER];
                         } else {
-                            //・一時保存データ存在時
-                            if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
-                                return [Fmf020Define::VIEW_TYPE_TEMP];
-                            } else {
-                                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                            }
+                            return $_getTempOrInput();
                         }
                 }
         }
@@ -657,12 +672,13 @@ class Fmf020Controller extends BaseAspitSafetyController
      */
     private function getResultMessage(array $requestData): string
     {
+        //・引継ぎ値
         $mode = $requestData['mode'];
         $enableApprove = $requestData['enableApprove'];
         $viewType = $requestData['viewType'];
         $command = $requestData['command'];
 
-        //画面による分岐
+        //・画面とコマンドからメッセージを取得
         switch ($viewType) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 if ($mode === Fmf020Define::MODE_NORMAL) {
@@ -709,12 +725,17 @@ HTML;
 承認が完了しました。
 HTML;
                 } else {
-                    if ($command === 'confirm') {
-                        return <<<HTML
+                    switch ($command) {
+                        case 'confirm':
+                            return <<<HTML
 確認が完了しました。
 HTML;
-                    } else {
-                        return <<<HTML
+                        case 'temporary':
+                            return <<<HTML
+一時保存が完了しました。
+HTML;
+                        default:
+                            return <<<HTML
 登録が完了しました。
 HTML;
                     }
@@ -757,6 +778,40 @@ HTML;
     //endregion
 
     //region update/deleteメソッド
+
+    /**
+     * 一時保存データ削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/deleteTempRecord で呼ばれる。
+     */
+    public function deleteTempRecord()
+    {
+        $this->logger->operation('一時保存データ削除処理');
+        $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                //・一時保存削除
+                $dao->deleteRecordsByTemp($requestData);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteTempRecord：一時保存データ削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     /**
      * FDB情報ワーク更新処理。
