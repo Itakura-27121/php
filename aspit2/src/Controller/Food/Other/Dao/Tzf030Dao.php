@@ -292,7 +292,8 @@ SQL;
             $i++;
         }
 
-        $sql = 'SELECT ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $selectList);
+        $limitPlus1 = Tzf030Controller::SEARCH_RECORD_LIMIT + 1;
+        $sql = 'SELECT TOP ' . $limitPlus1 . ' ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $selectList);
         $sql .= ' FROM ' . $searchTable;
         $sql .= ' LEFT OUTER JOIN ' . $updateTable;
         $sql .= ' ON ' . implode(' AND ', $onList);
