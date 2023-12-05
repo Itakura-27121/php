@@ -179,8 +179,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             } else {
                 //承認前の承認依頼IDの取得
                 $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
-                //業者食材CDから最新の商品情報を取得
-                $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
             }
 
             //・メーカーログイン判定（なりすましを加味）

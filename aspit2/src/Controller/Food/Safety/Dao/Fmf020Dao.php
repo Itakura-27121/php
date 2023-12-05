@@ -105,49 +105,6 @@ class Fmf020Dao extends BaseAspitFoodDao
         return $stmt->selectExistData();
     }
 
-    /**
-     * 業者食材CDに紐づくFDB情報取得処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array 業者食材CDに紐づくFDB情報
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFdbInfoByShokuzaiCode(array $requestData): array
-    {
-        if (!$this->notEmpty($requestData['shiiresakiCode'])
-            || !$this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
-            //取得しない
-            return [];
-        }
-
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- CASE WHEN [FDBFLG] = 1 THEN 0 ELSE [業者CD] END AS [gyoshaCode]
-,CASE WHEN [TBLFLG] = 1 THEN [企業CD] ELSE 0 END AS [kigyoCode]
-,[メーカーコード] AS [makerCode]
-,[メーカープライベートコード] AS [makerPrivateCode]
-,[共通商品コード] AS [commonShohinCode]
-,[ITFコード] AS [itfCode]
-FROM [M_FDB商品関連_企業] WITH(NOLOCK)
-WHERE [業者CD] = :shiiresakiCode
-AND [業者食材CD] = :shiiresakiShokuzaiCode
-AND [企業CD] = :kigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        //１行の全項目取得用
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //データ無し
-            return [];
-        }
-    }
-
     //endregion
 
     //region メーカー情報の取得
