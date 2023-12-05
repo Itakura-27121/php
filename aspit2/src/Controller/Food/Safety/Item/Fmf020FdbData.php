@@ -215,7 +215,7 @@ class Fmf020FdbData
     public function setDataList(array $leftList, array $rightList)
     {
         //・左側データ設定
-        //・右側データ設定
+        //・右側データ設定（取得した場合）
         foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $numberKey) {
             $column = $this->fdbFixedList[$numberKey];
             if (empty($column)) {
@@ -225,6 +225,7 @@ class Fmf020FdbData
                 }
             }
             if ($column['型区分'] === '0') {
+                //数値型はフォーマット
                 $this->fdbDataList[$numberKey] = floatval(number_format($leftList[$numberKey], 4));
                 if (!empty($rightList)) {
                     $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightList[$numberKey], 4));

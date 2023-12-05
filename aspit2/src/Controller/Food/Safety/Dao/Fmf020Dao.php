@@ -76,6 +76,12 @@ class Fmf020Dao extends BaseAspitFoodDao
             return false;
         }
 
+        //・引継ぎ値の業者食材CDが指定有りの場合、新規登録として扱う
+        if ($this->notEmpty($requestData['shiiresakiCode'])
+            && $this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+            return false;
+        }
+
         //・マスタ（企業 or 通常）の存在チェック
         if ($requestData['kigyoCode'] > '0') {
             //企業CDの指定有りの場合、FDB商品情報_企業
