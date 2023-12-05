@@ -757,11 +757,10 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [更新日付]
-     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日付]
      * @param string $isUpdate       true:更新処理、false:登録処理
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime, string $createDateTime, string $isUpdate)
+    public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate)
     {
         //登録処理
         if (!$isUpdate) {

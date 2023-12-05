@@ -736,9 +736,9 @@ function asOnClick_insertRecord(isUpdate) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!afValidate_insertRecord(isUpdate)) {
-        return;
-    }
+    //if (!afValidate_insertRecord(isUpdate)) {
+    //    return;
+    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
