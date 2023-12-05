@@ -736,7 +736,6 @@ function asOnClick_insertRecord(isUpdate) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
     if (!afValidate_insertRecord(isUpdate)) {
         return;
     }
