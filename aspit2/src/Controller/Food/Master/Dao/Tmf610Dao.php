@@ -1593,8 +1593,8 @@ SQL;
         $sql = '';
         $sql .= ' SELECT ';
         $sql .= str_replace('社員CD', '表示用社員CD AS 社員CD', implode(',', $itemList));
+        $sql = str_replace('企業CD', 'M_社員.企業CD', $sql);
         if ($criteria['fcmode'] <> FcMode::FC_SEE) {
-            $sql = str_replace('企業CD', 'M_社員.企業CD', $sql);
             $sql = str_replace('勤怠申請店舗承認フラグ', 'ISNULL( CONVERT( INT, 店舗承認フラグ), 0) AS 勤怠申請店舗承認フラグ', $sql);
         }
         //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数の項目名に鍵括弧を付与
