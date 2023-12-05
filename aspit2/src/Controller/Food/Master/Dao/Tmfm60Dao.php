@@ -8,22 +8,15 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\NameMethod;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use DateTimeImmutable;
 
 
 /**
@@ -53,40 +46,8 @@ class Tmfm60Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
 
-    //endregion
-
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
-    //region ワークテーブルの操作関連のサンプルメソッド群
     /**
      * ワークテーブル登録処理。
      *
@@ -102,14 +63,11 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        return $rowCount;
+        return $this->insertWorkByCriteria($createDateTime, $criteria);
     }
 
     /**
      * ワークテーブル事前削除
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
@@ -132,8 +90,6 @@ SQL;
 
     /**
      * 検索条件指定によるワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -388,11 +344,11 @@ SQL;
             $maxKey = (int)$requestData['detailCount'];
             for ($key = 0; $key <= $maxKey; $key++) {
                 if (array_key_exists('checkFlag_' . $key, $requestData)) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                $requestData += [
-                    'checkFlag_' . $key => '1',
-                    'userId_' . $key => '1',
-                ];
+                    //行番号の情報があるレコードを１行ずつ更新する
+                    $requestData += [
+                        'checkFlag_' . $key => '1',
+                        'userId_' . $key    => '1',
+                    ];
 
 
                     //プリペアドステートメント
@@ -507,7 +463,7 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region updateメソッドでの利用メソッド
 
     /**
      * ユーザの利用可否切り替え更新処理
@@ -757,7 +713,7 @@ SQL;
     }
     //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+    //region 登録更新利用を想定したメソッド
     /**
      * [M_ユーザ]のレコード登録処理。
      *
@@ -765,11 +721,12 @@ SQL;
      * @param string $updateDateTime [更新日付]
      * @param string $isUpdate       true:更新処理、false:登録処理
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時。null時。
      */
     public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate)
     {
         //登録処理
-        if (!$isUpdate) {
+        if ($isUpdate === "false") {
             //[M_ユーザ]登録処理
             $this->insertUserRecord($requestData, $updateDateTime);
 
@@ -807,21 +764,25 @@ SQL;
     public function insertUserRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築(件数取得)
+        //会員様コード重複チェック
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
  FROM [M_ユーザ] WITH(NOLOCK)
- WHERE [ユーザID] = :userCode
+ WHERE [ユーザID] = :userId
     AND [企業CD] = :kigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userCode', $requestData['userCode']);
+        $stmt->bindStrValue('userCode', $requestData['userId']);
 
         try {
             //集約結果取得
-            $stmt->selectCaluculateFirst();
+            $count = $stmt->selectCaluculateFirst();
+            if (!($count > 0)) {
+                return $count;
+            }
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -876,19 +837,19 @@ INSERT INTO [M_ユーザ]
  from [M_ユーザ]
     INNER JOIN [M_仕入先営業所]
     ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
-    AND [M_仕入先営業所].[営業所名称] = :tenpoNmae
+    AND [M_仕入先営業所].[営業所名称] = :tenpo
  WHERE [M_ユーザ] = :kigyoCode
     AND [M_ユーザ] = :logonUserId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['user-id']);
-        $stmt->bindStrValue('userName', $this->$requestData['user-name']);
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('userName', $this->$requestData['userName']);
         $stmt->bindStrValue('password', $this->$requestData['password']);
-        $stmt->bindStrValue('mailAddress', $this->$requestData['mail-address']);
+        $stmt->bindStrValue('mailAddress', $this->$requestData['mailAddress']);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('tenpoName', $this->$requestData['tenpo-name']);
+        $stmt->bindStrValue('tenpo', $this->$requestData['tenpo']);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         //登録処理
@@ -900,6 +861,8 @@ SQL;
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return string PDAﾒﾆｭｰ区分
+     * @throws AspitDatabaseException DBエラー発生時。
+     * @throws AspitNoRecordException レコードなし時。null時。
      */
     public function selectModuleRecord(array $requestData): string
     {
@@ -915,7 +878,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userId', $this->$requestData['user-id']);
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
 
         //１項目取得
         return $stmt->selectFirstData();
@@ -944,20 +907,20 @@ INSERT INTO [M_ﾒﾆｭｰ管理]
 [企業CD]
 ,:userId
 ,[ﾒﾆｭｰ番号]
-,:logonUserId AS [更新ﾕｰｻﾞID]
+,:logonUserId_01 AS [更新ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
 FROM [M_ﾒﾆｭｰ管理]
 WHERE [企業CD] = :kigyoCode
-    AND [ﾕｰｻﾞID] = :logonUserId_01
+    AND [ﾕｰｻﾞID] = :logonUserId_02
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['user-id']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('logonUserId_02', $this->getAspitSession()->logonUserId());
         //登録処理
         return $stmt->executeSql();
     }
@@ -985,20 +948,20 @@ INSERT INTO [M_PDAﾒﾆｭｰ管理]
 [企業CD]
 ,:userId
 ,[ﾒﾆｭｰ番号]
-,:logonUserId AS [更新ﾕｰｻﾞID]
+,:logonUserId_01 AS [更新ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
 FROM [M_PDAﾒﾆｭｰ管理]
 WHERE [企業CD] = :kigyoCode
-    AND [ﾕｰｻﾞID] = :logonUserId_01
+    AND [ﾕｰｻﾞID] = :logonUserId_02
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['user-id']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('logonUserId_02', $this->getAspitSession()->logonUserId());
         //登録処理
         return $stmt->executeSql();
     }
@@ -1041,7 +1004,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['user-id']);
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
         $stmt->bindStrValue('password', $this->$requestData['password']);
         $stmt->bindIntValue('passDay', $this->$requestData['passDay']);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -1071,11 +1034,11 @@ UPDATE [M_ユーザ] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('username', $requestData['user-name']);
-        $stmt->bindStrValue('mailAddress', $requestData['mail-address']);
+        $stmt->bindStrValue('username', $requestData['userName']);
+        $stmt->bindStrValue('mailAddress', $requestData['mailAddress']);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userId', $requestData['user-id']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         //UPDATE実行
         $stmt->executeSql();
     }
@@ -1143,11 +1106,11 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userName', $requestData['user-name']);
-        $stmt->bindStrValue('mailAddress', $requestData['mail-address']);
+        $stmt->bindStrValue('userName', $requestData['userName']);
+        $stmt->bindStrValue('mailAddress', $requestData['mailAddress']);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userId', $requestData['user-id']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         //登録処理
         $stmt->executeSql();
     }
@@ -1169,24 +1132,24 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userId', $requestData['user-id']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         //SQL実行
         $stmt->executeSql();
     }
 
     //endregion
 
-    //region previewメソッドでの利用を想定したサンプルメソッド
+    //region load_layer_inser.ctp表示用メソッド
     /**
      * [WTM_仕入先ユーザ情報画面]レコード取得処理(load_layer_inser.ctp)
      *
      *
-     * @param string $createDateTime   [WTM_仕入先ユーザ情報画面].[作成日時]
-     * @param string $selectorUserCode 画面選択ﾕｰｻﾞID
+     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
+     * @param string $userId         画面選択ﾕｰｻﾞID
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchLayerInsert(string $createDateTime, string $selectorUserCode): array
+    public function selectSearchLayerInsert(string $createDateTime, string $userId): array
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
@@ -1207,7 +1170,7 @@ SELECT
     AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
  WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
  AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
- AND [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID] = :selectorUserCode
+ AND [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID] = :userId
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
@@ -1215,7 +1178,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('selectorUserCode', $selectorUserCode);
+        $stmt->bindIntValue('userId', $userId);
 
         //１行の全項目取得
         try {

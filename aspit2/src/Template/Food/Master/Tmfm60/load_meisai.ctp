@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -32,7 +31,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?php if (($requestData['searchUser_filterType']) != "9"): ?>
-        <div id="modifyRiyoArea" class="flexbox-flex-start" >
+        <div id="modifyRiyoArea" class="flexbox-flex-start">
             <?php if (($requestData['searchUser_filterType']) != "1"): ?>
                 <div id="actionUseStart" class="text-button action-button">
                     利用開始
@@ -53,9 +52,9 @@ use App\View\AspitFoodView;
             <thead>
             <tr>
                 <td class="check">選択</td>
-                <td class="userid">会員様コード</td>
-                <td class="username">ユーザ名</td>
-                <td class="e_mail">メールアドレス</td>
+                <td class="user-id">会員様コード</td>
+                <td class="user-name">ユーザ名</td>
+                <td class="mail-address">メールアドレス</td>
                 <td class="eigyosho-coad">営業所CD</td>
                 <td class="eigyosho-name">営業所名</td>
             </tr>
@@ -141,7 +140,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['checkFlag_','userId_'];
+        $prefixList = ['checkFlag_', 'userId_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

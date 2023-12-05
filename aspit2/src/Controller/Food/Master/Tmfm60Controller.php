@@ -7,22 +7,17 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfm60Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -184,7 +179,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData','existCheckData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existCheckData'));
     }
 
     /**
@@ -214,7 +209,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $createDateTime, $isStart) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime,$isStart);
+                return $dao->updateRecords($createDateTime, $updateDateTime, $isStart);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -249,20 +244,20 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData() + ['createDateTime' => '','userId' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'userId' => ''];
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
-        $selectorUserId = $requestData["userId"];
+        $userId = $requestData["userId"];
         $userData = [];
         $eigyouName = "";
         $shiireName = "";
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            if ($selectorUserId <> ""){
+            if ($userId <> "") {
                 //・ワークデータのレコードを取得
-                $userData = $dao->selectSearchLayerInsert($createDateTime,$selectorUserId);
-            }else{
+                $userData = $dao->selectSearchLayerInsert($createDateTime, $userId);
+            } else {
                 $eigyouName = $dao->selectEigyouName();
             }
             $shiireName = $this->getAspitSession()->workComName();
@@ -275,12 +270,11 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'userData','shiireName', 'eigyouName'));
+        $this->set(compact('resultCode', 'userData', 'shiireName', 'eigyouName'));
     }
 
     /**
      * ユーザの登録/更新処理。
-     *AspitNoRecordException
      * URL:/ASPIT_BASE/food/master/tmfm60/insertRecord で呼ばれる。
      */
     public function insertRecord()
