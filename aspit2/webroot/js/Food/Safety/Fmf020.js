@@ -1812,7 +1812,7 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                 }
 
                 //背景色を戻す
-                $obj.removeClass("fdb-cell-error");
+                $obj.closest("td").removeClass("fdb-cell-error");
                 if (xErrMsg !== "") {
                     //NG
                     _alertError($obj, xErrMsg, xMasterKeyCode, xCategoryCode);
