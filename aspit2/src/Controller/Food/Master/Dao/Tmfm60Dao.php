@@ -783,7 +783,7 @@ SQL;
                 $seikyuModule = $this->selectSeikyuModuleRecord($requestData);
                 if ($seikyuModule){
                     //請求DBへの登録処理
-
+                    //TODO実装
                 }
             }
         }else{
@@ -795,7 +795,6 @@ SQL;
             }
 
         }
-        return $rowCount;
     }
 
     /**
