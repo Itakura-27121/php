@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @var string        $tmfk20Url
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
+ * @version  Rev 23.4.24  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 //ｶﾅ自動入力
@@ -167,29 +168,21 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->hidden('tmfk20FormSearchExecuteFlag', ['name' => 'hidSearchExecuteFlg', 'value' => '1']) ?>
 <?= $this->AspitFood->formEnd() ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'fmf020Form', 'type' => 'post', 'target' => 'Fmf020', 'url' => $fmf020Url]) ?>
-<?= $this->AspitFood->hidden('fmf020FormDisplayFlag', ['name' => 'HyojiFlg', 'value' => '2']) ?>
-<?= $this->AspitFood->hidden('fmf020FormShiiresakiCode', ['name' => 'GyosyaCd', 'value' => '0']) ?>
-<?= $this->AspitFood->hidden('fmf020FormMakerCode', ['name' => 'MakerCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf020FormMakerPrivateCode', ['name' => 'MakerPrvCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf020FormCommonShohinCode', ['name' => 'CmGoodsCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf020FormITFCode', ['name' => 'hidITFCode', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf020FormGCode', ['name' => 'GCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf020FormGShokuzaiCode', ['name' => 'GSyokuzaiCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf020FormQualityNonPublicFlag', ['name' => 'hidflgSecretHin', 'value' => '0']) ?>
-<?= $this->AspitFood->hidden('fmf020FormPriceNonPublicFlag', ['name' => 'hidflgSecretKak', 'value' => '0']) ?>
-<?= $this->AspitFood->formEnd() ?>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'fmf025Form', 'type' => 'post', 'target' => 'Fmf025', 'url' => $fmf025Url]) ?>
-<?= $this->AspitFood->hidden('fmf025FormDisplayFlag', ['name' => 'HyojiFlg', 'value' => '0']) ?>
-<?= $this->AspitFood->hidden('fmf025FormShiiresakiCode', ['name' => 'GyosyaCd', 'value' => '0']) ?>
-<?= $this->AspitFood->hidden('fmf025FormMakerCode', ['name' => 'MakerCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf025FormMakerPrivateCode', ['name' => 'MakerPrvCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf025FormCommonShohinCode', ['name' => 'CmGoodsCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf025FormITFCode', ['name' => 'hidITFCode', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf025FormGCode', ['name' => 'GCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('fmf025FormGShokuzaiCode', ['name' => 'GSyokuzaiCd', 'value' => '']) ?>
-<?= $this->AspitFood->formEnd() ?>
+<?php /* 「商品情報登録」「商品情報表示」コマンドで使用 */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'fmf020Form', 'type' => 'post', 'target' => 'Fmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="mode">
+<input type="hidden" name="kigyoCode">
+<input type="hidden" name="gyoshaCode">
+<input type="hidden" name="shiiresakiCode">
+<input type="hidden" name="shiiresakiShokuzaiCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<input type="hidden" name="itfCode">
+<input type="hidden" name="hideQualityFlg">
+<input type="hidden" name="hidePriceFlg">
+<?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 登録状況確認レイヤの追加 */ ?>
 <?php $this->addModuleJsList('Master', 'KigyoShokuzaiExistsCheck'); ?>
