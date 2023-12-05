@@ -36,6 +36,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version  Rev 23.12.4  No.98  食の安心情報サービスリニューアル（ｓ-1162）追加作業 by 村山
  */
 
 //ｶﾅ自動入力
@@ -157,25 +158,13 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 
 <?php //ポップアップ用*/ ?>
 <?php //食材選択（食の安心画面）用*/ ?>
-<?php // TODO:食の安心リニューアルにより削除予定?>
-<?php /* $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormFmf030', 'type' => 'post', 'target' => 'popupFmf030',
-                                        'url' => AspitPath::getBaseUrlOfAsp() . '/safetyfood/fm/fmf030/defaultkanren.asp']); ?>
-<?= $this->AspitFood->hidden('hidGyosyaCd', ['id' => 'fmf030ShiiresakiCode', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('hidSelectKigyoCd', ['id' => 'fmf030SelectKigyoCode', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('hidShokuzaiCd', ['id' => 'fmf030ShiiresakiShokuzaiCode', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('hidTransFlg', ['id' => 'fmf030TransFlag', 'value' => '1']) ?>
-<?= $this->AspitFood->hidden('hidShokuzaiNm', ['id' => 'fmf030ShiiresakiShokuzaiName', 'value' => '']) ?>
-<?= $this->AspitFood->formEnd(); */?>
-
-<?php //食材選択（食の安心画面）用*/ ?>
-<?php //TODO:FMF030の製造で必要とのことなので仮で追加*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'popupFormFmf030', 'type' => 'post', 'target' => 'popupFmf030', 'url' => $this->Url->build(['controller' => 'fmf030', 'prefix' => 'food/safety', '_base' => false])]); ?>
-    <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="fromTransName" value="tmf210">
-    <?= $this->AspitFood->hidden('hidGyosyaCd', ['id' => 'fmf030ShiiresakiCode', 'value' => '']) ?>
-    <?= $this->AspitFood->hidden('hidSelectKigyoCd', ['id' => 'fmf030SelectKigyoCode', 'value' => '']) ?>
-    <?= $this->AspitFood->hidden('hidShokuzaiCd', ['id' => 'fmf030ShiiresakiShokuzaiCode', 'value' => '']) ?>
-    <?= $this->AspitFood->hidden('hidShokuzaiNm', ['id' => 'fmf030ShiiresakiShokuzaiName', 'value' => '']) ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="fromTransName" value="tmf210">
+<?= $this->AspitFood->hidden('hidGyosyaCd', ['id' => 'fmf030ShiiresakiCode']) ?>
+<?= $this->AspitFood->hidden('hidSelectKigyoCd', ['id' => 'fmf030SelectKigyoCode']) ?>
+<?= $this->AspitFood->hidden('hidShokuzaiCd', ['id' => 'fmf030ShiiresakiShokuzaiCode']) ?>
+<?= $this->AspitFood->hidden('hidShokuzaiNm', ['id' => 'fmf030ShiiresakiShokuzaiName']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php //変更履歴用*/ ?>
