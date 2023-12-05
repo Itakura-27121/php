@@ -44,14 +44,25 @@
  * @typedef {Object} confirmForm
  * @typedef {Object} tmf430Form
  * @typedef {Object} tmf431Form
- * @typedef {Object} fmf020Form
- * @typedef {Object} fmf025Form
  * @typedef {Object} tmfk00Form
  * @typedef {Object} tmfk20Form
  * @typedef {Object} tmfa20Form
  * @typedef {Object} tmf910Form
  * @typedef {Object} requestForm
  * @property {Object} pageLimit
+ *
+ * @typedef {Object} fmf020Form
+ * @property {Object} mode
+ * @property {Object} kigyoCode
+ * @property {Object} gyoshaCode
+ * @property {Object} shiiresakiCode
+ * @property {Object} shiiresakiShokuzaiCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
+ * @property {Object} itfCode
+ * @property {Object} hideQualityFlg
+ * @property {Object} hidePriceFlg
  */
 
 /**
@@ -196,50 +207,55 @@ function afOnloadOnce() { // jshint ignore:line
                 tmfk20Window = aspit.openWindow(URL_BLANK, "Tmfk20", 1250, 550);
                 tmfk20Form.submit();
                 break;
-            case "commandShowItemInfo":
-                //商品情報管理区分が対象外の場合、遷移を止める
+            case "commandShowItemInfo": //「商品情報表示」コマンド
+            case "commandRegister": //「商品情報登録」コマンド
                 if ($infoKanriKubun.val() === "1") {
+                    //商品情報管理区分が対象外の場合、遷移を止める
                     alert("商品情報管理区分が対象外のため商品情報表示はできません。");
                     break;
                 }
-                //引継値のセット
-                if ($("#showItemInfoDisplayFlag").val() === "1") {
-                    $("#fmf020FormShiiresakiCode").val($FDBFLG.val() === "1" ? "0" : $shiiresakiCode.val());
-                    $("#fmf020FormMakerCode").val($makerCode.val());
-                    $("#fmf020FormMakerPrivateCode").val($makerPrivateCode.val());
-                    $("#fmf020FormCommonShohinCode").val($commonShohinCode.val());
-                    $("#fmf020FormITFCode").val($ITFCode.val());
+                if (fmf020Window != null && !fmf020Window.closed) {
+                    fmf020Window.close();
                 }
-                $("#fmf020FormQualityNonPublicFlag").val($("#qualityNonPublicFlag").val());
-                $("#fmf020FormPriceNonPublicFlag").val($("#priceNonPublicFlag").val());
-                $("#fmf020FormGCode").val($shiiresakiCode.val());
-                $("#fmf020FormGShokuzaiCode").val($gyoshaShokuzaiCode.val());
-                //設定状況確認コマンドボタン
+                fmf020Form.reset();
+                if (this.id === "commandRegister") {
+                    //「商品情報登録」コマンド
+                    fmf020Form.mode.value = "1"; // 通常モード(=1)で固定
+                    $(fmf020Form.shiiresakiCode).prop("disabled", false);
+                    fmf020Form.shiiresakiCode.value = $shiiresakiCode.val();
+                    $(fmf020Form.shiiresakiShokuzaiCode).prop("disabled", false);
+                    fmf020Form.shiiresakiShokuzaiCode.value = $gyoshaShokuzaiCode.val();
+                    $(fmf020Form.gyoshaCode).prop("disabled", false);
+                    fmf020Form.gyoshaCode.value = $FDBFLG.val() === "1" ? "0" : $shiiresakiCode.val();
+                    // 不使用パラメータ
+                    $(fmf020Form.kigyoCode).prop("disabled", true);
+                } else {
+                    //「商品情報表示」コマンド
+                    fmf020Form.mode.value = "2"; // 閲覧モード(=2)で固定
+                    if ($("#TBLFLG").val() === "1") {
+                        // 「_企業」マスタの商品
+                        $(fmf020Form.kigyoCode).prop("disabled", false);
+                        $(fmf020Form.gyoshaCode).prop("disabled", true);
+                        fmf020Form.kigyoCode.value = $kigyoCode.val();
+                    } else {
+                        $(fmf020Form.kigyoCode).prop("disabled", true);
+                        $(fmf020Form.gyoshaCode).prop("disabled", false);
+                        fmf020Form.gyoshaCode.value = $FDBFLG.val() === "1" ? "0" : $shiiresakiCode.val();
+                    }
+                    // 不使用パラメータ
+                    $(fmf020Form.shiiresakiCode).prop("disabled", true);
+                    $(fmf020Form.shiiresakiShokuzaiCode).prop("disabled", true);
+                }
+                // 値をセット
+                fmf020Form.makerCode.value = $makerCode.val();
+                fmf020Form.makerPrivateCode.value = $makerPrivateCode.val();
+                fmf020Form.commonShohinCode.value = $commonShohinCode.val();
+                fmf020Form.itfCode.value = $ITFCode.val();
+                fmf020Form.hideQualityFlg.value = $("#qualityNonPublicFlag").val();
+                fmf020Form.hidePriceFlg.value = $("#priceNonPublicFlag").val();
                 fmf020Window = aspit.openWindow(URL_BLANK, "Fmf020", 1250, 550);
                 fmf020Form.submit();
                 break;
-            case "commandRegister":
-                //商品情報管理区分が対象外の場合、遷移を止める
-                if ($infoKanriKubun.val() === "1") {
-                    alert("商品情報管理区分が対象外のため商品情報登録はできません。");
-                    break;
-                }
-                //引継値のセット
-                if ($("#TBLFLG").val() !== "0") {
-                    $("#fmf025FormDisplayFlag").val("1");
-                    $("#fmf025FormShiiresakiCode").val("0");
-                    $("#fmf025FormMakerCode").val($makerCode.val());
-                    $("#fmf025FormMakerPrivateCode").val($makerPrivateCode.val());
-                    $("#fmf025FormCommonShohinCode").val($commonShohinCode.val());
-                    $("#fmf025FormITFCode").val($ITFCode.val());
-                }
-                $("#fmf025FormGCode").val($shiiresakiCode.val());
-                $("#fmf025FormGShokuzaiCode").val($gyoshaShokuzaiCode.val());
-                //設定状況確認コマンドボタン
-                fmf025Window = aspit.openWindow(URL_BLANK, "Fmf025", 1250, 550);
-                fmf025Form.submit();
-                break;
-                // TODO:V2A9-98 食の安心情報サービスリニューアル　遷移先が変更予定のためfmf025の製造後に見直すこと
             case "commandCheckHistory":
                 //食材変更履歴
                 $("#tmf431FormHanseihinKubun").val($hanseihinKubun.val());
