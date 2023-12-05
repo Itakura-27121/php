@@ -103,12 +103,12 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div>
-                        <?= $this->AspitFood->text('userCodeFrom', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('userIdFrom', 8, ['class' => 'numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('userCodeTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('userIdTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
                     </div>
                     <div>
-                        <?= $this->AspitFood->radio('userCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('userIdMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>

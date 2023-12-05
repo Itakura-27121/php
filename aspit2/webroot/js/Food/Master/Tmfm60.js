@@ -23,9 +23,9 @@
  *
  * @typedef {Object} searchForm
  * @property {Object} pageLimit
- * @property {Object} userCodeFrom
- * @property {Object} userCodeTo
- * @property {Object} userCodeMethod
+ * @property {Object} userIdFrom
+ * @property {Object} userIdTo
+ * @property {Object} userIdMethod
  *
  *
  * 〇明細フォームの要素定義
@@ -132,7 +132,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：会員様コード・指定方法
-    $(document).on("change", "#searchForm input[name=userCodeMethod]", asChangeUserCodeMethod);
+    $(document).on("change", "#searchForm input[name=userIdMethod]", asChangeUserIdMethod);
     //検索フォーム：パスワード日数・指定方法
     $(document).on("change", "#layerForm_loadLayerInsert input[name=pass-dayMethod]", asChangePassDayMethod);
 
@@ -141,8 +141,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：会員様コード・ユーザ名押下時
     $(document).on("click", "#detailTable_loadMeisai .link-text", function () {
-        const userCode = $(this).data("userCode");
-        asOnClick_loadLayerInsert_2(userCode);
+        const userId = $(this).data("userId");
+        asOnClick_loadLayerInsert_2(userId);
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
@@ -234,17 +234,17 @@ function asToggleSearchBlock(vFlg) {
 /**
  * 会員様コード・指定方法の変更時処理。
  */
-function asChangeUserCodeMethod() {
-    const $codeMethod = $("input[name='userCodeMethod']:checked");
-    const $codeTo = $("input[name='userCodeTo");
-    switch ($codeMethod.val()) {
+function asChangeUserIdMethod() {
+    const $IdMethod = $("input[name='userIdMethod']:checked");
+    const $IdTo = $("input[name='userIdTo");
+    switch ($IdMethod.val()) {
         case "1":
             //値指定
-            $codeTo.prop("disabled", true);
+            $IdTo.prop("disabled", true);
             break;
         case "4":
             //範囲指定
-            $codeTo.prop("disabled", false);
+            $IdTo.prop("disabled", false);
             break;
     }
     aspit.toggleSearchBlock(vFlg);
@@ -327,18 +327,18 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //会員様CD：数値チェック(8,0)
-    var $userCodeFrom = $("#userCodeFrom");
-    var $userCodeTo = $("#userCodeTo");
-    if (!aspit.validateNumericCode1($userCodeFrom, "会員様コード(From)", 8)) {
+    var $userIdFrom = $("#userIdFrom");
+    var $userIdTo = $("#userIdTo");
+    if (!aspit.validateNumericCode1($userIdFrom, "会員様コード(From)", 8)) {
         return false;
     }
-    if ($(searchForm.userCodeMethod).filter(":checked").val() === "4") {
+    if ($(searchForm.userIdMethod).filter(":checked").val() === "4") {
         //範囲指定
-        if (!aspit.validateNumericCode1($userCodeTo, "会員様コード(To)", 8)) {
+        if (!aspit.validateNumericCode1($userIdTo, "会員様コード(To)", 8)) {
             return false;
         }
         //会員様CD：大小比較チェック
-        if (!aspit.validateCompareNumeric($userCodeFrom, $userCodeTo, "会員様コード")) {
+        if (!aspit.validateCompareNumeric($userIdFrom, $userIdTo, "会員様コード")) {
             return false;
         }
     }
@@ -535,12 +535,13 @@ function asOnClick_updateRecords(vIsStart) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords(vIsStart) {
-    //let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
-    //let xHideExist = !!$(meisaiForm.existCheckFlag).val();
-    //if (!(xHideExist || xCheckExist)){
-    //    alert("ユーザが選択されていません。");
-    //    return false;
-    //}
+    let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
+    let xHideExist = !!$(meisaiForm.existCheckFlag).val();
+    if (!(xHideExist || xCheckExist)){
+        alert("ユーザが選択されていません。");
+        return false;
+    }
+
     // 更新確認
     const xActionName = vIsStart ? "利用開始処理" : "利用停止処理";
     if (!confirm(`選択ユーザがあります。${xActionName}を行いますか。`)) {
@@ -611,13 +612,13 @@ function asOnClick_loadLayerInsert_1() {
 /**
  * loadLayerInsert_2ボタン押下時処理(リンクを押下)。
  */
-function asOnClick_loadLayerInsert_2(userCode) {
+function asOnClick_loadLayerInsert_2(userId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //レイヤ表示
-    const xMergeData = [{"name": "userCode", "value": userCode}];
+    const xMergeData = [{"name": "userId", "value": userId}];
     as_loadLayerInsert(aspit.getFormData(meisaiForm, xMergeData));
 }
 
@@ -633,7 +634,7 @@ function afValidate_loadLayerInsert(isUpdate) {
     let $obj;
     if (!isUpdate){
         //会員様コード：コードチェック(最大8桁)
-        $obj = $("#userCD_loadLayerInsert");
+        $obj = $("#userId_loadLayerInsert");
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
             return false;
         }
@@ -669,13 +670,14 @@ function afValidate_loadLayerInsert(isUpdate) {
 
     //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
-    if (!aspit.validateMailAddress($obj)) {
-        return false;
+    if ($obj.val() != "") {
+        if (!aspit.validateMailAddress($obj)) {
+            return false;
+        }
+        if (!aspit.validateMaxLength($obj, "E_mail", 50)) {
+            return false;
+        }
     }
-    if (!aspit.validateMaxLength($obj, "E_mail", 50)) {
-        return false;
-    }
-
     //チェックOK
     return true;
 }
