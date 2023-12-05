@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
                     <?php if ($userData): ?>
                         <?= h($userData['店舗名称']); ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->select('tenpo', $eigyouName, ['default' => '営業所なし']); ?>
+                        <?= $this->AspitFood->select('tenpo', $eigyouName); ?>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -76,8 +76,12 @@ use App\View\AspitFoodView;
                 <td class="cell-criteria-field">
                     <?php if ($userData): ?>
                         <?= h($userData['ﾊﾟｽﾜｰﾄﾞ']); ?>
-                        <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '1', 'readonly' => true]); ?>
-                        <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'readonly' => true]); ?>
+                        <?php if ($userData['ﾊﾟｽﾜｰﾄﾞ期限'] == null): ?>
+                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '1', disabled]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '2', disabled]); ?>
+                        <?php endif; ?>
+                        <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => h($userData['ﾊﾟｽﾜｰﾄﾞ期限']), readonly]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->text('password', 8, ['id' => 'password_loadLayerInsert', 'class' => 'numeric-8']); ?>
                         <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '1']); ?>

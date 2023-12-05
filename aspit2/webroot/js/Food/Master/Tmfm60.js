@@ -128,6 +128,23 @@ function afOnloadOnce() { // jshint ignore:line
         const isUpdate = $(this).data("isUpdate");
         asOnClick_insertRecord(isUpdate);
     });
+
+    /*--------------------
+     * セレクトボックスDeferredインタフェース作成
+     */
+    //店舗セレクト用
+    var $tenpo = $("#tenpo");
+    if ($tenpo.length) {
+        const tenpoCriteriaFactory = () => {
+            return {"appendZeroValue": "9999"};
+        };
+        dfd_eigyosho = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "9999", false, [{
+                value: "9999",
+                text: "営業所なし"
+            }]
+        );
+    }
+
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -537,7 +554,7 @@ function asOnClick_updateRecords(vIsStart) {
 function afValidate_updateRecords(vIsStart) {
     let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
     let xHideExist = !!$(meisaiForm.existCheckFlag).val();
-    if (!(xHideExist || xCheckExist)){
+    if (!(xHideExist || xCheckExist)) {
         alert("ユーザが選択されていません。");
         return false;
     }
@@ -632,7 +649,7 @@ function asOnClick_loadLayerInsert_2(userId) {
  */
 function afValidate_loadLayerInsert(isUpdate) {
     let $obj;
-    if (!isUpdate){
+    if (!isUpdate) {
         //会員様コード：コードチェック(最大8桁)
         $obj = $("#userId_loadLayerInsert");
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {

@@ -775,12 +775,12 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userCode', $requestData['userId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
 
         try {
             //集約結果取得
             $count = $stmt->selectCaluculateFirst();
-            if (!($count > 0)) {
+            if ($count > 0) {
                 return $count;
             }
         } catch (AspitNoRecordException $e) {
@@ -1163,11 +1163,15 @@ SELECT
 ,[WTM_仕入先ユーザ情報画面].[店舗名称]
 ,[WTM_仕入先ユーザ情報画面].[利用可否]
 ,[M_ユーザ].[ﾊﾟｽﾜｰﾄﾞ]
+,ISNULL([M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ期限],null) AS [ﾊﾟｽﾜｰﾄﾞ期限]
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
- LEFT JOIN [M_ユーザ]
+ INNER JOIN [M_ユーザ]
     ON [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
-    AND [M_ユーザ].[企業CD] = :kigyoCode
+    AND [M_ユーザ].[企業CD] = :kigyoCode_01
     AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+ LEFT JOIN [M_ﾕｰｻﾞ権限]
+    ON [M_ﾕｰｻﾞ権限].[企業CD] = :kigyoCode_02
+    AND [M_ﾕｰｻﾞ権限].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
  WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
  AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
  AND [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID] = :userId
@@ -1175,7 +1179,8 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('kigyoCode_01', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('kigyoCode_02', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('userId', $userId);
