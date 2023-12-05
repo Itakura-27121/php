@@ -763,6 +763,7 @@ SQL;
      */
     public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate)
     {
+        //登録処理
         if ($isUpdate){
             //[M_ユーザ]登録処理
             $this->insertUserRecord($requestData, $updateDateTime);
@@ -779,9 +780,19 @@ SQL;
             //有効期限設定時
             if ($requestData['pass-dayMethod'] == "2"){
                 //M_ﾕｰｻﾞ権限登録
-                $this->insertUserAuthorityRecord($requestData, $updateDateTime);
+                $seikyuModule = $this->selectSeikyuModuleRecord($requestData);
+                if ($seikyuModule){
+                    //請求DBへの登録処理
+
+                }
             }
         }else{
+            if ($requestData['availabilityMethod'] == "1"){
+                //[M_ユーザ]更新処理
+                $this->updateUserRecord($requestData, $updateDateTime);
+            }elseif ($requestData['availabilityMethod'] == "2"){
+
+            }
 
         }
         return $rowCount;
@@ -1024,30 +1035,36 @@ SQL;
      * 請求モジュールを含むか判定処理
      *
      * @param  array $requestData 画面からのリクエストデータ
-     * @return string PDAﾒﾆｭｰ区分
+     * @return bool true:レコードあり　false:レコードなし
      */
-    public function selectSeikyuModuleRecord(array $requestData): string
+    public function selectSeikyuModuleRecord(array $requestData): bool
+    {
+        //TODO請求DB登録
+    }
+
+    /**
+     * [M_ユーザ].[ﾕｰｻﾞ名],[ﾒｰﾙｱﾄﾞﾚｽ]を更新する処理。
+     *
+     * @param array $requestData
+     * @param string $updateDateTime [L_アップロードログF].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateUserRecord(array $requestData,string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 1 [企業CD]
-FROM [M_ﾒﾆｭｰ管理]
+UPDATE [M_ユーザ] SET
+ [ﾕｰｻﾞ名] = :username
+ ,[ﾒｰﾙｱﾄﾞﾚｽ] = :mailAddress
  WHERE [企業CD] = :kigyoCode
- AND [ﾕｰｻﾞID] = :userId
- AND EXISTS
-	(SELECT *
-	FROM [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
-	 WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
-	 AND [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 29
-	)
+    AND [ﾕｰｻﾞID] = :
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userId', $this->$requestData['userId']);
-
-        //１項目取得
-        return $stmt->selectFirstData();
+        $stmt->bindStrValue('username', $requestData['userName']);
+        $stmt->bindStrValue('mailAddress', $requestData['mailAddress']);
+        //UPDATE実行
+        $stmt->executeSql();
     }
     //endregion
 
@@ -1080,9 +1097,9 @@ SELECT
     ON [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
     AND [M_ユーザ].[企業CD] = :kigyoCode
     AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [ﾕｰｻﾞID] = :selectorUserCode
+ WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
+ AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
+ AND [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID] = :selectorUserCode
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
@@ -1114,7 +1131,7 @@ SQL;
 SELECT
  [営業所名称]
  FROM [M_仕入先営業所] WITH(NOLOCK)
- WHERE [仕入先] = :kigyoCode
+ WHERE [仕入先CD] = :kigyoCode
  ORDER BY [営業所CD]
 SQL;
         //プリペアドステートメント
