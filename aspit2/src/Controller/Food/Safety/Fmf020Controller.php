@@ -85,6 +85,7 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 初期表示。
      *
+     * 引継ぎパラメータについて。
      * ・mode                    : 閲覧機能は更新処理が不可。承認機能は承認処理と却下処理が可能。
      * ・gyoshaCode              : 商品情報に紐づく業者CD
      * ・kigyoCode               : 商品情報に紐づく企業CD（_企業テーブルから参照）
@@ -94,8 +95,8 @@ class Fmf020Controller extends BaseAspitSafetyController
      * ・shiiresakiCode          : 食材マスタに紐づく仕入先CD（業者CD）、企業食材マスタより引継ぎ
      * ・shiiresakiShokuzaiCode  : 食材マスタに紐づく仕入先食材CD（業者食材CD）、企業食材マスタより引継ぎ
      * ・itfCode                 : ITFコード、企業食材マスタより引継ぎ
-     * ・hideQualityFlg          : 品質非公開ﾌﾗｸﾞ
-     * ・hidePriceFlg            : 価格非公開ﾌﾗｸﾞ
+     * ・hideQualityFlg          : 品質非公開ﾌﾗｸﾞ、企業用の機能から引き継ぎ
+     * ・hidePriceFlg            : 価格非公開ﾌﾗｸﾞ、企業用の機能から引き継ぎ
      * ・approvedRequestId       : 承認依頼ID、承認一覧から引継ぎ
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/index で呼ばれる。
@@ -220,9 +221,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_OUTPUT', 'fmf020', 'loadLayerOutput');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'fmf020', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'fmf020', 'waitDownload');
+            //Js側でも判定したい定数
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
-            //Js側でも判定したい定数
             $this->addJsStringParameter('MODE_REFER', Fmf020Define::MODE_REFER);
             $this->addJsStringParameter('MODE_SHONIN', Fmf020Define::MODE_SHONIN);
             $this->addJsStringParameter('VIEW_TYPE_REFER', Fmf020Define::VIEW_TYPE_REFER);
@@ -248,14 +249,14 @@ class Fmf020Controller extends BaseAspitSafetyController
     //region FDB情報取得メソッド
 
     /**
-     * 商品情報再表示HTML読み込み処理。
+     * FDB情報再表示HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadData で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-data で呼ばれる。
      */
     public function loadData()
     {
-        $this->logger->operation('商品情報再表示HTML読み込み処理');
-        $this->logger->debug('Fmf020Controller->loadData：商品情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('FDB情報再表示HTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadData：FDB情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
@@ -300,7 +301,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
 
-            //・画面右側の商品情報の参照元テーブルを特定する。
+            //・画面右側：FDB情報の参照元テーブルを特定する。
             //-- 承認モードかつ確認画面 or 更新時かつ入力画面
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
                 || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
@@ -309,8 +310,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //参照無し
                 $requestData['typeTypeOfRight'] = '';
             }
-            //・承認前テーブルを参照元とするかどうか判定する
-            //-- 画面右側の商品情報取得時 or 完了画面
+            //・画面左側：承認前テーブルを参照元とするかどうか判定する
+            //-- 画面右側のFDB情報取得時 or 完了画面
             if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 $requestData['isGetUnapproved'] = '1';
             } else {
@@ -384,7 +385,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         //承認モード時は、承認履歴を元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
                     } else {
-                        //商品情報更新時は、M_FDB承認ルートを元に取得
+                        //FDB情報更新時は、M_FDB承認ルートを元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
                     }
                 }
@@ -671,7 +672,7 @@ HTML;
     /**
      * FDB情報取得処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/getFdbInfo で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/get-fdb-info で呼ばれる。
      */
     public function getFdbInfo()
     {
@@ -714,7 +715,7 @@ HTML;
     /**
      * FDB情報ワーク更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-work-record で呼ばれる。
      */
     public function updateWorkRecord()
     {
@@ -766,7 +767,7 @@ HTML;
     /**
      * FDB情報ワーク削除処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteWorkRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/delete-work-record で呼ばれる。
      */
     public function deleteWorkRecord()
     {
@@ -816,7 +817,7 @@ HTML;
     /**
      * FDB情報ワーク一括更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecords で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-work-records で呼ばれる。
      */
     public function updateWorkRecords()
     {
@@ -870,7 +871,7 @@ HTML;
     /**
      * 入力チェック待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/waitValidate で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/wait-validate で呼ばれる。
      */
     public function waitValidate()
     {
@@ -922,7 +923,7 @@ HTML;
     /**
      * 公開設定ワーク更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkPublish で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-work-publish で呼ばれる。
      */
     public function updateWorkPublish()
     {
@@ -963,7 +964,7 @@ HTML;
     /**
      * 一時保存処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateTemporary で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-temporary で呼ばれる。
      */
     public function updateTemporary()
     {
@@ -1032,7 +1033,7 @@ HTML;
     /**
      * 一時保存データ削除処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteTempRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/delete-temp-record で呼ばれる。
      */
     public function deleteTempRecord()
     {
@@ -1070,7 +1071,7 @@ HTML;
     /**
      * 更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-record で呼ばれる。
      */
     public function updateRecord()
     {
@@ -1158,7 +1159,7 @@ HTML;
     /**
      * 削除処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteRecords で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/delete-records で呼ばれる。
      */
     public function deleteRecords()
     {
@@ -1191,7 +1192,7 @@ HTML;
     /**
      * 確認処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateConfirm で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-confirm で呼ばれる。
      */
     public function updateConfirm()
     {
@@ -1230,7 +1231,7 @@ HTML;
     /**
      * 承認処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateShonin で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-shonin で呼ばれる。
      */
     public function updateShonin()
     {
@@ -1272,7 +1273,7 @@ HTML;
     /**
      * 却下処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateReject で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-reject で呼ばれる。
      */
     public function updateReject()
     {
@@ -1313,7 +1314,7 @@ HTML;
     /**
      * 公開設定更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updatePublish で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-publish で呼ばれる。
      */
     public function updatePublish()
     {
@@ -1357,7 +1358,7 @@ HTML;
     /**
      * 表入力レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerTable で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-table で呼ばれる。
      */
     public function loadLayerTable()
     {
@@ -1480,7 +1481,7 @@ HTML;
     /**
      * ITFコード選択HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerChoiceItf で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-choice-itf で呼ばれる。
      */
     public function loadLayerChoiceItf()
     {
@@ -1521,7 +1522,7 @@ HTML;
      *
      * 無条件にHTML返すだけなので特に処理なし。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerReject で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-reject で呼ばれる。
      */
     public function loadLayerReject()
     {
@@ -1531,7 +1532,7 @@ HTML;
     /**
      * 画像登録レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerImage で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-image で呼ばれる。
      */
     public function loadLayerImage()
     {
@@ -1650,7 +1651,7 @@ HTML;
     /**
      * 規格書出力レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerOutput で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-output で呼ばれる。
      */
     public function loadLayerOutput()
     {
@@ -1678,7 +1679,7 @@ HTML;
     /**
      * 規格書出力バッチ実行処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/kickExeDownload で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/kick-exe-download で呼ばれる。
      *
      * @throws AspitException DBエラー発生時
      */
@@ -1757,7 +1758,7 @@ HTML;
     /**
      * 規格書ダウンロード待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/waitDownload で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/wait-download で呼ばれる。
      */
     public function waitDownload()
     {
