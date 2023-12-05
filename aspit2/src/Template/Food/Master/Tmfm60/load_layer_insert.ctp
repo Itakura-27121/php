@@ -51,7 +51,7 @@ use App\View\AspitFoodView;
                             <?php if ($userData): ?>
                                 <?= h($userData['店舗名称']); ?>
                             <?php else: ?>
-                                <?= $this->AspitFood->select('tenpo-name', $eigyouName, ['id' => 'TenpoName_loadLayerInsert', 'class' => 'numeric-8', 'default' => '営業所なし']); ?>
+                                <?= $this->AspitFood->select('tenpo-name', $eigyouName, ['default' => '営業所なし']); ?>
                             <?php endif; ?>
                         </td>
                     </tr>

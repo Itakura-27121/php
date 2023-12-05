@@ -382,21 +382,25 @@ UPDATE [WTM_仕入先ユーザ情報画面] SET
  [選択] = :isCheck
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
+ AND [ﾕｰｻﾞID] = :userId
 SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
+        if (array_key_exists('detailCount', $requestData)) {
+            $maxKey = (int)$requestData['detailCount'];
             for ($key = 0; $key <= $maxKey; $key++) {
+                if (array_key_exists('checkFlag_' . $key, $requestData)) {
                 //行番号の情報があるレコードを１行ずつ更新する
                 $requestData += [
-                    'checkFlag_' . $key => '0',
+                    'checkFlag_' . $key => '1',
+                    'userId_' . $key => '1',
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
+
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('isCheck', $requestData['checkFlag_' . $key]);
+                    $stmt->bindIntValue('userId', $requestData['userId_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -602,9 +606,10 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
         //更新処理
         $stmt->executeSql();
@@ -711,9 +716,10 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
         //更新処理
         $stmt->executeSql();
