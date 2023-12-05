@@ -1223,7 +1223,7 @@ FROM
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN 1 ELSE 2
             END
-        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN 1
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN 2
         WHEN 次承認段階.[承認段階] IS NOT NULL THEN 0
     END AS 商品情報取得フラグ
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
