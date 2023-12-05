@@ -245,7 +245,216 @@ class Fmf020Controller extends BaseAspitSafetyController
         }
     }
 
-    //region privateメソッド
+    //region FDB情報取得メソッド
+
+    /**
+     * 商品情報再表示HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadData で呼ばれる。
+     */
+    public function loadData()
+    {
+        $this->logger->operation('商品情報再表示HTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadData：商品情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+
+        $requestData = $this->request->getData();
+        $requestData += [
+            'viewType'           => '',
+            'currentStep'        => 0,
+            'command'            => '',
+            'createDateTime'     => '',
+            'shoninRouteCode'    => '',
+            'typeTypeOfRight'    => '',
+            'isGetUnapproved'    => '',
+            'showItfChoiceLayer' => '',
+        ];
+
+        //FDB情報アイテムクラス
+        $fdbShohin = null;
+        $fdbItf = null;
+        $fdbUchiwake = null;
+        $fdbImage = null;
+
+        //ITFコードリスト、内訳商品のメーカープライベートコードリスト
+        $itfCodeList = [];
+        $uchiwakeCodeList = [];
+
+        //承認ルート
+        $shoninRouteCodeList = [];
+
+        //一時保存、公開設定リスト
+        $tempList = [];
+        $workList = [];
+        $publishList = [];
+
+        try {
+            //・エラー時に結果コードを上書きする
+            $resultCode = CODE_SUCCESSFUL;
+
+            //・メーカー情報取得
+            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
+            //・次のVIEWタイプとステップを取得する
+            [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
+
+            //・画面右側の商品情報の参照元テーブルを特定する。
+            //-- 承認モードかつ確認画面 or 更新時かつ入力画面
+            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
+                || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
+            } else {
+                //参照無し
+                $requestData['typeTypeOfRight'] = '';
+            }
+            //・承認前テーブルを参照元とするかどうか判定する
+            //-- 画面右側の商品情報取得時 or 完了画面
+            if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                $requestData['isGetUnapproved'] = '1';
+            } else {
+                $requestData['isGetUnapproved'] = '';
+            }
+
+            //・一時保存データ読込画面の表示
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
+                //-- 一時保存データの取得
+                $tempList = $dao->selectTMPFdbInfo($requestData, $makerInfo);
+                //-- 未更新データの取得
+                $workList = $dao->selectWMFdbInfo($requestData, $makerInfo);
+            }
+
+            //・入力画面表示時にワークの登録
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                $createDateTime = $requestData['createDateTime'];
+                if ($createDateTime === '') {
+                    $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                    //・トランザクションテーブルの更新
+                    $this->transaction(function () use ($dao, $requestData, $makerInfo, $createDateTime) {
+                        $dao->insertWorkRecords($requestData, $makerInfo, $createDateTime);
+                    }, $dao->getConnectionNo());
+
+                    //・以降はこの作成日時でWMを参照する
+                    $requestData['createDateTime'] = $createDateTime;
+                }
+            }
+
+            //・参照画面／入力画面／確認画面／完了画面の表示
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER ||
+                $nextViewType === Fmf020Define::VIEW_TYPE_INPUT ||
+                $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM ||
+                $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+
+                //・表示項目絞り込み
+                $checkList = array_filter(array_keys($requestData), function ($key) {
+                    return strpos($key, 'checkFilter_') === 0;
+                });
+                if (!$this->notEmpty($checkList)) {
+                    //初回チェック状態
+                    $requestData += [
+                        'checkFilter_gyomuBase'    => '1',
+                        'checkFilter_gyomuQuality' => '1',
+                        'checkFilter_homeBase'     => '',
+                        'checkFilter_homeQuality'  => '',
+                        'checkFilter_liquorBase'   => '',
+                        'checkFilter_required'     => '',
+                        'checkFilter_none'         => '',
+                        'checkFilter_pits'         => '',
+                    ];
+                }
+
+                //・商品情報用アイテムクラスを取得
+                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
+                //・ITF情報用アイテムクラスを取得
+                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo);
+                //・内訳情報用アイテムクラスを取得
+                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
+                //・画像情報用アイテムクラスを取得
+                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo);
+
+                //・ITFコードリスト、内訳商品のメーカープライベートコードリスト
+                $itfCodeList = $dao->selectItfCodeList($requestData);
+                $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
+
+                //・承認ルートを取得
+                if ($requestData['existShoninUseFlg']) {
+                    if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
+                        //承認モード時は、承認履歴を元に取得
+                        $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
+                    } else {
+                        //商品情報更新時は、M_FDB承認ルートを元に取得
+                        $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
+                    }
+                }
+
+                //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
+                if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                    $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1;
+                }
+            }
+
+            //・公開設定画面の表示
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_PUBLISH) {
+                //・M_企業の抽出条件
+                $criteria = [
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate(),
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
+                ];
+                if (!$requestData['isMaker']) {
+                    //メーカー判定でない場合（コマンドボタンからの遷移）、企業選択のみ可能
+                    $publishList = $dao->selectFdbPublishListForShiiresaki($requestData, $criteria);
+                } else {
+                    $publishList = $dao->selectFdbPublishList($requestData, $criteria, $makerInfo);
+                }
+            }
+
+            //・表示するレイアウトを確定
+            $requestData['viewType'] = $nextViewType;
+            $requestData['currentStep'] = $nextStep;
+            //・固定文言を取得
+            $resultMessage = $this->getResultMessage($requestData);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $nextViewType = '';
+        }
+
+        //・テンプレートの切替
+        switch ($nextViewType) {
+            case Fmf020Define::VIEW_TYPE_INPUT:
+                $this->viewBuilder()->setTemplate('load_data_input');
+                break;
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
+                $this->viewBuilder()->setTemplate('load_data_publish');
+                break;
+            case Fmf020Define::VIEW_TYPE_TEMP:
+                $this->viewBuilder()->setTemplate('load_data_temp');
+                break;
+            default:
+                $this->viewBuilder()->setTemplate('load_data_confirm');
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact(
+            'resultCode',
+            'resultMessage',
+            'requestData',
+            'fdbShohin',
+            'fdbItf',
+            'fdbUchiwake',
+            'fdbImage',
+            'tempList',
+            'workList',
+            'publishList',
+            'itfCodeList',
+            'uchiwakeCodeList',
+            'shoninRouteCodeList'
+        ));
+    }
 
     /**
      * 次のVIEWタイプ取得処理。
@@ -458,250 +667,6 @@ HTML;
         return '';
     }
 
-    /**
-     * サーバ接続情報を返却する。
-     *
-     * ※PDOでは取得できないため、SQLSrvドライバーを使用する
-     *
-     * @return array サーバ接続情報
-     * @throws AspitUnexpectedException
-     */
-    private function getServerConnectionInfo(): array
-    {
-        $connectionInformation = ConnectionNo::getConnectionInformation(ConnectionNo::STANDARD);
-        $dsnInfo = array_reduce(explode(';', $connectionInformation['dsn']),
-            function (array $carry, string $item) {
-                $array = explode('=', $item);
-                if (count($array) >= 2) {
-                    if (strContains($array[0], 'server')) {
-                        $carry['server'] = $array[1];
-                    } else if (strContains($array[0], 'database')) {
-                        $carry['database'] = $array[1];
-                    }
-                }
-                return $carry;
-            }, []);
-        $serverName = $dsnInfo['server'];
-        $connectionInfo = [
-            'Database' => $dsnInfo['database'],
-            'UID'      => $connectionInformation['user'],
-            'PWD'      => $connectionInformation['pass'],
-        ];
-        return [$serverName, $connectionInfo];
-    }
-
-    //endregion
-
-    //region FDB情報取得メソッド
-
-    /**
-     * 商品情報再表示HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadData で呼ばれる。
-     */
-    public function loadData()
-    {
-        $this->logger->operation('商品情報再表示HTML読み込み処理');
-        $this->logger->debug('Fmf020Controller->loadData：商品情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Fmf020Dao($this);
-
-        $requestData = $this->request->getData();
-        $requestData += [
-            'viewType'           => '',
-            'currentStep'        => 0,
-            'command'            => '',
-            'createDateTime'     => '',
-            'shoninRouteCode'    => '',
-            'typeTypeOfRight'    => '',
-            'isGetUnapproved'    => '',
-            'showItfChoiceLayer' => '',
-        ];
-
-        //FDB情報アイテムクラス
-        $fdbShohin = null;
-        $fdbItf = null;
-        $fdbUchiwake = null;
-        $fdbImage = null;
-
-        //ITFコードリスト、内訳商品のメーカープライベートコードリスト
-        $itfCodeList = [];
-        $uchiwakeCodeList = [];
-
-        //承認ルート
-        $shoninRouteCodeList = [];
-
-        //一時保存、公開設定リスト
-        $tempList = [];
-        $workList = [];
-        $publishList = [];
-
-        try {
-            //・エラー時に結果コードを上書きする
-            $resultCode = CODE_SUCCESSFUL;
-
-            //・メーカー情報取得
-            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-
-            //・次のVIEWタイプとステップを取得する
-            [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
-
-            //・画面右側の商品情報の参照元テーブルを特定する。
-            //-- 承認モードかつ確認画面 or 更新時かつ入力画面
-            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
-                || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
-            } else {
-                //参照無し
-                $requestData['typeTypeOfRight'] = '';
-            }
-            //・承認前テーブルを参照元とするかどうか判定する
-            //-- 画面右側の商品情報取得時 or 完了画面
-            if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                $requestData['isGetUnapproved'] = '1';
-            } else {
-                $requestData['isGetUnapproved'] = '';
-            }
-
-            //・一時保存データ読込画面の表示
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
-                //-- 一時保存データの取得
-                $tempList = $dao->selectTMPFdbInfo($requestData, $makerInfo);
-                //-- 未更新データの取得
-                $workList = $dao->selectWMFdbInfo($requestData, $makerInfo);
-            }
-
-            //・入力画面表示時にワークの登録
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                $createDateTime = $requestData['createDateTime'];
-                if ($createDateTime === '') {
-                    $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-                    //・トランザクションテーブルの更新
-                    $this->transaction(function () use ($dao, $requestData, $makerInfo, $createDateTime) {
-                        $dao->insertWorkRecords($requestData, $makerInfo, $createDateTime);
-                    }, $dao->getConnectionNo());
-
-                    //・以降はこの作成日時でWMを参照する
-                    $requestData['createDateTime'] = $createDateTime;
-                }
-            }
-
-            //・参照画面／入力画面／確認画面／完了画面の表示
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER ||
-                $nextViewType === Fmf020Define::VIEW_TYPE_INPUT ||
-                $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM ||
-                $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
-
-                //・表示項目絞り込み
-                $checkList = array_filter(array_keys($requestData), function ($key) {
-                    return strpos($key, 'checkFilter_') === 0;
-                });
-                if (!$this->notEmpty($checkList)) {
-                    //初回チェック状態
-                    $requestData += [
-                        'checkFilter_gyomuBase'    => '1',
-                        'checkFilter_gyomuQuality' => '1',
-                        'checkFilter_homeBase'     => '',
-                        'checkFilter_homeQuality'  => '',
-                        'checkFilter_liquorBase'   => '',
-                        'checkFilter_required'     => '',
-                        'checkFilter_none'         => '',
-                        'checkFilter_pits'         => '',
-                    ];
-                }
-
-                //・商品情報用アイテムクラスを取得
-                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
-                //・ITF情報用アイテムクラスを取得
-                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo);
-                //・内訳情報用アイテムクラスを取得
-                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
-                //・画像情報用アイテムクラスを取得
-                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo);
-
-                //・ITFコードリスト、内訳商品のメーカープライベートコードリスト
-                $itfCodeList = $dao->selectItfCodeList($requestData);
-                $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
-
-                //・承認ルートを取得
-                if ($requestData['existShoninUseFlg']) {
-                    if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
-                        //承認モード時は、承認履歴を元に取得
-                        $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
-                    } else {
-                        //商品情報更新時は、M_FDB承認ルートを元に取得
-                        $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
-                    }
-                }
-
-                //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
-                if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
-                    $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1;
-                }
-            }
-
-            //・公開設定画面の表示
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_PUBLISH) {
-                //・M_企業の抽出条件
-                $criteria = [
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate(),
-                    'kigyoTenpo' => $this->getKigyoTenpo(),
-                ];
-                if (!$requestData['isMaker']) {
-                    //メーカー判定でない場合（コマンドボタンからの遷移）、企業選択のみ可能
-                    $publishList = $dao->selectFdbPublishListForShiiresaki($requestData, $criteria);
-                } else {
-                    $publishList = $dao->selectFdbPublishList($requestData, $criteria, $makerInfo);
-                }
-            }
-
-            //・表示するレイアウトを確定
-            $requestData['viewType'] = $nextViewType;
-            $requestData['currentStep'] = $nextStep;
-            //・固定文言を取得
-            $resultMessage = $this->getResultMessage($requestData);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $nextViewType = '';
-        }
-
-        //・テンプレートの切替
-        switch ($nextViewType) {
-            case Fmf020Define::VIEW_TYPE_INPUT:
-                $this->viewBuilder()->setTemplate('load_data_input');
-                break;
-            case Fmf020Define::VIEW_TYPE_PUBLISH:
-                $this->viewBuilder()->setTemplate('load_data_publish');
-                break;
-            case Fmf020Define::VIEW_TYPE_TEMP:
-                $this->viewBuilder()->setTemplate('load_data_temp');
-                break;
-            default:
-                $this->viewBuilder()->setTemplate('load_data_confirm');
-        }
-
-        //・画面固有View変数の初期化
-        $this->set(compact(
-            'resultCode',
-            'resultMessage',
-            'requestData',
-            'fdbShohin',
-            'fdbItf',
-            'fdbUchiwake',
-            'fdbImage',
-            'tempList',
-            'workList',
-            'publishList',
-            'itfCodeList',
-            'uchiwakeCodeList',
-            'shoninRouteCodeList'
-        ));
-    }
 
     /**
      * FDB情報取得処理。
@@ -1648,6 +1613,38 @@ HTML;
         $this->response->withType('json');
         //結果返却
         $this->set($resultData);
+    }
+
+    /**
+     * サーバ接続情報を返却する。
+     *
+     * ※PDOでは取得できないため、SQLSrvドライバーを使用する
+     *
+     * @return array サーバ接続情報
+     * @throws AspitUnexpectedException
+     */
+    private function getServerConnectionInfo(): array
+    {
+        $connectionInformation = ConnectionNo::getConnectionInformation(ConnectionNo::STANDARD);
+        $dsnInfo = array_reduce(explode(';', $connectionInformation['dsn']),
+            function (array $carry, string $item) {
+                $array = explode('=', $item);
+                if (count($array) >= 2) {
+                    if (strContains($array[0], 'server')) {
+                        $carry['server'] = $array[1];
+                    } else if (strContains($array[0], 'database')) {
+                        $carry['database'] = $array[1];
+                    }
+                }
+                return $carry;
+            }, []);
+        $serverName = $dsnInfo['server'];
+        $connectionInfo = [
+            'Database' => $dsnInfo['database'],
+            'UID'      => $connectionInformation['user'],
+            'PWD'      => $connectionInformation['pass'],
+        ];
+        return [$serverName, $connectionInfo];
     }
 
     /**
