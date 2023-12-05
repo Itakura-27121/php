@@ -85,7 +85,19 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 初期表示。
      *
-     * TODO 引継ぎ値について詳細を記載
+     * 引継ぎパラメータについて。
+     * ・mode                    : 閲覧機能は更新処理が不可。承認機能は承認処理と却下処理が可能。
+     * ・gyoshaCode              : 商品情報に紐づく業者CD
+     * ・kigyoCode               : 商品情報に紐づく企業CD（_企業テーブルから参照）
+     * ・makerCode               : 商品情報に紐づくメーカーコード
+     * ・makerPrivateCode        : 商品情報に紐づくメーカープライベートコード
+     * ・commonShohinCode        : 商品情報に紐づく共通商品コード
+     * ・shiiresakiCode          : 食材マスタに紐づく仕入先CD（業者CD）、企業食材マスタより引継ぎ
+     * ・shiiresakiShokuzaiCode  : 食材マスタに紐づく仕入先食材CD（業者食材CD）、企業食材マスタより引継ぎ
+     * ・itfCode                 : ITFコード、企業食材マスタより引継ぎ
+     * ・hideQualityFlg          : 品質非公開ﾌﾗｸﾞ、企業用の機能から引き継ぎ
+     * ・hidePriceFlg            : 価格非公開ﾌﾗｸﾞ、企業用の機能から引き継ぎ
+     * ・approvedRequestId       : 承認依頼ID、承認一覧から引継ぎ
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/index で呼ばれる。
      */
@@ -105,67 +117,18 @@ class Fmf020Controller extends BaseAspitSafetyController
             $requestData = $this->request->getData();
             $requestData += [
                 'mode'                   => Fmf020Define::MODE_NORMAL,
-                'kigyoCode'              => '0',
                 'gyoshaCode'             => '0',
+                'kigyoCode'              => '0',
                 'makerCode'              => '',
                 'makerPrivateCode'       => '',
                 'commonShohinCode'       => '',
-                'itfCode'                => '',
                 'shiiresakiCode'         => '0',
                 'shiiresakiShokuzaiCode' => '',
+                'itfCode'                => '',
                 'hideQualityFlg'         => '0',
                 'hidePriceFlg'           => '0',
                 'approvedRequestId'      => '0',
             ];
-
-            //TODO ↓テストデータ
-            switch ($this->getAspitSession()->workUserType()) {
-                case UserType::MAKER:
-                    //・承認確認
-                    //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                    //$requestData['approvedRequestId'] = '1527';
-                    //$requestData['makerCode'] = '5252611';
-                    //$requestData['makerPrivateCode'] = '111297900';
-                    //$requestData['commonShohinCode'] = '0000000000000';
-                    //$requestData['itfCode'] = 'AAAAAAAAAAA';
-                    //$requestData['shiiresakiShokuzaiCode'] = 'AAAAAAAAAAA';
-                    //$requestData['mode'] = Fmf020Define::MODE_REFER;
-                    //$requestData['approvedRequestId'] = '1529';
-                    //$requestData['makerCode'] = '5252611';
-                    //$requestData['makerPrivateCode'] = '2023120100001';
-                    //$requestData['commonShohinCode'] = '0000000000000';
-                    //・ITF確認
-                    //$requestData['makerCode'] = '4901004';
-                    //$requestData['makerPrivateCode'] = 'H2208';
-                    //$requestData['commonShohinCode'] = '4904230025559';
-                    //・内訳確認
-                    //$requestData['makerCode'] = '4901411';
-                    //$requestData['makerPrivateCode'] = '018245';
-                    //$requestData['commonShohinCode'] = '4901411099361';
-                    //・画像確認
-                    //$requestData['makerCode'] = '4901001';
-                    //$requestData['makerPrivateCode'] = '185003F000';
-                    //$requestData['commonShohinCode'] = '4901001019700';
-                    //・公開設定確認
-                    //$requestData['makerCode'] = '5252611';
-                    //$requestData['makerPrivateCode'] = '185003F000';
-                    //$requestData['commonShohinCode'] = '4901001019700';
-                    break;
-                case UserType::SHIIRE:
-                    //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
-                    //$requestData['makerCode'] = '8232001';
-                    //$requestData['makerPrivateCode'] = '0000000000000';
-                    //$requestData['commonShohinCode'] = '0000000000000';
-                    //requestData['gyoshaCode'] = '52526';
-                    //$requestData['makerCode'] = '4901001';
-                    //$requestData['makerPrivateCode'] = '185003F000';
-                    //$requestData['commonShohinCode'] = '4901001019700';
-                    break;
-                default:
-                    //$requestData['shiiresakiCode'] = '52526';
-                    //$requestData['shiiresakiShokuzaiCode'] = '0002-1';
-            }
-            //TODO ↑テストデータ
 
             //・モード毎の事前チェックを実施
             switch ($requestData['mode']) {
@@ -258,9 +221,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_OUTPUT', 'fmf020', 'loadLayerOutput');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'fmf020', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'fmf020', 'waitDownload');
+            //Js側でも判定したい定数
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
-            //Js側でも判定したい定数
             $this->addJsStringParameter('MODE_REFER', Fmf020Define::MODE_REFER);
             $this->addJsStringParameter('MODE_SHONIN', Fmf020Define::MODE_SHONIN);
             $this->addJsStringParameter('VIEW_TYPE_REFER', Fmf020Define::VIEW_TYPE_REFER);
@@ -283,15 +246,17 @@ class Fmf020Controller extends BaseAspitSafetyController
         }
     }
 
+    //region FDB情報取得メソッド
+
     /**
-     * 商品情報再表示HTML読み込み処理。
+     * FDB情報再表示HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadData で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-data で呼ばれる。
      */
     public function loadData()
     {
-        $this->logger->operation('商品情報再表示HTML読み込み処理');
-        $this->logger->debug('Fmf020Controller->loadData：商品情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('FDB情報再表示HTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadData：FDB情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
@@ -336,7 +301,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
 
-            //・画面右側の商品情報の参照元テーブルを特定する。
+            //・画面右側：FDB情報の参照元テーブルを特定する。
             //-- 承認モードかつ確認画面 or 更新時かつ入力画面
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
                 || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
@@ -345,8 +310,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //参照無し
                 $requestData['typeTypeOfRight'] = '';
             }
-            //・承認前テーブルを参照元とするかどうか判定する
-            //-- 画面右側の商品情報取得時 or 完了画面
+            //・画面左側：承認前テーブルを参照元とするかどうか判定する
+            //-- 画面右側のFDB情報取得時 or 完了画面
             if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 $requestData['isGetUnapproved'] = '1';
             } else {
@@ -420,7 +385,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         //承認モード時は、承認履歴を元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
                     } else {
-                        //商品情報更新時は、M_FDB承認ルートを元に取得
+                        //FDB情報更新時は、M_FDB承認ルートを元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
                     }
                 }
@@ -491,47 +456,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             'shoninRouteCodeList'
         ));
     }
-
-    /**
-     * FDB情報取得処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/getFdbInfo で呼ばれる。
-     */
-    public function getFdbInfo()
-    {
-        $this->logger->operation('FDB情報取得処理');
-        $this->logger->debug('Fmf020Controller->getFdbInfo：FDB情報取得処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Fmf020Dao($this);
-
-        $requestData = $this->request->getData();
-
-        $dataList = [];
-        try {
-            //・メーカ―情報取得
-            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-
-            //・FDB情報を取得
-            $fdbData = $dao->selectFdbInfoItem($requestData['masterKeyCode'], $requestData, $makerInfo);
-
-            //・Jsに渡す登録値リスト
-            $dataList = $fdbData->getFdbDataKeyValueList();
-
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage($resultCode);
-        } catch (AspitDatabaseException $e) {
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-
-        //返却形式をJSON指定
-        $this->response->withType('json');
-        //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'dataList'));
-    }
-
-    //region privateメソッド
 
     /**
      * 次のVIEWタイプ取得処理。
@@ -744,79 +668,54 @@ HTML;
         return '';
     }
 
-    /**
-     * サーバ接続情報を返却する。
-     *
-     * ※PDOでは取得できないため、SQLSrvドライバーを使用する
-     *
-     * @return array サーバ接続情報
-     * @throws AspitUnexpectedException
-     */
-    private function getServerConnectionInfo(): array
-    {
-        $connectionInformation = ConnectionNo::getConnectionInformation(ConnectionNo::STANDARD);
-        $dsnInfo = array_reduce(explode(';', $connectionInformation['dsn']),
-            function (array $carry, string $item) {
-                $array = explode('=', $item);
-                if (count($array) >= 2) {
-                    if (strContains($array[0], 'server')) {
-                        $carry['server'] = $array[1];
-                    } else if (strContains($array[0], 'database')) {
-                        $carry['database'] = $array[1];
-                    }
-                }
-                return $carry;
-            }, []);
-        $serverName = $dsnInfo['server'];
-        $connectionInfo = [
-            'Database' => $dsnInfo['database'],
-            'UID'      => $connectionInformation['user'],
-            'PWD'      => $connectionInformation['pass'],
-        ];
-        return [$serverName, $connectionInfo];
-    }
-    //endregion
-
-    //region update/deleteメソッド
 
     /**
-     * 一時保存データ削除処理。
+     * FDB情報取得処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteTempRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/get-fdb-info で呼ばれる。
      */
-    public function deleteTempRecord()
+    public function getFdbInfo()
     {
-        $this->logger->operation('一時保存データ削除処理');
-        $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('FDB情報取得処理');
+        $this->logger->debug('Fmf020Controller->getFdbInfo：FDB情報取得処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
+
         $requestData = $this->request->getData();
 
-        //・更新処理
+        $dataList = [];
         try {
-            //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
-                //・一時保存削除
-                $dao->deleteRecordsByTemp($requestData);
-            }, $dao->getConnectionNo());
+            //・メーカ―情報取得
+            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
-            $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理成功');
+            //・FDB情報を取得
+            $fdbData = $dao->selectFdbInfoItem($requestData['masterKeyCode'], $requestData, $makerInfo);
+
+            //・Jsに渡す登録値リスト
+            $dataList = $fdbData->getFdbDataKeyValueList();
+
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->deleteTempRecord：一時保存データ削除処理エラー', $e);
+            $resultMessage = $this->getMessage($resultCode);
+        } catch (AspitDatabaseException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+
+        //返却形式をJSON指定
+        $this->response->withType('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'dataList'));
     }
+
+    //endregion
+
+    //region ワークテーブル操作メソッド
 
     /**
      * FDB情報ワーク更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-work-record で呼ばれる。
      */
     public function updateWorkRecord()
     {
@@ -866,9 +765,59 @@ HTML;
     }
 
     /**
+     * FDB情報ワーク削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/delete-work-record で呼ばれる。
+     */
+    public function deleteWorkRecord()
+    {
+        $this->logger->operation('FDB情報ワーク削除処理');
+        $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
+        $itfCodeList = [];
+        $uchiwakeCodeList = [];
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                //・ワーク削除
+                $dao->deleteWorkRecord($requestData);
+            }, $dao->getConnectionNo());
+
+            //・セレクトボックスのリストを取得しなおす
+            switch ($requestData['masterKeyCode']) {
+                case MasterKeyCode::ITF:
+                    $itfCodeList = $dao->selectItfCodeList($requestData);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
+                    break;
+                default:
+                    break;
+            }
+
+            $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'itfCodeList', 'uchiwakeCodeList'));
+    }
+
+    /**
      * FDB情報ワーク一括更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecords で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-work-records で呼ばれる。
      */
     public function updateWorkRecords()
     {
@@ -922,7 +871,7 @@ HTML;
     /**
      * 入力チェック待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/waitValidate で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/wait-validate で呼ばれる。
      */
     public function waitValidate()
     {
@@ -972,59 +921,9 @@ HTML;
     }
 
     /**
-     * FDB情報ワーク削除処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteWorkRecord で呼ばれる。
-     */
-    public function deleteWorkRecord()
-    {
-        $this->logger->operation('FDB情報ワーク削除処理');
-        $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Fmf020Dao($this);
-        $requestData = $this->request->getData();
-
-        //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
-        $itfCodeList = [];
-        $uchiwakeCodeList = [];
-
-        //・更新処理
-        try {
-            //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
-                //・ワーク削除
-                $dao->deleteWorkRecord($requestData);
-            }, $dao->getConnectionNo());
-
-            //・セレクトボックスのリストを取得しなおす
-            switch ($requestData['masterKeyCode']) {
-                case MasterKeyCode::ITF:
-                    $itfCodeList = $dao->selectItfCodeList($requestData);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                    $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
-                    break;
-                default:
-                    break;
-            }
-
-            $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'itfCodeList', 'uchiwakeCodeList'));
-    }
-
-    /**
      * 公開設定ワーク更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkPublish で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-work-publish で呼ばれる。
      */
     public function updateWorkPublish()
     {
@@ -1063,9 +962,116 @@ HTML;
     }
 
     /**
+     * 一時保存処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-temporary で呼ばれる。
+     */
+    public function updateTemporary()
+    {
+        $this->logger->operation('一時保存処理');
+        $this->logger->debug('Fmf020Controller->updateTemporary：一時保存処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        $primaryKeys = [];
+
+        //・作成日時
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+        //・更新処理
+        try {
+            //・登録予定の主キーをTMPテーブル用に持ち替える。
+            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
+            switch ($this->getAspitSession()->workUserType()) {
+                case UserType::MAKER:
+                    $primaryKeys['gyoshaCode'] = '0';
+                    $primaryKeys['kigyoCode'] = '0';
+                    break;
+                case UserType::SHIIRE:
+                    //$primaryKeys['gyoshaCode'] は、そのまま。
+                    $primaryKeys['kigyoCode'] = '0';
+                    break;
+                default:
+                    $primaryKeys['gyoshaCode'] = '0';
+                    $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
+                    break;
+            }
+
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys, $createDateTime) {
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
+                //・入力画面からの一時保存はワークを更新
+                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+                    $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
+                }
+                //・テンポラリ一括更新
+                return $dao->updateRecordsByTemporary($requestData, $primaryKeys, $makerInfo, $createDateTime);
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf020Controller->updateTemporary：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf020Controller->updateTemporary：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateTemporary：一時保存処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'primaryKeys'));
+    }
+
+    /**
+     * 一時保存データ削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/delete-temp-record で呼ばれる。
+     */
+    public function deleteTempRecord()
+    {
+        $this->logger->operation('一時保存データ削除処理');
+        $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                //・一時保存削除
+                $dao->deleteRecordsByTemp($requestData);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteTempRecord：一時保存データ削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    //endregion
+
+    //region マスタテーブル操作メソッド
+
+    /**
      * 更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-record で呼ばれる。
      */
     public function updateRecord()
     {
@@ -1151,9 +1157,42 @@ HTML;
     }
 
     /**
+     * 削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/delete-records で呼ばれる。
+     */
+    public function deleteRecords()
+    {
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Fmf020Controller->deleteRecords：削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・一括削除
+                $dao->deleteRecords($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
+            $resultCode = CODE_DELETE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteRecords：削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * 確認処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateConfirm で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-confirm で呼ばれる。
      */
     public function updateConfirm()
     {
@@ -1190,151 +1229,9 @@ HTML;
     }
 
     /**
-     * 一時保存処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateTemporary で呼ばれる。
-     */
-    public function updateTemporary()
-    {
-        $this->logger->operation('一時保存処理');
-        $this->logger->debug('Fmf020Controller->updateTemporary：一時保存処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Fmf020Dao($this);
-        $requestData = $this->request->getData();
-
-        $primaryKeys = [];
-
-        //・作成日時
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-        //・更新処理
-        try {
-            //・登録予定の主キーをTMPテーブル用に持ち替える。
-            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
-            switch ($this->getAspitSession()->workUserType()) {
-                case UserType::MAKER:
-                    $primaryKeys['gyoshaCode'] = '0';
-                    $primaryKeys['kigyoCode'] = '0';
-                    break;
-                case UserType::SHIIRE:
-                    //$primaryKeys['gyoshaCode'] は、そのまま。
-                    $primaryKeys['kigyoCode'] = '0';
-                    break;
-                default:
-                    $primaryKeys['gyoshaCode'] = '0';
-                    $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
-                    break;
-            }
-
-            //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys, $createDateTime) {
-                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-
-                //・入力画面からの一時保存はワークを更新
-                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
-                }
-                //・テンポラリ一括更新
-                return $dao->updateRecordsByTemporary($requestData, $primaryKeys, $makerInfo, $createDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateTemporary：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf020Controller->updateTemporary：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateTemporary：一時保存処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'primaryKeys'));
-    }
-
-    /**
-     * 削除処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteRecords で呼ばれる。
-     */
-    public function deleteRecords()
-    {
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Fmf020Controller->deleteRecords：削除処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Fmf020Dao($this);
-        $requestData = $this->request->getData();
-
-        //・更新処理
-        try {
-            //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //・一括削除
-                $dao->deleteRecords($requestData, $updateDateTime);
-            }, $dao->getConnectionNo());
-            $resultCode = CODE_DELETE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->deleteRecords：削除処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 公開設定更新処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updatePublish で呼ばれる。
-     */
-    public function updatePublish()
-    {
-        $this->logger->operation('公開設定更新処理');
-        $this->logger->debug('Fmf020Controller->updatePublish：公開設定更新処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Fmf020Dao($this);
-        $requestData = $this->request->getData();
-        $requestData += [
-            'checkKigyo'  => [],
-            'checkGyosha' => [],
-        ];
-
-        //・更新処理
-        try {
-            //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-
-                //・公開設定更新処理
-                $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updatePublish：公開設定更新処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
      * 承認処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateShonin で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-shonin で呼ばれる。
      */
     public function updateShonin()
     {
@@ -1376,7 +1273,7 @@ HTML;
     /**
      * 却下処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateReject で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-reject で呼ばれる。
      */
     public function updateReject()
     {
@@ -1414,13 +1311,54 @@ HTML;
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+    /**
+     * 公開設定更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/update-publish で呼ばれる。
+     */
+    public function updatePublish()
+    {
+        $this->logger->operation('公開設定更新処理');
+        $this->logger->debug('Fmf020Controller->updatePublish：公開設定更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'checkKigyo'  => [],
+            'checkGyosha' => [],
+        ];
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
+                //・公開設定更新処理
+                $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updatePublish：公開設定更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
     //endregion
 
-    //region loadLayerメソッド
+    //region レイヤ処理メソッド
+
     /**
      * 表入力レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerTable で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-table で呼ばれる。
      */
     public function loadLayerTable()
     {
@@ -1543,9 +1481,7 @@ HTML;
     /**
      * ITFコード選択HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerChoiceItf で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-choice-itf で呼ばれる。
      */
     public function loadLayerChoiceItf()
     {
@@ -1560,24 +1496,43 @@ HTML;
         ];
 
         $itfCode = $requestData['itfCode'];
-        $itfCodeList = $dao->selectItfCodeList($requestData);
+        $itfCodeList = [];
 
-        //・先頭選択
-        if (!in_array($itfCode, array_values($itfCodeList))) {
-            $itfCode = array_values($itfCodeList)[0];
+        try {
+            //・ITFコードリストの取得処理
+            $itfCodeList = $dao->selectItfCodeList($requestData);
+
+            //・先頭選択
+            if (!in_array($itfCode, array_values($itfCodeList))) {
+                $itfCode = array_values($itfCodeList)[0];
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        $resultCode = CODE_SUCCESSFUL;
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'itfCode', 'itfCodeList'));
     }
 
     /**
+     * 却下レイヤHTML読み込み処理。
+     *
+     * 無条件にHTML返すだけなので特に処理なし。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-reject で呼ばれる。
+     */
+    public function loadLayerReject()
+    {
+        $this->logger->operation('却下レイヤHTML読み込み処理');
+    }
+
+    /**
      * 画像登録レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerImage で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-image で呼ばれる。
      */
     public function loadLayerImage()
     {
@@ -1602,11 +1557,19 @@ HTML;
             $accept = implode(',', self::EXTENSION_LIST);
         }
 
-        //・画像ファイル情報の取得
-        $fileInfo = $dao->selectFdbFileInfo($requestData);
+        $fileInfo = [];
+        try {
+            //・画像ファイル情報の取得
+            $fileInfo = $dao->selectFdbFileInfo($requestData);
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
 
         //・View変数の初期化
-        $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+        $this->set(compact('resultCode', 'requestData', 'accept', 'limitSizeMB', 'fileInfo'));
     }
 
     /**
@@ -1654,21 +1617,41 @@ HTML;
     }
 
     /**
-     * 却下レイヤHTML読み込み処理。
+     * サーバ接続情報を返却する。
      *
-     * 無条件にHTML返すだけなので特に処理なし。
+     * ※PDOでは取得できないため、SQLSrvドライバーを使用する
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerReject で呼ばれる。
+     * @return array サーバ接続情報
+     * @throws AspitUnexpectedException
      */
-    public function loadLayerReject()
+    private function getServerConnectionInfo(): array
     {
-        $this->logger->operation('却下レイヤHTML読み込み処理');
+        $connectionInformation = ConnectionNo::getConnectionInformation(ConnectionNo::STANDARD);
+        $dsnInfo = array_reduce(explode(';', $connectionInformation['dsn']),
+            function (array $carry, string $item) {
+                $array = explode('=', $item);
+                if (count($array) >= 2) {
+                    if (strContains($array[0], 'server')) {
+                        $carry['server'] = $array[1];
+                    } else if (strContains($array[0], 'database')) {
+                        $carry['database'] = $array[1];
+                    }
+                }
+                return $carry;
+            }, []);
+        $serverName = $dsnInfo['server'];
+        $connectionInfo = [
+            'Database' => $dsnInfo['database'],
+            'UID'      => $connectionInformation['user'],
+            'PWD'      => $connectionInformation['pass'],
+        ];
+        return [$serverName, $connectionInfo];
     }
 
     /**
      * 規格書出力レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerOutput で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/load-layer-output で呼ばれる。
      */
     public function loadLayerOutput()
     {
@@ -1696,7 +1679,7 @@ HTML;
     /**
      * 規格書出力バッチ実行処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/kickExeDownload で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/kick-exe-download で呼ばれる。
      *
      * @throws AspitException DBエラー発生時
      */
@@ -1773,9 +1756,9 @@ HTML;
     }
 
     /**
-     * ダウンロード待ち合わせ処理。
+     * 規格書ダウンロード待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/waitDownload で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/wait-download で呼ばれる。
      */
     public function waitDownload()
     {
@@ -1819,6 +1802,10 @@ HTML;
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime', 'status'));
     }
+
+    //endregion
+
+    //region ダウンロード処理メソッド
 
     /**
      * 画像ファイルのダウンロード。

@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
+ * @var int           $resultCode
  * @var array         $requestData
  * @var string        $accept
  * @var int           $limitSizeMB
@@ -78,3 +79,4 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'fmf020', 'action' => 'uplo
     <?= $this->Form->end(); ?>
     <?= $this->AspitFood->hidden("LIMIT_SIZE_MB", ["val" => $limitSizeMB]); ?>
 </div>
+<input type="hidden" id="resultCode_loadImageLayer" value="<?= h($resultCode) ?>"/>

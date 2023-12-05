@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div id="detailArea_loadOutputLayer">
-        <table id="rejectTable_loadOutputLayer" class="criteria-table">
+        <table id="criteriaTable_loadOutputLayer" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
                     テンプレート
@@ -37,7 +37,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="flexbox-flex-end">
         <div>
-            <div id="actionOutput_loadOutputLayer" class="text-button">帳票出力</div>
+            <div id="actionOutput_loadOutputLayer" class="normal-button text-button base-color-button">帳票出力</div>
         </div>
     </div>
 </div>
