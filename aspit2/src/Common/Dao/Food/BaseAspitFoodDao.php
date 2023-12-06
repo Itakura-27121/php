@@ -431,6 +431,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
             $sql .= ")";
         }
+        $sql .= " AND NOT EXISTS";
+        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [M_店舗].[店舗CD]";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+        $sql .= " )";
         $sql .= ")";
 
         return $sql;
@@ -548,6 +554,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             if ($baseDate) {
                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
             }
+            $aspitSession = $this->info->getAspitSession();
+            $logonUserId = $aspitSession->logonUserId();
+            $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
         } catch (AspitDatabaseArgumentException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -919,6 +928,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
             $sql .= ")";
         }
+        $sql .= " AND NOT EXISTS";
+        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [M_店舗].[店舗CD]";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+        $sql .= " )";
         $sql .= ")";
 
         return $sql;
