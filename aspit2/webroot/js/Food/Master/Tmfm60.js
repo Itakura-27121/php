@@ -38,6 +38,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_eigyosho;
 
 //region 共通定義の上書き関数
 
@@ -101,12 +102,12 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionUseStart":
                 //利用開始（明細部）
                 asOnClick_updateRecords(true);
-                asOnClick_loadMeisai();
+                as_loadMeisai();
                 break;
             case "actionUseStop":
                 //利用停止（明細部）
                 asOnClick_updateRecords(false);
-                asOnClick_loadMeisai();
+                as_loadMeisai();
                 break;
         }
         window.setTimeout(() => {
@@ -132,18 +133,14 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //店舗セレクト用
-    var $tenpo = $("#tenpo");
-    if ($tenpo.length) {
-        const tenpoCriteriaFactory = () => {
-            return {"appendZeroValue": "9999"};
+    //営業所セレクト
+    const eigyoshoCriteriaFactory = () => {
+        return {
+            "appendZeroValue": "1",
+            "zeroValueText": '営業所なし',
         };
-        dfd_eigyosho = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "9999", false, [{
-                value: "9999",
-                text: "営業所なし"
-            }]
-        );
-    }
+    };
+    dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "0");
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -663,7 +660,7 @@ function afValidate_loadLayerInsert(isUpdate) {
         if (!aspit.validateHankaku($obj, "パスワード", 8)) {
             return false;
         }
-        if (!(aspit.getStringCount($obj.val()) >= 6)) {
+        if (aspit.getStringCount($obj.val()) < 6) {
             alert("パスワードには半角6文字以上で入力してください");
             aspit.setFocus($obj);
             return false;
@@ -687,7 +684,7 @@ function afValidate_loadLayerInsert(isUpdate) {
 
     //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
-    if ($obj.val() != "") {
+    if ($obj.val() > 0) {
         if (!aspit.validateMailAddress($obj)) {
             return false;
         }
@@ -753,9 +750,9 @@ function asOnClick_insertRecord(isUpdate) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //if (!afValidate_insertRecord(isUpdate)) {
-    //    return;
-    //}
+    if (!afValidate_insertRecord(isUpdate)) {
+        return;
+    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
@@ -764,7 +761,7 @@ function asOnClick_insertRecord(isUpdate) {
     //登録更新実行
     const xMergeData = [{"name": "isUpdate", "value": isUpdate}];
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
-    asOnClick_loadMeisai();
+    as_loadMeisai();
 }
 
 /**

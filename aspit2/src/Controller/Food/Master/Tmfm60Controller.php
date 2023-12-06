@@ -249,7 +249,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
         $userId = $requestData["userId"];
         $userData = [];
-        $eigyouName = "";
+        $eigyosho = "";
         $shiireName = "";
 
         try {
@@ -258,7 +258,7 @@ class Tmfm60Controller extends BaseAspitMasterController
                 //・ワークデータのレコードを取得
                 $userData = $dao->selectSearchLayerInsert($createDateTime, $userId);
             } else {
-                $eigyouName = $dao->selectEigyouName();
+                $eigyosho = $dao->selectEigyosho();
             }
             $shiireName = $this->getAspitSession()->workComName();
 
@@ -270,7 +270,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'userData', 'shiireName', 'eigyouName'));
+        $this->set(compact('resultCode', 'userData', 'shiireName', 'eigyosho'));
     }
 
     /**

@@ -761,13 +761,13 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUserRecord(array $requestData, string $updateDateTime): int
+    private function insertUserRecord(array $requestData, string $updateDateTime): int
     {
-        //SQL構築(件数取得)
+        //SQL構築
         //会員様コード重複チェック
         $sql = <<<SQL
 SELECT
- COUNT(*) AS 件数
+ *
  FROM [M_ユーザ] WITH(NOLOCK)
  WHERE [ユーザID] = :userId
     AND [企業CD] = :kigyoCode
@@ -778,12 +778,9 @@ SQL;
         $stmt->bindStrValue('userId', $requestData['userId']);
 
         try {
-            //集約結果取得
-            $count = $stmt->selectCaluculateFirst();
-            if ($count > 0) {
-                return $count;
-            }
-        } catch (AspitNoRecordException $e) {
+            //存在チェック
+            $stmt->selectExistData();
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
 
@@ -813,33 +810,33 @@ INSERT INTO [M_ユーザ]
 ,[更新日付]
 )
  select
- :userId
- ,[M_ユーザ].[企業CD]
+ :userId AS [ﾕｰｻﾞID]
+ ,[ログオンユーザ].[企業CD]
  ,[M_仕入先営業所].[営業所CD]
- ,[M_ユーザ].[企業名称]
+ ,[ログオンユーザ].[企業名称]
  ,[M_仕入先営業所].[営業所名称]
- ,:userName
- ,:password
- ,[M_ユーザ].[利用区分]
- ,:mailAddress
- ,[M_ユーザ].[IPｱﾄﾞﾚｽ]
- ,[M_ユーザ].[権限区分]
- ,[M_ユーザ].[SPﾕｰｻﾞ区分]
- ,[M_ユーザ].[ﾏｲﾒﾆｭｰ使用区分]
- ,[M_ユーザ].[ﾛｸﾞｲﾝ履歴使用区分]
- ,[M_ユーザ].[Email公開]
- ,[M_ユーザ].[お客様情報更新]
- ,[M_ユーザ].[urlcheck]
- ,[M_ユーザ].[CXDネクストSSO使用区分]
- ,[M_ユーザ].[CXDネクスト顧客CD]
- ,[M_ユーザ].[CXDネクスト店舗CD]
- ,:updateDateTime
- from [M_ユーザ]
+ ,:userName AS [ﾕｰｻﾞ名]
+ ,:password AS [ﾊﾟｽﾜｰﾄﾞ]
+ ,[ログオンユーザ].[利用区分]
+ ,:mailAddress AS [ﾒｰﾙｱﾄﾞﾚｽ]
+ ,[ログオンユーザ].[IPｱﾄﾞﾚｽ]
+ ,[ログオンユーザ].[権限区分]
+ ,[ログオンユーザ].[SPﾕｰｻﾞ区分]
+ ,[ログオンユーザ].[ﾏｲﾒﾆｭｰ使用区分]
+ ,[ログオンユーザ].[ﾛｸﾞｲﾝ履歴使用区分]
+ ,[ログオンユーザ].[Email公開]
+ ,[ログオンユーザ].[お客様情報更新]
+ ,[ログオンユーザ].[urlcheck]
+ ,[ログオンユーザ].[CXDネクストSSO使用区分]
+ ,[ログオンユーザ].[CXDネクスト顧客CD]
+ ,[ログオンユーザ].[CXDネクスト店舗CD]
+ ,:updateDateTime AS [更新日付]
+ from [M_ユーザ] AS ログオンユーザ
     INNER JOIN [M_仕入先営業所]
     ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
-    AND [M_仕入先営業所].[営業所名称] = :tenpo
- WHERE [M_ユーザ] = :kigyoCode
-    AND [M_ユーザ] = :logonUserId
+    AND [M_仕入先営業所].[営業所CD] = :eigyoshoCode
+ WHERE ログオンユーザ.[企業CD] = :workKigyoCode
+ AND ログオンユーザ.[ﾕｰｻﾞID] = :workUserId
 SQL;
 
         //プリペアドステートメント
@@ -849,9 +846,9 @@ SQL;
         $stmt->bindStrValue('password', $this->$requestData['password']);
         $stmt->bindStrValue('mailAddress', $this->$requestData['mailAddress']);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('tenpo', $this->$requestData['tenpo']);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('eigyoshoCode', $this->$requestData['eigyosho']);
+        $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
         //登録処理
         return $stmt->executeSql();
     }
@@ -864,7 +861,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時。
      * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function selectModuleRecord(array $requestData): string
+    private function selectModuleRecord(array $requestData): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -880,8 +877,13 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $this->$requestData['userId']);
 
-        //１項目取得
-        return $stmt->selectFirstData();
+        try {
+            //１項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
     }
 
     /**
@@ -892,7 +894,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertMenuRecord(array $requestData, string $updateDateTime): int
+    private function insertMenuRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -933,7 +935,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertPDAMenuRecord(array $requestData, string $updateDateTime): int
+    private function insertPDAMenuRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1021,7 +1023,7 @@ SQL;
      * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateUserRecord(array $requestData, string $updateDateTime)
+    private function updateUserRecord(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1050,7 +1052,7 @@ SQL;
      * @param string $updateDateTime [更新日付]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function InsertStopUserRecord(array $requestData, string $updateDateTime)
+    private function InsertStopUserRecord(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1163,7 +1165,7 @@ SELECT
 ,[WTM_仕入先ユーザ情報画面].[店舗名称]
 ,[WTM_仕入先ユーザ情報画面].[利用可否]
 ,[M_ユーザ].[ﾊﾟｽﾜｰﾄﾞ]
-,ISNULL([M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ期限],null) AS [ﾊﾟｽﾜｰﾄﾞ期限]
+,[M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ期限]
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
  INNER JOIN [M_ユーザ]
     ON [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
@@ -1201,7 +1203,7 @@ SQL;
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectEigyouName(): array
+    public function selectEigyosho(): array
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
