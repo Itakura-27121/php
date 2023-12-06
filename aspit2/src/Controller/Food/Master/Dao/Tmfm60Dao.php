@@ -356,7 +356,7 @@ SQL;
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('isCheck', $requestData['checkFlag_' . $key]);
-                    $stmt->bindIntValue('userId', $requestData['userId_' . $key]);
+                    $stmt->bindStrValue('userId', $requestData['userId_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -723,13 +723,15 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate)
+    public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate): int
     {
         //登録処理
         if ($isUpdate === "false") {
             //[M_ユーザ]登録処理
-            $this->insertUserRecord($requestData, $updateDateTime);
-
+            $rowCount = $this->insertUserRecord($requestData, $updateDateTime);
+            if ($rowCount <= 0) {
+                return $rowCount;
+            }
             //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
             $pdaMenu = $this->selectModuleRecord($requestData);
             if ($pdaMenu == "0") {
@@ -739,13 +741,24 @@ SQL;
                 //M_PDAﾒﾆｭｰ管理登録
                 $this->insertPDAMenuRecord($requestData, $updateDateTime);
             }
+            if ($requestData['passDayMethod'] == "2") {
+                $this->insertUserAuthorityRecord($requestData, $updateDateTime);
+
+            }
+            return $rowCount;
         } else {
             if ($requestData['availabilityMethod'] == "1") {
                 //[M_ユーザ]更新処理
-                $this->updateUserRecord($requestData, $updateDateTime);
+                $rowCount = $this->updateUserRecord($requestData, $updateDateTime);
+                if ($rowCount == 0) {
+                    return $rowCount;
+                }
             } elseif ($requestData['availabilityMethod'] == "2") {
                 //[M_利用停止ﾕｰｻﾞ]登録処理
-                $this->InsertStopUserRecord($requestData, $updateDateTime);
+                $rowCount = $this->InsertStopUserRecord($requestData, $updateDateTime);
+                if ($rowCount == 0) {
+                    return $rowCount;
+                }
                 //[M_ユーザ]削除処理
                 $this->deleteUserRecord($requestData);
             }
@@ -761,7 +774,7 @@ SQL;
      * @return void
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertUserRecord(array $requestData, string $updateDateTime): void
+    private function insertUserRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         //会員様コード重複チェック
@@ -779,7 +792,10 @@ SQL;
 
         try {
             //存在チェック
-            $stmt->selectExistData();
+            if ($stmt->selectExistData()) {
+                $rowCount = -1;
+                return $rowCount;
+            }
         } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -812,12 +828,12 @@ INSERT INTO [M_ユーザ]
  select
  :userId AS [ﾕｰｻﾞID]
  ,[ログオンユーザ].[企業CD]
- ,[M_仕入先営業所].[営業所CD]
+ ,ISNULL([M_仕入先営業所].[営業所CD], 0) AS [営業所CD]
  ,[ログオンユーザ].[企業名称]
  ,[M_仕入先営業所].[営業所名称]
  ,:userName AS [ﾕｰｻﾞ名]
  ,:password AS [ﾊﾟｽﾜｰﾄﾞ]
- ,[ログオンユーザ].[利用区分]
+ ,[ログオンユーザ].[利用者区分]
  ,:mailAddress AS [ﾒｰﾙｱﾄﾞﾚｽ]
  ,[ログオンユーザ].[IPｱﾄﾞﾚｽ]
  ,[ログオンユーザ].[権限区分]
@@ -832,8 +848,8 @@ INSERT INTO [M_ユーザ]
  ,[ログオンユーザ].[CXDネクスト店舗CD]
  ,:updateDateTime AS [更新日付]
  from [M_ユーザ] AS ログオンユーザ
-    INNER JOIN [M_仕入先営業所]
-    ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
+    LEFT JOIN [M_仕入先営業所]
+    ON [M_仕入先営業所].[仕入先CD] = [ログオンユーザ].[企業CD]
     AND [M_仕入先営業所].[営業所CD] = :eigyoshoCode
  WHERE ログオンユーザ.[企業CD] = :workKigyoCode
  AND ログオンユーザ.[ﾕｰｻﾞID] = :workUserId
@@ -841,16 +857,16 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['userId']);
-        $stmt->bindStrValue('userName', $this->$requestData['userName']);
-        $stmt->bindStrValue('password', $this->$requestData['password']);
-        $stmt->bindStrValue('mailAddress', $this->$requestData['mailAddress']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('userName', $requestData['userName']);
+        $stmt->bindStrValue('password', $requestData['password']);
+        $stmt->bindStrValue('mailAddress', $requestData['mailAddress']);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('eigyoshoCode', $this->$requestData['eigyosho']);
+        $stmt->bindIntValue('eigyoshoCode', $requestData['eigyosho']);
         $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
         //登録処理
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
@@ -866,16 +882,16 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-	[PDAﾒﾆｭｰ区分]
+	[FDBﾒﾆｭｰﾌﾗｸﾞ]
 FROM
 	[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ]
 WHERE
-	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :kigyoCode AND [ユーザID] = :userId)
+	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :workkigyoCode AND [ユーザID] = :workUserId)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('workkigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
 
         try {
             //１項目取得
@@ -907,7 +923,7 @@ INSERT INTO [M_ﾒﾆｭｰ管理]
 )
  SELECT
 [企業CD]
-,:userId
+,:userId AS [ﾕｰｻﾞID]
 ,[ﾒﾆｭｰ番号]
 ,:logonUserId_01 AS [更新ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
@@ -918,7 +934,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
@@ -959,7 +975,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
@@ -986,32 +1002,27 @@ INSERT INTO [M_ﾕｰｻﾞ権限]
 ,[権限区分]
 ,[ﾊﾟｽﾜｰﾄﾞ区分]
 ,[ﾊﾟｽﾜｰﾄﾞ期限]
-,[ﾊﾟｽﾜｰﾄﾞ期限警告]
 ,[ﾊﾟｽﾜｰﾄﾞ]
 ,[更新日付]
 )
- SELECT
-[M_ﾕｰｻﾞ権限].[企業CD]
-,:userId AS [ﾕｰｻﾞID]
-,[M_ﾕｰｻﾞ権限].[権限区分]
-,[M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ区分]
-,:passDay AS [ﾊﾟｽﾜｰﾄﾞ期限]
-,[M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ期限警告]
-,:password AS [ﾊﾟｽﾜｰﾄﾞ]
-,:updateDateTime AS [更新日付]
-FROM [M_ﾕｰｻﾞ権限]
-WHERE [企業CD] = :kigyoCode
-    AND [ﾕｰｻﾞID] = :logonUserId
+ values (
+:kigyoCode
+,:userId
+,0
+,0
+,:passDay
+,:password
+,:updateDateTime
+)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $this->$requestData['userId']);
-        $stmt->bindStrValue('password', $this->$requestData['password']);
-        $stmt->bindIntValue('passDay', $this->$requestData['passDay']);
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('password', $requestData['password']);
+        $stmt->bindIntValue('passDay', $requestData['passDay']);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         return $stmt->executeSql();
     }
@@ -1185,7 +1196,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode_02', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('userId', $userId);
+        $stmt->bindStrValue('userId', $userId);
 
         //１行の全項目取得
         try {

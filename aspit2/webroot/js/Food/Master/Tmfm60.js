@@ -150,7 +150,7 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：会員様コード・指定方法
     $(document).on("change", "#searchForm input[name=userIdMethod]", asChangeUserIdMethod);
     //検索フォーム：パスワード日数・指定方法
-    $(document).on("change", "#layerForm_loadLayerInsert input[name=pass-dayMethod]", asChangePassDayMethod);
+    $(document).on("change", "#layerForm_loadLayerInsert input[name=passDayMethod]", asChangePassDayMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -270,8 +270,8 @@ function asChangeUserIdMethod() {
  * パスワード日数・指定方法の変更時処理。
  */
 function asChangePassDayMethod() {
-    const $passDayMethod = $("input[name='pass-dayMethod']:checked");
-    const $passDay = $("input[name='pass-day");
+    const $passDayMethod = $("input[name='passDayMethod']:checked");
+    const $passDay = $("input[name='passDay");
     switch ($passDayMethod.val()) {
         case "1":
             //無期限
