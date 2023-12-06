@@ -40,7 +40,7 @@
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 
-/*global MODE_REFER: false */
+/*global MODE_NORMAL: false */
 /*global MODE_SHONIN: false */
 
 /*global VIEW_TYPE_REFER: false */
@@ -2000,7 +2000,7 @@ function asInitialize_commandList() {
             if (!xIsPBModule) {
                 $("#commandLoadPublish").removeClass("display-none");
             }
-            if (xMode !== MODE_REFER) {
+            if (xMode === MODE_NORMAL) {
                 $("#commandLoadDataCopy").removeClass("display-none");
                 $("#commandUpdateConfirm").removeClass("display-none");
                 $("#commandDelete").removeClass("display-none");

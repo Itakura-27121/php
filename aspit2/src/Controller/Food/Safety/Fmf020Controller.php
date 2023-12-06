@@ -88,11 +88,11 @@ class Fmf020Controller extends BaseAspitSafetyController
      * 引継ぎパラメータについて。
      * ・mode                    : 閲覧機能は更新処理が不可。承認機能は承認処理と却下処理が可能。
      * ・gyoshaCode              : 商品情報に紐づく業者CD
-     * ・kigyoCode               : 商品情報に紐づく企業CD（_企業テーブルから参照）
+     * ・kigyoCode               : 商品情報に紐づく企業CD（_企業テーブルから参照時）
      * ・makerCode               : 商品情報に紐づくメーカーコード
      * ・makerPrivateCode        : 商品情報に紐づくメーカープライベートコード
      * ・commonShohinCode        : 商品情報に紐づく共通商品コード
-     * ・shiiresakiCode          : 食材マスタに紐づく仕入先CD（業者CD）、企業食材マスタより引継ぎ
+     * ・shiiresakiCode          : 食材マスタに紐づく仕入先CD（業者CD）、企業食材マスタ・商品データ照会より引継ぎ
      * ・shiiresakiShokuzaiCode  : 食材マスタに紐づく仕入先食材CD（業者食材CD）、企業食材マスタより引継ぎ
      * ・itfCode                 : ITFコード、企業食材マスタより引継ぎ
      * ・hideQualityFlg          : 品質非公開ﾌﾗｸﾞ、企業用の機能から引き継ぎ
@@ -186,8 +186,13 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = ($dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1');
 
-            //・商品情報の存在チェック
-            $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+            //・引継ぎ値の業者食材CDが指定有りの場合、新規登録として扱う
+            if ($requestData['shiiresakiCode'] > '0' && $requestData['shiiresakiShokuzaiCode'] > '') {
+                $requestData['isUpdate'] = false;
+            } else {
+                //・商品情報の存在チェック
+                $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+            }
 
             //・承認機能利用フラグ
             $requestData['existShoninUseFlg'] = $dao->selectExistShoninUseFlg();
@@ -224,7 +229,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //Js側でも判定したい定数
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
-            $this->addJsStringParameter('MODE_REFER', Fmf020Define::MODE_REFER);
+            $this->addJsStringParameter('MODE_NORMAL', Fmf020Define::MODE_NORMAL);
             $this->addJsStringParameter('MODE_SHONIN', Fmf020Define::MODE_SHONIN);
             $this->addJsStringParameter('VIEW_TYPE_REFER', Fmf020Define::VIEW_TYPE_REFER);
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
@@ -383,7 +388,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 if ($requestData['existShoninUseFlg']) {
                     if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
                         //承認モード時は、承認履歴を元に取得
-                        $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
+                        $shoninRouteCodeList = $dao->selectShoninRouteList($requestData);
                     } else {
                         //FDB情報更新時は、M_FDB承認ルートを元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
