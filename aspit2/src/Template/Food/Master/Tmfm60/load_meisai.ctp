@@ -30,22 +30,22 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
-    <?php if (($requestData['searchUser_filterType']) != "9"): ?>
-        <div id="modifyRiyoArea" class="flexbox-flex-start">
-            <?php if (($requestData['searchUser_filterType']) != "1"): ?>
-                <div id="actionUseStart" class="text-button action-button">
-                    利用開始
-                </div>
-            <?php else: ?>
-                <div id="actionUseStop" class="text-button action-button">
-                    利用停止
-                </div>
-            <?php endif; ?>
-        </div>
-    <?php endif; ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
+        <?php if (($requestData['searchUser_filterType']) != "9"): ?>
+            <div id="modifyUseArea" class="flexbox-flex-start">
+                <?php if (($requestData['searchUser_filterType']) != "1"): ?>
+                    <div id="actionUseStart" class="text-button action-button">
+                        利用開始
+                    </div>
+                <?php else: ?>
+                    <div id="actionUseStop" class="text-button action-button">
+                        利用停止
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -55,73 +55,49 @@ use App\View\AspitFoodView;
                 <td class="user-id">会員様コード</td>
                 <td class="user-name">ユーザ名</td>
                 <td class="mail-address">メールアドレス</td>
-                <td class="eigyosho-coad">営業所CD</td>
+                <td class="eigyosho-code">営業所CD</td>
                 <td class="eigyosho-name">営業所名</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <?php if ($row['利用可否'] == "1"): ?>
-                    <tr>
-                        <td class="check">
-                            <?php if (($requestData['searchUser_filterType']) != "9"): ?>
-                                <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>
-                            <?php endif; ?>
-                        </td>
-                        <td class="user-id">
+                <tr>
+                    <td class="check">
+                        <?php if (($requestData['searchUser_filterType']) != "9"): ?>
+                            <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>
+                        <?php endif; ?>
+                    </td>
+                    <td class="user-id">
+                        <?php if ($row['利用可否'] == "1"): ?>
                             <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞID']); ?></span>
-                            <?= $this->AspitFood->hidden('userId_' . $key, [val => h($row['ﾕｰｻﾞID'])]); ?>
-                        </td>
-                        <td class="user-name">
-                            <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
-                        </td>
-                        <td class="mail-address">
-                            <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
-                        </td>
-                        <td class="eigyosho-code">
-                            <?php if ($row['店舗CD'] != 0): ?>
-                                <?= h($row['店舗CD']); ?>
-                            <?php endif; ?>
-                        </td>
-                        <td class="eigyosho-name">
-                            <?php if ($row['店舗CD'] == 0): ?>
-                                営業所なし
-                            <?php else: ?>
-                                <?= h($row['店舗名称']); ?>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php else: ?>
-                    <tr>
-                        <td class="check">
-                            <?php if (($requestData['searchUser_filterType']) != "9"): ?>
-                                <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>
-                            <?php endif; ?>
-                        </td>
-                        <td class="user-id">
+                        <?php else: ?>
                             <?= h($row['ﾕｰｻﾞID']); ?>
-                            <?= $this->AspitFood->hidden('userId_' . $key, [val => h($row['ﾕｰｻﾞID'])]); ?>
-                        </td>
-                        <td class="user-name">
+                        <?php endif; ?>
+                        <?= $this->AspitFood->hidden('userId_' . $key, [val => h($row['ﾕｰｻﾞID'])]); ?>
+                    </td>
+                    <td class="user-name">
+                        <?php if ($row['利用可否'] == "1"): ?>
+                            <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
+                        <?php else: ?>
                             <?= h($row['ﾕｰｻﾞ名']); ?>
-                        </td>
-                        <td class="mail-address">
-                            <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
-                        </td>
-                        <td class="eigyosho-code">
-                            <?php if ($row['店舗CD'] != 0): ?>
-                                <?= h($row['店舗CD']); ?>
-                            <?php endif; ?>
-                        </td>
-                        <td class="eigyosho-name">
-                            <?php if ($row['店舗CD'] == 0): ?>
-                                営業所なし
-                            <?php else: ?>
-                                <?= h($row['店舗名称']); ?>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endif; ?>
+                        <?php endif; ?>
+                    </td>
+                    <td class="mail-address">
+                        <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
+                    </td>
+                    <td class="eigyosho-code">
+                        <?php if ($row['店舗CD'] != 0): ?>
+                            <?= h($row['店舗CD']); ?>
+                        <?php endif; ?>
+                    </td>
+                    <td class="eigyosho-name">
+                        <?php if ($row['店舗CD'] == 0): ?>
+                            営業所なし
+                        <?php else: ?>
+                            <?= h($row['店舗名称']); ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
