@@ -325,10 +325,10 @@ SQL;
                 $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 break;
             case UserType::SHIIRE:
-                if ($criteria['isChoai'] === 0) {
-                    $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
-                } else {
+                if ($criteria['isChoai']) {
                     $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出企業';
+                } else {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 }
                 break;
             default:
@@ -410,7 +410,11 @@ PARTS;
                 $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
                 break;
             case UserType::SHIIRE:
-                $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                if ($criteria['isChoai']) {
+                    $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode']);
+                } else {
+                    $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                }
                 break;
             default:
                 //他（管理者・メーカー）はサポート無し
