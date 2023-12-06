@@ -1563,15 +1563,12 @@ function asOnClick_loadDataBack() {
     //・画面によって挙動を変える
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_CONFIRM: //確認画面
-            if ($(requestForm.mode).val() !== MODE_SHONIN) {
-                const xMergeData = [
-                    {"name": "command", "value": "retry"}
-                ];
-                //FDB情報表示
-                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
-                return;
-            }
-            break;
+            const xMergeData = [
+                {"name": "command", "value": "retry"}
+            ];
+            //FDB情報表示
+            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            return;
         case VIEW_TYPE_PUBLISH: //公開設定画面
             as_updateWorkPublish(aspit.getFormData(inputForm, null, null));
             return;
