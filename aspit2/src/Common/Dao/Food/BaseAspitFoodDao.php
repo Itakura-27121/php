@@ -43,6 +43,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） getTenpoUsableShokuzaiSubQuery()の店舗毎単価対応 by 廣瀬
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） getSelectedKigyoSubQuery_kigyo()とbindSelectedKigyoValue()に$option['includeOwner']を追加 by 吉村
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 帳票表示用セレクトのサブクエリ用のメソッド３つを作成 by 吉村
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 廣瀬
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -282,6 +283,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $option += [
             'maintenanceOnly' => 0,
             'eigyoshoCode'    => '',
+            'isChoai'         => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
             $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
@@ -297,90 +299,100 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         //・企業絞込み
         $sql .= " WHERE EXISTS ";
         $sql .= "(";
-        switch ($kigyoTenpo) {
-            case KigyoTenpoSelection::KIGYO_SELECTION:
-                //・[M_企業選択]を参照
-                $sql .= "SELECT * FROM [M_企業選択] WITH(NOLOCK)";
-                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
-                $sql .= " ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]";
-                $sql .= " WHERE [M_企業選択].[企業CD] = [M_企業].[企業CD]";
-                $sql .= " AND [M_企業選択].[仕入先CD] = :${prefix}workComCode_1";
-                break;
-            case KigyoTenpoSelection::KIGYO_SHIIRESAKI:
-                //・[M_企業仕入先]を参照
-                $sql .= "SELECT * FROM [M_企業仕入先] WITH(NOLOCK)";
-                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
-                $sql .= " ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]";
-                $sql .= " WHERE [M_企業仕入先].[企業CD] = [M_企業].[企業CD]";
-                $sql .= " AND [M_企業仕入先].[仕入先CD] = :${prefix}workComCode_1";
-                if ($option['maintenanceOnly']) {
-                    $sql .= " AND [M_企業仕入先].[OBﾒﾝﾃ区分] IN (1, 2)";
-                }
-                break;
-            case KigyoTenpoSelection::SHIIRE_EIGYOSHO:
-                //・[M_仕入先営業所設定]を参照
-                $sql .= "SELECT * FROM [M_仕入先営業所設定] WITH(NOLOCK)";
-                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
-                $sql .= " ON [M_店舗].[企業CD] = [M_仕入先営業所設定].[企業CD]";
-                $sql .= " AND [M_店舗].[店舗CD] = [M_仕入先営業所設定].[店舗CD]";
-                $sql .= " WHERE [M_仕入先営業所設定].[企業CD] = [M_企業].[企業CD]";
-                $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = :${prefix}workComCode_1";
-                break;
-            case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION:
-                //・[M_店舗仕入先選択]を参照
-                $sql .= "SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)";
-                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
-                $sql .= " ON [M_店舗].[企業CD] = [M_店舗仕入先選択].[企業CD]";
-                $sql .= " AND [M_店舗].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
-                $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
-                $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
-                $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                break;
-            case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO:
-                //・[M_店舗仕入先選択]と[M_仕入先営業所設定]を参照
-                $sql .= "SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)";
-                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
-                $sql .= " ON [M_店舗].[企業CD] = [M_店舗仕入先選択].[企業CD]";
-                $sql .= " AND [M_店舗].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
-                $sql .= " LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)";
-                $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
-                $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
-                $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
-                $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
-                $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
-                $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
-                    } else {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+        if ($option['isChoai'] === 1) {
+            //・帳合先の場合、自社が帳合に入る企業を抽出する
+            $sql .= "SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)";
+            $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+            $sql .= " ON [M_店舗].[企業CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD]";
+            $sql .= " AND [M_店舗].[店舗CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD]";
+            $sql .= " WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業].[企業CD]";
+            $sql .= " AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :${prefix}workComCode_1";
+        } else {
+            switch ($kigyoTenpo) {
+                case KigyoTenpoSelection::KIGYO_SELECTION:
+                    //・[M_企業選択]を参照
+                    $sql .= "SELECT * FROM [M_企業選択] WITH(NOLOCK)";
+                    $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                    $sql .= " ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]";
+                    $sql .= " WHERE [M_企業選択].[企業CD] = [M_企業].[企業CD]";
+                    $sql .= " AND [M_企業選択].[仕入先CD] = :${prefix}workComCode_1";
+                    break;
+                case KigyoTenpoSelection::KIGYO_SHIIRESAKI:
+                    //・[M_企業仕入先]を参照
+                    $sql .= "SELECT * FROM [M_企業仕入先] WITH(NOLOCK)";
+                    $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                    $sql .= " ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]";
+                    $sql .= " WHERE [M_企業仕入先].[企業CD] = [M_企業].[企業CD]";
+                    $sql .= " AND [M_企業仕入先].[仕入先CD] = :${prefix}workComCode_1";
+                    if ($option['maintenanceOnly']) {
+                        $sql .= " AND [M_企業仕入先].[OBﾒﾝﾃ区分] IN (1, 2)";
                     }
-                }
-                break;
-            case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI:
-                //・[M_店舗仕入先選択]と[M_仕入先営業所設定]を参照([M_企業仕入先]必須)
-                $sql .= "SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)";
-                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
-                $sql .= " ON [M_店舗].[企業CD] = [M_店舗仕入先選択].[企業CD]";
-                $sql .= " AND [M_店舗].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
-                $sql .= " INNER JOIN [M_企業仕入先] WITH(NOLOCK)";
-                $sql .= " ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]";
-                $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
-                $sql .= " LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)";
-                $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
-                $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
-                $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
-                $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
-                $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
-                $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
-                    } else {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                    break;
+                case KigyoTenpoSelection::SHIIRE_EIGYOSHO:
+                    //・[M_仕入先営業所設定]を参照
+                    $sql .= "SELECT * FROM [M_仕入先営業所設定] WITH(NOLOCK)";
+                    $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                    $sql .= " ON [M_店舗].[企業CD] = [M_仕入先営業所設定].[企業CD]";
+                    $sql .= " AND [M_店舗].[店舗CD] = [M_仕入先営業所設定].[店舗CD]";
+                    $sql .= " WHERE [M_仕入先営業所設定].[企業CD] = [M_企業].[企業CD]";
+                    $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = :${prefix}workComCode_1";
+                    break;
+                case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION:
+                    //・[M_店舗仕入先選択]を参照
+                    $sql .= "SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)";
+                    $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                    $sql .= " ON [M_店舗].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_店舗].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                    $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
+                    $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
+                    $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
+                    break;
+                case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO:
+                    //・[M_店舗仕入先選択]と[M_仕入先営業所設定]を参照
+                    $sql .= "SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)";
+                    $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                    $sql .= " ON [M_店舗].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_店舗].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                    $sql .= " LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)";
+                    $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
+                    $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                    $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
+                    $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
+                    $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
+                    if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                        if ($option['eigyoshoCode'] > 0) {
+                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                        } else {
+                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                        }
                     }
-                }
-                break;
+                    break;
+                case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI:
+                    //・[M_店舗仕入先選択]と[M_仕入先営業所設定]を参照([M_企業仕入先]必須)
+                    $sql .= "SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)";
+                    $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                    $sql .= " ON [M_店舗].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_店舗].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                    $sql .= " INNER JOIN [M_企業仕入先] WITH(NOLOCK)";
+                    $sql .= " ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
+                    $sql .= " LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)";
+                    $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
+                    $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                    $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
+                    $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
+                    $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
+                    if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                        if ($option['eigyoshoCode'] > 0) {
+                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                        } else {
+                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                        }
+                    }
+                    break;
+            }
         }
         //・店舗区分
         switch ($tenpoKubun) {
