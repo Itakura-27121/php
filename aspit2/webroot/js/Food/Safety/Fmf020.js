@@ -246,6 +246,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //登録内容の確認
                 asOnClick_loadDataRefer();
                 break;
+            case "actionLoadDataTempList":
+                //一時保存データを確認
+                asOnClick_loadDataTempList();
+                break;
             case "actionOpenWindowTmf210":
                 //商品情報の関連付けを行う
                 asOnClick_openWindowTmf210();
@@ -1587,8 +1591,26 @@ function asOnClick_loadDataRefer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    const xMergeData = [
+        {"name": "command", "value": "refer"}
+    ];
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 一時保存情報を確認ボタン押下時処理。
+ */
+function asOnClick_loadDataTempList() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const xMergeData = [
+        {"name": "command", "value": "temporary"}
+    ];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 //endregion
@@ -2694,10 +2716,14 @@ function asOnClick_updateTemporary() {
         return;
     }
 
-    isModified_inputForm = false;
+    //・FDB情報入力チェック
+    dfd_validateFdbInput().then(() => {
 
-    //更新実行
-    as_updateTemporary(aspit.getFormData(inputForm, null, null));
+        isModified_inputForm = false;
+
+        //更新実行
+        as_updateTemporary(aspit.getFormData(inputForm, null, null));
+    });
 }
 
 /**

@@ -79,7 +79,9 @@ HTML;
             </div>
         <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
             <div class="flexbox-center">
-                <?php if ($requestData['isUpdate']): ?>
+                <?php if ($requestData['command'] === 'temporary'): ?>
+                    <div id="actionLoadDataTempList" class="normal-button text-button base-color-button">一時保存情報を確認</div>
+                <?php elseif ($requestData['isUpdate']): ?>
                     <div id="actionLoadDataRefer" class="normal-button text-button base-color-button">登録内容の確認</div>
                     <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
                         <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>

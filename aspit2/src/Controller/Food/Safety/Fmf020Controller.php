@@ -572,7 +572,17 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_COMPLETE:
-                return [Fmf020Define::VIEW_TYPE_REFER];
+                switch ($command) {
+                    case 'refer':
+                        //-- 登録内容の確認
+                        return [Fmf020Define::VIEW_TYPE_REFER];
+                    case 'temporary':
+                        //-- 一時保存情報を確認
+                        return [Fmf020Define::VIEW_TYPE_TEMP];
+                    default:
+                        break;
+                }
+                break;
             default:
                 //-- 初回表示
                 switch ($mode) {
