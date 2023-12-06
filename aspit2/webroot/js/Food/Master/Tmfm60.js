@@ -137,7 +137,7 @@ function afOnloadOnce() { // jshint ignore:line
     const eigyoshoCriteriaFactory = () => {
         return {
             "appendZeroValue": "1",
-            "zeroValueText": '営業所なし',
+            "zeroValueText": "営業所なし"
         };
     };
     dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "0");

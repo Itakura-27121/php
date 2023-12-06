@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
                         <?php if ($userData): ?>
                             <?= h($userData['店舗名称']); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']) ?>
+                            <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]) ?>
                         <?php endif; ?>
                     </td>
                 </tr>
