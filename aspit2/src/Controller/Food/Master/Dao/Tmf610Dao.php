@@ -189,11 +189,11 @@ SQL;
     /**
      * [MNT_従業員マスタ所定時間DL企業]の存在チェックを行う
      *
-     * @param array $criteria 検索条件
+     * @param string $kigyoCode ログオン企業CD
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistFixedDownloadKigyo(array $criteria): bool
+    public function selectExistFixedDownloadKigyo(string $kigyoCode): bool
     {
         $sql = <<<SQL
 SELECT
@@ -205,7 +205,7 @@ WHERE
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         return $stmt->selectExistData();
     }
 

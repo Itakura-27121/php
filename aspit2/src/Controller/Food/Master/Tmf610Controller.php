@@ -734,7 +734,7 @@ class Tmf610Controller extends BaseAspitMasterController
 
                 $nendoAndGetsudoMonthList = [];
                 //[MNT_従業員マスタ所定時間DL企業]の存在チェック
-                if ($dao->selectExistFixedDownloadKigyo($requestData)) {
+                if ($dao->selectExistFixedDownloadKigyo($this->getWorkComCode())) {
                     //昨年度の取得（YYYY）
                     $fixedYear = (int)date_create_immutable('today -1 year')->format('Y');
                     //人件費累計開始日を取得
