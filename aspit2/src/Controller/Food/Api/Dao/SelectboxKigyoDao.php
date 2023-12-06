@@ -34,6 +34,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 「excludeSelf」「includeOwner」を追加 by 吉村
  * @version  Rev 23.10.18 V2A9-98 食の安心情報サービス リニューアル(s-1162) 検索条件に「useSafety」を追加 by 村山
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 廣瀬
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -231,6 +232,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
+     *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -255,6 +257,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'excludeSoftMerit'           => 0,
             'includeOwner'               => 0,
             'useSafety'                  => 0,
+            'isChoai'                    => 0,
         ];
         $option = [
             'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
@@ -319,7 +322,11 @@ SQL;
                 $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 break;
             case UserType::SHIIRE:
-                $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
+                if ($criteria['isChoai'] === 0) {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
+                } else {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出企業';
+                }
                 break;
             default:
                 //他（管理者・メーカー）はサポート無し

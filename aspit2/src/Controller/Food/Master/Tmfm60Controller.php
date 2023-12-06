@@ -216,7 +216,7 @@ class Tmfm60Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
+            } else if ($rowCount == 0) {
                 $this->logger->debug('Tmfm60Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
@@ -249,7 +249,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
         $userId = $requestData["userId"];
         $userData = [];
-        $eigyouName = "";
+        $eigyosho = "";
         $shiireName = "";
 
         try {
@@ -258,7 +258,7 @@ class Tmfm60Controller extends BaseAspitMasterController
                 //・ワークデータのレコードを取得
                 $userData = $dao->selectSearchLayerInsert($createDateTime, $userId);
             } else {
-                $eigyouName = $dao->selectEigyouName();
+                $eigyosho = $dao->selectEigyosho();
             }
             $shiireName = $this->getAspitSession()->workComName();
 
@@ -270,7 +270,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'userData', 'shiireName', 'eigyouName'));
+        $this->set(compact('resultCode', 'userData', 'shiireName', 'eigyosho'));
     }
 
     /**
@@ -295,15 +295,24 @@ class Tmfm60Controller extends BaseAspitMasterController
             //・トランザクションテーブルへの登録
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData, $isUpdate) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $isUpdate) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //登録更新
                 return $dao->insertRecord($requestData, $updateDateTime, $isUpdate);
             }, $dao->getConnectionNo());
-
-            $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            if ($rowCount > 0) {
+                $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            } else if ($rowCount == 0) {
+                $this->logger->debug('Tmfm60Controller->updateRecords：登録更新エラー');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            } else if ($rowCount == -1) {
+                $this->logger->debug('Tmfm60Controller->updateRecords：重複エラー');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = 'この会員様コードは登録済みです';
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tmfm60Controller->insertRecord：ユーザの登録/更新処理エラー', $e);
             $resultCode = $e->getCode();

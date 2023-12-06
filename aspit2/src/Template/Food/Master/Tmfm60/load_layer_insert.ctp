@@ -11,7 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $userData
  * @var string        $shiireName
- * @var array         $eigyouName
+ * @var array         $eigyosho
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -33,89 +33,85 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-    <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
-    <div id="detailArea_loadLayerInsert">
-        <table id="criteriaTable_loadLayerInsert" class="criteria-table">
-            <tbody>
-            <tr>
-                <td class="criteria-cell-label">仕入先名</td>
-                <td>
-                    <?= h($shiireName); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">営業所名</td>
-                <td class="cell-criteria-field">
-                    <?php if ($userData): ?>
-                        <?= h($userData['店舗名称']); ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->select('tenpo', $eigyouName); ?>
-                    <?php endif; ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">会員様コード</td>
-                <td class="cell-criteria-field">
-                    <?php if ($userData): ?>
-                        <?= h($userData['ﾕｰｻﾞID']); ?>
-                        <input type="hidden" name="user-id" value="<?= h($userData['ﾕｰｻﾞID']); ?>">
-                    <?php else: ?>
-                        <?= $this->AspitFood->text('userId', 8, ['id' => 'userid_loadLayerInsert', 'class' => 'numeric-8']); ?>
-                    <?php endif; ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">ユーザ名</td>
-                <td>
-                    <?= $this->AspitFood->text('userName', 8, ['id' => 'user-name_loadLayerInsert', 'class' => 'numeric-8']); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">パスワード</td>
-                <td class="cell-criteria-field">
-                    <?php if ($userData): ?>
-                        <?= h($userData['ﾊﾟｽﾜｰﾄﾞ']); ?>
-                        <?php if ($userData['ﾊﾟｽﾜｰﾄﾞ期限'] == null): ?>
-                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '1', disabled]); ?>
-                        <?php else: ?>
-                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '2', disabled]); ?>
-                        <?php endif; ?>
-                        <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => h($userData['ﾊﾟｽﾜｰﾄﾞ期限']), readonly]); ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->text('password', 8, ['id' => 'password_loadLayerInsert', 'class' => 'numeric-8']); ?>
-                        <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => '1']); ?>
-                        <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true]); ?>
-                    <?php endif; ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">E_mail</td>
-                <td>
-                    <?= $this->AspitFood->text('mailAddress', 100, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full']); ?>
-                </td>
-            </tr>
-            <?php if ($userData): ?>
+        <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
+        <div id="detailArea_loadLayerInsert">
+            <table id="criteriaTable_loadLayerInsert" class="criteria-table">
+                <tbody>
                 <tr>
-                    <td class="criteria-cell-label">利用可否</td>
+                    <td class="criteria-cell-label">仕入先名</td>
                     <td>
-                        <?= $this->AspitFood->radio('availabilityMethod', ['1' => '利用可能', '2' => '利用停止'], ['val' => '1']); ?>
+                        <?= h($shiireName); ?>
                     </td>
                 </tr>
-            <?php endif; ?>
-            </tbody>
-        </table>
-        <div class="flexbox-flex-end">
-            <?php if ($userData): ?>
-            <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-is-update="true">
-                <?php else: ?>
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-is-update="false">
-                    <?php endif; ?>
+                <tr>
+                    <td class="criteria-cell-label">営業所名</td>
+                    <td class="cell-criteria-field">
+                        <?php if ($userData): ?>
+                            <?= h($userData['店舗名称']); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">会員様コード</td>
+                    <td class="cell-criteria-field">
+                        <?php if ($userData): ?>
+                            <?= h($userData['ﾕｰｻﾞID']); ?>
+                            <input type="hidden" name="userId" value="<?= h($userData['ﾕｰｻﾞID']); ?>">
+                        <?php else: ?>
+                            <?= $this->AspitFood->text('userId', 8, ['id' => 'userId_loadLayerInsert']); ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">ユーザ名</td>
+                    <td>
+                        <?= $this->AspitFood->text('userName', 8, ['id' => 'user-name_loadLayerInsert']); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">パスワード</td>
+                    <td class="cell-criteria-field">
+                        <?php if ($userData): ?>
+                            <?= h($userData['ﾊﾟｽﾜｰﾄﾞ']); ?>
+                            <?php
+                            $passDayMethod = ($userData['ﾊﾟｽﾜｰﾄﾞ期限'] == null) ? '1' : '2';
+                            ?>
+                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['val' => $passDayMethod, 'disabled' => true]); ?>
+                            <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => h($userData['ﾊﾟｽﾜｰﾄﾞ期限']), readonly]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->text('password', 8, ['id' => 'password_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['id' => 'passDayMethod_loadLayerInsert', 'val' => '1']); ?>
+                            <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true]); ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">E_mail</td>
+                    <td>
+                        <?= $this->AspitFood->text('mailAddress', 100, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full']); ?>
+                    </td>
+                </tr>
+                <?php if ($userData): ?>
+                    <tr>
+                        <td class="criteria-cell-label">利用可否</td>
+                        <td>
+                            <?= $this->AspitFood->radio('availabilityMethod', ['1' => '利用可能', '2' => '利用停止'], ['val' => '1']); ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+                </tbody>
+            </table>
+            <div class="flexbox-flex-end">
+                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
+                     data-is-update="<?= ($userData) ? 'true' : 'false' ?>">
                     登録
                 </div>
             </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
-        <?php endif; ?>
-    </div>
-    <input type="hidden" id="resultCode_loadLayerInsert" value="<?= h($resultCode) ?>"/>
+    <?php endif; ?>
+</div>
+<input type="hidden" id="resultCode_loadLayerInsert" value="<?= h($resultCode) ?>"/>

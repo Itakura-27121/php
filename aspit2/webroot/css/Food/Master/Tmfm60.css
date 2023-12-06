@@ -144,7 +144,8 @@ table.detail-table tbody tr.user-color td {
 }
 
 div.color-sample.user-stop-color,
-table.detail-table tbody tr.user-stop-color td {
+table.detail-table tbody tr.user-stop-color {
     background-color: #bbbbbb;
 }
+
 /*endregion*/

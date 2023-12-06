@@ -38,6 +38,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_eigyosho;
 
 //region 共通定義の上書き関数
 
@@ -100,13 +101,14 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionUseStart":
                 //利用開始（明細部）
-                asOnClick_updateRecords(true);
-                asOnClick_loadMeisai();
+                asOnClick_updateRecords(true)
+                as_loadMeisai(aspit.getFormData(searchForm, null, null));
                 break;
             case "actionUseStop":
                 //利用停止（明細部）
                 asOnClick_updateRecords(false);
-                asOnClick_loadMeisai();
+                as_loadMeisai(aspit.getFormData(searchForm, null, null));
+
                 break;
         }
         window.setTimeout(() => {
@@ -132,18 +134,15 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //店舗セレクト用
-    var $tenpo = $("#tenpo");
-    if ($tenpo.length) {
-        const tenpoCriteriaFactory = () => {
-            return {"appendZeroValue": "9999"};
+    //営業所セレクト
+    const eigyoshoCriteriaFactory = () => {
+        return {
+            "appendZeroValue": "1",
+            "zeroValueText": "営業所なし"
         };
-        dfd_eigyosho = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "9999", false, [{
-                value: "9999",
-                text: "営業所なし"
-            }]
-        );
-    }
+    };
+    dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "0");
+
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -151,7 +150,7 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：会員様コード・指定方法
     $(document).on("change", "#searchForm input[name=userIdMethod]", asChangeUserIdMethod);
     //検索フォーム：パスワード日数・指定方法
-    $(document).on("change", "#layerForm_loadLayerInsert input[name=pass-dayMethod]", asChangePassDayMethod);
+    $(document).on("change", "#layerForm_loadLayerInsert input[name=passDayMethod]", asChangePassDayMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -271,8 +270,8 @@ function asChangeUserIdMethod() {
  * パスワード日数・指定方法の変更時処理。
  */
 function asChangePassDayMethod() {
-    const $passDayMethod = $("input[name='pass-dayMethod']:checked");
-    const $passDay = $("input[name='pass-day");
+    const $passDayMethod = $("input[name='passDayMethod']:checked");
+    const $passDay = $("input[name='passDay");
     switch ($passDayMethod.val()) {
         case "1":
             //無期限
@@ -346,12 +345,12 @@ function afValidate_loadMeisai() {
     //会員様CD：数値チェック(8,0)
     var $userIdFrom = $("#userIdFrom");
     var $userIdTo = $("#userIdTo");
-    if (!aspit.validateNumericCode1($userIdFrom, "会員様コード(From)", 8)) {
+    if (!aspit.validateMaxLength($userIdFrom, "会員様コード(From)", 8)) {
         return false;
     }
     if ($(searchForm.userIdMethod).filter(":checked").val() === "4") {
         //範囲指定
-        if (!aspit.validateNumericCode1($userIdTo, "会員様コード(To)", 8)) {
+        if (!aspit.validateMaxLength($userIdTo, "会員様コード(To)", 8)) {
             return false;
         }
         //会員様CD：大小比較チェック
@@ -393,13 +392,13 @@ function as_loadMeisai(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
-        , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        selector: "#resultContainer",
+        name: "as_loadMeisai",
+        url: URL_LOAD_MEISAI,
+        data: vData,
+        success: as_loadMeisai_success,
+        error: as_loadMeisai_error,
+        complete: as_loadMeisai_complete
     });
 }
 
@@ -470,10 +469,7 @@ function as_loadMeisai_forAppend(vData) {
     $loadingWait.removeClass("display-none");
     //Ajax呼び出し
     aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
+        name: "as_loadMeisai_forAppend", url: URL_LOAD_MEISAI_FOR_APPEND, data: vData, success: responseHtml => {
             const $temp = $("<div>").append(responseHtml);
             const resultCode = $temp.find(".resultCode").val() - 0;
             const page = $temp.find(".page").val() - 0;
@@ -500,8 +496,7 @@ function as_loadMeisai_forAppend(vData) {
                     as_loadMeisai_forAppend_error(resultCode);
                     break;
             }
-        }
-        , error: () => {
+        }, error: () => {
             as_loadMeisai_forAppend_error(CODE_DB_ERROR);
         }
     });
@@ -583,21 +578,16 @@ function as_updateRecords(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_updateRecords", url: URL_UPDATE_RECORDS, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -652,10 +642,12 @@ function afValidate_loadLayerInsert(isUpdate) {
     if (!isUpdate) {
         //会員様コード：コードチェック(最大8桁)
         $obj = $("#userId_loadLayerInsert");
+        //会員様コード：シングルクォート「'」、ダブルクォート「"」を除去
+        $obj.val(aspit.removeQuote($obj.val()));
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
             return false;
         }
-        if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
+        if (!aspit.validateMaxLength($obj, "会員様コード", 8)) {
             return false;
         }
         //パスワード：最小最大長チェック(6~8桁)
@@ -663,31 +655,35 @@ function afValidate_loadLayerInsert(isUpdate) {
         if (!aspit.validateHankaku($obj, "パスワード", 8)) {
             return false;
         }
-        if (!(aspit.getStringCount($obj.val()) >= 6)) {
+        if (aspit.getStringCount($obj.val()) < 6) {
             alert("パスワードには半角6文字以上で入力してください");
             aspit.setFocus($obj);
             return false;
         }
 
-        //パスワード日数：最大長チェック(最大3桁)
-        $obj = $("#pass-day_loadLayerInsert");
-        if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
-            return false;
+        if ($("#passDayMethod_loadLayerInsert") == "2") {
+            //パスワード日数：最大長チェック(最大3桁)
+            $obj = $("#pass-day_loadLayerInsert");
+            if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
+                return false;
+            }
         }
     }
 
     //ユーザ名：コードチェック(最大225桁)
     $obj = $("#username_loadLayerInsert");
+    //会員様コード：シングルクォート「'」、ダブルクォート「"」を除去
+    $obj.val(aspit.removeQuote($obj.val()));
     if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
         return false;
     }
 
     //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
-    if ($obj.val() != "") {
+    if ($obj.length > 0) {
         if (!aspit.validateMailAddress($obj)) {
             return false;
         }
@@ -714,24 +710,19 @@ function as_loadLayerInsert(vData) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerInsert"
-        , url: URL_LOAD_LAYER_INSERT
-        , data: vData
-        , success: () => {
+        selector: "#layerLevel1Container", name: "as_loadLayerInsert", url: URL_LOAD_LAYER_INSERT, data: vData, success: () => {
             const resultCode = +$("#resultCode_loadLayerInsert").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                dfd_eigyosho();
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
-        }
-        , error: () => {
+        }, error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
+        }, complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -753,9 +744,9 @@ function asOnClick_insertRecord(isUpdate) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //if (!afValidate_insertRecord(isUpdate)) {
-    //    return;
-    //}
+    if (!afValidate_insertRecord(isUpdate)) {
+        return;
+    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
@@ -764,7 +755,7 @@ function asOnClick_insertRecord(isUpdate) {
     //登録更新実行
     const xMergeData = [{"name": "isUpdate", "value": isUpdate}];
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
-    asOnClick_loadMeisai();
+    as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
 /**
@@ -794,22 +785,17 @@ function as_insertRecord(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertRecord"
-        , url: URL_INSERT_RECORD
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_insertRecord", url: URL_INSERT_RECORD, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
