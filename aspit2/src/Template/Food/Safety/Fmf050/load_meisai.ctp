@@ -95,16 +95,16 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                                 case UserType::HONBU:
                                 case UserType::TENPO: ?>
                                     <?php if ($bgColor === 'jishaRegistered'):?>
-                                        <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
+                                        <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => h($row['行番号'])]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::SHIIRE: ?>
                                     <?php if ($bgColor === 'shiiresakiRegistered'):?>
-                                        <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
+                                        <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => h($row['行番号'])]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::MAKER: ?>
-                                    <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
+                                    <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => h($row['行番号'])]); ?>
                             <?php endswitch; ?>
                             <input type="hidden" id="hidMakerCode_<?=h($key) ?>" class="makerCode" data-key="<?=$key?>" value="<?= h(($row['メーカーコード'])) ?>"/>
                         </td>
@@ -174,13 +174,14 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
             <?php /*▼▼▼ 商品情報登録画面起動用の隠しパラメータ ▼▼▼*/ ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <div id="link-parameter-<?= $key; ?>">
-                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' => $this->getAspitSession()->workComCode()]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => $row['商品情報業者CD']]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => $row['メーカーコード']]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => $row['メーカープライベートコード']]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => $row['共通商品コード']]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'hideQualityFlg', 'value' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'hidePriceFlg', 'value' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' => h($this->getAspitSession()->workComCode())]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => h($row['商品情報業者CD'])]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'shiiresakiCode', 'value' => h($row['業者CD'])]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => h($row['メーカーコード'])]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => h($row['メーカープライベートコード'])]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => h($row['共通商品コード'])]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hideQualityFlg', 'value' => h($row['品質非公開ﾌﾗｸﾞ'])]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hidePriceFlg', 'value' => h($row['価格非公開ﾌﾗｸﾞ'])]); ?>
                     <?php
                     // 遷移モード
                     $shohinTransitionMode = Fmf020Define::MODE_REFER;
@@ -195,6 +196,9 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                             break;
                         case UserType::TENPO:
                             // 店舗ログオンの場合は更新モードにならない
+                            if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '1'):
+                                $kigyoTableFlg = "1";
+                            endif;
                             break;
                         case UserType::SHIIRE:
                             if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):
@@ -206,8 +210,8 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                             break;
                     endswitch;
                     ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'mode', 'value' => $shohinTransitionMode]); ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoFlg', 'value' => $kigyoTableFlg]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'mode', 'value' => h($shohinTransitionMode)]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoFlg', 'value' => h($kigyoTableFlg)]); ?>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -222,9 +226,9 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <input type="hidden" id="hidCheckedRecordFlg" value="<?= $checkedRecordFlg?>">
-    <?= $this->AspitFood->hidden('rowNumberFrom', ['val' => $pagingData->rowNumberFrom()]); ?>
-    <?= $this->AspitFood->hidden('rowNumberTo', ['val' => $pagingData->rowNumberTo()]); ?>
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('rowNumberFrom', ['val' => h($pagingData->rowNumberFrom())]); ?>
+    <?= $this->AspitFood->hidden('rowNumberTo', ['val' => h($pagingData->rowNumberTo())]); ?>
+    <?= $this->AspitFood->hidden('detailCount', ['val' => h(count($pagingData->data))]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 
     <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
