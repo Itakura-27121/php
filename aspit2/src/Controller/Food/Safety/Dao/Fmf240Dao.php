@@ -406,7 +406,7 @@ SELECT
 ,[WM_FDB商品情報承認一覧].[メーカーコード]
 ,[WM_FDB商品情報承認一覧].[メーカープライベートコード]
 ,[WM_FDB商品情報承認一覧].[共通商品コード]
-,ISNULL([M_FDB画像情報_承認前].[拡張子],'') AS 画像情報取得フラグ
+,ISNULL([M_FDB画像情報_承認前].[拡張子],'') AS 拡張子
 ,[WM_FDB商品情報承認一覧].[商品情報取得フラグ]
 ,[WM_FDB商品情報承認一覧].[行番号]
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
@@ -641,7 +641,7 @@ SELECT
   WHEN [WM_FDB商品情報承認一覧].[商品情報取得フラグ] = 0 THEN ISNULL([M_FDB画像情報_承認前].[拡張子],'')
   WHEN [WM_FDB商品情報承認一覧].[商品情報取得フラグ] = 1 THEN ISNULL([M_FDB画像情報_企業].[拡張子],'')
   WHEN [WM_FDB商品情報承認一覧].[商品情報取得フラグ] = 2 THEN ISNULL([M_FDB画像情報].[拡張子],'')
-END AS 画像情報取得フラグ
+END AS 拡張子
 ,[WM_FDB商品情報承認一覧].[商品情報取得フラグ]
 ,[WM_FDB商品情報承認一覧].[前回メール送信日時]
 ,[WM_FDB商品情報承認一覧].[却下理由]
@@ -658,13 +658,13 @@ END AS 画像情報取得フラグ
     AND [WM_FDB商品情報承認一覧].[メーカーコード] = [M_FDB画像情報_企業].[メーカーコード]
     AND [WM_FDB商品情報承認一覧].[メーカープライベートコード] = [M_FDB画像情報_企業].[メーカープライベートコード]
     AND [WM_FDB商品情報承認一覧].[共通商品コード] = [M_FDB画像情報_企業].[共通商品コード]
-    AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
+    AND [M_FDB画像情報_企業].[画像区分] = 'G01'
   LEFT JOIN [M_FDB画像情報]
     ON [WM_FDB商品情報承認一覧].[業者CD] = [M_FDB画像情報].[業者CD]
     AND [WM_FDB商品情報承認一覧].[メーカーコード] = [M_FDB画像情報].[メーカーコード]
     AND [WM_FDB商品情報承認一覧].[メーカープライベートコード] = [M_FDB画像情報].[メーカープライベートコード]
     AND [WM_FDB商品情報承認一覧].[共通商品コード] = [M_FDB画像情報].[共通商品コード]
-    AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
+    AND [M_FDB画像情報].[画像区分] = 'G01'
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
    AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
