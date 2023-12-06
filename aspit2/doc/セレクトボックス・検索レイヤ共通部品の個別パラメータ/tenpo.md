@@ -49,6 +49,7 @@ Rev 19.6.3現在、以下の条件は未サポートです。
     'kigyoCode'       =>'企業CD',
     'gyotaiCode'      =>'業態CD',
     'chikuCode'       =>'地区CD',
+    'isChoai'         =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
     ]
 
 ### ・管理者ユーザ
