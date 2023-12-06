@@ -101,13 +101,14 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionUseStart":
                 //利用開始（明細部）
-                asOnClick_updateRecords(true);
-                as_loadMeisai();
+                asOnClick_updateRecords(true)
+                as_loadMeisai(aspit.getFormData(searchForm, null, null));
                 break;
             case "actionUseStop":
                 //利用停止（明細部）
                 asOnClick_updateRecords(false);
-                as_loadMeisai();
+                as_loadMeisai(aspit.getFormData(searchForm, null, null));
+
                 break;
         }
         window.setTimeout(() => {
@@ -141,6 +142,7 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
     dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "0");
+
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -343,12 +345,12 @@ function afValidate_loadMeisai() {
     //会員様CD：数値チェック(8,0)
     var $userIdFrom = $("#userIdFrom");
     var $userIdTo = $("#userIdTo");
-    if (!aspit.validateNumericCode1($userIdFrom, "会員様コード(From)", 8)) {
+    if (!aspit.validateMaxLength($userIdFrom, "会員様コード(From)", 8)) {
         return false;
     }
     if ($(searchForm.userIdMethod).filter(":checked").val() === "4") {
         //範囲指定
-        if (!aspit.validateNumericCode1($userIdTo, "会員様コード(To)", 8)) {
+        if (!aspit.validateMaxLength($userIdTo, "会員様コード(To)", 8)) {
             return false;
         }
         //会員様CD：大小比較チェック
@@ -390,13 +392,13 @@ function as_loadMeisai(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
-        , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        selector: "#resultContainer",
+        name: "as_loadMeisai",
+        url: URL_LOAD_MEISAI,
+        data: vData,
+        success: as_loadMeisai_success,
+        error: as_loadMeisai_error,
+        complete: as_loadMeisai_complete
     });
 }
 
@@ -467,10 +469,7 @@ function as_loadMeisai_forAppend(vData) {
     $loadingWait.removeClass("display-none");
     //Ajax呼び出し
     aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
+        name: "as_loadMeisai_forAppend", url: URL_LOAD_MEISAI_FOR_APPEND, data: vData, success: responseHtml => {
             const $temp = $("<div>").append(responseHtml);
             const resultCode = $temp.find(".resultCode").val() - 0;
             const page = $temp.find(".page").val() - 0;
@@ -497,8 +496,7 @@ function as_loadMeisai_forAppend(vData) {
                     as_loadMeisai_forAppend_error(resultCode);
                     break;
             }
-        }
-        , error: () => {
+        }, error: () => {
             as_loadMeisai_forAppend_error(CODE_DB_ERROR);
         }
     });
@@ -580,21 +578,16 @@ function as_updateRecords(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_updateRecords", url: URL_UPDATE_RECORDS, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -652,7 +645,7 @@ function afValidate_loadLayerInsert(isUpdate) {
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
             return false;
         }
-        if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
+        if (!aspit.validateMaxLength($obj, "会員様コード", 8)) {
             return false;
         }
         //パスワード：最小最大長チェック(6~8桁)
@@ -711,11 +704,7 @@ function as_loadLayerInsert(vData) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerInsert"
-        , url: URL_LOAD_LAYER_INSERT
-        , data: vData
-        , success: () => {
+        selector: "#layerLevel1Container", name: "as_loadLayerInsert", url: URL_LOAD_LAYER_INSERT, data: vData, success: () => {
             const resultCode = +$("#resultCode_loadLayerInsert").val();
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
@@ -723,12 +712,10 @@ function as_loadLayerInsert(vData) {
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
-        }
-        , error: () => {
+        }, error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
+        }, complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -761,7 +748,7 @@ function asOnClick_insertRecord(isUpdate) {
     //登録更新実行
     const xMergeData = [{"name": "isUpdate", "value": isUpdate}];
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
-    as_loadMeisai();
+    as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
 /**
@@ -791,22 +778,17 @@ function as_insertRecord(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertRecord"
-        , url: URL_INSERT_RECORD
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_insertRecord", url: URL_INSERT_RECORD, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化

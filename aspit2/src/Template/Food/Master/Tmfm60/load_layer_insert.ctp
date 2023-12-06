@@ -59,7 +59,7 @@ use App\View\AspitFoodView;
                     <td class="cell-criteria-field">
                         <?php if ($userData): ?>
                             <?= h($userData['ﾕｰｻﾞID']); ?>
-                            <input type="hidden" name="user-id" value="<?= h($userData['ﾕｰｻﾞID']); ?>">
+                            <input type="hidden" name="userId" value="<?= h($userData['ﾕｰｻﾞID']); ?>">
                         <?php else: ?>
                             <?= $this->AspitFood->text('userId', 8, ['id' => 'userid_loadLayerInsert', 'class' => 'numeric-8']); ?>
                         <?php endif; ?>

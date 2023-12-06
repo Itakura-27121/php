@@ -184,21 +184,21 @@ SQL;
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
             //--------------------
-            switch ($criteria['userCodeMethod']) {
+            switch ($criteria['userIdMethod']) {
                 case CodeMethod::VALUE:
-                    if ($this->notEmpty($criteria['userCodeFrom'])) {
-                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userCodeFrom';
-                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    if ($this->notEmpty($criteria['userIdFrom'])) {
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userIdFrom';
+                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
                     }
                     break;
                 case CodeMethod::RANGE:
-                    if ($this->notEmpty($criteria['userCodeFrom'])) {
-                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userCodeFrom';
-                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    if ($this->notEmpty($criteria['userIdFrom'])) {
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userIdFrom';
+                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
                     }
-                    if ($this->notEmpty($criteria['userCodeTo'])) {
-                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userCodeTo';
-                        $parameterInfoList->addIntValue('userCodeTo', $criteria['userCodeTo']);
+                    if ($this->notEmpty($criteria['userIdTo'])) {
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userIdTo';
+                        $parameterInfoList->addIntValue('userIdTo', $criteria['userIdTo']);
                     }
                     break;
             }
@@ -255,21 +255,21 @@ SQL;
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
             //--------------------
-            switch ($criteria['userCodeMethod']) {
+            switch ($criteria['userIdMethod']) {
                 case CodeMethod::VALUE:
-                    if ($this->notEmpty($criteria['userCodeFrom'])) {
-                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :userCodeFrom';
-                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    if ($this->notEmpty($criteria['userIdFrom'])) {
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :userIdFrom';
+                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
                     }
                     break;
                 case CodeMethod::RANGE:
-                    if ($this->notEmpty($criteria['userCodeFrom'])) {
-                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] >= :userCodeFrom';
-                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    if ($this->notEmpty($criteria['userIdFrom'])) {
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] >= :userIdFrom';
+                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
                     }
-                    if ($this->notEmpty($criteria['userCodeTo'])) {
-                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] <= :userCodeTo';
-                        $parameterInfoList->addIntValue('userCodeTo', $criteria['userCodeTo']);
+                    if ($this->notEmpty($criteria['userIdTo'])) {
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] <= :userIdTo';
+                        $parameterInfoList->addIntValue('userIdTo', $criteria['userIdTo']);
                     }
                     break;
             }
