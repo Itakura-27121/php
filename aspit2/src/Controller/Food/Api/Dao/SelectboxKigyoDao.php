@@ -264,7 +264,6 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'includeOwner'     => $criteria['includeOwner'],
             'maintenanceOnly'  => $criteria['maintenanceOnly'],
             'eigyoshoCode'     => '',
-            'isChoai'          => $criteria['isChoai'],
         ];
 
         //利用可否確認
@@ -323,7 +322,11 @@ SQL;
                 $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 break;
             case UserType::SHIIRE:
-                $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
+                if ($criteria['isChoai'] === 0) {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
+                } else {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出企業';
+                }
                 break;
             default:
                 //他（管理者・メーカー）はサポート無し
