@@ -103,6 +103,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                     'denpyoKubun'  => $this->getDenpyoKubunByRequest(),
                 ];
             $requestMode = new Tjf060RequestData($requestData, $this->getAspitSession());
+            $workBrcName = $this->getAspitSession()->workBrcName();
 
             //・必須マスタ存在チェック
             $criteria = [
@@ -110,6 +111,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 'kigyoTenpo'        => $this->getKigyoTenpo(),
                 'tenpoKubun'        => $this->getTenpoKubun(),
                 'baseDate'          => $this->getBaseDate(),
+                'isChoai'           => $this->isChoai(),
                 'summaryKubun'      => '0', //集計区分：0:集計科目以外
                 'displayGyomuKubun' => '0', //表示業務区分：0:全てで使用
                 'hasShokuzaiZaiko'  => '1', //[M_食材在庫情報_卸]あり仕入先に絞り込む
@@ -123,6 +125,24 @@ class Tjf060Controller extends BaseAspitJuchuController
 
             //固定値設定リストの取得
             $fixedSettingList = $dao->selectFixedSettingList();
+
+            //発注グループ利用有無/帳合先表示要否/TOHO取引有無の取得
+            if ($fixedSettingList['isKigyo']) {
+                $existHacchuGroup = false;
+                $showChoaiSaki = false;
+                $showDenpyoType = false;
+            } else {
+                if ($this->isChoai()) {
+                    $existHacchuGroup = false;
+                    $showChoaiSaki = false;
+                } else {
+                    $existHacchuGroup = $dao->selectExistHacchuGroup();
+                    //TODO: 帳合食材がある場合、帳合先名表示要
+                    $showChoaiSaki = true;
+                }
+                //TODO: TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
+                $showDenpyoType = true;
+            }
 
             //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
             // ヘッダデータ（$headerData）と明細データリスト（$meisaiDataList）の初期化
@@ -307,6 +327,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsUrlParameter('URL_PREVIEW', 'tjf060', 'preview');
             $this->addJsUrlParameter('URL_WAIT_PDF', 'tjf060', 'waitPdf');
             $this->addJsUrlParameter('URL_GET_SETTING_LIST', 'tjf060', 'getSettingList');
+            $this->addJsUrlParameter('URL_GET_USE_HACCHU_GROUP', 'tjf060', 'getUseHacchuGroup');
             $this->addJsBoolParameter('REQUEST_DATA_IS_MODIFY', $requestMode->isModify());
             $this->addJsStringParameter('REQUEST_DATA_MOTO_PROGRAM_ID', $requestMode->motoProgramId());
             $this->addJsStringParameter('REQUEST_DATA_DENPYO_NUMBER', $requestMode->denpyoNumber());
@@ -328,6 +349,15 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('DEFAULT_BUMON_CODE', $headerData['部門CD']);
             $this->addJsNumberParameter('DEFAULT_KAMOKU_CODE', $headerData['科目CD']);
             $this->addJsNumberParameter('DEFAULT_SHIIRESAKI_DELIVERY_PATTERN_CODE', $headerData['配送ﾊﾟﾀｰﾝCD']);
+            if ($existHacchuGroup) {
+                //TODO: 対応する
+                $this->addJsNumberParameter('DEFAULT_EIGYOSHO_CODE', '0');
+            }
+            if ($this->isChoai()) {
+                //TODO: 対応する
+                $this->addJsNumberParameter('DEFAULT_JUCHU_SHIIRESAKI_CODE', '0');
+                $this->addJsNumberParameter('DEFAULT_JUCHU_EIGYOSHO_CODE', '0');
+            }
             $this->addJsNumberParameter('EDIT_KUBUN', $editKubun);
             $this->addJsStringParameter('RESULT_MESSAGE_FOR_EDIT_KUBUN', $resultMessage);
             $this->addJsNumberParameter('FC_KUBUN', $variableSettingList['fcKubun']);
@@ -337,9 +367,22 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsBoolParameter('IS_DISABLE_KAMOKU_SELECT', !!$variableSettingList['isDisable_kamokuSelect']);
             $this->addJsBoolParameter('IS_SHOW_ISAN_INFO', $isShowIsanInfo);
             $this->addJsBoolParameter('isKigyo', $fixedSettingList['isKigyo']);
+            $this->addJsBoolParameter('existHacchuGroup', $existHacchuGroup);
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestMode', 'headerData', 'meisaiDataList', 'fixedSettingList', 'variableSettingList', 'rangeYearList', 'minYear', 'maxYear', 'isShowIsanInfo', 'isShowResetDenpyo'));
+            $this->set(compact('requestMode', 'headerData',
+                'meisaiDataList',
+                'fixedSettingList',
+                'variableSettingList',
+                'rangeYearList',
+                'minYear',
+                'maxYear',
+                'isShowIsanInfo',
+                'isShowResetDenpyo',
+                'existHacchuGroup',
+                'workBrcName',
+                'showChoaiSaki',
+                'showDenpyoType'));
         } catch (AspitException $e) {
             $this->logger->error('Tjf060Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -391,6 +434,34 @@ class Tjf060Controller extends BaseAspitJuchuController
         $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'variableSettingList'));
+    }
+
+    /**
+     * 発注グループ利用判定処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tjf060/getUseHacchuGroup で呼ばれる。
+     */
+    public function getUseHacchuGroup()
+    {
+        $this->logger->operation('発注グループ利用判定処理');
+        $this->logger->debug('Tjf060Controller->getUseHacchuGroup：発注グループ利用判定処理' . var_export($this->request->getData(), TRUE));
+
+        //変数の初期化
+        $dao = new Tjf060Dao($this);
+        $kigyoCode = $this->request->getData('kigyoCode');
+        $resultCode = CODE_SUCCESSFUL;
+        $useHacchuGroup = false;
+
+        try {
+            //[M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]の判定処理
+            $useHacchuGroup = $dao->selectUseHacchuGroup($kigyoCode);
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $this->logger->error('Tjf060Controller->getUseHacchuGroup：発注グループ利用判定処理失敗', $e);
+        }
+
+        //結果返却
+        $this->set(compact('resultCode', 'useHacchuGroup'));
     }
 
     /**

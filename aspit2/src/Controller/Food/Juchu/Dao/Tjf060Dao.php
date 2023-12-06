@@ -95,6 +95,54 @@ class Tjf060Dao extends JuchuDao
         return '';
     }
 
+    //region [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]関連
+
+    /**
+     * [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]=1のレコード有無
+     *
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistHacchuGroup(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 発注グループ利用判定処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @return bool 発注グループ利用の場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUseHacchuGroup(string $kigyoCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [仕入先CD] = :shiiresakiCode
+ AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+    //endregion
+
     //region ヘッダ・明細情報用の関数群
 
     /**
