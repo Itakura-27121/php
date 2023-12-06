@@ -357,6 +357,11 @@ HTML;
                 <div id="filterColumnsContent">
                     <div class="flexbox-flex-start">
                         <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_pits',
+                                ['value' => Fmf020Define::FILTER_PITS, 'checked' => $requestData['checkFilter_pits']]); ?>
+                            PITS標準項目
+                        </label>
+                        <label>
                             <?= $this->AspitFood->checkbox('checkFilter_gyomuBase',
                                 ['value' => Fmf020Define::FILTER_GYOMU_BASE, 'checked' => $requestData['checkFilter_gyomuBase']]); ?>
                             業務用商品（基本）
@@ -392,11 +397,6 @@ HTML;
                             <?= $this->AspitFood->checkbox('checkFilter_none',
                                 ['value' => Fmf020Define::FILTER_NONE, 'checked' => $requestData['checkFilter_none']]); ?>
                             カテゴリーなし
-                        </label>
-                        <label>
-                            <?= $this->AspitFood->checkbox('checkFilter_pits',
-                                ['value' => Fmf020Define::FILTER_PITS, 'checked' => $requestData['checkFilter_pits']]); ?>
-                            PITS標準項目
                         </label>
                     </div>
                 </div>
