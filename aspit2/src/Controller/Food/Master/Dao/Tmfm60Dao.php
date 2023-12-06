@@ -758,10 +758,10 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertUserRecord(array $requestData, string $updateDateTime): int
+    private function insertUserRecord(array $requestData, string $updateDateTime): void
     {
         //SQL構築
         //会員様コード重複チェック
@@ -850,7 +850,7 @@ SQL;
         $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
         //登録処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**

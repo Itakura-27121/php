@@ -642,6 +642,8 @@ function afValidate_loadLayerInsert(isUpdate) {
     if (!isUpdate) {
         //会員様コード：コードチェック(最大8桁)
         $obj = $("#userId_loadLayerInsert");
+        //会員様コード：シングルクォート「'」、ダブルクォート「"」を除去
+        $obj.val(aspit.removeQuote($obj.val()));
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
             return false;
         }
@@ -659,25 +661,29 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        //パスワード日数：最大長チェック(最大3桁)
-        $obj = $("#pass-day_loadLayerInsert");
-        if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
-            return false;
+        if ($("#passDayMethod_loadLayerInsert") == "2") {
+            //パスワード日数：最大長チェック(最大3桁)
+            $obj = $("#pass-day_loadLayerInsert");
+            if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
+                return false;
+            }
         }
     }
 
     //ユーザ名：コードチェック(最大225桁)
     $obj = $("#username_loadLayerInsert");
+    //会員様コード：シングルクォート「'」、ダブルクォート「"」を除去
+    $obj.val(aspit.removeQuote($obj.val()));
     if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
         return false;
     }
 
     //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
-    if ($obj.val() > 0) {
+    if ($obj.length > 0) {
         if (!aspit.validateMailAddress($obj)) {
             return false;
         }
@@ -707,6 +713,7 @@ function as_loadLayerInsert(vData) {
         selector: "#layerLevel1Container", name: "as_loadLayerInsert", url: URL_LOAD_LAYER_INSERT, data: vData, success: () => {
             const resultCode = +$("#resultCode_loadLayerInsert").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                dfd_eigyosho();
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
