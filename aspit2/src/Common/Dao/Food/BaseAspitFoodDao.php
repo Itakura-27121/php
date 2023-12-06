@@ -357,14 +357,18 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
                     $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                     $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                    $sql .= " LEFT JOIN [M_企業仕入先] WITH(NOLOCK)";
+                    $sql .= " ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                    $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                     $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
                     $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                     $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                     if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR";
                         if ($option['eigyoshoCode'] > 0) {
-                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                            $sql .= " [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                         } else {
-                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                            $sql .= " [M_仕入先営業所設定].[営業所CD] IS NULL)";
                         }
                     }
                     break;
@@ -385,10 +389,11 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                     $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                     if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR";
                         if ($option['eigyoshoCode'] > 0) {
-                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                            $sql .= " [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                         } else {
-                            $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                            $sql .= " [M_仕入先営業所設定].[営業所CD] IS NULL)";
                         }
                     }
                     break;
