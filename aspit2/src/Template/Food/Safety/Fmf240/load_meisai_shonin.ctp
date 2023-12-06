@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\View\AspitFoodView;
 
 /**
@@ -42,9 +43,13 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
+                <tr data-approved_request_id="<?= h($row['承認依頼ID']) ?>"
+                    data-gyosha_code="<?= h($row['業者CD']) ?>"
+                    data-maker_code="<?= h($row['メーカーコード']) ?>"
+                    data-maker_private_code="<?= h($row['メーカープライベートコード']) ?>"
+                    data-common_shohin_code="<?= h($row['共通商品コード']) ?>">
                     <td class="check">
-                        <?php if ($row['承認ルートCD'] || $selectShoninRoute): ?>
+                        <?php if (($row['承認ルートCD'] || $selectShoninRoute) && ($row['承認ユーザID'] === $this->getAspitSession()->logonUserId())): ?>
                             <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'shonin', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
                         <?php else: ?>
                             <?= $this->AspitFood->hidden('check_' . $key, ['class' => 'shonin', 'value' => '0']); ?>
@@ -87,14 +92,14 @@ use App\View\AspitFoodView;
                         <span><?= h($row['メーカー名']) ?></span>
                     </td>
                     <td class="shohinName">
-                        <span class="link-text"><?= h($row['商品名']); ?></span>
+                        <span class="link-text shohinLink"><?= h($row['商品名']); ?></span>
                     </td>
                     <td class="makerPrivateCode">
-                        <span class="link-text"><?= h($row['メーカープライベートコード']) ?></span>
+                        <span class="link-text shohinLink"><?= h($row['メーカープライベートコード']) ?></span>
                         <?= $this->AspitFood->hidden('makerPrivateCode_' . $key, ['val' => $row['メーカープライベートコード']]); ?>
                     </td>
                     <td class="commonShohinCode">
-                        <span class="link-text"><?= h($row['共通商品コード']) ?></span>
+                        <span class="link-text shohinLink"><?= h($row['共通商品コード']) ?></span>
                         <?= $this->AspitFood->hidden('commonShohinCode_' . $key, ['val' => $row['共通商品コード']]); ?>
                     </td>
                 </tr>
@@ -112,4 +117,15 @@ use App\View\AspitFoodView;
 
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisaiShonin" value="<?= h($resultCode) ?>"/>
+
+<?php /* FMF020用フォーム */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="mode" value="<?= Fmf020Define::MODE_SHONIN ?>">
+<input type="hidden" name="approvedRequestId">
+<input type="hidden" name="gyoshaCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<?= $this->AspitFood->formEnd(); ?>
 

@@ -24,6 +24,7 @@
  *
  * @typedef {Object} searchForm
  * @typedef {Object} meisaiForm
+ * @typedef {Object} openWindowFmf020Form
  * @property {Object} shoninStatus
  * @property {Object} radioShoninUser
  * @property {Object} makerPrivateCodeFrom
@@ -45,6 +46,8 @@
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_com;
+//FMF020画面
+let windowFmf020;
 
 //region 共通定義の上書き関数
 
@@ -184,6 +187,10 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $(document).on("click", "#detailArea_loadLayerShoninHistory .download-file", function () {
         asDownloadFile(this);
+    });
+    //商品情報承認 リンク
+    $(document).on("click", ".shohinLink", function () {
+        asOpenWindow($(this));
     });
 
     /*--------------------
@@ -381,6 +388,32 @@ function afConfirmForPageClosing() { // jshint ignore:line
     return true;
 }
 
+/**
+ * fmf020画面表示処理。
+ */
+
+function asOpenWindow($vObject) {
+    let approvedRequestId = $vObject.parents("tr").data("approved_request_id");
+    let gyoshaCode = $vObject.parents("tr").data("gyosha_code");
+    let makerCode = $vObject.parents("tr").data("maker_code");
+    let makerPrivateCode = $vObject.parents("tr").data("maker_private_code");
+    let commonShohinCode = $vObject.parents("tr").data("common_shohin_code");
+
+    if (windowFmf020 != null && !windowFmf020.closed) {
+        windowFmf020.close();
+    }
+    let xOption = "scrollbars=1,resizable=1,width=1100";
+    windowFmf020 = window.open(URL_BLANK, "windowFmf020", xOption);
+    openWindowFmf020Form.reset();
+
+    openWindowFmf020Form.approvedRequestId.value = approvedRequestId;
+    openWindowFmf020Form.gyoshaCode.value = gyoshaCode;
+    openWindowFmf020Form.makerCode.value = makerCode;
+    openWindowFmf020Form.makerPrivateCode.value = makerPrivateCode;
+    openWindowFmf020Form.commonShohinCode.value = commonShohinCode;
+
+    openWindowFmf020Form.submit();
+}
 
 /**
  * レイヤを非表示にする前に呼び出される処理。
