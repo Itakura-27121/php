@@ -936,6 +936,7 @@ SQL;
             case 1:
                 $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID] = :logonUserId";
                 $parameterInfoList->addStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+                print($this->getAspitSession()->logonUserId());
                 break;
             case 2:
                 $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID] = :selectShoninUser";
