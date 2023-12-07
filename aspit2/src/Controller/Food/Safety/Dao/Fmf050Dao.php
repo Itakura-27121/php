@@ -1905,7 +1905,11 @@ SQL;
                 return $this->notEmpty($var);
             });
             if ($shokuzaiNameList) {
-                $criteria = implode(' ', $shokuzaiNameList);
+                $count = count($shokuzaiNameList);
+                $criteria = $shokuzaiNameList[0];
+                if ($count > 1) {
+                    $criteria .= "　他" . ($count - 1) . "件";
+                }
                 if ($requestData['shokuzaiNameCondition'] === '1') {
                     $criteria .= '（いずれかを含む）';
                 } else {
@@ -1944,16 +1948,16 @@ SQL;
             if ($workUserType !== UserType::TENPO) {
                 switch ($requestData['relationShohinKbn']) {
                     case "0":
-                        $criteria = "有り";
+                        $criteria = "有";
                         break;
                     case "1":
-                        $criteria = "無し";
+                        $criteria = "無";
                         break;
                     case "2":
                         $criteria = "全て";
                         break;
                 }
-                $criteriaList[] = ['name' => '商品情報有無', 'value' => $criteria];
+                $criteriaList[] = ['name' => '商品関連有無', 'value' => $criteria];
             }
 
             //--仕入実績期間
@@ -2117,15 +2121,19 @@ SQL;
             return $this->notEmpty($var);
         });
         if ($shohinNameList) {
-            $criteria = implode(' ', $shohinNameList);
+            $count = count($shohinNameList);
+            $criteria = $shohinNameList[0];
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['shohinNameCondition']) {
-                case "1":
+                case "0":
                     $criteria .= '（全て含む）';
                     break;
-                case "2":
+                case "1":
                     $criteria .= '（いずれかを含む）';
                     break;
-                case "3":
+                case "2":
                     $criteria .= '（含まない）';
                     break;
             }
@@ -2140,22 +2148,26 @@ SQL;
             return $this->notEmpty($var);
         });
         if ($kikakuList) {
-            $criteria = implode(' ', $kikakuList);
+            $count = count($kikakuList);
+            $criteria = $kikakuList[0];
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['kikakuCondition']) {
-                case "1":
+                case "0":
                     $criteria .= '（全て含む）';
                     break;
-                case "2":
+                case "1":
                     $criteria .= '（いずれかを含む）';
                     break;
-                case "3":
+                case "2":
                     $criteria .= '（含まない）';
                     break;
             }
         } else {
             $criteria = '指定無し';
         }
-        $criteriaList[] = ['name' => '商品名称', 'value' => $criteria];
+        $criteriaList[] = ['name' => '規格', 'value' => $criteria];
 
         //--メーカー名称
         if ($workUserType !== UserType::MAKER) {
@@ -2196,21 +2208,38 @@ SQL;
         }
         $criteriaList[] = ['name' => '原産国', 'value' => $criteria];
 
+        //--原産国入力検索
+        if ($requestData['gensankokuInput'] === '') {
+            $criteria = '指定無し';
+        } else {
+            $criteria = $requestData['gensankokuInput'];
+            if ($requestData['gensankokuNotIncluded'] === "1") {
+                $criteria .= ' を含まない';
+            } else {
+                $criteria .= ' を含む';
+            }
+        }
+        $criteriaList[] = ['name' => '原産国入力検索', 'value' => $criteria];
+
         //--原材料
         //改行・全角空白を半角空白に変換後、半角空白で分割
-        $kikakuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyo'])))), function ($var) {
+        $genzairyoList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyo'])))), function ($var) {
             return $this->notEmpty($var);
         });
-        if ($kikakuList) {
-            $criteria = implode(' ', $kikakuList);
+        if ($genzairyoList) {
+            $count = count($genzairyoList);
+            $criteria = $genzairyoList[0];
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['genzairyoCondition']) {
-                case "1":
+                case "0":
                     $criteria .= '（全て含む）';
                     break;
-                case "2":
+                case "1":
                     $criteria .= '（いずれかを含む）';
                     break;
-                case "3":
+                case "2":
                     $criteria .= '（含まない）';
                     break;
             }
@@ -2221,19 +2250,23 @@ SQL;
 
         //--原材料原産地
         //改行・全角空白を半角空白に変換後、半角空白で分割
-        $kikakuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyoGensanchi'])))), function ($var) {
+        $genzairyoGensanchiList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyoGensanchi'])))), function ($var) {
             return $this->notEmpty($var);
         });
-        if ($kikakuList) {
-            $criteria = implode(' ', $kikakuList);
+        if ($genzairyoGensanchiList) {
+            $count = count($genzairyoGensanchiList);
+            $criteria = $genzairyoGensanchiList[0];
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['genzairyoGensanchiCondition']) {
-                case "1":
+                case "0":
                     $criteria .= '（全て含む）';
                     break;
-                case "2":
+                case "1":
                     $criteria .= '（いずれかを含む）';
                     break;
-                case "3":
+                case "2":
                     $criteria .= '（含まない）';
                     break;
             }
@@ -2278,24 +2311,23 @@ SQL;
         }
         if ($requestData['notChecked'] === "1") {
             if ($checkFlg) {
-                $criteria .= " かつ ";
+                $criteria .= "、";
             }
             $criteria .= "一部未入力";
             $checkFlg = true;
         }
         if ($requestData['kigyoChecked'] === "1") {
             if ($checkFlg) {
-                $criteria .= " かつ ";
+                $criteria .= "、";
             }
             $criteria .= $requestData['requiredKigyoNameLabel'];
             $checkFlg = true;
         }
         if ($requestData['torihikisakiChecked'] === "1") {
             if ($checkFlg) {
-                $criteria .= " かつ ";
+                $criteria .= "、";
             }
             $criteria .= "取引先(卸業者)の指定必須項目";
-            $checkFlg = true;
         }
 
         if ($criteria === '') {
@@ -2314,17 +2346,16 @@ SQL;
             }
             if ($requestData['registeredByShiiresaki'] === "1") {
                 if ($checkFlg) {
-                    $criteria .= " かつ ";
+                    $criteria .= "、";
                 }
                 $criteria .= ($workUserType === UserType::SHIIRE) ? "自社" : "仕入先";
                 $checkFlg = true;
             }
             if ($requestData['registeredByMaker'] === "1") {
                 if ($checkFlg) {
-                    $criteria .= " かつ ";
+                    $criteria .= "、";
                 }
                 $criteria .= "メーカー";
-                $checkFlg = true;
             }
             if ($criteria === "") {
                 $criteria .= "指定無し";
@@ -2339,7 +2370,7 @@ SQL;
                 break;
             case "1":
             case "2":
-                if ($requestData['allergenFirstName'] === "") {
+                if ($requestData['hidAllergenChecked'] === '0') {
                     $criteria = "指定無し";
                 } else {
                     $count = count($requestData['allergenName']);
@@ -2366,12 +2397,12 @@ SQL;
 
         //--計算用栄養成分
         switch ($requestData['nutritionSelect']) {
-            case "9":
+            case "9": // 全て
                 $criteria = "指定無し";
                 break;
-            case "1":
-            case "2":
-            if ($requestData['nutritionFirstName'] === "") {
+            case "1": // 設定有り
+            case "2": // 設定無し
+            if ($requestData['hidNutritionChecked'] === '0') {
                 $criteria = "指定無し";
             } else {
                 $count = count($requestData['nutritionId']);
@@ -2379,7 +2410,7 @@ SQL;
                 if ($count > 1) {
                     $criteria .= "　他" .($count - 1) ."件";
                 }
-                $criteria .= $requestData['nutritionSelect'] === '0'? " を含む" : "を含まない";
+                $criteria .= $requestData['nutritionSelect'] === '1'? ' に設定有り' : ' に設定無し';
                 }
                 break;
         }
