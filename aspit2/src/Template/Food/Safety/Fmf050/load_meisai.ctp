@@ -46,6 +46,10 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
             <label class="cell_field cell-nonRelation"></label>
             <span class="cell_span">：&nbsp;&nbsp; 商品情報データ無し</span>
         <?php endif; ?>
+        <?php if ($workUserType === UserType::SHIIRE && $requestData['referenceTarget'] === '2'):?>
+            <label class="cell_field cell-jishaRegistered"></label>
+            <span class="cell_span">：&nbsp;&nbsp; 自社管理食材</span>
+        <?php endif; ?>
     </div>
 
     <div id="paginationArea_loadMeisai" class="flexbox-space-between paginationArea">
@@ -84,7 +88,11 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                     elseif ($row['企業登録ﾌﾗｸﾞ'] === '2'):
                         $bgColor = 'standardIngredients';
                     elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
-                        $bgColor = 'nonRelationShokuzai';
+                        if ($workUserType === UserType::SHIIRE):
+                            $bgColor = 'jishaRegistered';
+                        else:
+                            $bgColor = 'nonRelationShokuzai';
+                        endif;
                     else:
                         $bgColor = 'shiiresakiRegistered';
                     endif; ?>
@@ -185,7 +193,7 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                     <?php
                     // 遷移モード
                     $shohinTransitionMode = Fmf020Define::MODE_REFER;
-                    // 「_企業」のテーブル判定
+                    // 「_企業」のテーブル判定用フラグ
                     $kigyoTableFlg = "0";
                     switch ($workUserType):
                         case UserType::HONBU:

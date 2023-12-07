@@ -135,6 +135,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_WAIT_SHONIN', 'fmf240', 'waitShonin');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD_HISTORY', 'fmf240', 'loadLayerDownloadHistory');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHONIN_HISTORY', 'fmf240', 'loadLayerShoninHistory');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_MAIL_POST', 'fmf240', 'loadLayerMailPost');
 
             //ユーザ区分の受け渡し
             $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
@@ -619,6 +620,77 @@ class Fmf240Controller extends BaseAspitSafetyController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'shoninLogList', 'shoninCriteriaList', 'existsProcessing', 'openTimestamp'));
+    }
+
+    /**
+     * 承認実行履歴レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf240/loadLayerMailPost で呼ばれる。
+     */
+    public function loadLayerMailPost()
+    {
+        $this->logger->operation('承認実行履歴レイヤーHTML読み込み処理');
+        $this->logger->debug('Fmf240Controller->loadLayerMailPost：承認依頼メール送信レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime'   => '',
+            'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
+            'image'            => '',
+            'status'           => '',
+            'shoninStatus'     => '',
+            'shoninRoute'      => '',
+            'shohinName'       => '',
+            'makerPrivateCode' => '',
+            'commonShohinCode' => '',
+        ];
+        $dao = new Fmf240Dao($this);
+        $pagingData = new PagingItem();
+
+        try {
+
+            /*
+            // ページ処理
+            $pagingData = new PagingItem();
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワークデータの登録
+                $dao->insertWorkTableList_forShonin($requestData['createDateTime'], $requestData);
+                //初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                // ページ遷移に伴い、チェック等の情報をワークに保存
+                $this->logger->debug('Fmf240Controller->loadMeisaiShonin：[WM_FDB商品情報承認一覧]ワークデータ更新');
+                $dao->updateWorkTable_forShonin($requestData);
+                //指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            // 表示データをワークより取得
+            $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
+            if ($pagingData->total === 0) {
+                // 結果0件
+                $resultCode = CODE_NO_RECORD;
+            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                // 件数オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            */
+
+            $resultCode = CODE_SUCCESSFUL;
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf240Controller->loadLayerMailPost：承認依頼メール送信レイヤ 表示エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
     /**

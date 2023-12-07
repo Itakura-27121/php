@@ -23,6 +23,7 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
+    width: 50%;
 }
 
 #protoCodeRangeArea {
@@ -59,8 +60,25 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_bottom {
     width: 850px;
+}
+
+#modifyUseArea {
+    width: 400px;
+    -webkit-justify-content: flex-end;
+}
+
+#modifyUseArea div.text-button {
+    width: 150px;
+    padding: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #FFFFFF;
+    border: 1px solid black;
+    border-radius: 3px;
+    background-color: #ea5c52;
 }
 
 #detailTable_loadMeisai {
@@ -70,6 +88,10 @@
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr.user-stop-color td {
+    background-color: #bbbbbb;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
@@ -120,6 +142,7 @@
     width: 450px;
     min-width: 450px;
 }
+
 
 div.color-sample {
     display: inline-block;

@@ -1852,10 +1852,6 @@ function as_updateRecords(vData) {
  * kickExeDownloadボタン押下時処理。
  */
 function asOnClick_kickExeDownload() {
-    //入力内容を検証する
-    if (!afValidate_kickExeDownload()) {
-        return;
-    }
 
     //検索条件ワーク登録用の処理
     asPrepareRegistration();
@@ -2509,6 +2505,11 @@ function asOnClick_loadDownloadLayer() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_kickExeDownload()) {
+        return;
+    }
 
     //レイヤ表示
     as_loadDownloadLayer(aspit.getFormData(null, null, null));

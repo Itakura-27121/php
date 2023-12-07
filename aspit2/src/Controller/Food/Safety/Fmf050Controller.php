@@ -969,18 +969,18 @@ class Fmf050Controller extends BaseAspitSafetyController
 
     /**
      * 参照対象の列挙型。
-     * @param string  $userType
+     * @param string  $workUserType
      * @param bool $isExistShiireJishaShokuzai
      * @return array 参照対象の列挙配列。
      */
-    private static function referenceTargetList(string $userType, bool $isExistShiireJishaShokuzai): array
+    private static function referenceTargetList(string $workUserType, bool $isExistShiireJishaShokuzai): array
     {
         $array = [
             0   => "全商品情報",
             1   => "企業食材マスタ登録分",
         ];
 
-        if ($userType === UserType::SHIIRE && $isExistShiireJishaShokuzai) {
+        if ($workUserType === UserType::SHIIRE && $isExistShiireJishaShokuzai) {
             $array += [
                 2 => '自社登録食材マスタ登録分'
             ];
@@ -1010,34 +1010,6 @@ class Fmf050Controller extends BaseAspitSafetyController
             12 => 'WM_FDB商品情報出力条件_ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ',
             13 => 'WM_FDB商品情報出力条件_共通商品ｺｰﾄﾞ'
         ];
-    }
-
-    /**
-     * ダウンロードフォーマット名。
-     * @param string 利用者区分
-     * @param array アップロードフォーマットパターン
-     * @return array ダウンロードフォーマット名の列挙配列。
-     */
-    private static function getDownloadFormatList(string $workUserType, array $uploadFormatPattern): array
-    {
-        $array = [
-            1 => '基本パターン',
-            2 => '自社登録パターン'
-        ];
-
-        if ($workUserType === UserType::SHIIRE) {
-            $array += [
-                3 => '共通パターン'
-            ];
-        }
-
-        if ($uploadFormatPattern) {
-            $array += [
-                4 => 'アップロードフォーマット'
-            ];
-        }
-
-        return $array;
     }
 
 }
