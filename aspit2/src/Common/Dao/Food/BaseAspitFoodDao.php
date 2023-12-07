@@ -43,7 +43,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） getTenpoUsableShokuzaiSubQuery()の店舗毎単価対応 by 廣瀬
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） getSelectedKigyoSubQuery_kigyo()とbindSelectedKigyoValue()に$option['includeOwner']を追加 by 吉村
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 帳票表示用セレクトのサブクエリ用のメソッド３つを作成 by 吉村
- * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 廣瀬
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ） 帳合先用Select処理、bind関数を追加（s-1263） by 廣瀬
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -354,11 +354,10 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR";
                     if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                     } else {
-                        $sql .= " [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
                     }
                 }
                 break;
@@ -379,11 +378,10 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR";
                     if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                     } else {
-                        $sql .= " [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
                     }
                 }
                 break;
@@ -521,6 +519,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         //条件のデフォルト値をマージ
         $option += [
             'includeOwner' => 0,
+            'isChoai'      => 0,
         ];
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
@@ -569,7 +568,11 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     break;
                 case UserType::SHIIRE:
                     $kigyoTenpo = $fcmode;
-                    $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
+                    if ($option['isChoai']) {
+                        $this->bindSelectedKigyoValue_choai($stmt, $baseDate, $prefix, $workComCode);
+                    } else {
+                        $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
+                    }
                     break;
                 default:
                     //管理者・メーカーは対象外
@@ -609,6 +612,30 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     }
                     break;
             }
+            if ($baseDate) {
+                $stmt->bindStrValue("${prefix}baseDate", $baseDate);
+            }
+            $aspitSession = $this->info->getAspitSession();
+            $logonUserId = $aspitSession->logonUserId();
+            $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
+        } catch (AspitDatabaseArgumentException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * getSelectedKigyoSubQuery_choai()用のパラメータバインド処理。
+     *
+     * @param AspitStatement $stmt        プリペアドステートメントクラス。
+     * @param string         $baseDate    閉店基点日(yyyy/MM/dd)。
+     * @param string         $prefix      パラメータプレフィックス。getSelectedKigyoSubQuery_shiiresaki()と同じ値を設定する事。
+     * @param string         $workComCode 仕入先CD
+     * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
+     */
+    protected function bindSelectedKigyoValue_choai(AspitStatement $stmt, string $baseDate, string $prefix, string $workComCode): void
+    {
+        try {
+            $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
             if ($baseDate) {
                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
             }
@@ -846,7 +873,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     }
 
     /**
-     * 表示対象店舗セレクトのサブクエリを生成して返却する（仕入先ログオン用）。
+     * 表示対象店舗セレクトのサブクエリを生成して返却する（メーカー仕入先ログオン用）。
      *
      * @param string $kigyoTenpo 企業店舗選択。
      * @param string $tenpoKubun 抽出店舗区分。
@@ -919,15 +946,18 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
                 $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                $sql .= " LEFT JOIN [M_企業仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]";
+                $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
                     if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                     } else {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
                     }
                 }
                 break;
@@ -947,13 +977,81 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
                     if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                     } else {
-                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
                     }
                 }
                 break;
         }
+        //・店舗区分
+        switch ($tenpoKubun) {
+            case TenpoKubun::TENPO:
+                $sql .= " AND [M_店舗].[店舗区分] = 0";
+                break;
+            case TenpoKubun::TENPO_HONBU:
+                $sql .= " AND [M_店舗].[店舗区分] IN (0, 1)";
+                break;
+            case TenpoKubun::TENPO_HAISOU:
+                $sql .= " AND [M_店舗].[店舗区分] IN (0, 2)";
+                break;
+            case TenpoKubun::HONBU_HAISOU:
+                $sql .= " AND [M_店舗].[店舗区分] IN (1, 2)";
+                break;
+            case TenpoKubun::HAISOU:
+                $sql .= " AND [M_店舗].[店舗区分] = 2";
+                break;
+        }
+        //・閉店基点日
+        if ($baseDate) {
+            $sql .= " AND NOT EXISTS";
+            $sql .= "(SELECT * FROM [M_店舗詳細] WITH(NOLOCK)";
+            $sql .= " LEFT JOIN [M_企業修正] WITH(NOLOCK)";
+            $sql .= " ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]";
+            $sql .= " WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]";
+            $sql .= " AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]";
+            $sql .= " AND CASE WHEN [M_店舗詳細].[aspitデータ終了日付] < '9999/99/99'";
+            $sql .= "     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[aspitデータ終了日付]), 111)";
+            $sql .= "     ELSE '9999/99/99'";
+            $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
+            $sql .= ")";
+        }
+        $sql .= " AND NOT EXISTS";
+        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [M_店舗].[店舗CD]";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+        $sql .= " )";
+        $sql .= ")";
+
+        return $sql;
+    }
+
+    /**
+     * 表示対象店舗セレクトのサブクエリを生成して返却する（帳合仕入先ログオン用）。
+     *
+     * @param string $tenpoKubun 抽出店舗区分。
+     * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
+     * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
+     * @return string 表示対象店舗セレクトのサブクエリ
+     */
+    protected function getSelectedTenpoSubQuery_choai(string $tenpoKubun, string $baseDate, string $prefix): string
+    {
+        //・SQL構築
+        $sql = "SELECT";
+        $sql .= " [M_店舗].[企業CD]";
+        $sql .= ",[M_店舗].[店舗CD]";
+        $sql .= ",[M_店舗].[店舗区分]";
+        $sql .= ",[M_店舗].[店舗名称]";
+        $sql .= ",[M_店舗].[企業CD] AS ソート用企業";
+        $sql .= " FROM [M_店舗] WITH(NOLOCK)";
+        //・企業絞込み
+        $sql .= " WHERE EXISTS ";
+        $sql .= "(";
+        $sql .= "SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)";
+        $sql .= " WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_店舗].[企業CD]";
+        $sql .= " AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = [M_店舗].[店舗CD]";
+        $sql .= " AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :${prefix}workComCode_1";
         //・店舗区分
         switch ($tenpoKubun) {
             case TenpoKubun::TENPO:
@@ -1078,6 +1176,21 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //内部処理は同じ
         $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
+    }
+
+    /**
+     * getSelectedTenpoSubQuery_choai()用のパラメータバインド処理。
+     *
+     * @param AspitStatement $stmt        プリペアドステートメントクラス。
+     * @param string         $baseDate    閉店基点日(yyyy/MM/dd)。
+     * @param string         $prefix      パラメータプレフィックス。getSelectedTenpoSubQuery_shiiresaki()と同じ値を設定する事。
+     * @param string         $workComCode 仕入先CD
+     * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
+     */
+    protected function bindSelectedTenpoValue_choai(AspitStatement $stmt, string $baseDate, string $prefix, string $workComCode): void
+    {
+        //内部処理は同じ
+        $this->bindSelectedKigyoValue_choai($stmt, $baseDate, $prefix, $workComCode);
     }
 
     //endregion
