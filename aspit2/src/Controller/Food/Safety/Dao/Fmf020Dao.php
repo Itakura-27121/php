@@ -1537,8 +1537,6 @@ SQL;
      */
     private function getFdbDataCriteria(string $tableType, array $requestData): array
     {
-        $aspitSession = $this->getAspitSession();
-
         //・絞り込み条件の設定
         $criteria = [
             'createDateTime'    => '',
@@ -1577,12 +1575,11 @@ SQL;
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
-                //・承認前テーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
-                $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $aspitSession->workComCode();
+                $criteria['approvedRequestId'] = $requestData['approvedRequestId'];
+                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
                 $criteria['makerCode'] = $requestData['makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
-                $criteria['approvedRequestId'] = $requestData['approvedRequestId'];
                 break;
             case self::FDB_TABLE_TYPE_KIGYO:
                 $criteria['kigyoCode'] = $requestData['kigyoCode'];
@@ -1591,7 +1588,7 @@ SQL;
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_MAIN:
-                $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $requestData['gyoshaCode'];
+                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
                 $criteria['makerCode'] = $requestData['makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
