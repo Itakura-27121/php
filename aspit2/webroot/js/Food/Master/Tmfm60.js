@@ -101,14 +101,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionUseStart":
                 //利用開始（明細部）
-                asOnClick_updateRecords(true)
-                as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                asOnClick_updateRecords(true);
                 break;
             case "actionUseStop":
                 //利用停止（明細部）
                 asOnClick_updateRecords(false);
-                as_loadMeisai(aspit.getFormData(searchForm, null, null));
-
                 break;
         }
         window.setTimeout(() => {
@@ -457,63 +454,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend", url: URL_LOAD_MEISAI_FOR_APPEND, data: vData, success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }, error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
 //endregion
 
 //region updateRecords用の関数（ユーザの利用可否切り替え更新処理）
@@ -583,7 +523,12 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    asShowMainMessage(json.resultMessage);
+                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    break;
+            }
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -661,7 +606,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#passDayMethod_loadLayerInsert") == "2") {
+        if ($("#validateNumericCode1_loadLayerInsert") == "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
@@ -755,7 +700,6 @@ function asOnClick_insertRecord(isUpdate) {
     //登録更新実行
     const xMergeData = [{"name": "isUpdate", "value": isUpdate}];
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
 /**
@@ -790,8 +734,13 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLayer(xLayerLevel);
+                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    break;
+            }
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
