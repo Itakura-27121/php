@@ -52,8 +52,8 @@ class Tmfm60Controller extends BaseAspitMasterController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         //PCのみ
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -276,7 +276,7 @@ class Tmfm60Controller extends BaseAspitMasterController
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             } else if ($rowCount == -1) {
                 $this->logger->debug('Tmfm60Controller->insertRecord：重複エラー');
-                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultCode = CODE_INSERTED;
                 $resultMessage = 'この会員様コードは登録済みです';
             }
         } catch (AspitException $e) {

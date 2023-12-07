@@ -606,7 +606,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#validateNumericCode1_loadLayerInsert") == "2") {
+        if ($("#passDayMethod_loadLayerInsert") == "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
