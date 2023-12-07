@@ -40,7 +40,7 @@
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 
-/*global MODE_REFER: false */
+/*global MODE_NORMAL: false */
 /*global MODE_SHONIN: false */
 
 /*global VIEW_TYPE_REFER: false */
@@ -245,6 +245,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionLoadDataRefer":
                 //登録内容の確認
                 asOnClick_loadDataRefer();
+                break;
+            case "actionLoadDataTempList":
+                //一時保存データを確認
+                asOnClick_loadDataTempList();
                 break;
             case "actionOpenWindowTmf210":
                 //商品情報の関連付けを行う
@@ -1559,15 +1563,12 @@ function asOnClick_loadDataBack() {
     //・画面によって挙動を変える
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_CONFIRM: //確認画面
-            if ($(requestForm.mode).val() !== MODE_SHONIN) {
-                const xMergeData = [
-                    {"name": "command", "value": "retry"}
-                ];
-                //FDB情報表示
-                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
-                return;
-            }
-            break;
+            const xMergeData = [
+                {"name": "command", "value": "retry"}
+            ];
+            //FDB情報表示
+            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            return;
         case VIEW_TYPE_PUBLISH: //公開設定画面
             as_updateWorkPublish(aspit.getFormData(inputForm, null, null));
             return;
@@ -1587,8 +1588,26 @@ function asOnClick_loadDataRefer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    const xMergeData = [
+        {"name": "command", "value": "refer"}
+    ];
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 一時保存情報を確認ボタン押下時処理。
+ */
+function asOnClick_loadDataTempList() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const xMergeData = [
+        {"name": "command", "value": "temporary"}
+    ];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 //endregion
@@ -2000,7 +2019,7 @@ function asInitialize_commandList() {
             if (!xIsPBModule) {
                 $("#commandLoadPublish").removeClass("display-none");
             }
-            if (xMode !== MODE_REFER) {
+            if (xMode === MODE_NORMAL) {
                 $("#commandLoadDataCopy").removeClass("display-none");
                 $("#commandUpdateConfirm").removeClass("display-none");
                 $("#commandDelete").removeClass("display-none");
@@ -2694,10 +2713,14 @@ function asOnClick_updateTemporary() {
         return;
     }
 
-    isModified_inputForm = false;
+    //・FDB情報入力チェック
+    dfd_validateFdbInput().then(() => {
 
-    //更新実行
-    as_updateTemporary(aspit.getFormData(inputForm, null, null));
+        isModified_inputForm = false;
+
+        //更新実行
+        as_updateTemporary(aspit.getFormData(inputForm, null, null));
+    });
 }
 
 /**

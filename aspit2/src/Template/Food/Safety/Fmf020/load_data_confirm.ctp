@@ -79,7 +79,9 @@ HTML;
             </div>
         <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
             <div class="flexbox-center">
-                <?php if ($requestData['isUpdate']): ?>
+                <?php if ($requestData['command'] === 'temporary'): ?>
+                    <div id="actionLoadDataTempList" class="normal-button text-button base-color-button">一時保存情報を確認</div>
+                <?php elseif ($requestData['isUpdate']): ?>
                     <div id="actionLoadDataRefer" class="normal-button text-button base-color-button">登録内容の確認</div>
                     <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
                         <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
@@ -295,6 +297,11 @@ HTML;
                     <div id="filterColumnsContent">
                         <div class="flexbox-flex-start">
                             <label>
+                                <?= $this->AspitFood->checkbox('checkFilter_pits',
+                                    ['value' => Fmf020Define::FILTER_PITS, 'checked' => $requestData['checkFilter_pits']]); ?>
+                                PITS標準項目
+                            </label>
+                            <label>
                                 <?= $this->AspitFood->checkbox('checkFilter_gyomuBase',
                                     ['value' => Fmf020Define::FILTER_GYOMU_BASE, 'checked' => $requestData['checkFilter_gyomuBase']]); ?>
                                 業務用商品（基本）
@@ -309,13 +316,13 @@ HTML;
                                     ['value' => Fmf020Define::FILTER_HOME_BASE, 'checked' => $requestData['checkFilter_homeBase']]); ?>
                                 家庭用商品（基本）
                             </label>
+                        </div>
+                        <div class="flexbox-flex-start">
                             <label>
                                 <?= $this->AspitFood->checkbox('checkFilter_homeQuality',
                                     ['value' => Fmf020Define::FILTER_HOME_QUALITY, 'checked' => $requestData['checkFilter_homeQuality']]); ?>
                                 家庭用商品（品質）
                             </label>
-                        </div>
-                        <div class="flexbox-flex-start">
                             <label>
                                 <?= $this->AspitFood->checkbox('checkFilter_liquorBase',
                                     ['value' => Fmf020Define::FILTER_LIQUOR_BASE, 'checked' => $requestData['checkFilter_liquorBase']]); ?>
@@ -330,11 +337,6 @@ HTML;
                                 <?= $this->AspitFood->checkbox('checkFilter_none',
                                     ['value' => Fmf020Define::FILTER_NONE, 'checked' => $requestData['checkFilter_none']]); ?>
                                 カテゴリーなし
-                            </label>
-                            <label>
-                                <?= $this->AspitFood->checkbox('checkFilter_pits',
-                                    ['value' => Fmf020Define::FILTER_PITS, 'checked' => $requestData['checkFilter_pits']]); ?>
-                                PITS標準項目
                             </label>
                         </div>
                     </div>
