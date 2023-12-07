@@ -1288,7 +1288,7 @@ SQL;
      * 検索実行用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $createDateTime [L_ダウンロードログF].[作成日時]
+     * @param string $createDateTime [L_商品情報検索実行ﾛｸﾞF].[作成日時]
      * @return int 更新行数
      */
     public function updateSearchLogStatus_ProcessingToFailed(string $createDateTime): int
@@ -1785,7 +1785,7 @@ SQL;
 
     //region kickExeDownloadメソッドでの利用を想定したメソッド群
     /**
-     * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]・[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] への登録処理。
      *
      * @param string $createDateTime [作成日時]
      * @param array  $requestData    画面からのリクエストデータ
@@ -2393,7 +2393,7 @@ SQL;
     }
 
     /**
-     * [L_ダウンロードログF] への登録処理。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] への登録処理。
      *
      * @param string $createDateTime [作成日時]
      * @param array  $formatData    フォーマットパターンのデータ
@@ -2530,12 +2530,12 @@ SQL;
     }
 
     /**
-     * [L_ダウンロードログF_商品情報]と[L_ダウンロード検索条件F_商品情報] の削除処理。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] の削除処理。
      *
      * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
+     * @param string $shoriId [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ID]
      * @return int 削除行数
      */
     public function deleteDownloadLogTables(string $shoriId): int
@@ -2565,10 +2565,10 @@ SQL;
     }
 
     /**
-     * [L_ダウンロードログF_商品情報].[処理ｽﾃｰﾀｽ] の取得処理。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ｽﾃｰﾀｽ] の取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string [L_ダウンロードログF_商品情報].[処理ｽﾃｰﾀｽ]
+     * @return string [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDownloadStatus(string $shoriId): string
@@ -2587,12 +2587,12 @@ SQL;
     }
 
     /**
-     * [L_ダウンロードログF_商品情報].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
+     * @param string $shoriId [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ID]
      * @return int 更新行数
      */
     public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
@@ -2837,10 +2837,10 @@ SQL;
     //region loadHistoryLayerメソッドでの利用を想定したメソッド群
 
     /**
-     * [L_ダウンロードログF_商品情報] の取得処理（ダウンロード実行履歴の取得）。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] の取得処理（ダウンロード実行履歴の取得）。
      *
      * @param int    $keepDays  表示日数
-     * @return array [L_ダウンロードログF_商品情報]の２次元配列
+     * @return array [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDownloadLog(int $keepDays): array
@@ -2888,10 +2888,10 @@ SQL;
     }
 
     /**
-     * [L_ダウンロード検索条件F] の取得処理（ダウンロード実行履歴の検索条件の取得）。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] の取得処理（ダウンロード実行履歴の検索条件の取得）。
      *
      * @param int    $keepDays  表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_ダウンロード検索条件F]の２次元配列 ] という構造）
+     * @return array ３次元配列（ [ 処理ID =>[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]の２次元配列 ] という構造）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDownloadCriteria(int $keepDays): array
@@ -2987,7 +2987,7 @@ SQL;
     }
 
     /**
-     * [L_ダウンロードログF_商品情報] の取得処理（ダウンロードファイルパスの取得）。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] の取得処理（ダウンロードファイルパスの取得）。
      *
      * @param string $shoriId   処理ID
      * @param string $fcmode    FCMode 。
