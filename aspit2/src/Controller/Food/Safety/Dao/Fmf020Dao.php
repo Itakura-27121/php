@@ -2611,8 +2611,6 @@ SQL;
      */
     public function updateWorkRecords(array $requestData, array $makerInfo, string $updateDateTime)
     {
-        $createDateTime = $requestData['createDateTime'];
-
         //・商品情報を更新
         $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $updateDateTime);
         //・ITF情報を更新
@@ -2622,25 +2620,23 @@ SQL;
         //・画像情報を更新
         $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $updateDateTime);
 
-        //・主キー取得
-        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
-
         //・主キーを一括更新
-        $this->updateWorkRecordsToMatchPrimaryKeys($primaryKeys, $createDateTime);
+        $this->updateWorkRecordsToMatchPrimaryKeys($requestData['createDateTime']);
 
         //・入力値から算出される項目の更新
-        $this->updateWorkRecordsByInputValue($createDateTime);
+        $this->updateWorkRecordsByInputValue($requestData['createDateTime']);
     }
 
     /**
      * FDB情報ワークの主キーを一致させるための更新処理。
      *
-     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRecordsToMatchPrimaryKeys(array $primaryKeys, string $createDateTime)
+    private function updateWorkRecordsToMatchPrimaryKeys(string $createDateTime)
     {
+        //・主キー取得
+        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
 
         //・WM_FDBITF情報
         //SQL構築
