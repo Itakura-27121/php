@@ -187,18 +187,18 @@ SQL;
             switch ($criteria['userIdMethod']) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
-                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userIdFrom';
-                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userIdFrom_01';
+                        $parameterInfoList->addIntValue('userIdFrom_01', $criteria['userIdFrom']);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
-                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userIdFrom';
-                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userIdFrom_01';
+                        $parameterInfoList->addIntValue('userIdFrom_01', $criteria['userIdFrom']);
                     }
                     if ($this->notEmpty($criteria['userIdTo'])) {
-                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userIdTo';
-                        $parameterInfoList->addIntValue('userIdTo', $criteria['userIdTo']);
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userIdTo_01';
+                        $parameterInfoList->addIntValue('userIdTo_01', $criteria['userIdTo']);
                     }
                     break;
             }
@@ -258,18 +258,18 @@ SQL;
             switch ($criteria['userIdMethod']) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
-                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :userIdFrom';
-                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :userIdFrom_02';
+                        $parameterInfoList->addIntValue('userIdFrom_02', $criteria['userIdFrom']);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
-                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] >= :userIdFrom';
-                        $parameterInfoList->addIntValue('userIdFrom', $criteria['userIdFrom']);
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] >= :userIdFrom_02';
+                        $parameterInfoList->addIntValue('userIdFrom_02', $criteria['userIdFrom']);
                     }
                     if ($this->notEmpty($criteria['userIdTo'])) {
-                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] <= :userIdTo';
-                        $parameterInfoList->addIntValue('userIdTo', $criteria['userIdTo']);
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] <= :userIdTo_02';
+                        $parameterInfoList->addIntValue('userIdTo_02', $criteria['userIdTo']);
                     }
                     break;
             }
@@ -280,29 +280,29 @@ SQL;
             if ($criteria['userName'] !== '') {
                 if ($criteria['userNameMethod'] === NameMethod::EXACT_MATCH) {
                     //ユーザ名：完全一致
-                    $sql .= " AND ([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名] = :userName_1)";
+                    $sql .= " AND ([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名] = :userName_2)";
                 } else {
-                    $sql .= " AND ([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名] LIKE :userName_1)";
+                    $sql .= " AND ([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名] LIKE :userName_2)";
                 }
                 switch ($criteria['userNameMethod']) {
                     case NameMethod::FUZZY_SEARCH:
                         //ユーザ名：部分一致
                         $userNameLike = $this->formatToFuzzySearch($criteria['userName']);
-                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        $parameterInfoList->addStrValue('userName_2', $userNameLike);
                         break;
                     case NameMethod::EXACT_MATCH:
                         //ユーザ名：完全一致
-                        $parameterInfoList->addStrValue('userName_1', $criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_2', $criteria['userName']);
                         break;
                     case NameMethod::FORWARD_MATCH:
                         //ユーザ名：前方一致
                         $userNameLike = $this->formatToForwardMatch($criteria['userName']);
-                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        $parameterInfoList->addStrValue('userName_2', $userNameLike);
                         break;
                     case NameMethod::BACKWARD_MATCH:
                         //ユーザ名：後方一致
                         $userNameLike = $this->formatToBackwardMatch($criteria['userName']);
-                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        $parameterInfoList->addStrValue('userName_2', $userNameLike);
                         break;
                 }
             }
@@ -343,23 +343,20 @@ SQL;
         if (array_key_exists('detailCount', $requestData)) {
             $maxKey = (int)$requestData['detailCount'];
             for ($key = 0; $key <= $maxKey; $key++) {
-                if (array_key_exists('checkFlag_' . $key, $requestData)) {
-                    //行番号の情報があるレコードを１行ずつ更新する
-                    $requestData += [
-                        'checkFlag_' . $key => '1',
-                        'userId_' . $key    => '1',
-                    ];
+                //レコードを１行ずつ更新する
+                $requestData += [
+                    'checkFlag_' . $key => '0',
+                    'userId_' . $key    => '0',
+                ];
 
-
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('isCheck', $requestData['checkFlag_' . $key]);
-                    $stmt->bindStrValue('userId', $requestData['userId_' . $key]);
-                    //更新処理
-                    $stmt->executeSql();
-                }
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('isCheck', $requestData['checkFlag_' . $key]);
+                $stmt->bindStrValue('userId', $requestData['userId_' . $key]);
+                //更新処理
+                $stmt->executeSql();
             }
         }
     }
@@ -720,11 +717,13 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [更新日付]
      * @param string $isUpdate       true:更新処理、false:登録処理
+     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなし時。null時。
      */
     public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate): int
     {
+        $rowCount = 0;
         //登録処理
         if ($isUpdate === "false") {
             //[M_ユーザ]登録処理
@@ -760,9 +759,12 @@ SQL;
                     return $rowCount;
                 }
                 //[M_ユーザ]削除処理
-                $this->deleteUserRecord($requestData);
+                $rowCount = $this->deleteUserRecord($requestData);
+                if ($rowCount == 0) {
+                    return $rowCount;
+                }
             }
-
+            return $rowCount;
         }
     }
 
@@ -770,8 +772,8 @@ SQL;
      * [M_ユーザ]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
-     * @return void
+     * @param string $updateDateTime [更新日付]
+     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertUserRecord(array $requestData, string $updateDateTime): int
@@ -1034,7 +1036,7 @@ SQL;
      * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateUserRecord(array $requestData, string $updateDateTime)
+    private function updateUserRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1053,7 +1055,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $requestData['userId']);
         //UPDATE実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
@@ -1063,7 +1065,7 @@ SQL;
      * @param string $updateDateTime [更新日付]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function InsertStopUserRecord(array $requestData, string $updateDateTime)
+    private function InsertStopUserRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1125,16 +1127,17 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $requestData['userId']);
         //登録処理
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
      * [M_ユーザ]削除処理
      *
      * @param array $requestData 画面入力項目
+     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteUserRecord(array $requestData)
+    private function deleteUserRecord(array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1147,7 +1150,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $requestData['userId']);
         //SQL実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     //endregion

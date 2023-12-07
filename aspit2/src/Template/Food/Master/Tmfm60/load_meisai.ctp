@@ -29,10 +29,6 @@ use App\View\AspitFoodView;
                 <span class="color-description">：利用停止</span>
             </div>
         </div>
-    </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
         <?php if (($requestData['searchUser_filterType']) != "9"): ?>
             <div id="modifyUseArea" class="flexbox-flex-start">
                 <?php if (($requestData['searchUser_filterType']) != "1"): ?>
@@ -46,6 +42,10 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
             </div>
         <?php endif; ?>
+    </div>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -61,7 +61,7 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
+                <tr class="<?= ($row['利用可否'] == "1") ? 'user-start-color' : 'user-stop-color' ?>">
                     <td class="check">
                         <?php if (($requestData['searchUser_filterType']) != "9"): ?>
                             <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>

@@ -101,14 +101,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionUseStart":
                 //利用開始（明細部）
-                asOnClick_updateRecords(true)
-                as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                asOnClick_updateRecords(true);
                 break;
             case "actionUseStop":
                 //利用停止（明細部）
                 asOnClick_updateRecords(false);
-                as_loadMeisai(aspit.getFormData(searchForm, null, null));
-
                 break;
         }
         window.setTimeout(() => {
@@ -583,7 +580,12 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    asShowMainMessage(json.resultMessage);
+                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    break;
+            }
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -661,7 +663,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#passDayMethod_loadLayerInsert") == "2") {
+        if ($("#validateNumericCode1_loadLayerInsert") == "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
@@ -755,7 +757,6 @@ function asOnClick_insertRecord(isUpdate) {
     //登録更新実行
     const xMergeData = [{"name": "isUpdate", "value": isUpdate}];
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
 /**
@@ -790,8 +791,13 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLayer(xLayerLevel);
+                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    break;
+            }
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
