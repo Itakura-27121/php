@@ -1001,16 +1001,16 @@ HTML;
             $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
             switch ($this->getAspitSession()->workUserType()) {
                 case UserType::MAKER:
-                    $primaryKeys['gyoshaCode'] = '0';
                     $primaryKeys['kigyoCode'] = '0';
+                    $primaryKeys['gyoshaCode'] = '0';
                     break;
                 case UserType::SHIIRE:
-                    //$primaryKeys['gyoshaCode'] は、そのまま。
                     $primaryKeys['kigyoCode'] = '0';
+                    //$primaryKeys['gyoshaCode'] は、そのまま。
                     break;
                 default:
-                    $primaryKeys['gyoshaCode'] = '0';
                     $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
+                    $primaryKeys['gyoshaCode'] = '0';
                     break;
             }
 
