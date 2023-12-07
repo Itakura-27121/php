@@ -1785,7 +1785,7 @@ SQL;
 
     //region kickExeDownloadメソッドでの利用を想定したメソッド群
     /**
-     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]・[L_ダウンロード検索条件F] への登録処理。
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]・[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] への登録処理。
      *
      * @param string $createDateTime [作成日時]
      * @param array  $requestData    画面からのリクエストデータ
