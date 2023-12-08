@@ -396,48 +396,8 @@ SQL;
      */
     public function selectExistApprovedRequestByUser(array $requestData): bool
     {
-        $aspitSession = $this->getAspitSession();
-
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
- FROM [M_FDB承認ルート詳細] WITH(NOLOCK)
- INNER JOIN (
-     SELECT
-      CASE
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
-      ELSE NULL END AS [企業CD]
-     ,CASE
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
-      ELSE NULL END AS [承認ルートCD]
-     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
-     ,[M_FDB商品情報_承認履歴].[承認段階]
-     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
-     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
-     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
-     AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
- ) AS [承認担当]
- ON [承認担当].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
- AND [承認担当].[承認担当利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
- AND [承認担当].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
- AND [承認担当].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
- WHERE [承認担当].[企業CD] = :workComCode
- AND [承認担当].[承認担当利用者区分] = :workUserType
- AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
-        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
-        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
-        //存在チェック
-        return $stmt->selectExistData();
+        //・承認ルートセレクトをユーザで絞り込み存在する場合承認可能
+        return $this->notEmpty($this->selectShoninRouteList($requestData, true));
     }
 
     //endregion
@@ -1323,10 +1283,11 @@ SQL;
      * 承認ルートリストの取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
+     * @param bool  $userOnly    ログインユーザで絞り込む
      * @return array 承認ルートリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShoninRouteList(array $requestData): array
+    public function selectShoninRouteList(array $requestData, bool $userOnly = false): array
     {
         $requestId = $requestData['approvedRequestId'];
 
@@ -1405,15 +1366,26 @@ SELECT
  AND [承認ルート_承認依頼先].[承認依頼先ユーザID] = [M_FDB承認ルート詳細].[承認ユーザID]
  WHERE [M_FDB承認ルート詳細].[承認段階] = 1
 SQL;
+            //・ログインユーザで絞り込む
+            if ($userOnly) {
+                $sql .= ' AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId ';
+            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('requestId', $requestId);
+            if ($userOnly) {
+                $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            }
             //key-value取得
             $data = $stmt->selectKeyValueData();
-            if ($this->notEmpty($data)) {
-                return ['' => '選択してください'] + $data;
+            if ($userOnly) {
+                return $data; //そのまま返却
             } else {
-                return ['' => '承認ルートを登録してください'];
+                if ($this->notEmpty($data)) {
+                    return ['' => '選択してください'] + $data;
+                } else {
+                    return ['' => '承認ルートを登録してください'];
+                }
             }
         } else {
             //・２次承認以降の承認ルートを取得
@@ -1446,9 +1418,25 @@ SELECT
  AND [承認担当].[承認担当利用者区分] = [M_FDB承認ルート].[利用者区分]
  AND [承認担当].[承認担当承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
 SQL;
+            //・ログインユーザで絞り込む
+            if ($userOnly) {
+                $sql .= <<<PARTS
+ WHERE EXISTS (
+  SELECT *
+  FROM [M_FDB承認ルート詳細] WITH(NOLOCK)
+  WHERE [企業CD] = [M_FDB承認ルート].[企業CD]
+  AND [利用者区分] = [M_FDB承認ルート].[利用者区分]
+  AND [承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+  AND [承認ユーザID] = :logonUserId
+ )
+PARTS;
+            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('requestId', $requestId);
+            if ($userOnly) {
+                $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            }
             //key-value取得
             return $stmt->selectKeyValueData();
         }
