@@ -393,6 +393,8 @@ class Tjf060Controller extends BaseAspitJuchuController
     /**
      * 設定リスト取得処理。
      *
+     * 画面の企業セレクト・仕入先セレクト・店舗セレクト変更時に呼ばれる処理。
+     *
      * URL:/ASPIT_BASE/food/juchu/tjf060/getSettingList で呼ばれる。
      */
     public function getSettingList()
@@ -421,6 +423,15 @@ class Tjf060Controller extends BaseAspitJuchuController
             $fcKubun = $dao->selectFCKubun($requestData['kigyoCode'], $requestData['tenpoCode']);
             //・変動値設定リストの取得
             $variableSettingList = $dao->selectVariableSettingList($requestData['kigyoCode'], $requestData['shiiresakiCode'], $fcKubun, $isModify);
+            if ($aspitSession->workUserType() === UserType::SHIIRE) {
+                //TOHO企業と取引のある仕入先の場合のみ、伝票種別が有効
+                $variableSettingList['isTohoTradeKigyo'] = $dao->selectIsTohoTradeKigyo($requestData['kigyoCode']);
+                //直送先名リストの取得
+                $variableSettingList['directDeliveryList'] = $dao->selectDirectDeliveryList($requestData['kigyoCode'], $requestData['tenpoCode']);
+            } else {
+                $variableSettingList['isTohoTradeKigyo'] = false;
+                $variableSettingList['directDeliveryList'] = [];
+            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';

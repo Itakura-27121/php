@@ -429,7 +429,7 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                 </tr>
             <?php endif; ?>
             <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
-                <tr>
+                <tr id="denpyoTypeRow">
                     <td class="criteria-cell-label">伝票種別</td>
                     <td class="cell-criteria-field" colspan="3">
                         <?php
@@ -438,7 +438,7 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                             $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
                         }
                         ?>
-                        <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL]); ?>
+                        <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL, 'disabled' => true]); ?>
                     </td>
                     <td class="criteria-cell-label">直送先名</td>
                     <td class="cell-criteria-field">

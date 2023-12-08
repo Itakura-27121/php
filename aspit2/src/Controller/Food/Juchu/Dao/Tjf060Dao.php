@@ -220,6 +220,42 @@ SQL;
     }
     //endregion
 
+    //region 直送先関連
+    /**
+     * 直送先名リストの取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 直送先名リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDirectDeliveryList(string $kigyoCode, string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [直送先名称]
+ FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+ WHERE [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+ AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+ AND [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
+ AND [S_入出荷予定伝票HF].[店舗CD] = :tenpoCode
+ AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode
+ AND [S_入出荷予定伝票HF].[精算仕入日] >= FORMAT(DATEADD(MONTH, -6, GETDATE()), 'yyyy/MM/dd')
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
+    }
+    //endregion
+
     //region ヘッダ・明細情報用の関数群
 
     /**
