@@ -385,13 +385,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
 
                 //・承認ルートを取得
-                if ($requestData['existShoninUseFlg']) {
+                if (Fmf020Define::isShowShoninRoute($nextViewType, $requestData['existShoninUseFlg'])) {
                     if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
-                        //承認モード時は、承認履歴を元に取得
+                        //・承認モード時は、承認履歴を元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteList($requestData);
-                    } else {
-                        //FDB情報更新時は、M_FDB承認ルートを元に取得
+                    } else if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                        //・更新時は、M_FDB承認ルートを元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
+                    } else {
+                        //・承認ルート名称の取得（確認画面などのラベル表示用）
+                        $shoninRouteCodeList = $dao->selectShoninRoute($requestData);
                     }
                 }
 
@@ -997,33 +1000,36 @@ HTML;
 
         //・更新処理
         try {
-            //・登録予定の主キーをTMPテーブル用に持ち替える。
-            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
-            switch ($this->getAspitSession()->workUserType()) {
-                case UserType::MAKER:
-                    $primaryKeys['kigyoCode'] = '0';
-                    $primaryKeys['gyoshaCode'] = '0';
-                    break;
-                case UserType::SHIIRE:
-                    $primaryKeys['kigyoCode'] = '0';
-                    //$primaryKeys['gyoshaCode'] は、そのまま。
-                    break;
-                default:
-                    $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
-                    $primaryKeys['gyoshaCode'] = '0';
-                    break;
-            }
 
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys, $createDateTime) {
+            [$rowCount, $primaryKeys] = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
                 //・入力画面からの一時保存はワークを更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
                     $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
                 }
+
+                //・登録予定の主キーをTMPテーブル用に持ち替える。
+                $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
+                switch ($this->getAspitSession()->workUserType()) {
+                    case UserType::MAKER:
+                        $primaryKeys['kigyoCode'] = '0';
+                        $primaryKeys['gyoshaCode'] = '0';
+                        break;
+                    case UserType::SHIIRE:
+                        $primaryKeys['kigyoCode'] = '0';
+                        //$primaryKeys['gyoshaCode'] は、そのまま。
+                        break;
+                    default:
+                        $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
+                        $primaryKeys['gyoshaCode'] = '0';
+                        break;
+                }
+
                 //・テンポラリ一括更新
-                return $dao->updateRecordsByTemporary($requestData, $primaryKeys, $makerInfo, $createDateTime);
+                $count = $dao->updateRecordsByTemporary($requestData, $primaryKeys, $makerInfo, $createDateTime);
+                return [$count, $primaryKeys];
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
