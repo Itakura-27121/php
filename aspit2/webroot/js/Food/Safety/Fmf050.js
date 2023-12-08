@@ -620,6 +620,9 @@ function afOnloadOnce() { // jshint ignore:line
     //必須項目絞込のラベルの表示制御
     $(document).on("change","[name=kigyo]", asChangeRequiredKigyoLabel);
 
+    //取引先必須項目のチェックボックス表示制御
+    $(document).on("change","input[name=requiredItemAll], input[name=requiredItemPart]", asControlRequiredItemTarget);
+
     //仕入実績期間のラジオボタンによる表示制御
     $(document).on("change","[name=shiireAchievementsKbn]:checked",function () {
         asControlShiireLabel();
@@ -722,6 +725,7 @@ function asInitialize(vResetFlg) {
     asLabelControl();
     asControlShiireLabel();
     asChangeRequiredKigyoLabel();
+    asControlRequiredItemTarget();
     asChangeMakerPrivateCodeMethod();
     asChangeCommonShohinCodeMethod();
 
@@ -968,11 +972,27 @@ function asClearDateBaseDate(vPrefix, vName) {
  * 必須項目絞込のラベル制御
  */
 function asChangeRequiredKigyoLabel() {
-    const $kigyoSelect = $("[name=kigyo] option:selected");
-    if ($kigyoSelect.val() === "0") {
-        $("#requiredKigyoLabel").text("外食企業の指定必須項目");
+    if (WORK_USER_TYPE === USER_TYPE_SHIIRE) {
+        const $kigyoSelect = $("[name=kigyo] option:selected");
+        if ($kigyoSelect.val() === "0") {
+            $("#requiredItemTargetLabel").text("外食企業の指定必須項目");
+        } else {
+            $("#requiredItemTargetLabel").text("「" + $kigyoSelect.text() + "」の指定必須項目");
+        }
+    }
+}
+
+/**
+ * 取引先の指定項目の制御
+ */
+function asControlRequiredItemTarget() {
+    const $requiredItemTarget = $("[name=requiredItemTarget]");
+    const xIsCheckedAll = $("[name=requiredItemAll]").prop("checked");
+    const xIsCheckedPart = $("[name=requiredItemPart]").prop("checked");
+    if (xIsCheckedAll || xIsCheckedPart) {
+        $requiredItemTarget.prop("disabled", false);
     } else {
-        $("#requiredKigyoLabel").text("「" + $kigyoSelect.text() + "」の指定必須項目");
+        $requiredItemTarget.prop("disabled", true);
     }
 }
 
@@ -1897,7 +1917,7 @@ function asOnClick_kickExeDownload() {
     }
 
     // 企業ログイン時の必須項目絞込のチェックボックス名取得
-    const requiredKigyoLabel = $("#requiredKigyoLabel").text();
+    const requiredKigyoLabel = $("#requiredItemTargetLabel").text();
 
     let patternId = "";
     let patternName = "";
@@ -1945,7 +1965,7 @@ function asOnClick_kickExeDownload() {
         {"name": "geneticRecombinationName", "value": geneticRecombination},
         {"name": "allergenFirstName", "value": allergenName},
         {"name": "nutritionFirstName", "value": nutritionName},
-        {"name": "requiredKigyoNameLabel", "value": requiredKigyoLabel},
+        {"name": "requiredKigyoLabel", "value": requiredKigyoLabel},
     ];
 
     //ダウンロード用Exe起動処理要求
