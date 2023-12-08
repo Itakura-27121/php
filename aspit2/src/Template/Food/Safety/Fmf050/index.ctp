@@ -439,22 +439,19 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
             </td>
         </tr>
         <tr>
-            <td  class="criteria-cell-label">
+            <td class="criteria-cell-label">
                 必須項目絞込
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->checkbox('allChecked', []); ?>
+                <?= $this->AspitFood->checkbox('requiredItemAll', []); ?>
                 全て入力済み
-                <?= $this->AspitFood->checkbox('notChecked', []); ?>
+                <?= $this->AspitFood->checkbox('requiredItemPart', []); ?>
                 一部未入力
-                <?php if ($workUserType === UserType::SHIIRE): ?>
-                    <?= $this->AspitFood->checkbox('kigyoChecked', []); ?>
-                    <label id="requiredKigyoLabel">
-                        外食企業の指定必須項目
+                <?php if ($workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER): ?>
+                    <?= $this->AspitFood->checkbox('requiredItemTarget', []); ?>
+                    <label id="requiredItemTargetLabel">
+                        <?= $workUserType === UserType::SHIIRE ? '外食企業の指定必須項目' : '取引先(卸業者)の指定必須項目'?>
                     </label>
-                <?php elseif ($workUserType === UserType::MAKER): ?>
-                    <?= $this->AspitFood->checkbox('torihikisakiChecked', []); ?>
-                    取引先(卸業者)の指定必須項目
                 <?php endif; ?>
             </td>
         </tr>
