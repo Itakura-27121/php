@@ -8,8 +8,6 @@
 /*global layerForm_loadLayerInsert: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「仕入先ユーザ情報」画面用JavaScriptファイル
  *
@@ -114,15 +112,6 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerInsert").click(function () {
-        asOnClick_loadLayerInsert_1();
-    });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         const isUpdate = $(this).data("isUpdate");
         asOnClick_insertRecord(isUpdate);
@@ -267,9 +256,8 @@ function asChangeUserIdMethod() {
  * パスワード日数・指定方法の変更時処理。
  */
 function asChangePassDayMethod() {
-    const $passDayMethod = $("input[name='passDayMethod']:checked");
     const $passDay = $("input[name='passDay");
-    switch ($passDayMethod.val()) {
+    switch ($("input[name='passDayMethod']:checked").val()) {
         case "1":
             //無期限
             $passDay.prop("disabled", true);
@@ -311,7 +299,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -466,7 +453,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_updateRecords(vIsStart) {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -647,7 +633,6 @@ function afValidate_loadLayerInsert(isUpdate) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerInsert(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -686,7 +671,6 @@ function as_loadLayerInsert(vData) {
  */
 function asOnClick_insertRecord(isUpdate) {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
