@@ -518,3 +518,31 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /*endregion*/
+
+/*region loadLayerMailPost用 */
+#layerContainer_loadLayerPostMail {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+.td-post {
+    width: 50px;
+    text-align: center;
+}
+
+.buttonArea {
+    margin: 10px 0 0 0;
+    padding-bottom: 4px;
+}
+
+.buttonArea div.text-button {
+    display: inline-block;
+    width: 80px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+
+/*endregion*/
