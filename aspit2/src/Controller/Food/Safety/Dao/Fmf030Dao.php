@@ -141,6 +141,27 @@ HONBU;
     }
 
     /**
+     * 自社管理食材 存在チェック。
+     *
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistInHouseShokuzai(): bool
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ *
+ FROM [M_仕入先自社管理食材] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectExistData();
+    }
+
+    /**
      * ワークテーブル事前削除
      *
      * @param string $createDateTime [WM_FDB商品業者食材情報].[作成日時]
@@ -2041,7 +2062,8 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [WM_FDB商品情報].[メーカーコード]
+  [WM_FDB商品情報].[商品情報業者CD]
+ , [WM_FDB商品情報].[メーカーコード]
  , [WM_FDB商品情報].[メーカープライベートコード]
  , [WM_FDB商品情報].[共通商品コード]
  , [WM_FDB商品情報].[行番号]
@@ -2055,7 +2077,7 @@ SELECT
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
- ON [M_FDBITF情報].[業者CD] = [WM_FDB商品情報].[業者CD]
+ ON [M_FDBITF情報].[業者CD] = [WM_FDB商品情報].[商品情報業者CD]
  AND [M_FDBITF情報].[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
  AND [M_FDBITF情報].[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
  AND [M_FDBITF情報].[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
@@ -2064,7 +2086,8 @@ SELECT
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
  GROUP BY
- [WM_FDB商品情報].[メーカーコード]
+  [WM_FDB商品情報].[商品情報業者CD]
+ , [WM_FDB商品情報].[メーカーコード]
  , [WM_FDB商品情報].[メーカープライベートコード]
  , [WM_FDB商品情報].[共通商品コード]
  , [WM_FDB商品情報].[行番号]
@@ -2447,42 +2470,45 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [SVM_FDB商品情報登録依頼表]
-([AspitID]
-,[作成日時]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[FDB商品名称]
-,[業者食材CD]
-,[業者食材名称]
-,[規格]
-,[送信先]
-,[コメント]
-,[発信元]
-)
+INSERT
+ INTO [SVM_FDB商品情報登録依頼表] (
+ [AspitID]
+ , [作成日時]
+ , [メーカーコード]
+ , [メーカープライベートコード]
+ , [共通商品コード]
+ , [FDB商品名称]
+ , [業者食材CD]
+ , [業者食材名称]
+ , [規格]
+ , [送信先]
+ , [コメント]
+ , [発信元]
+ )
  SELECT DISTINCT
  [WM_FDB商品業者食材情報].[AspitID]
-,:createDateTimePDF
-,ISNULL([WM_FDB商品業者食材情報].[メーカーコード], '') AS [メーカーコード]
-,ISNULL([WM_FDB商品業者食材情報].[メーカープライベートコード], '') AS [メーカープライベートコード]
-,ISNULL([WM_FDB商品業者食材情報].[共通商品コード], '') AS [共通商品コード]
-,[WM_FDB商品業者食材情報].[FDB商品名称]
-,[WM_FDB商品業者食材情報].[業者食材CD]
-,[WM_FDB商品業者食材情報].[業者食材名称]
-,[WM_FDB商品業者食材情報].[規格]
-,[WM_FDB商品登録依頼情報].[送信先]
-,[WM_FDB商品登録依頼情報].[コメント]
-,[WM_FDB商品登録依頼情報].[発信元]
- FROM [WM_FDB商品業者食材情報]
+ , :createDateTimePDF
+ , COALESCE(NULLIF([WM_FDB商品業者食材情報].[メーカーコード], ''), [WM_FDB商品業者食材情報].[全企業メーカーコード], '') AS [メーカーコード]
+ , COALESCE(NULLIF([WM_FDB商品業者食材情報].[メーカープライベートコード], ''), [WM_FDB商品業者食材情報].[全企業メーカープライベートコード], '') AS [メーカープライベートコード]
+ , COALESCE(NULLIF([WM_FDB商品業者食材情報].[共通商品コード], ''), [WM_FDB商品業者食材情報].[全企業共通商品コード], '') AS [共通商品コード]
+ , [WM_FDB商品業者食材情報].[FDB商品名称]
+ , [WM_FDB商品業者食材情報].[業者食材CD]
+ , [WM_FDB商品業者食材情報].[業者食材名称]
+ , [WM_FDB商品業者食材情報].[規格]
+ , [WM_FDB商品登録依頼情報].[送信先]
+ , [WM_FDB商品登録依頼情報].[コメント]
+ , [WM_FDB商品登録依頼情報].[発信元]
+ FROM
+ [WM_FDB商品業者食材情報]
  LEFT JOIN [WM_FDB商品登録依頼情報]
  ON [WM_FDB商品業者食材情報].[AspitID] = [WM_FDB商品登録依頼情報].[AspitID]
  AND [WM_FDB商品登録依頼情報].[作成日時] = :createDateTimeShohinRequest
  WHERE
  [WM_FDB商品業者食材情報].[作成日時] = :createDateTime
  AND [WM_FDB商品業者食材情報].[AspitID] = :aspitId
- AND [WM_FDB商品業者食材情報].[業者食材CD] =:shokuzaiCode
+ AND [WM_FDB商品業者食材情報].[業者食材CD] = :shokuzaiCode
  AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode
+
 SQL;
         //企業CDが0の場合、カラムを全企業に書き換え、企業CD絞り込みを削除
         if ($kigyoCode === "0") {
@@ -2491,9 +2517,28 @@ SQL;
             $sql = str_replace('[WM_FDB商品業者食材情報].[共通商品コード]', '[WM_FDB商品業者食材情報].[全企業共通商品コード]', $sql);
             $sql = str_replace('AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode', '', $sql);
         }
+        $sql .= <<<PARTS
+ AND NOT EXISTS (
+ SELECT
+ 1
+ FROM
+ [SVM_FDB商品情報登録依頼表]
+ WHERE
+ [SVM_FDB商品情報登録依頼表].[AspitID] = [WM_FDB商品業者食材情報].[AspitID]
+ AND [SVM_FDB商品情報登録依頼表].[作成日時] = :createDateTimePDF02
+ AND [SVM_FDB商品情報登録依頼表].[メーカーコード] = COALESCE(NULLIF([WM_FDB商品業者食材情報].[メーカーコード], ''), [WM_FDB商品業者食材情報].[全企業メーカーコード], '')
+ AND [SVM_FDB商品情報登録依頼表].[メーカープライベートコード] = COALESCE(NULLIF([WM_FDB商品業者食材情報].[メーカープライベートコード], ''), [WM_FDB商品業者食材情報].[全企業メーカープライベートコード], '')
+ AND [SVM_FDB商品情報登録依頼表].[共通商品コード] = COALESCE(NULLIF([WM_FDB商品業者食材情報].[共通商品コード], ''), [WM_FDB商品業者食材情報].[全企業共通商品コード], '')
+ AND [SVM_FDB商品情報登録依頼表].[業者食材CD] = [WM_FDB商品業者食材情報].[業者食材CD]
+ AND [SVM_FDB商品情報登録依頼表].[業者食材名称] = [WM_FDB商品業者食材情報].[業者食材名称]
+ AND [SVM_FDB商品情報登録依頼表].[規格] = [WM_FDB商品業者食材情報].[規格]
+ )
+PARTS;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTimePDF', $createDateTimePDF);
+        $stmt->bindStrValue('createDateTimePDF02', $createDateTimePDF);
         $stmt->bindStrValue('createDateTimeShohinRequest', $createDateTimeShohinRequest);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());

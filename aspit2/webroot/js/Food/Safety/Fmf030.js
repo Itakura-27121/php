@@ -17,7 +17,9 @@
 /*global URL_DOWNLOAD_FILE_CSV: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
 /*global URL_BLANK: false */
-
+/*global GYOSHA_CODE: false */
+/*global MAX_YEAR_HANDLING_DATE: false */
+/*global MIN_YEAR_HANDLING_DATE: false */
 
 /**
  * 「商品関連付けマスタ」画面用JavaScriptファイル
@@ -164,10 +166,12 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    aspit.setStandardMinYear(1900);
-    aspit.setStandardMaxYear(2999);
-    targetDate = aspit.getDateObj("updateDate", "年月日", "");
-    targetDate_loadLayerShohinInfoSelect = aspit.getDateObj("updateDate_loadLayerShohinInfoSelect", "年月日", "");
+    targetDate = aspit.getDateObj("updateDate", "年月日");
+    targetDate.minYear = MIN_YEAR_HANDLING_DATE;
+    targetDate.maxYear = MAX_YEAR_HANDLING_DATE;
+    targetDate_loadLayerShohinInfoSelect = aspit.getDateObj("updateDate_loadLayerShohinInfoSelect", "年月日");
+    targetDate_loadLayerShohinInfoSelect.minYear = MIN_YEAR_HANDLING_DATE;
+    targetDate_loadLayerShohinInfoSelect.maxYear = MAX_YEAR_HANDLING_DATE;
 
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
@@ -260,7 +264,12 @@ function afOnloadOnce() { // jshint ignore:line
         const makerPrivateCode = $(this).closest("tr").find("input[name='makerPrivateCode']").val();
         const janCode = $(this).closest("tr").find("input[name='janCode']").val();
         const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
-        const itfCode = $(this).closest("tr").find("input[name='itfCode']").val();
+        let shohinInfoGyoshaCode;
+        if (fdbFlg === "1") {
+            shohinInfoGyoshaCode = 0;
+        } else {
+            shohinInfoGyoshaCode = GYOSHA_CODE;
+        }
 
         const xData = {
             "makerCode": makerCode,
@@ -269,7 +278,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": "",
             "hidePriceFlg": "",
-            "itfCode": itfCode
+            "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
         asOnClick_openWindowFmf020(xData);
@@ -401,34 +410,22 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai div.input-button", function () {
-        let key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
-        let makerCode = $("#makerCode_" + key).val();
-        let makerPrivateCode = $("#makerPrivateCode_" + key).val();
-        let janCode = $("#janCode_" + key).val();
-        let hideQualityFlg = $("#hideQualityFlg_" + key).val();
-        let hidePriceFlg = $("#hidePriceFlg_" + key).val();
-        let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
-        let itfCodeList = itfCode.split(",");
-        if (itfCodeList.length > 1) {
-            const xMergeData = [
-                {"name": "itfCode", "value": itfCode}
-                ,
-                {"name": "itfName", "value": $("#itfName_loadLayerShohinInfoSelect_" + key).val()}
-                ,
-                {"name": "key", "value": key}
-            ];
-            as_loadLayerItfCodeSelect(aspit.getFormData(null, xMergeData, null));
-            return;
-        }
+        const key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
+        const makerCode = $("#makerCode_" + key).val();
+        const makerPrivateCode = $("#makerPrivateCode_" + key).val();
+        const janCode = $("#janCode_" + key).val();
+        const hideQualityFlg = $("#hideQualityFlg_" + key).val();
+        const hidePriceFlg = $("#hidePriceFlg_" + key).val();
+        const shohinInfoGyoshaCode = $("#shohinInfoGyoshaCode_" + key).val();
 
-        let xData = {
+        const xData = {
             "makerCode": makerCode,
             "makerPrivateCode": makerPrivateCode,
             "commonShohinCode": janCode,
             "fdbFlg": fdbFlg,
             "hideQualityFlg": hideQualityFlg,
             "hidePriceFlg": hidePriceFlg,
-            "itfCode": itfCode
+            "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
         asOnClick_openWindowFmf020(xData);
@@ -1624,12 +1621,13 @@ function asOnClick_openWindowFmf020(vData) {
     windowFmf020 = aspit.openWindow("", "windowFmf020", 1100, 600);
     openWindowFmf020Form.reset();
     //商品リンク遷移
-    openWindowFmf020Form.mode.value = "2"; //Fmf020Define MODE_NORMAL
+    openWindowFmf020Form.mode.value = "2"; //Fmf020Define MODE_REFER
     openWindowFmf020Form.makerCode.value = vData.makerCode;
     openWindowFmf020Form.makerPrivateCode.value = vData.makerPrivateCode;
     openWindowFmf020Form.commonShohinCode.value = vData.commonShohinCode;
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
+    openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
 
     openWindowFmf020Form.submit();
 }
@@ -1715,13 +1713,13 @@ function afValidate_downloadPDF() {
     }
     if (comment.length) {
         // コメント：最大長チェック(全角125文字)
-        if (!aspit.validateMaxLength(comment, "コメント", 250)) {
+        if (!aspit.validateMaxLength(comment, "コメント", 200)) {
             return false;
         }
     }
     if (sender.length) {
         // 発信元：最大長チェック(全角100文字)
-        if (!aspit.validateMaxLength(sender, "発信元", 200)) {
+        if (!aspit.validateMaxLength(sender, "発信元", 250)) {
             return false;
         }
     }

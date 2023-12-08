@@ -25,6 +25,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
+ * @var string        $minYear
+ * @var string        $maxYear
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 ?>
@@ -96,13 +98,15 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span>食材区分</span>
-                <td>
-                    <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
-                </td>
-            </tr>
+            <?php if ($settingList['ExistInHouseShokuzai']): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <span>食材区分</span>
+                    <td>
+                        <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
                     <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
@@ -157,8 +161,8 @@ use App\View\AspitFoodView;
                 <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '' ?>食材更新</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
-                    '', ['prependBlank' => true, 'unlimitedYear' => false]); ?>
+                <?= $this->AspitFood->nengappi('updateDate', $minYear, $maxYear,
+                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                 以降
                 <div id="noDate" class="text-button input-button normal-color-button">指定無し</div>
             </td>
@@ -226,6 +230,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="commonShohinCode" value="">
 <input type="hidden" name="hideQualityFlg" value="">
 <input type="hidden" name="hidePriceFlg" value="">
+<input type="hidden" name="gyoshaCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>

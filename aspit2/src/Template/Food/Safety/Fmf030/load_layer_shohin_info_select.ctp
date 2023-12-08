@@ -13,6 +13,9 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @var array         $requestData
  * @var int           $pageLimit
+ * @var bool          $isAspit
+ * @var string        $minYear
+ * @var string        $maxYear
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 ?>
@@ -76,8 +79,8 @@ use App\View\AspitFoodView;
                         <span>最終更新日付</span>
                     </td>
                     <td colspan="3">
-                        <?= $this->AspitFood->nengappi('updateDate_loadLayerShohinInfoSelect', 1900, 2999,
-                            '', ['prependBlank' => true, 'unlimitedYear' => false]); ?>
+                        <?= $this->AspitFood->nengappi('updateDate_loadLayerShohinInfoSelect', $minYear, $maxYear,
+                            '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                         <div id="noDate_loadLayerShohinInfoSelect" class="text-button input-button normal-color-button">指定無し</div>
                     </td>
                 </tr>
