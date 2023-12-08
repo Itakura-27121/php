@@ -1465,10 +1465,8 @@ SQL;
             $headerItemList[] = "${nendo}年度${month}月度_所定日数";
         }
 
-        //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数にデータがある場合
-        if ($nendoAndGetsudoMonthList) {
-            $headerItemList[] = '最終行ﾌﾗｸﾞ';
-        }
+        //項目ヘッダーの末尾に「最終行ﾌﾗｸﾞ」をセット
+        $headerItemList[] = '最終行ﾌﾗｸﾞ';
 
         $stmt = $this->getStmt_insertWorkByCriteria($headerItemList, $requestData, $nendoAndGetsudoMonthList);
         $zBatchSqlDao = new ZBatchSqlDao($this->info);
@@ -1608,10 +1606,7 @@ SQL;
             $colDays = $fixedTimeAndDays['days'];
             $sql = str_replace([$colTime, $colDays], ["[$colTime]", "[$colDays]"], $sql);
         }
-        //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数にデータがある場合
-        if ($nendoAndGetsudoMonthList) {
-            $sql = str_replace('最終行ﾌﾗｸﾞ', "'e'" . ' AS 最終行ﾌﾗｸﾞ', $sql);
-        }
+        $sql = str_replace('最終行ﾌﾗｸﾞ', "'e'" . ' AS 最終行ﾌﾗｸﾞ', $sql);
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
         if ($criteria['fcmode'] <> FcMode::FC_SEE) {
             $sql .= ' LEFT JOIN M_勤怠申請承認設定 WITH (NOLOCK)';
