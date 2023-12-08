@@ -196,6 +196,8 @@ class Tmfm60Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmfm60Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            } else {
+                throw new AspitException($this->getMessage(CODE_UNEXPECTED_ERROR));
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理エラー', $e);
@@ -278,6 +280,8 @@ class Tmfm60Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmfm60Controller->insertRecord：重複エラー');
                 $resultCode = CODE_INSERTED;
                 $resultMessage = 'この会員様コードは登録済みです';
+            } else {
+                throw new AspitException($this->getMessage(CODE_UNEXPECTED_ERROR));
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfm60Controller->insertRecord：ユーザの登録/更新処理エラー', $e);

@@ -38,7 +38,7 @@ let searchFormData;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-var dfd_eigyosho;
+let dfd_eigyosho;
 
 //region 共通定義の上書き関数
 
@@ -341,8 +341,8 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //会員様CD：数値チェック(8,0)
-    var $userIdFrom = $("#userIdFrom");
-    var $userIdTo = $("#userIdTo");
+    let $userIdFrom = $("#userIdFrom");
+    let $userIdTo = $("#userIdTo");
     if (!aspit.validateMaxLength($userIdFrom, "会員様コード(From)", 8)) {
         return false;
     }
@@ -462,7 +462,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * updateRecordsボタン押下時処理。
  *
- * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
+ * @param    vIsStart {boolean} true：利用開始の場合、false：利用停止の場合
  */
 function asOnClick_updateRecords(vIsStart) {
     asHideMainMessage();
@@ -484,7 +484,7 @@ function asOnClick_updateRecords(vIsStart) {
 /**
  * 更新対象データを検証する。
  *
- * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
+ * @param    vIsStart {boolean} true：利用開始の場合、false：利用停止の場合
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords(vIsStart) {
@@ -607,7 +607,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#passDayMethod_loadLayerInsert") == "2") {
+        if ($("#passDayMethod_loadLayerInsert").val() === "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
@@ -723,7 +723,7 @@ function afValidate_insertRecord(isUpdate) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_insertRecord(vData) {
-    var xLayerLevel = 1;
+    let xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
@@ -740,6 +740,14 @@ function as_insertRecord(vData) {
                     asShowMainMessage(json.resultMessage);
                     aspit.closeLayer(xLayerLevel);
                     as_loadMeisai(searchFormData);
+                    break;
+                case CODE_UPDATE_NO_RECORD:
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLayer(xLayerLevel);
+                    break;
+                case CODE_INSERTED:
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLayer(xLayerLevel);
                     break;
             }
         }, error: () => { // Ajaxエラー時処理
