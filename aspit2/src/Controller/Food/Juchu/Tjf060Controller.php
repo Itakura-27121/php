@@ -137,11 +137,11 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $showChoaiSaki = false;
                 } else {
                     $existHacchuGroup = $dao->selectExistHacchuGroup();
-                    //TODO: 帳合食材がある場合、帳合先名表示要
-                    $showChoaiSaki = true;
+                    //帳合食材がある場合、帳合先名表示要
+                    $showChoaiSaki = $dao->selectExistChoaiShokuzai();
                 }
-                //TODO: TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
-                $showDenpyoType = true;
+                //TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
+                $showDenpyoType = $dao->selectExistTohoTradeKigyo();
             }
 
             //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
