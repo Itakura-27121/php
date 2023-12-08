@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\DenpyoKubun;
 use App\Common\Enum\Food\Master\DenpyoMeisaiInputTargetKubun;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -431,11 +432,24 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                 <tr>
                     <td class="criteria-cell-label">伝票種別</td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?php /* TODO: 実装する */ ?>
+                        <?php
+                        $denpyoTypeList = [Tjf060RequestData::DENPYO_TYPE_NORMAL => '通常', Tjf060RequestData::DENPYO_TYPE_DIRECT => '直送'];
+                        if ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
+                            $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
+                        }
+                        ?>
+                        <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL]); ?>
                     </td>
                     <td class="criteria-cell-label">直送先名</td>
                     <td class="cell-criteria-field">
-                        <?php /* TODO: 実装する */ ?>
+                        <div id="directDeliveryContainer">
+                            <div>
+                                <?= $this->AspitFood->select('directDeliveryList', [], ['class' => 'width-full', 'disabled' => true]); ?>
+                            </div>
+                            <div>
+                                <?= $this->AspitFood->text('directDelivery', 50, ['class' => 'width-full', 'disabled' => true, 'value' => '']); ?>
+                            </div>
+                        </div>
                     </td>
                 </tr>
             <?php endif; ?>

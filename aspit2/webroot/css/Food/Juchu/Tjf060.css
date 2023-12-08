@@ -93,6 +93,17 @@
     width: 150px;
 }
 
+/* 直送先名 */
+#directDeliveryContainer {
+    display: table;
+    width: 100%;
+}
+
+#directDeliveryContainer > div {
+    display: table-cell;
+    width: 50%;
+}
+
 /* 伝票情報 金額部分 ラベル列 */
 #denpyoHeader2Table tr td:nth-child(1),
 #denpyoHeader2Table tr td:nth-child(3),
