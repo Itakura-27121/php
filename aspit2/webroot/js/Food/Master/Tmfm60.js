@@ -462,7 +462,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * updateRecordsボタン押下時処理。
  *
- * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
+ * @param    vIsStart {boolean} true：利用開始の場合、false：利用停止の場合
  */
 function asOnClick_updateRecords(vIsStart) {
     asHideMainMessage();
@@ -484,7 +484,7 @@ function asOnClick_updateRecords(vIsStart) {
 /**
  * 更新対象データを検証する。
  *
- * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
+ * @param    vIsStart {boolean} true：利用開始の場合、false：利用停止の場合
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords(vIsStart) {
@@ -607,7 +607,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#passDayMethod_loadLayerInsert") == "2") {
+        if ($("#passDayMethod_loadLayerInsert").val() == "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
