@@ -51,8 +51,6 @@ class Tmfm60Dao extends BaseAspitFoodDao
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数

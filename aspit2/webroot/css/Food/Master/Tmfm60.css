@@ -60,14 +60,19 @@
 
 /*region loadMeisai用 */
 
+#color-description div.color-description-user,
+#colorSampleArea_bottom div.color-description-user {
+    width: 130px;
+}
+
 #paginationArea_loadMeisai,
 #paginationArea_loadMeisai_bottom {
     width: 850px;
 }
 
 #modifyUseArea {
-    width: 400px;
-    -webkit-justify-content: flex-end;
+    width: 620px;
+    justify-content: flex-end;
 }
 
 #modifyUseArea div.text-button {

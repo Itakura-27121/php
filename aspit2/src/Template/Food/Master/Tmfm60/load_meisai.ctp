@@ -19,8 +19,8 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <div id="loadMeisaiHeaderArea_3" class="flexbox-flex-start">
-        <div id="colorSampleArea_top" class="meisai-description flexbox-flex-start">
-            <div>
+        <div id="color-description" class="meisai-description flexbox-flex-start">
+            <div class="color-description-user">
                 <div class="color-sample user-color"></div>
                 <span class="color-description">：利用可能</span>
             </div>
@@ -139,7 +139,7 @@ use App\View\AspitFoodView;
     </div>
     <div id="loadMeisaiFooterArea_2" class="flexbox-flex-start">
         <div id="colorSampleArea_bottom" class="meisai-description flexbox-flex-start">
-            <div>
+            <div class="color-description-user">
                 <div class="color-sample user-color"></div>
                 <span class="color-description">：利用可能</span>
             </div>
