@@ -62,8 +62,8 @@ use App\View\AspitFoodView;
                             <input type="hidden" name="userId" value="<?= h($userData['ﾕｰｻﾞID']); ?>">
                         <?php else: ?>
                             <?= $this->AspitFood->text('userId', 8, ['id' => 'userId_loadLayerInsert']); ?>
+                            <?= $this->AspitFood->requiredIcon(); ?>
                         <?php endif; ?>
-                        <?= $this->AspitFood->requiredIcon(); ?>
                     </td>
                 </tr>
                 <tr>
@@ -76,7 +76,9 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">パスワード</td>
                     <td>
                         <?= $this->AspitFood->text('password', 8, ['id' => 'password_loadLayerInsert', 'class' => 'numeric-8', 'val' => ($userData) ? ($userData['ﾊﾟｽﾜｰﾄﾞ']) : "", 'disabled' => ($userData) ? 'true' : 'false']); ?>
-                        <?= $this->AspitFood->requiredIcon(); ?>
+                        <?php if (!($userData)): ?>
+                            <?= $this->AspitFood->requiredIcon(); ?>
+                        <?php endif; ?>
                     </td>
                     <td>
                         <?php if ($userData): ?>

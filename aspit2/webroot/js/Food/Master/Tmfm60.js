@@ -1,9 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_INSERT_RECORD: false */
@@ -35,6 +33,8 @@
  */
 
 //DateObj
+//検索時の送信データのバックアップ
+let searchFormData;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
@@ -330,7 +330,8 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    searchFormData = aspit.getFormData(searchForm, null, null);
+    as_loadMeisai(searchFormData);
 }
 
 /**
@@ -526,7 +527,7 @@ function as_updateRecords(vData) {
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
                     asShowMainMessage(json.resultMessage);
-                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    as_loadMeisai(searchFormData);
                     break;
             }
         }, error: () => { // Ajaxエラー時処理
@@ -738,7 +739,7 @@ function as_insertRecord(vData) {
                 case CODE_SUCCESSFUL:
                     asShowMainMessage(json.resultMessage);
                     aspit.closeLayer(xLayerLevel);
-                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    as_loadMeisai(searchFormData);
                     break;
             }
         }, error: () => { // Ajaxエラー時処理
