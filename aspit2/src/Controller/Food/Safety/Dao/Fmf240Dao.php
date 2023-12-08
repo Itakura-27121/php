@@ -812,9 +812,9 @@ FROM
     ,[M_FDB商品情報_承認履歴].[承認段階] AS 承認段階
     ,CASE
         WHEN [M_FDB商品情報_承認履歴].[承認段階] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 AND [M_FDB商品情報_承認依頼].[メーカー承認ルートCD] IS NOT NULL
-        THEN MAX(承認依頼元_承認ルート詳細.[更新日付])
+        THEN 承認依頼元_承認履歴.[処理日時]
       WHEN [M_FDB商品情報_承認履歴].[承認段階] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 AND [M_FDB商品情報_承認依頼].[仕入先承認ルートCD] IS NOT NULL
-        THEN MAX(承認依頼元_承認ルート詳細.[更新日付])
+        THEN 承認依頼元_承認履歴.[処理日時]
       ELSE 承認履歴_前段階.[処理日時]
     END AS 処理日時
     ,[M_FDB商品情報_承認履歴].[処理ユーザ企業CD] AS 処理ユーザ企業CD
@@ -862,23 +862,20 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
       AND [M_FDB商品情報_承認履歴].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
-    LEFT JOIN [M_FDB承認ルート詳細] AS 承認依頼元_承認ルート詳細
-      ON 承認依頼元_承認ルート詳細.[承認ルートCD] = CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2
-            THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3
-            THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-        END
-      AND 承認依頼元_承認ルート詳細.[利用者区分] = CASE
+    LEFT JOIN [M_FDB商品情報_承認履歴] AS 承認依頼元_承認履歴
+      ON 承認依頼元_承認履歴.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
+      AND 承認依頼元_承認履歴.[承認担当利用者区分] = CASE
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN 6
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN 2
         END
-      AND 承認依頼元_承認ルート詳細.[企業CD] = CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2
-            THEN [M_FDB商品情報_承認依頼].[メーカーCD]
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3
-            THEN [M_FDB商品情報_承認依頼].[仕入先CD]
-    END
+      AND 承認依頼元_承認履歴.[承認段階] = (
+        SELECT TOP 1 承認段階
+        FROM [M_FDB商品情報_承認履歴] AS SUB WITH (NOLOCK)
+        WHERE
+            SUB.承認担当利用者区分 = 承認依頼元_承認履歴.[承認担当利用者区分]
+            AND SUB.承認依頼ID = 承認依頼元_承認履歴.[承認依頼ID]
+        ORDER BY SUB.承認段階 DESC
+      )
     LEFT JOIN [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
       AND [M_FDB商品情報_商品基本他_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
@@ -895,33 +892,6 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       ON [M_ﾒｰｶｰ].[AspitﾒｰｶｰCD] = [M_FDB商品情報_承認依頼].[メーカーCD]
     LEFT JOIN [M_仕入先] WITH (NOLOCK)
       ON [M_仕入先].[仕入先CD] = [M_FDB商品情報_承認依頼].[仕入先CD]
-    GROUP BY
-    [M_FDB商品情報_承認履歴].[承認依頼ID]
-    ,[M_FDB商品情報_承認履歴].[処理ユーザID]
-    ,[M_FDB商品情報_承認履歴].[承認担当企業CD]
-    ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
-    ,[M_FDB商品情報_承認履歴].[ステータス]
-    ,[M_FDB商品情報_承認履歴].[承認ステータス]
-    ,[M_FDB商品情報_承認履歴].[承認段階]
-    ,承認履歴_前段階.[処理日時]
-    ,[M_FDB商品情報_承認履歴].[処理ユーザ企業CD]
-    ,[M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-    ,[M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-    ,[M_FDB商品情報_承認依頼].[企業CD]
-    ,[M_FDB商品情報_承認依頼].[仕入先CD]
-    ,[M_FDB商品情報_承認依頼].[メーカーCD]
-    ,[M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
-    ,[M_仕入先].[仕入先名称]
-    ,[M_FDB承認ルート詳細].[承認ユーザID]
-    ,[M_FDB承認ルート].[承認ルートCD]
-    ,[M_FDB承認ルート].[承認ルート名称]
-    ,[M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）]
-    ,[M_FDB商品情報_商品基本他_承認前].[商品名・長]
-    ,[M_FDB商品情報_商品基本他_承認前].[業者CD]
-    ,[M_FDB商品情報_商品基本他_承認前].[メーカーコード]
-    ,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
-    ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
-    ,[M_FDB商品情報_表示1_承認前].[一括表示：内容量]
 ) AS [WK_商品情報承認一覧ﾃﾞｰﾀ取得]
 
 WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = 0
@@ -2168,6 +2138,129 @@ SQL;
         } catch (AspitNoRecordException $e) {
             return LStatusCode::NG;
         }
+    }
+//endregion
+
+//region loadLayerMailPost-----
+    /**
+     * 承認依頼メールリストの取得処理。
+     **
+     * @return array 承認依頼メールリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectRequestMailList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  M_ユーザ.ﾕｰｻﾞID AS 承認担当ユーザID,
+  CASE M_ユーザ.利用者区分
+    WHEN 2 THEN M_仕入先.仕入先略称
+    WHEN 3 THEN M_企業.企業略称
+    WHEN 6 THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
+  END AS 承認担当ユーザ所属名称,
+  M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ,
+  COUNT(*) AS 未承認件数,
+  MIN(M_FDB商品情報_承認履歴.前回メール送信日時) AS 前回送信日時
+FROM
+  M_FDB商品情報_承認依頼 WITH(NOLOCK)
+  INNER JOIN M_FDB商品情報_承認履歴 WITH(NOLOCK)
+    ON  M_FDB商品情報_承認依頼.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
+  INNER JOIN M_FDB承認ルート WITH(NOLOCK)
+    ON  M_FDB承認ルート.利用者区分 = M_FDB商品情報_承認履歴.承認担当利用者区分
+    AND M_FDB承認ルート.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
+    AND M_FDB承認ルート.承認ルートCD = CASE M_FDB商品情報_承認履歴.承認担当利用者区分
+      WHEN 2 THEN M_FDB商品情報_承認依頼.仕入先承認ルートCD
+      WHEN 3 THEN M_FDB商品情報_承認依頼.企業承認ルートCD
+      WHEN 6 THEN M_FDB商品情報_承認依頼.メーカー承認ルートCD
+    END
+  INNER JOIN M_FDB承認ルート詳細 WITH(NOLOCK)
+    ON  M_FDB承認ルート.利用者区分 = M_FDB承認ルート詳細.利用者区分
+    AND M_FDB承認ルート.企業CD = M_FDB承認ルート詳細.企業CD
+    AND M_FDB承認ルート.承認ルートCD = M_FDB承認ルート詳細.承認ルートCD
+    AND M_FDB承認ルート詳細.承認段階 = M_FDB商品情報_承認履歴.承認段階
+  LEFT JOIN M_仕入先 WITH(NOLOCK)
+    ON  M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+    AND M_仕入先.仕入先CD = M_FDB商品情報_承認履歴.承認担当企業CD
+  LEFT JOIN M_企業 WITH(NOLOCK)
+    ON  M_FDB商品情報_承認履歴.承認担当利用者区分 = 3
+    AND M_企業.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
+  LEFT JOIN M_ﾒｰｶｰ WITH(NOLOCK)
+    ON  M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+    AND M_ﾒｰｶｰ.ASPITﾒｰｶｰCD = M_FDB商品情報_承認履歴.承認担当企業CD
+  INNER JOIN M_ユーザ WITH(NOLOCK)
+    ON  M_ユーザ.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
+    AND M_ユーザ.ﾕｰｻﾞID = M_FDB承認ルート詳細.承認ユーザID
+  INNER JOIN M_FDB商品情報基本 WITH(NOLOCK)
+    ON  M_FDB商品情報基本.利用者区分 = M_ユーザ.利用者区分
+    AND M_FDB商品情報基本.企業CD = M_ユーザ.企業CD
+    AND M_ユーザ.ﾕｰｻﾞID = M_FDB承認ルート詳細.承認ユーザID
+
+  LEFT JOIN M_FDB商品情報_承認履歴 AS 前段階_承認履歴 WITH(NOLOCK)
+    ON  前段階_承認履歴.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
+    AND 前段階_承認履歴.承認担当利用者区分 = M_FDB商品情報_承認履歴.承認担当利用者区分
+    AND 前段階_承認履歴.承認段階 = M_FDB商品情報_承認履歴.承認段階 - 1
+
+  LEFT JOIN M_FDB承認ルート詳細 AS 承認依頼元_最終承認担当 WITH(NOLOCK)
+    ON  承認依頼元_最終承認担当.利用者区分 = CASE
+        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2 THEN 6
+        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 3 THEN 2
+        ELSE 0
+    END
+    AND 承認依頼元_最終承認担当.企業CD = CASE
+        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2 THEN M_FDB商品情報_承認依頼.メーカーCD
+        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 3 THEN M_FDB商品情報_承認依頼.仕入先CD
+        ELSE 0
+    END
+    AND 承認依頼元_最終承認担当.承認ルートCD = CASE
+        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2 THEN M_FDB商品情報_承認依頼.メーカー承認ルートCD
+        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 3 THEN M_FDB商品情報_承認依頼.仕入先承認ルートCD
+        ELSE 0
+    END
+    AND 承認依頼元_最終承認担当.承認段階 = (
+        SELECT
+            TOP 1 承認段階
+            FROM
+                M_FDB承認ルート詳細 AS SUB WITH(NOLOCK)
+            WHERE
+                SUB.利用者区分 = 承認依頼元_最終承認担当.利用者区分
+            AND SUB.企業CD = 承認依頼元_最終承認担当.企業CD
+            AND SUB.承認ルートCD = 承認依頼元_最終承認担当.承認ルートCD
+            ORDER BY
+                SUB.承認段階 DESC
+        )
+WHERE
+    M_FDB商品情報_承認履歴.承認ステータス = 0
+AND M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ <> ''
+AND (
+        (
+            前段階_承認履歴.承認担当利用者区分 = :numLogonUserType_1
+        AND 前段階_承認履歴.処理ユーザID = :varLogonUserId_1
+        )
+    OR  (
+            承認依頼元_最終承認担当.利用者区分 = :numLogonUserType_2
+        AND 承認依頼元_最終承認担当.承認ユーザID = :varLogonUserId_2
+        )
+    )
+GROUP BY
+    M_ユーザ.ﾕｰｻﾞID,
+    CASE M_ユーザ.利用者区分
+        WHEN 2 THEN M_仕入先.仕入先略称
+        WHEN 3 THEN M_企業.企業略称
+        WHEN 6 THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
+    END,
+    M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('numLogonUserType_1', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('numLogonUserType_2', $this->getAspitSession()->workUserType());
+        $stmt->bindStrValue('varLogonUserId_1', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('varLogonUserId_2', $this->getAspitSession()->logonUserId());
+
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 //endregion
 }

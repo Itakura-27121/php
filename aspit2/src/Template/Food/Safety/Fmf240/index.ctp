@@ -45,7 +45,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandMailPost" class="text-button command-button display-none">承認依頼<br>メール<br>送信</li>
+<li id="commandLoadLayerPostMail" class="text-button command-button display-none">承認依頼<br>メール<br>送信</li>
 <li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandLoadLayerDownloadHistory" class="text-button command-button display-none">ダウン<br>ロード<br>履歴</li>
 <li id="commandLoadLayerShoninHistory" class="text-button command-button display-none">承認実行<br>履歴</li>
