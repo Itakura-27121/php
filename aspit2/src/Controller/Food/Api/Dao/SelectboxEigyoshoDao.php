@@ -29,6 +29,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.3   No.18_044 食材別出荷入力の機能追加(s-858) オプション「kigyoTenpoMode」を追加 by 吉村
  * @version  Rev 19.6.26  No.18_044 食材別出荷入力の機能追加(s-858) オプション「appendZeroValue」、「zeroValueText」を追加 by 吉村
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「append9999All」を追加 by 吉村
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 「shiiresakiCode」を追加 by 廣瀬
  */
 class SelectboxEigyoshoDao extends BaseSelectboxDao
 {
@@ -64,6 +65,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                        'zeroValueText'   => '値「0」の指定テキスト。既定値は「営業所未設定」。appendZeroValue＝1の場合のみ有効'
      *                        'append9999All'   => '0 or 1（:条件を満たすユーザの場合、「9999:全ての営業所」を追加する。条件を満たさないユーザならば無効）'
      *                        'kigyoTenpoMode'  => 0 or 1 or 2 （企業店舗選択モード・1:企業店舗選択で指定のマスタで企業が必須、2:企業店舗選択で指定のマスタで企業店舗が必須）
+     *                        'shiiresakiCode'  => '仕入先CD（未指定の場合、ログイン仕入先CDで置き換える）'
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -92,6 +94,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                        'zeroValueText'   => '値「0」の指定テキスト。既定値は「営業所未設定」。appendZeroValue＝1の場合のみ有効'
      *                        'append9999All'   => '0 or 1（:条件を満たすユーザの場合、「9999:全ての営業所」を追加する。条件を満たさないユーザならば無効）'
      *                        'kigyoTenpoMode'  => 0 or 1 or 2 （企業店舗選択モード・1:企業店舗選択で指定のマスタで企業が必須、2:企業店舗選択で指定のマスタで企業店舗が必須）
+     *                        'shiiresakiCode'  => '仕入先CD（未指定の場合、ログイン仕入先CDで置き換える）'
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -136,6 +139,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                               'codeFrom'        => '営業所CD(From)',
      *                               'codeTo'          => '営業所CD(To)',
      *                               'name'            => '営業所名称',
+     *                               'shiiresakiCode'  => '仕入先CD（未指定の場合、ログイン仕入先CDで置き換える）'
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -182,6 +186,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                        'codeFrom'        => '営業所CD(From)',
      *                        'codeTo'          => '営業所CD(To)',
      *                        'name'            => '営業所名称',
+     *                        'shiiresakiCode'  => '仕入先CD（未指定の場合、ログイン仕入先CDで置き換える）'
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -204,6 +209,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
             'codeTo'          => 9999,
             'name'            => '',
             'kigyoCode'       => 0,
+            'shiiresakiCode'  => 0,
         ];
 
         //利用可否確認
@@ -222,6 +228,11 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
                 throw new AspitUnexpectedException();
         }
 
+        //仕入先CD未指定時はログイン仕入先CDで置き換える
+        if (!$criteria['shiiresakiCode']) {
+            $criteria['shiiresakiCode'] = $aspitSession->workComCode();
+        }
+
         //条件の詳細確認
         //・コード（From・To）
         $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
@@ -229,9 +240,9 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
         //・append9999Allは「ログオン営業所CD = 0 かつ [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1」の場合のみ有効
         if ($criteria['append9999All']) {
             if ($aspitSession->workBrcCode() === '0') {
-                $sql = 'SELECT * FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :workComCode AND [営業所無しユーザ全営業所操作フラグ] = 1';
+                $sql = 'SELECT * FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所無しユーザ全営業所操作フラグ] = 1';
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+                $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
                 if ($stmt->selectExistData()) {
                     //OK
                 } else {
@@ -252,7 +263,7 @@ SELECT
  FROM [M_仕入先営業所] WITH(NOLOCK)
  WHERE [営業所CD] BETWEEN :codeFrom AND :codeTo
  AND [営業所名称] LIKE :nameLike
- AND [仕入先CD] = :workComCode_0
+ AND [仕入先CD] = :shiiresakiCode_0
  AND '企業店舗選択条件'
  ORDER BY [営業所CD]
 SQL;
@@ -260,9 +271,9 @@ SQL;
             if ($criteria['appendZeroValue']) {
                 $replace = <<<REPLACE
 FROM
-(SELECT :workComCode_1 AS [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称]
+(SELECT :shiiresakiCode_1 AS [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称]
  UNION ALL
- SELECT :workComCode_2 AS [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称]
+ SELECT :shiiresakiCode_2 AS [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称]
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
@@ -270,7 +281,7 @@ REPLACE;
             } else {
                 $replace = <<<REPLACE
 FROM
-(SELECT :workComCode_1 AS [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称]
+(SELECT :shiiresakiCode_1 AS [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称]
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
@@ -283,7 +294,7 @@ REPLACE;
             if ($criteria['appendZeroValue']) {
                 $replace = <<<REPLACE
 FROM
-(SELECT :workComCode_2 AS [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称]
+(SELECT :shiiresakiCode_2 AS [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称]
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
@@ -414,12 +425,12 @@ REPLACE;
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike', $nameLike);
         }
-        $stmt->bindIntValue('workComCode_0', $aspitSession->workComCode());
+        $stmt->bindIntValue('shiiresakiCode_0', $criteria['shiiresakiCode']);
         if ($criteria['append9999All']) {
-            $stmt->bindIntValue('workComCode_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('shiiresakiCode_1', $criteria['shiiresakiCode']);
         }
         if ($criteria['appendZeroValue']) {
-            $stmt->bindIntValue('workComCode_2', $aspitSession->workComCode());
+            $stmt->bindIntValue('shiiresakiCode_2', $criteria['shiiresakiCode']);
         }
         if ($useBaseDate) {
             $stmt->bindStrValue('baseDate', $criteria['baseDate']);
