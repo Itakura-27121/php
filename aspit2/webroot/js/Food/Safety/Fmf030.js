@@ -1628,6 +1628,7 @@ function asOnClick_openWindowFmf020(vData) {
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
     openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+    openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
 
     openWindowFmf020Form.submit();
 }
