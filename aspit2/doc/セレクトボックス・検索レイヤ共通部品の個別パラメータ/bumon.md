@@ -55,4 +55,5 @@
     'bumonBaseDate'   => '部門基点日',
     'pkey'            => '1(true):主キー単位でレコード取得、0(false):コード単位でレコード取得',
     'nameOnly'        => '1(true):名称単位でレコード取得（※pkeyより優先）、0(false):pkey指定に従う',
+    'isChoai'         => '0 or 1（帳合先用モジュールからの呼出の場合1）',
     ]
