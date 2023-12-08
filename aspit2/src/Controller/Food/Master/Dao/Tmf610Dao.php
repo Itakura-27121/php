@@ -1601,7 +1601,9 @@ SQL;
         foreach ($fixedTimeAndDaysList as $fixedTimeAndDays) {
             $colTime = $fixedTimeAndDays['time'];
             $colDays = $fixedTimeAndDays['days'];
-            $sql = str_replace([$colTime, $colDays], ["[$colTime]", "[$colDays]"], $sql);
+            $sql = str_replace([$colTime], 'ISNULL( CONVERT( VARCHAR, ' . "[$colTime]" . '), ' . "''" . ') AS ' . "[$colTime]", $sql);
+            $sql = str_replace([$colDays], 'ISNULL( CONVERT( VARCHAR, ' . "[$colDays]" . '), ' . "''" . ') AS ' . "[$colDays]", $sql);
+            //$sql = str_replace([$colTime, $colDays], ["[$colTime]", "[$colDays]"], $sql);
         }
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
         if ($criteria['fcmode'] <> FcMode::FC_SEE) {
