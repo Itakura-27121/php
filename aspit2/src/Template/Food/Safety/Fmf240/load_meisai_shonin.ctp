@@ -48,7 +48,7 @@ use App\View\AspitFoodView;
                     data-maker_code="<?= h($row['メーカーコード']) ?>"
                     data-maker_private_code="<?= h($row['メーカープライベートコード']) ?>"
                     data-common_shohin_code="<?= h($row['共通商品コード']) ?>">
-                    <td class="check"><?= h($row['承認依頼ID']) ?>
+                    <td class="check">
                         <?php if (($row['承認ルートCD'] || $selectShoninRoute) && ($row['承認ユーザID'] === $this->getAspitSession()->logonUserId())): ?>
                             <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'shonin', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
                         <?php else: ?>
