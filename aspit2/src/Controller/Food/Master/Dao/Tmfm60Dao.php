@@ -121,7 +121,7 @@ SELECT
 ,ユーザ.[店舗CD] AS [店舗CD]
 ,ユーザ.[店舗名称] AS [店舗名称]
 ,ユーザ.[利用可否]
- FROM (SELECT *,0 AS [利用可否] FROM [M_ユーザ] WHERE 1=0) AS ユーザ
+ FROM (SELECT *,0 AS [利用可否] FROM [M_ユーザ]) AS ユーザ
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
@@ -308,7 +308,7 @@ SQL;
         }
 
         //サブクエリの置換
-        $search = 'SELECT *,0 AS [利用可否] FROM [M_ユーザ] WHERE 1=0';
+        $search = 'SELECT *,0 AS [利用可否] FROM [M_ユーザ]';
         $replace = implode(' UNION ALL ', $sqlList);
         $insertSql = str_replace($search, $replace, $insertSql);
 
@@ -717,7 +717,6 @@ SQL;
      * @param string $isUpdate       true:更新処理、false:登録処理
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコードなし時。null時。
      */
     public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate): int
     {
@@ -730,19 +729,26 @@ SQL;
                 return $rowCount;
             }
             //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
-            $pdaMenu = $this->selectModuleRecord($requestData);
+            $pdaMenu = $this->selectModuleRecord();
             if ($pdaMenu == "0") {
                 //M_ﾒﾆｭｰ管理登録
-                $this->insertMenuRecord($requestData, $updateDateTime);
+                $rowCount = $this->insertMenuRecord($requestData, $updateDateTime);
+                if ($rowCount == 0) {
+                    return $rowCount;
+                }
             } elseif ($pdaMenu == "1") {
                 //M_PDAﾒﾆｭｰ管理登録
-                $this->insertPDAMenuRecord($requestData, $updateDateTime);
+                $rowCount = $this->insertPDAMenuRecord($requestData, $updateDateTime);
+                if ($rowCount == 0) {
+                    return $rowCount;
+                }
             }
             if ($requestData['passDayMethod'] == "2") {
-                $this->insertUserAuthorityRecord($requestData, $updateDateTime);
-
+                $rowCount = $this->insertUserAuthorityRecord($requestData, $updateDateTime);
+                if ($rowCount == 0) {
+                    return $rowCount;
+                }
             }
-            return $rowCount;
         } else {
             if ($requestData['availabilityMethod'] == "1") {
                 //[M_ユーザ]更新処理
@@ -762,8 +768,8 @@ SQL;
                     return $rowCount;
                 }
             }
-            return $rowCount;
         }
+        return $rowCount;
     }
 
     /**
@@ -793,8 +799,7 @@ SQL;
         try {
             //存在チェック
             if ($stmt->selectExistData()) {
-                $rowCount = -1;
-                return $rowCount;
+                return -1;
             }
         } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
@@ -872,12 +877,10 @@ SQL;
     /**
      * M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
      *
-     * @param array $requestData 画面からのリクエストデータ
      * @return string PDAﾒﾆｭｰ区分
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws AspitNoRecordException レコードなし時。null時。
      */
-    private function selectModuleRecord(array $requestData): string
+    private function selectModuleRecord(): string
     {
         //SQL構築
         $sql = <<<SQL
