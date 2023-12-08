@@ -98,9 +98,18 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $this->set('resultMessage', '企業マスタが登録されていません');
                 return;
             }
+            // 自社管理食材の存在チェック
+            $ExistInHouseShokuzai = false;
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $ExistInHouseShokuzai = $dao->selectExistInHouseShokuzai();
+            }
 
             //・設定リストの取得
-            $settingList = ['fromTransName' => $requestData['fromTransName'] ?? '0'];
+            $settingList = ['fromTransName' => $requestData['fromTransName'] ?? '0', 'ExistInHouseShokuzai' => $ExistInHouseShokuzai];
+            $minYear = date_create()->modify('-2 year')->format('Y');
+            $maxYear = date_create()->format('Y');
+            $handlingDateMinYear = date_create()->modify('-2 year')->format('Y');
+            $handlingDateMaxYear = date_create()->modify('+2 year')->format('Y');
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf030', 'loadMeisai');
@@ -119,9 +128,13 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_DOWNLOAD_PDF', 'fmf030', 'downloadPDF');
             $this->addJsUrlParameter('URL_WAIT_PDF', 'fmf030', 'waitPdf');
             $this->addJsUrlParameter('URL_DOWNLOAD_FILE_CSV', 'fmf030', 'downloadFileCSV');
+            //Js側でも判定したい定数
+            $this->addJsNumberParameter('MIN_YEAR_HANDLING_DATE', $handlingDateMinYear);
+            $this->addJsNumberParameter('MAX_YEAR_HANDLING_DATE', $handlingDateMaxYear);
+            $this->addJsNumberParameter('GYOSHA_CODE', $this->getAspitSession()->workComCode());
 
             //・画面固有View変数の初期化
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'maxYear', 'minYear'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf030Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -403,8 +416,10 @@ class Fmf030Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         //・画面固有View変数の初期化
+        $minYear = date_create()->modify('-2 year')->format('Y');
+        $maxYear = date_create()->format('Y');
 
-        $this->set(compact('resultCode', 'requestData'));
+        $this->set(compact('resultCode', 'requestData', 'maxYear', 'minYear'));
     }
 
     /**
