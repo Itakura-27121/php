@@ -960,13 +960,13 @@ SQL;
 
         // UPDATE生成
         $updateList = array_map(function ($updateDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addIntValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
+            $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
             return $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
         }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
 
         // WHERE生成
         $whereList = array_map(function ($searchCondition, $targetDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addIntValue('targetDataKey_' . $index, $targetDataKey);
+            $parameterInfoList->addStrValue('targetDataKey_' . $index, $targetDataKey);
             return $searchCondition . ' = :targetDataKey_' . $index;
         }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
 
