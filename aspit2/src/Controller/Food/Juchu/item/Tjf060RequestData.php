@@ -1,6 +1,8 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection PhpIllegalPsrClassPathInspection PSR-0/PSR-4のプロジェクト構造が一致しないという警告を抑止
  */
 declare(strict_types=1);
 
@@ -18,6 +20,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category Item
  * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 村井
  * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 class Tjf060RequestData
 {
@@ -28,6 +31,15 @@ class Tjf060RequestData
     const MOTO_PROGRAM_ID_TJF050 = 'tjf050';
     /** @const string 売掛明細照合(guf020) */
     const MOTO_PROGRAM_ID_GUF020 = 'guf020';
+    //endregion
+
+    //region 伝票種別の定数
+    /** @const string 伝票種別・通常 */
+    const DENPYO_TYPE_NORMAL = '0';
+    /** @const string 伝票種別・直送 */
+    const DENPYO_TYPE_DIRECT = '1';
+    /** @const string 伝票種別・リベート */
+    const DENPYO_TYPE_REBATE = '2';
     //endregion
 
     //region フィールド（引継パラメータ）
@@ -173,19 +185,19 @@ class Tjf060RequestData
         $this->denpyoKubun = $requestData['denpyoKubun'];
         $this->denpyoNumber = $requestData['denpyoNumber'];
         $this->motoDenpyoNumber = $requestData['motoDenpyoNumber'] === '' ? '0' : $requestData['motoDenpyoNumber'];
-        $this->targetDate = $requestData['targetDate'] ? $requestData['targetDate'] : date_create('today')->format(DateTimeUtility::DATE);
+        $this->targetDate = $requestData['targetDate'] ?: date_create('today')->format(DateTimeUtility::DATE);
         $this->popup = $requestData['popup'];
-        $this->nouhinDate = $requestData['nouhinDate'] ? $requestData['nouhinDate'] : $this->targetDate();
-        $this->uriageDate = $requestData['uriageDate'] ? $requestData['uriageDate'] : $this->targetDate();
+        $this->nouhinDate = $requestData['nouhinDate'] ?: $this->targetDate();
+        $this->uriageDate = $requestData['uriageDate'] ?: $this->targetDate();
         $this->pickingDate = $requestData['pickingDate'];
         $this->usefulDate = $requestData['usefulDate'];
         $this->tenpoCode = $requestData['tenpoCode'];
         $this->bumonCode = $requestData['bumonCode'];
         $this->kamokuCode = $requestData['kamokuCode'];
-        $this->shiiresakiDeliveryPatternCode = $requestData['shiiresakiDeliveryPatternCode'] > '0' ? $requestData['shiiresakiDeliveryPatternCode'] : '0';
+        $this->shiiresakiDeliveryPatternCode = max($requestData['shiiresakiDeliveryPatternCode'], '0');
         $this->paymentKubun = $requestData['paymentKubun'];
         $this->oldTaxRateFlag = $requestData['oldTaxRateFlag'];
-        $this->tempMotoProgramId = $requestData['tempMotoProgramId'] ? $requestData['tempMotoProgramId'] : $this->motoProgramId();
+        $this->tempMotoProgramId = $requestData['tempMotoProgramId'] ?: $this->motoProgramId();
     }
 
     /**
@@ -194,6 +206,7 @@ class Tjf060RequestData
      * ・更新時に呼ばれる。
      *
      * @param array $requestData
+     * @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 波括弧が不要な個所があるが、警告を抑止
      */
     private function initializeForUpdate(array $requestData)
     {
@@ -230,10 +243,10 @@ class Tjf060RequestData
         $this->denpyoKubun = $requestData['denpyoKubun'];
         $this->denpyoNumber = $requestData['denpyoNumber'];
         $this->motoDenpyoNumber = $requestData['motoDenpyoNumber'] === '' ? '0' : $requestData['motoDenpyoNumber'];
-        $this->targetDate = $requestData['targetDate'] ? $requestData['targetDate'] : date_create('today')->format(DateTimeUtility::DATE);
+        $this->targetDate = $requestData['targetDate'] ?: date_create('today')->format(DateTimeUtility::DATE);
         $this->popup = $requestData['popup'];
-        $this->nouhinDate = $requestData['nouhinDate'] ? $requestData['nouhinDate'] : $this->targetDate();
-        $this->uriageDate = $requestData['uriageDate'] ? $requestData['uriageDate'] : $this->targetDate();
+        $this->nouhinDate = $requestData['nouhinDate'] ?: $this->targetDate();
+        $this->uriageDate = $requestData['uriageDate'] ?: $this->targetDate();
         $this->pickingDate = $requestData['pickingDate'];
         $this->usefulDate = $requestData['usefulDate'];
         $this->tenpoCode = $requestData['tenpo'];
@@ -246,7 +259,7 @@ class Tjf060RequestData
         $this->henpinMotoNengetsu = $requestData['returnMotoYM'];
         $this->oldTaxRateFlag = $requestData['oldTaxRateFlag'];
         $this->updateDateTime_backup = $requestData['updateDateTime_backup'];
-        $this->nowDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $this->nowDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $this->uriageDateLabel = $requestData['uriageDateLabel'];
         $this->kamokuCheckedFlag = $requestData['kamokuCheckedFlag'];
         $this->isIsanClearing = $requestData['isIsanClearing'];
@@ -312,6 +325,7 @@ class Tjf060RequestData
      * 仕入先CD を返却する。
      *
      * @return string 仕入先CD
+     * @noinspection PhpMissingReturnTypeInspection 互換性維持のため警告抑止
      */
     public function shiiresakiCode()
     {
@@ -636,12 +650,11 @@ class Tjf060RequestData
      */
     public function mainTitle(): string
     {
+        $mode = '登録';
         if ($this->isRegisterDefferDenpyo()) {
             //差分伝票登録の場合、固定文言
-            $mode = '登録';
             $kubun = '差分';
         } else {
-            $mode = '登録';
             if (!$this->isReturnOrDiffer()) {
                 if ($this->isModify()) {
                     $mode = '訂正';
@@ -667,10 +680,8 @@ class Tjf060RequestData
             case $this->isRegisterDefferDenpyo():
             case !$this->isHenpinDenpyo():
                 return '';
-                break;
             default:
                 return 'title-henpin-denpyo';
-                break;
         }
     }
 
@@ -738,6 +749,7 @@ class Tjf060RequestData
      * ・タイトル：伝票訂正の場合表示する。
      *
      * @return bool (true：表示、false：非表示)
+     * @noinspection PhpStrictComparisonWithOperandsOfDifferentTypesInspection 互換性維持のため警告抑止
      */
     public function showCommandGotoTjf060_DifferDenpyo(): bool
     {
@@ -751,6 +763,7 @@ class Tjf060RequestData
      * ・売上伝票登録の場合表示する。
      *
      * @return bool (true：表示、false：非表示)
+     * @noinspection PhpStrictComparisonWithOperandsOfDifferentTypesInspection 互換性維持のため警告抑止
      */
     public function showCommandGotoTjf060_HenpinDenpyo(): bool
     {
@@ -777,6 +790,7 @@ class Tjf060RequestData
      * ・売上伝票登録の場合表示する。
      *
      * @return bool (true：表示、false：非表示)
+     * @noinspection PhpStrictComparisonWithOperandsOfDifferentTypesInspection 互換性維持のため警告抑止
      */
     public function showCommandGotoTjf060_HenpinDenpyoForModifyIsSmartphone(): bool
     {
@@ -896,6 +910,7 @@ class Tjf060RequestData
     /**
      * 訂正可否区分 を返却する。
      *
+     * @noinspection PhpMissingReturnTypeInspection 互換性維持のため警告抑止
      */
     public function editKubun()
     {
@@ -906,6 +921,7 @@ class Tjf060RequestData
      * 明細部が編集可能である場合True を返却する。
      *
      * @return bool 訂正可の場合True
+     * @noinspection PhpStrictComparisonWithOperandsOfDifferentTypesInspection 互換性維持のため警告抑止
      */
     public function isEditMeisai(): bool
     {
@@ -916,6 +932,7 @@ class Tjf060RequestData
      * ヘッダ部が編集可能である場合True を返却する。
      *
      * @return bool 表示する場合True
+     * @noinspection PhpStrictComparisonWithOperandsOfDifferentTypesInspection 互換性維持のため警告抑止
      */
     public function isEditHeader(): bool
     {
@@ -997,7 +1014,7 @@ class Tjf060RequestData
      */
     public function setMeisaiDataList(array $shokuzaiDataList, array $kigyoShiiresakiData)
     {
-        foreach ($this->meisaiDataList as $rowNumber => &$meisaiData) {
+        foreach ($this->meisaiDataList as &$meisaiData) {
             foreach ($shokuzaiDataList as $shokuzaiData) {
                 if ($meisaiData['gyoshaShokuzaiCode'] === $shokuzaiData['業者食材CD']) {
                     //業者食材CDが一致していればデータのセット
@@ -1046,6 +1063,7 @@ class Tjf060RequestData
      * 訂正可否区分 をセットする。
      *
      * @param int $editKubun 訂正可否区分
+     * @noinspection PhpMissingParamTypeInspection 互換性維持のため警告抑止
      */
     public function setEditKubun($editKubun)
     {
