@@ -513,7 +513,6 @@ function as_updateRecords(vData) {
              */
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    asShowMainMessage(json.resultMessage);
                     as_loadMeisai(searchFormData);
                     break;
             }
@@ -722,7 +721,6 @@ function as_insertRecord(vData) {
              */
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    asShowMainMessage(json.resultMessage);
                     aspit.closeLayer(xLayerLevel);
                     as_loadMeisai(searchFormData);
                     break;
