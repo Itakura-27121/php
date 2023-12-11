@@ -2597,15 +2597,14 @@ function asOnClick_openWindowFmf020(obj) {
         if (xKigyoFlg === "1") {
             // [M_FDB商品情報_商品基本他_企業]の商品情報への遷移
             $(openWindowFmf020Form.gyoshaCode).prop("disabled", true);
-            $(openWindowFmf020Form.shiiresakiCode).prop("disabled", true);
             openWindowFmf020Form.kigyoCode.value = $div.find(".kigyoCode").val();
         } else {
             // [M_FDB商品情報_商品基本他]の商品情報への遷移
             $(openWindowFmf020Form.kigyoCode).prop("disabled", true);
             openWindowFmf020Form.gyoshaCode.value = $div.find(".gyoshaCode").val();
-            openWindowFmf020Form.shiiresakiCode.value = $div.find(".shiiresakiCode").val();
         }
         openWindowFmf020Form.mode.value = $div.find(".mode").val();
+        openWindowFmf020Form.shiiresakiCode.value = $div.find(".shiiresakiCode").val();
         openWindowFmf020Form.makerCode.value = $div.find(".makerCode").val();
         openWindowFmf020Form.makerPrivateCode.value = $div.find(".makerPrivateCode").val();
         openWindowFmf020Form.commonShohinCode.value = $div.find(".commonShohinCode").val();
