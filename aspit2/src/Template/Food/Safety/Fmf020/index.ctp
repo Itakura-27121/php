@@ -33,7 +33,8 @@ use App\View\AspitFoodView;
 <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
     <li id="commandOpenWindowTmf210" class="text-button command-button display-none">食材<br>登録</li>
 <?php endif; ?>
-<?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+<?php /* 企業食材マスタから遷移してきた場合、食材登録ボタン非表示 */ ?>
+<?php if ($this->getAspitSession()->workUserType() === UserType::HONBU && $requestData['shiiresakiShokuzaiCode'] === ''): ?>
     <li id="commandOpenWindowTmf430" class="text-button command-button display-none">食材<br>登録</li>
 <?php endif; ?>
 <li id="commandLoadDataCopy" class="text-button command-button display-none">複写<br>登録</li>

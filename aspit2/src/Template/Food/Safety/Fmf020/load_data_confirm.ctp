@@ -86,7 +86,8 @@ HTML;
                     <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
                         <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
                     <?php endif; ?>
-                    <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+                    <?php /* 企業食材マスタから遷移してきた場合、商品情報の関連付けを行うボタン非表示 */ ?>
+                    <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU && $requestData['shiiresakiShokuzaiCode'] === ''): ?>
                         <div id="actionOpenWindowTmf430" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
                     <?php endif; ?>
                 <?php endif; ?>
