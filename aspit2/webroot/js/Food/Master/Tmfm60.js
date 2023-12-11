@@ -260,7 +260,7 @@ function asChangePassDayMethod() {
         case "2":
             //有効期限設定
             $passDay.prop("disabled", false);
-            $passDay.val("value", 60);
+            $passDay.val(60);
             break;
     }
 }
