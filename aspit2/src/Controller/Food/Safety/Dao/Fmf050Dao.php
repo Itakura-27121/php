@@ -1241,7 +1241,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->logonBrcCode());
+        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         //INSERT実行
         $stmt->executeSql();
