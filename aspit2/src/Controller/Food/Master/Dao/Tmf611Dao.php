@@ -431,9 +431,7 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  B_勤怠実績締F.結果CD
-  , B_勤怠実績締F.結果CD_PA
-  , B_勤怠実績締F.締年月度
+  B_勤怠実績締F.締年月度
   , B_勤怠実績締F.締年月度PA
   , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(B_勤怠実績締F.締年月度, ''), 締日, 月度ﾌﾗｸﾞ), 10), '')   AS 締年月度開始日
   , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(B_勤怠実績締F.締年月度PA, ''), 締日PA, 月度ﾌﾗｸﾞPA), 10), '') AS 締年月度開始日PA
@@ -443,6 +441,7 @@ ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
 AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1
 WHERE B_勤怠実績締F.企業CD = :kigyoCode
 AND   B_勤怠実績締F.店舗CD IN (0, :tenpoCode_2)
+ORDER BY B_勤怠実績締F.店舗CD DESC
 SQL;
 
         //プリペアドステートメント
