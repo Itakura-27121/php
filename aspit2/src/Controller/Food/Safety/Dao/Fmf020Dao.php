@@ -652,9 +652,6 @@ SELECT [M_企業食材].[商品区分]
  INNER JOIN [M_業者企業食材] WITH(NOLOCK)
  ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
  AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
-SQL;
-            if ($criteria['shiiresakiCode'] === '0') {
-                $sql .= <<<PARTS
  INNER JOIN [M_FDB商品関連_企業] AS 商品関連 WITH(NOLOCK)
  ON [商品関連].[業者CD] = [M_業者企業食材].[業者CD]
  AND [商品関連].[企業CD] = [M_業者企業食材].[企業CD]
@@ -663,9 +660,29 @@ SQL;
  AND [商品関連].[メーカーコード] = :makerCode
  AND [商品関連].[メーカープライベートコード] = :makerPrivateCode
  AND [商品関連].[共通商品コード] = :commonShohinCode
-PARTS;
-            } else {
-                $sql .= <<<PARTS
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+            //単一項目取得用
+            try {
+                $criteria['shohinKubun'] = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //次にM_FDB商品関連も取得
+            }
+
+            //・M_FDB商品関連_企業に存在しない場合、M_FDB商品関連を取得
+            if (!$this->notEmpty($criteria['shohinKubun'])) {
+                //SQL構築
+                $sql = <<<SQL
+SELECT [M_企業食材].[商品区分]
+ FROM [M_企業食材] WITH(NOLOCK)
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
+ AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
  INNER JOIN (
      SELECT TOP 1 [業者食材CD]
      FROM [M_FDB商品関連] WITH(NOLOCK)
@@ -678,25 +695,22 @@ PARTS;
  ON [商品関連].[業者食材CD] = [M_業者企業食材].[業者食材CD]
  AND [M_業者企業食材].[企業CD] = :workComCode
  AND [M_業者企業食材].[業者CD] = :shiiresakiCode
-PARTS;
-            }
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-            if ($criteria['shiiresakiCode'] > '0') {
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
                 $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
                 $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-            }
-            //単一項目取得用
-            try {
-                $criteria['shohinKubun'] = $stmt->selectFirstData();
-            } catch (AspitNoRecordException $e) {
-                //あり得ない
-                throw new AspitDatabaseUnexpectedException();
+                //単一項目取得用
+                try {
+                    $criteria['shohinKubun'] = $stmt->selectFirstData();
+                } catch (AspitNoRecordException $e) {
+                    //M_FDB商品関連_企業かM_FDB商品関連に必ずデータがある前提
+                    throw new AspitDatabaseUnexpectedException();
+                }
             }
         }
 
@@ -1250,6 +1264,11 @@ SQL;
      */
     public function selectShoninRoute(array $requestData): array
     {
+        //・承認機能を使用しないの場合
+        if ($requestData['shoninRouteCode'] === '0') {
+            return ['0' => '承認機能を使用しない'];
+        }
+
         //SQL構築
         $sql = <<<SQL
 SELECT
