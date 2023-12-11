@@ -60,6 +60,31 @@ class Fmf020Define
     //endregion
 
     /**
+     * 承認ルートの表示判定
+     *
+     * @param string $viewType          VIEWタイプ定数
+     * @param string $existShoninUseFlg 承認機能利用フラグ
+     * @return bool 表示する場合true
+     */
+    public static function isShowShoninRoute(string $viewType, string $existShoninUseFlg): bool
+    {
+        //・承認機能利用フラグの判定
+        if (!$existShoninUseFlg) {
+            return false;
+        }
+
+        //・入力画面、確認画面、完了画面は表示
+        switch ($viewType) {
+            case self::VIEW_TYPE_INPUT:
+            case self::VIEW_TYPE_CONFIRM:
+            case self::VIEW_TYPE_COMPLETE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /**
      * 表示項目絞り込み用のをhidden要素を返却する
      *
      * @param array $column   [M_FDBﾏｽﾀ項目名管理]

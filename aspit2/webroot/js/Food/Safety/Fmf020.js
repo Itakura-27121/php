@@ -1966,24 +1966,27 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
             //商品情報エリアを表示
             $("#resultContainer").show();
             //初期化
-            asInitialize_loadData();
+            asInitialize_loadData_success();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            asInitialize_loadData_error();
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            asInitialize_loadData_error();
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asInitialize_loadData_error();
             break;
     }
 }
 
 /**
- * loadData後の要素表示切替
+ * loadData成功時の初期化処理
  */
-function asInitialize_loadData() {
+function asInitialize_loadData_success() {
     //・コマンドリストの初期化
     asInitialize_commandList();
     //・ステップ領域の初期化
@@ -1996,6 +1999,14 @@ function asInitialize_loadData() {
     asInitialize_calender();
     //・キー項目の初期化
     asInitialize_commonColumns();
+}
+
+/**
+ * loadData失敗時の初期化処理
+ */
+function asInitialize_loadData_error() {
+    //・ステップ領域を非表示
+    $("#stepContainer").addClass("display-none");
 }
 
 /**
@@ -2884,11 +2895,16 @@ function as_updateShonin(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {boolean} isUpdate
+             * @property {boolean} isLastApprove
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //・更新判定を更新
-                $(inputForm.isUpdate).val(json.isUpdate);
+                //・最終承認時
+                if (json.isLastApprove) {
+                    //・承認依頼IDをクリア
+                    $(inputForm.approvedRequestId).val("");
+                    //・更新判定を更新
+                    $(inputForm.isUpdate).val("1");
+                }
 
                 const xMergeData = [
                     {"name": "command", "value": "shonin"}

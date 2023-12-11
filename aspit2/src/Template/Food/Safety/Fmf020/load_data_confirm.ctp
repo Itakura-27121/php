@@ -259,7 +259,7 @@ HTML;
         <?php endif; ?>
         <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-        <?php if ($requestData['viewType'] !== Fmf020Define::VIEW_TYPE_REFER && $requestData['existShoninUseFlg']): ?>
+        <?php if (Fmf020Define::isShowShoninRoute($requestData['viewType'], $requestData['existShoninUseFlg'])): ?>
             <table id="shoninRouteTable" class="criteria-table">
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="2">承認情報</td>
