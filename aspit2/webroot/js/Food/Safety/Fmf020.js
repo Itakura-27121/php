@@ -2895,15 +2895,15 @@ function as_updateShonin(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {boolean} isUpdate
+             * @property {boolean} isLastApprove
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //・更新判定を更新
-                $(inputForm.isUpdate).val(json.isUpdate);
-
-                //・最終承認時、承認依頼IDをクリア
-                if (json.isUpdate) {
+                //・最終承認時
+                if (json.isLastApprove) {
+                    //・承認依頼IDをクリア
                     $(inputForm.approvedRequestId).val("");
+                    //・更新判定を更新
+                    $(inputForm.isUpdate).val("1");
                 }
 
                 const xMergeData = [

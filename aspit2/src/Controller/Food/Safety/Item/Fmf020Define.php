@@ -63,10 +63,10 @@ class Fmf020Define
      * 承認ルートの表示判定
      *
      * @param string $viewType          VIEWタイプ定数
-     * @param bool   $existShoninUseFlg 承認機能利用フラグ
+     * @param string $existShoninUseFlg 承認機能利用フラグ
      * @return bool 表示する場合true
      */
-    public static function isShowShoninRoute(string $viewType, bool $existShoninUseFlg): bool
+    public static function isShowShoninRoute(string $viewType, string $existShoninUseFlg): bool
     {
         //・承認機能利用フラグの判定
         if (!$existShoninUseFlg) {

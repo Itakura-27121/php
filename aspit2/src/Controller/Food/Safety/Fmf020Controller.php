@@ -1263,22 +1263,17 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        $isUpdate = $requestData['isUpdate'];
+        $isLastApprove = false;
 
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $approvedRequestId = $this->transaction(function () use ($dao, $requestData) {
+            $isLastApprove = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・承認処理
                 return $dao->updateRecordsByShonin($requestData, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
-
-            //・最終承認の場合、更新判定を更新
-            if ($approvedRequestId === '0') {
-                $isUpdate = '1'; //trueの扱い
-            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
@@ -1288,7 +1283,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'isUpdate'));
+        $this->set(compact('resultCode', 'resultMessage', 'isLastApprove'));
     }
 
     /**
