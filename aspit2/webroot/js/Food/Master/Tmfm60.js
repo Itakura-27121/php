@@ -182,10 +182,6 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerInsert,#commandDummy").removeClass("display-none");
-    }
     aspit.closeLoadingWait();
 }
 
@@ -249,7 +245,6 @@ function asChangeUserIdMethod() {
             $IdTo.prop("disabled", false);
             break;
     }
-    aspit.toggleSearchBlock(vFlg);
 }
 
 /**
@@ -265,7 +260,7 @@ function asChangePassDayMethod() {
         case "2":
             //有効期限設定
             $passDay.prop("disabled", false);
-            $passDay.prop("value", 60);
+            $passDay.val("value", 60);
             break;
     }
 }
@@ -291,9 +286,6 @@ function asHideMainMessage() {
 //endregion
 
 //region loadMeisai用の関数（ユーザ明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -400,8 +392,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
@@ -530,7 +520,7 @@ function as_updateRecords(vData) {
 
 //endregion
 
-//region loadLayerInsert_1用の関数（登録用レイヤ）
+//region loadLayerInsert用の関数（登録更新用レイヤ）
 
 /**
  * loadLayerInsert_1ボタン押下時処理(新規登録コマンド押下)。
@@ -544,10 +534,6 @@ function asOnClick_loadLayerInsert_1() {
     as_loadLayerInsert(aspit.getFormData(null, null, null));
 }
 
-//endregion
-
-//region loadLayerInsert_2用の関数（更新用レイヤ）
-
 /**
  * loadLayerInsert_2ボタン押下時処理(リンクを押下)。
  */
@@ -559,72 +545,6 @@ function asOnClick_loadLayerInsert_2(userId) {
     //レイヤ表示
     const xMergeData = [{"name": "userId", "value": userId}];
     as_loadLayerInsert(aspit.getFormData(meisaiForm, xMergeData));
-}
-
-//endregion
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @param {boolean}  isUpdate  true:更新処理、false:登録処理
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerInsert(isUpdate) {
-    let $obj;
-    if (!isUpdate) {
-        //会員様コード：コードチェック(最大8桁)
-        $obj = $("#userId_loadLayerInsert");
-        //会員様コード：シングルクォート「'」、ダブルクォート「"」を除去
-        $obj.val(aspit.removeQuote($obj.val()));
-        if (!aspit.validateNotEmpty($obj, "会員様コード")) {
-            return false;
-        }
-        if (!aspit.validateMaxLength($obj, "会員様コード", 8)) {
-            return false;
-        }
-        //パスワード：最小最大長チェック(6~8桁)
-        $obj = $("#password_loadLayerInsert");
-        if (!aspit.validateHankaku($obj, "パスワード", 8)) {
-            return false;
-        }
-        if (aspit.getStringCount($obj.val()) < 6) {
-            alert("パスワードには半角6文字以上で入力してください");
-            aspit.setFocus($obj);
-            return false;
-        }
-
-        if ($("#passDayMethod_loadLayerInsert").val() === "2") {
-            //パスワード日数：最大長チェック(最大3桁)
-            $obj = $("#pass-day_loadLayerInsert");
-            if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
-                return false;
-            }
-            if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
-                return false;
-            }
-        }
-    }
-
-    //ユーザ名：コードチェック(最大225桁)
-    $obj = $("#username_loadLayerInsert");
-    //会員様コード：シングルクォート「'」、ダブルクォート「"」を除去
-    $obj.val(aspit.removeQuote($obj.val()));
-    if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
-        return false;
-    }
-
-    //E_mail：メールアドレス文字列チェック
-    $obj = $("#e_mail_loadLayerInsert");
-    if ($obj.length > 0) {
-        if (!aspit.validateMailAddress($obj)) {
-            return false;
-        }
-        if (!aspit.validateMaxLength($obj, "E_mail", 50)) {
-            return false;
-        }
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -696,6 +616,63 @@ function asOnClick_insertRecord(isUpdate) {
 function afValidate_insertRecord(isUpdate) {
     if (!afValidate_loadLayerInsert(isUpdate)) {
         return false;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * レイヤフォーム入力データを検証する。
+ *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadLayerInsert(isUpdate) {
+    let $obj;
+    if (!isUpdate) {
+        //会員様コード：コードチェック(最大8桁)
+        $obj = $("#userId_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "会員様コード")) {
+            return false;
+        }
+        if (!aspit.validateMaxLength($obj, "会員様コード", 8)) {
+            return false;
+        }
+        //パスワード：最小最大長チェック(6~8桁)
+        $obj = $("#password_loadLayerInsert");
+        if (!aspit.validateHankaku($obj, "パスワード", 8)) {
+            return false;
+        }
+        if (aspit.getStringCount($obj.val()) < 6) {
+            alert("パスワードには半角6文字以上で入力してください");
+            aspit.setFocus($obj);
+            return false;
+        }
+
+        if ($("#passDayMethod_loadLayerInsert").val() === "2") {
+            //パスワード日数：最大長チェック(最大3桁)
+            $obj = $("#pass-day_loadLayerInsert");
+            if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
+                return false;
+            }
+        }
+    }
+
+    //ユーザ名：コードチェック(最大225桁)
+    $obj = $("#username_loadLayerInsert");
+    if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
+        return false;
+    }
+
+    //E_mail：メールアドレス文字列チェック
+    $obj = $("#e_mail_loadLayerInsert");
+    if ($obj.length > 0) {
+        if (!aspit.validateMailAddress($obj, "E_mail", 50)) {
+            return false;
+        }
     }
     //チェックOK
     return true;

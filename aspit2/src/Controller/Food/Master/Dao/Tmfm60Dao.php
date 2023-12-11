@@ -407,9 +407,7 @@ SQL;
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        $pagingData->data = $data;
+        $pagingData->data = $stmt->selectArrayData();
 
         return $pagingData;
     }
