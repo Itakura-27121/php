@@ -154,4 +154,5 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="existCheckFlag_loadMeisai" value="<?= h($existCheckFlag) ?>">
 
