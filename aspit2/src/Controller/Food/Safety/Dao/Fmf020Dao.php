@@ -1264,7 +1264,7 @@ SQL;
      */
     public function selectShoninRoute(array $requestData): array
     {
-        //・承認機能を使用しないの場合
+        //・承認機能を使用しない場合
         if ($requestData['shoninRouteCode'] === '0') {
             return ['0' => '承認機能を使用しない'];
         }
