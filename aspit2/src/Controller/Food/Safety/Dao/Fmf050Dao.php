@@ -1571,38 +1571,24 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-    [WM_FDB商品情報].[業者CD]
-    , [WM_FDB商品情報].[商品情報業者CD]
-    , [WM_FDB商品情報].[メーカーコード]
-    , [WM_FDB商品情報].[メーカープライベートコード]
-    , [WM_FDB商品情報].[共通商品コード]
-    , [WM_FDB商品情報].[商品名]
-    , [WM_FDB商品情報].[業者食材CD]
-    , [WM_FDB商品情報].[業者食材名称]
-    , [WM_FDB商品情報].[メーカー名]
-    , [WM_FDB商品情報].[画像ﾌｧｲﾙﾌﾗｸﾞ]
-    , [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ]
-    , [WM_FDB商品情報].[FDBFLG]
-    , [WM_FDB商品情報].[品質非公開ﾌﾗｸﾞ]
-    , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
-    , [WM_FDB商品情報].[最新確認日付更新ﾌﾗｸﾞ]
-    , [WM_FDB商品情報].[行番号]
-    , CASE WHEN [M_FDB商品関連].[業者CD] IS NOT NULL THEN 1 ELSE 0 END AS [関連情報存在ﾌﾗｸﾞ]
+    [業者CD]
+    , [商品情報業者CD]
+    , [メーカーコード]
+    , [メーカープライベートコード]
+    , [共通商品コード]
+    , [商品名]
+    , [業者食材CD]
+    , [業者食材名称]
+    , [メーカー名]
+    , [画像ﾌｧｲﾙﾌﾗｸﾞ]
+    , [企業登録ﾌﾗｸﾞ]
+    , [FDBFLG]
+    , [品質非公開ﾌﾗｸﾞ]
+    , [価格非公開ﾌﾗｸﾞ]
+    , [最新確認日付更新ﾌﾗｸﾞ]
+    , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
-    LEFT JOIN (
-        SELECT DISTINCT
-            [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
-        FROM
-            [M_FDB商品関連] WITH (NOLOCK)
-    ) AS [M_FDB商品関連]
-        ON [WM_FDB商品情報].[業者CD] = [M_FDB商品関連].[業者CD]
-        AND [WM_FDB商品情報].[メーカーコード] = [M_FDB商品関連].[メーカーコード]
-        AND [WM_FDB商品情報].[メーカープライベートコード] = [M_FDB商品関連].[メーカープライベートコード]
-        AND [WM_FDB商品情報].[共通商品コード] = [M_FDB商品関連].[共通商品コード]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
