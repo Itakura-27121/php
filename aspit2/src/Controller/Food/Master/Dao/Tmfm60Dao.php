@@ -22,15 +22,6 @@ use App\Common\Item\PagingItem;
 /**
  * 「仕入先ユーザ登録」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
@@ -322,7 +313,6 @@ SQL;
     /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
@@ -419,10 +409,6 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
         $pagingData->data = $data;
 
         return $pagingData;
@@ -788,7 +774,7 @@ SQL;
 SELECT
  *
  FROM [M_ユーザ] WITH(NOLOCK)
- WHERE [ユーザID] = :userId
+ WHERE [ﾕｰｻﾞID] = :userId
     AND [企業CD] = :kigyoCode
 SQL;
         //プリペアドステートメント
@@ -889,11 +875,11 @@ SELECT
 FROM
 	[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ]
 WHERE
-	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :workkigyoCode AND [ユーザID] = :workUserId)
+	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :workKigyoCode AND [ﾕｰｻﾞID] = :workUserId)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('workkigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
 
         try {
