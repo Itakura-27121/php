@@ -776,7 +776,7 @@ SQL;
             if (strstr($searchCondition, '.')) {
                 $searchCondition = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
             }
-            return $targetData[$searchCondition];
+            return $targetData['検索' . $searchCondition];
         }, explode(',', $searchConditionData['検索項目']));
         $stmt->bindStrValue('primaryKeyData', implode(',', $primaryKeyData));
 
