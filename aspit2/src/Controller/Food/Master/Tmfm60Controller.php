@@ -176,6 +176,8 @@ class Tmfm60Controller extends BaseAspitMasterController
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
         $isStart = $requestData['isStart'];
+        $resultCode = CODE_DB_ERROR;
+        $resultMessage = '';
 
         //・ユーザの利用可否切り替え更新処理
         try {
@@ -218,7 +220,6 @@ class Tmfm60Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfm60Controller->loadLayerInsert：登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData() + ['createDateTime' => '', 'userId' => ''];
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
@@ -257,6 +258,8 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfm60Dao($this);
         $isUpdate = $requestData['isUpdate'];
+        $resultCode = CODE_DB_ERROR;
+        $resultMessage = '';
 
         //・ユーザの登録/更新処理
         try {

@@ -48,11 +48,12 @@ use Cake\Http\Response;
  * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
  * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
+ * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.9.10';
+    const REVISION = '23.10.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -539,17 +540,9 @@ class Tmf611Controller extends BaseAspitMasterController
             //[B_勤怠実績締F]を取得する
             $kintaiShimeResult = $dao->selectKintaiShimeResult($shainData['企業CD'], $shainData['店舗CD']);
             if ($shainData['社員区分'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
-                if ($kintaiShimeResult['結果CD'] === '0') {
                     $shimeStartYMD = $kintaiShimeResult['締年月度開始日'];
-                } else {
-                    $shimeStartYMD = '';
-                }
             } else {
-                if ($kintaiShimeResult['結果CD_PA'] === '0') {
                     $shimeStartYMD = $kintaiShimeResult['締年月度開始日PA'];
-                } else {
-                    $shimeStartYMD = '';
-                }
             }
         } catch (AspitNoRecordException $e) {
             $shimeStartYMD = '';
@@ -1289,17 +1282,9 @@ class Tmf611Controller extends BaseAspitMasterController
         try {
             $kintaiShimeResult = $dao->selectKintaiShimeResult($requestData['kigyo'], $requestData['tenpo']);
             if ($requestData['employeeKubun'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
-                if ($kintaiShimeResult['結果CD'] === '0') {
                     $shimeStartYMS = $kintaiShimeResult['締年月度開始日'];
-                } else {
-                    $shimeStartYMS = '';
-                }
             } else {
-                if ($kintaiShimeResult['結果CD_PA'] === '0') {
                     $shimeStartYMS = $kintaiShimeResult['締年月度開始日PA'];
-                } else {
-                    $shimeStartYMS = '';
-                }
             }
         } catch (AspitNoRecordException $e) {
             $kintaiShimeResult = [];

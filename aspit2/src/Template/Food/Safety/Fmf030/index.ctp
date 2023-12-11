@@ -231,6 +231,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="hideQualityFlg" value="">
 <input type="hidden" name="hidePriceFlg" value="">
 <input type="hidden" name="gyoshaCode" value="">
+<input type="hidden" name="kigyoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>

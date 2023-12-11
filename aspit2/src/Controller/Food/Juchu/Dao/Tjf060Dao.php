@@ -143,6 +143,119 @@ SQL;
     }
     //endregion
 
+    //region 帳合食材関連
+
+    /**
+     * 帳合食材の有無取得処理
+     *
+     * @return bool 帳合食材がある場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistChoaiShokuzai(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
+ WHERE EXISTS
+ (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
+   WHERE [M_業者企業食材].[食材ID] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID]
+     AND [M_業者企業食材].[業者CD] = :shiiresakiCode
+ )
+ AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > FORMAT(GETDATE(), 'yyyyMMdd')
+ AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > FORMAT(GETDATE(), 'yyyyMMdd')
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+    //endregion
+
+    //region トーホー企業と取引があるかどうか関連
+
+    /**
+     * トーホー企業と取引があるかどうかの判定処理
+     *
+     * @return bool トーホー企業と取引がある場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistTohoTradeKigyo(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+ ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]
+ AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+ WHERE EXISTS (SELECT * FROM [M_FTP企業管理_新] WITH(NOLOCK) WHERE [M_FTP企業管理_新].[企業CD] = [M_店舗仕入先選択].[企業CD])
+ AND [M_店舗仕入先選択].[仕入先CD] = :shiiresakiCode
+ AND [M_店舗仕入先選択].[店舗CD] > 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * トーホー企業かどうかの判定処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @return bool トーホー企業の場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsTohoTradeKigyo(string $kigyoCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM [M_FTP企業管理_新] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+    //endregion
+
+    //region 直送先関連
+    /**
+     * 直送先名リストの取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 直送先名リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDirectDeliveryList(string $kigyoCode, string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [直送先名称]
+ FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+ WHERE [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+ AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+ AND [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
+ AND [S_入出荷予定伝票HF].[店舗CD] = :tenpoCode
+ AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode
+ AND [S_入出荷予定伝票HF].[精算仕入日] >= FORMAT(DATEADD(MONTH, -6, GETDATE()), 'yyyy/MM/dd')
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
+    }
+    //endregion
+
     //region ヘッダ・明細情報用の関数群
 
     /**

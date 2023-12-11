@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -45,7 +44,7 @@ use App\View\AspitFoodView;
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -73,7 +72,7 @@ use App\View\AspitFoodView;
                         <?php else: ?>
                             <?= h($row['ﾕｰｻﾞID']); ?>
                         <?php endif; ?>
-                        <?= $this->AspitFood->hidden('userId_' . $key, [val => h($row['ﾕｰｻﾞID'])]); ?>
+                        <?= $this->AspitFood->hidden('userId_' . $key, ['value' => h($row['ﾕｰｻﾞID'])]); ?>
                     </td>
                     <td class="user-name">
                         <?php if ($row['利用可否'] == "1"): ?>
@@ -135,7 +134,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_', ''); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
     </div>
     <div id="loadMeisaiFooterArea_2" class="flexbox-flex-start">
         <div id="colorSampleArea_bottom" class="meisai-description flexbox-flex-start">

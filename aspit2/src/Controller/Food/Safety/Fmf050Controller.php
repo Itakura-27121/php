@@ -235,7 +235,7 @@ class Fmf050Controller extends BaseAspitSafetyController
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
                 //行番号の更新
-                $dao->updateWorkRowNumber($createDateTime, $requestData['referenceTarget']);
+                $dao->updateWorkRowNumber($createDateTime);
             } else {
                 //・ワーク「最新確認日付更新フラグ」の更新
                 $dao->updateWorkConfirmDate($createDateTime, $requestData);
@@ -284,6 +284,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $this->logger->operation('検索実行開始処理');
         $this->logger->debug('Fmf050Controller->kickExeLoadMeisai：商品情報抽出バッチ実行開始処理' . var_export($this->request->getData(), TRUE));
 
+        $aspitSession = $this->getAspitSession();
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
@@ -297,20 +298,19 @@ class Fmf050Controller extends BaseAspitSafetyController
             'shokuzaiName'              => '',
             'shokuzaiNameCondition'     => '1',
             'referenceTarget'           => '0',
-            'relationShohinKbn'         => $this->getAspitSession()->workUserType() === UserType::TENPO ? '0' : '2',
+            'relationShohinKbn'         => $aspitSession->workUserType() === UserType::TENPO ? '0' : '2',
             'dateHandlingBaseDate'      => '',
             'dateShiireBaseDateFrom'    => '',
             'dateShiireBaseDateTo'      => '',
             'makerPrivateCodeMethod'    => '0',
             'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
-            'allChecked'                => '0',
-            'notChecked'                => '0',
-            'kigyoChecked'              => '0',
-            'torihikisakiChecked'       => '0',
+            'requiredItemAll'           => '0',
+            'requiredItemPart'          => '0',
+            'requiredItemTarget'        => '0',
             'registeredByKigyo'         => '0',
             'registeredByShiiresaki'    => '0',
-            'registeredByMaker'         => '0',
+            'registeredByMaker'         => $aspitSession->workUserType() === UserType::MAKER ? '1' : '0',
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
         ];
@@ -318,7 +318,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $shoriId = '';
         $batchId = '';
         $createDateTime = '';
-        $aspitId = $this->getAspitSession()->aspitId();
+        $aspitId = $aspitSession->aspitId();
         $tableName = self::getTableList();
 
         try {
@@ -461,6 +461,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $this->logger->operation('ダウンロード開始処理');
         $this->logger->debug('Fmf050Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
 
+        $aspitSession = $this->getAspitSession();
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
@@ -474,27 +475,26 @@ class Fmf050Controller extends BaseAspitSafetyController
             'shokuzaiName'              => '',
             'shokuzaiNameCondition'     => '1',
             'referenceTarget'           => '0',
-            'relationShohinKbn'         => $this->getAspitSession()->workUserType() === UserType::TENPO ? '0' : '2',
+            'relationShohinKbn'         => $aspitSession->workUserType() === UserType::TENPO ? '0' : '2',
             'dateHandlingBaseDate'      => '',
             'dateShiireBaseDateFrom'    => '',
             'dateShiireBaseDateTo'      => '',
             'makerPrivateCodeMethod'    => '0',
             'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
-            'allChecked'                => '0',
-            'notChecked'                => '0',
-            'kigyoChecked'              => '0',
-            'torihikisakiChecked'       => '0',
+            'requiredItemAll'           => '0',
+            'requiredItemPart'          => '0',
+            'requiredItemTarget'        => '0',
             'registeredByKigyo'         => '0',
             'registeredByShiiresaki'    => '0',
-            'registeredByMaker'         => '1',
+            'registeredByMaker'         => $aspitSession->workUserType() === UserType::MAKER ? '1' : '0',
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
         ];
         $dao = new Fmf050Dao($this);
         $shoriId = '';
         $batchId = '';
-        $aspitId = $this->getAspitSession()->aspitId();
+        $aspitId = $aspitSession->aspitId();
         //・アップロードフォーマットを使用するかのフラグ
         $downLoadPatternFlg = $requestData['downloadPatternCondition'] === '4' ? '1' : '0';
 

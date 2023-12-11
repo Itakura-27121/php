@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var array         $eigyosho
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerInsert">
@@ -82,7 +81,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <?php if ($userData): ?>
-                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['id' => 'passDayMethod_loadLayerInsert', 'val' => ($userData['ﾊﾟｽﾜｰﾄﾞ期限'] == null) ? '1' : '2', 'disabled' => ($userData) ? 'true' : 'false']); ?>
+                            <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['id' => 'passDayMethod_loadLayerInsert', 'val' => ($userData['ﾊﾟｽﾜｰﾄﾞ期限'] == null) ? '1' : '2', 'disabled' => true]); ?>
                         <?php else: ?>
                             <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['id' => 'passDayMethod_loadLayerInsert', 'val' => '1']); ?>
                         <?php endif; ?>

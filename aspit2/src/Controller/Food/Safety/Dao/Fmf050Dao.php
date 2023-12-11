@@ -121,7 +121,7 @@ SQL;
 
         try {
             return $stmt->selectExistData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -163,7 +163,7 @@ SQL;
         $stmt = $this->prepare($sql);
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -198,7 +198,7 @@ SQL;
         $stmt = $this->prepare($sql);
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -240,7 +240,7 @@ SQL;
         $stmt = $this->prepare($sql);
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -270,7 +270,7 @@ SQL;
         $stmt = $this->prepare($sql);
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -302,7 +302,7 @@ SQL;
         $stmt = $this->prepare($sql);
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -633,23 +633,33 @@ SQL;
         //主原料の遺伝子組換
         $stmt->bindIntValue('geneticRecombination', $criteria['geneticRecombination']);
         //必須項目_全て
-        $stmt->bindIntValue('RequiredItem_all', $criteria['allChecked'] === "1" ? 1 : 0);
+        $stmt->bindIntValue('RequiredItem_all', $criteria['requiredItemAll'] === "1" ? 1 : 0);
         //必須項目_一部
-        $stmt->bindIntValue('RequiredItem_part', $criteria['notChecked'] === "1" ? 1 : 0);
+        $stmt->bindIntValue('RequiredItem_part', $criteria['requiredItemPart'] === "1" ? 1 : 0);
         //必須項目_取引先
-        $stmt->bindIntValue('RequiredItem_torihikisaki', $criteria['kigyoChecked'] === "1" ? 1 : 0);
+        $stmt->bindIntValue('RequiredItem_torihikisaki', $criteria['requiredItemTarget'] === '1' ? 1 : 0);
         //店舗区分
         $stmt->bindIntValue('tenpoKubun', $workUserType);
         //参照対象
         $stmt->bindIntValue('referenceTarget', $criteria['referenceTarget']);
         //取扱食材基準日
         $stmt->bindStrValue('handlingDate', $criteria['dateHandlingBaseDate']);
+
         //商品情報登録元_企業
-        $stmt->bindIntValue('registeredByKigyo', $criteria['registeredByKigyo'] === "1" ? 1 : 0);
         //商品情報登録元_仕入先
-        $stmt->bindIntValue('registeredByShiiresaki', $criteria['registeredByShiiresaki'] === "1" ? 1 : 0);
         //商品情報登録元_ﾒｰｶｰ
-        $stmt->bindIntValue('registeredByMaker', $criteria['registeredByMaker'] === "1" ? 1 : 0);
+        $isKigyoChecked = $criteria['registeredByKigyo'] === '1';
+        $isShiiresakiChecked = $criteria['registeredByShiiresaki'] === '1';
+        $isMakerChecked = $criteria['registeredByMaker'] === '1';
+        if ($isKigyoChecked || $isShiiresakiChecked || $isMakerChecked) {
+            $stmt->bindIntValue('registeredByKigyo', $isKigyoChecked ? 1 : 0);
+            $stmt->bindIntValue('registeredByShiiresaki', $isShiiresakiChecked ? 1 : 0);
+            $stmt->bindIntValue('registeredByMaker', $isMakerChecked ? 1 : 0);
+        } else {
+            $stmt->bindIntValue('registeredByKigyo', $workUserType !== UserType::SHIIRE ? 1 : 0);
+            $stmt->bindIntValue('registeredByShiiresaki', 1);
+            $stmt->bindIntValue('registeredByMaker', 1);
+        }
         if (!($criteria['dateShiireBaseDateFrom'] === "" && $criteria['dateShiireBaseDateTo'] === "")) {
             //仕入実績期間区分
             $stmt->bindIntValue('shiireAchievementsKbn', $criteria['shiireAchievementsKbn']);
@@ -1035,9 +1045,165 @@ SQL;
             $count += $stmt->executeSql();
         }
 
+        //[WM_FDB商品情報条件設定_項目設定_DL用]の登録
+        if (($criteria['requiredItemAll'] === '1' && $criteria['requiredItemPart'] === '0') ||
+            ($criteria['requiredItemAll'] === '0' && $criteria['requiredItemPart'] === '1')) {
+            // 『全て入力済み』『一部未入力』のどちらか一方にチェックがある場合のみ
+
+            // 必須項目一覧の取得
+            $requiredItemList = $this->selectRequiredItemList($criteria['requiredItemTarget'] === '1', $criteria['kigyo']);
+
+            if ($requiredItemList) {
+                //SQL構築
+                $sql = <<< SQL
+INSERT
+INTO [WM_FDB商品情報条件設定_項目設定_DL用] (
+    [AspitID]
+    , [作成日時]
+    , [取引先CD]
+    , [取引先区分]
+    , [ﾏｽﾀ識別CD]
+    , [項目連番]
+    , [項目名]
+)
+VALUES ('', '', 0, 0, 0, 0, '')
+SQL;
+                $parameterInfoList = new ParameterInfoList();
+                $sqlPart = '';
+                $targetKigyoCode = $workUserType === UserType::SHIIRE ? (int)$criteria['kigyo'] : 0;
+                switch ($workUserType) {
+                    case UserType::SHIIRE:
+                        $userType = 3;
+                        break;
+                    case UserType::MAKER:
+                        $userType = 2;
+                        break;
+                    default:
+                        $userType = 0;
+                }
+                foreach ($requiredItemList as $key => $data) {
+                    if ($key !== 0) {
+                        $sqlPart .= ',';
+                    }
+                    $sqlPart .= ' (:aspitId_' . $key;
+                    $parameterInfoList->addStrValue('aspitId_' . $key, $this->getAspitID());
+                    $sqlPart .= ',:createDateTime_' . $key;
+                    $parameterInfoList->addStrValue('createDateTime_' . $key, $createDateTime);
+                    $sqlPart .= ',:targetKigyoCode_' . $key;
+                    $parameterInfoList->addIntValue('targetKigyoCode_' . $key, $targetKigyoCode);
+                    $sqlPart .= ',:UserType_' . $key;
+                    $parameterInfoList->addIntValue('UserType_' . $key, $userType);
+                    $sqlPart .= ',:masterCode_' . $key;
+                    $parameterInfoList->addIntValue('masterCode_' . $key, $data['ﾏｽﾀ識別CD']);
+                    $sqlPart .= ',:masterNumber_' . $key;
+                    $parameterInfoList->addIntValue('masterNumber_' . $key, $data['項目連番']);
+                    $sqlPart .= ',:itemName_' . $key . ' )';
+                    $parameterInfoList->addStrValue('itemName_' . $key, $data['項目名']);
+                }
+                $sql = str_replace("('', '', 0, 0, 0, 0, '')", $sqlPart, $sql);
+
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindParameterInfoList($parameterInfoList);
+                //登録処理
+                $count += $stmt->executeSql();
+            }
+        }
+
         return $count;
     }
 
+    /**
+     * 必須項目一覧の取得処理
+     *
+     * @return array 必須項目リスト
+     * @param bool $anotherCheckFlg true:検索条件で自社以外の必須項目にチェックが入っている false:入っていない
+     * @param string $targetKigyoCode 検索条件.企業セレクト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectRequiredItemList(bool $anotherCheckFlg, string $targetKigyoCode):array
+    {
+        $aspitSession = $this->getAspitSession();
+
+        $sql = <<<SQL
+SELECT DISTINCT
+    [M_FDBﾏｽﾀ項目名管理].[登録ﾃｰﾌﾞﾙ名] + '.[' + [M_FDBﾏｽﾀ項目名管理].[項目名] + ']' AS [登録ﾃｰﾌﾞﾙ+項目名]
+    , [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+    , [M_FDBﾏｽﾀ項目名管理].[項目連番]
+    , [M_FDBﾏｽﾀ項目名管理].[型区分]
+    , ISNULL([M_FDBﾏｽﾀ項目名管理].[未入力値], ' ') AS [未入力値]
+    , [M_FDBﾏｽﾀ項目名管理].[項目名]
+FROM
+    [M_FDB商品情報条件設定_必須項目] WITH (NOLOCK)
+    INNER JOIN [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+        ON [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+        AND [M_FDB商品情報条件設定_必須項目].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+WHERE
+    [M_FDB商品情報条件設定_必須項目].[企業区分] = :comType
+    AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :comCode
+SQL;
+
+        // 自社以外の必須項目にチェックが入っている場合
+        if ($anotherCheckFlg) {
+            switch ($aspitSession->workUserType()) {
+                case UserType::SHIIRE:
+                    $targetKigyoKubun = 3;
+                    break;
+                case UserType::MAKER:
+                    $targetKigyoKubun = 2;
+                    break;
+                default:
+                    $targetKigyoKubun = 0;
+            }
+
+            if ($targetKigyoCode === '0') {
+                // 仕入先ログオン時に企業の指定有りの場合
+                $subQuery = ' AND EXISTS (';
+                if ($targetKigyoKubun === 3) {
+                    $subQuery .= <<< PARTS
+SELECT
+    [M_企業].[企業CD]
+FROM
+    [M_企業選択] WITH (NOLOCK)
+    LEFT JOIN [M_企業] WITH (NOLOCK)
+        ON [M_企業選択].[企業CD] = [M_企業].[企業CD]
+    LEFT JOIN [M_企業修正] WITH (NOLOCK)
+        ON [M_企業].[企業CD] = [M_企業修正].[企業CD]
+WHERE
+    [M_企業選択].[仕入先CD] = :comCode
+    AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
+PARTS;
+                    $subQuery .= ' AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_企業選択].[仕入先CD]';
+                } else {
+                    $subQuery .= <<< PARTS
+SELECT
+    [関連仕入先CD]
+FROM
+    [M_ﾒｰｶｰ仕入先] WITH (NOLOCK)
+WHERE
+    [ASPITﾒｰｶｰCD] = :comCode
+PARTS;
+                    $subQuery .= ' AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_ﾒｰｶｰ仕入先].[関連仕入先CD]';
+                }
+                $subQuery .= ')';
+                $sql = str_replace('AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :comCode', $subQuery, $sql);
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('comType', $targetKigyoKubun);
+        } else {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('comType', $aspitSession->workUserType() !== UserType::TENPO ? $aspitSession->workUserType() : 3);
+        }
+        $stmt->bindIntValue('comCode', $aspitSession->workComCode());
+
+        try {
+            return $stmt->selectArrayData();
+        } catch (AspitDatabaseException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
 
     /**
      * [L_商品情報検索実行ﾛｸﾞF]の更新処理
@@ -1075,7 +1241,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->logonBrcCode());
+        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         //INSERT実行
         $stmt->executeSql();
@@ -1088,10 +1254,9 @@ SQL;
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
-     * @param string $referenceTarget 画面検索条件.参照対象
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRowNumber(string $createDateTime, string $referenceTarget)
+    public function updateWorkRowNumber(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1243,7 +1408,7 @@ SQL;
 
         try {
             return $stmt->selectExistData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -1486,7 +1651,7 @@ SQL;
 
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -1534,7 +1699,7 @@ SQL;
 
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -1609,7 +1774,7 @@ SQL;
 
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -1645,7 +1810,7 @@ SQL;
 
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -2303,62 +2468,48 @@ SQL;
         $criteriaList[] = ['name' => '最終確認日付', 'value' => $criteria];
 
         //--必須項目絞込
-        $criteria = "";
-        $checkFlg = false;
-        if ($requestData['allChecked'] === "1") {
-            $criteria .= "全て入力済み";
-            $checkFlg = true;
-        }
-        if ($requestData['notChecked'] === "1") {
-            if ($checkFlg) {
-                $criteria .= "、";
+        if (($requestData['requiredItemAll'] === '1' && $requestData['requiredItemPart'] === '0') ||
+            ($requestData['requiredItemAll'] === '0' && $requestData['requiredItemPart'] === '1')) {
+            if ($requestData['requiredItemAll'] === "1") {
+                $criteria = '全て入力済み';
+            } else {
+                $criteria = '一部未入力';
             }
-            $criteria .= "一部未入力";
-            $checkFlg = true;
-        }
-        if ($requestData['kigyoChecked'] === "1") {
-            if ($checkFlg) {
-                $criteria .= "、";
+            if ($requestData['requiredItemTarget'] === "1") {
+            $criteria .= ' ('. $requestData['requiredKigyoLabel']. ')';
             }
-            $criteria .= $requestData['requiredKigyoNameLabel'];
-            $checkFlg = true;
+        } else {
+            $criteria = '指定無し';
         }
-        if ($requestData['torihikisakiChecked'] === "1") {
-            if ($checkFlg) {
-                $criteria .= "、";
-            }
-            $criteria .= "取引先(卸業者)の指定必須項目";
-        }
-
-        if ($criteria === '') {
-            $criteria = "指定無し";
-        }
-
         $criteriaList[] = ['name' => '必須項目絞込', 'value' => $criteria];
 
         //--商品登録元
         if ($workUserType !== UserType::MAKER) {
-            $criteria = "";
+            $criteria = '';
             $checkFlg = false;
-            if ($requestData['registeredByKigyo'] === "1") {
-                $criteria .= "自社";
-                $checkFlg = true;
-            }
-            if ($requestData['registeredByShiiresaki'] === "1") {
-                if ($checkFlg) {
-                    $criteria .= "、";
+            $isKigyoChecked = $requestData['registeredByKigyo'] === '1';
+            $isShiiresakiChecked = $requestData['registeredByShiiresaki'] === '1';
+            $isMakerChecked = $requestData['registeredByMaker'] === '1';
+            if ($isKigyoChecked || $isShiiresakiChecked || $isMakerChecked) {
+                if ($isKigyoChecked) {
+                    $criteria .= '自社';
+                    $checkFlg = true;
                 }
-                $criteria .= ($workUserType === UserType::SHIIRE) ? "自社" : "仕入先";
-                $checkFlg = true;
-            }
-            if ($requestData['registeredByMaker'] === "1") {
-                if ($checkFlg) {
-                    $criteria .= "、";
+                if ($isShiiresakiChecked) {
+                    if ($checkFlg) {
+                        $criteria .= '、';
+                    }
+                    $criteria .= $workUserType === UserType::SHIIRE ? '自社' : '仕入先';
+                    $checkFlg = true;
                 }
-                $criteria .= "メーカー";
-            }
-            if ($criteria === "") {
-                $criteria .= "指定無し";
+                if ($isMakerChecked) {
+                    if ($checkFlg) {
+                        $criteria .= '、';
+                    }
+                    $criteria .= 'メーカー';
+                }
+            } else {
+                $criteria .= '指定無し';
             }
             $criteriaList[] = ['name' => '商品登録元', 'value' => $criteria];
         }
@@ -2721,7 +2872,7 @@ SQL;
 
         try {
             return $stmt->selectKeyValueData();
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
     }

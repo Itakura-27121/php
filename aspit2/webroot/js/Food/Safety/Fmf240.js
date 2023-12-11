@@ -9,6 +9,8 @@
 /*global URL_WAIT_SHONIN: false */
 /*global URL_LOAD_LAYER_DOWNLOAD_HISTORY: false */
 /*global URL_LOAD_LAYER_SHONIN_HISTORY: false */
+/*global URL_LOAD_LAYER_POST_MAIL: false */
+/*global URL_POST_MAIL: false */
 /*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -73,6 +75,14 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionShonin":
                 //承認（コマンドリスト）
                 asOnClick_updateCheckbox();
+                break;
+            case "actionPostMail":
+                //承認依頼メール送信
+                asOnClick_postMail();
+                break;
+            case "commandLoadLayerPostMail":
+                //承認依頼メール送信レイヤ（コマンドリスト）
+                asOnClick_loadLayerPostMail();
                 break;
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
@@ -191,6 +201,14 @@ function afOnloadOnce() { // jshint ignore:line
     //商品情報承認 リンク
     $(document).on("click", ".shohinLink", function () {
         asOpenWindow($(this));
+    });
+    //承認依頼メール送信レイヤ 全選択クリック時
+    $(document).on("click", "#gyosha_toggleOn", function () {
+        asOnClick_selectAllMail(true);
+    });
+    //承認依頼メール送信レイヤ 全解除クリック時
+    $(document).on("click", "#gyosha_toggleOff", function () {
+        asOnClick_selectAllMail(false);
     });
 
     /*--------------------
@@ -353,7 +371,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandKickExeDownload,#commandLoadLayerDownloadHistory,#commandLoadLayerShoninHistory").removeClass("display-none");
+        $("#commandLoadLayerPostMail,#commandKickExeDownload,#commandLoadLayerDownloadHistory,#commandLoadLayerShoninHistory").removeClass("display-none");
         $("#actionShonin").addClass("display-none");
     }
 
@@ -990,7 +1008,7 @@ function updateCheckbox(vData) {
 
     // Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_kickExeShoninAndCheck",
+        name: "updateCheckbox",
         url: URL_KICK_EXE_SHONIN_AND_CHECK,
         data: vData,
         success: updateCheckbox_success,
@@ -1494,6 +1512,127 @@ function as_waitDownload(jsonOfWaiting) {
 
 //endregion
 
+//region loadLayerPostMail用の関数（承認依頼メール送信レイヤ）
+/**
+ * loadLayerPostMailボタン押下時処理。
+ */
+function asOnClick_loadLayerPostMail() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //確認メッセージ表示
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return;
+        }
+    }
+    isModified_meisaiForm = false;
+
+    //レイヤ表示
+    as_loadLayerPostMail(aspit.getFormData(null, null, null));
+}
+
+/**
+ * 承認実行履歴レイヤ表示処理。
+ *
+ * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerPostMail(vData) {
+    let xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container",
+        name: "as_loadLayerPostMail",
+        url: URL_LOAD_LAYER_POST_MAIL,
+        data: vData, success: function () {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }, error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }, complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 承認実行処理。
+ *
+ */
+function asOnClick_postMail() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    // 画面上のチェックボックスを確認
+    let checkSize = $("#detailTable_loadLayerPostMail input[type=checkbox]:checked").size();
+
+    if (checkSize === 0) {
+        alert("対象が選択されていません。\n検索結果より、承認依頼メールを送信するを対象を選択してください。\n（複数選択可）");
+    } else {
+        //確認
+        if (confirm("送信します。よろしいですか？")) {
+            isModified_meisaiForm = false;
+
+            postMail(aspit.getFormData(meisaiForm, null, null));
+        }
+    }
+
+    return false;
+}
+
+/**
+ * 承認・チェック処理
+ *
+ * @param vData 送信フォームデータ
+ */
+function postMail(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示
+    asHideMainMessage();
+
+    // Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "postMail",
+        url: URL_POST_MAIL,
+        data: vData,
+        success: function () {
+        },
+        error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        },
+        complete: function () { // 共通後処理
+            //明細再表示
+            as_loadLayerPostMail(aspit.getFormData(meisaiForm, null, null));
+
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 全選択、全解除ボタンクリック時
+ *
+ * @param bool 全選択=true、全解除=false
+ */
+function asOnClick_selectAllMail(bool) {
+    let $targetCheckbox = $("input[name='user[]']");
+    $targetCheckbox.prop("checked", bool);
+}
+
+//endregion
+
 //region loadLayerDownloadHistory用の関数（ダウンロード履歴レイヤ）
 
 /**
@@ -1543,7 +1682,6 @@ function as_loadLayerDownloadHistory(vData, open, isProcessing) {
         }
     });
 }
-
 
 /**
  * 履歴レイヤの初期化処理。

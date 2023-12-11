@@ -135,7 +135,8 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_WAIT_SHONIN', 'fmf240', 'waitShonin');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD_HISTORY', 'fmf240', 'loadLayerDownloadHistory');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHONIN_HISTORY', 'fmf240', 'loadLayerShoninHistory');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_MAIL_POST', 'fmf240', 'loadLayerMailPost');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_POST_MAIL', 'fmf240', 'loadLayerPostMail');
+            $this->addJsUrlParameter('URL_POST_MAIL', 'fmf240', 'postMail');
 
             //ユーザ区分の受け渡し
             $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
@@ -625,73 +626,76 @@ class Fmf240Controller extends BaseAspitSafetyController
     /**
      * 承認実行履歴レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf240/loadLayerMailPost で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf240/loadLayerPostMail で呼ばれる。
      */
-    public function loadLayerMailPost()
+    public function loadLayerPostMail()
     {
         $this->logger->operation('承認実行履歴レイヤーHTML読み込み処理');
-        $this->logger->debug('Fmf240Controller->loadLayerMailPost：承認依頼メール送信レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf240Controller->loadLayerPostMail：承認依頼メール送信レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $resultMessage = '';
+        $requestMailList = [];
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime'   => '',
-            'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
-            'image'            => '',
-            'status'           => '',
-            'shoninStatus'     => '',
-            'shoninRoute'      => '',
-            'shohinName'       => '',
-            'makerPrivateCode' => '',
-            'commonShohinCode' => '',
-        ];
-        $dao = new Fmf240Dao($this);
-        $pagingData = new PagingItem();
 
         try {
 
-            /*
-            // ページ処理
-            $pagingData = new PagingItem();
-            if ($requestData['createDateTime'] === '') {
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //ワークデータの登録
-                $dao->insertWorkTableList_forShonin($requestData['createDateTime'], $requestData);
-                //初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                // ページ遷移に伴い、チェック等の情報をワークに保存
-                $this->logger->debug('Fmf240Controller->loadMeisaiShonin：[WM_FDB商品情報承認一覧]ワークデータ更新');
-                $dao->updateWorkTable_forShonin($requestData);
-                //指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
+            $dao = new Fmf240Dao($this);
 
-            // 表示データをワークより取得
-            $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
-            if ($pagingData->total === 0) {
+            //[L_ダウンロードログF]のレコード取得
+            $this->logger->debug('Fmf240Controller->loadLayerPostMail：[M_FDB商品情報_承認依頼]のレコード取得');
+
+            $requestMailList = $dao->selectRequestMailList();
+
+            if ($requestMailList) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
                 // 結果0件
                 $resultCode = CODE_NO_RECORD;
-            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
-                // 件数オーバー
-                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '承認依頼メールはありません。';
             }
-            */
-
-            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf240Controller->loadLayerMailPost：承認依頼メール送信レイヤ 表示エラー', $e);
+            $this->logger->error('Fmf240Controller->loadLayerPostMail：承認依頼メール送信レイヤ 表示エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'requestMailList'));
     }
+
+    /**
+     * 更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf240/postMail で呼ばれる。
+     */
+    public function postMail()
+    {
+        $this->logger->operation('承認依頼メール送信処理');
+        $this->logger->debug('Fmf240Controller->postMail：承認依頼メール送信処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Fmf240Dao($this);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+        //・送信処理
+        try {
+
+            //TODO:承認依頼メール送信処理
+            //$dao->postMail($createDateTime);
+
+            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+
+        } catch (AspitException $e) {
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
+            $this->logger->error('fmf100Controller->updateRequired：承認依頼メール送信処理失敗', $e);
+        }
+
+        //・結果返却
+        $this->set(compact('resultMessage'));
+    }
+
 
     /**
      * 承認・チェック要求処理。

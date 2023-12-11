@@ -33,6 +33,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
+ * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -431,9 +432,7 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  B_勤怠実績締F.結果CD
-  , B_勤怠実績締F.結果CD_PA
-  , B_勤怠実績締F.締年月度
+  B_勤怠実績締F.締年月度
   , B_勤怠実績締F.締年月度PA
   , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(B_勤怠実績締F.締年月度, ''), 締日, 月度ﾌﾗｸﾞ), 10), '')   AS 締年月度開始日
   , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(B_勤怠実績締F.締年月度PA, ''), 締日PA, 月度ﾌﾗｸﾞPA), 10), '') AS 締年月度開始日PA
@@ -443,6 +442,7 @@ ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
 AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1
 WHERE B_勤怠実績締F.企業CD = :kigyoCode
 AND   B_勤怠実績締F.店舗CD IN (0, :tenpoCode_2)
+ORDER BY B_勤怠実績締F.店舗CD DESC
 SQL;
 
         //プリペアドステートメント
