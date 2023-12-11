@@ -2593,6 +2593,7 @@ function asOnClick_openWindowFmf020(obj) {
         const xKey = $(obj).attr("data-key");
         const $div = $("#link-parameter-" + xKey);
         const xKigyoFlg = $div.find(".kigyoFlg").val();
+        const xShiiresakiCode = $div.find(".shiiresakiCode").val() ;
         asChangeDisabledParameters(false);
         if (xKigyoFlg === "1") {
             // [M_FDB商品情報_商品基本他_企業]の商品情報への遷移
@@ -2603,7 +2604,11 @@ function asOnClick_openWindowFmf020(obj) {
             // [M_FDB商品情報_商品基本他]の商品情報への遷移
             $(openWindowFmf020Form.kigyoCode).prop("disabled", true);
             openWindowFmf020Form.gyoshaCode.value = $div.find(".gyoshaCode").val();
-            openWindowFmf020Form.shiiresakiCode.value = $div.find(".shiiresakiCode").val();
+            if (xShiiresakiCode !== "") {
+                openWindowFmf020Form.shiiresakiCode.value = xShiiresakiCode;
+            } else {
+                $(openWindowFmf020Form.shiiresakiCode).prop("disabled", true);
+            }
         }
         openWindowFmf020Form.mode.value = $div.find(".mode").val();
         openWindowFmf020Form.makerCode.value = $div.find(".makerCode").val();
@@ -2631,6 +2636,16 @@ function asChangeDisabledParameters(vFlg) {
     $(openWindowFmf020Form.commonShohinCode).prop("disabled", vFlg);
     $(openWindowFmf020Form.hideQualityFlg).prop("disabled", vFlg);
     $(openWindowFmf020Form.hidePriceFlg).prop("disabled", vFlg);
+    //リセット処理
+    openWindowFmf020Form.kigyoCode.value = "";
+    openWindowFmf020Form.gyoshaCode.value = "";
+    openWindowFmf020Form.shiiresakiCode.value = "";
+    openWindowFmf020Form.mode.value = "";
+    openWindowFmf020Form.makerCode.value = "";
+    openWindowFmf020Form.makerPrivateCode.value = "";
+    openWindowFmf020Form.commonShohinCode.value = "";
+    openWindowFmf020Form.hideQualityFlg.value = "";
+    openWindowFmf020Form.hidePriceFlg.value = "";
 }
 
 //endregion
