@@ -733,6 +733,15 @@ function afOnloadOnce() { // jshint ignore:line
         asChange_tenpo(this);
     });
 
+    //受注仕入先セレクトのフォーカスイベント
+    $(document).on("focus", "#juchuShiiresaki", function () {
+        this.prevValue = this.value;
+    });
+    //受注仕入先セレクトの変更イベント
+    $(document).on("change", "#juchuShiiresaki", function () {
+        asChange_juchuShiiresaki(this);
+    });
+
     //納品日
     $(document).on("change", "#nouhinDate_Y, #nouhinDate_M, #nouhinDate_D", function () {
         asChangeUseEndShokuzai();
@@ -1697,8 +1706,11 @@ function asChange_kigyo(vObj) {
     jQuery.when(
         dfd_tenpo().then(() => jQuery.when(
                 dfd_bumon(),
-                dfd_juchuShiiresaki().then(dfd_juchuEigyosho),
-                asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj)
+                dfd_juchuShiiresaki().then(() => jQuery.when(
+                        dfd_juchuEigyosho(),
+                        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj)
+                    )
+                )
             )
         ),
         dfd_kamoku(),
@@ -1752,8 +1764,31 @@ function asChange_tenpo(vObj) {
     // 受注仕入先 -> 受注営業所
     jQuery.when(
         dfd_bumon(),
-        dfd_juchuShiiresaki().then(dfd_juchuEigyosho),
-        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
+        dfd_juchuShiiresaki().then(jQuery.when(
+                dfd_juchuEigyosho(),
+                asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
+            )
+        )
+    ).fail(function () {
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(aspit.closeLoadingWait);
+}
+
+/**
+ * 受注仕入先セレクトの変更時処理
+ *
+ * @param {object} vObj 受注仕入先セレクトオブジェクト
+ */
+function asChange_juchuShiiresaki(vObj) {
+    if (!afCheck_resetDenpyo(vObj)) {
+        return;
+    }
+
+    aspit.openLoadingWait();
+    // 受注仕入先 -> 受注営業所
+    jQuery.when(
+        dfd_juchuEigyosho(),
+        asGet_settingListByKigyoAndShiiresakiAndTenpo($("#kigyo").val(), $(vObj).val(), $("#tenpo").val(), vObj)
     ).fail(function () {
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     }).always(aspit.closeLoadingWait);
@@ -1762,9 +1797,9 @@ function asChange_tenpo(vObj) {
 /**
  * 明細初期化処理。
  *
- * ・企業or店舗セレクト変更時に実行される想定。
+ * ・企業or店舗or受注仕入先セレクト変更時に実行される想定。
  *
- * @param {object} vObj 企業or店舗セレクトオブジェクト
+ * @param {object} vObj 企業or店舗or受注仕入先セレクトオブジェクト
  * @return {bool} 処理続行時true
  */
 function afCheck_resetDenpyo(vObj) {
@@ -1818,13 +1853,15 @@ function afCheck_resetDenpyo(vObj) {
  */
 function asGet_settingListByKigyoAndShiiresakiAndTenpo(vKigyoCode, vShiiresakiCode, vTenpoCode, vObj) {
     const dfd = $.Deferred();
+    const xShiiresakiCode = isChoai ? $("#juchuShiiresaki").val() : vShiiresakiCode;
     const xTenpoCode = $("#tenpo").val();
-    aspit.log(`vKigyoCode=${vKigyoCode},vShiiresakiCode=${vShiiresakiCode},xTenpoCode=${xTenpoCode},vObj=${vObj.id}`, "asGet_settingListByKigyoAndShiiresakiAndTenpo");
+    aspit.log(`vKigyoCode=${vKigyoCode},xShiiresakiCode=${xShiiresakiCode},xTenpoCode=${xTenpoCode},vObj=${vObj.id}`, "asGet_settingListByKigyoAndShiiresakiAndTenpo");
     const xMergeData = [
         {"name": "kigyoCode", "value": vKigyoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "shiiresakiCode", "value": xShiiresakiCode},
         {"name": "tenpoCode", "value": xTenpoCode},
-        {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY}
+        {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY},
+        {"name": "isChoai", "value": isChoai ? 1 : 0}
     ];
     aspit.ajaxJSON({
         name: "asGet_settingListByKigyoAndTenpo",

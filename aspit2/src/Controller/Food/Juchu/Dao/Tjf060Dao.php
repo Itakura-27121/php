@@ -162,7 +162,6 @@ SELECT TOP 1 * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
      AND [M_業者企業食材].[業者CD] = :shiiresakiCode
  )
  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > FORMAT(GETDATE(), 'yyyyMMdd')
- AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > FORMAT(GETDATE(), 'yyyyMMdd')
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -224,12 +223,13 @@ SQL;
     /**
      * 直送先名リストの取得処理
      *
-     * @param string $kigyoCode 企業CD
-     * @param string $tenpoCode 店舗CD
+     * @param string $kigyoCode      企業CD
+     * @param string $tenpoCode      店舗CD
+     * @param string $shiiresakiCode 仕入先CD
      * @return array 直送先名リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDirectDeliveryList(string $kigyoCode, string $tenpoCode): array
+    public function selectDirectDeliveryList(string $kigyoCode, string $tenpoCode, string $shiiresakiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -250,7 +250,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         //１項目の全行取得
         return $stmt->selectFirstCol();
     }
