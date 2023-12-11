@@ -182,6 +182,11 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
 
+    if (!vResetFlg) {
+        //コマンドボタンの表示制御
+        $("#commandLoadLayerInsert").removeClass("display-none");
+    }
+
     aspit.closeLoadingWait();
 }
 
