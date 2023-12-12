@@ -151,7 +151,7 @@ HTML;
         <?php foreach ($fdbShohin->getFixedColumnList() as $item): ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['表示用項目名']); ?>
+                    <div><?= h($item['表示用項目名']); ?></div>
                     <?= $getRequiredIcon($item); ?>
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -185,7 +185,7 @@ HTML;
         <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['表示用項目名']); ?>
+                    <div><?= h($item['表示用項目名']); ?></div>
                     <?= $getRequiredIcon($item); ?>
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -239,7 +239,7 @@ HTML;
         <?php foreach ($fdbUchiwake->getFixedColumnList() as $item): ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['表示用項目名']); ?>
+                    <div><?= h($item['表示用項目名']); ?></div>
                     <?= $getRequiredIcon($item); ?>
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -293,7 +293,7 @@ HTML;
         <?php foreach ($fdbImage->getFixedColumnList() as $item): ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['表示用項目名']); ?>
+                    <div><?= h($item['表示用項目名']); ?></div>
                     <?= $getRequiredIcon($item); ?>
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -454,7 +454,7 @@ HTML;
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['表示用項目名']); ?>
+                            <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -540,7 +540,7 @@ HTML;
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['表示用項目名']); ?>
+                            <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -603,7 +603,7 @@ HTML;
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['表示用項目名']); ?>
+                            <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
@@ -681,7 +681,7 @@ HTML;
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['表示用項目名']); ?>
+                            <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
