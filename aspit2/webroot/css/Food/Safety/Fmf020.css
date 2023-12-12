@@ -100,6 +100,11 @@
     margin-top: 16px;
 }
 
+#criteriaHeaderArea_loadData .normal-button {
+    margin: 0 2px;
+    width: 240px;
+}
+
 #criteriaFixedArea_loadData .criteria-table,
 #criteriaTabArea_loadData .criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/
