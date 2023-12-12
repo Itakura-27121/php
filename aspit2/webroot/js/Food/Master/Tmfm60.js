@@ -328,12 +328,12 @@ function afValidate_loadMeisai() {
     //会員様CD：数値チェック(8,0)
     let $userIdFrom = $("#userIdFrom");
     let $userIdTo = $("#userIdTo");
-    if (!aspit.validateMaxLength($userIdFrom, "会員様コード(From)", 8)) {
+    if (!aspit.validateHankaku($userIdFrom, "会員様コード", 8)) {
         return false;
     }
     if ($(searchForm.userIdMethod).filter(":checked").val() === "4") {
         //範囲指定
-        if (!aspit.validateMaxLength($userIdTo, "会員様コード(To)", 8)) {
+        if (!aspit.validateHankaku($userIdTo, "会員様コード", 8)) {
             return false;
         }
         //会員様CD：大小比較チェック
@@ -640,7 +640,7 @@ function afValidate_loadLayerInsert(isUpdate) {
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
             return false;
         }
-        if (!aspit.validateMaxLength($obj, "会員様コード", 8)) {
+        if (!aspit.validateHankaku($obj, "会員様コード", 8)) {
             return false;
         }
         //パスワード：最小最大長チェック(6~8桁)
