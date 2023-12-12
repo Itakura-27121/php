@@ -169,7 +169,7 @@ SELECT
  WHERE [企業CD] = :kigyoCode_1
   AND [利用者区分] = 2
 SQL;
-            $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+            $parameterInfoList->addStrValue('kigyoCode_1', $this->getAspitSession()->workComCode());
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
             //--------------------
@@ -177,17 +177,17 @@ SQL;
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
                         $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userIdFrom_01';
-                        $parameterInfoList->addIntValue('userIdFrom_01', $criteria['userIdFrom']);
+                        $parameterInfoList->addStrValue('userIdFrom_01', $criteria['userIdFrom']);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
                         $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userIdFrom_01';
-                        $parameterInfoList->addIntValue('userIdFrom_01', $criteria['userIdFrom']);
+                        $parameterInfoList->addStrValue('userIdFrom_01', $criteria['userIdFrom']);
                     }
                     if ($this->notEmpty($criteria['userIdTo'])) {
                         $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userIdTo_01';
-                        $parameterInfoList->addIntValue('userIdTo_01', $criteria['userIdTo']);
+                        $parameterInfoList->addStrValue('userIdTo_01', $criteria['userIdTo']);
                     }
                     break;
             }
@@ -240,7 +240,7 @@ SELECT
  WHERE [企業CD] = :kigyoCode_2
   AND [利用者区分] = 2
 SQL;
-            $parameterInfoList->addIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $parameterInfoList->addStrValue('kigyoCode_2', $this->getAspitSession()->workComCode());
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
             //--------------------
@@ -248,17 +248,17 @@ SQL;
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
                         $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :userIdFrom_02';
-                        $parameterInfoList->addIntValue('userIdFrom_02', $criteria['userIdFrom']);
+                        $parameterInfoList->addStrValue('userIdFrom_02', $criteria['userIdFrom']);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($criteria['userIdFrom'])) {
                         $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] >= :userIdFrom_02';
-                        $parameterInfoList->addIntValue('userIdFrom_02', $criteria['userIdFrom']);
+                        $parameterInfoList->addStrValue('userIdFrom_02', $criteria['userIdFrom']);
                     }
                     if ($this->notEmpty($criteria['userIdTo'])) {
                         $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] <= :userIdTo_02';
-                        $parameterInfoList->addIntValue('userIdTo_02', $criteria['userIdTo']);
+                        $parameterInfoList->addStrValue('userIdTo_02', $criteria['userIdTo']);
                     }
                     break;
             }
