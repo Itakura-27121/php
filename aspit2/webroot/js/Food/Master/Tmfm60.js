@@ -325,7 +325,7 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //会員様CD：数値チェック(8,0)
+    //会員様CD：コードチェック(8,0)
     let $userIdFrom = $("#userIdFrom");
     let $userIdTo = $("#userIdTo");
     if (!aspit.validateHankaku($userIdFrom, "会員様コード", 8)) {
