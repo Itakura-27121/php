@@ -1507,6 +1507,7 @@ SELECT
 ,[WM_FDB商品企業食材情報].[FDBFLG]
 ,[WM_FDB商品企業食材情報].[選択ﾌﾗｸﾞ]
 ,[WM_FDB商品企業食材情報].[企業関連ﾌﾗｸﾞ]
+,[WM_FDB商品企業食材情報].[業者企業食材JANCD]
 ,[WM_FDB商品企業食材情報].[行番号]
  FROM [WM_FDB商品企業食材情報] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -1547,7 +1548,7 @@ SQL;
 UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ] SET
  [送信ﾌﾗｸﾞ] = 2
 ,[新規ﾌﾗｸﾞ] = 0
-,[確認ﾕｰｻﾞID] = :logonUserName
+,[確認ﾕｰｻﾞID] = :logonUserId
 ,[確認日時] = :updateDateTime
  WHERE [業者食材CD] = :shokuzaiCode
  AND [業者食材名称] = :shokuzaiName
@@ -1557,7 +1558,7 @@ UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('logonUserName', $this->getAspitSession()->logonUserName());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
         $stmt->bindStrValue('shokuzaiName', $shokuzaiName);
