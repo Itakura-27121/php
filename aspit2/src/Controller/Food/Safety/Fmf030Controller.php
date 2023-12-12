@@ -416,8 +416,8 @@ class Fmf030Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         //・画面固有View変数の初期化
-        $minYear = date_create()->modify('-2 year')->format('Y');
-        $maxYear = date_create()->format('Y');
+        $minYear = date_create()->modify('-1 year')->format('Y');
+        $maxYear = date_create()->modify('+1 year')->format('Y');
 
         $this->set(compact('resultCode', 'requestData', 'maxYear', 'minYear'));
     }
