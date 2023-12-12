@@ -701,9 +701,9 @@ class Fmf020FdbData
                     'isSum' => 0,
                 ];
             } else if ($category == 3 && in_array($number, [336, 337, 338])) {
-                //産地表示
+                //産地表示対象原材料
                 return [
-                    'title' => '産地表示',
+                    'title' => '産地表示対象原材料',
                     'key1'  => '0_3_336',
                     'key2'  => '0_3_337',
                     'key3'  => '0_3_338',
@@ -713,9 +713,9 @@ class Fmf020FdbData
                     'isSum' => 1,
                 ];
             } else if ($category == 5 && in_array($number, [351, 352])) {
-                //原材料
+                //原材料配合比率
                 return [
-                    'title' => '原材料',
+                    'title' => '原材料配合比率',
                     'key1'  => '0_5_351',
                     'key2'  => '0_5_352',
                     'key3'  => '',
