@@ -368,6 +368,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsBoolParameter('IS_SHOW_ISAN_INFO', $isShowIsanInfo);
             $this->addJsBoolParameter('isKigyo', $fixedSettingList['isKigyo']);
             $this->addJsBoolParameter('existHacchuGroup', $existHacchuGroup);
+            $this->addJsBoolParameter('showChoaiSaki', $showChoaiSaki);
 
             //・画面固有View変数の初期化
             $this->set(compact('requestMode', 'headerData',
@@ -408,14 +409,17 @@ class Tjf060Controller extends BaseAspitJuchuController
                 'kigyoCode'      => '0',
                 'shiiresakiCode' => '0',
                 'tenpoCode'      => '0',
-                'isModify'       => '0'
+                'isModify'       => '0',
+                'isChoai'        => '0'
             ];
         $aspitSession = $this->getAspitSession();
         $variableSettingList = [];
         if ($aspitSession->workUserType() === UserType::HONBU) {
             $requestData['kigyoCode'] = $aspitSession->workComCode();
         } else {
-            $requestData['shiiresakiCode'] = $aspitSession->workComCode();
+            if (!$requestData['isChoai']) {
+                $requestData['shiiresakiCode'] = $aspitSession->workComCode();
+            }
         }
         try {
             //引数設定
@@ -427,7 +431,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 //TOHO企業と取引のある仕入先の場合のみ、伝票種別が有効
                 $variableSettingList['isTohoTradeKigyo'] = $dao->selectIsTohoTradeKigyo($requestData['kigyoCode']);
                 //直送先名リストの取得
-                $variableSettingList['directDeliveryList'] = $dao->selectDirectDeliveryList($requestData['kigyoCode'], $requestData['tenpoCode']);
+                $variableSettingList['directDeliveryList'] = $dao->selectDirectDeliveryList($requestData['kigyoCode'], $requestData['tenpoCode'], $requestData['shiiresakiCode']);
             } else {
                 $variableSettingList['isTohoTradeKigyo'] = false;
                 $variableSettingList['directDeliveryList'] = [];
