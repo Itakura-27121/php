@@ -652,9 +652,6 @@ SELECT [M_企業食材].[商品区分]
  INNER JOIN [M_業者企業食材] WITH(NOLOCK)
  ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
  AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
-SQL;
-            if ($criteria['shiiresakiCode'] === '0') {
-                $sql .= <<<PARTS
  INNER JOIN [M_FDB商品関連_企業] AS 商品関連 WITH(NOLOCK)
  ON [商品関連].[業者CD] = [M_業者企業食材].[業者CD]
  AND [商品関連].[企業CD] = [M_業者企業食材].[企業CD]
@@ -663,9 +660,29 @@ SQL;
  AND [商品関連].[メーカーコード] = :makerCode
  AND [商品関連].[メーカープライベートコード] = :makerPrivateCode
  AND [商品関連].[共通商品コード] = :commonShohinCode
-PARTS;
-            } else {
-                $sql .= <<<PARTS
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+            //単一項目取得用
+            try {
+                $criteria['shohinKubun'] = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //次にM_FDB商品関連も取得
+            }
+
+            //・M_FDB商品関連_企業に存在しない場合、M_FDB商品関連を取得
+            if (!$this->notEmpty($criteria['shohinKubun'])) {
+                //SQL構築
+                $sql = <<<SQL
+SELECT [M_企業食材].[商品区分]
+ FROM [M_企業食材] WITH(NOLOCK)
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
+ AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
  INNER JOIN (
      SELECT TOP 1 [業者食材CD]
      FROM [M_FDB商品関連] WITH(NOLOCK)
@@ -678,25 +695,22 @@ PARTS;
  ON [商品関連].[業者食材CD] = [M_業者企業食材].[業者食材CD]
  AND [M_業者企業食材].[企業CD] = :workComCode
  AND [M_業者企業食材].[業者CD] = :shiiresakiCode
-PARTS;
-            }
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-            if ($criteria['shiiresakiCode'] > '0') {
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
                 $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
                 $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-            }
-            //単一項目取得用
-            try {
-                $criteria['shohinKubun'] = $stmt->selectFirstData();
-            } catch (AspitNoRecordException $e) {
-                //あり得ない
-                throw new AspitDatabaseUnexpectedException();
+                //単一項目取得用
+                try {
+                    $criteria['shohinKubun'] = $stmt->selectFirstData();
+                } catch (AspitNoRecordException $e) {
+                    //M_FDB商品関連_企業、M_FDB商品関連 にどちらにも無い場合規定値とする。
+                    $criteria['shohinKubun'] = '0';
+                }
             }
         }
 
@@ -1250,6 +1264,11 @@ SQL;
      */
     public function selectShoninRoute(array $requestData): array
     {
+        //・承認機能を使用しない場合
+        if ($requestData['shoninRouteCode'] === '0') {
+            return ['0' => '承認機能を使用しない'];
+        }
+
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -4051,14 +4070,14 @@ SQL;
         //・マスタに登録する前に履歴を登録する
         if ($toTableType === self::FDB_TABLE_TYPE_MAIN || $toTableType === self::FDB_TABLE_TYPE_KIGYO) {
             //履歴テーブル登録
-            $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+            $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
         }
 
         //・FDB情報を複写
         $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
         //・M_FDB商品関連_企業の登録
-        $this->mergeFdbRelationInfoKigyo($requestData, $primaryKeys, $updateDateTime);
+        $this->mergeFdbRelationInfoKigyo($requestData, $toTableType, $toCriteria);
 
         //・一時保存情報を削除
         $this->deleteTMPFdbInfo($createDateTime);
@@ -4074,7 +4093,7 @@ SQL;
             //・マスタに登録する前に履歴を登録する
             if ($toTableType === self::FDB_TABLE_TYPE_MAIN) {
                 //履歴テーブル登録
-                $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+                $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
             }
 
             //・公開設定を複写
@@ -4618,14 +4637,13 @@ SQL;
     /**
      * FDB情報の履歴テーブル登録処理。
      *
-     * @param string $fromTableType  参照元テーブル区分
-     * @param array  $fromCriteria   参照元抽出条件
-     * @param string $mainTableType  マスタテーブル区分
-     * @param array  $mainCriteria   マスタ抽出条件
-     * @param string $updateDateTime 更新日時
+     * @param string $fromTableType 参照元テーブル区分
+     * @param array  $fromCriteria  参照元抽出条件
+     * @param string $mainTableType マスタテーブル区分
+     * @param array  $mainCriteria  マスタ抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFdbDataHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria, string $updateDateTime)
+    private function insertFdbDataHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria)
     {
         //・履歴保持件数を取得
         //SQL構築
@@ -4763,7 +4781,7 @@ SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $this->bindFdbDataValue($stmt, '', $mainTableType, $mainCriteria);
-                $stmt->bindStrValue('updateDateTime', $updateDateTime);
+                $stmt->bindStrValue('updateDateTime', $mainCriteria['createDateTime']);
                 //INSERT実行
                 if ($stmt->executeSql() > 0) {
                     //・履歴の保持件数を超えた分を削除
@@ -4881,7 +4899,7 @@ SQL;
             $this->bindFdbDataValue($stmt, 'main', $mainTableType, $mainCriteria);
             $this->bindFdbDataValue($stmt, 'from1', $fromTableType, $fromCriteria);
             $this->bindFdbDataValue($stmt, 'from2', $fromTableType, $fromCriteria);
-            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $stmt->bindStrValue('updateDateTime', $mainCriteria['createDateTime']);
             //INSERT実行
             if ($stmt->executeSql() > 0) {
                 //・履歴の保持件数を超えた分を削除
@@ -4893,14 +4911,13 @@ SQL;
     /**
      * 公開設定の履歴テーブル登録処理。
      *
-     * @param string $fromTableType  参照元テーブル区分
-     * @param array  $fromCriteria   参照元抽出条件
-     * @param string $mainTableType  マスタテーブル区分
-     * @param array  $mainCriteria   マスタ抽出条件
-     * @param string $updateDateTime 更新日時
+     * @param string $fromTableType 参照元テーブル区分
+     * @param array  $fromCriteria  参照元抽出条件
+     * @param string $mainTableType マスタテーブル区分
+     * @param array  $mainCriteria  マスタ抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFdbPublishHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria, string $updateDateTime)
+    private function insertFdbPublishHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria)
     {
         $aspitSession = $this->getAspitSession();
         $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
@@ -5042,7 +5059,7 @@ SQL;
             }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $stmt->bindStrValue('updateDateTime', $mainCriteria['createDateTime']);
             $stmt->bindIntValue('shiiresakiCode', $mainCriteria['shiiresakiCode']);
             $stmt->bindIntValue('gyoshaCode', $mainCriteria['gyoshaCode']);
             $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
@@ -5199,7 +5216,7 @@ SELECT
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $stmt->bindStrValue('updateDateTime', $mainCriteria['createDateTime']);
             $stmt->bindIntValue('aspitMakerCode', $mainCriteria['aspitMakerCode']);
             $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
@@ -5285,14 +5302,16 @@ SQL;
     }
 
     /**
-     * [M_FDB商品関連_企業]のマージ処理。
+     * FDB商品関連_企業のマージ処理。
      *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
-     * @param string $updateDateTime 更新日時
+     * ・[M_FDB商品関連_企業]または[M_FDB商品関連_企業_承認前]に登録する
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $toTableType 登録先テーブル区分
+     * @param array  $toCriteria  登録先抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeFdbRelationInfoKigyo(array $requestData, array $primaryKeys, string $updateDateTime)
+    private function mergeFdbRelationInfoKigyo(array $requestData, string $toTableType, array $toCriteria)
     {
         $aspitSession = $this->getAspitSession();
 
@@ -5303,15 +5322,17 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [M_FDB商品関連_企業] USING (
+MERGE INTO [M_FDB商品関連_企業_承認前] AS [MAIN] USING (
  SELECT
  :shiiresakiCode AS [業者CD]
 ,:kigyoCode AS [企業CD]
 ,:shiiresakiShokuzaiCode AS [業者食材CD]
+,:requestId AS [承認依頼ID]
  ) AS [SUB] ON (
-     [SUB].[業者CD] = [M_FDB商品関連_企業].[業者CD]
- AND [SUB].[企業CD] = [M_FDB商品関連_企業].[企業CD]
- AND [SUB].[業者食材CD] = [M_FDB商品関連_企業].[業者食材CD]
+     [SUB].[業者CD] = [MAIN].[業者CD]
+ AND [SUB].[企業CD] = [MAIN].[企業CD]
+ AND [SUB].[業者食材CD] = [MAIN].[業者食材CD]
+ AND [SUB].[承認依頼ID] = [MAIN].[承認依頼ID]
  )
  WHEN MATCHED THEN
  UPDATE SET
@@ -5320,20 +5341,22 @@ MERGE INTO [M_FDB商品関連_企業] USING (
 ,[更新日付] = :updateDateTime_1
  WHEN NOT MATCHED THEN
  INSERT (
-  [業者CD]
- ,[企業CD]
- ,[業者食材CD]
- ,[メーカーコード]
- ,[メーカープライベートコード]
- ,[共通商品コード]
- ,[ITFコード]
- ,[FDBFLG]
- ,[ﾕｰｻﾞID]
- ,[更新日付]
+ [業者CD]
+,[企業CD]
+,[業者食材CD]
+,[承認依頼ID]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ITFコード]
+,[FDBFLG]
+,[ﾕｰｻﾞID]
+,[更新日付]
  ) VALUES (
  [SUB].[業者CD]
 ,[SUB].[企業CD]
 ,[SUB].[業者食材CD]
+,[SUB].[承認依頼ID]
 ,:makerCode
 ,:makerPrivateCode
 ,:commonShohinCode
@@ -5344,20 +5367,31 @@ MERGE INTO [M_FDB商品関連_企業] USING (
  )
 ;
 SQL;
+        //・登録先が承認前ではない場合、[M_FDB商品関連_企業]に登録する。
+        if ($toTableType !== self::FDB_TABLE_TYPE_SHONIN) {
+            $sql = str_replace('[M_FDB商品関連_企業_承認前]', '[M_FDB商品関連_企業]', $sql);
+            $sql = str_replace(',:requestId AS [承認依頼ID]', '', $sql);
+            $sql = str_replace('AND [SUB].[承認依頼ID] = [MAIN].[承認依頼ID]', '', $sql);
+            $sql = str_replace(',[承認依頼ID]', '', $sql);
+            $sql = str_replace(',[SUB].[承認依頼ID]', '', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
-        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        if ($toTableType === self::FDB_TABLE_TYPE_SHONIN) {
+            $stmt->bindIntValue('requestId', $toCriteria['approvedRequestId']);
+        }
+        $stmt->bindStrValue('makerCode', $toCriteria['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $toCriteria['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $toCriteria['commonShohinCode']);
         $stmt->bindStrValue('itfCode_1', $requestData['choiceItfCode']);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
+        $stmt->bindStrValue('updateDateTime_1', $toCriteria['createDateTime']);
         $stmt->bindStrValue('itfCode_2', $requestData['choiceItfCode']);
         $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
+        $stmt->bindStrValue('updateDateTime_2', $toCriteria['createDateTime']);
         //UPDATE実行
         $stmt->executeSql();
     }
@@ -6212,10 +6246,10 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $makerInfo      メーカー情報
      * @param string $updateDateTime 更新日時
-     * @return bool 最終承認時true
+     * @return array [最終承認フラグ, 企業商品フラグ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordsByShonin(array $requestData, array $makerInfo, string $updateDateTime): bool
+    public function updateRecordsByShonin(array $requestData, array $makerInfo, string $updateDateTime): array
     {
         $approvedRequestId = (int)$requestData['approvedRequestId'];
 
@@ -6252,7 +6286,7 @@ SQL;
         //・M_FDB商品情報_承認履歴を登録
         if ($this->insertFdbShoninHistory($approvedRequestId, $nextInfo) > 0) {
             //次の承認依頼先が存在する場合、処理中断
-            return false;
+            return [false, false];
         }
 
         // '---------------------------------------------------
@@ -6269,38 +6303,46 @@ SQL;
             'createDateTime' => $updateDateTime,
         ];
         //履歴テーブルの登録
-        $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+        $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
         //FDB情報の複写
         $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
-        //・公開設定テーブルの更新を行う
-        //※※承認前の登録：承認依頼時のユーザがPB商品登録用モジュールを使用している場合、承認依頼に関わる仕入先・企業を登録する。
-        [$aspitMakerCode, $shiiresakiCode] = $this->insertUnapprovedPublishToPBModule($approvedRequestId, $toCriteria);
+        //・登録先のテーブルにより、実施する処理を制御。
+        if ($toTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            //・M_FDB商品関連_企業の登録
+            $this->mergeFdbRelationInfoKigyoByShonin($approvedRequestId, $toCriteria);
+            //[最終承認フラグ=true, 企業商品フラグ=true]
+            return [true, true];
+        } else {
+            //・公開設定テーブルの更新を行う
+            //※※承認前の登録：承認依頼時のユーザがPB商品登録用モジュールを使用している場合、承認依頼に関わる仕入先・企業を登録する。
+            [$aspitMakerCode, $shiiresakiCode] = $this->insertUnapprovedPublishToPBModule($approvedRequestId, $toCriteria);
 
-        //・PB商品登録用モジュール用でない場合、承認前から取得
-        if (!$this->notEmpty($aspitMakerCode) && !$this->notEmpty($shiiresakiCode)) {
-            //承認依頼時の仕入先CDとASPITメーカーCDを取得
-            $shiiresakiCode = $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
-            $aspitMakerCode = $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
+            //・PB商品登録用モジュール用でない場合、承認前から取得
+            if (!$this->notEmpty($aspitMakerCode) && !$this->notEmpty($shiiresakiCode)) {
+                //承認依頼時の仕入先CDとASPITメーカーCDを取得
+                $shiiresakiCode = $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
+                $aspitMakerCode = $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
+            }
+
+            //参照元：承認前
+            $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
+            //登録先：通常
+            $toTableType = self::FDB_TABLE_TYPE_MAIN;
+            $toCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $toCriteria['aspitMakerCode'] = $aspitMakerCode;
+
+            //公開設定の履歴テーブル登録
+            $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+
+            //・公開設定を複写
+            $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+            $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+
+            //[最終承認フラグ=true, 企業商品フラグ=false]
+            return [true, false];
         }
-
-        //参照元：承認前
-        $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
-        $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
-        //登録先：通常
-        $toTableType = self::FDB_TABLE_TYPE_MAIN;
-        $toCriteria['shiiresakiCode'] = $shiiresakiCode;
-        $toCriteria['aspitMakerCode'] = $aspitMakerCode;
-
-        //公開設定の履歴テーブル登録
-        $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
-
-        //・公開設定を複写
-        $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-        $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-
-        //・最終承認時
-        return true;
     }
 
     /**
@@ -6869,6 +6911,80 @@ SQL;
             $data['メーカーCD'],
             $data['仕入先CD'],
         ];
+    }
+
+    /**
+     * 最終承認時の[M_FDB商品関連_企業]のマージ処理。
+     *
+     * @param int   $requestId 承認依頼ID
+     * @param array $criteria  抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeFdbRelationInfoKigyoByShonin(int $requestId, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+MERGE INTO [M_FDB商品関連_企業] AS [MAIN] USING (
+ SELECT *
+ FROM [M_FDB商品関連_企業_承認前]
+ WHERE [承認依頼ID] = :requestId
+ ) AS [SUB] ON (
+     [SUB].[業者CD] = [MAIN].[業者CD]
+ AND [SUB].[企業CD] = [MAIN].[企業CD]
+ AND [SUB].[業者食材CD] = [MAIN].[業者食材CD]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [ITFコード] = [SUB].[ITFコード]
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [業者CD]
+,[企業CD]
+,[業者食材CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ITFコード]
+,[FDBFLG]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ ) VALUES (
+ [SUB].[業者CD]
+,[SUB].[企業CD]
+,[SUB].[業者食材CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,[SUB].[ITFコード]
+,[SUB].[FDBFLG]
+,:userId_2
+,:updateDateTime_2
+ )
+;
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('requestId', $requestId);
+        $stmt->bindStrValue('userId_1', $criteria['userId']);
+        $stmt->bindStrValue('updateDateTime_1', $criteria['createDateTime']);
+        $stmt->bindStrValue('userId_2', $criteria['userId']);
+        $stmt->bindStrValue('updateDateTime_2', $criteria['createDateTime']);
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・承認前の削除
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_FDB商品関連_企業_承認前]
+ WHERE [承認依頼ID] = :requestId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('requestId', $requestId);
+        //DELETE実行
+        $stmt->executeSql();
     }
 
     //endregion

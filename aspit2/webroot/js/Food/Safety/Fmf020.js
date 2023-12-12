@@ -2569,30 +2569,41 @@ function as_updateRecord(vData) {
             /**
              * @typedef {Object} json
              * @property {Object} primaryKeys
-             * @property {number} approvedRequestId
-             * @property {boolean} isUpdate
+             * @property {string} approvedRequestId
              */
-            if (json.resultCode === CODE_SUCCESSFUL) {
-                //・次回の取得データを登録したキーにする
-                $(inputForm.makerCode).val(json.primaryKeys["makerCode"]);
-                $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
-                $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
-                $(inputForm.approvedRequestId).val(json.approvedRequestId);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //・次回の取得データを登録したキーにする
+                    $(inputForm.makerCode).val(json.primaryKeys["makerCode"]);
+                    $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
+                    $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
+                    $(inputForm.approvedRequestId).val(json.approvedRequestId);
 
-                //・登録完了したので作成日時を初期化
-                $(inputForm.createDateTime).val("");
+                    //・登録完了したので作成日時を初期化
+                    $(inputForm.createDateTime).val("");
 
-                //・更新判定を更新
-                $(inputForm.isUpdate).val(json.isUpdate);
+                    //・承認依頼しない場合、更新判定を更新
+                    if (json.approvedRequestId - 0 === 0) {
+                        $(inputForm.isUpdate).val("1");
+                    }
 
-                const xMergeData = [
-                    {"name": "command", "value": "complete"},
-                ];
-                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
-            } else {
-                asShowMainMessage(json.resultMessage);
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+                    const xMergeData = [
+                        {"name": "command", "value": "complete"},
+                    ];
+                    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                    break;
+                case CODE_COMMAND_ERROR:
+                    asShowMainMessage(json.resultMessage);
+                    //コマンドリストの初期化
+                    asInitialize_commandList();
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+                default:
+                    asShowMainMessage(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
             }
         }
         , error: () => {　//Ajaxエラー
@@ -2896,6 +2907,7 @@ function as_updateShonin(vData) {
             /**
              * @typedef {Object} json
              * @property {boolean} isLastApprove
+             * @property {boolean} isKigyoShohin
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //・最終承認時
@@ -2904,6 +2916,11 @@ function as_updateShonin(vData) {
                     $(inputForm.approvedRequestId).val("");
                     //・更新判定を更新
                     $(inputForm.isUpdate).val("1");
+                    //・企業商品に登録する場合、業者CDを企業CDに設定
+                    if (json.isKigyoShohin) {
+                        $(inputForm.kigyoCode).val($(inputForm.gyoshaCode).val());
+                        $(inputForm.gyoshaCode).val("0");
+                    }
                 }
 
                 const xMergeData = [
