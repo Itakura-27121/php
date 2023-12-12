@@ -50,7 +50,7 @@ class Tmfm60Dao extends BaseAspitFoodDao
     public function insertWorkTable(string $createDateTime, array $criteria): int
     {
         //事前削除
-        $this->deleteWorkTable($createDateTime);
+        $this->deleteWorkTable();
         //INSERT実行
         return $this->insertWorkByCriteria($createDateTime, $criteria);
     }
@@ -58,20 +58,17 @@ class Tmfm60Dao extends BaseAspitFoodDao
     /**
      * ワークテーブル事前削除
      *
-     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkTable(string $createDateTime)
+    private function deleteWorkTable()
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [WTM_仕入先ユーザ情報画面]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ WHERE [AspitID] = :aspitId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
