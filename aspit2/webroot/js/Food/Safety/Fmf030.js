@@ -901,6 +901,8 @@ function as_updateRelationRequest(vData) {
             if (json.resultCode === 0 || json.resultCode === 2042) {
                 //再検索
                 $("#actionSearch").trigger("click");
+            } else {
+                aspit.closeLoadingWait();
             }
         }
         , error: () => { // Ajaxエラー時処理
@@ -1299,9 +1301,9 @@ function afValidate_loadLayerShohinInfoSelect() {
         return false;
     }
 
-    //商品名称：最大長チェック(全角100文字)
+    //商品名称：最大長チェック(全角50文字)
     $obj = $("#shohinName");
-    if (!aspit.validateFileName($obj, "商品名称", 200)) {
+    if (!aspit.validateFileName($obj, "商品名称", 100)) {
         return false;
     }
     // 日付妥当性チェック
@@ -1713,13 +1715,13 @@ function afValidate_downloadPDF() {
         }
     }
     if (comment.length) {
-        // コメント：最大長チェック(全角125文字)
+        // コメント：最大長チェック(全角100文字)
         if (!aspit.validateMaxLength(comment, "コメント", 200)) {
             return false;
         }
     }
     if (sender.length) {
-        // 発信元：最大長チェック(全角100文字)
+        // 発信元：最大長チェック(全角125文字)
         if (!aspit.validateMaxLength(sender, "発信元", 250)) {
             return false;
         }
@@ -1775,29 +1777,34 @@ function downloadPDF() {
         url: URL_DOWNLOAD_PDF,
         data: xData,
         success: function (jsonOfPdf) { // 正常系処理
-            const xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
-                "name": "fileName",
-                "value": jsonOfPdf.fileName
-            }, {"name": "shoriId", "value": jsonOfPdf.shoriId}, {"name": "createDateTime", "value": jsonOfPdf.createDateTime}], null);
-            const xParameterMap = {
-                name: "asWaitPreviewPdf", url: URL_WAIT_PDF, interval: 5000, data: xWaitData, success: function (json) {
-                    aspit.showPdfByPreviewLog(json.shoriId, "商品情報登録依頼表", undefined, undefined, undefined, false);
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                }, error: function (json) {
-                    asShowMainMessage(json.resultMessage);
-                    aspit.closeLayer(1);
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                }
-            };
-            aspit.waitProcessing(xParameterMap);
+            if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+                const xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
+                    "name": "fileName",
+                    "value": jsonOfPdf.fileName
+                }, {"name": "shoriId", "value": jsonOfPdf.shoriId}, {"name": "createDateTime", "value": jsonOfPdf.createDateTime}], null);
+                const xParameterMap = {
+                    name: "asWaitPreviewPdf", url: URL_WAIT_PDF, interval: 5000, data: xWaitData, success: function (json) {
+                        aspit.showPdfByPreviewLog(json.shoriId, "商品情報登録依頼表", undefined, undefined, undefined, false);
+                        //処理待ち画像非表示化
+                        aspit.closeLoadingWait();
+                    }, error: function (json) {
+                        asShowMainMessage(json.resultMessage);
+                        aspit.closeLayer(1);
+                        //処理待ち画像非表示化
+                        aspit.closeLoadingWait();
+                    }
+                };
+                aspit.waitProcessing(xParameterMap);
+            } else {
+                //エラー処理
+                asShowMainMessage(jsonOfPdf.resultMessage);
+                aspit.closeLayer(1);
+                aspit.closeLoadingWait();
+            }
         },
         error: () => {
-            // エラー処理
-            asShowMainMessage(jsonOfPdf.resultMessage);
-            aspit.closeLayer(1);
-            aspit.closeLoadingWait();
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
     });
 }

@@ -106,10 +106,10 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             $settingList = ['fromTransName' => $requestData['fromTransName'] ?? '0', 'ExistInHouseShokuzai' => $ExistInHouseShokuzai];
-            $minYear = date_create()->modify('-2 year')->format('Y');
-            $maxYear = date_create()->format('Y');
-            $handlingDateMinYear = date_create()->modify('-2 year')->format('Y');
-            $handlingDateMaxYear = date_create()->modify('+2 year')->format('Y');
+            $minYear = date_create()->modify('-1 year')->format('Y');
+            $maxYear = date_create()->modify('+1 year')->format('Y');
+            $handlingDateMinYear = date_create()->modify('-1 year')->format('Y');
+            $handlingDateMaxYear = date_create()->modify('+1 year')->format('Y');
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf030', 'loadMeisai');
@@ -416,8 +416,8 @@ class Fmf030Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         //・画面固有View変数の初期化
-        $minYear = date_create()->modify('-2 year')->format('Y');
-        $maxYear = date_create()->format('Y');
+        $minYear = date_create()->modify('-1 year')->format('Y');
+        $maxYear = date_create()->modify('+1 year')->format('Y');
 
         $this->set(compact('resultCode', 'requestData', 'maxYear', 'minYear'));
     }
@@ -736,6 +736,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //L_プレビューログFの登録（帳票表示用）
             $result['shoriId'] = $dao->insertPreviewLogF($createDateTime, $result['fileName']);
+            $result['resultCode'] = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Fmf030Controller->downloadPDF：商品情報登録依頼エラー', $e);
             $resultCode = $e->getCode();

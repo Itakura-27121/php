@@ -325,15 +325,15 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //会員様CD：数値チェック(8,0)
+    //会員様CD：コードチェック(8,0)
     let $userIdFrom = $("#userIdFrom");
     let $userIdTo = $("#userIdTo");
-    if (!aspit.validateMaxLength($userIdFrom, "会員様コード(From)", 8)) {
+    if (!aspit.validateHankaku($userIdFrom, "会員様コード", 8)) {
         return false;
     }
     if ($(searchForm.userIdMethod).filter(":checked").val() === "4") {
         //範囲指定
-        if (!aspit.validateMaxLength($userIdTo, "会員様コード(To)", 8)) {
+        if (!aspit.validateHankaku($userIdTo, "会員様コード", 8)) {
             return false;
         }
         //会員様CD：大小比較チェック
@@ -342,7 +342,7 @@ function afValidate_loadMeisai() {
         }
     }
     //ユーザ名：最大長チェック
-    if (!aspit.validateMaxLength($("#UserName"), "ユーザ名", 225)) {
+    if (!aspit.validateMaxLength($("#UserName"), "ユーザ名", 255)) {
         return false;
     }
     //チェックOK
@@ -640,7 +640,7 @@ function afValidate_loadLayerInsert(isUpdate) {
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
             return false;
         }
-        if (!aspit.validateMaxLength($obj, "会員様コード", 8)) {
+        if (!aspit.validateHankaku($obj, "会員様コード", 8)) {
             return false;
         }
         //パスワード：最小最大長チェック(6~8桁)
@@ -666,9 +666,9 @@ function afValidate_loadLayerInsert(isUpdate) {
         }
     }
 
-    //ユーザ名：コードチェック(最大225桁)
+    //ユーザ名：コードチェック(最大255桁)
     $obj = $("#username_loadLayerInsert");
-    if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
+    if (!aspit.validateMaxLength($obj, "ユーザ名", 255)) {
         return false;
     }
 
