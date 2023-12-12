@@ -68,7 +68,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">ユーザ名</td>
                     <td colspan="2">
-                        <?= $this->AspitFood->text('userName', 255, ['id' => 'user-name_loadLayerInsert', 'val' => ($userData) ? ($userData['ﾕｰｻﾞ名']) : ""]); ?>
+                        <?= $this->AspitFood->text('userName', 255, ['id' => 'user-name_loadLayerInsert', 'class' => 'width-full', 'val' => ($userData) ? ($userData['ﾕｰｻﾞ名']) : ""]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">E_mail</td>
                     <td colspan="2">
-                        <?= $this->AspitFood->text('mailAddress', 100, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('mailAddress', 100, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full', 'val' => ($userData) ? ($userData['ﾒｰﾙｱﾄﾞﾚｽ']) : ""]); ?>
                     </td>
                 </tr>
                 <?php if ($userData): ?>
