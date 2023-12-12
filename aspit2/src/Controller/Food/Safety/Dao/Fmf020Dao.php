@@ -708,8 +708,8 @@ SQL;
                 try {
                     $criteria['shohinKubun'] = $stmt->selectFirstData();
                 } catch (AspitNoRecordException $e) {
-                    //M_FDB商品関連_企業かM_FDB商品関連に必ずデータがある前提
-                    throw new AspitDatabaseUnexpectedException();
+                    //M_FDB商品関連_企業、M_FDB商品関連 にどちらにも無い場合規定値とする。
+                    $criteria['shohinKubun'] = '0';
                 }
             }
         }
