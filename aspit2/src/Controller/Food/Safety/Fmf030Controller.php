@@ -107,7 +107,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             //・設定リストの取得
             $settingList = ['fromTransName' => $requestData['fromTransName'] ?? '0', 'ExistInHouseShokuzai' => $ExistInHouseShokuzai];
             $minYear = date_create()->modify('-2 year')->format('Y');
-            $maxYear = date_create()->format('Y');
+            $maxYear = date_create()->modify('+2 year')->format('Y');
             $handlingDateMinYear = date_create()->modify('-2 year')->format('Y');
             $handlingDateMaxYear = date_create()->modify('+2 year')->format('Y');
 
@@ -736,6 +736,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //L_プレビューログFの登録（帳票表示用）
             $result['shoriId'] = $dao->insertPreviewLogF($createDateTime, $result['fileName']);
+            $result['resultCode'] = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Fmf030Controller->downloadPDF：商品情報登録依頼エラー', $e);
             $resultCode = $e->getCode();
