@@ -1112,8 +1112,6 @@ HTML;
         $primaryKeys = [];
         $approvedRequestId = 0;
 
-        $isUpdate = $requestData['isUpdate'];
-
         //・更新処理
         try {
             //・登録予定の主キー
@@ -1154,11 +1152,6 @@ HTML;
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            //・承認依頼なしの場合、更新判定を更新
-            if ($approvedRequestId === '0') {
-                $isUpdate = '1'; //trueの扱い
-            }
-
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
@@ -1174,7 +1167,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId', 'isUpdate'));
+        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId'));
     }
 
     /**
@@ -1264,11 +1257,12 @@ HTML;
         $requestData = $this->request->getData();
 
         $isLastApprove = false;
+        $isKigyoShohin = false;
 
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $isLastApprove = $this->transaction(function () use ($dao, $requestData) {
+            [$isLastApprove, $isKigyoShohin] = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・承認処理
@@ -1283,7 +1277,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'isLastApprove'));
+        $this->set(compact('resultCode', 'resultMessage', 'isLastApprove', 'isKigyoShohin'));
     }
 
     /**
