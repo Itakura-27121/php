@@ -181,6 +181,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
+    asChangeUserIdMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
