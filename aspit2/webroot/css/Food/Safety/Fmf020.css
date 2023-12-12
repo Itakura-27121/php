@@ -56,7 +56,6 @@
 
 .temp-list-table tbody tr td.td-kana-name {
     width: 348px;
-    min-width: 348px;
     text-align: center;
 }
 
@@ -99,6 +98,11 @@
 #criteriaFixedArea_loadData,
 #tabArea_loadData {
     margin-top: 16px;
+}
+
+#criteriaHeaderArea_loadData .normal-button {
+    margin: 0 2px;
+    width: 240px;
 }
 
 #criteriaFixedArea_loadData .criteria-table,
@@ -173,7 +177,11 @@
     font-weight: bold;
 }
 
-/* 必須アイコン */
+/* 必須アイコン、必須アイコンがある項目名要素 */
+td:has(img.required-icon) div {
+    width: 184px;
+}
+
 td:has(img.required-icon) {
     position: relative;
 }
