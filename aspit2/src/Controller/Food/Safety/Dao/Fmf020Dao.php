@@ -671,7 +671,10 @@ SQL;
             try {
                 $criteria['shohinKubun'] = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
-                //次にM_FDB商品関連も取得
+                //・企業登録商品の場合、M_FDB商品関連に存在することは無いので規定値とする。
+                if ($criteria['kigyoCode'] > '0') {
+                    $criteria['shohinKubun'] = '0';
+                }
             }
 
             //・M_FDB商品関連_企業に存在しない場合、M_FDB商品関連を取得
@@ -1264,9 +1267,13 @@ SQL;
      */
     public function selectShoninRoute(array $requestData): array
     {
-        //・承認機能を使用しない場合
-        if ($requestData['shoninRouteCode'] === '0') {
-            return ['0' => '承認機能を使用しない'];
+        switch ($requestData['shoninRouteCode']) {
+            case '': //未選択（一時保存のとき未選択の可能性がある）
+                return ['' => '選択してください'];
+            case '0': //承認機能を使用しない場合
+                return ['0' => '承認機能を使用しない'];
+            default: //[M_FDB承認ルート]から取得
+                break;
         }
 
         //SQL構築
@@ -2558,8 +2565,13 @@ SQL;
             if ($fromTableType === self::FDB_TABLE_TYPE_KIGYO) {
                 $fromTableType = self::FDB_TABLE_TYPE_MAIN;
             }
-            $fromCriteria['shiiresakiCode'] = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
-            $fromCriteria['aspitMakerCode'] = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
+            //・抽出用仕入先CD、ASPITメーカーCD
+            $shiiresakiCode = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
+            $aspitMakerCode = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
+            $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
+            $toCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $toCriteria['aspitMakerCode'] = $aspitMakerCode;
             //・公開情報の登録
             $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
             $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
@@ -2635,6 +2647,23 @@ SQL;
     }
 
     /**
+     * FDB情報ワークのレコード更新処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $makerInfo      メーカー情報
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkRecord(array $requestData, array $makerInfo, string $updateDateTime)
+    {
+        //・ITF情報、内訳情報、画像情報のいずれかの更新
+        $this->mergeWorkRecord($requestData['masterKeyCode'], $requestData, $makerInfo, $updateDateTime);
+
+        //・主キーを一括更新
+        $this->updateWorkRecordsToMatchPrimaryKeys($requestData);
+    }
+
+    /**
      * FDB情報ワークのレコード一括更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
@@ -2645,16 +2674,16 @@ SQL;
     public function updateWorkRecords(array $requestData, array $makerInfo, string $updateDateTime)
     {
         //・商品情報を更新
-        $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $updateDateTime);
+        $this->mergeWorkRecord(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $updateDateTime);
         //・ITF情報を更新
-        $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $makerInfo, $updateDateTime);
+        $this->mergeWorkRecord(MasterKeyCode::ITF, $requestData, $makerInfo, $updateDateTime);
         //・内訳情報を更新
-        $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $updateDateTime);
+        $this->mergeWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $updateDateTime);
         //・画像情報を更新
-        $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $updateDateTime);
+        $this->mergeWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $updateDateTime);
 
         //・主キーを一括更新
-        $this->updateWorkRecordsToMatchPrimaryKeys($requestData['createDateTime']);
+        $this->updateWorkRecordsToMatchPrimaryKeys($requestData);
 
         //・入力値から算出される項目の更新
         $this->updateWorkRecordsByInputValue($requestData['createDateTime']);
@@ -2663,13 +2692,41 @@ SQL;
     /**
      * FDB情報ワークの主キーを一致させるための更新処理。
      *
-     * @param string $createDateTime ワーク作成日時
+     * ・ワーク更新処理後にのみ実施する想定なので、'fdbInput_0_0_x'（商品情報の入力値）の固定参照。
+     *
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRecordsToMatchPrimaryKeys(string $createDateTime)
+    private function updateWorkRecordsToMatchPrimaryKeys(array $requestData)
     {
-        //・主キー取得
-        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
+        $createDateTime = $requestData['createDateTime'];
+        $makerCode = $requestData['fdbInput_0_0_2'];
+        $makerPrivateCode = $requestData['fdbInput_0_0_3'];
+        $commonShohinCode = $requestData['fdbInput_0_0_4'];
+
+        //・WM_FDB商品情報
+        $fdbColumnList = $this->selectFdbColumnListAsTableName(MasterKeyCode::SHOHIN, []);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+        foreach ($tableNameList as $baseTableName) {
+            $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $baseTableName);
+            $sql = 'UPDATE' . " [$tableName] " . 'SET';
+            $sql .= ' [メーカーコード] = :makerCode';
+            $sql .= ',[メーカープライベートコード] = :makerPrivateCode';
+            $sql .= ',[共通商品コード] = :commonShohinCode';
+            $sql .= ' WHERE [作成日時] = :createDateTime';
+            $sql .= ' AND [AspitID] = :aspitId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('makerCode', $makerCode);
+            $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+            $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //UPDATE実行
+            $stmt->executeSql();
+        }
 
         //・WM_FDBITF情報
         //SQL構築
@@ -2683,9 +2740,9 @@ UPDATE [WM_FDBITF情報] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -2703,9 +2760,9 @@ UPDATE [WM_FDB内訳情報] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -2723,9 +2780,9 @@ UPDATE [WM_FDB画像情報] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -2874,7 +2931,7 @@ SQL;
     }
 
     /**
-     * FDB情報ワークのレコード更新処理。
+     * FDB情報ワークのレコードマージ処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $requestData    画面からのリクエストデータ
@@ -2882,7 +2939,7 @@ SQL;
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecord(string $masterKeyCode, array $requestData, array $makerInfo, string $updateDateTime)
+    private function mergeWorkRecord(string $masterKeyCode, array $requestData, array $makerInfo, string $updateDateTime)
     {
         $aspitSession = $this->getAspitSession();
         $criteria = [
@@ -4087,9 +4144,14 @@ SQL;
             if ($toTableType === self::FDB_TABLE_TYPE_KIGYO) {
                 $toTableType = self::FDB_TABLE_TYPE_MAIN;
             }
+            //・抽出用仕入先CD、ASPITメーカーCD
+            $shiiresakiCode = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
+            $aspitMakerCode = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
+            $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
+            $toCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $toCriteria['aspitMakerCode'] = $aspitMakerCode;
 
-            $toCriteria['shiiresakiCode'] = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
-            $toCriteria['aspitMakerCode'] = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
             //・マスタに登録する前に履歴を登録する
             if ($toTableType === self::FDB_TABLE_TYPE_MAIN) {
                 //履歴テーブル登録
@@ -5804,6 +5866,7 @@ SQL;
      */
     public function updateRecordsByTemporary(array $requestData, array $primaryKeys, array $makerInfo, string $updateDateTime): int
     {
+        $aspitSession = $this->getAspitSession();
         $createDateTime = $requestData['createDateTime'];
 
         //参照元：WM
@@ -5827,6 +5890,13 @@ SQL;
         $this->deleteTMPFdbInfo($createDateTime);
 
         if ($requestData['isMaker']) {
+            //・抽出用仕入先CD、ASPITメーカーCD
+            $shiiresakiCode = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
+            $aspitMakerCode = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
+            $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
+            $toCriteria['shiiresakiCode'] = $shiiresakiCode;
+            $toCriteria['aspitMakerCode'] = $aspitMakerCode;
             //・公開設定を更新
             $count += $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
             $count += $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
@@ -7390,9 +7460,10 @@ SQL;
      *                               'PWD'     =>DBパスワード,
      *                               ]
      * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFdbFile(string $serverName, array $connectionInfo, array $requestData)
+    public function updateFdbFile(string $serverName, array $connectionInfo, array $requestData, array $primaryKeys)
     {
         //SQLSrvドライバーでのDB接続
         $conn = sqlsrv_connect($serverName, $connectionInfo);
@@ -7400,9 +7471,6 @@ SQL;
             throw new AspitDatabaseException('DB接続エラー');
         }
         try {
-            //・主キーを取得
-            $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
-
             //・ファイル情報を取得
             $fileInfo = $requestData['file'];
             $file = file_get_contents($fileInfo['tmp_name']);

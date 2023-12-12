@@ -757,7 +757,7 @@ HTML;
                 //・メーカー情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・ワーク更新
-                $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $makerInfo, $createDateTime);
+                $dao->updateWorkRecord($requestData, $makerInfo, $createDateTime);
             }, $dao->getConnectionNo());
 
             //・セレクトボックスのリストを取得しなおす
@@ -1602,28 +1602,29 @@ HTML;
             'fileCode'       => '',
         ];
 
+        $primaryKeys = [];
+
         try {
             //・サーバ接続情報を取得
             [$serverName, $connectionInfo] = $this->getServerConnectionInfo();
 
-            //・ワーク更新
-            $dao->updateFdbFile($serverName, $connectionInfo, $requestData);
+            //・主キーを取得
+            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
 
-            $resultData = [
-                'resultCode' => CODE_SUCCESSFUL,
-            ];
+            //・ワーク更新
+            $dao->updateFdbFile($serverName, $connectionInfo, $requestData, $primaryKeys);
+
+            $resultCode = CODE_SUCCESSFUL;
             $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード成功');
         } catch (AspitException $e) {
-            $resultData = [
-                'resultCode' => $e->getCode(),
-            ];
+            $resultCode = $e->getCode();
             $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード失敗：' . $e);
         }
 
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set($resultData);
+        $this->set(compact('resultCode', 'primaryKeys'));
     }
 
     /**
