@@ -3397,7 +3397,7 @@ function asInitialize_loadImageLayer() {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     //・画像を更新
-                    as_showFdbImage(xNumberKey, true);
+                    as_showFdbImage(xNumberKey, true, json.primaryKeys);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
@@ -3546,16 +3546,26 @@ function asInitialize_loadImageLayer() {
  *
  * @param {string} vNumberKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
  * @param {boolean} vShow 表示判定
+ * @param {Object} vPrimaryKeys キー項目リスト
  */
-function as_showFdbImage(vNumberKey, vShow) {
+function as_showFdbImage(vNumberKey, vShow, vPrimaryKeys) {
     const $image = $("#fdbImage_" + vNumberKey);
-    const xUrl = $image.attr("src");
-    $image.removeAttr("src").attr("src", xUrl);
-
     const $content = $("#fdbImageContent_" + vNumberKey);
+    let xUrl;
+
     if (vShow) {
+        xUrl = $image.data("baseUrl");
+        xUrl += "?createDate=" + $(inputForm.createDateTime).val();
+        xUrl += "&gyoshaCode=" + vPrimaryKeys["gyoshaCode"];
+        xUrl += "&makerCode=" + vPrimaryKeys["makerCode"];
+        xUrl += "&makerPrivateCode=" + vPrimaryKeys["makerPrivateCode"];
+        xUrl += "&commonItemCode=" + vPrimaryKeys["commonShohinCode"];
+        xUrl += "&imageKubun=" + $image.data("imageKubun");
+        xUrl += "&fileCode=" + $image.data("fileCode");
+        $image.removeAttr("src").attr("src", xUrl);
         $content.removeClass("display-none");
     } else {
+        $image.removeAttr("src");
         $content.addClass("display-none");
     }
 }

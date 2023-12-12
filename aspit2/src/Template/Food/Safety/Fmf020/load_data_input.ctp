@@ -693,6 +693,7 @@ HTML;
                         <?php
                         //画像取得用
                         $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey']);
+                        $baseUrl = $this->Url->image($this->Url->build(['controller' => 'fdb-image', 'action' => 'show-work', 'prefix' => 'food/safety', '_base' => false]));
                         ?>
                         <?php if (!empty($imageInfo)): ?>
                             <?php /* ファイルの表示 */ ?>
@@ -701,14 +702,13 @@ HTML;
                                     <div id="fdbImageContent_<?= h($item['numberKey']) ?>"
                                          class="<?= h($imageInfo['exist'] ? '' : 'display-none') ?>">
                                         <?= $this->AspitFood->fdbImageWork($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode'], [
-                                            'id' => 'fdbImage_' . $item['numberKey']
+                                            'id'               => 'fdbImage_' . $item['numberKey'],
+                                            'data-base-url'    => $baseUrl,
+                                            'data-image-kubun' => $imageInfo['imageKubun'],
+                                            'data-file-code'   => $imageInfo['fileCode'],
                                         ]) ?>
                                         <span class="link-text download-fdb-file"
                                               data-create-date-time="<?= h($imageInfo['createDateTime']) ?>"
-                                              data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
-                                              data-maker-code="<?= h($imageInfo['makerCode']) ?>"
-                                              data-maker-private-code="<?= h($imageInfo['makerPrivateCode']) ?>"
-                                              data-common-shohin-code="<?= h($imageInfo['commonShohinCode']) ?>"
                                               data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
                                               data-file-code="<?= h($imageInfo['fileCode']) ?>"
                                               data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
