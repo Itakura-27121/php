@@ -342,7 +342,7 @@ function afValidate_loadMeisai() {
         }
     }
     //ユーザ名：最大長チェック
-    if (!aspit.validateMaxLength($("#UserName"), "ユーザ名", 225)) {
+    if (!aspit.validateMaxLength($("#UserName"), "ユーザ名", 255)) {
         return false;
     }
     //チェックOK
@@ -666,9 +666,9 @@ function afValidate_loadLayerInsert(isUpdate) {
         }
     }
 
-    //ユーザ名：コードチェック(最大225桁)
+    //ユーザ名：コードチェック(最大255桁)
     $obj = $("#username_loadLayerInsert");
-    if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
+    if (!aspit.validateMaxLength($obj, "ユーザ名", 255)) {
         return false;
     }
 
