@@ -471,7 +471,7 @@ function asOnClick_updateRecords(vIsStart) {
  */
 function afValidate_updateRecords(vIsStart) {
     let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
-    let xHideExist = !!$(meisaiForm.existCheckFlag).val();
+    let xHideExist = !!$("#existCheckFlag_loadMeisai").val();
     if (!(xHideExist || xCheckExist)) {
         alert("ユーザが選択されていません。");
         return false;

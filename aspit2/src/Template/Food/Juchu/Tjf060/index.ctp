@@ -425,6 +425,7 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                     <td class="criteria-cell-label">帳合先名</td>
                     <td class="cell-criteria-field" colspan="3">
                         <span id="choaiSakiName"></span>
+                        <?= $this->AspitFood->hidden('choaiSakiCode', ['val' => 0]); ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -949,7 +950,9 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                             'data-required'  => ($meisaiData['伝票明細入力対象区分'] === DenpyoMeisaiInputTargetKubun::REQUIRED ? 1 : 0),
                             'data-row-index' => $key,
                         ]); ?>
-                        <span class="<?= ($meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET ? 'display-none' : ''); ?>"><?= h($meisaiData['明細備考']) ?></span>
+                        <span class="<?= ($meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET ? 'display-none' : ''); ?>">
+                        <?= h($meisaiData['明細備考']) ?>
+                        </span>
                     </td>
                 <?php else: //ダミー ?>
                     <td class="remarks">
@@ -1025,20 +1028,30 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                     </td>
                     <td></td>
                     <td class="shukka-amount">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_仕入数量'], $meisaiData['数量']); ?>"><?= $meisaiData['仕入_仕入数量'] !== '' ? number_format($meisaiData['仕入_仕入数量'], 3) : ''; ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_仕入数量'], $meisaiData['数量']); ?>">
+                        <?= $meisaiData['仕入_仕入数量'] !== '' ? number_format($meisaiData['仕入_仕入数量'], 3) : ''; ?>
+                        </span>
                     </td>
                     <td></td>
                     <td class="honbu-tanka">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_仕入単価'], $meisaiData['単価']); ?>"><?= Tjf060RequestData::formatBaika($meisaiData['仕入_仕入単価']); ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_仕入単価'], $meisaiData['単価']); ?>">
+                        <?= Tjf060RequestData::formatBaika($meisaiData['仕入_仕入単価']); ?>
+                        </span>
                     </td>
                     <td class="honbu-kingaku">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_仕入金額'], $meisaiData['金額']); ?>"><?= $meisaiData['仕入_仕入金額'] !== '' ? number_format($meisaiData['仕入_仕入金額']) : ''; ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_仕入金額'], $meisaiData['金額']); ?>">
+                        <?= $meisaiData['仕入_仕入金額'] !== '' ? number_format($meisaiData['仕入_仕入金額']) : ''; ?>
+                        </span>
                     </td>
                     <td class="tenpo-tanka <?= h($tenpoColumnClass); ?>">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_店舗仕入単価'], $meisaiData['店舗単価']); ?>"><?= Tjf060RequestData::formatBaika($meisaiData['仕入_店舗仕入単価']); ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_店舗仕入単価'], $meisaiData['店舗単価']); ?>">
+                        <?= Tjf060RequestData::formatBaika($meisaiData['仕入_店舗仕入単価']); ?>
+                        </span>
                     </td>
                     <td class="tenpo-kingaku <?= h($tenpoColumnClass); ?>">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_店舗仕入金額'], $meisaiData['店舗金額']); ?>"><?= $meisaiData['仕入_店舗仕入金額'] !== '' ? number_format($meisaiData['仕入_店舗仕入金額']) : ''; ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_店舗仕入金額'], $meisaiData['店舗金額']); ?>">
+                        <?= $meisaiData['仕入_店舗仕入金額'] !== '' ? number_format($meisaiData['仕入_店舗仕入金額']) : ''; ?>
+                        </span>
                     </td>
                     <td></td>
                     <td></td>
@@ -1047,16 +1060,24 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                     <td></td>
                     <td></td>
                     <td class="conduct-date <?= h($softMeritColumnClass); ?>">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_実施日'], $meisaiData['実施日']); ?>"><?= ($meisaiData['仕入_実施日'] > '' ? date_create($meisaiData['仕入_実施日'])->format('m/d') : ''); ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_実施日'], $meisaiData['実施日']); ?>">
+                        <?= ($meisaiData['仕入_実施日'] > '' ? date_create($meisaiData['仕入_実施日'])->format('m/d') : ''); ?>
+                        </span>
                     </td>
                     <td class="provide-time <?= h($softMeritColumnClass); ?>">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_提供時間CD'], $meisaiData['提供時間CD']); ?>"><?= $meisaiData['仕入_提供時間名称']; ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_提供時間CD'], $meisaiData['提供時間CD']); ?>">
+                        <?= $meisaiData['仕入_提供時間名称']; ?>
+                        </span>
                     </td>
                     <td class="food-type-name <?= h($softMeritColumnClass); ?>">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_食種名'], $meisaiData['食種名']); ?>"><?= $meisaiData['仕入_食種名']; ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_食種名'], $meisaiData['食種名']); ?>">
+                            <?= $meisaiData['仕入_食種名']; ?>
+                            </span>
                     </td>
                     <td class="cooking-name <?= h($softMeritColumnClass); ?>">
-                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_料理名'], $meisaiData['料理名']); ?>"><?= $meisaiData['仕入_料理名']; ?></span>
+                        <span class="<?= $getIsanInfoClass($meisaiData['仕入_料理名'], $meisaiData['料理名']); ?>">
+                        <?= $meisaiData['仕入_料理名']; ?>
+                        </span>
                     </td>
                     <?php if (Tjf060RequestData::isShowSummaryName($variableSettingList, $requestMode->isModify())): ?>
                         <td></td>

@@ -113,7 +113,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
         ];
-        $existCheckData = false;
+        $existCheckFlag = false;
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
@@ -148,7 +148,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             } else {
                 //選択チェックの対象件数を取得
                 $this->logger->debug('Tjf050Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]選択チェック取得');
-                $existCheckData = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
+                $existCheckFlag = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
 
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -158,7 +158,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existCheckData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existCheckFlag'));
     }
 
     /**

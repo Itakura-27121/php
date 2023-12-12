@@ -42,6 +42,7 @@
 /*global isKigyo: false */
 /*global isChoai: false */
 /*global existHacchuGroup: false */
+/*global showChoaiSaki: false */
 /*global URL_BLANK: false */
 /*global gotoTjf040Form: false */
 /*global gotoTjf050Form: false */
@@ -567,7 +568,7 @@ function afOnloadOnce() { // jshint ignore:line
         }
         //店舗検索レイヤ
         aspit.addSearchLayer("tenpo", "#tenpoSearchContainer", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
-        //食材追加レイヤ
+        //食材追加レイヤ（※vCriteriaFactoryで"callback"を指定するので、第4引数の"#shiiresakiShokuzai"と第5引数の"#shiiresakiShokuzaiName"はダミー値）
         aspit.addTextSearchLayer("shiiresakiShokuzai", "#actionAddRow", 1, "#shiiresakiShokuzai", "#shiiresakiShokuzaiName", function () {
             let hasBlank = false;
             const $rows = $(".denpyo-meisai-row");
@@ -642,6 +643,10 @@ function afOnloadOnce() { // jshint ignore:line
             });
             return {
                 "isChoai": isChoai ? 1 : 0,
+                "showChoaiSaki": showChoaiSaki ? 1 : 0,
+                "choaiSakiCode": showChoaiSaki ? $("#choaiSakiCode").val() : -1,
+                "choaiSakiName": showChoaiSaki ? $("#choaiSakiName").text() : "",
+                "isRebate": $("#denpyoTypeRow input[name=denpyoType]:checked").val() === "2" ? 1 : 0,
                 "kigyoCode": kigyoCode,
                 "shiiresakiCode": shiiresakiCode,
                 "tenpoCode": tenpoCode,
@@ -731,6 +736,15 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗セレクトの変更イベント
     $(document).on("change", "#tenpo", function () {
         asChange_tenpo(this);
+    });
+
+    //受注仕入先セレクトのフォーカスイベント
+    $(document).on("focus", "#juchuShiiresaki", function () {
+        this.prevValue = this.value;
+    });
+    //受注仕入先セレクトの変更イベント
+    $(document).on("change", "#juchuShiiresaki", function () {
+        asChange_juchuShiiresaki(this);
     });
 
     //納品日
@@ -1697,8 +1711,11 @@ function asChange_kigyo(vObj) {
     jQuery.when(
         dfd_tenpo().then(() => jQuery.when(
                 dfd_bumon(),
-                dfd_juchuShiiresaki().then(dfd_juchuEigyosho),
-                asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj)
+                dfd_juchuShiiresaki().then(() => jQuery.when(
+                        dfd_juchuEigyosho(),
+                        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj)
+                    )
+                )
             )
         ),
         dfd_kamoku(),
@@ -1752,8 +1769,31 @@ function asChange_tenpo(vObj) {
     // 受注仕入先 -> 受注営業所
     jQuery.when(
         dfd_bumon(),
-        dfd_juchuShiiresaki().then(dfd_juchuEigyosho),
-        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
+        dfd_juchuShiiresaki().then(jQuery.when(
+                dfd_juchuEigyosho(),
+                asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
+            )
+        )
+    ).fail(function () {
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(aspit.closeLoadingWait);
+}
+
+/**
+ * 受注仕入先セレクトの変更時処理
+ *
+ * @param {object} vObj 受注仕入先セレクトオブジェクト
+ */
+function asChange_juchuShiiresaki(vObj) {
+    if (!afCheck_resetDenpyo(vObj)) {
+        return;
+    }
+
+    aspit.openLoadingWait();
+    // 受注仕入先 -> 受注営業所
+    jQuery.when(
+        dfd_juchuEigyosho(),
+        asGet_settingListByKigyoAndShiiresakiAndTenpo($("#kigyo").val(), $(vObj).val(), $("#tenpo").val(), vObj)
     ).fail(function () {
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     }).always(aspit.closeLoadingWait);
@@ -1762,9 +1802,9 @@ function asChange_tenpo(vObj) {
 /**
  * 明細初期化処理。
  *
- * ・企業or店舗セレクト変更時に実行される想定。
+ * ・企業or店舗or受注仕入先セレクト変更時に実行される想定。
  *
- * @param {object} vObj 企業or店舗セレクトオブジェクト
+ * @param {object} vObj 企業or店舗or受注仕入先セレクトオブジェクト
  * @return {bool} 処理続行時true
  */
 function afCheck_resetDenpyo(vObj) {
@@ -1818,13 +1858,15 @@ function afCheck_resetDenpyo(vObj) {
  */
 function asGet_settingListByKigyoAndShiiresakiAndTenpo(vKigyoCode, vShiiresakiCode, vTenpoCode, vObj) {
     const dfd = $.Deferred();
+    const xShiiresakiCode = isChoai ? $("#juchuShiiresaki").val() : vShiiresakiCode;
     const xTenpoCode = $("#tenpo").val();
-    aspit.log(`vKigyoCode=${vKigyoCode},vShiiresakiCode=${vShiiresakiCode},xTenpoCode=${xTenpoCode},vObj=${vObj.id}`, "asGet_settingListByKigyoAndShiiresakiAndTenpo");
+    aspit.log(`vKigyoCode=${vKigyoCode},xShiiresakiCode=${xShiiresakiCode},xTenpoCode=${xTenpoCode},vObj=${vObj.id}`, "asGet_settingListByKigyoAndShiiresakiAndTenpo");
     const xMergeData = [
         {"name": "kigyoCode", "value": vKigyoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "shiiresakiCode", "value": xShiiresakiCode},
         {"name": "tenpoCode", "value": xTenpoCode},
-        {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY}
+        {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY},
+        {"name": "isChoai", "value": isChoai ? 1 : 0}
     ];
     aspit.ajaxJSON({
         name: "asGet_settingListByKigyoAndTenpo",
@@ -2028,6 +2070,11 @@ function af_addMeisaiRow(vSelectedData, vObj) {
     xDataForAddMeisai["tenpoKingaku"] = "0";
     xDataForAddMeisai["juchuAmount"] = "0";
     xDataForAddMeisai["remarks"] = "";
+
+    if (showChoaiSaki && "choaiSakiCode" in vSelectedData && "choaiSakiName" in vSelectedData) {
+        $("#choaiSakiCode").val(vSelectedData["choaiSakiCode"]);
+        $("#choaiSakiName").text(vSelectedData["choaiSakiName"]);
+    }
 
     //科目違い伝票登録否認区分 = 1 (認めない）のとき・・・科目CDのチェックを行う
     if (isDisable_kamokuSelect) {
@@ -2302,6 +2349,20 @@ function asOnClick_deleteRow(obj) {
     $(".denpyo-meisai-row:last").after(as_resetTargetRow($cloneRow));
     //・食材追加ボタン表示
     $("#actionAddRow").removeClass("display-none");
+    //帳合先名のクリア
+    if (showChoaiSaki) {
+        let isEmpty = true;
+        $("#denpyoMeisaiBody tr").each((index, element) => {
+            if ($(element).data("addFlag")) {
+                isEmpty = false;
+                return false;
+            }
+        });
+        if (isEmpty) {
+            $("#choaiSakiCode").val(0);
+            $("#choaiSakiName").empty();
+        }
+    }
     //伝票金額計算
     calculateKingakuAndTax();
     //<body>幅変更

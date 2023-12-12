@@ -184,8 +184,7 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                 <div id="link-parameter-<?= $key; ?>">
                     <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' => h($this->getAspitSession()->workComCode())]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => h($row['商品情報業者CD'])]); ?>
-                    <?= $this->AspitFood->hidden('',
-                        ['class' => 'shiiresakiCode', 'value' => h($row['関連情報存在ﾌﾗｸﾞ'] === '1' ? $row['業者CD'] : '')]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'shiiresakiCode', 'value' => h($row['業者CD'])]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => h($row['メーカーコード'])]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => h($row['メーカープライベートコード'])]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => h($row['共通商品コード'])]); ?>
