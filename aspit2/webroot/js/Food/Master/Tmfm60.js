@@ -245,6 +245,7 @@ function asChangeUserIdMethod() {
         case "1":
             //値指定
             $IdTo.prop("disabled", true);
+            $IdTo.val("");
             break;
         case "4":
             //範囲指定
