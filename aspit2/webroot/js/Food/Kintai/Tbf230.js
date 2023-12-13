@@ -82,6 +82,7 @@
  * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  * @version Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
+ * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  */
 
 //編集フラグ
@@ -2657,27 +2658,29 @@ function afValidGpsArea() {
  */
 function asUpdateGps(vData) {
 
-    // 入力チェック
-    var $inputAllowAreaRange = $("#inputAllowAreaRange");
-    if ($inputAllowAreaRange.val() === "") {
-        alert("許可範囲を入力してください。");
-        $inputAllowAreaRange.focus();
-        return false;
-    }
-    if (!aspit.isValidNumericCode($inputAllowAreaRange.val())) {
-        alert("許可範囲は4桁以内の数値のみ入力可能です。");
-        $inputAllowAreaRange.focus();
-        return false;
-    }
-    if (!aspit.isValidMaxLength($inputAllowAreaRange.val(), 4)) {
-        alert("許可範囲は4桁以内の数値のみ入力可能です。");
-        $inputAllowAreaRange.focus();
-        return false;
-    }
-
-    if ($("#hidView05GpsLatitude").val() === "" || $("#hidView05GpsLongitude").val() === "") {
-        alert("現在地の取得ができませんでした。");
-        return false;
+    if ($("#hidView05ActionMode").val() === ACTION_UPDATE) {
+        // 入力チェック（登録・更新時のみ）
+        var $inputAllowAreaRange = $("#inputAllowAreaRange");
+        if ($inputAllowAreaRange.val() === "") {
+            alert("許可範囲を入力してください。");
+            $inputAllowAreaRange.focus();
+            return false;
+        }
+        if (!aspit.isValidNumericCode($inputAllowAreaRange.val())) {
+            alert("許可範囲は4桁以内の数値のみ入力可能です。");
+            $inputAllowAreaRange.focus();
+            return false;
+        }
+        if (!aspit.isValidMaxLength($inputAllowAreaRange.val(), 4)) {
+            alert("許可範囲は4桁以内の数値のみ入力可能です。");
+            $inputAllowAreaRange.focus();
+            return false;
+        }
+    
+        if ($("#hidView05GpsLatitude").val() === "" || $("#hidView05GpsLongitude").val() === "") {
+            alert("現在地の取得ができませんでした。");
+            return false;
+        }
     }
 
     //処理待ち画像表示
