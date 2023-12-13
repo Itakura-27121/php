@@ -3013,6 +3013,10 @@ function as_loadLayerTable(vData) {
         , url: URL_LOAD_LAYER_TABLE
         , data: vData
         , success: () => {
+            if ($("#resultCode_loadTableLayer").val() - 0 !== CODE_SUCCESSFUL) {
+                //メッセージを表示
+                $("#messageContainer_loadTableLayer").removeClass("display-none");
+            }
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
@@ -3211,6 +3215,8 @@ function asOnClick_loadImageLayer(vObj) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadImageLayer(vData) {
+    const xLayerLevel = 1;
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -3223,12 +3229,15 @@ function as_loadImageLayer(vData) {
         , url: URL_LOAD_LAYER_IMAGE
         , data: vData
         , success: () => {
-            if ($("#resultCode_loadImageLayer").val() - 0 === CODE_SUCCESSFUL) {
+            if ($("#shokuzaiFileUpload_resultCode").val() - 0 === CODE_SUCCESSFUL) {
                 //レイヤ初期処理
                 asInitialize_loadImageLayer();
             } else {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //メッセージを表示
+                $("#shokuzaiFileUpload_messageContainer").removeClass("display-none");
             }
+            //・レイヤを表示
+            aspit.openLayer(xLayerLevel);
         }
         , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -3395,9 +3404,14 @@ function asInitialize_loadImageLayer() {
         }
         if (xSelectedFile) {
             xFormData.append("file", xSelectedFile);
+        } else {
+            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ファイル"));
+            return;
         }
         //処理待ち画像表示
         aspit.openLoadingWait();
+        //メッセージ非表示
+        $("#shokuzaiFileUpload_messageContainer").addClass("display-none");
         // アップロード・送信
         aspit.log(vData, "_uploadFile");
         aspit.log(xSelectedFile, "_uploadFile");
@@ -3416,27 +3430,15 @@ function asInitialize_loadImageLayer() {
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
                 } else {
-                    if ($fileCancel.hasClass("display-none")) {
-                        _clearFileName("ファイルの登録に失敗しました。", 1);
-                    }
+                    $("#shokuzaiFileUpload_messageContainer").removeClass("display-none");
+                    $("#shokuzaiFileUpload_messageText").html("ファイルの登録に失敗しました。");
                 }
             }
-            , error: function (jqXHR, textStatus, errorThrown) {
-                aspit.log(jqXHR, "_uploadFile");
-                aspit.log(errorThrown, "_uploadFile");
-                if (jqXHR["responseJSON"] && ("spCode" in jqXHR["responseJSON"])) {
-                    top.window.location.href = URL_ERROR + jqXHR["responseJSON"]["spCode"];
-                    return;
-                }
-                if (jqXHR.responseText && (jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1)) {
-                    //画面全体を受信したページに置換
-                    $("html").empty().append(jqXHR.responseText);
-                }
+            , error: () => {
+                $("#shokuzaiFileUpload_messageContainer").removeClass("display-none");
+                $("#shokuzaiFileUpload_messageText").html("ファイルの登録に失敗しました。");
             }
-            , complete: function () {
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            }
+            , complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
         };
         $.ajax($("#shokuzaiFileUpload_criteriaForm").attr("action"), xData);
     };
@@ -3550,9 +3552,6 @@ function asInitialize_loadImageLayer() {
         afConfirmCloseLayer = xBackupFunction; // jshint ignore:line
         return true;
     };
-
-    //・レイヤを表示
-    aspit.openLayer(xLayerLevel);
 }
 
 /**

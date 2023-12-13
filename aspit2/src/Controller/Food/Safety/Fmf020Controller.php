@@ -619,6 +619,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $enableApprove = $requestData['enableApprove'];
         $viewType = $requestData['viewType'];
         $command = $requestData['command'];
+        $isMaker = $requestData['isMaker'];
 
         //・画面とコマンドからメッセージを取得
         switch ($viewType) {
@@ -655,12 +656,20 @@ HTML;
 HTML;
                 }
             case Fmf020Define::VIEW_TYPE_PUBLISH:
-                return <<<HTML
+                if ($isMaker) {
+                    return <<<HTML
 "全企業"を選択すると、『食の安心情報サービス』に加入している全ての外食企業様、
 "全業者"を選択すると、『食の安心情報サービス』に加入している全ての卸企業様に商品情報を公開できます。
 ＰＢ商品、留め型商品など、特定の相手先以外に情報を公開したくない商品は、
 "全企業"にチェックを付けず情報公開する卸企業様だけにチェックを付けてください。
 HTML;
+                } else {
+                    return <<<HTML
+”全企業”を選択すると、『食の安心情報サービス』に加入していて貴社と取引設定のある全ての外食企業様に情報を公開できます。
+ＰＢ商品、留め型商品など、特定の相手先以外に情報を公開したくない商品は、
+”全企業”にチェックを付けず情報公開する外食企業様だけにチェックを付けてください。
+HTML;
+                }
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
                     return <<<HTML
@@ -1477,8 +1486,8 @@ HTML;
             }
 
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage($resultCode);
-        } catch (AspitDatabaseException $e) {
+            $resultMessage = '';
+        } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
@@ -1573,13 +1582,15 @@ HTML;
             $fileInfo = $dao->selectFdbFileInfo($requestData);
 
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'accept', 'limitSizeMB', 'fileInfo'));
     }
 
     /**
@@ -1615,7 +1626,6 @@ HTML;
             $dao->updateFdbFile($serverName, $connectionInfo, $requestData, $primaryKeys);
 
             $resultCode = CODE_SUCCESSFUL;
-            $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード成功');
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード失敗：' . $e);
