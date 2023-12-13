@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $settingList
+ * @var array         $userData
  * @version  Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -18,7 +19,10 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerTenpoSetting">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerTenpoSetting）</div>
+        <div>
+            <div class="title-main">仕入先ユーザ参照可能店舗設定</div>
+            <div class="title-sub">仕入先ユーザ毎に参照可能な店舗を設定します</div>
+        </div>
         <div>
             <div id="actionCloseLayer_loadLayerTenpoSetting" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,48 +42,90 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerTenpoSetting" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerTenpoSetting', 'class' => 'numeric-8']); ?>
+                    <td class="criteria-cell-label">仕入先名</td>
+                    <td colspan="3">
+                        <?= h($userData['仕入先名']); ?>仕入先名
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerTenpoSetting', 'class' => 'width-full']); ?>
+                    <td class="criteria-cell-label">営業所名</td>
+                    <td colspan="3">
+                        <?= h($userData['営業所名']); ?>営業所名
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">会員様コード</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <?= h($userData['ﾕｰｻﾞID']); ?>ﾕｰｻﾞID
                     </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
+                    <td class="criteria-cell-label">ユーザ名</td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerTenpoSetting', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerTenpoSetting', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerTenpoSetting', 'class' => 'width-full']); ?>
+                        <?= h($userData['ﾕｰｻﾞ名']); ?>ﾕｰｻﾞ名
                     </td>
                 </tr>
                 </tbody>
             </table>
+
+            <div class="flexbox-flex-end">
+                <div>
+                    <div id="actionToggleCriteria_loadLayerTenpoSetting" class="toggle-criteria-button text-button">
+                        <span id="actionToggleCriteriaText">検索条件を閉じる</span>
+                        <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
+                    </div>
+                </div>
+            </div>
+            <div class="criteria-none-tab-area">
+                <div id="actionResetCriteria_loadLayerTenpoSetting" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            </div>
+            <div class="criteria-none-tab">
+                <div class="criteria-group-header">
+                    抽出条件
+                </div>
+                <div class="criteria-group-content">
+                    <table id="criteriaTable_extraction_loadLayerTenpoSetting" class="criteria-table">
+                        <tr>
+                            <td class="criteria-cell-label-search" id="idKigyoSearch">
+                                企業名<?= $this->AspitFood->loupeIcon(); ?>
+                                <?php /*▲▲▲ $this->addSearchLayerList('kigyo'); ▲▲▲*/ ?>
+                            </td>
+                            <td>
+                                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="criteria-cell-label-search" id="idTenpoSearch">
+                                店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                                <?php /*▲▲▲ $this->addSearchLayerList('tenpo'); ▲▲▲*/ ?>
+                            </td>
+                            <td class="cell-criteria-field">
+                                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '6']) ?>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="criteria-group-header">
+                    表示条件
+                </div>
+                <div class="criteria-group-content">
+                    <table id="criteriaTable_extraction_loadLayerTenpoSetting" class="criteria-table">
+                        <tr>
+                            <td class="criteria-cell-label">
+                                <label>表示件数</label>
+                            </td>
+                            <td class="cell-criteria-field">
+                                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => '10']); ?>
+                                件
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
             <div class="flexbox-flex-end">
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerTenpoSetting">
-                    登録
+                    検索
                 </div>
             </div>
         </div>
