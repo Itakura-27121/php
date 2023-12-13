@@ -19,84 +19,82 @@ use App\Common\Enum\UserType;
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_shokuzai', 'type' => 'post']); ?>
-<div id="detailArea_tableContent" class="flexbox-space-between">
-    <div id="divLoadMeisai_shokuzai" class="<?= ($pagingData->total === 0) ? 'margin-top' : '' ?>">
-        <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
-        </div>
-        <div id="addMailList_Area" class="flexbox-space-between">
-            <label class="cell_field">食材一覧</label>
-            <?php if ($pagingData->total > 0): ?>
-                <div id="addMailList_all" class="text-button input-button normal-color-button">全て追加</div>
-            <?php endif; ?>
-        </div>
+<div id="divLoadMeisai_shokuzai" class="<?= ($pagingData->total === 0) ? 'margin-top' : '' ?>">
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+    </div>
+    <div id="addMailList_Area" class="flexbox-space-between">
+        <label class="cell_field">食材一覧</label>
         <?php if ($pagingData->total > 0): ?>
-        <table id="shokuzaiTable" class="detail-table">
-            <thead>
-                <tr>
-                    <td class="shiiresakiShokuzaiCode">
-                        仕入先食材コード
-                    </td>
-                    <td class="shiiresakiShokuzaiName">
-                        仕入先食材名称
-                    </td>
-                    <td class="emailSentStatus">メール送信</td>
-                    <td class="operation_shokuzai">操作</td>
-                </tr>
-            </thead>
-            <tbody>
-
-            <?php $beforeShiiresakiName = ''; ?>
-            <?php $rowNumber = ""; ?>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-            <?php if (($key === 0 || $row['依頼先名称'] !== $beforeShiiresakiName) &&
-                    $this->getAspitSession()->workUserType() === UserType::HONBU):?>
-                <tr>
-                    <td colspan="2" class="shiiresakiNameTitle">
-                        <?= h($row['依頼先名称']) ?>
-                    </td>
-                    <td colspan="2" class="shiiresakiNameTitle">
-                        <?php if ($row['取引先連絡先存在ﾌﾗｸﾞ'] === "0"):?>
-                        ※連絡先が登録されていません。
-                        <?php endif;?>
-                    </td>
-                </tr>
-            <?php endif;?>
-                <tr>
-                    <td class="shiiresakiCode_shokuzaiTable">
-                        <label class="shokuzaiCodeLabel"><?= h($row['仕入先食材CD']) ?></label>
-                    </td>
-                    <td class="shiiresakiShokuzaiName">
-                        <label class="shokuzaiNameLabel"><?= h($row['仕入先食材名称']) ?></label>
-                    </td>
-                    <td class="emailSentStatus">
-                        <?= h($row['ﾒｰﾙ送信済ﾌﾗｸﾞ'] === "1" ? "済" : "") ?>
-                    </td>
-                    <td class="operation_shokuzai">
-                        <?php if ($row['追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ'] === '1' && $row['取引先連絡先存在ﾌﾗｸﾞ'] === '1'):?>
-                            <div class="text-button input-button normal-color-button addMailList">追加</div>
-                        <?php endif; ?>
-                    </td>
-                    <?php $beforeShiiresakiName = $row['依頼先名称']; ?>
-                    <input type="hidden" class="targetCode" value="<?= h($row['依頼先CD']) ?>"/>
-                    <input type="hidden" class="targetName" value="<?= h($row['依頼先名称']) ?>"/>
-                    <input type="hidden" class="JANCode" value="<?= h($row['JANCD']) ?>"/>
-
-                    <?php if ($rowNumber === ""):?>
-                        <input type="hidden" id="hidFirstRowNumber" value="<?= h($row['行番号']) ?>"/>
-                    <?php endif;?>
-                    <?php $rowNumber = $row['行番号'];?>
-                </tr>
-            <?php endforeach; ?>
-            <input type="hidden" id="hidLastRowNumber" value="<?= h($rowNumber) ?>">
-            </tbody>
-        </table>
-        <?php else: ?>
-            <div id="divNonShokuzai" class="notice-message">
-                検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。
-            </div>
+            <div id="addMailList_all" class="text-button input-button normal-color-button">全て追加</div>
         <?php endif; ?>
     </div>
+    <?php if ($pagingData->total > 0): ?>
+    <table id="shokuzaiTable" class="detail-table">
+        <thead>
+            <tr>
+                <td class="shiiresakiShokuzaiCode">
+                    仕入先食材コード
+                </td>
+                <td class="shiiresakiShokuzaiName">
+                    仕入先食材名称
+                </td>
+                <td class="emailSentStatus">メール<br>送信</td>
+                <td class="operation_shokuzai">操作</td>
+            </tr>
+        </thead>
+        <tbody>
+
+        <?php $beforeShiiresakiName = ''; ?>
+        <?php $rowNumber = ""; ?>
+        <?php foreach ($pagingData->data as $key => $row): ?>
+        <?php if (($key === 0 || $row['依頼先名称'] !== $beforeShiiresakiName) &&
+                $this->getAspitSession()->workUserType() === UserType::HONBU):?>
+            <tr>
+                <td colspan="2" class="shiiresakiNameTitle">
+                    <?= h($row['依頼先名称']) ?>
+                </td>
+                <td colspan="2" class="shiiresakiNameTitle">
+                    <?php if ($row['取引先連絡先存在ﾌﾗｸﾞ'] === "0"):?>
+                    ※連絡先が登録されていません。
+                    <?php endif;?>
+                </td>
+            </tr>
+        <?php endif;?>
+            <tr>
+                <td class="width-30">
+                    <label class="shokuzaiCodeLabel"><?= h($row['仕入先食材CD']) ?></label>
+                </td>
+                <td class="width-50-">
+                    <label class="shokuzaiNameLabel"><?= h($row['仕入先食材名称']) ?></label>
+                </td>
+                <td class="width-10 text-center">
+                    <?= h($row['ﾒｰﾙ送信済ﾌﾗｸﾞ'] === "1" ? "済" : "") ?>
+                </td>
+                <td class="width-10 text-center">
+                    <?php if ($row['追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ'] === '1' && $row['取引先連絡先存在ﾌﾗｸﾞ'] === '1'):?>
+                        <div class="text-button input-button normal-color-button addMailList">追加</div>
+                    <?php endif; ?>
+                </td>
+                <?php $beforeShiiresakiName = $row['依頼先名称']; ?>
+                <input type="hidden" class="targetCode" value="<?= h($row['依頼先CD']) ?>"/>
+                <input type="hidden" class="targetName" value="<?= h($row['依頼先名称']) ?>"/>
+                <input type="hidden" class="JANCode" value="<?= h($row['JANCD']) ?>"/>
+
+                <?php if ($rowNumber === ""):?>
+                    <input type="hidden" id="hidFirstRowNumber" value="<?= h($row['行番号']) ?>"/>
+                <?php endif;?>
+                <?php $rowNumber = $row['行番号'];?>
+            </tr>
+        <?php endforeach; ?>
+        <input type="hidden" id="hidLastRowNumber" value="<?= h($rowNumber) ?>">
+        </tbody>
+    </table>
+    <?php else: ?>
+        <div id="divNonShokuzai" class="notice-message">
+            検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。
+        </div>
+    <?php endif; ?>
 </div>
     <?php foreach ($requestData as $name => $value): ?>
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
