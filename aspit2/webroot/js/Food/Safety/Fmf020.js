@@ -2370,6 +2370,8 @@ function as_waitValidate(jsonOfWaiting) {
                 }
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //コマンドリストの初期化
+                asInitialize_commandList();
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
@@ -3624,12 +3626,12 @@ function as_loadLayerChoiceItf(vData) {
         , url: URL_LOAD_LAYER_CHOICE_ITF
         , data: vData
         , success: () => {
-            if ($("#resultCode_loadItfChoiceLayer").val() - 0 === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            if ($("#resultCode_loadItfChoiceLayer").val() - 0 !== CODE_SUCCESSFUL) {
+                //メッセージを表示
+                $("#messageContainer_loadItfChoiceLayer").removeClass("display-none");
             }
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
         }
         , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));

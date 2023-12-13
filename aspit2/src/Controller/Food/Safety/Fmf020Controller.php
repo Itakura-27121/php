@@ -1526,14 +1526,16 @@ HTML;
                 $itfCode = array_values($itfCodeList)[0];
             }
 
-            $resultCode = CODE_SUCCESSFUL;
+            $resultCode = CODE_DB_ERROR;//CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage($resultCode);//'';
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $this->logger->error('Fmf020Controller->loadLayerChoiceItf：ITFコード選択HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'itfCode', 'itfCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'itfCode', 'itfCodeList'));
     }
 
     /**
