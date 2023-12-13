@@ -297,8 +297,14 @@ td img.required-icon {
 /* メイン領域 */
 #detailArea_loadOutputLayer {
     margin: 12px 0;
+    width: 560px;
 }
 
+/* 帳票出力 */
+#actionOutput_loadOutputLayer {
+    width: 120px;
+    height: 24px;
+}
 /*endregion*/
 
 /*region 色定義 */
