@@ -343,7 +343,7 @@ function afValidate_loadMeisai() {
         }
     }
     //ユーザ名：最大長チェック
-    if (!aspit.validateMaxLength($("#UserName"), "ユーザ名", 255)) {
+    if (!aspit.validateMaxLength($("#userName"), "ユーザ名", 255)) {
         return false;
     }
     //チェックOK
