@@ -43,6 +43,7 @@ use Exception;
  * @version  Rev 21.12.3  No.309 タイムレコーダーレスポンス対応 by 吉村
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version  Rev 22.9.6   【保守対応】V2A9-430 応援先で打刻したカウントが反映しない不具合 by 松尾
+ * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -1873,7 +1874,7 @@ SQL;
         // 既存データ取得
         $gpsData = $this->selectGpsMasterData($kigyoCode, $tenpoCode, false);
 
-        if ($gpsData["緯度"] === 0 && $gpsData["経度"] === 0 && $gpsData["使用許可範囲"] === 0) {
+        if ($gpsData["緯度"] === 0 && $gpsData["経度"] === 0 && $gpsData["使用許可範囲"] === "") {
             // insert
             $this->insertGpsMasterData($kigyoCode, $tenpoCode, $latitude, $longitude, $range, $password);
 
