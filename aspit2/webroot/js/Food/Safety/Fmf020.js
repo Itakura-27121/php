@@ -502,6 +502,17 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#actionOutput_loadOutputLayer", function () {
         asOnClick_outputInOutputLayer();
     });
+
+    //Fmf020の画面を閉じるときにFmf021、Fmf022の画面も閉じる
+    $(window).on("unload", function () {
+        if (windowFmf021) {
+            windowFmf021.close();
+        }
+        if (windowFmf022) {
+            windowFmf022.close();
+        }
+    });
+
     return true;
 }
 
@@ -1830,8 +1841,6 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                         break;
                 }
 
-                //背景色を戻す
-                $obj.closest("td").removeClass("fdb-cell-error");
                 if (xErrMsg !== "") {
                     //NG
                     _alertError($obj, xErrMsg, xMasterKeyCode, xCategoryCode);
@@ -1857,6 +1866,9 @@ function dfd_validateFdbInput(vMasterKeyCode) {
 
     //処理待ち画像表示
     aspit.openLoadingWait();
+
+    //全てのエラークラスを削除
+    $("td").removeClass("fdb-cell-error");
 
     //・FDB項目を１つずつチェック
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {
@@ -1922,6 +1934,8 @@ function asFocusErrorColumn($target, vMasterKey, vCateKey) {
         $target.closest("table").prev("div.all-hide-message").remove();
     }
     $target.closest("td").addClass("fdb-cell-error");
+    // 要素が画面中央に来るようにスクロール
+    document.getElementById($target.attr("id")).closest("tr").nextElementSibling.scrollIntoView({block: "center"});
     aspit.setFocus($target);
 }
 
@@ -4091,11 +4105,10 @@ function as_openWindowFmf022() {
     if (windowFmf022 != null && !windowFmf022.closed) {
         windowFmf022.close();
     }
-    windowFmf022 = aspit.openWindow("", "windowFmf022", 1100, 600);
+    windowFmf022 = aspit.openWindow("", "windowFmf022", 1038, 500, {left: 470});
 
     //引継ぎ値設定
     openWindowFmf022Form.createDateTime.value = $(inputForm.createDateTime).val();
-
     openWindowFmf022Form.submit();
 }
 
