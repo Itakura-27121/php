@@ -1481,7 +1481,6 @@ PARTS;
         [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
     WHERE
         [企業CD] = :kigyoCode_2
-        AND [送信日時] = '0'
         AND [送信ﾌﾗｸﾞ] = '0'
         AND [ﾕｰｻﾞID] = :logonUserId
     GROUP BY
@@ -1586,7 +1585,7 @@ VALUES (
     , :gyoshaShokuzaiName
     , :gyoshaShokuzaiCode
     , :JANCode
-    , '0'
+    , ''
     , '0'
     , :newFlg
     , :logonUserId
@@ -1621,7 +1620,7 @@ SELECT
     , [仕入先食材名称]
     , [仕入先食材CD]
     , [JANCD]
-    , '0' AS [送信日時]
+    , '' AS [送信日時]
     , '0' AS [送信ﾌﾗｸﾞ]
     , '0' AS [新規ﾌﾗｸﾞ]
     , :logonUserId AS [ﾕｰｻﾞID]
@@ -1815,7 +1814,6 @@ FROM
             [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
         WHERE
             [企業CD] = :kigyoCode
-            AND [送信日時] = '0'
             AND [送信ﾌﾗｸﾞ] = '0'
             AND [ﾕｰｻﾞID] = :logonUserId
     ) AS TMP_送信待ちﾘｽﾄ

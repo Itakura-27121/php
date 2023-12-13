@@ -44,21 +44,21 @@ use App\View\AspitFoodView;
             <?php if ($addressList[$key + 1]['取引先CD'] !== $row['取引先CD']):?>
                 <tr>
                     <td class="shiiresakiCode">
-                        <label class="targetCode">
+                        <label class="targetCode width-20">
                             <?= h($row['取引先CD']) ?>
                         </label>
                         <?= $this->AspitFood->hidden('targetCode[]', ['value' => h($row['取引先CD'])]); ?>
                     </td>
-                    <td class="targetName">
+                    <td class="targetName width-30">
                         <?= h($row['取引先名称']) ?>
                         <?= $this->AspitFood->hidden('targetName[]', ['value' => h($row['取引先名称'])]); ?>
                     </td>
-                    <td class="contactInformation">
+                    <td class="contactInformation width-20">
                         <?= $this->AspitFood->select('mailSelect_'.$row['取引先CD'], $array,
                             ['class' => 'width-full mailSelect', 'multiple' => false ,'data-mail'=> $row['連絡先CD']]) ?>
                         <?php $array = [];?>
                     </td>
-                    <td class="contactInformation">
+                    <td class="contactInformation width-30">
                         <label id="mailAddress_<?= h($row['取引先CD']) ?>" class="mailAddress">
                         </label>
                         <?= $this->AspitFood->hidden('mailAddress[]', ['id' => "postMailAddress_".$row['取引先CD']]); ?>

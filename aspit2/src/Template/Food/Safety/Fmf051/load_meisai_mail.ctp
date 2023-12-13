@@ -16,8 +16,8 @@ use App\View\AspitFoodView;
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 ?>
-
-<?php if ($pagingData->total > 0 || $this->getAspitSession()->workUserType() !== UserType::SHIIRE): ?>
+<?php $workUserType = $this->getAspitSession()->workUserType(); ?>
+<?php if ($pagingData->total > 0 || $workUserType !== UserType::SHIIRE): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_mail', 'type' => 'post']); ?>
 
     <div id="divLoadMeisai_mail">
@@ -28,7 +28,7 @@ use App\View\AspitFoodView;
         <table id="mailTable" class="detail-table">
             <thead>
             <tr>
-                <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+                <?php if ($workUserType === UserType::HONBU): ?>
                     <td class="shiiresakiName_mail">
                         仕入先名称
                     </td>
@@ -39,42 +39,42 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+            <?php if ($workUserType === UserType::HONBU): ?>
                 <tr>
-                    <td class="criteria-cell-label">
+                    <td class="criteria-cell-label width-30">
                         <?= $this->AspitFood->select('shiiresaki_mail', $shiiresakiSelect,
                             ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
-                    <td class="shiiresakiCode_mail">
+                    <td class="width-30">
                         <?= $this->AspitFood->text('shiiresakiShokuzaiCodeForm', 13, ['class' => 'width-full']); ?>
                     </td>
-                    <td class="shiiresakiShokuzaiName_mail">
+                    <td class="width-30">
                         <?= $this->AspitFood->text('shiiresakiShokuzaiNameForm', 50, ['class' => 'width-full']); ?>
                     </td>
-                    <td class="operation_mail">
+                    <td class="width-10 text-center">
                         <div id="addNewShokuzai" class="text-button input-button normal-color-button">新規食材追加</div>
                     </td>
                 </tr>
             <?php endif; ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-                        <td class="shiiresakiName_mail">
+                    <?php if ($workUserType === UserType::HONBU): ?>
+                        <td class="width-30">
                             <span><?= h($row['業者名称']) ?></span>
                         </td>
                     <?php endif; ?>
-                    <td class="shiiresakiShokuzaiCode_mail">
+                    <td class="width-30">
                         <label class="shokuzaiCodeLabel"><?= h($row['業者食材CD']) ?></label>
                         <input type="hidden" id="hidShokuzaiCode_<?=h($key)?>" value="<?= h($row['業者食材CD']) ?>">
                     </td>
-                    <td class="shiiresakiShokuzaiName_mail">
+                    <td class="<?= h($workUserType === UserType::HONBU ? 'width-30' : 'width-50')?>">
                         <label class="shokuzaiNameLabel"><?= h($row['業者食材名称']) ?></label>
                     </td>
-                    <td class="operation_mail">
+                    <td class="<?= h($workUserType === UserType::HONBU ? 'width-10' : 'width-20')?> text-center">
                         <div class="text-button input-button normal-color-button deleteMailList">削除</div>
                     </td>
                     <input type="hidden" class="targetCode"
-                           value="<?= h($this->getAspitSession()->workUserType() === UserType::HONBU ? $row['業者CD']: $row['ﾒｰｶｰCD']) ?>"/>
+                           value="<?= h($workUserType === UserType::HONBU ? $row['業者CD']: $row['ﾒｰｶｰCD']) ?>"/>
                     <input type="hidden" class="shokuzaiExistFlg" value="<?= h($row['新規ﾌﾗｸﾞ']) ?>"/>
                 </tr>
             <?php endforeach; ?>
