@@ -16,30 +16,15 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+#criteriaTable tr td:nth-child(1),
+#criteriaTable tr td:nth-child(3) {
     width: 100px;
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(4) {
+    width: 40%;
 }
 
 #requestAdditionFlexContainer {
@@ -72,32 +57,20 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisai tbody tr td.user-id {
+    width: 100px;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.user-name {
+    width: 200px;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.eigyosho-code {
+    width: 50px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.eigyosho-name {
+    width: 150px;
 }
 
 /*endregion*/
@@ -109,6 +82,19 @@
     padding: 10px;
 }
 
+#criteriaTable_loadLayerTenpoSetting tbody tr td:nth-child(1),
+#criteriaTable_loadLayerTenpoSetting tbody tr td:nth-child(3) {
+    width: 20%;
+}
+
+#criteriaTable_loadLayerTenpoSetting tbody tr td:nth-child(2) {
+    width: 30%;
+}
+
+#criteriaTable_extraction_loadLayerTenpoSetting tbody tr td:nth-child(1) {
+    width: 100px;
+}
+
 #actionInsert_loadLayerTenpoSetting {
     width: 80px;
     height: 25px;
@@ -118,6 +104,9 @@
 /*endregion*/
 
 /*region loadTenpoSettingMeisai用 */
+#headerArea_loadTenpoSettingMeisai div.color {
+    width: 200px;
+}
 
 #paginationArea_loadMeisai {
     width: 850px;
@@ -158,6 +147,32 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+/* 明細テーブルの背景色関連 */
+span.color-description {
+    display: inline-block;
+    vertical-align: top;
+    /*line-height: 23px;*/
+}
+
+div.color-sample {
+    display: inline-block;
+    width: 40px;
+    height: 14px;
+    border: 1px solid #cacaca;
+}
+
+div.color-sample.kigyo-color {
+    background-color: #FFC0CB;
+}
+
+div.color-sample.tenpo-check-color {
+    background-color: white;
+}
+
+div.color-sample.tenpo-color {
+    background-color: #bbbbbb;
 }
 
 /*endregion*/
