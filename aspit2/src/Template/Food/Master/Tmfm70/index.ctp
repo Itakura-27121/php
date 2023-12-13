@@ -71,7 +71,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -95,9 +94,9 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div>
-                        <?= $this->AspitFood->text('userIdFrom', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('userIdFrom', 8, ['class' => 'alphabet numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('userIdTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('userIdTo', 8, ['class' => 'alphabet numeric-8', 'disabled' => true]); ?>
                     </div>
                     <div>
                         <?= $this->AspitFood->radio('userIdMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
@@ -188,6 +187,8 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
+<?php /* レイヤ用 */ ?>
+<?php $this->addSearchLayerList('kigyo'); ?>
+<?php $this->addSearchLayerList('tenpo'); ?>
 
 

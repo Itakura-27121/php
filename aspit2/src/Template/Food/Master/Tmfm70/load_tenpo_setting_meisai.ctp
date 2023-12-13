@@ -70,8 +70,8 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
-    <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
+    <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
     </div>
     <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
