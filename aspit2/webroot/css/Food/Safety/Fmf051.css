@@ -22,23 +22,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
-}
-
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -50,10 +33,6 @@
 
 #requestAdditionFlexRight {
     width: 400px;
-}
-
-.text-center {
-    text-align: center;
 }
 
 #criteriaTable tr td:nth-child(1) {
@@ -90,53 +69,6 @@
     margin-bottom: 10px;
 }
 
-/*endregion*/
-
-/*region loadMeisai用 */
-
-#divLoadMeisai_shokuzai {
-    width: 700px;
-}
-
-.margin-top {
-    margin-top: 40px;
-}
-
-#divNonShokuzai {
-    margin-top: 50px;
-}
-
-#shokuzaiTable td:nth-of-type(1){
-    width: 30%;
-}
-
-#shokuzaiTable td:nth-of-type(2){
-    width: 40%;
-}
-
-#shokuzaiTable td:nth-of-type(3){
-    width: 20%;
-}
-
-#shokuzaiTable td:nth-of-type(4){
-    width: 10%;
-}
-
-#resultContainer {
-    width: 97%;
-    width: -webkit-calc(100% - 20px);
-    width: calc(100% - 20px);
-    margin: 20px 20px 20px 20px;
-}
-
-#detailArea_addressMeisai {
-    margin-top: 28px;
-}
-
-#detailArea_addressMeisai {
-    width: 850px;
-}
-
 #detailTable_message {
     width: 95%;
     margin-left:10px ;
@@ -148,27 +80,83 @@
     width: 10%;
 }
 
-.shiiresakiCode_shokuzaiTable {
-    width: 30%;
+/*endregion*/
+
+/*region loadMeisai_address用 */
+
+#resultContainer {
+    width: 97%;
+    width: -webkit-calc(100% - 20px);
+    width: calc(100% - 20px);
+    margin: 20px 20px 20px 20px;
 }
 
-.shiiresakiName_mail {
-    width: 30%;
+#detailArea_addressMeisai {
+    width: 850px;
+    margin-top: 28px;
 }
 
-#divLoadMeisai_mail .operation_mail {
-    text-align: center;
-    width: 100px;
+#addressListArea {
+    margin-bottom: 10px;
 }
 
-#divLoadMeisai_shokuzai .operation_shokuzai {
-    text-align: center;
-    width: 50px;
+/*endregion*/
+
+/*region loadMeisai_shokuzai用 */
+
+.margin-top {
+    margin-top: 40px;
 }
 
-#divLoadMeisai_shokuzai .emailSentStatus {
-    text-align: center;
-    width: 70px;
+#divNonShokuzai {
+    margin-top: 50px;
+}
+
+#addMailList_Area {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#shokuzaiTable .shiiresakiNameTitle  {
+    background-color: #ffbcbc;
+    border-left:none;
+}
+
+/*endregion*/
+
+/*region loadMeisai_mail用 */
+
+#divLoadMeisai_mail {
+    margin-left: 10px;
+    margin-bottom: 30px;
+}
+
+#addNewShokuzai {
+    width: 80px;
+}
+
+#mailListMessageArea {
+    width: 500px;
+    margin-top: 50px;
+}
+
+#deleteMailList_Area {
+    margin-top: 38px;
+    margin-bottom: 5px;
+}
+
+#mailListTitleArea {
+    margin: 47px 0 0 30px;
+}
+
+/*endregion*/
+
+/*region 各表示調整用 */
+
+/*テーブル表示を左右2分割*/
+.display-grid {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
 }
 
 .normal-color-button {
@@ -191,93 +179,29 @@
     border: 3px #bbbbbb solid;
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
+.width-10 {
+    width: 10%;
 }
 
-#detailArea_addressMeisai {
-    width: 850px;
+.width-20 {
+    width: 20%;
 }
 
-#detailTable_loadMeisai tbody td {
+.width-30 {
+    width: 30%;
+}
+
+.width-50 {
+    width: 50%;
+}
+
+.text-center {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
-
-#divLoadMeisai_mail {
-    margin-left: 10px;
-    margin-bottom: 30px;
-}
-
-#shokuzaiTable .shiiresakiNameTitle  {
-    background-color: #ffbcbc;
-    border-left:none;
-}
-
-#addMailList_Area {
-    margin-top: 5px;
-    margin-bottom: 5px;
-}
-
-#deleteMailList_Area {
-    margin-top: 38px;
-    margin-bottom: 5px;
-}
-
-#paginationArea_loadMeisai,
-#paginationArea_loadMeisai_footer {
-    width: 700px;
-}
-
-#paginationArea_loadMeisai_footer {
-    width: 700px;
-    margin-left: 10px;
-}
-
-#paginationArea_loadMeisai_footer {
-    margin-top: 5px;
-    margin-bottom: 20px;
-}
-
-#addressListArea {
-    margin-bottom: 10px;
-}
-
-#mailListTitleArea {
-    margin: 47px 0 0 30px;
-}
-
-#mailListMessageArea {
-    width: 500px;
-    margin-top: 50px;
+/*食材名が長い場合の折り返し強制*/
+.shokuzaiNameLabel {
+    word-break:break-all;
 }
 
 /*endregion*/

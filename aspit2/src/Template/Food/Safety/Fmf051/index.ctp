@@ -381,12 +381,13 @@ use App\View\AspitFoodView;
 </div>
 <?php /* 取引先連絡先テーブル領域 */?>
 <div id="resultContainer"></div>
-
-<div id="detailArea_tableContent" class="flexbox-flex-start display-none">
-    <?php /* 食材一覧テーブル領域 */?>
-    <div id="divLoadMeisai_shokuzai"></div>
-    <?php /* メール送信待ちリスト領域 */?>
-    <div id="divLoadMeisai_mail"></div>
+<div id="detailArea_tableContent">
+    <div class="display-grid display-none">
+        <?php /* 食材一覧テーブル領域 */?>
+        <div id="divLoadMeisai_shokuzai"></div>
+        <?php /* メール送信待ちリスト領域 */?>
+        <div id="divLoadMeisai_mail"></div>
+    </div>
 </div>
 
 

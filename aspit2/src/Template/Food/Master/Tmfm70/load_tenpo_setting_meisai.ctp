@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -19,53 +18,74 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
+        <div class="color">
+            <div class="color-sample kigyo-color"></div>
+            <span class="color-description">：企業</span>
+        </div>
+        <div class="color">
+            <div class="color-sample tenpo-check-color"></div>
+            <span class="color-description">：店舗（参照可否設定）</span>
+        </div>
+        <div class="color">
+            <div class="color-sample tenpo-color"></div>
+            <span class="color-description">：店舗（参照可能設定不可）</span>
+        </div>
+    </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
     </div>
     <div id="detailArea_loadTenpoSettingMeisai">
         <table id="detailTable_loadTenpoSettingMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="check">参照可能</td>
+                <td class="kigyo-code">企業コード</td>
+                <td class="kigyo-name">企業名</td>
+                <td class="tenpo-code">店舗コード</td>
+                <td class="tenpo-name">店舗名</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="check">
+                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="kigyo-code">
+                        <?= h($row['企業CD']); ?>企業CD
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="kigyo-name">
+                        <?= h($row['企業名']); ?>企業名
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="tenpo-code">
+                        <?= h($row['店舗CD']); ?>店舗CD
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="tenpo-name">
+                        <?= h($row['店舗名']); ?>店舗名
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
+    </div>
+    <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
+    </div>
+    <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
+        <div class="color">
+            <div class="color-sample kigyo-color"></div>
+            <span class="color-description">：企業</span>
+        </div>
+        <div class="color">
+            <div class="color-sample tenpo-check-color"></div>
+            <span class="color-description">：店舗（参照可否設定）</span>
+        </div>
+        <div class="color">
+            <div class="color-sample tenpo-color"></div>
+            <span class="color-description">：店舗（参照可能設定不可）</span>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
@@ -81,7 +101,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['check_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
