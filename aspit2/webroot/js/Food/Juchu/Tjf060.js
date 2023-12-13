@@ -421,8 +421,7 @@ function afOnloadOnce() { // jshint ignore:line
                 value: "0", text: "選択無し"
             }]);
             const juchuEigyoshoCriteriaFactory = function () {
-                const xShiiresakiCode = $shiiresaki.val();
-                return {"isChoai": 1, "shiiresakiCode": xShiiresakiCode};
+                return {"isChoai": 1, "shiiresakiCode": $("#juchuShiiresaki").val()};
             };
             dfd_juchuEigyosho = aspit.createSelectboxDeferred("eigyosho", "#juchuEigyosho", "code", "name", juchuEigyoshoCriteriaFactory, DEFAULT_JUCHU_EIGYOSHO_CODE, false, [{
                 value: "0", text: "選択無し"
