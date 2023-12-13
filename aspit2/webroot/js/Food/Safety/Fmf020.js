@@ -16,7 +16,6 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
-/*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_GET_FDB_INFO: false */
 /*global URL_DELETE_TEMP_RECORD: false */
@@ -3729,8 +3728,6 @@ function as_loadLayerReject(vData) {
  * 却下レイヤ：却下ボタン押下時処理。
  */
 function asOnClick_rejectInRejectLayer() {
-    const xLayerLevel = 1; //却下レイヤ表示時と合わせる
-
     //入力チェック
     if (!afValidate_updateReject()) {
         return;
@@ -3747,9 +3744,6 @@ function asOnClick_rejectInRejectLayer() {
     ];
     //却下実行
     as_updateReject(aspit.getFormData(requestForm, xMergeData, null));
-
-    //レイヤを閉じる
-    aspit.closeLayer(xLayerLevel);
 }
 
 /**
@@ -3779,25 +3773,36 @@ function afValidate_updateReject() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateReject(vData) {
+    const xLayerLevel = 1; //却下レイヤ表示時と合わせる
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタン・FDB情報を非表示
+    //コマンドボタン・メッセージ非表示
     asHideCommandList();
-    $("#resultContainer").hide();
+    $("#messageContainer_loadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateReject"
         , url: URL_UPDATE_REJECT
         , data: vData
         , success: json => { // 正常系処理
-            //ステップ領域のみ表示制御
-            $("#stepContainer").find(".setting-step").removeClass("setting-step-current");
-            $("#step2").addClass("setting-step-current");
-            //・メッセージを表示して終了
-            asShowMainMessage(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //FDB情報を非表示
+                $("#resultContainer").hide();
+                //ステップを進める
+                $("#stepContainer").find(".setting-step").removeClass("setting-step-current");
+                $("#step2").addClass("setting-step-current");
+                //メッセージ表示
+                asShowMainMessage(json.resultMessage);
+                //レイヤを閉じる
+                aspit.closeLayer(xLayerLevel);
+            } else {
+                $("#messageContainer_loadRejectLayer").removeClass("display-none");
+                $("#messageText_loadRejectLayer").html(aspit.lfToBr(json.resultMessage));
+            }
         }
         , error: () => { //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#messageContainer_loadRejectLayer").removeClass("display-none");
+            $("#messageText_loadRejectLayer").html(aspit.lfToBr(getAspitMessage(CODE_DB_ERROR)));
         }
         , complete: () => aspit.closeLoadingWait() // 共通後処理
     });

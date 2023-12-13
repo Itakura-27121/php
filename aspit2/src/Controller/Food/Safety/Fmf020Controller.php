@@ -1315,11 +1315,13 @@ HTML;
                 return $dao->updateRecordsByReject($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $resultCode = CODE_SUCCESSFUL;
             if ($rowCount > 0) {
+                $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '承認依頼を却下しました。';
             } else {
+                $resultCode = CODE_UPDATE_FAILED;
                 $resultMessage = '却下処理に失敗しました。';
+                $this->logger->error('Fmf020Controller->updateReject：却下処理エラー：' . $this->getMessage(CODE_UPDATE_FAILED));
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateReject：却下処理エラー', $e);

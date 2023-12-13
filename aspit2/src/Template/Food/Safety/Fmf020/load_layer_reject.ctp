@@ -22,6 +22,11 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
+    <div id="messageContainer_loadRejectLayer" class="display-none">
+        <div class="flexbox-center">
+            <span id="messageText_loadRejectLayer" class="notice-message"></span>
+        </div>
+    </div>
     <div id="detailArea_loadRejectLayer">
         <table id="criteriaTable_loadRejectLayer" class="criteria-table">
             <tr>
