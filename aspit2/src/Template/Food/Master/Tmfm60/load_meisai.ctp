@@ -7,12 +7,12 @@ use App\View\AspitFoodView;
  * 「仕入先ユーザ情報」のユーザ明細画面のCTPファイル。
  *
  * ・Viewクラス
- * @var AspitFoodView  $this
+ * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var int            $resultCode
- * @var array          $requestData
- * @var PagingItem     $pagingData
- * @var existCheckFlag $existCheckFlag
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var PagingItem    $pagingData
+ * @var bool          $existCheckFlag
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
 ?>

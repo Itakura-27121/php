@@ -116,7 +116,7 @@ use App\View\AspitFoodView;
                 ユーザ名
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->text('userName', 20, ['class' => 'user-name']) ?>
+                <?= $this->AspitFood->text('userName', 255, ['class' => 'user-name']) ?>
                 <?= $this->AspitFood->radio('userNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
             </td>
         </tr>

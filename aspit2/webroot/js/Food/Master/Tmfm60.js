@@ -181,6 +181,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
+    asChangeUserIdMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -342,7 +343,7 @@ function afValidate_loadMeisai() {
         }
     }
     //ユーザ名：最大長チェック
-    if (!aspit.validateMaxLength($("#UserName"), "ユーザ名", 255)) {
+    if (!aspit.validateMaxLength($("#userName"), "ユーザ名", 255)) {
         return false;
     }
     //チェックOK
