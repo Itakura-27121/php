@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.8.23  No.18_015 軽減税率対応(s-57) 検索条件パラメータに「hasShokuzaiZaiko」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合仕入先用の取得処理を追加 by 廣瀬
  */
 class SelectboxShiiresakiDao extends BaseSelectboxDao
 {
@@ -59,6 +60,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
      *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
+     *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -88,6 +90,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
+     *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -133,6 +136,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                               'codeFrom'                   => '仕入先CD(From)',
      *                               'codeTo'                     => '仕入先CD(To)',
      *                               'name'                       => '仕入先名称',
+     *                               'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -181,6 +185,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'codeFrom'                   => '仕入先CD(From)',
      *                        'codeTo'                     => '仕入先CD(To)',
      *                        'name'                       => '仕入先名称',
+     *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -205,6 +210,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
             'hasShokuzaiZaiko'           => False,
             'showNotTraded'              => False,
             'checkTrueFcKubun'           => 1,
+            'isChoai'                    => 0,
         ];
         $option = [
             'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
@@ -223,6 +229,11 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
                     $criteria['tenpoCode'] = $aspitSession->workBrcCode();
                 }
                 break;
+            case UserType::SHIIRE:
+                //帳合仕入先のみサポート
+                if ($criteria['isChoai']) {
+                    break;
+                }
             default:
                 //他（管理者・仕入先・メーカー）はサポート無し
                 throw new AspitUnexpectedException();
@@ -260,7 +271,11 @@ SQL;
             $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
         }
         if ($criteria['flagRefineOnlyKigyo']) {
-            $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+            if ($criteria['isChoai']) {
+                $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            } else {
+                $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+            }
             $sql .= " AND EXISTS "
                 . "   (SELECT * FROM ($selectedKigyoSubQuery) AS 抽出企業"
                 . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
@@ -274,7 +289,11 @@ SQL;
                 . " ) ";
             }
         } else {
-            $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+            if ($criteria['isChoai']) {
+                $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            } else {
+                $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+            }
             $sql .= " AND EXISTS "
                 . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
                 . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
@@ -342,14 +361,36 @@ PARTS;
             $sql .= ' AND [M_企業仕入先].[仕入先略称] LIKE :nameLike';
         }
 
+        if ($criteria['isChoai']) {
+            //[M_ﾄｰﾎｰ取引帳合先店舗関連]あり仕入先に絞り込む
+            $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
+ AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
+)
+PARTS;
+        }
+
         $sql .= " ORDER BY ";
         $sql .= "  M_企業仕入先.[仕入先CD]  ";
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['flagRefineOnlyKigyo']) {
-            $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        if ($criteria['isChoai']) {
+            $workComCode = $aspitSession->workComCode();
+            if ($criteria['flagRefineOnlyKigyo']) {
+                $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
+            } else {
+                $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
+            }
+            $stmt->bindIntValue('choaiShiiresakiCode', $workComCode);
         } else {
-            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            if ($criteria['flagRefineOnlyKigyo']) {
+                $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            } else {
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            }
         }
         $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
         $stmt->bindIntValue('codeTo', $criteria['codeTo']);
