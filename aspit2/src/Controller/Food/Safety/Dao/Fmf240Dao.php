@@ -2433,10 +2433,10 @@ SQL;
                     $message = "お問い合わせにつきましては、株式会社アスピットまでお願いいたします。";
                     break;
                 case 13:
-                    $message = "お問い合わせ先：アスピット　□□（電話番号）";
+                    $message = "お問い合わせ先：アスピット　0120-997-831";
                     break;
                 case 14:
-                    $message = "メールでのお問い合わせ　××（メールアドレス）";
+                    $message = "メールでのお問い合わせ　aspit.ml@f-aspit.com";
                     break;
                 case 2:
                 case 4:
