@@ -2384,72 +2384,56 @@ VALUES (
       'FMF240'
     , :mailAddress
     , :rowNumber
-    , :kigyoNameTo
+    , :kigyoNameFrom
     , :message
     , '0'
 );
 SQL;
 
-        //登録
+        if ($postList['shoninOrder'] === Null) {
+            //自社内
+            $shoninOrder = $postList['shoninUserFrom'];
+        } else {
+            //承認依頼先
+            $shoninOrder = $postList['kigyoNameFrom'];
+        }
+
+        $message = <<<MESSAGE
+【食の安心情報】未承認状態の商品に対して承認依頼がありました
+{$postList['kigyoNameTo']} 御中
+
+いつも『食の安心情報サービス』をご利用いただきありがとうございます。
+
+{$shoninOrder}様より、商品の承認依頼がございました。
+
+※承認処理については、『商品情報承認一覧』にて行ってください。
+
+詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。
+
+お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
+
+お問い合わせ先：アスピット　0120-997-831
+メールでのお問い合わせ　aspit.ml@f-aspit.com
+MESSAGE;
+
         $count = 0;
-        for ($i = 0; $i <= 14; $i++) {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('mailAddress', $postList['mailAddress']);
-            if ($i === 14) {
+        $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
+        $messageList = explode("\n", $message);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('mailAddress', $postList['mailAddress']);
+        $stmt->bindStrValue('kigyoNameFrom', $postList['kigyoNameFrom']);
+
+        for ($i = 0; $i < count($messageList); $i++) {
+            $stmt->bindStrValue('message', $messageList[$i]);
+            if ($i === count($messageList) - 1) {
                 $stmt->bindIntValue('rowNumber', 99999);
             } else {
                 $stmt->bindIntValue('rowNumber', $i);
             }
-            $stmt->bindStrValue('kigyoNameTo', $postList['kigyoNameTo']);
-
-            $message = '';
-            switch ($i) {
-                case 0:
-                    $message = "【食の安心情報】未承認状態の商品に対して承認依頼がありました";
-                    break;
-                case 1:
-                    $message = $postList['kigyoNameTo'] . " 御中";
-                    break;
-                case 3:
-                    $message = "いつも『食の安心情報サービス』をご利用いただきありがとうございます。";
-                    break;
-                case 5:
-                    if ($postList['shoninOrder'] === Null) {
-                        //自社内
-                        $message = $postList['shoninUserFrom'] . "様より、商品の承認依頼がございました。";
-                    } else {
-                        //承認依頼先
-                        $message = $postList['kigyoNameFrom'] . "様より、商品の承認依頼がございました。";
-                    }
-                    break;
-                case 7:
-                    $message = "※承認処理については、『商品情報承認一覧』にて行ってください。";
-                    break;
-                case 9:
-                    $message = "詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。";
-                    break;
-                case 11:
-                    $message = "お問い合わせにつきましては、株式会社アスピットまでお願いいたします。";
-                    break;
-                case 13:
-                    $message = "お問い合わせ先：アスピット　0120-997-831";
-                    break;
-                case 14:
-                    $message = "メールでのお問い合わせ　aspit.ml@f-aspit.com";
-                    break;
-                case 2:
-                case 4:
-                case 6:
-                case 8:
-                case 10:
-                case 12:
-                    break;
-            }
-            $stmt->bindStrValue('message', $message);
             $count += $stmt->executeSql();
         }
-
 
         //登録処理
         return $count;
