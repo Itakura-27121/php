@@ -103,7 +103,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch_loadLayerTenpoSetting":
                 //検索（要求部その他）
-                asOnClick_loadTenpoSetting();
+                asOnClick_loadTenpoSettingMeisai();
                 break;
             case "loadTenpoSettingMeisai_first":
             case "footer_loadTenpoSettingMeisai_first":
@@ -168,6 +168,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
+    //明細部：会員様コード・ユーザ名押下時
+    $(document).on("click", "#detailTable_loadUserMeisai .link-text", function () {
+        const userId = $(this).data("userId");
+        asOnClick_loadLayerTenpoSetting();
+    });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadUserMeisai_page, #loadUserMeisai_limit", function () {
         //明細上部から明細下部へセレクトボックスの値を同期
@@ -557,93 +562,6 @@ function as_loadUserMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（ユーザ明細画面）
-
-/**
- * loadUserMeisai用のスクロール時処理
- */
-function asScroll_loadUserMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadUserMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadUserMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadUserMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadUserMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadUserMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadUserMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadUserMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadUserMeisai");
-    const $endBlock = $("#endBlock_loadUserMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadUserMeisai_forAppend", url: URL_LOAD_USER_MEISAI_FOR_APPEND, data: vData, success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadUserMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadUserMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }, error: () => {
-            as_loadUserMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadUserMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadUserMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region loadLayerTenpoSetting用の関数（店舗設定レイヤー）
@@ -666,56 +584,6 @@ function asOnClick_loadLayerTenpoSetting() {
 
     //レイヤ表示
     as_loadLayerTenpoSetting(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerTenpoSetting() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerTenpoSetting");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerTenpoSetting");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerTenpoSetting");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerTenpoSetting");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerTenpoSetting");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -771,10 +639,6 @@ function asOnClick_loadTenpoSettingMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadTenpoSettingMeisai()) {
-        return;
-    }
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -783,7 +647,6 @@ function asOnClick_loadTenpoSettingMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
     //検索実行
     as_loadTenpoSettingMeisai(aspit.getFormData(searchForm, null, null));
@@ -1019,93 +882,6 @@ function as_loadTenpoSettingMeisai_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
-
-//region スマートフォンの場合のみ有効な関数（店舗設定レイヤー明細）
-
-/**
- * loadTenpoSettingMeisai用のスクロール時処理
- */
-function asScroll_loadTenpoSettingMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadTenpoSettingMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadTenpoSettingMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadTenpoSettingMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadTenpoSettingMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadTenpoSettingMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadTenpoSettingMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadTenpoSettingMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadTenpoSettingMeisai");
-    const $endBlock = $("#endBlock_loadTenpoSettingMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadTenpoSettingMeisai_forAppend", url: URL_LOAD_TENPO_SETTING_MEISAI_FOR_APPEND, data: vData, success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadTenpoSettingMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadTenpoSettingMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }, error: () => {
-            as_loadTenpoSettingMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadTenpoSettingMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadTenpoSettingMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
 
 //endregion
 
