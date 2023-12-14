@@ -43,6 +43,10 @@ use App\View\AspitFoodView;
                         <div class="inner-border-box">
                             <div><?= $this->AspitFood->checkbox('selectAll', []); ?>全選択</div>
                             <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'pits']); ?>
+                                <span>PITS項目</span>
+                            </div>
+                            <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'business_basic']); ?>
                                 <span>業務用商品（基本）</span>
                             </div>
@@ -65,10 +69,6 @@ use App\View\AspitFoodView;
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'category_none']); ?>
                                 <span>カテゴリーなし</span>
-                            </div>
-                            <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'pits']); ?>
-                                <span>PITS項目</span>
                             </div>
                         </div>
 
