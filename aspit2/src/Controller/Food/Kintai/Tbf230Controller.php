@@ -47,6 +47,7 @@ use Cake\Http\Response;
  * @version  Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  * @version  Rev 23.01.16 V2A9-450 レスポンス向上対応 第2フェーズ by 田坂
  * @version  Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
+ * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -977,12 +978,16 @@ class Tbf230Controller extends BaseAspitKintaiController
         $request = $this->request->getData();
         $dao = new Tbf230Dao($this);
 
+        //マスタ取得
+        $gps = $dao->selectGpsMasterData($request['hidKigyoCode'], $request['hidTenpoCode'], false);
+
         // GPSの値の調整
         $request = $request
-            + ["labelGpsMasterLatitude"     => $dao->convertGpsString($request['hidGpsMasterLatitude'])
-                , "labelGpsMasterLongitude" => $dao->convertGpsString($request['hidGpsMasterLongitude'])
+            + ["labelGpsMasterLatitude"     => $dao->convertGpsString($gps['緯度'])
+                , "labelGpsMasterLongitude" => $dao->convertGpsString($gps['経度'])
                 , "labelGpsLatitude"        => $dao->convertGpsString($request['hidGpsLatitude'])
                 , "labelGpsLongitude"       => $dao->convertGpsString($request['hidGpsLongitude'])
+                , "inputGpsMasterRange"       => $gps['使用許可範囲']
             ];
 
         $this->set(compact('request'));

@@ -70,7 +70,7 @@ use App\View\AspitFoodView;
                     <tr>
                         <th>許可範囲</th>
                         <td>
-                            半径<?= $this->AspitFood->text('inputAllowAreaRange', 4, ['id' => 'inputAllowAreaRange', 'class' => 'numeric-4', 'val' => $request['hidGpsMasterRange']]); ?>
+                            半径<?= $this->AspitFood->text('inputAllowAreaRange', 4, ['id' => 'inputAllowAreaRange', 'class' => 'numeric-4', 'val' => $request['inputGpsMasterRange']]); ?>
                             m
                             現在：誤差<span class="now-label" id="labelGpsDiff"><?= h($request['hidGpsDiff']) ?></span>m
                         </td>
