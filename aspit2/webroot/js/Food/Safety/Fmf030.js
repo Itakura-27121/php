@@ -264,11 +264,16 @@ function afOnloadOnce() { // jshint ignore:line
         const makerPrivateCode = $(this).closest("tr").find("input[name='makerPrivateCode']").val();
         const janCode = $(this).closest("tr").find("input[name='janCode']").val();
         const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
+        const kigyoRelationFlg = $(this).closest("tr").find("input[name='kigyoRelationFlg']").val();
         let shohinInfoGyoshaCode;
-        if (fdbFlg === "1") {
+        //ログイン企業CDをセット
+        shohinInfoGyoshaCode = GYOSHA_CODE;
+        if (kigyoRelationFlg !== 1 && fdbFlg === "1") {
+            //企業関連ﾌﾗｸﾞが1ではない かつ fdbﾌﾗｸﾞが1の場合
             shohinInfoGyoshaCode = 0;
-        } else {
-            shohinInfoGyoshaCode = GYOSHA_CODE;
+        } else if (kigyoRelationFlg) {
+            //企業関連ﾌﾗｸﾞが存在する(企業ログインである)場合、kigyoCode(食材の業者CD)をセットする
+            shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='kigyoCode']").val();
         }
 
         const xData = {
@@ -278,6 +283,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": "",
             "hidePriceFlg": "",
+            "kigyoRelationFlg": kigyoRelationFlg,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
@@ -425,6 +431,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": hideQualityFlg,
             "hidePriceFlg": hidePriceFlg,
+            "kigyoRelationFlg": 0,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
@@ -1629,8 +1636,13 @@ function asOnClick_openWindowFmf020(vData) {
     openWindowFmf020Form.commonShohinCode.value = vData.commonShohinCode;
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
-    openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
-    openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+    if (vData.kigyoRelationFlg === 1) {
+        //企業側で関連付けた商品の場合は企業CDをセットして渡す
+        openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+    } else {
+        //それ以外の場合は業者CDをセット
+        openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+    }
 
     openWindowFmf020Form.submit();
 }
