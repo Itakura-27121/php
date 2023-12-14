@@ -10,7 +10,7 @@
 /*global URL_LOAD_LAYER_DOWNLOAD_HISTORY: false */
 /*global URL_LOAD_LAYER_SHONIN_HISTORY: false */
 /*global URL_LOAD_LAYER_POST_MAIL: false */
-/*global URL_POST_MAIL: false */
+/*global URL_INSERT_MAIL: false */
 /*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -1582,7 +1582,7 @@ function asOnClick_postMail() {
         if (confirm("送信します。よろしいですか？")) {
             isModified_meisaiForm = false;
 
-            postMail(aspit.getFormData(meisaiForm, null, null));
+            as_insertMailRecords(aspit.getFormData(meisaiForm, null, null));
         }
     }
 
@@ -1594,7 +1594,7 @@ function asOnClick_postMail() {
  *
  * @param vData 送信フォームデータ
  */
-function postMail(vData) {
+function as_insertMailRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
@@ -1603,7 +1603,7 @@ function postMail(vData) {
     // Ajax呼び出し
     aspit.ajaxJSON({
         name: "postMail",
-        url: URL_POST_MAIL,
+        url: URL_INSERT_MAIL,
         data: vData,
         success: function () {
         },
