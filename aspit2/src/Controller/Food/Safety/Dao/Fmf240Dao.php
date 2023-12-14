@@ -2423,7 +2423,7 @@ MESSAGE;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('mailAddress', $postList['mailAddress']);
-        $stmt->bindStrValue('kigyoNameTo', $postList['kigyoNameTo']);
+        $stmt->bindStrValue('kigyoNameFrom', $postList['kigyoNameFrom']);
 
         for ($i = 0; $i < count($messageList); $i++) {
             $stmt->bindStrValue('message', $messageList[$i]);
