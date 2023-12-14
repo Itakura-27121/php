@@ -150,20 +150,21 @@ function afOnloadOnce() { // jshint ignore:line
         const userId = $(this).data("userId");
         asOnClick_loadLayerInsert_2(userId);
     });
-    //明細部上部：ページ指定・表示件数変更<select>の変更イベント
+    //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisai_bottom_page").val($("#loadMeisai_page").val());
+        $("#loadMeisai_bottom_limit").val($("#loadMeisai_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
-    //明細部上部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
-        this.prevValue = this.value;
-    });
-    //明細部下部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
+        //明細下部から明細上部へセレクトボックスの値を同期
+        $("#loadMeisai_page").val($("#loadMeisai_bottom_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
-    //明細部下部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
+    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit, #loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
         this.prevValue = this.value;
     });
     //明細部フォーム：編集フラグの有効可

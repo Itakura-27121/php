@@ -47,7 +47,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">営業所名</td>
                     <td class="cell-criteria-field" colspan="2">
                         <?php if ($userData): ?>
-                            <?= ($userData['店舗名称']) ? h($userData['店舗名称']) : '営業所なし'; ?>
+                            <?= ($userData['店舗名称']) ?? '営業所なし'; ?>
                         <?php else: ?>
                             <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]) ?>
                         <?php endif; ?>
