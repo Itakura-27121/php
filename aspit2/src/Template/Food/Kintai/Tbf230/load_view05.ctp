@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  *
  * @version Rev 18.3.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
+ * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  *
  */
 ?>
@@ -69,7 +70,7 @@ use App\View\AspitFoodView;
                     <tr>
                         <th>許可範囲</th>
                         <td>
-                            半径<?= $this->AspitFood->text('inputAllowAreaRange', 4, ['id' => 'inputAllowAreaRange', 'class' => 'numeric-4', 'val' => $request['hidGpsMasterRange']]); ?>
+                            半径<?= $this->AspitFood->text('inputAllowAreaRange', 4, ['id' => 'inputAllowAreaRange', 'class' => 'numeric-4', 'val' => $request['inputGpsMasterRange']]); ?>
                             m
                             現在：誤差<span class="now-label" id="labelGpsDiff"><?= h($request['hidGpsDiff']) ?></span>m
                         </td>
@@ -88,7 +89,7 @@ use App\View\AspitFoodView;
                 <div class="c-popup-form-button">
                     <ul class="c-popup-form-button_items">
                         <li class="c-popup-form-button_item">
-                            <button type="button" id="actionChangePassword"
+                            <button type="button" id="actionUpdateGps"
                                     class="request-action-button text-button c-popup-button c-popup-button--type_submit">
 											<span class="c-popup-button_cell">
 												<span class="c-popup-button_name">登　録</span>
@@ -96,7 +97,7 @@ use App\View\AspitFoodView;
                             </button>
                         </li>
                         <li class="c-popup-form-button_item">
-                            <button type="button" id="actionDeletePassword"
+                            <button type="button" id="actionDeleteGps"
                                     class="request-action-button text-button c-popup-button">
 											<span class="c-popup-button_cell">
 												<span class="c-popup-button_name">現設定の削除</span>
