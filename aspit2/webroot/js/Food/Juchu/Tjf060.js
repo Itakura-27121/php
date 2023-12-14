@@ -385,10 +385,10 @@ function afOnloadOnce() { // jshint ignore:line
                 return dfd.promise();
             };
             const eigyoshoCriteriaFactory = function () {
-                return {"existHacchuGroup": 1};
+                return {"appendZeroValue": 1};
             };
             dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, DEFAULT_EIGYOSHO_CODE, false, [{
-                value: "0", text: "選択無し"
+                value: "-1", text: "選択無し"
             }]);
         } else {
             dfd_useHacchuGroup = aspit.createDummyDeferred();
@@ -424,7 +424,7 @@ function afOnloadOnce() { // jshint ignore:line
                 return {"isChoai": 1, "shiiresakiCode": $("#juchuShiiresaki").val()};
             };
             dfd_juchuEigyosho = aspit.createSelectboxDeferred("eigyosho", "#juchuEigyosho", "code", "name", juchuEigyoshoCriteriaFactory, DEFAULT_JUCHU_EIGYOSHO_CODE, false, [{
-                value: "0", text: "選択無し"
+                value: "-1", text: "選択無し"
             }]);
         } else {
             dfd_juchuShiiresaki = aspit.createDummyDeferred();
