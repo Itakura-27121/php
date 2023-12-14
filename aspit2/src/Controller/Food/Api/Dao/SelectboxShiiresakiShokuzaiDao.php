@@ -38,6 +38,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.9.18  No.18_015 軽減税率対応(s-57) 「disableAddedDelivery」を追加 by 吉村
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
  * @version  Rev 23.5.30  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 仕入先食材取得SQLの店舗毎単価対応 by 廣瀬
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 「isRebate」「isChoai」「choaiShiiresakiCode」を追加 by 廣瀬
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -66,6 +67,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                        'nouhinDate'              => '納品日',
      *                        'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
      *                        'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
+     *                        'isRebate'                => '0 or 1（リベート伝票の場合1）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -108,6 +110,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                               'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
      *                               'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                               'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
+     *                               'isRebate'                => '0 or 1（リベート伝票の場合1）',
      *                               'labelType'               => '返却ラベル形式 name：名称 codeName：（コード）名称',
      *                               'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                               'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
@@ -190,6 +193,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                         'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
      *                         'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                         'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
+     *                         'isRebate'                => '0 or 1（リベート伝票の場合1）',
      *                         'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                         'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
      *                         'searchShiiresakiShokuzai_codeFrom'                        => '仕入先食材コード(From)',
@@ -223,6 +227,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
             'excludeDaibunruiDeleted'                                  => '',
             'includePlanToDelete'                                      => '',
             'disableAddedDelivery'                                     => false,
+            'isRebate'                                                 => 0,
             'searchShiiresakiShokuzai_daibunrui'                       => '',
             'searchShiiresakiShokuzai_chubunrui'                       => '',
             'searchShiiresakiShokuzai_codeFrom'                        => '',
@@ -556,6 +561,7 @@ SQL;
             'hacchuAmountLimit'    => false,
             'perTenpo'             => true,
             'disableAddedDelivery' => $criteria['disableAddedDelivery'],
+            'isRebate'             => $criteria['isRebate'],
         ];
         $replace = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
         $sql = str_replace($search, $replace, $sql);
@@ -694,6 +700,13 @@ SQL_PARTS;
         if (!$criteria['includePlanToDelete']) {
             $sql .= " AND 店舗使用食材.[削除予定日付] = '9999/99/99'";
             $sql .= " AND 店舗使用食材.[業者削除予定日付] = '9999/99/99'";
+        }
+
+        //リベート食材
+        if ($criteria['isRebate']) {
+            $sql .= " AND 店舗使用食材.[食材ID] IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
+        } else {
+            $sql .= " AND 店舗使用食材.[食材ID] NOT IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
         }
 
         //ORDER BY句
