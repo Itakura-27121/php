@@ -19,7 +19,7 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadUserMeisai" class="flexbox-space-between">
+    <div id="headerArea_loadUserMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadUserMeisai_'); ?>
     </div>
     <div id="detailArea_loadUserMeisai">
@@ -59,8 +59,8 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
-    <div id="paginationArea_loadUserMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadUserMeisai_'); ?>
+    <div id="footerArea_loadUserMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadUserMeisai_'); ?>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>

@@ -70,8 +70,8 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
-    <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
+    <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
     </div>
     <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
@@ -85,6 +85,11 @@ use App\View\AspitFoodView;
         <div class="color">
             <div class="color-sample tenpo-color"></div>
             <span class="color-description">：店舗（参照可能設定不可）</span>
+        </div>
+    </div>
+    <div class="flexbox-flex-end">
+        <div class="text-button command-important command-button" id="actionUpdate_loadTenpoSetting">
+            更新
         </div>
     </div>
 
