@@ -732,7 +732,7 @@ function asOnClick_loadMeisai() {
         aspit.saveCookie("radioShoninUser_shonin", $("[name=radioShoninUser]:checked").val());
         aspit.saveCookie("sequence_shonin", $("[name=sequence]:checked").val());
 
-        as_loadMeisaiShonin(aspit.getFormData(searchForm, null, null));
+        asLoadMeisaiShonin(aspit.getFormData(searchForm, null, null));
     } else {
         //承認履歴タブ
 
@@ -753,7 +753,7 @@ function asOnClick_loadMeisai() {
         aspit.saveCookie("radioShoninUser_history", $("[name=radioShoninUser]:checked").val());
         aspit.saveCookie("sequence_history", $("[name=sequence]:checked").val());
 
-        as_loadMeisaiHistory(aspit.getFormData(searchForm, null, null));
+        asLoadMeisaiHistory(aspit.getFormData(searchForm, null, null));
     }
 }
 
@@ -867,7 +867,7 @@ function asStartPagination_loadMeisaiShonin(vObj, vPaginatorName) {
     }
 
     //検索実行
-    as_loadMeisaiShonin(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    asLoadMeisaiShonin(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
 
 /**
@@ -889,7 +889,7 @@ function afValidateMeisai_loadMeisaiShonin() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadMeisaiShonin(vData) {
+function asLoadMeisaiShonin(vData) {
 
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -899,24 +899,24 @@ function as_loadMeisaiShonin(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer",
-        name: "as_loadMeisaiShonin",
+        name: "asLoadMeisaiShonin",
         url: URL_LOAD_MEISAI_SHONIN,
         data: vData,
-        success: as_loadMeisaiShonin_success,
-        error: as_loadMeisaiShonin_error,
-        complete: as_loadMeisaiShonin_complete
+        success: asLoadMeisaiShonin_success,
+        error: asLoadMeisaiShonin_error,
+        complete: asLoadMeisaiShonin_complete
     });
 
 }
 
 /**
- * as_loadMeisaiShoninの成功時処理。
+ * asLoadMeisaiShoninの成功時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiShonin_success(responseText, textStatus, jqXHR) {
+function asLoadMeisaiShonin_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisaiShonin").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
@@ -937,13 +937,13 @@ function as_loadMeisaiShonin_success(responseText, textStatus, jqXHR) {
 }
 
 /**
- * as_loadMeisaiShoninのエラー時処理。
+ * asLoadMeisaiShoninのエラー時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiShonin_error(responseText, textStatus, jqXHR) {
+function asLoadMeisaiShonin_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
 }
@@ -956,7 +956,7 @@ function as_loadMeisaiShonin_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 
-function as_loadMeisaiShonin_complete(responseText, textStatus, jqXHR) {
+function asLoadMeisaiShonin_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
@@ -1018,7 +1018,7 @@ function updateCheckbox(vData) {
         },
         complete: function () { // 共通後処理
             //明細再表示
-            as_loadMeisaiShonin(aspit.getFormData(searchForm, null, null));
+            asLoadMeisaiShonin(aspit.getFormData(searchForm, null, null));
 
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1039,13 +1039,13 @@ function updateCheckbox_success(json) {
         case CODE_SUCCESSFUL:
             vMessage = "承認が終了しました。";
             //レイヤ表示
-            as_loadLayerShoninHistory(aspit.getFormData(null, null, null));
+            asLoadLayerShoninHistory(aspit.getFormData(null, null, null));
 
             //承認実行後、レイヤを閉じたとき検索を実行するフラグ
             $("#autoSearchFlag").val("1");
             // 待ち合わせ（初回は10秒）
             setTimeout(function () {
-                as_waitShonin(json);
+                asWaitShonin(json);
             }, 10000);
             break;
         case CODE_NO_RECORD:
@@ -1073,13 +1073,13 @@ function updateCheckbox_success(json) {
  * @property {string} batchId
  * @property {string} fileName
  */
-function as_waitShonin(jsonOfPdf) {
+function asWaitShonin(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         let xMergeData = [{"name": "batchId", "value": jsonOfPdf.batchId}, {"name": "shoriId", "value": jsonOfPdf.shoriId}];
         let xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "as_waitShonin",
+            name: "asWaitShonin",
             url: URL_WAIT_SHONIN,
             data: xData,
             success: function (json) { // 正常系処理
@@ -1089,10 +1089,10 @@ function as_waitShonin(jsonOfPdf) {
                         //待ち合わせ続行
                         window.setTimeout(function () {
                             //毎秒更新チェック
-                            as_waitShonin(jsonOfPdf);
+                            asWaitShonin(jsonOfPdf);
                         }, 1000);
                     } else {
-                        as_loadLayerShoninHistory(aspit.getFormData(null, null, null), true);
+                        asLoadLayerShoninHistory(aspit.getFormData(null, null, null), true);
                     }
                 }
             }, error: function () { // Ajaxエラー時処理
@@ -1303,7 +1303,7 @@ function asStartPagination_loadMeisaiHistory(vObj, vPaginatorName) {
         return;
     }
     //検索実行
-    as_loadMeisaiHistory(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    asLoadMeisaiHistory(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
 
 /**
@@ -1322,7 +1322,7 @@ function afValidateMeisai_loadMeisaiHistory() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadMeisaiHistory(vData) {
+function asLoadMeisaiHistory(vData) {
 
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1334,23 +1334,23 @@ function as_loadMeisaiHistory(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer",
-        name: "as_loadMeisaiHistory",
+        name: "asLoadMeisaiHistory",
         url: URL_LOAD_MEISAI_HISTORY,
         data: vData,
-        success: as_loadMeisaiHistory_success,
-        error: as_loadMeisaiHistory_error,
-        complete: as_loadMeisaiHistory_complete
+        success: asLoadMeisaiHistory_success,
+        error: asLoadMeisaiHistory_error,
+        complete: asLoadMeisaiHistory_complete
     });
 }
 
 /**
- * as_loadMeisaiHistoryの成功時処理。
+ * asLoadMeisaiHistoryの成功時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiHistory_success(responseText, textStatus, jqXHR) {
+function asLoadMeisaiHistory_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisaiHistory").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
@@ -1373,25 +1373,25 @@ function as_loadMeisaiHistory_success(responseText, textStatus, jqXHR) {
 }
 
 /**
- * as_loadMeisaiHistoryのエラー時処理。
+ * asLoadMeisaiHistoryのエラー時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiHistory_error(responseText, textStatus, jqXHR) {
+function asLoadMeisaiHistory_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
- * as_loadMeisaiHistoryの完了時処理。
+ * asLoadMeisaiHistoryの完了時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiHistory_complete(responseText, textStatus, jqXHR) {
+function asLoadMeisaiHistory_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
@@ -1412,7 +1412,7 @@ function asOnClick_kickExeDownload() {
     }
 
     //ダウンロード用Exe起動処理要求
-    as_kickExeDownload(aspit.getFormData(searchForm, null, null));
+    asKickExeDownload(aspit.getFormData(searchForm, null, null));
 }
 
 /**
@@ -1433,7 +1433,7 @@ function afValidate_kickExeDownload() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_kickExeDownload(vData) {
+function asKickExeDownload(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //検索条件入力部非表示化
@@ -1442,13 +1442,13 @@ function as_kickExeDownload(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_kickExeDownload", url: URL_KICK_EXE_DOWNLOAD, data: vData, success: json => { // 正常系処理
+        name: "asKickExeDownload", url: URL_KICK_EXE_DOWNLOAD, data: vData, success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //履歴レイヤを表示
-                as_loadLayerDownloadHistory(aspit.getFormData(null, null, null), "download", true);
+                asLoadLayerDownloadHistory(aspit.getFormData(null, null, null), "download", true);
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
-                    as_waitDownload(json);
+                    asWaitDownload(json);
                 }, 10000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1480,12 +1480,12 @@ function as_kickExeDownload(vData) {
  * @property {string} shoriId
  * @property {string} batchId
  */
-function as_waitDownload(jsonOfWaiting) {
+function asWaitDownload(jsonOfWaiting) {
     //待ち合わせ
     const xMergeData = [{"name": "shoriId", "value": jsonOfWaiting.shoriId}, {"name": "batchId", "value": jsonOfWaiting.batchId}];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
-        name: "as_waitDownload", url: URL_WAIT_DOWNLOAD, data: xData, success: json => { // 正常系処理
+        name: "asWaitDownload", url: URL_WAIT_DOWNLOAD, data: xData, success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
                     if (json.status > 0) {
@@ -1493,12 +1493,12 @@ function as_waitDownload(jsonOfWaiting) {
                     }
                     //毎秒更新チェック
                     setTimeout(() => {
-                        as_waitDownload(jsonOfWaiting);
+                        asWaitDownload(jsonOfWaiting);
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
                     let open = $("#tabArea_loadLayerDownloadHistory div.criteria-tab-item-on").data("tabType");
-                    as_loadLayerDownloadHistory(aspit.getFormData(null, null, null), open, false);
+                    asLoadLayerDownloadHistory(aspit.getFormData(null, null, null), open, false);
                 }
             }
         }, error: () => { // Ajaxエラー時処理
@@ -1535,7 +1535,7 @@ function asOnClick_loadLayerPostMail() {
     }];
 
     //レイヤ表示
-    as_loadLayerPostMail(aspit.getFormData(null, xMergeData, null));
+    asLoadLayerPostMail(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1543,7 +1543,7 @@ function asOnClick_loadLayerPostMail() {
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadLayerPostMail(vData) {
+function asLoadLayerPostMail(vData) {
     let xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1553,7 +1553,7 @@ function as_loadLayerPostMail(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel1Container",
-        name: "as_loadLayerPostMail",
+        name: "asLoadLayerPostMail",
         url: URL_LOAD_LAYER_POST_MAIL,
         data: vData, success: function () {
             //レイヤを初期化して表示
@@ -1587,7 +1587,7 @@ function asOnClick_postMail() {
         if (confirm("送信します。よろしいですか？")) {
             isModified_meisaiForm = false;
 
-            as_insertMailRecords(aspit.getFormData(meisaiForm, null, null));
+            asInsertMailRecords(aspit.getFormData(meisaiForm, null, null));
         }
     }
 
@@ -1599,7 +1599,7 @@ function asOnClick_postMail() {
  *
  * @param vData 送信フォームデータ
  */
-function as_insertMailRecords(vData) {
+function asInsertMailRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
@@ -1626,7 +1626,7 @@ function as_insertMailRecords(vData) {
                 "name": "resultMessage",
                 "value": resultMessage
             }];
-            as_loadLayerPostMail(aspit.getFormData(meisaiForm, xMergeData, null));
+            asLoadLayerPostMail(aspit.getFormData(meisaiForm, xMergeData, null));
 
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1665,7 +1665,7 @@ function asOnClick_loadLayerDownloadHistory() {
     isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadLayerDownloadHistory(aspit.getFormData(null, null, null));
+    asLoadLayerDownloadHistory(aspit.getFormData(null, null, null));
 }
 
 /**
@@ -1675,7 +1675,7 @@ function asOnClick_loadLayerDownloadHistory() {
  * @param {string} open         初期表示タブ
  * @param {bool}   isProcessing 処理中フラグ
  */
-function as_loadLayerDownloadHistory(vData, open, isProcessing) {
+function asLoadLayerDownloadHistory(vData, open, isProcessing) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1683,7 +1683,7 @@ function as_loadLayerDownloadHistory(vData, open, isProcessing) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container", name: "as_loadLayerDownloadHistory", url: URL_LOAD_LAYER_DOWNLOAD_HISTORY, data: vData, success: () => {
+        selector: "#layerLevel1Container", name: "asLoadLayerDownloadHistory", url: URL_LOAD_LAYER_DOWNLOAD_HISTORY, data: vData, success: () => {
             const resultCode = $("#resultCode_loadLayerDownloadHistory").val() - 0;
             initialize_loadLayerDownloadHistory(resultCode, open, isProcessing);
         }, error: () => {
@@ -1728,7 +1728,7 @@ function initialize_loadLayerDownloadHistory(resultCode, open, isProcessing) {
                     if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadLayerDownloadHistory").val()) {
                         const open = $("#tabArea_loadLayerDownloadHistory div.criteria-tab-item-on").data("tabType");
                         const progress = !$("#progressMessage_loadLayerDownloadHistory").hasClass("display-none");
-                        as_loadLayerDownloadHistory(aspit.getFormData(null, null, null), open, progress);
+                        asLoadLayerDownloadHistory(aspit.getFormData(null, null, null), open, progress);
                     }
                 })(openTimestamp), 60000);
             }
@@ -1783,7 +1783,7 @@ function asOnClick_loadLayerShoninHistory() {
     aspit.scrollTop();
 
     //レイヤ表示
-    as_loadLayerShoninHistory(aspit.getFormData(null, null, null));
+    asLoadLayerShoninHistory(aspit.getFormData(null, null, null));
 }
 
 /**
@@ -1791,7 +1791,7 @@ function asOnClick_loadLayerShoninHistory() {
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadLayerShoninHistory(vData) {
+function asLoadLayerShoninHistory(vData) {
     let xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1801,7 +1801,7 @@ function as_loadLayerShoninHistory(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel1Container",
-        name: "as_loadLayerShoninHistory",
+        name: "asLoadLayerShoninHistory",
         url: URL_LOAD_LAYER_SHONIN_HISTORY,
         data: vData, success: function () {
             let resultCode = $("#resultCode_loadLayerShoninHistory").val() - 0;
@@ -1815,7 +1815,7 @@ function as_loadLayerShoninHistory(vData) {
                     setTimeout(function () {
                         // 出力履歴レイヤを表示し続けているとき
                         if ($("#layerLevel1Container").css("display") === "block" && openTimestamp === $("#openTimestamp_loadLayerShoninHistory").val()) {
-                            as_loadLayerShoninHistory(aspit.getFormData(null, null, null));
+                            asLoadLayerShoninHistory(aspit.getFormData(null, null, null));
                         }
                     }, 60000);
                 }
