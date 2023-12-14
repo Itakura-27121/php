@@ -921,6 +921,7 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
     asChangeSelectBox_initialize();
+    asOnClickDenpyoType();
 
     //伝票金額計算
     calculateKingakuAndTax();
@@ -1583,9 +1584,17 @@ function afGet_returnMotoYM() {
  */
 function asOnClickDenpyoType() {
     $("#directDeliveryList, #directDelivery").prop("disabled", true);
-    if (!$("#denpyoTypeRow input[name=denpyoType]").prop("disabled") &&
-        $("#denpyoTypeRow input[name=denpyoType]:checked").val() === "1") {
-        //直送の場合
+    const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
+    let denpyoType = "0";
+    if (REQUEST_DATA_IS_MODIFY) {
+        denpyoType = $("#denpyoType").val();
+    } else {
+        if (!$("#denpyoTypeRow input[name=denpyoType]").prop("disabled")) {
+            denpyoType = $("#denpyoTypeRow input[name=denpyoType]:checked").val();
+        }
+    }
+    if (denpyoType === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+        //伝票種別が直送（仕入先登録）の場合
         $("#directDeliveryList").prop("disabled", false);
     }
     asOnChangeDirectDeliveryList();
@@ -1600,7 +1609,7 @@ function asOnChangeDirectDeliveryList() {
         //直送先名セレクトが空白の場合
         $("#directDelivery").prop("disabled", false);
     } else {
-        $("#directDelivery").prop("disabled", true);
+        $("#directDelivery").prop("disabled", true).val("");
     }
 }
 

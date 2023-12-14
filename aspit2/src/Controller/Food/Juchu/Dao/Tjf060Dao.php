@@ -306,6 +306,15 @@ SQL;
             '伝票制御区分'        => '',
             '違算ﾌﾗｸﾞ'            => '0',
             '企業CD_ｻﾌﾞMF'        => '0',
+            '仕入先営業所CD'      => '0',
+            '帳合仕入先CD'        => '0',
+            '帳合先名'            => '',
+            '伝票種別'            => Tjf060RequestData::DENPYO_TYPE_NORMAL,
+            '直送先名称'          => '',
+            '直送先郵便番号'      => '',
+            '直送先住所'          => '',
+            '直送先電話番号'      => '',
+            '直送備考'            => '',
         ];
     }
 
@@ -415,6 +424,7 @@ SQL;
      *
      * ・Tjf040から遷移した場合・・・・・・・・・S_入出荷予定伝票 関連から取得。
      * ・それ以外(Tjf050, Guf020)からの場合・・・S_売上伝票 関連から取得。
+     * ・TOHO関連情報（帳合仕入先CD,帳合先名,伝票種別,直送先名称,直送先郵便番号,直送先住所,直送先電話番号,直送備考）・・・S_ﾄｰﾎｰ発注伝票付加情報HFから取得
      *
      * @param bool   $fromTjf040        遷移元がTJF040の場合true
      * @param string $kigyoCode         企業CD
@@ -490,6 +500,14 @@ SELECT
  ,ISNULL([S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ], 0) AS [出荷確定ﾌﾗｸﾞ]
  ,CASE WHEN ISNULL([WORK_SUB_HF].[配送ﾊﾟﾀｰﾝCD], 0) = 0 THEN '基本配送' ELSE ISNULL([M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称], '') END AS [配送ﾊﾟﾀｰﾝ名称]
  ,ISNULL([M_発注ｺﾝﾄﾛｰﾙ].[使用開始日], '0000/00/00') AS [使用開始日]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD]
+ ,ISNULL(帳合仕入先.[仕入先略称], '') AS [帳合先名]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], 0) AS [伝票種別]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[直送先名称], '') AS [直送先名称]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[直送先郵便番号], '') AS [直送先郵便番号]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[直送先住所], '') AS [直送先住所]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[直送先電話番号], '') AS [直送先電話番号]
+ ,ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[直送備考], '') AS [直送備考]
 SQL;
         //引継情報によって取得項目を制御（3分岐）
         if ($isReturnOrDiffer) {
@@ -584,6 +602,12 @@ LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
 LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [S_仕入伝票ｻﾌﾞHF].[企業CD]
   AND [WORK_HF].[企業伝票番号] = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
+LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+  ON [WORK_HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+  AND [WORK_HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+LEFT JOIN [M_企業仕入先] AS 帳合仕入先 WITH(NOLOCK)
+  ON 帳合仕入先.[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+  AND 帳合仕入先.[仕入先CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD]
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [M_企業].[企業CD]
 LEFT JOIN [M_店舗] WITH(NOLOCK)
@@ -608,7 +632,6 @@ LEFT JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
 INNER JOIN [M_ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
   ON [M_ｺﾝﾄﾛｰﾙ].[ID] = 1
 PARTS;
-
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             //企業ユーザの場合
             $search = '0 AS [在庫管理制御ﾌﾗｸﾞ]';

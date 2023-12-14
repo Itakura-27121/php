@@ -38,6 +38,7 @@ use App\View\AspitFoodView;
  * @var string            $workBrcName
  * @var string            $showChoaiSaki
  * @var string            $showDenpyoType
+ * @var array             $directDeliveryList
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 修正(ロジック実装) by 村井
@@ -413,7 +414,12 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                 <tr>
                     <td class="criteria-cell-label">受注仕入先名</td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select('juchuShiiresaki', [], ['class' => 'width-full']); ?>
+                        <?php if ($requestMode->isModify()): ?>
+                            <?= h($headerData['仕入先略称']) ?>
+                            <?= $this->AspitFood->hidden('juchuShiiresaki', ['val' => $headerData['仕入先CD']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('juchuShiiresaki', [], ['class' => 'width-full']); ?>
+                        <?php endif; ?>
                     </td>
                     <td class="criteria-cell-label">受注営業所名</td>
                     <td class="cell-criteria-field">
@@ -423,36 +429,96 @@ $getIsanInfoClass = function (string $value1, string $value2) {
             <?php elseif ($showChoaiSaki): /* メーカー仕入先で、帳合の食材がある場合、帳合先名ラベルを表示する */ ?>
                 <tr>
                     <td class="criteria-cell-label">帳合先名</td>
-                    <td class="cell-criteria-field" colspan="3">
-                        <span id="choaiSakiName"></span>
-                        <?= $this->AspitFood->hidden('choaiSakiCode', ['val' => 0]); ?>
+                    <td class="cell-criteria-field" colspan="5">
+                        <span id="choaiSakiName"><?= h($headerData['帳合先名']) ?></span>
+                        <?= $this->AspitFood->hidden('choaiSakiCode', ['val' => $headerData['帳合仕入先CD']]); ?>
                     </td>
                 </tr>
             <?php endif; ?>
             <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
                 <tr id="denpyoTypeRow">
                     <td class="criteria-cell-label">伝票種別</td>
-                    <td class="cell-criteria-field" colspan="3">
-                        <?php
-                        $denpyoTypeList = [Tjf060RequestData::DENPYO_TYPE_NORMAL => '通常', Tjf060RequestData::DENPYO_TYPE_DIRECT => '直送'];
-                        if ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
-                            $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
+                    <?php
+                    $denpyoTypeList = [Tjf060RequestData::DENPYO_TYPE_NORMAL => '通常', Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI => '直送'];
+                    if ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
+                        $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
+                    }
+                    if ($requestMode->isModify()) {
+                        switch ($headerData['伝票種別']) {
+                            case Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO:
+                            case Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI:
+                                $colspanDenpyoType = '3';
+                                $denpyoTypeName = '直送';
+                                break;
+                            case Tjf060RequestData::DENPYO_TYPE_REBATE:
+                                $colspanDenpyoType = '5';
+                                $denpyoTypeName = 'リベート';
+                                break;
+                            default:
+                                $colspanDenpyoType = '5';
+                                $denpyoTypeName = '通常';
+                                break;
                         }
-                        ?>
-                        <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL, 'disabled' => true]); ?>
+                    } else {
+                        $colspanDenpyoType = '3';
+                        $denpyoTypeName = '';
+                    }
+                    ?>
+                    <td class="cell-criteria-field" colspan="<?= $colspanDenpyoType ?>>">
+                        <?php if ($requestMode->isModify()): ?>
+                            <?= h($denpyoTypeName) ?>
+                            <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL, 'disabled' => true]); ?>
+                        <?php endif; ?>
                     </td>
-                    <td class="criteria-cell-label">直送先名</td>
-                    <td class="cell-criteria-field">
-                        <div id="directDeliveryContainer">
-                            <div>
-                                <?= $this->AspitFood->select('directDeliveryList', [], ['class' => 'width-full', 'disabled' => true]); ?>
-                            </div>
-                            <div>
-                                <?= $this->AspitFood->text('directDelivery', 50, ['class' => 'width-full', 'disabled' => true, 'value' => '']); ?>
-                            </div>
-                        </div>
-                    </td>
+                    <?php if ($colspanDenpyoType === '3'): ?>
+                        <td class="criteria-cell-label">直送先名</td>
+                        <td class="cell-criteria-field">
+                            <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                                <?= h($headerData['直送先名称']) ?>
+                            <?php else: ?>
+                                <?php
+                                if (in_array($headerData['直送先名称'], $directDeliveryList)) {
+                                    $directDeliveryListValue = $headerData['直送先名称'];
+                                    $directDeliveryValue = '';
+                                } else {
+                                    $directDeliveryListValue = '';
+                                    $directDeliveryValue = $headerData['直送先名称'];
+                                }
+                                $directDeliveryOptions = ['' => ''] + array_combine($directDeliveryList, $directDeliveryList);
+                                ?>
+                                <div id="directDeliveryContainer">
+                                    <div>
+                                        <?= $this->AspitFood->select('directDeliveryList', $directDeliveryOptions, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryListValue]); ?>
+                                    </div>
+                                    <div>
+                                        <?= $this->AspitFood->text('directDelivery', 50, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryValue]); ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                    <?php endif; ?>
                 </tr>
+                <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                    <tr>
+                        <td class="criteria-cell-label">直送先住所</td>
+                        <td class="cell-criteria-field" colspan="3">
+                            <?= h($headerData['直送先郵便番号']) ?><br>
+                            <?= h($headerData['直送先住所']) ?>
+                        </td>
+                        <td class="criteria-cell-label">直送先TEL</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['直送先電話番号']) ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">直送備考</td>
+                        <td class="cell-criteria-field" colspan="5">
+                            <?= h($headerData['直送備考']) ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
             <?php endif; ?>
         <?php endif; ?>
     </table>
