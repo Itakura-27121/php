@@ -2259,8 +2259,14 @@ SQL;
         }
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
-            $sql = str_replace(',[更新日付]', ',[更新日付] ,[TBLFLG]', $sql);
-            $sql = str_replace(',:updateDateTime', ',:updateDateTime ,1', $sql);
+            $sql = str_replace(',[更新日付]', ', [更新日付], [TBLFLG]', $sql);
+            if ($kigyoCode === "0") {
+                //[M_FDB商品関連].[業者CD]が0の場合はTBLFLGを0(メーカー登録商品)
+                $sql = str_replace(',:updateDateTime', ',:updateDateTime, 0', $sql);
+            } else {
+                //[M_FDB商品関連].[業者CD]が0以外の場合はTBLFLGを1(企業登録商品)
+                $sql = str_replace(',:updateDateTime', ',:updateDateTime, 1', $sql);
+            }
         }
 
         $aspitSession = $this->getAspitSession();
