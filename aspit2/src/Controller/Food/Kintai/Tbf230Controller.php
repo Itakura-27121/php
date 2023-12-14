@@ -980,6 +980,12 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         //マスタ取得
         $gps = $dao->selectGpsMasterData($request['hidKigyoCode'], $request['hidTenpoCode'], false);
+        if ($gps['緯度'] === 0) {
+            $gps['緯度'] = '';
+        }
+        if ($gps['経度'] === 0) {
+            $gps['経度'] = '';
+        }
 
         // GPSの値の調整
         $request = $request
@@ -987,7 +993,7 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , "labelGpsMasterLongitude" => $dao->convertGpsString($gps['経度'])
                 , "labelGpsLatitude"        => $dao->convertGpsString($request['hidGpsLatitude'])
                 , "labelGpsLongitude"       => $dao->convertGpsString($request['hidGpsLongitude'])
-                , "inputGpsMasterRange"       => $gps['使用許可範囲']
+                , "inputGpsMasterRange"     => $gps['使用許可範囲']
             ];
 
         $this->set(compact('request'));
