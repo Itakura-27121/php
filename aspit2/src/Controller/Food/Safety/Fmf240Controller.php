@@ -638,6 +638,8 @@ class Fmf240Controller extends BaseAspitSafetyController
         $requestMailList = [];
         $requestData = $this->request->getData();
 
+        $resultMessage = $requestData["resultMessage"];
+
         try {
 
             $dao = new Fmf240Dao($this);
@@ -687,22 +689,20 @@ class Fmf240Controller extends BaseAspitSafetyController
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Fmf240Controller->insertMail：登録処理成功');
+                $this->logger->debug('Fmf240Controller->insertMail：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = "メール送信予約が完了しました。<br>※実際にメールが送信されるまでには、多少時間がかかります。";
             } else {
-                $this->logger->debug('Fmf240Controller->insertMail：登録対象データ無し');
+                $this->logger->debug('Fmf240Controller->insertMail：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Fmf240Controller->insertMail：登録処理エラー', $e);
+            $this->logger->error('Fmf240Controller->insertMail：更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
 
         //・結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode'));
     }
 
 

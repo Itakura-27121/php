@@ -1529,8 +1529,13 @@ function asOnClick_loadLayerPostMail() {
     }
     isModified_meisaiForm = false;
 
+    let xMergeData = [{
+        "name": "resultMessage",
+        "value": ""
+    }];
+
     //レイヤ表示
-    as_loadLayerPostMail(aspit.getFormData(null, null, null));
+    as_loadLayerPostMail(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1600,20 +1605,28 @@ function as_insertMailRecords(vData) {
     //メッセージを非表示
     asHideMainMessage();
 
+    let resultMessage = "";
+
     // Ajax呼び出し
     aspit.ajaxJSON({
         name: "postMail",
         url: URL_INSERT_MAIL,
         data: vData,
         success: function () {
+            resultMessage = "承認依頼メール送信が完了しました。\n※実際にメールが送信されるまでには、多少時間がかかります。";
         },
         error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            resultMessage = "承認依頼メール送信でエラーが発生しました。";
         },
         complete: function () { // 共通後処理
             //明細再表示
-            as_loadLayerPostMail(aspit.getFormData(meisaiForm, null, null));
+            let xMergeData = [{
+                "name": "resultMessage",
+                "value": resultMessage
+            }];
+            as_loadLayerPostMail(aspit.getFormData(meisaiForm, xMergeData, null));
 
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
