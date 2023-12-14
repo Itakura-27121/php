@@ -2384,7 +2384,7 @@ VALUES (
       'FMF240'
     , :mailAddress
     , :rowNumber
-    , :kigyoNameTo
+    , :kigyoNameFrom
     , :message
     , '0'
 );
