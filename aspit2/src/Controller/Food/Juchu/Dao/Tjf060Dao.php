@@ -605,9 +605,8 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
 LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [WORK_HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
-LEFT JOIN [M_企業仕入先] AS 帳合仕入先 WITH(NOLOCK)
-  ON 帳合仕入先.[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
-  AND 帳合仕入先.[仕入先CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD]
+LEFT JOIN [M_仕入先] AS 帳合仕入先 WITH(NOLOCK)
+  ON 帳合仕入先.[仕入先CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD]
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [M_企業].[企業CD]
 LEFT JOIN [M_店舗] WITH(NOLOCK)
