@@ -1378,7 +1378,7 @@ SELECT
  FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [送信ﾌﾗｸﾞ] = '0'
- AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] = 'FMP160' )
+ AND [ﾕｰｻﾞID] IN (:logonUserId , 'FMP160')
 SQL;
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[企業CD]","[業者CD]",$sql);
@@ -1417,7 +1417,7 @@ SELECT
  FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [送信ﾌﾗｸﾞ] = '0'
- AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] = 'FMP160' )
+ AND [ﾕｰｻﾞID] IN (:logonUserId , 'FMP160')
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -1724,41 +1724,56 @@ SQL;
     public function deleteRecordMailList(array $requestData):int
     {
         //SQL構築
-        $sql = <<<SQL
+
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            $sql = <<<SQL
 DELETE
 FROM
     [FD_ﾒｰﾙ送信ﾘｽﾄ]
 WHERE
     [送信ﾌﾗｸﾞ] = '0'
-    AND [ﾕｰｻﾞID] = :logonUserId
+    AND [ﾕｰｻﾞID] IN (:logonUserId , 'FMP160')
     AND [企業CD] = :kigyoCode
     AND [業者CD] = :targetCode
     AND [業者食材CD] = :gyoshaShokuzaiCode
     AND [業者食材名称] = :gyoshaShokuzaiName
 SQL;
-
-        if ($requestData['mode'] === 'delete_all') {
-            $sql = str_replace("AND [業者CD] = :targetCode", "", $sql);
-            $sql = str_replace("AND [業者食材CD] = :gyoshaShokuzaiCode", "", $sql);
-            $sql = str_replace("AND [業者食材名称] = :gyoshaShokuzaiName", "", $sql);
-        }
-
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]", "[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]", $sql);
-            $sql = str_replace("[企業CD] = :kigyoCode", "[業者CD] = :kigyoCode", $sql);
-            $sql = str_replace("AND [業者CD] = :targetCode", "AND [ﾒｰｶｰCD] = :targetCode", $sql);
+            if ($requestData['mode'] === 'delete_all') {
+                $sql = str_replace('AND [業者CD] = :targetCode', '', $sql);
+                $sql = str_replace('AND [業者食材CD] = :gyoshaShokuzaiCode', '', $sql);
+                $sql = str_replace('AND [業者食材名称] = :gyoshaShokuzaiName', '', $sql);
+            }
+        } else {
+            $sql = <<<SQL
+DELETE
+FROM
+    [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]
+WHERE
+    [送信ﾌﾗｸﾞ] = '0'
+    AND [ﾕｰｻﾞID] IN (:logonUserId , 'FMP160')
+    AND [業者CD] = :kigyoCode
+    AND [ﾒｰｶｰCD] = :targetCode
+    AND [業者食材CD] = :gyoshaShokuzaiCode
+    AND [業者食材名称] = :gyoshaShokuzaiName
+SQL;
+            if ($requestData['mode'] === 'delete_all') {
+                $sql = str_replace('AND [業者食材CD] = :gyoshaShokuzaiCode', '', $sql);
+                $sql = str_replace('AND [業者食材名称] = :gyoshaShokuzaiName', '', $sql);
+            }
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($requestData['mode'] === 'delete_single') {
-            if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            if ($requestData['mode'] === 'delete_single') {
                 $stmt->bindIntValue('targetCode', $requestData['targetCode']);
-            } else {
-                $stmt->bindIntValue('targetCode', $requestData['makerCode']);
             }
+        } else {
+            $stmt->bindIntValue('targetCode', $requestData['makerCode']);
+        }
+        if ($requestData['mode'] === 'delete_single') {
             $stmt->bindStrValue('gyoshaShokuzaiCode', $requestData['shokuzaiCode']);
             $stmt->bindStrValue('gyoshaShokuzaiName', $requestData['shokuzaiName']);
         }
@@ -1886,7 +1901,7 @@ SQL;
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
         // [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ステータスを更新
-        $this->updateSendFlg($createDateTime);
+        $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
 
         return $rowCount;
     }
@@ -1911,7 +1926,7 @@ SELECT
  WHERE [企業CD] = :kigyoCode
  AND [業者CD] = :targetCode
  AND [送信ﾌﾗｸﾞ] = '0'
- AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] = 'FMP160' )
+ AND [ﾕｰｻﾞID] IN (:logonUserId , 'FMP160')
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -2090,9 +2105,10 @@ SQL;
      * [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ﾌﾗｸﾞ更新処理。
      *
      * @param string $createDateTime 作成日時
+     * @param string $makerCode 依頼先ﾒｰｶｰCD(仕入先ログオン時のみ使用)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateSendFlg(string $createDateTime)
+    private function updateSendFlg(string $createDateTime, string $makerCode)
     {
         //SQL構築
         $sql = <<<SQL
@@ -2103,13 +2119,14 @@ SET
     , [更新日付] = :createDateTime_2
 WHERE
     [企業CD] = :kigyoCode
-    AND [ﾕｰｻﾞID] = :logonUserId
+    AND [ﾕｰｻﾞID] IN (:logonUserId , 'FMP160')
     AND [送信ﾌﾗｸﾞ] = '0'
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]","[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]",$sql);
-            $sql = str_replace("[企業CD]","[業者CD]",$sql);
+            $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]","[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]", $sql);
+            $sql = str_replace("[企業CD]","[業者CD]", $sql);
+            $sql .= ' AND [ﾒｰｶｰCD] = :makerCode';
         }
 
         //プリペアドステートメント
@@ -2118,6 +2135,9 @@ SQL;
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $stmt->bindIntValue('makerCode', $makerCode);
+        }
         //更新処理
         $stmt->executeSql();
     }

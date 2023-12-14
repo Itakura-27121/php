@@ -122,6 +122,10 @@
     border-left:none;
 }
 
+#paginationArea_loadMeisai_footer {
+    margin: 10px 0 30px 0;
+}
+
 /*endregion*/
 
 /*region loadMeisai_mail用 */
