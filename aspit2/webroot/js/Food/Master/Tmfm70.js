@@ -72,22 +72,22 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadUserMeisai();
                 break;
             case "loadUserMeisai_first":
-            case "footer_loadUserMeisai__first":
+            case "footer_loadUserMeisai_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "first");
                 break;
             case "loadUserMeisai_prev":
-            case "footer_loadUserMeisai__prev":
+            case "footer_loadUserMeisai_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "prev");
                 break;
             case "loadUserMeisai_next":
-            case "footer_loadUserMeisai__next":
+            case "footer_loadUserMeisai_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "next");
                 break;
             case "loadUserMeisai_last":
-            case "footer_loadUserMeisai__last":
+            case "footer_loadUserMeisai_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "last");
                 break;
