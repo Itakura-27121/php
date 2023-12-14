@@ -41,7 +41,7 @@ use Cake\Http\Response;
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '23.5.16';
+    const REVISION = '23.12.1';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -143,6 +143,8 @@ class Tjf060Controller extends BaseAspitJuchuController
                 //TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
                 $showDenpyoType = $dao->selectExistTohoTradeKigyo();
             }
+            //直送先名リストの初期化
+            $directDeliveryList = [];
 
             //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
             // ヘッダデータ（$headerData）と明細データリスト（$meisaiDataList）の初期化
@@ -187,6 +189,15 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', 'マスタに必要なデータが存在しませんでした。');
                     return;
+                }
+
+                if (!$headerData['帳合仕入先CD']) {
+                    //訂正モードの場合、帳合先無しの伝票ならば帳合先名非表示
+                    $showChoaiSaki = false;
+                }
+                if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+                    //直送先名リストの取得
+                    $directDeliveryList = $dao->selectDirectDeliveryList($headerData['企業CD'], $headerData['店舗CD'], $headerData['仕入先CD']);
                 }
 
             } else {
@@ -350,13 +361,11 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('DEFAULT_KAMOKU_CODE', $headerData['科目CD']);
             $this->addJsNumberParameter('DEFAULT_SHIIRESAKI_DELIVERY_PATTERN_CODE', $headerData['配送ﾊﾟﾀｰﾝCD']);
             if ($existHacchuGroup) {
-                //TODO: 対応する
-                $this->addJsNumberParameter('DEFAULT_EIGYOSHO_CODE', '0');
+                $this->addJsNumberParameter('DEFAULT_EIGYOSHO_CODE', $headerData['仕入先営業所CD']);
             }
             if ($this->isChoai()) {
-                //TODO: 対応する
-                $this->addJsNumberParameter('DEFAULT_JUCHU_SHIIRESAKI_CODE', '0');
-                $this->addJsNumberParameter('DEFAULT_JUCHU_EIGYOSHO_CODE', '0');
+                $this->addJsNumberParameter('DEFAULT_JUCHU_SHIIRESAKI_CODE', $headerData['仕入先CD']);
+                $this->addJsNumberParameter('DEFAULT_JUCHU_EIGYOSHO_CODE', $headerData['仕入先営業所CD']);
             }
             $this->addJsNumberParameter('EDIT_KUBUN', $editKubun);
             $this->addJsStringParameter('RESULT_MESSAGE_FOR_EDIT_KUBUN', $resultMessage);
@@ -383,7 +392,8 @@ class Tjf060Controller extends BaseAspitJuchuController
                 'existHacchuGroup',
                 'workBrcName',
                 'showChoaiSaki',
-                'showDenpyoType'));
+                'showDenpyoType',
+                'directDeliveryList'));
         } catch (AspitException $e) {
             $this->logger->error('Tjf060Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');

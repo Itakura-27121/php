@@ -36,10 +36,12 @@ class Tjf060RequestData
     //region 伝票種別の定数
     /** @const string 伝票種別・通常 */
     const DENPYO_TYPE_NORMAL = '0';
-    /** @const string 伝票種別・直送 */
-    const DENPYO_TYPE_DIRECT = '1';
+    /** @const string 伝票種別・直送（企業登録） */
+    const DENPYO_TYPE_DIRECT_KIGYO = '1';
+    /** @const string 伝票種別・直送（仕入先登録） */
+    const DENPYO_TYPE_DIRECT_SHIIRESAKI = '2';
     /** @const string 伝票種別・リベート */
-    const DENPYO_TYPE_REBATE = '2';
+    const DENPYO_TYPE_REBATE = '3';
     //endregion
 
     //region フィールド（引継パラメータ）
