@@ -87,6 +87,11 @@ use App\View\AspitFoodView;
             <span class="color-description">：店舗（参照可能設定不可）</span>
         </div>
     </div>
+    <div class="flexbox-flex-end">
+        <div class="text-button command-important command-button" id="actionUpdate_loadTenpoSetting">
+            更新
+        </div>
+    </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php

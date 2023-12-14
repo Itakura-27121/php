@@ -102,28 +102,32 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "actionSearch_loadLayerTenpoSetting":
-                //検索（要求部その他）
+                //検索（店舗設定レイヤー要求部その他）
                 asOnClick_loadTenpoSettingMeisai();
                 break;
             case "loadTenpoSettingMeisai_first":
             case "footer_loadTenpoSettingMeisai_first":
-                //ページネーション処理（明細部）
+                //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "first");
                 break;
             case "loadTenpoSettingMeisai_prev":
             case "footer_loadTenpoSettingMeisai_prev":
-                //ページネーション処理（明細部）
+                //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "prev");
                 break;
             case "loadTenpoSettingMeisai_next":
             case "footer_loadTenpoSettingMeisai_next":
-                //ページネーション処理（明細部）
+                //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "next");
                 break;
             case "loadTenpoSettingMeisai_last":
             case "footer_loadTenpoSettingMeisai_last":
-                //ページネーション処理（明細部）
+                //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "last");
+                break;
+            case "actionUpdate_loadTenpoSetting":
+                //更新（店舗設定明細部）
+                asOnClick_updateRecords();
                 break;
         }
         window.setTimeout(() => {
@@ -424,62 +428,8 @@ function afValidate_loadUserMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadUserMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadUserMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
     //検索実行
     as_loadUserMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadUserMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -653,152 +603,14 @@ function asOnClick_loadTenpoSettingMeisai() {
 }
 
 /**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadTenpoSettingMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
-    //チェックOK
-    return true;
-}
-
-/**
  * loadTenpoSettingMeisai用のページネーション開始処理。
  *
  * @param vObj           押下ボタン<img> or 選択変更<select>
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadTenpoSettingMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
     //検索実行
     as_loadTenpoSettingMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadTenpoSettingMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -814,8 +626,6 @@ function as_loadTenpoSettingMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadTenpoSettingMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer",
@@ -840,8 +650,6 @@ function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadTenpoSettingMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
@@ -896,10 +704,6 @@ function asOnClick_updateRecords() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecords()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
@@ -907,19 +711,6 @@ function asOnClick_updateRecords() {
 
     //更新実行
     as_updateRecords(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadUserMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
