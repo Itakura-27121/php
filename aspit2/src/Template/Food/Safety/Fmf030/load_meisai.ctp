@@ -232,7 +232,7 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <td class="delete">
-                            <?php if ($row['メーカーコード']): ?>
+                            <?php if ($row['企業関連ﾌﾗｸﾞ'] === 1): ?>
                                 <div class="text-button input-button normal-color-button">削除</div>
                             <?php endif; ?>
                         </td>
@@ -240,6 +240,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('makerPrivateCode', ['val' => $row['メーカープライベートコード']]); ?>
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['共通商品コード']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
+                        <?= $this->AspitFood->hidden('kigyoRelationFlg', ['val' => $row['企業関連ﾌﾗｸﾞ']]); ?>
                         <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>
                         <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>

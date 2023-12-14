@@ -2259,8 +2259,14 @@ SQL;
         }
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
-            $sql = str_replace(',[更新日付]', ',[更新日付] ,[TBLFLG]', $sql);
-            $sql = str_replace(',:updateDateTime', ',:updateDateTime ,0', $sql);
+            $sql = str_replace(',[更新日付]', ', [更新日付], [TBLFLG]', $sql);
+            if ($kigyoCode === "0") {
+                //[M_FDB商品関連].[業者CD]が0の場合はTBLFLGを0(メーカー登録商品)
+                $sql = str_replace(',:updateDateTime', ',:updateDateTime, 0', $sql);
+            } else {
+                //[M_FDB商品関連].[業者CD]が0以外の場合はTBLFLGを1(企業登録商品)
+                $sql = str_replace(',:updateDateTime', ',:updateDateTime, 1', $sql);
+            }
         }
 
         $aspitSession = $this->getAspitSession();
@@ -2492,7 +2498,7 @@ INSERT
  , COALESCE(NULLIF([WM_FDB商品業者食材情報].[メーカーコード], ''), [WM_FDB商品業者食材情報].[全企業メーカーコード], '') AS [メーカーコード]
  , COALESCE(NULLIF([WM_FDB商品業者食材情報].[メーカープライベートコード], ''), [WM_FDB商品業者食材情報].[全企業メーカープライベートコード], '') AS [メーカープライベートコード]
  , COALESCE(NULLIF([WM_FDB商品業者食材情報].[共通商品コード], ''), [WM_FDB商品業者食材情報].[全企業共通商品コード], '') AS [共通商品コード]
- , [WM_FDB商品業者食材情報].[FDB商品名称]
+ , COALESCE([WM_FDB商品業者食材情報].[FDB商品名称], [M_FDB商品情報_商品基本他].[商品名・長]) AS [FDB商品名称]
  , [WM_FDB商品業者食材情報].[業者食材CD]
  , [WM_FDB商品業者食材情報].[業者食材名称]
  , [WM_FDB商品業者食材情報].[規格]
@@ -2504,6 +2510,10 @@ INSERT
  LEFT JOIN [WM_FDB商品登録依頼情報]
  ON [WM_FDB商品業者食材情報].[AspitID] = [WM_FDB商品登録依頼情報].[AspitID]
  AND [WM_FDB商品登録依頼情報].[作成日時] = :createDateTimeShohinRequest
+ LEFT JOIN [M_FDB商品情報_商品基本他]
+ ON [WM_FDB商品業者食材情報].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード]
+ AND [WM_FDB商品業者食材情報].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+ AND [WM_FDB商品業者食材情報].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
  WHERE
  [WM_FDB商品業者食材情報].[作成日時] = :createDateTime
  AND [WM_FDB商品業者食材情報].[AspitID] = :aspitId
