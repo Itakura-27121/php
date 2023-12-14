@@ -900,7 +900,7 @@ function as_updateRelationRequest(vData) {
             asShowMainMessage(json.resultMessage);
             if (json.resultCode === 0 || json.resultCode === 2042) {
                 //再検索
-                $("#actionSearch").trigger("click");
+                asOnClick_loadMeisai();
             } else {
                 aspit.closeLoadingWait();
             }
@@ -973,7 +973,7 @@ function as_deleteRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            $("#actionSearch").trigger("click");
+            asOnClick_loadMeisai();
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1541,7 +1541,7 @@ function as_updateRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            $("#actionSearch").trigger("click");
+            asOnClick_loadMeisai();
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
