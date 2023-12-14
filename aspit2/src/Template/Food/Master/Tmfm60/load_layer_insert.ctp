@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
                         <?php else: ?>
                             <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['id' => 'passDayMethod_loadLayerInsert', 'val' => '1']); ?>
                         <?php endif; ?>
-                        <?= $this->AspitFood->text('passDay', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => ($userData['ﾊﾟｽﾜｰﾄﾞ期限']) ?? '']); ?>
+                        <?= $this->AspitFood->text('passDay', 3, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => ($userData['ﾊﾟｽﾜｰﾄﾞ期限']) ?? '']); ?>
                     </td>
                 </tr>
                 <tr>
