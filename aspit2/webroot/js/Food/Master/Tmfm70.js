@@ -1,12 +1,11 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
+/*global layerForm_loadLayerTenpoSetting: false */
+/*global layerForm_loadTenpoSetting: false */
 /*global URL_LOAD_USER_MEISAI: false */
-/*global URL_LOAD_USER_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_TENPO_SETTING: false */
 /*global URL_LOAD_TENPO_SETTING_MEISAI: false */
-/*global URL_LOAD_TENPO_SETTING_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerTenpoSetting: false */
 
@@ -34,6 +33,8 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_kigyo;
+let dfd_tenpo;
 
 //region 共通定義の上書き関数
 
@@ -152,13 +153,20 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadTenpoSettingMeisai();
     });
 
-
-    /*--------------------
-     * DateObj取得
-     */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //企業セレクト
+    const kigyoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0");
+    //店舗セレクト
+    const tenpoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0");
+
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -175,7 +183,7 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：会員様コード・ユーザ名押下時
     $(document).on("click", "#detailTable_loadUserMeisai .link-text", function () {
         const userId = $(this).data("userId");
-        asOnClick_loadLayerTenpoSetting();
+        asOnClick_loadLayerTenpoSetting(userId);
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadUserMeisai_page, #loadUserMeisai_limit", function () {
@@ -194,6 +202,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("focus", "#loadUserMeisai_page, #loadUserMeisai_limit, #footer_loadUserMeisai_page, #footer_loadUserMeisai_limit", function () {
         this.prevValue = this.value;
     });
+    /*--------------------
+     * 店舗設定レイヤー明細部イベント割り当て
+     */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadTenpoSettingMeisai_page, #loadTenpoSettingMeisai_limit", function () {
         //明細上部から明細下部へセレクトボックスの値を同期
@@ -236,6 +247,7 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
+    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
 
     //表示制御
     asToggleSearchBlock(true);
@@ -245,6 +257,25 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerTenpoSetting,#commandDummy").removeClass("display-none");
     }
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 店舗設定レイヤ入力リセット処理
+ */
+function asInitialize_loadLayerTenpoSetting(vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerTenpoSetting.reset();
+    }
+    //クッキー値の適用
+    $(layerForm_loadLayerTenpoSetting.pageLimit).val(aspit.loadCookie("pageLimit_layer", 10));
+
+    //表示制御
+    asToggleSearchBlock_loadLayerTenpoSetting(true);
+
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -323,6 +354,20 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
+ * 店舗設定レイヤー検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlock_loadLayerTenpoSetting(vFlg) {
+    aspit.toggleTargetBlock($("#layerForm_loadLayerTenpoSetting")
+        , "検索条件"
+        , $("#actionToggleCriteriaText_loadLayerTenpoSetting")
+        , $("#actionToggleCriteriaSymbol_loadLayerTenpoSetting")
+        , vFlg);
+}
+
+
+/**
  * 会員様コード・指定方法の変更時処理。
  */
 function asChangeUserIdMethod() {
@@ -362,9 +407,6 @@ function asHideMainMessage() {
 
 //region loadUserMeisai用の関数（ユーザ明細画面）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadUserMeisai = false;
-
 /**
  * loadUserMeisaiボタン押下時処理。
  */
@@ -386,6 +428,7 @@ function asOnClick_loadUserMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
+    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
     //検索実行
     as_loadUserMeisai(aspit.getFormData(searchForm, null, null));
@@ -440,13 +483,9 @@ function asStartPagination_loadUserMeisai(vObj, vPaginatorName) {
 function as_loadUserMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadUserMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer",
@@ -471,8 +510,6 @@ function as_loadUserMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandUpdateRecords").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -519,7 +556,7 @@ function as_loadUserMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * loadLayerTenpoSettingボタン押下時処理。
  */
-function asOnClick_loadLayerTenpoSetting() {
+function asOnClick_loadLayerTenpoSetting(userId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -533,7 +570,8 @@ function asOnClick_loadLayerTenpoSetting() {
     //isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadLayerTenpoSetting(aspit.getFormData(null, null, null));
+    const xMergeData = [{"name": "userId", "value": userId}];
+    as_loadLayerTenpoSetting(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -577,9 +615,6 @@ function as_loadLayerTenpoSetting(vData) {
 
 //region loadTenpoSettingMeisai用の関数（店舗設定レイヤー明細）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadTenpoSettingMeisai = false;
-
 /**
  * loadTenpoSettingMeisaiボタン押下時処理。
  */
@@ -597,9 +632,10 @@ function asOnClick_loadTenpoSettingMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
+    aspit.saveCookie("pageLimit_layer", $(layerForm_loadLayerTenpoSetting.pageLimit).val());
 
     //検索実行
-    as_loadTenpoSettingMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadLayerTenpoSetting, null, null));
 }
 
 /**
@@ -610,7 +646,7 @@ function asOnClick_loadTenpoSettingMeisai() {
  */
 function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
     //検索実行
-    as_loadTenpoSettingMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, null, vPaginatorName));
 }
 
 /**
@@ -621,14 +657,12 @@ function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
 function as_loadTenpoSettingMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    $("#meisaiContainer_loadLayerTenpoSetting").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer",
+        selector: "#meisaiContainer_loadLayerTenpoSetting",
         name: "as_loadTenpoSettingMeisai",
         url: URL_LOAD_TENPO_SETTING_MEISAI,
         data: vData,
@@ -646,12 +680,12 @@ function as_loadTenpoSettingMeisai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
+    //縦位置調整
+    aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
     switch ($("#resultCode_loadTenpoSettingMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
-            $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandUpdateRecords").removeClass("display-none");
+            $("#meisaiContainer_loadLayerTenpoSetting").show();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -686,7 +720,7 @@ function as_loadTenpoSettingMeisai_error(responseText, textStatus, jqXHR) {
  */
 function as_loadTenpoSettingMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
-    asToggleSearchBlock(false);
+    asToggleSearchBlock_loadLayerTenpoSetting(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -721,10 +755,8 @@ function asOnClick_updateRecords() {
 function as_updateRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    $("#meisaiContainer_loadLayerTenpoSetting").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
