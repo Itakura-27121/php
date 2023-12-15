@@ -246,7 +246,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertTenpoWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -254,7 +254,7 @@ class Tmfm70Controller extends BaseAspitMasterController
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -263,7 +263,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $pagingData = $dao->selectSearchTenpoMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -300,8 +300,8 @@ class Tmfm70Controller extends BaseAspitMasterController
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmfm70Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            $this->logger->debug('Tmfm70Controller->updateRecords：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
+            $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
@@ -310,7 +310,7 @@ class Tmfm70Controller extends BaseAspitMasterController
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $result = 0;
                 //[M_ユーザ参照不可店舗]削除
-                $result += $dao->deleteTable($createDateTime, $updateDateTime);
+                $result += $dao->deleteTable($createDateTime);
                 //[M_ユーザ参照不可店舗]登録・更新
                 $result += $dao->updateRecords($createDateTime, $updateDateTime);
                 return $result;
