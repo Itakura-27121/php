@@ -1580,20 +1580,28 @@ function afGet_returnMotoYM() {
 }
 
 /**
+ * 伝票種別の取得処理。
+ *
+ * @return {string} 伝票種別
+ */
+function afGetDenpyoType() {
+    if (REQUEST_DATA_IS_MODIFY) {
+        return $("#denpyoType").val();
+    } else {
+        if (!$("#denpyoTypeRow input[name=denpyoType]").prop("disabled")) {
+            return $("#denpyoTypeRow input[name=denpyoType]:checked").val();
+        }
+    }
+    return "0";
+}
+
+/**
  * 伝票種別の変更イベント
  */
 function asOnClickDenpyoType() {
     $("#directDeliveryList, #directDelivery").prop("disabled", true);
     const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
-    let denpyoType = "0";
-    if (REQUEST_DATA_IS_MODIFY) {
-        denpyoType = $("#denpyoType").val();
-    } else {
-        if (!$("#denpyoTypeRow input[name=denpyoType]").prop("disabled")) {
-            denpyoType = $("#denpyoTypeRow input[name=denpyoType]:checked").val();
-        }
-    }
-    if (denpyoType === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+    if (afGetDenpyoType() === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
         //伝票種別が直送（仕入先登録）の場合
         $("#directDeliveryList").prop("disabled", false);
     }
@@ -3280,6 +3288,44 @@ function afValidate_update() {
         if (xUsefulDate.isBefore(xNouhinDate, "day")) {
             alert("使用日には納品日以降を設定してください。");
             return false;
+        }
+    }
+
+    if (!isKigyo) {
+        //【営業所名】：必須チェック
+        if (existHacchuGroup) {
+            $obj = $("#eigyosho");
+            if (!aspit.validateSelected($obj, "営業所", ["-1"])) {
+                return false;
+            }
+        }
+
+        //【受注仕入先名】：必須チェック
+        if (isChoai && !REQUEST_DATA_IS_MODIFY) {
+            $obj = $("#juchuShiiresaki");
+            if (!aspit.validateSelected($obj, "受注仕入先")) {
+                return false;
+            }
+        }
+
+        //【受注営業所名】：必須チェック
+        if (isChoai) {
+            $obj = $("#juchuEigyosho");
+            if (!aspit.validateSelected($obj, "受注営業所", ["-1"])) {
+                return false;
+            }
+        }
+
+        //【直送先名】：必須チェック
+        const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
+        if (afGetDenpyoType() === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+            $obj = $("#directDeliveryList");
+            if (!aspit.isSelected($obj, [""])) {
+                $obj = $("#directDelivery");
+                if (!aspit.validateNotEmpty($obj, "直送先名")) {
+                    return false;
+                }
+            }
         }
     }
 

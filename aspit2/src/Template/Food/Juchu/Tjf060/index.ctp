@@ -1215,6 +1215,7 @@ $getIsanInfoClass = function (string $value1, string $value2) {
     <?= $this->AspitFood->hidden('updateDateTime_backup', ['val' => $headerData['更新日付']]) ?>
     <?= $this->AspitFood->hidden('uriageDateLabel', ['val' => $fixedSettingList['replaceUriageDate']]) ?>
     <?= $this->AspitFood->hidden('hiddenMotoDenpyoNumber', ['val' => $requestMode->isReturnOrDiffer() ? $requestMode->motoDenpyoNumber() : $headerData['元企業伝票番号']]) ?>
+    <?= $this->AspitFood->hidden('requireTohoAdditionalInformation', ['val' => $isChoai || $showChoaiSaki || $showDenpyoType ? 1 : 0]) ?>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>

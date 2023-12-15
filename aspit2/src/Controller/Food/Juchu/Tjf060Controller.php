@@ -101,6 +101,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             $requestData = $this->request->getData() + [
                     'isInitialize' => '1',
                     'denpyoKubun'  => $this->getDenpyoKubunByRequest(),
+                    'isChoai'      => $this->isChoai(),
                 ];
             $requestMode = new Tjf060RequestData($requestData, $this->getAspitSession());
             $workBrcName = $this->getAspitSession()->workBrcName();
@@ -544,6 +545,9 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $eigyoshoCode = $dao->selectEigyoshoCode($tjf060RequestData);
                 } else {
                     $eigyoshoCode = $aspitSession->workBrcCode();
+                }
+                if ($tjf060RequestData->eigyoshoCode() !== '-1') {
+                    $eigyoshoCode = $tjf060RequestData->eigyoshoCode();
                 }
 
                 //消費税計算処理のための情報登録

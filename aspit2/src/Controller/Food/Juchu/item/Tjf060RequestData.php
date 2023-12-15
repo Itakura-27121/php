@@ -81,6 +81,18 @@ class Tjf060RequestData
     private $kamokuCode;
     /** @var string 配送パターンCD */
     private $shiiresakiDeliveryPatternCode;
+    /** @var string 営業所CD */
+    private $eigyoshoCode;
+    /** @var string 受注仕入先CD */
+    private $juchuShiiresakiCode;
+    /** @var string 受注営業所CD */
+    private $juchuEigyoshoCode;
+    /** @var string 帳合仕入先CD */
+    private $choaiSakiCode;
+    /** @var string 伝票種別 */
+    private $denpyoType = Tjf060RequestData::DENPYO_TYPE_NORMAL;
+    /** @var string 直送先名 */
+    private $directDelivery;
     /** @var string 伝票区分 */
     private $denpyoKubun;
     /** @var string 支払区分 */
@@ -107,6 +119,8 @@ class Tjf060RequestData
     private $kamokuCheckedFlag;
     /** @var string 違算消込済みフラグ */
     private $isIsanClearing;
+    /** @var string [S_ﾄｰﾎｰ発注伝票付加情報HF]の登録/更新が必要かどうか */
+    private $requireTohoAdditionalInformation;
     /** @var array 明細データリスト */
     private $meisaiDataList;
     //endregion
@@ -174,6 +188,12 @@ class Tjf060RequestData
             'paymentKubun'                  => '0',
             'oldTaxRateFlag'                => '0',
             'tempMotoProgramId'             => '',
+            'eigyoshoCode'                  => '-1',
+            'juchuShiiresakiCode'           => '0',
+            'juchuEigyoshoCode'             => '-1',
+            'choaiSakiCode'                 => '0',
+            'denpyoType'                    => self::DENPYO_TYPE_NORMAL,
+            'directDelivery'                => '',
         ];
         if ($this->aspitSession->workUserType() === UserType::HONBU) {
             $requestData['kigyoCode'] = $this->aspitSession->workComCode();
@@ -197,6 +217,12 @@ class Tjf060RequestData
         $this->bumonCode = $requestData['bumonCode'];
         $this->kamokuCode = $requestData['kamokuCode'];
         $this->shiiresakiDeliveryPatternCode = max($requestData['shiiresakiDeliveryPatternCode'], '0');
+        $this->eigyoshoCode = $requestData['eigyoshoCode'];
+        $this->juchuShiiresakiCode = $requestData['juchuShiiresakiCode'];
+        $this->juchuEigyoshoCode = $requestData['juchuEigyoshoCode'];
+        $this->choaiSakiCode = $requestData['choaiSakiCode'];
+        $this->denpyoType = $requestData['denpyoType'];
+        $this->directDelivery = $requestData['directDelivery'];
         $this->paymentKubun = $requestData['paymentKubun'];
         $this->oldTaxRateFlag = $requestData['oldTaxRateFlag'];
         $this->tempMotoProgramId = $requestData['tempMotoProgramId'] ?: $this->motoProgramId();
@@ -231,6 +257,13 @@ class Tjf060RequestData
             'uriageDate'                    => '',
             'pickingDate'                   => '',
             'usefulDate'                    => '',
+            'eigyosho'                      => '-1',
+            'juchuShiiresaki'               => '0',
+            'juchuEigyosho'                 => '-1',
+            'choaiSakiCode'                 => '0',
+            'denpyoType'                    => self::DENPYO_TYPE_NORMAL,
+            'directDeliveryList'            => '',
+            'directDelivery'                => '',
             'popup'                         => '0',
         ];
         if ($this->aspitSession->workUserType() === UserType::HONBU) {
@@ -255,7 +288,12 @@ class Tjf060RequestData
         $this->bumonCode = $requestData['bumon'];
         $this->kamokuCode = $requestData['kamoku'];
         $this->shiiresakiDeliveryPatternCode = $requestData['shiiresakiDeliveryPattern'];
-
+        $this->eigyoshoCode = $requestData['eigyosho'];
+        $this->juchuShiiresakiCode = $requestData['juchuShiiresaki'];
+        $this->juchuEigyoshoCode = $requestData['juchuEigyosho'];
+        $this->choaiSakiCode = $requestData['choaiSakiCode'];
+        $this->denpyoType = $requestData['denpyoType'];
+        $this->directDelivery = $requestData['directDeliveryList'] ?: $requestData['directDelivery'];
         $this->paymentKubun = $requestData['paymentKubun'];
         $this->headerRemarks = $requestData['header_remarks'];
         $this->henpinMotoNengetsu = $requestData['returnMotoYM'];
@@ -265,6 +303,7 @@ class Tjf060RequestData
         $this->uriageDateLabel = $requestData['uriageDateLabel'];
         $this->kamokuCheckedFlag = $requestData['kamokuCheckedFlag'];
         $this->isIsanClearing = $requestData['isIsanClearing'];
+        $this->requireTohoAdditionalInformation = $requestData['requireTohoAdditionalInformation'];
 
         //明細データのセット（不足分は後ほどDBから取得して setMeisaiDataList() でセット）
         $meisaiDataList = [];
@@ -331,7 +370,25 @@ class Tjf060RequestData
      */
     public function shiiresakiCode()
     {
+        if ($this->juchuShiiresakiCode) {
+            //受注仕入先がある＝帳合仕入先ユーザ・・・の場合、受注仕入先CDを仕入先CDとして扱う
+            return $this->juchuShiiresakiCode;
+        }
         return $this->shiiresakiCode;
+    }
+
+    /**
+     * 営業所CD を返却する。
+     *
+     * @return string 営業所CD
+     */
+    public function eigyoshoCode(): string
+    {
+        if ($this->juchuShiiresakiCode) {
+            //受注仕入先がある＝帳合仕入先ユーザ・・・の場合、受注営業所CDを営業所CDとして扱う
+            return $this->juchuEigyoshoCode;
+        }
+        return $this->eigyoshoCode;
     }
 
     /**
@@ -462,6 +519,40 @@ class Tjf060RequestData
     public function shiiresakiDeliveryPatternCode(): string
     {
         return $this->shiiresakiDeliveryPatternCode;
+    }
+
+    /**
+     * 帳合仕入先CD を返却する。
+     *
+     * @return string 帳合仕入先CD
+     */
+    public function choaiSakiCode(): string
+    {
+        if ($this->juchuShiiresakiCode) {
+            //受注仕入先がある＝帳合仕入先ユーザ・・・の場合、帳合仕入先CDはworkComCode
+            return $this->aspitSession->workComCode();
+        }
+        return $this->choaiSakiCode;
+    }
+
+    /**
+     * 伝票種別 を返却する。
+     *
+     * @return string 伝票種別
+     */
+    public function denpyoType(): string
+    {
+        return $this->denpyoType;
+    }
+
+    /**
+     * 直送先名 を返却する。
+     *
+     * @return string 直送先名
+     */
+    public function directDelivery(): string
+    {
+        return $this->directDelivery;
     }
 
     /**
@@ -602,6 +693,18 @@ class Tjf060RequestData
     public function isHenpinDenpyo(): bool
     {
         return $this->denpyoKubun() === DenpyoKubun::HENPIN;
+    }
+
+    /**
+     * [S_ﾄｰﾎｰ発注伝票付加情報HF]の登録/更新が必要かどうか
+     *
+     * ※帳合仕入先ユーザか、帳合食材がある仕入先か、TOHO企業と取引のある仕入先の場合true
+     *
+     * @return bool [S_ﾄｰﾎｰ発注伝票付加情報HF]の登録/更新が必要の場合true
+     */
+    public function requireTohoAdditionalInformation(): bool
+    {
+        return boolval($this->requireTohoAdditionalInformation);
     }
 
     /**
