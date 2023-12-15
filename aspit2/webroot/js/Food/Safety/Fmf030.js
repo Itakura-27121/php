@@ -266,14 +266,29 @@ function afOnloadOnce() { // jshint ignore:line
         const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
         const kigyoRelationFlg = $(this).closest("tr").find("input[name='kigyoRelationFlg']").val();
         let shohinInfoGyoshaCode;
-        //ログイン企業CDをセット
-        shohinInfoGyoshaCode = GYOSHA_CODE;
-        if (kigyoRelationFlg !== 1 && fdbFlg === "1") {
-            //企業関連ﾌﾗｸﾞが1ではない かつ fdbﾌﾗｸﾞが1の場合
-            shohinInfoGyoshaCode = 0;
-        } else if (kigyoRelationFlg) {
-            //企業関連ﾌﾗｸﾞが存在する(企業ログインである)場合、kigyoCode(食材の業者CD)をセットする
-            shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='kigyoCode']").val();
+        if (typeof kigyoRelationFlg !== "undefined") {
+            // 企業ログイン
+            // 企業関連ﾌﾗｸﾞは企業ログインのみ存在
+            if (kigyoRelationFlg === "1") {
+                if (fdbFlg === "1") {
+                    shohinInfoGyoshaCode = 0;
+                } else if (fdbFlg === "0") {
+                    shohinInfoGyoshaCode = GYOSHA_CODE;
+                }
+            } else if (kigyoRelationFlg === "0") {
+                if (fdbFlg === "1") {
+                    shohinInfoGyoshaCode = 0;
+                } else if (fdbFlg === "0") {
+                    shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='kigyoCode']").val();
+                }
+            }
+        } else {
+            // 仕入先ログイン
+            if (fdbFlg === "1") {
+                shohinInfoGyoshaCode = 0;
+            } else if (fdbFlg === "0") {
+                shohinInfoGyoshaCode = GYOSHA_CODE;
+            }
         }
 
         const xData = {
@@ -431,7 +446,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": hideQualityFlg,
             "hidePriceFlg": hidePriceFlg,
-            "kigyoRelationFlg": 0,
+            "kigyoRelationFlg": "0",
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
@@ -1636,11 +1651,16 @@ function asOnClick_openWindowFmf020(vData) {
     openWindowFmf020Form.commonShohinCode.value = vData.commonShohinCode;
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
-    if (vData.kigyoRelationFlg === 1) {
-        //企業側で関連付けた商品の場合は企業CDをセットして渡す
-        openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+    if (typeof vData.kigyoRelationFlg !== "undefined") {
+        // 企業ログイン
+        if (vData.fdbFlg === "1") {
+            openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+        } else {
+            openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+        }
     } else {
-        //それ以外の場合は業者CDをセット
+        // 仕入先ログイン
+        //業者CDをセット
         openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
     }
 

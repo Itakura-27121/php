@@ -232,7 +232,7 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <td class="delete">
-                            <?php if ($row['企業関連ﾌﾗｸﾞ'] === 1): ?>
+                            <?php if ($row['企業関連ﾌﾗｸﾞ'] === "1"): ?>
                                 <div class="text-button input-button normal-color-button">削除</div>
                             <?php endif; ?>
                         </td>

@@ -1115,7 +1115,7 @@ SQL;
  , ISNULL([WK_関連_企業].[FDBFLG], [WK_関連].[FDBFLG]) AS [FDBFLG]
  , ISNULL([WK_関連_企業].[商品情報有無], [WK_関連].[商品情報有無]) AS [商品情報有無]
  , ISNULL([WK_関連_企業].[商品名・長], [WK_関連].[商品名・長]) AS [商品名・長]
- , 1 AS 企業関連ﾌﾗｸﾞ
+ ,CASE WHEN [WK_関連_企業].[企業CD] IS NULL THEN 0 ELSE 1 END AS [企業関連ﾌﾗｸﾞ]
  FROM
  (
  SELECT
@@ -2319,23 +2319,27 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [メーカーコード] AS メーカーコード
-,[メーカープライベートコード] AS メーカープライベートコード
-,[共通商品コード] AS 共通商品コード
-,[FDB商品名称]
+ [WM_FDB商品業者食材情報].[メーカーコード] AS メーカーコード
+,[WM_FDB商品業者食材情報].[メーカープライベートコード] AS メーカープライベートコード
+,[WM_FDB商品業者食材情報].[共通商品コード] AS 共通商品コード
+, COALESCE([WM_FDB商品業者食材情報].[FDB商品名称], [M_FDB商品情報_商品基本他].[商品名・長]) AS [FDB商品名称]
 ,[業者食材CD]
 ,[業者食材名称]
 ,[規格]
  FROM [WM_FDB商品業者食材情報] WITH(NOLOCK)
+ LEFT JOIN [M_FDB商品情報_商品基本他]
+ ON [WM_FDB商品業者食材情報].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード]
+ AND [WM_FDB商品業者食材情報].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+ AND [WM_FDB商品業者食材情報].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [業者食材CD] =:shokuzaiCode
  AND [企業CD] = :kigyoCode
 SQL;
         if ($kigyoCode === "0") {
-            $sql = str_replace('[メーカーコード]', '[全企業メーカーコード]', $sql);
-            $sql = str_replace('[メーカープライベートコード]', '[全企業メーカープライベートコード]', $sql);
-            $sql = str_replace('[共通商品コード]', '[全企業共通商品コード]', $sql);
+            $sql = str_replace('[WM_FDB商品業者食材情報].[メーカーコード]', '[WM_FDB商品業者食材情報].[全企業メーカーコード]', $sql);
+            $sql = str_replace('[WM_FDB商品業者食材情報].[メーカープライベートコード]', '[WM_FDB商品業者食材情報].[全企業メーカープライベートコード]', $sql);
+            $sql = str_replace('[WM_FDB商品業者食材情報].[共通商品コード]', '[WM_FDB商品業者食材情報].[全企業共通商品コード]', $sql);
             $sql = str_replace('AND [企業CD] = :kigyoCode', '', $sql);
         }
         //プリペアドステートメント
