@@ -129,5 +129,8 @@ use App\View\AspitFoodView;
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
+    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+    <div id="meisaiContainer_loadLayerTenpoSetting">
+    </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerTenpoSetting" value="<?= h($resultCode) ?>"/>

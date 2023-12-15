@@ -8,6 +8,7 @@ namespace App\Controller\Food\Master;
 
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
@@ -26,8 +27,6 @@ use Cake\Http\Response;
  *
  *
  * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
  * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
  * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
@@ -52,17 +51,6 @@ class Tmfm70Controller extends BaseAspitMasterController
     const REVISION = '23.12.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //TODO: 使わない定数は削除すること
     //endregion
 
@@ -100,30 +88,19 @@ class Tmfm70Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '仕入先ユーザ参照可能店舗設定';
+            parent::initializeForIndexPage(13078, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfm70Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+
+            //存在チェック
+            if ($this->getAspitSession()->workUserType() !== UserType::SHIIRE) {
+                //仕入先でない場合
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', "仕入先ユーザではありません");
+                return;
             }
 
             //・設定リストの取得
@@ -138,11 +115,6 @@ class Tmfm70Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_TENPO_SETTING_MEISAI', 'tmfm70', 'loadTenpoSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_TENPO_SETTING_MEISAI_FOR_APPEND', 'tmfm70', 'loadTenpoSettingMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmfm70', 'updateRecords');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定

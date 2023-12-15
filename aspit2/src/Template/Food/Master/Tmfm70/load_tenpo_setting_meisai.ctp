@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
             <span class="color-description">：店舗（参照可能設定不可）</span>
         </div>
     </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadTenpoSetting', 'type' => 'post']); ?>
     <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
     </div>
