@@ -103,10 +103,6 @@ class Tmfm70Controller extends BaseAspitMasterController
                 return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_USER_MEISAI', 'tmfm70', 'loadUserMeisai');
@@ -116,7 +112,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfm70Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -203,11 +199,12 @@ class Tmfm70Controller extends BaseAspitMasterController
         $dao = new Tmfm70Dao($this);
         $settingList = [];
         $userData = [];
+        $createDateTime = $requestData['createDateTime'];
         $userId = $requestData["userId"];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $userData = $dao->selectSettingList();
+            $userData = $dao->selectSettingList($createDateTime, $userId);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
