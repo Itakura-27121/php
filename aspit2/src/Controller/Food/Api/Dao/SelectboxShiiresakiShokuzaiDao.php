@@ -516,6 +516,8 @@ SELECT 店舗使用食材.[企業食材CD]
        END AS 店舗単価表示可否
       ,[M_科目].[科目CD]
       ,[M_科目].[科目名称]
+      ,帳合先.[帳合先CD]
+      ,帳合先.[帳合先名称]
   FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 開始日, '' AS 終了日, 0 AS FC区分, '' AS 企業食材名称, 0 AS 大分類CD, 0 AS 食材ID, 0 AS 仕入先CD, 0 AS 配送部門CD, '' AS 業者食材CD, '' AS 業者食材名称, '' AS 規格, '' AS 取扱終了日, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 発注入数, 0 AS 発注単位, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 単価単位, 0 AS 消費税区分, 0 AS 新消費税区分, '' AS 新消費税区分開始日, 0 AS 消費税率区分, 0 AS 諸口区分, 0 AS 相場品区分, 0 AS 伝票明細入力対象区分, 0 AS 本部売価, 0 AS 店舗売価, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断) AS 店舗使用食材
   LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
     ON [M_企業仕入先].[企業CD] = 店舗使用食材.企業CD
@@ -530,6 +532,9 @@ SELECT 店舗使用食材.[企業食材CD]
   LEFT JOIN [M_科目] WITH(NOLOCK)
     ON [M_科目].[企業CD] = 店舗使用食材.[企業CD]
    AND [M_科目].[科目CD] = [M_大分類].[科目CD]
+  LEFT JOIN (SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称) AS 帳合先
+    ON 帳合先.[食材ID] = 店舗使用食材.[食材ID]
+   AND 帳合先.[店舗CD] = 店舗使用食材.[店舗CD]
   CROSS JOIN (SELECT :nouhinDate_10 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD]     = :kigyoCode
    AND 店舗使用食材.[店舗CD]     = :tenpoCode
@@ -579,6 +584,21 @@ SQL;
         $existsList = $this->getExistsList($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
         $sql = str_replace('本部売価_店舗毎', $this->getHonbuBaikaPerTenpo($existsList), $sql);
         $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList), $sql);
+
+        //帳合先CD、帳合先名称の取得
+        if ($criteria['isChoai']) {
+            $search = "SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称";
+            $replace = <<<SQL_PARTS
+ SELECT [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID]
+      , [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]
+      , [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD]
+      , [M_仕入先].[仕入先略称] AS 帳合先名称
+ FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
+ LEFT JOIN [M_仕入先]
+ ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = [M_仕入先].[仕入先CD]
+SQL_PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
 
         //大分類CD
         if ($criteria['searchShiiresakiShokuzai_daibunrui']) {
