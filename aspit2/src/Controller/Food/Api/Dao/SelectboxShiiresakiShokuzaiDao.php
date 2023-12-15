@@ -38,7 +38,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.9.18  No.18_015 軽減税率対応(s-57) 「disableAddedDelivery」を追加 by 吉村
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
  * @version  Rev 23.5.30  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 仕入先食材取得SQLの店舗毎単価対応 by 廣瀬
- * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 「isRebate」「isChoai」「choaiShiiresakiCode」を追加 by 廣瀬
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合用、リベート用のパラメータを追加 by 廣瀬
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -68,6 +68,8 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                        'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
      *                        'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                        'isRebate'                => '0 or 1（リベート伝票の場合1）',
+     *                        'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                        'choaiSakiCode'           => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -111,6 +113,8 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                               'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                               'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
      *                               'isRebate'                => '0 or 1（リベート伝票の場合1）',
+     *                               'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                               'choaiSakiCode'           => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
      *                               'labelType'               => '返却ラベル形式 name：名称 codeName：（コード）名称',
      *                               'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                               'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
@@ -194,6 +198,8 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                         'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                         'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
      *                         'isRebate'                => '0 or 1（リベート伝票の場合1）',
+     *                         'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                         'choaiSakiCode'           => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
      *                         'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                         'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
      *                         'searchShiiresakiShokuzai_codeFrom'                        => '仕入先食材コード(From)',
@@ -228,6 +234,8 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
             'includePlanToDelete'                                      => '',
             'disableAddedDelivery'                                     => false,
             'isRebate'                                                 => 0,
+            'isChoai'                                                  => 0,
+            'choaiSakiCode'                                            => '0',
             'searchShiiresakiShokuzai_daibunrui'                       => '',
             'searchShiiresakiShokuzai_chubunrui'                       => '',
             'searchShiiresakiShokuzai_codeFrom'                        => '',
@@ -252,7 +260,11 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
                     break;
 
                 case UserType::SHIIRE:
-                    $criteria['shiiresakiCode'] = $aspitSession->workComCode();
+                    if ($criteria['isChoai']) {
+                        $criteria['choaiSakiCode'] = $aspitSession->workComCode();
+                    } else {
+                        $criteria['shiiresakiCode'] = $aspitSession->workComCode();
+                    }
                     break;
             }
             switch ($aspitSession->workUserType()) {
@@ -561,7 +573,6 @@ SQL;
             'hacchuAmountLimit'    => false,
             'perTenpo'             => true,
             'disableAddedDelivery' => $criteria['disableAddedDelivery'],
-            'isRebate'             => $criteria['isRebate'],
         ];
         $replace = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
         $sql = str_replace($search, $replace, $sql);
@@ -707,6 +718,44 @@ SQL_PARTS;
             $sql .= " AND 店舗使用食材.[食材ID] IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
         } else {
             $sql .= " AND 店舗使用食材.[食材ID] NOT IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
+        }
+
+        //帳合先
+        if ($criteria['isChoai']) {
+            $sql .= <<<SQL_PARTS
+ AND EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
+)
+SQL_PARTS;
+            $parameterInfoList->addStrValue('choaiSakiCode', $criteria['choaiSakiCode']);
+        } else {
+            switch ($criteria['choaiSakiCode']) {
+                case 0: //全ての帳合先
+                    break;
+                case -1: //帳合先なし
+                    $sql .= <<<SQL_PARTS
+ AND NOT EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
+)
+SQL_PARTS;
+                    break;
+                default: //帳合先指定あり
+                    $sql .= <<<SQL_PARTS
+ AND EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
+)
+SQL_PARTS;
+                    $parameterInfoList->addStrValue('choaiSakiCode', $criteria['choaiSakiCode']);
+                    break;
+            }
         }
 
         //ORDER BY句
