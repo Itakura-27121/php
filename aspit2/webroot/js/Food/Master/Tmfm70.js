@@ -33,6 +33,8 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_kigyo;
+let dfd_tenpo;
 
 //region 共通定義の上書き関数
 
@@ -154,6 +156,17 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //企業セレクト
+    const kigyoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0");
+    //店舗セレクト
+    const tenpoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0");
+
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -170,7 +183,7 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：会員様コード・ユーザ名押下時
     $(document).on("click", "#detailTable_loadUserMeisai .link-text", function () {
         const userId = $(this).data("userId");
-        asOnClick_loadLayerTenpoSetting();
+        asOnClick_loadLayerTenpoSetting(userId);
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadUserMeisai_page, #loadUserMeisai_limit", function () {
@@ -543,7 +556,7 @@ function as_loadUserMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * loadLayerTenpoSettingボタン押下時処理。
  */
-function asOnClick_loadLayerTenpoSetting() {
+function asOnClick_loadLayerTenpoSetting(userId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -557,7 +570,8 @@ function asOnClick_loadLayerTenpoSetting() {
     //isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadLayerTenpoSetting(aspit.getFormData(null, null, null));
+    const xMergeData = [{"name": "userId", "value": userId}];
+    as_loadLayerTenpoSetting(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
