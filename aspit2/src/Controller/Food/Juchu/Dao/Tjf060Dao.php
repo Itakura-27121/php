@@ -306,7 +306,7 @@ SQL;
             '伝票制御区分'        => '',
             '違算ﾌﾗｸﾞ'            => '0',
             '企業CD_ｻﾌﾞMF'        => '0',
-            '仕入先営業所CD'      => '0',
+            '仕入先営業所CD'      => '-1',
             '帳合仕入先CD'        => '0',
             '帳合先名'            => '',
             '伝票種別'            => Tjf060RequestData::DENPYO_TYPE_NORMAL,
@@ -605,9 +605,8 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
 LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [WORK_HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
-LEFT JOIN [M_企業仕入先] AS 帳合仕入先 WITH(NOLOCK)
-  ON 帳合仕入先.[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
-  AND 帳合仕入先.[仕入先CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD]
+LEFT JOIN [M_仕入先] AS 帳合仕入先 WITH(NOLOCK)
+  ON 帳合仕入先.[仕入先CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD]
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [M_企業].[企業CD]
 LEFT JOIN [M_店舗] WITH(NOLOCK)
@@ -3019,6 +3018,10 @@ SQL;
             //上記以外の場合：更新
             $this->updateNyushukkaYoteiDenpyo($requestData);
         }
+        if ($requestData->requireTohoAdditionalInformation()) {
+            //S_ﾄｰﾎｰ発注伝票付加情報HFの登録/更新
+            $this->mergeTohoAdditionalInformation($requestData);
+        }
         //明細備考の登録/更新
         $this->mergeMeisaiRemarks($requestData);
         //在庫引当処理のための情報登録
@@ -4166,6 +4169,67 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [S_ﾄｰﾎｰ発注伝票付加情報HF]への登録/更新処理
+     *
+     * @param Tjf060RequestData $requestData 画面引継値
+     * @return int 処理件数
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    private function mergeTohoAdditionalInformation(Tjf060RequestData $requestData): int
+    {
+        $DIRECT_SHIIRESAKI = Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI;
+        $sql = <<<SQL
+MERGE INTO [S_ﾄｰﾎｰ発注伝票付加情報HF] USING
+(SELECT
+ :kigyoCode AS [企業CD]
+,:denpyoNumber AS [企業伝票番号]
+,:denpyoType AS [伝票種別]
+,:directDeliveryName AS [直送先名称]
+,:choaiSakiCode AS [帳合仕入先CD]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+) AS TMP
+  ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = TMP.[企業CD]
+ AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = TMP.[企業伝票番号]
+ WHEN MATCHED THEN
+ UPDATE SET
+ [直送先名称] = CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$DIRECT_SHIIRESAKI} THEN TMP.[直送先名称] ELSE [S_ﾄｰﾎｰ発注伝票付加情報HF].[直送先名称] END
+,[ﾕｰｻﾞID] = TMP.[ﾕｰｻﾞID]
+,[更新日付] = TMP.[更新日付]
+ WHEN NOT MATCHED THEN
+ INSERT
+([企業CD]
+,[企業伝票番号]
+,[伝票種別]
+,[直送先名称]
+,[帳合仕入先CD]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ TMP.[企業CD]
+,TMP.[企業伝票番号]
+,TMP.[伝票種別]
+,TMP.[直送先名称]
+,TMP.[帳合仕入先CD]
+,TMP.[ﾕｰｻﾞID]
+,TMP.[更新日付]
+);
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData->kigyoCode());
+        $stmt->bindIntValue('denpyoNumber', $requestData->denpyoNumber());
+        $stmt->bindIntValue('denpyoType', $requestData->denpyoType());
+        $stmt->bindStrValue('directDeliveryName', $requestData->directDelivery());
+        $stmt->bindIntValue('choaiSakiCode', $requestData->choaiSakiCode());
+        $stmt->bindIntValue('denpyoNumber', $requestData->denpyoNumber());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $requestData->nowDateTime());
         return $stmt->executeSql();
     }
 
