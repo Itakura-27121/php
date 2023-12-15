@@ -435,6 +435,7 @@ function afOnloadOnce() { // jshint ignore:line
         const makerCode = $("#makerCode_" + key).val();
         const makerPrivateCode = $("#makerPrivateCode_" + key).val();
         const janCode = $("#janCode_" + key).val();
+        const fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
         const hideQualityFlg = $("#hideQualityFlg_" + key).val();
         const hidePriceFlg = $("#hidePriceFlg_" + key).val();
         const shohinInfoGyoshaCode = $("#shohinInfoGyoshaCode_" + key).val();
