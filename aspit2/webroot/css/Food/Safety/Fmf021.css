@@ -12,7 +12,7 @@
 }
 
 #headerContainer > table {
-    width: auto;
+    width: 867px;
 }
 
 #criteriaTable {
@@ -31,6 +31,7 @@
 /*region loadMeisai用 */
 
 div.sample-container {
+    width: 600px;
     margin: 10px 0 5px 0;
 }
 
