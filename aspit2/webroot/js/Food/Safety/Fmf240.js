@@ -1011,17 +1011,17 @@ function asOnClick_updateCheckbox() {
                 {"name": "shoninWait_3", "value": $(searchForm.shoninWait_3).val()},
                 {"name": "shoninWait_4", "value": $(searchForm.shoninWait_4).val()},
                 {"name": "shoninWait_5", "value": $(searchForm.shoninWait_5).val()},
-                {"name": "notShonin", "value": $(searchForm.notShonin).val()},
-                {"name": "radioShoninUser", "value": $(searchForm.radioShoninUser).val()},
+                {"name": "notShonin", "value": $(searchForm.notShonin).filter(":checked").val()},
+                {"name": "radioShoninUser", "value": $(searchForm.radioShoninUser).filter(":checked").val()},
                 {"name": "textShoninUser", "value": $(searchForm.textShoninUser).val()},
                 {"name": "makerPrivateCodeFrom", "value": $(searchForm.makerPrivateCodeFrom).val()},
                 {"name": "makerPrivateCodeTo", "value": $(searchForm.makerPrivateCodeTo).val()},
                 {"name": "makerPrivateCodeList", "value": $(searchForm.makerPrivateCodeList).val()},
-                {"name": "makerPrivateCodeMethod", "value": $(searchForm.makerPrivateCodeMethod).val()},
+                {"name": "makerPrivateCodeMethod", "value": $(searchForm.makerPrivateCodeMethod).filter(":checked").val()},
                 {"name": "commonShohinCodeFrom", "value": $(searchForm.commonShohinCodeFrom).val()},
                 {"name": "commonShohinCodeTo", "value": $(searchForm.commonShohinCodeTo).val()},
                 {"name": "commonShohinCodeList", "value": $(searchForm.commonShohinCodeList).val()},
-                {"name": "commonShohinCodeMethod", "value": $(searchForm.commonShohinCodeMethod).val()},
+                {"name": "commonShohinCodeMethod", "value": $(searchForm.commonShohinCodeMethod).filter(":checked").val()},
                 {"name": "textShohinName", "value": $(searchForm.textShohinName).val()},
                 {"name": "textStandard", "value": $(searchForm.textStandard).val()},
                 {"name": "textShohinName", "value": $(searchForm.textShohinName).val()},
@@ -1032,8 +1032,9 @@ function asOnClick_updateCheckbox() {
                 {"name": "dateBaseDateTo_Y", "value": $(searchForm.dateBaseDateTo_Y).val()},
                 {"name": "dateBaseDateTo_M", "value": $(searchForm.dateBaseDateTo_M).val()},
                 {"name": "dateBaseDateTo_D", "value": $(searchForm.dateBaseDateTo_D).val()},
-                {"name": "sequence", "value": $(searchForm.sequence).val()},
+                {"name": "sequence", "value": $(searchForm.sequence).filter(":checked").val()},
             ];
+
             updateCheckbox(aspit.getFormData(meisaiForm, xMergeData, null));
         }
     }
