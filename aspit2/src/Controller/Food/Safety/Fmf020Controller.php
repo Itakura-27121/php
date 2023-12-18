@@ -1897,26 +1897,40 @@ HTML;
             'tempFileName' => '',
             'fileName'     => '',
         ];
-        $tempFileName = $requestData['tempFileName'];
-        $fileName = $requestData['fileName'] . '.xls';
+        //・batchfdbkikaku.bat 側でobsファイルが作成される場合がある。「.obs」か「.xls」のどちらかが必ず存在する。
+        $tmpXlsFileName = substr($requestData['tempFileName'], 0, strrpos($requestData['tempFileName'], '.')) . '.xls';
+        $tmpOdsFileName = substr($requestData['tempFileName'], 0, strrpos($requestData['tempFileName'], '.')) . '.ods';
+        $xlsFileName = $requestData['fileName'] . '.xls';
+        $odsFileName = $requestData['fileName'] . '.ods';
 
         try {
-            //・ファイル名・保存先ファイルパスを取得
-            $filePath = AspitPath::getPathOfPdf() . DS . $tempFileName;
+            //・保存先ファイルパスを取得
+            $xlsFilePath = AspitPath::getPathOfPdf() . DS . $tmpXlsFileName;
+            $odsFilePath = AspitPath::getPathOfPdf() . DS . $tmpOdsFileName;
 
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+            //・どちらかのファイルの存在チェック（odsファイルを優先）
+            $xlsFile = new File($xlsFilePath);
+            $obsFile = new File($odsFilePath);
+            if ($obsFile->exists()) {
+                $file = $obsFile;
+                $fileName = $odsFileName;
+            } else if ($xlsFile->exists()) {
+                $file = $xlsFile;
+                $fileName = $xlsFileName;
+            } else {
+                $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $xlsFilePath);
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+                return null;
             }
             if (!$file->readable()) {
-                $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルの読み込みができません：' . $filePath);
+                $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルの読み込みができません：' . $file->path);
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+                return null;
             }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            return $this->response->withFile($file->path, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (NotFoundException $e) {
             $this->logger->error('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理エラー', new AspitException($e->getMessage()));
             $this->viewBuilder()->setTemplate('error');
