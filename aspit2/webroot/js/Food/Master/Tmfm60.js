@@ -649,6 +649,7 @@ function afValidate_insertRecord(isUpdate) {
  */
 function afValidate_loadLayerInsert(isUpdate) {
     let $obj;
+    const xValue = $("input[name='passDayMethod']:checked").val();
     if (!isUpdate) {
         //会員様コード：コードチェック(最大8桁)
         $obj = $("#userId_loadLayerInsert");
@@ -660,6 +661,9 @@ function afValidate_loadLayerInsert(isUpdate) {
         }
         //パスワード：最小最大長チェック(6~8桁)
         $obj = $("#password_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "パスワード")) {
+            return false;
+        }
         if (!aspit.validateHankaku($obj, "パスワード", 8)) {
             return false;
         }
@@ -669,7 +673,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#passDayMethod_loadLayerInsert").val() === "2") {
+        if (xValue === "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
@@ -688,7 +692,7 @@ function afValidate_loadLayerInsert(isUpdate) {
     }
 
     //E_mail：メールアドレス文字列チェック
-    $obj = $("#e_mail_loadLayerInsert");
+    $obj = $("#mail-address_loadLayerInsert");
     if ($obj.length > 0) {
         if (!aspit.validateMailAddress($obj, "E_mail", 50)) {
             return false;
