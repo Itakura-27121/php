@@ -13,6 +13,7 @@
 }
 
 #messageThinContainer {
+    min-width: 800px;
     text-align: left;
 }
 
@@ -23,6 +24,7 @@
 
 #detailTable {
     width: auto;
+    min-width: 800px;
 }
 
 #detailTable td.master-kubun {
