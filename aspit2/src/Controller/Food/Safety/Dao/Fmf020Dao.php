@@ -1350,9 +1350,9 @@ SQL;
         $sql = <<<SQL
 SELECT
  CASE
- WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 AND [M_FDB商品情報_承認依頼].[メーカーCD] IS NULL THEN 1
- WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 AND [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN 1
- WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 AND [M_FDB商品情報_承認依頼].[企業CD] IS NULL THEN 1
+ WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 AND [M_FDB商品情報_承認依頼].[メーカー承認ルートCD] IS NULL THEN 1
+ WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 AND [M_FDB商品情報_承認依頼].[仕入先承認ルートCD] IS NULL THEN 1
+ WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 AND [M_FDB商品情報_承認依頼].[企業承認ルートCD] IS NULL THEN 1
  ELSE 0 END
  FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
  INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
@@ -6351,6 +6351,8 @@ SQL;
 
         //・M_FDB商品情報_承認履歴を登録
         if ($this->insertFdbShoninHistory($approvedRequestId, $nextInfo) > 0) {
+            //・M_FDB商品情報_承認依頼.仕入先CD or 企業CD を更新
+            $this->updateFdbShoninRequestAsNextComCode($approvedRequestId, $nextInfo);
             //次の承認依頼先が存在する場合、処理中断
             return [false, false];
         }
@@ -6479,36 +6481,63 @@ SQL;
     /**
      * [M_FDB商品情報_承認依頼]の更新処理。
      *
-     * @param int    $approvedRequestId 承認依頼ID
-     * @param string $shoninRouteCode   承認ルートCD
+     * @param int    $requestId       承認依頼ID
+     * @param string $shoninRouteCode 承認ルートCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbShoninRequest(int $approvedRequestId, string $shoninRouteCode)
+    private function updateFdbShoninRequest(int $requestId, string $shoninRouteCode)
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE [M_FDB商品情報_承認依頼] SET
- [メーカーCD] = :comCode
-,[メーカー承認ルートCD] = :shoninRouteCode
- WHERE [承認依頼ID] = :approvedRequestId
+ [メーカー承認ルートCD] = :shoninRouteCode
+ WHERE [承認依頼ID] = :requestId
 SQL;
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
-                $sql = str_replace('メーカーCD', '仕入先CD', $sql);
                 $sql = str_replace('メーカー承認ルートCD', '仕入先承認ルートCD', $sql);
                 break;
             case UserType::MAKER:
                 break;
             default:
-                $sql = str_replace('メーカーCD', '企業CD', $sql);
                 $sql = str_replace('メーカー承認ルートCD', '企業承認ルートCD', $sql);
                 break;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('comCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
-        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        $stmt->bindIntValue('requestId', $requestId);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 次の承認が承認依頼先となる場合の[M_FDB商品情報_承認依頼]の更新処理。
+     *
+     * @param int   $requestId 承認依頼ID
+     * @param array $nextInfo  次の承認依頼情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbShoninRequestAsNextComCode(int $requestId, array $nextInfo)
+    {
+        //・次の承認が承認依頼先でない場合、更新しない。
+        if ($nextInfo['step'] > '0') {
+            return;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_FDB商品情報_承認依頼] SET
+ [仕入先CD] = :comCode
+ WHERE [承認依頼ID] = :requestId
+SQL;
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $sql = str_replace('仕入先CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('comCode', $nextInfo['kigyoCode']);
+        $stmt->bindIntValue('requestId', $requestId);
         //UPDATE実行
         $stmt->executeSql();
     }
