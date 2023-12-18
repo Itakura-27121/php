@@ -1528,8 +1528,8 @@ HTML;
                 $itfCode = array_values($itfCodeList)[0];
             }
 
-            $resultCode = CODE_DB_ERROR;//CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage($resultCode);//'';
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf020Controller->loadLayerChoiceItf：ITFコード選択HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
