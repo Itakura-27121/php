@@ -709,20 +709,10 @@ SQL;
             if ($rowCount <= 0) {
                 return $rowCount;
             }
-            //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
-            $pdaMenu = $this->selectModuleRecord();
-            if ($pdaMenu == "0") {
-                //M_ﾒﾆｭｰ管理登録
-                $rowCount = $this->insertMenuRecord($requestData, $updateDateTime);
-                if ($rowCount == 0) {
-                    return $rowCount;
-                }
-            } elseif ($pdaMenu == "1") {
-                //M_PDAﾒﾆｭｰ管理登録
-                $rowCount = $this->insertPDAMenuRecord($requestData, $updateDateTime);
-                if ($rowCount == 0) {
-                    return $rowCount;
-                }
+            //M_ﾒﾆｭｰ管理登録
+            $rowCount = $this->insertMenuRecord($requestData, $updateDateTime);
+            if ($rowCount == 0) {
+                return $rowCount;
             }
             if ($requestData['passDayMethod'] == "2") {
                 $rowCount = $this->insertUserAuthorityRecord($requestData, $updateDateTime);
@@ -853,37 +843,6 @@ SQL;
         $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
         //登録処理
         return $stmt->executeSql();
-    }
-
-    /**
-     * M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
-     *
-     * @return string PDAﾒﾆｭｰ区分
-     * @throws AspitDatabaseException DBエラー発生時。
-     */
-    private function selectModuleRecord(): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-	[PDAﾒﾆｭｰﾌﾗｸﾞ]
-FROM
-	[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ]
-WHERE
-	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :workKigyoCode AND [ﾕｰｻﾞID] = :workUserId)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
-
-        try {
-            //１項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-
     }
 
     /**
