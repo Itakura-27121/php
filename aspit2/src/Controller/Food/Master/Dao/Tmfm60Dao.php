@@ -887,47 +887,6 @@ SQL;
     }
 
     /**
-     * [M_PDAﾒﾆｭｰ管理]のレコード登録処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertPDAMenuRecord(array $requestData, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [M_PDAﾒﾆｭｰ管理]
-([企業CD]
-,[ﾕｰｻﾞID]
-,[ﾒﾆｭｰ番号]
-,[更新ﾕｰｻﾞID]
-,[更新日付]
-)
- SELECT
-[企業CD]
-,:userId
-,[ﾒﾆｭｰ番号]
-,:logonUserId_01 AS [更新ﾕｰｻﾞID]
-,:updateDateTime AS [更新日付]
-FROM [M_PDAﾒﾆｭｰ管理]
-WHERE [企業CD] = :kigyoCode
-    AND [ﾕｰｻﾞID] = :logonUserId_02
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $requestData['userId']);
-        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId_02', $this->getAspitSession()->logonUserId());
-        //登録処理
-        return $stmt->executeSql();
-    }
-
-    /**
      * [M_ﾕｰｻﾞ権限]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
