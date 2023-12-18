@@ -309,14 +309,8 @@ SQL;
         $sql_route = <<<SQL_ROUTE
 UPDATE [WM_FDB商品情報承認一覧] SET
    [WM_FDB商品情報承認一覧].[処理対象ﾌﾗｸﾞ] = :check
-   ,[WM_FDB商品情報承認一覧].[選択承認ルート] = :selectShoninRoute_1
-   ,[WM_FDB商品情報承認一覧].[承認ユーザID] = [M_FDB承認ルート詳細].[承認ユーザID]
+   ,[WM_FDB商品情報承認一覧].[選択承認ルート] = :selectShoninRoute
 FROM [WM_FDB商品情報承認一覧] AS 商品情報承認一覧
-LEFT JOIN [M_FDB承認ルート詳細]
-  ON [M_FDB承認ルート詳細].[利用者区分] = 商品情報承認一覧.[利用者区分]
-  AND [M_FDB承認ルート詳細].[企業CD] = 商品情報承認一覧.[企業CD]
-  AND [M_FDB承認ルート詳細].[承認ルートCD] = :selectShoninRoute_2
-  AND [M_FDB承認ルート詳細].[承認段階] = 1
 WHERE 商品情報承認一覧.[作成日時] = :createDateTime
   AND 商品情報承認一覧.[AspitID] = :aspitID
   AND 商品情報承認一覧.[企業CD] = :kigyoCode
@@ -332,8 +326,7 @@ SQL_ROUTE;
             } else {
                 //承認ルートセレクトボックスがある場合、承認チェックボックス、選択承認ルート、承認担当ユーザIDの更新
                 $stmt = $this->prepare($sql_route);
-                $stmt->bindIntValue('selectShoninRoute_1', $item['selectShoninRoute']);
-                $stmt->bindIntValue('selectShoninRoute_2', $item['selectShoninRoute']);
+                $stmt->bindIntValue('selectShoninRoute', $item['selectShoninRoute']);
             }
             $stmt->bindIntValue('check', $item['check']);
             $stmt->bindIntValue('rowNumber', $item['rowNumber']);
@@ -831,7 +824,7 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
-    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
+    , ISNULL([M_FDB承認ルート詳細].[承認ユーザID],承認依頼元_承認ルート.承認依頼先ユーザID) AS 承認ユーザID
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）] AS メーカー名
@@ -857,6 +850,22 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
         END
       AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
+    LEFT JOIN [M_FDB承認ルート] AS 承認依頼元_承認ルート
+        ON 承認依頼元_承認ルート.[承認ルートCD] =
+        CASE
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+        END
+      AND 承認依頼元_承認ルート.[企業CD] =
+        CASE
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+        END
+      AND 承認依頼元_承認ルート.[利用者区分] =
+          CASE
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN 6
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN 2
+        END
     LEFT JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
       ON [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
       AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
@@ -1551,12 +1560,12 @@ SQL;
         //ステータス（最終処理ステータス + 未承認：商品情報承認タブのみ　or ステータス（履歴）：承認履歴タブのみ）
         $shoninWait = [];
         $criteria = "";
-        for ($i = 0; $i <= 5; $i++) {
-            if ($requestData['shoninWait_' . $i]) {
-                $shoninWait[] = $i . "次承認待ち";
-            }
-        }
         if ($searchType === "0") {
+            for ($i = 1; $i <= 5; $i++) {
+                if ($requestData['shoninWait_' . $i]) {
+                    $shoninWait[] = $i . "次承認待ち";
+                }
+            }
             switch ($requestData['notShonin']) {
                 case 0:
                     $criteria = "（新規／更新）";
@@ -1568,18 +1577,20 @@ SQL;
                     $criteria = "（更新のみ）";
                     break;
             }
-        }
-        if ($searchType === "1") {
+            $criteriaList[] = ['name' => 'ステータス', 'value' => implode('、', $shoninWait) . $criteria];
+
+        } elseif ($searchType === "1") {
             switch ($requestData['shoninStatus']) {
                 case 1:
-                    $criteria = "（承認済）";
+                    $criteria = "承認済";
                     break;
                 case 0:
-                    $criteria = "（全件）";
+                    $criteria = "全件";
                     break;
             }
+            $criteriaList[] = ['name' => 'ステータス', 'value' => $criteria];
         }
-        $criteriaList[] = ['name' => 'ステータス', 'value' => implode('、', $shoninWait) . $criteria];
+
 
         //承認担当
         switch ($requestData['radioShoninUser']) {
@@ -2153,170 +2164,209 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-SUB.承認担当ユーザID
-,SUB.承認担当企業CD
-,SUB.承認担当ユーザ所属名称
-,SUB.ﾒｰﾙｱﾄﾞﾚｽ
-,MIN(SUB.前回送信日時) AS 前回送信日時
-,COUNT(*) AS 未承認件数
-,SUB.承認依頼先_承認中
-,SUB.承認依頼先ユーザID
-,SUB.承認依頼元ユーザID
-,SUB.承認依頼元企業名称
+    SUB.承認担当ユーザID
+    , SUB.承認担当企業CD
+    , SUB.承認担当ユーザ所属名称
+    , SUB.ﾒｰﾙｱﾄﾞﾚｽ
+    , MIN(SUB.前回送信日時) AS 前回送信日時
+    , COUNT(*) AS 未承認件数
+    , SUB.承認依頼先_承認中
+    , SUB.承認依頼先ユーザID
+    , SUB.承認依頼元ユーザID
+    , SUB.承認依頼元企業名称
 FROM
-(SELECT
-    M_ユーザ.ﾕｰｻﾞID AS 承認担当ユーザID
-    , CASE
-        WHEN 承認依頼先_承認履歴.承認段階 IS NULL
-            THEN M_FDB商品情報_承認履歴.承認担当企業CD
-        ELSE 承認依頼先_承認履歴.承認担当企業CD
-        END AS 承認担当企業CD
-    , CASE
-        WHEN M_ユーザ.利用者区分 = 2
-        AND 承認依頼先_承認履歴.承認段階 IS NULL
-            THEN M_仕入先.仕入先略称
-        WHEN M_ユーザ.利用者区分 = 3
-        AND 承認依頼先_承認履歴.承認段階 IS NULL
-            THEN M_企業.企業略称
-        WHEN M_ユーザ.利用者区分 = 6
-        AND 承認依頼先_承認履歴.承認段階 IS NULL
-            THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
-        WHEN M_ユーザ.利用者区分 = 2
-        AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
-            THEN 承認依頼先_仕入先.仕入先略称
-        WHEN M_ユーザ.利用者区分 = 3
-        AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
-            THEN 承認依頼先_企業.企業略称
-        END AS 承認担当ユーザ所属名称
-    , M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ
-    , CASE
-        WHEN 承認依頼先_承認履歴.承認段階 IS NULL
-            THEN M_FDB商品情報_承認履歴.前回メール送信日時
-        ELSE 承認依頼先_承認履歴.前回メール送信日時
-        END AS 前回送信日時
-    , CASE
-    WHEN 承認依頼先_承認履歴.承認段階 IS NULL
-        THEN NULL ELSE 1
-    END AS 承認依頼先_承認中
-    , M_FDB承認ルート.承認依頼先ユーザID
-    , CASE
-        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-            THEN 承認依頼先_企業.企業略称
-        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-            THEN 承認依頼先_仕入先.仕入先略称
-        END AS 承認依頼先企業名称
-    , :varLogonUserId_3 AS 承認依頼元ユーザID
-    , CASE
-        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-            THEN M_仕入先.仕入先略称
-        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 3
-            THEN M_企業.企業略称
-        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-            THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
-        END AS 承認依頼元企業名称
-FROM
-    M_FDB商品情報_承認依頼 WITH (NOLOCK)
-    INNER JOIN M_FDB商品情報_承認履歴 WITH (NOLOCK)
-        ON M_FDB商品情報_承認依頼.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
-    INNER JOIN M_FDB承認ルート WITH (NOLOCK)
-        ON M_FDB承認ルート.利用者区分 = M_FDB商品情報_承認履歴.承認担当利用者区分
-        AND M_FDB承認ルート.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
-        AND M_FDB承認ルート.承認ルートCD = CASE M_FDB商品情報_承認履歴.承認担当利用者区分
-            WHEN 2 THEN M_FDB商品情報_承認依頼.仕入先承認ルートCD
-            WHEN 3 THEN M_FDB商品情報_承認依頼.企業承認ルートCD
-            WHEN 6 THEN M_FDB商品情報_承認依頼.メーカー承認ルートCD
-            END
-    INNER JOIN M_FDB承認ルート詳細 WITH (NOLOCK)
-        ON M_FDB承認ルート.利用者区分 = M_FDB承認ルート詳細.利用者区分
-        AND M_FDB承認ルート.企業CD = M_FDB承認ルート詳細.企業CD
-        AND M_FDB承認ルート.承認ルートCD = M_FDB承認ルート詳細.承認ルートCD
-        AND M_FDB承認ルート詳細.承認段階 = M_FDB商品情報_承認履歴.承認段階
-    LEFT JOIN M_仕入先 WITH (NOLOCK)
-        ON M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-        AND M_仕入先.仕入先CD = M_FDB商品情報_承認履歴.承認担当企業CD
-    LEFT JOIN M_企業 WITH (NOLOCK)
-        ON M_FDB商品情報_承認履歴.承認担当利用者区分 = 3
-        AND M_企業.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
-    LEFT JOIN M_ﾒｰｶｰ WITH (NOLOCK)
-        ON M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-        AND M_ﾒｰｶｰ.ASPITﾒｰｶｰCD = M_FDB商品情報_承認履歴.承認担当企業CD
-    LEFT JOIN M_FDB商品情報_承認履歴 AS 前段階_承認履歴 WITH (NOLOCK)
-        ON 前段階_承認履歴.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
-        AND 前段階_承認履歴.承認担当利用者区分 = M_FDB商品情報_承認履歴.承認担当利用者区分
-        AND 前段階_承認履歴.承認段階 = M_FDB商品情報_承認履歴.承認段階 - 1
-    LEFT JOIN M_FDB商品情報_承認履歴 AS 承認依頼先_承認履歴 WITH (NOLOCK)
-        ON 承認依頼先_承認履歴.承認担当利用者区分 = CASE
-            WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-                THEN 2
-            WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-                THEN 3
-            ELSE 0
-            END
-        AND 承認依頼先_承認履歴.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
-        AND 承認依頼先_承認履歴.承認段階 = (
-            SELECT
-                TOP 1 承認段階
-            FROM
-                M_FDB商品情報_承認履歴 AS SUB WITH (NOLOCK)
-            WHERE
-                SUB.承認担当利用者区分 = 承認依頼先_承認履歴.承認担当利用者区分
-                AND SUB.承認依頼ID = 承認依頼先_承認履歴.承認依頼ID
-                AND SUB.承認ステータス = 0
-            ORDER BY
-                SUB.承認段階 DESC
-        )
-    LEFT JOIN M_仕入先 AS 承認依頼先_仕入先 WITH (NOLOCK)
-        ON 承認依頼先_承認履歴.承認担当利用者区分 = 2
-        AND 承認依頼先_仕入先.仕入先CD = M_FDB商品情報_承認依頼.仕入先CD
-    LEFT JOIN M_企業 AS 承認依頼先_企業 WITH (NOLOCK)
-        ON 承認依頼先_承認履歴.承認担当利用者区分 = 3
-        AND 承認依頼先_企業.企業CD = M_FDB商品情報_承認依頼.企業CD
-    INNER JOIN M_ユーザ WITH (NOLOCK)
-        ON M_ユーザ.企業CD = CASE
-            WHEN 承認依頼先_承認履歴.承認段階 IS NULL
-                THEN M_FDB商品情報_承認履歴.承認担当企業CD
-            ELSE CASE
-                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-                    THEN M_FDB商品情報_承認依頼.企業CD
-                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-                    THEN M_FDB商品情報_承認依頼.仕入先CD
-                END
-            END
-        AND M_ユーザ.ﾕｰｻﾞID = CASE
-            WHEN 承認依頼先_承認履歴.承認段階 IS NULL
-                THEN M_FDB承認ルート詳細.承認ユーザID
-            ELSE M_FDB承認ルート.承認依頼先ユーザID
-            END
-WHERE
     (
-        (
-            前段階_承認履歴.承認担当利用者区分 = :numLogonUserType_1
-            AND 前段階_承認履歴.処理ユーザID = :varLogonUserId_1
-            AND M_FDB商品情報_承認履歴.承認ステータス = 0
-        )
-        OR (
-            前段階_承認履歴.承認担当利用者区分 = :numLogonUserType_2
-            AND 前段階_承認履歴.処理ユーザID = :varLogonUserId_2
-            AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
-        )
-    )
-    AND M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ <> ''
-) AS SUB
+        SELECT DISTINCT
+            M_FDB商品情報_承認依頼.承認依頼ID
+            , M_ユーザ.ﾕｰｻﾞID AS 承認担当ユーザID
+            , CASE
+                WHEN 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_FDB商品情報_承認履歴.承認担当企業CD
+                ELSE 承認依頼先_承認履歴.承認担当企業CD
+                END AS 承認担当企業CD
+            , CASE
+                WHEN M_ユーザ.利用者区分 = 2
+                AND 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_仕入先.仕入先略称
+                WHEN M_ユーザ.利用者区分 = 3
+                AND 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_企業.企業略称
+                WHEN M_ユーザ.利用者区分 = 6
+                AND 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
+                WHEN M_ユーザ.利用者区分 = 2
+                AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
+                    THEN 承認依頼先_仕入先.仕入先略称
+                WHEN M_ユーザ.利用者区分 = 3
+                AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
+                    THEN 承認依頼先_企業.企業略称
+                END AS 承認担当ユーザ所属名称
+            , M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ
+            , CASE
+                WHEN 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_FDB商品情報_承認履歴.前回メール送信日時
+                ELSE 承認依頼先_承認履歴.前回メール送信日時
+                END AS 前回送信日時
+            , CASE
+                WHEN 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN NULL
+                ELSE 1
+                END AS 承認依頼先_承認中
+            , M_FDB承認ルート.承認依頼先ユーザID
+            , CASE
+                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                    THEN 承認依頼先_企業.企業略称
+                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                    THEN 承認依頼先_仕入先.仕入先略称
+                END AS 承認依頼先企業名称
+            , CASE
+                WHEN 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN :varLogonUserId_3
+                    ELSE 承認依頼元_最終承認.承認ユーザID
+                END AS 承認依頼元ユーザID
+            , CASE
+                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                    THEN M_仕入先.仕入先略称
+                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 3
+                    THEN M_企業.企業略称
+                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                    THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
+                END AS 承認依頼元企業名称
+        FROM
+            M_FDB商品情報_承認依頼 WITH (NOLOCK)
+            INNER JOIN M_FDB商品情報_承認履歴 WITH (NOLOCK)
+                ON M_FDB商品情報_承認依頼.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
+            INNER JOIN M_FDB承認ルート WITH (NOLOCK)
+                ON M_FDB承認ルート.利用者区分 = M_FDB商品情報_承認履歴.承認担当利用者区分
+                AND M_FDB承認ルート.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
+                AND M_FDB承認ルート.承認ルートCD = CASE M_FDB商品情報_承認履歴.承認担当利用者区分
+                    WHEN 2 THEN M_FDB商品情報_承認依頼.仕入先承認ルートCD
+                    WHEN 3 THEN M_FDB商品情報_承認依頼.企業承認ルートCD
+                    WHEN 6 THEN M_FDB商品情報_承認依頼.メーカー承認ルートCD
+                    END
+            INNER JOIN M_FDB承認ルート詳細 WITH (NOLOCK)
+                ON M_FDB承認ルート.利用者区分 = M_FDB承認ルート詳細.利用者区分
+                AND M_FDB承認ルート.企業CD = M_FDB承認ルート詳細.企業CD
+                AND M_FDB承認ルート.承認ルートCD = M_FDB承認ルート詳細.承認ルートCD
+                AND M_FDB承認ルート詳細.承認段階 = M_FDB商品情報_承認履歴.承認段階
+            INNER JOIN M_FDB承認ルート詳細 AS 承認依頼元_最終承認 WITH (NOLOCK)
+                ON 承認依頼元_最終承認.利用者区分 = M_FDB承認ルート.利用者区分
+                AND 承認依頼元_最終承認.企業CD = M_FDB承認ルート.企業CD
+                AND 承認依頼元_最終承認.承認ルートCD = M_FDB承認ルート.承認ルートCD
+                AND 承認依頼元_最終承認.承認段階 = (
+                    SELECT
+                        TOP 1 承認段階
+                    FROM
+                        M_FDB承認ルート詳細 AS SUB WITH (NOLOCK)
+                    WHERE
+                        SUB.利用者区分 = M_FDB承認ルート.利用者区分
+                        AND SUB.企業CD = M_FDB承認ルート.企業CD
+                        AND SUB.承認ルートCD = M_FDB承認ルート.承認ルートCD
+                    ORDER BY
+                        SUB.承認段階 DESC
+                )
+            LEFT JOIN M_仕入先 WITH (NOLOCK)
+                ON M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                AND M_仕入先.仕入先CD = M_FDB商品情報_承認履歴.承認担当企業CD
+            LEFT JOIN M_企業 WITH (NOLOCK)
+                ON M_FDB商品情報_承認履歴.承認担当利用者区分 = 3
+                AND M_企業.企業CD = M_FDB商品情報_承認履歴.承認担当企業CD
+            LEFT JOIN M_ﾒｰｶｰ WITH (NOLOCK)
+                ON M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                AND M_ﾒｰｶｰ.ASPITﾒｰｶｰCD = M_FDB商品情報_承認履歴.承認担当企業CD
+            LEFT JOIN M_FDB商品情報_承認履歴 AS 前段階_承認履歴 WITH (NOLOCK)
+                ON 前段階_承認履歴.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
+                AND 前段階_承認履歴.承認担当利用者区分 = M_FDB商品情報_承認履歴.承認担当利用者区分
+                AND 前段階_承認履歴.承認段階 = M_FDB商品情報_承認履歴.承認段階 - 1
+            LEFT JOIN M_FDB商品情報_承認履歴 AS 承認依頼先_承認履歴 WITH (NOLOCK)
+                ON 承認依頼先_承認履歴.承認担当利用者区分 = CASE
+                    WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                        THEN 2
+                    WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                        THEN 3
+                    ELSE 0
+                    END
+                AND 承認依頼先_承認履歴.承認依頼ID = M_FDB商品情報_承認履歴.承認依頼ID
+                AND 承認依頼先_承認履歴.承認段階 = (
+                    SELECT
+                        TOP 1 承認段階
+                    FROM
+                        M_FDB商品情報_承認履歴 AS SUB WITH (NOLOCK)
+                    WHERE
+                        SUB.承認担当利用者区分 = 承認依頼先_承認履歴.承認担当利用者区分
+                        AND SUB.承認依頼ID = 承認依頼先_承認履歴.承認依頼ID
+                        AND SUB.承認ステータス = 0
+                    ORDER BY
+                        SUB.承認段階 DESC
+                )
+            LEFT JOIN M_FDB承認ルート詳細 AS 承認依頼先_承認ルート詳細 WITH (NOLOCK)
+                ON 承認依頼先_承認ルート詳細.利用者区分 = CASE
+                    WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                        THEN 2
+                    WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                        THEN 3
+                    END
+                AND 承認依頼先_承認ルート詳細.企業CD = 承認依頼先_承認履歴.承認担当企業CD
+                AND 承認依頼先_承認ルート詳細.承認ルートCD = CASE
+                    WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                        THEN M_FDB商品情報_承認依頼.仕入先承認ルートCD
+                    WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                        THEN M_FDB商品情報_承認依頼.企業承認ルートCD
+                    END
+                AND 承認依頼先_承認ルート詳細.承認段階 = 承認依頼先_承認履歴.承認段階
+            LEFT JOIN M_仕入先 AS 承認依頼先_仕入先 WITH (NOLOCK)
+                ON 承認依頼先_承認履歴.承認担当利用者区分 = 2
+                AND 承認依頼先_仕入先.仕入先CD = M_FDB商品情報_承認依頼.仕入先CD
+            LEFT JOIN M_企業 AS 承認依頼先_企業 WITH (NOLOCK)
+                ON 承認依頼先_承認履歴.承認担当利用者区分 = 3
+                AND 承認依頼先_企業.企業CD = M_FDB商品情報_承認依頼.企業CD
+            INNER JOIN M_ユーザ WITH (NOLOCK)
+                ON M_ユーザ.企業CD = CASE
+                    WHEN 承認依頼先_承認履歴.承認段階 IS NULL
+                        THEN M_FDB商品情報_承認履歴.承認担当企業CD
+                    ELSE CASE
+                        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
+                            THEN M_FDB商品情報_承認依頼.企業CD
+                        WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
+                            THEN M_FDB商品情報_承認依頼.仕入先CD
+                        END
+                    END
+                AND M_ユーザ.ﾕｰｻﾞID = CASE
+                    WHEN 承認依頼先_承認履歴.承認段階 IS NULL
+                        THEN M_FDB承認ルート詳細.承認ユーザID
+                    WHEN 承認依頼先_承認履歴.承認段階 = 1
+                        THEN M_FDB承認ルート.承認依頼先ユーザID
+                    WHEN 承認依頼先_承認履歴.承認段階 > 1
+                        THEN 承認依頼先_承認ルート詳細.承認ユーザID
+                    END
+        WHERE
+            (
+                (
+                    前段階_承認履歴.承認担当利用者区分 = :numLogonUserType_1
+                    AND 前段階_承認履歴.処理ユーザID = :varLogonUserId_1
+                    AND M_FDB商品情報_承認履歴.承認ステータス = 0
+                )
+                OR (
+                    承認依頼先_承認履歴.承認段階 IS NOT NULL
+                    AND 承認依頼元_最終承認.承認ユーザID = :varLogonUserId_2
+                )
+            )
+            AND M_ユーザ.ﾒｰﾙｱﾄﾞﾚｽ <> ''
+    ) AS SUB
 GROUP BY
-SUB.承認担当ユーザID
-,SUB.承認担当企業CD
-,SUB.承認担当ユーザ所属名称
-,SUB.ﾒｰﾙｱﾄﾞﾚｽ
-,SUB.承認依頼先_承認中
-,SUB.承認依頼先ユーザID
-,SUB.承認依頼元ユーザID
-,SUB.承認依頼元企業名称
+    SUB.承認担当ユーザID
+    , SUB.承認担当企業CD
+    , SUB.承認担当ユーザ所属名称
+    , SUB.ﾒｰﾙｱﾄﾞﾚｽ
+    , SUB.承認依頼先_承認中
+    , SUB.承認依頼先ユーザID
+    , SUB.承認依頼元ユーザID
+    , SUB.承認依頼元企業名称
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('numLogonUserType_1', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('numLogonUserType_2', $this->getAspitSession()->workUserType());
         $stmt->bindStrValue('varLogonUserId_1', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('varLogonUserId_2', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('varLogonUserId_3', $this->getAspitSession()->logonUserId());
