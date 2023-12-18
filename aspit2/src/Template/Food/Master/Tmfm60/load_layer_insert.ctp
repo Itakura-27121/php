@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">E_mail</td>
                     <td colspan="2">
-                        <?= $this->AspitFood->text('mailAddress', 100, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full', 'val' => ($userData) ? ($userData['ﾒｰﾙｱﾄﾞﾚｽ']) : ""]); ?>
+                        <?= $this->AspitFood->text('mailAddress', 50, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full', 'val' => ($userData) ? ($userData['ﾒｰﾙｱﾄﾞﾚｽ']) : ""]); ?>
                     </td>
                 </tr>
                 <?php if ($userData): ?>
