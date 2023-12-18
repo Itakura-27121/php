@@ -634,10 +634,8 @@ class Fmf240Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf240Controller->loadLayerPostMail：承認依頼メール送信レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $resultMessage = '';
         $requestMailList = [];
         $requestData = $this->request->getData();
-
         $resultMessage = $requestData["resultMessage"];
 
         try {
@@ -654,7 +652,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             } else {
                 // 結果0件
                 $resultCode = CODE_NO_RECORD;
-                $resultMessage = '承認依頼メールはありません。';
+                $resultMessage = '承認依頼メール送信対象はありません。';
             }
 
         } catch (AspitDatabaseException $e) {
@@ -698,7 +696,6 @@ class Fmf240Controller extends BaseAspitSafetyController
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->insertMail：更新処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
         }
 
         //・結果返却

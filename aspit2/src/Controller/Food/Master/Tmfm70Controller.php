@@ -103,10 +103,6 @@ class Tmfm70Controller extends BaseAspitMasterController
                 return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_USER_MEISAI', 'tmfm70', 'loadUserMeisai');
@@ -116,7 +112,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfm70Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -203,11 +199,12 @@ class Tmfm70Controller extends BaseAspitMasterController
         $dao = new Tmfm70Dao($this);
         $settingList = [];
         $userData = [];
+        $createDateTime = $requestData['createDateTime'];
         $userId = $requestData["userId"];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $userData = $dao->selectSettingList();
+            $userData = $dao->selectSettingList($createDateTime, $userId);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -249,7 +246,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertTenpoWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -257,7 +254,7 @@ class Tmfm70Controller extends BaseAspitMasterController
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -266,7 +263,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $pagingData = $dao->selectSearchTenpoMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -303,8 +300,8 @@ class Tmfm70Controller extends BaseAspitMasterController
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmfm70Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            $this->logger->debug('Tmfm70Controller->updateRecords：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
+            $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
@@ -313,7 +310,7 @@ class Tmfm70Controller extends BaseAspitMasterController
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $result = 0;
                 //[M_ユーザ参照不可店舗]削除
-                $result += $dao->deleteTable($createDateTime, $updateDateTime);
+                $result += $dao->deleteTable($createDateTime);
                 //[M_ユーザ参照不可店舗]登録・更新
                 $result += $dao->updateRecords($createDateTime, $updateDateTime);
                 return $result;

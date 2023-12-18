@@ -270,23 +270,31 @@ function afOnloadOnce() { // jshint ignore:line
             // 企業ログイン
             // 企業関連ﾌﾗｸﾞは企業ログインのみ存在
             if (kigyoRelationFlg === "1") {
+                // 企業が関連付けた商品
                 if (fdbFlg === "1") {
+                    // メーカー登録商品
                     shohinInfoGyoshaCode = 0;
                 } else if (fdbFlg === "0") {
+                    // 企業登録商品
                     shohinInfoGyoshaCode = GYOSHA_CODE;
                 }
             } else if (kigyoRelationFlg === "0") {
+                // 仕入先が関連付けた商品
                 if (fdbFlg === "1") {
+                    // メーカー登録商品
                     shohinInfoGyoshaCode = 0;
                 } else if (fdbFlg === "0") {
+                    // 仕入先登録商品
                     shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='kigyoCode']").val();
                 }
             }
         } else {
             // 仕入先ログイン
             if (fdbFlg === "1") {
+                // メーカー登録商品
                 shohinInfoGyoshaCode = 0;
             } else if (fdbFlg === "0") {
+                // 仕入先登録商品
                 shohinInfoGyoshaCode = GYOSHA_CODE;
             }
         }
@@ -1654,10 +1662,18 @@ function asOnClick_openWindowFmf020(vData) {
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
     if (typeof vData.kigyoRelationFlg !== "undefined") {
         // 企業ログイン
-        if (vData.fdbFlg === "1") {
-            openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+        if (kigyoRelationFlg === "1") {
+            // 企業が関連付け
+            if (vData.fdbFlg === "1") {
+                // メーカー商品を関連付け
+                openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+            } else if (vData.fdbFlg === "0") {
+                // 企業商品を関連付け
+                openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+            }
         } else {
-            openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+            // 仕入先が関連付け
+            openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
         }
     } else {
         // 仕入先ログイン
