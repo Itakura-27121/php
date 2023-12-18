@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.7.3   No.18_015 軽減税率対応(s-57) 企業ユーザをサポート by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」を追加 by 廣瀬
  */
 class SelectboxKamokuDao extends BaseSelectboxDao
 {
@@ -88,6 +89,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                        'isChoai'           => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -124,6 +126,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                        'isChoai'           => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -173,6 +176,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                               'summaryKubun'      => '集計区分'　    0:集計科目以外、1:集計科目、9:全て
      *                               'costKubun'         => '経費区分'      0:仕入、1:経費科目、2:原価科目、9:全て （※カンマ区切りで複数指定可）
      *                               'displayGyomuKubun' => '表示業務区分'  0:全てで使用、1:発注・仕入・在庫管理のみで使用、9:全て（※カンマ区切りで複数指定可）
+     *                               'isChoai'           => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                               ]
      *                               共通項目：
      *                               [
@@ -225,6 +229,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                        'isChoai'           => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -258,6 +263,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
             'displayGyomuKubun' => '',
             'eigyoshoCode'      => '',
             'checkTrueFcKubun'  => 1,
+            'isChoai'           => 0,
         ];
         $option = [
             'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
@@ -338,7 +344,11 @@ SQL;
                 $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 break;
             case UserType::SHIIRE:
-                $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
+                if ($criteria['isChoai']) {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出企業';
+                } else {
+                    $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
+                }
                 break;
             default:
                 //他（管理者・メーカー）はサポート無し
@@ -409,7 +419,11 @@ SQL;
                 $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
                 break;
             case UserType::SHIIRE:
-                $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                if ($criteria['isChoai']) {
+                    $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode']);
+                } else {
+                    $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                }
                 break;
         }
 

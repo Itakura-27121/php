@@ -69,8 +69,8 @@ use App\View\AspitFoodView;
             <div class="flexbox-flex-end">
                 <div>
                     <div id="actionToggleCriteria_loadLayerTenpoSetting" class="toggle-criteria-button text-button">
-                        <span id="actionToggleCriteriaText">検索条件を閉じる</span>
-                        <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
+                        <span id="actionToggleCriteriaText_loadLayerTenpoSetting">検索条件を閉じる</span>
+                        <span id="actionToggleCriteriaSymbol_loadLayerTenpoSetting" class="toggle-symbol">▲</span>
                     </div>
                 </div>
             </div>
@@ -88,7 +88,6 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label-search" id="idKigyoSearch">
                                 企業名<?= $this->AspitFood->loupeIcon(); ?>
-                                <?php /*▲▲▲ $this->addSearchLayerList('kigyo'); ▲▲▲*/ ?>
                             </td>
                             <td>
                                 <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
@@ -97,7 +96,6 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label-search" id="idTenpoSearch">
                                 店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                                <?php /*▲▲▲ $this->addSearchLayerList('tenpo'); ▲▲▲*/ ?>
                             </td>
                             <td class="cell-criteria-field">
                                 <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '6']) ?>
@@ -115,7 +113,7 @@ use App\View\AspitFoodView;
                                 <label>表示件数</label>
                             </td>
                             <td class="cell-criteria-field">
-                                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => '10']); ?>
+                                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['id' => 'pageLimit_loadLayerTenpoSetting', 'val' => '10']); ?>
                                 件
                             </td>
                         </tr>
@@ -124,12 +122,15 @@ use App\View\AspitFoodView;
             </div>
             <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerTenpoSetting">
+                <div class="text-button command-important command-button" id="actionSearch_loadLayerTenpoSetting">
                     検索
                 </div>
             </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
+    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+    <div id="meisaiContainer_loadLayerTenpoSetting">
+    </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerTenpoSetting" value="<?= h($resultCode) ?>"/>

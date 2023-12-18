@@ -33,6 +33,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」を追加 by 廣瀬
  */
 class SelectboxBumonDao extends BaseSelectboxDao
 {
@@ -64,6 +65,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                        'isChoai'         => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -100,6 +102,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                        'isChoai'         => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -173,6 +176,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                               'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                               'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                               'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                               'isChoai'         => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                               （※共通項目）
      *                               ]
      *                               共通項目：
@@ -252,6 +256,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                        'isChoai'         => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -290,6 +295,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
             'pkey'             => 0,
             'nameOnly'         => 0,
             'checkTrueFcKubun' => 1,
+            'isChoai'          => 0,
         ];
         $option = [
             'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
@@ -373,7 +379,11 @@ SQL;
                 $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
                 break;
             case UserType::SHIIRE:
-                $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+                if ($criteria['isChoai']) {
+                    $subQuery = $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+                } else {
+                    $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+                }
                 break;
             default:
                 //他（管理者・メーカー）はサポート無し
@@ -426,7 +436,11 @@ SQL;
                 $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
                 break;
             case UserType::SHIIRE:
-                $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                if ($criteria['isChoai']) {
+                    $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode']);
+                } else {
+                    $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                }
                 break;
             default:
                 //他（管理者・メーカー）はサポート無し

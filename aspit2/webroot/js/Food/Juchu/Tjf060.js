@@ -385,10 +385,10 @@ function afOnloadOnce() { // jshint ignore:line
                 return dfd.promise();
             };
             const eigyoshoCriteriaFactory = function () {
-                return {"existHacchuGroup": 1};
+                return {"appendZeroValue": 1};
             };
             dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, DEFAULT_EIGYOSHO_CODE, false, [{
-                value: "0", text: "選択無し"
+                value: "-1", text: "選択無し"
             }]);
         } else {
             dfd_useHacchuGroup = aspit.createDummyDeferred();
@@ -421,11 +421,10 @@ function afOnloadOnce() { // jshint ignore:line
                 value: "0", text: "選択無し"
             }]);
             const juchuEigyoshoCriteriaFactory = function () {
-                const xShiiresakiCode = $shiiresaki.val();
-                return {"isChoai": 1, "shiiresakiCode": xShiiresakiCode};
+                return {"isChoai": 1, "shiiresakiCode": $("#juchuShiiresaki").val()};
             };
             dfd_juchuEigyosho = aspit.createSelectboxDeferred("eigyosho", "#juchuEigyosho", "code", "name", juchuEigyoshoCriteriaFactory, DEFAULT_JUCHU_EIGYOSHO_CODE, false, [{
-                value: "0", text: "選択無し"
+                value: "-1", text: "選択無し"
             }]);
         } else {
             dfd_juchuShiiresaki = aspit.createDummyDeferred();
@@ -922,6 +921,7 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
     asChangeSelectBox_initialize();
+    asOnClickDenpyoType();
 
     //伝票金額計算
     calculateKingakuAndTax();
@@ -1580,13 +1580,29 @@ function afGet_returnMotoYM() {
 }
 
 /**
+ * 伝票種別の取得処理。
+ *
+ * @return {string} 伝票種別
+ */
+function afGetDenpyoType() {
+    if (REQUEST_DATA_IS_MODIFY) {
+        return $("#denpyoType").val();
+    } else {
+        if (!$("#denpyoTypeRow input[name=denpyoType]").prop("disabled")) {
+            return $("#denpyoTypeRow input[name=denpyoType]:checked").val();
+        }
+    }
+    return "0";
+}
+
+/**
  * 伝票種別の変更イベント
  */
 function asOnClickDenpyoType() {
     $("#directDeliveryList, #directDelivery").prop("disabled", true);
-    if (!$("#denpyoTypeRow input[name=denpyoType]").prop("disabled") &&
-        $("#denpyoTypeRow input[name=denpyoType]:checked").val() === "1") {
-        //直送の場合
+    const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
+    if (afGetDenpyoType() === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+        //伝票種別が直送（仕入先登録）の場合
         $("#directDeliveryList").prop("disabled", false);
     }
     asOnChangeDirectDeliveryList();
@@ -1601,7 +1617,7 @@ function asOnChangeDirectDeliveryList() {
         //直送先名セレクトが空白の場合
         $("#directDelivery").prop("disabled", false);
     } else {
-        $("#directDelivery").prop("disabled", true);
+        $("#directDelivery").prop("disabled", true).val("");
     }
 }
 
@@ -3272,6 +3288,44 @@ function afValidate_update() {
         if (xUsefulDate.isBefore(xNouhinDate, "day")) {
             alert("使用日には納品日以降を設定してください。");
             return false;
+        }
+    }
+
+    if (!isKigyo) {
+        //【営業所名】：必須チェック
+        if (existHacchuGroup) {
+            $obj = $("#eigyosho");
+            if (!aspit.validateSelected($obj, "営業所", ["-1"])) {
+                return false;
+            }
+        }
+
+        //【受注仕入先名】：必須チェック
+        if (isChoai && !REQUEST_DATA_IS_MODIFY) {
+            $obj = $("#juchuShiiresaki");
+            if (!aspit.validateSelected($obj, "受注仕入先")) {
+                return false;
+            }
+        }
+
+        //【受注営業所名】：必須チェック
+        if (isChoai) {
+            $obj = $("#juchuEigyosho");
+            if (!aspit.validateSelected($obj, "受注営業所", ["-1"])) {
+                return false;
+            }
+        }
+
+        //【直送先名】：必須チェック
+        const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
+        if (afGetDenpyoType() === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+            $obj = $("#directDeliveryList");
+            if (!aspit.isSelected($obj, [""])) {
+                $obj = $("#directDelivery");
+                if (!aspit.validateNotEmpty($obj, "直送先名")) {
+                    return false;
+                }
+            }
         }
     }
 

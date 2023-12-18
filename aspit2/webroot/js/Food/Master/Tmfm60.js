@@ -82,18 +82,22 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadMeisai();
                 break;
             case "loadMeisai_first":
+            case "loadMeisai_bottom_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
                 break;
             case "loadMeisai_prev":
+            case "loadMeisai_bottom_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "prev");
                 break;
             case "loadMeisai_next":
+            case "loadMeisai_bottom_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "next");
                 break;
             case "loadMeisai_last":
+            case "loadMeisai_bottom_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
@@ -148,10 +152,19 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisai_bottom_page").val($("#loadMeisai_page").val());
+        $("#loadMeisai_bottom_limit").val($("#loadMeisai_limit").val());
+        asStartPagination_loadMeisai(this, this.name);
+    });
+    $(document).on("change", "#loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
+        //明細下部から明細上部へセレクトボックスの値を同期
+        $("#loadMeisai_page").val($("#loadMeisai_bottom_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit, #loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
         this.prevValue = this.value;
     });
     //明細部フォーム：編集フラグの有効可
@@ -636,6 +649,7 @@ function afValidate_insertRecord(isUpdate) {
  */
 function afValidate_loadLayerInsert(isUpdate) {
     let $obj;
+    const xValue = $("input[name='passDayMethod']:checked").val();
     if (!isUpdate) {
         //会員様コード：コードチェック(最大8桁)
         $obj = $("#userId_loadLayerInsert");
@@ -647,6 +661,9 @@ function afValidate_loadLayerInsert(isUpdate) {
         }
         //パスワード：最小最大長チェック(6~8桁)
         $obj = $("#password_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "パスワード")) {
+            return false;
+        }
         if (!aspit.validateHankaku($obj, "パスワード", 8)) {
             return false;
         }
@@ -656,7 +673,7 @@ function afValidate_loadLayerInsert(isUpdate) {
             return false;
         }
 
-        if ($("#passDayMethod_loadLayerInsert").val() === "2") {
+        if (xValue === "2") {
             //パスワード日数：最大長チェック(最大3桁)
             $obj = $("#pass-day_loadLayerInsert");
             if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
@@ -675,7 +692,7 @@ function afValidate_loadLayerInsert(isUpdate) {
     }
 
     //E_mail：メールアドレス文字列チェック
-    $obj = $("#e_mail_loadLayerInsert");
+    $obj = $("#mail-address_loadLayerInsert");
     if ($obj.length > 0) {
         if (!aspit.validateMailAddress($obj, "E_mail", 50)) {
             return false;

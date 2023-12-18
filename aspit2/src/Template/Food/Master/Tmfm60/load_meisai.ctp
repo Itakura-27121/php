@@ -134,8 +134,8 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+    <div id="footerArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
     </div>
     <div id="loadMeisaiFooterArea_2" class="flexbox-flex-start">
         <div id="colorSampleArea_bottom" class="meisai-description flexbox-flex-start">

@@ -136,7 +136,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD_HISTORY', 'fmf240', 'loadLayerDownloadHistory');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHONIN_HISTORY', 'fmf240', 'loadLayerShoninHistory');
             $this->addJsUrlParameter('URL_LOAD_LAYER_POST_MAIL', 'fmf240', 'loadLayerPostMail');
-            $this->addJsUrlParameter('URL_POST_MAIL', 'fmf240', 'postMail');
+            $this->addJsUrlParameter('URL_INSERT_MAIL', 'fmf240', 'insertMail');
 
             //ユーザ区分の受け渡し
             $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
@@ -638,6 +638,8 @@ class Fmf240Controller extends BaseAspitSafetyController
         $requestMailList = [];
         $requestData = $this->request->getData();
 
+        $resultMessage = $requestData["resultMessage"];
+
         try {
 
             $dao = new Fmf240Dao($this);
@@ -667,33 +669,40 @@ class Fmf240Controller extends BaseAspitSafetyController
     /**
      * 更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf240/postMail で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf240/insertMail で呼ばれる。
      */
-    public function postMail()
+    public function insertMail()
     {
         $this->logger->operation('承認依頼メール送信処理');
-        $this->logger->debug('Fmf240Controller->postMail：承認依頼メール送信処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf240Controller->insertMail：承認依頼メール送信処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Fmf240Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-        //・送信処理
+        //・更新処理
         try {
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                return $dao->insertMail($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
 
-            //TODO:承認依頼メール送信処理
-            //$dao->postMail($createDateTime);
-
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf240Controller->insertMail：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $this->logger->debug('Fmf240Controller->insertMail：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+            }
         } catch (AspitException $e) {
-            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
-            $this->logger->error('fmf100Controller->updateRequired：承認依頼メール送信処理失敗', $e);
+            $this->logger->error('Fmf240Controller->insertMail：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
         }
 
         //・結果返却
-        $this->set(compact('resultMessage'));
+        $this->set(compact('resultCode'));
     }
 
 

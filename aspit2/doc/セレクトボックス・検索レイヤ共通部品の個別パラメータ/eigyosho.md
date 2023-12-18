@@ -33,6 +33,7 @@
     'codeFrom'        => '営業所CD(From)',
     'codeTo'          => '営業所CD(To)',
     'name'            => '営業所名称',
+    'shiiresakiCode'  => 仕入先CD（未指定の場合、ログイン仕入先CDで置き換える）
     ]
 
     ※'kigyoTenpo'＝0 or 1 or 3 の場合は営業所絞り込みが無いため、'kigyoTenpoMode'の指定は無効
