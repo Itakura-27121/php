@@ -61,6 +61,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
      *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                        'isSelectboxChoai'           => '0 or 1（帳合先セレクトボックスを生成する場合1）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -91,6 +92,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
      *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                        'isSelectboxChoai'           => '0 or 1（帳合先セレクトボックスを生成する場合1）',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -137,6 +139,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                               'codeTo'                     => '仕入先CD(To)',
      *                               'name'                       => '仕入先名称',
      *                               'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                               'isSelectboxChoai'           => '0 or 1（帳合先セレクトボックスを生成する場合1）',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -186,6 +189,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'codeTo'                     => '仕入先CD(To)',
      *                        'name'                       => '仕入先名称',
      *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                        'isSelectboxChoai'           => '0 or 1（帳合先セレクトボックスを生成する場合1）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -211,6 +215,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
             'showNotTraded'              => False,
             'checkTrueFcKubun'           => 1,
             'isChoai'                    => 0,
+            'isSelectboxChoai'           => 0,
         ];
         $option = [
             'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
@@ -230,8 +235,8 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
                 }
                 break;
             case UserType::SHIIRE:
-                //帳合仕入先のみサポート
-                if ($criteria['isChoai']) {
+                //帳合仕入先モジュールまたはメーカー仕入先の帳合先セレクトのみサポート
+                if ($criteria['isChoai'] || $criteria['isSelectboxChoai']) {
                     break;
                 }
             default:
@@ -270,7 +275,15 @@ SQL;
         if ($criteria['kigyoCode'] > 0) {
             $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
         }
-        if ($criteria['flagRefineOnlyKigyo']) {
+        if ($criteria['isSelectboxChoai']) {
+            $sql .= " AND EXISTS "
+                . "   ( SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK) "
+                . "      WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                . "        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD] "
+                . "        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode "
+                . "        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = :shiiresakiCode "
+                . " ) ";
+        } else if ($criteria['flagRefineOnlyKigyo']) {
             if ($criteria['isChoai']) {
                 $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
             } else {
@@ -377,7 +390,11 @@ PARTS;
         $sql .= "  M_企業仕入先.[仕入先CD]  ";
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['isChoai']) {
+        if ($criteria['isSelectboxChoai']) {
+            $workComCode = $aspitSession->workComCode();
+            $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+            $stmt->bindIntValue('shiiresakiCode', $workComCode);
+        } else if ($criteria['isChoai']) {
             $workComCode = $aspitSession->workComCode();
             if ($criteria['flagRefineOnlyKigyo']) {
                 $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
@@ -385,11 +402,17 @@ PARTS;
                 $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
             }
             $stmt->bindIntValue('choaiShiiresakiCode', $workComCode);
+            if (!$criteria['showNotTraded']) {
+                $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+            }
         } else {
             if ($criteria['flagRefineOnlyKigyo']) {
                 $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
             } else {
                 $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            }
+            if (!$criteria['showNotTraded']) {
+                $stmt->bindStrValue('baseDate', $criteria['baseDate']);
             }
         }
         $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
@@ -401,9 +424,6 @@ PARTS;
             if ($criteria['tenpoCode'] > 0) {
                 $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
             }
-        }
-        if (!$criteria['showNotTraded']) {
-            $stmt->bindStrValue('baseDate', $criteria['baseDate']);
         }
         if ($criteria['name'] !== '') {
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
