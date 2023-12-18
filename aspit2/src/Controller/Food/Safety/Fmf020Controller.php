@@ -173,14 +173,21 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・モード毎に取得値を変更
-            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
-                //承認機能利用可能チェック
-                $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
-            } else {
-                //承認前の承認依頼IDの取得
-                $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
-                //業者食材CDから最新の商品情報を取得
-                $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
+            switch ($requestData['mode']) {
+                case Fmf020Define::MODE_SHONIN:
+                    //・承認機能利用可能チェック
+                    $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
+                    break;
+                case Fmf020Define::MODE_REFER:
+                    //・業者食材CDから最新の商品情報を取得
+                    $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
+                    break;
+                default:
+                    //・業者食材CDから最新の商品情報を取得
+                    $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
+                    //・承認前の承認依頼IDの取得
+                    $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
+                    break;
             }
 
             //・メーカーログイン判定（なりすましを加味）
