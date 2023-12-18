@@ -709,20 +709,10 @@ SQL;
             if ($rowCount <= 0) {
                 return $rowCount;
             }
-            //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
-            $pdaMenu = $this->selectModuleRecord();
-            if ($pdaMenu == "0") {
-                //M_ﾒﾆｭｰ管理登録
-                $rowCount = $this->insertMenuRecord($requestData, $updateDateTime);
-                if ($rowCount == 0) {
-                    return $rowCount;
-                }
-            } elseif ($pdaMenu == "1") {
-                //M_PDAﾒﾆｭｰ管理登録
-                $rowCount = $this->insertPDAMenuRecord($requestData, $updateDateTime);
-                if ($rowCount == 0) {
-                    return $rowCount;
-                }
+            //M_ﾒﾆｭｰ管理登録
+            $rowCount = $this->insertMenuRecord($requestData, $updateDateTime);
+            if ($rowCount == 0) {
+                return $rowCount;
             }
             if ($requestData['passDayMethod'] == "2") {
                 $rowCount = $this->insertUserAuthorityRecord($requestData, $updateDateTime);
@@ -856,37 +846,6 @@ SQL;
     }
 
     /**
-     * M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
-     *
-     * @return string PDAﾒﾆｭｰ区分
-     * @throws AspitDatabaseException DBエラー発生時。
-     */
-    private function selectModuleRecord(): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-	[PDAﾒﾆｭｰﾌﾗｸﾞ]
-FROM
-	[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ]
-WHERE
-	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :workKigyoCode AND [ﾕｰｻﾞID] = :workUserId)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('workUserId', $this->getAspitSession()->logonUserId());
-
-        try {
-            //１項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-
-    }
-
-    /**
      * [M_ﾒﾆｭｰ管理]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
@@ -912,47 +871,6 @@ INSERT INTO [M_ﾒﾆｭｰ管理]
 ,:logonUserId_01 AS [更新ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
 FROM [M_ﾒﾆｭｰ管理]
-WHERE [企業CD] = :kigyoCode
-    AND [ﾕｰｻﾞID] = :logonUserId_02
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $requestData['userId']);
-        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId_02', $this->getAspitSession()->logonUserId());
-        //登録処理
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [M_PDAﾒﾆｭｰ管理]のレコード登録処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertPDAMenuRecord(array $requestData, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [M_PDAﾒﾆｭｰ管理]
-([企業CD]
-,[ﾕｰｻﾞID]
-,[ﾒﾆｭｰ番号]
-,[更新ﾕｰｻﾞID]
-,[更新日付]
-)
- SELECT
-[企業CD]
-,:userId
-,[ﾒﾆｭｰ番号]
-,:logonUserId_01 AS [更新ﾕｰｻﾞID]
-,:updateDateTime AS [更新日付]
-FROM [M_PDAﾒﾆｭｰ管理]
 WHERE [企業CD] = :kigyoCode
     AND [ﾕｰｻﾞID] = :logonUserId_02
 SQL;
