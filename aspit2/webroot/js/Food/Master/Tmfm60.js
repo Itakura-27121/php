@@ -722,8 +722,13 @@ function as_insertRecord(vData) {
              */
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    aspit.closeLayer(xLayerLevel);
-                    as_loadMeisai(searchFormData);
+                    if (searchFormData == null) {
+                        asShowMainMessage(json.resultMessage);
+                        aspit.closeLayer(xLayerLevel);
+                    } else {
+                        aspit.closeLayer(xLayerLevel);
+                        as_loadMeisai(searchFormData);
+                    }
                     break;
                 case CODE_UPDATE_NO_RECORD:
                     asShowMainMessage(json.resultMessage);
