@@ -866,7 +866,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-	[FDBﾒﾆｭｰﾌﾗｸﾞ]
+	[PDAﾒﾆｭｰﾌﾗｸﾞ]
 FROM
 	[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ]
 WHERE
