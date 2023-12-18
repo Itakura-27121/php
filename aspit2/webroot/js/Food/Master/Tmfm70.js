@@ -157,9 +157,10 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //企業セレクト
-    let $kigyo = $("#kigyo");
+    const $kigyo = $("#kigyo");
+    const $eigyosho = $("#eigyosho");
     const kigyoCriteriaFactory = () => {
-        return {"kigyoTenpo": KIGYO_TENPO};
+        return {"eigyoshoCode": $eigyosho.val(), "fixOnly": ($eigyosho.val() === "9999")};
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての企業"
@@ -509,6 +510,8 @@ function asToggleSearchBlock_loadLayerTenpoSetting(vFlg) {
 
 /**
  * 店舗設定レイヤ入力リセット処理
+ *
+ * @param vResetFlg リセット時のみtrue
  */
 function asInitialize_loadLayerTenpoSetting(vResetFlg) {
     if (vResetFlg) {
@@ -524,36 +527,12 @@ function asInitialize_loadLayerTenpoSetting(vResetFlg) {
     asToggleSearchBlock_loadLayerTenpoSetting(true);
 
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    dfd_kigyo()
+        .then(dfd_tenpo)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -592,8 +571,7 @@ function as_loadLayerTenpoSetting(vData) {
             const resultCode = +$("#resultCode_loadLayerTenpoSetting").val();
             if (resultCode === CODE_SUCCESSFUL) {
                 //企業・店舗セレクトボックス初期化
-                dfd_kigyo();
-                dfd_tenpo();
+                asInitialize_loadLayerTenpoSetting(false);
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -602,9 +580,10 @@ function as_loadLayerTenpoSetting(vData) {
         }, error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+        }, complete: () => {
+
         }
     });
 }
