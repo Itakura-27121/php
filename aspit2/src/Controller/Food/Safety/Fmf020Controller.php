@@ -173,14 +173,21 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・モード毎に取得値を変更
-            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
-                //承認機能利用可能チェック
-                $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
-            } else {
-                //承認前の承認依頼IDの取得
-                $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
-                //業者食材CDから最新の商品情報を取得
-                $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
+            switch ($requestData['mode']) {
+                case Fmf020Define::MODE_SHONIN:
+                    //・承認機能利用可能チェック
+                    $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
+                    break;
+                case Fmf020Define::MODE_REFER:
+                    //・業者食材CDから最新の商品情報を取得
+                    $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
+                    break;
+                default:
+                    //・業者食材CDから最新の商品情報を取得
+                    $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
+                    //・承認前の承認依頼IDの取得
+                    $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
+                    break;
             }
 
             //・メーカーログイン判定（なりすましを加味）
@@ -619,6 +626,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $enableApprove = $requestData['enableApprove'];
         $viewType = $requestData['viewType'];
         $command = $requestData['command'];
+        $isMaker = $requestData['isMaker'];
 
         //・画面とコマンドからメッセージを取得
         switch ($viewType) {
@@ -655,12 +663,20 @@ HTML;
 HTML;
                 }
             case Fmf020Define::VIEW_TYPE_PUBLISH:
-                return <<<HTML
+                if ($isMaker) {
+                    return <<<HTML
 "全企業"を選択すると、『食の安心情報サービス』に加入している全ての外食企業様、
 "全業者"を選択すると、『食の安心情報サービス』に加入している全ての卸企業様に商品情報を公開できます。
 ＰＢ商品、留め型商品など、特定の相手先以外に情報を公開したくない商品は、
 "全企業"にチェックを付けず情報公開する卸企業様だけにチェックを付けてください。
 HTML;
+                } else {
+                    return <<<HTML
+”全企業”を選択すると、『食の安心情報サービス』に加入していて貴社と取引設定のある全ての外食企業様に情報を公開できます。
+ＰＢ商品、留め型商品など、特定の相手先以外に情報を公開したくない商品は、
+”全企業”にチェックを付けず情報公開する外食企業様だけにチェックを付けてください。
+HTML;
+                }
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
                     return <<<HTML
@@ -1306,11 +1322,13 @@ HTML;
                 return $dao->updateRecordsByReject($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $resultCode = CODE_SUCCESSFUL;
             if ($rowCount > 0) {
+                $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '承認依頼を却下しました。';
             } else {
+                $resultCode = CODE_UPDATE_FAILED;
                 $resultMessage = '却下処理に失敗しました。';
+                $this->logger->error('Fmf020Controller->updateReject：却下処理エラー：' . $this->getMessage(CODE_UPDATE_FAILED));
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateReject：却下処理エラー', $e);
@@ -1477,8 +1495,8 @@ HTML;
             }
 
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage($resultCode);
-        } catch (AspitDatabaseException $e) {
+            $resultMessage = '';
+        } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
@@ -1518,13 +1536,15 @@ HTML;
             }
 
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $this->logger->error('Fmf020Controller->loadLayerChoiceItf：ITFコード選択HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'itfCode', 'itfCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'itfCode', 'itfCodeList'));
     }
 
     /**
@@ -1573,13 +1593,15 @@ HTML;
             $fileInfo = $dao->selectFdbFileInfo($requestData);
 
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'accept', 'limitSizeMB', 'fileInfo'));
     }
 
     /**
@@ -1615,7 +1637,6 @@ HTML;
             $dao->updateFdbFile($serverName, $connectionInfo, $requestData, $primaryKeys);
 
             $resultCode = CODE_SUCCESSFUL;
-            $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード成功');
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード失敗：' . $e);
@@ -1678,21 +1699,21 @@ HTML;
             $templateList = $dao->selectFdbFileTemplate();
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
+            $resultMessage = '';
+        } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->loadLayerOutput：規格書出力レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・View変数の初期化
-        $this->set(compact('resultCode', 'templateList'));
+        $this->set(compact('resultCode', 'resultMessage', 'templateList'));
     }
 
     /**
      * 規格書出力バッチ実行処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/kick-exe-download で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function kickExeDownload()
     {
@@ -1700,7 +1721,6 @@ HTML;
         $this->logger->debug('Fmf020Controller->kickExeDownload：規格書出力バッチ実行処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $aspitSession = $this->getAspitSession();
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
@@ -1715,11 +1735,9 @@ HTML;
             'fileName'         => '',
         ];
 
-        //・ITFコードの取得。"*****"で区切る
-        $itfCodeList = $dao->selectItfCodeList($requestData);
-        $itfCode = implode('*****', array_keys($itfCodeList));
-
+        $aspitSession = $this->getAspitSession();
         $date = date_create_immutable();
+
         //・作成日時とファイル名はダウンロード処理でも使う。
         $createDateTime = $date->format(DateTimeUtility::DATE_TIME_MS);
         $fileName = $requestData['fileName'];
@@ -1728,40 +1746,50 @@ HTML;
             . str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT)
             . $date->format(DateTimeUtility::TIME_STRING_FORMAT) . '.xls';
 
-        //  '-----------------------------------------------
-        //	' Javaプログラムの起動コマンドラインを作成
-        //	'-----------------------------------------------
-        /** @noinspection SpellCheckingInspection 既存ファイル名のため */
-        $command = AspitPath::getPathOfBatchFdb() . DS . 'batchfdbkikaku.bat';
-        $command .= ' ' . $aspitSession->aspitId();
-        $command .= ' ' . str_replace(' ', '-', $createDateTime);
-        $command .= ' ' . AspitPath::getPathOfPdf() . DS . $tempFileName;
-        $command .= ' ' . ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
-        $command .= ' ' . $requestData['makerCode'];
-        $command .= ' ' . $requestData['makerPrivateCode'];
-        $command .= ' ' . $requestData['commonShohinCode'];
-        $command .= ' ' . ($this->notEmpty($itfCode) ? $itfCode : '0');
-        $command .= ' ' . ($requestData['kigyoCode'] > '0' ? '1' : '0');
-        $command .= ' ' . ($aspitSession->workUserType() === UserType::TENPO ? '1' : '0');
-        $command .= ' ' . ($requestData['hideQualityFlg'] ? '1' : '0');
-        $command .= ' ' . ($requestData['hidePriceFlg'] ? '1' : '0');
-        $command .= ' ' . $aspitSession->workComCode();
-        $command .= ' ' . $aspitSession->workBrcCode();
-        $command .= ' ' . $requestData['templateId'];
-        $command .= ' ' . $aspitSession->workUserType();
+        $batchId = '';
 
-        //[Z_バッチ起動サービス管理]にレコード登録＆処理ID取得
-        $result = $this->requestBatchCommand($command);
-        $this->logger->debug('Fmf020Controller->kickExeDownload：規格書出力バッチ起動：' . $command);
+        try {
+            //・ITFコードの取得。"*****"で区切る
+            $itfCodeList = $dao->selectItfCodeList($requestData);
+            $itfCode = implode('*****', array_keys($itfCodeList));
 
-        $resultCode = $result['resultCode'];
-        $batchId = $result['batchId'];
-        if ($resultCode === CODE_SUCCESSFUL) {
-            $this->logger->debug('Fmf020Controller->kickExeDownload：BatchFdb実行：' . $command);
-        } else {
-            $this->logger->error('Fmf020Controller->kickExeDownload：BatchFdb実行エラー：' . $command);
+            //  '-----------------------------------------------
+            //	' Javaプログラムの起動コマンドラインを作成
+            //	'-----------------------------------------------
+            /** @noinspection SpellCheckingInspection 既存ファイル名のため */
+            $command = AspitPath::getPathOfBatchFdb() . DS . 'batchfdbkikaku.bat';
+            $command .= ' ' . $aspitSession->aspitId();
+            $command .= ' ' . str_replace(' ', '-', $createDateTime);
+            $command .= ' ' . AspitPath::getPathOfPdf() . DS . $tempFileName;
+            $command .= ' ' . ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+            $command .= ' ' . $requestData['makerCode'];
+            $command .= ' ' . $requestData['makerPrivateCode'];
+            $command .= ' ' . $requestData['commonShohinCode'];
+            $command .= ' ' . ($this->notEmpty($itfCode) ? $itfCode : '0');
+            $command .= ' ' . ($requestData['kigyoCode'] > '0' ? '1' : '0');
+            $command .= ' ' . ($aspitSession->workUserType() === UserType::TENPO ? '1' : '0');
+            $command .= ' ' . ($requestData['hideQualityFlg'] ? '1' : '0');
+            $command .= ' ' . ($requestData['hidePriceFlg'] ? '1' : '0');
+            $command .= ' ' . $aspitSession->workComCode();
+            $command .= ' ' . $aspitSession->workBrcCode();
+            $command .= ' ' . $requestData['templateId'];
+            $command .= ' ' . $aspitSession->workUserType();
+
+            //[Z_バッチ起動サービス管理]にレコード登録＆処理ID取得
+            $result = $this->requestBatchCommand($command);
+            $this->logger->debug('Fmf020Controller->kickExeDownload：規格書出力バッチ起動：' . $command);
+
+            $resultCode = $result['resultCode'];
+            $batchId = $result['batchId'];
+            if ($resultCode === CODE_SUCCESSFUL) {
+                $this->logger->debug('Fmf020Controller->kickExeDownload：BatchFdb実行：' . $command);
+            } else {
+                $this->logger->error('Fmf020Controller->kickExeDownload：BatchFdb実行エラー：' . $command);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->kickExeDownload：規格書出力バッチ実行処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'batchId', 'createDateTime', 'tempFileName', 'fileName'));
     }
@@ -1777,41 +1805,34 @@ HTML;
         $this->logger->debug('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
-        $batchId = $requestData['batchId'];
-        $createDateTime = $requestData['createDateTime'];
 
         //・バッチ処理の問い合わせ結果を取得
-        $batchStatus = $this->selectBatchStatus($batchId);
-
-        $resultCode = $batchStatus['resultCode'];
-        $resultMessage = $batchStatus['resultMessage'];
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
 
         try {
-            $dao = new Fmf020Dao($this);
-            switch ($resultCode) {
+            switch ($batchStatus['resultCode']) {
                 case CODE_SUCCESSFUL:
                 case CODE_PROCESSING:
                     //作成日時をもとに処理ステータスを取得
-                    $status = $dao->selectBatchFdbProgress($createDateTime);
+                    $status = $dao->selectBatchFdbProgress($requestData['createDateTime']);
                     break;
                 default:
                     //バッチ起動時に異常終了
                     $status = LStatusCode::NG;
                     //[W_処理状況].[処理率]を999(異常終了)に更新
-                    $dao->updateProcessingStatus_ProcessingToFailed($createDateTime);
+                    $dao->updateProcessingStatus_ProcessingToFailed($requestData['createDateTime']);
                     break;
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理要求失敗', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
             $status = LStatusCode::NG;
         }
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime', 'status'));
+        $this->set(compact('status'));
     }
 
     //endregion

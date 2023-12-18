@@ -13,15 +13,14 @@
     margin-bottom: 20px;
 }
 
+/* メッセージ領域 */
+.notice-message {
+    padding: 32px 0 16px;
+}
+
 /*endregion*/
 
 /*region 一時保存データ読込画面用 */
-
-/* メッセージ領域 */
-#tempMessageContainer_loadTempData,
-#workMessageContainer_loadTempData {
-    margin: 32px 0 16px;
-}
 
 /* テーブル用 */
 .temp-list-table tbody tr td.td-load,
@@ -68,11 +67,6 @@
 /*endregion*/
 
 /*region 入力画面, 確認画面用 */
-
-/* メッセージ領域 */
-#messageContainer_loadData {
-    padding: 16px;
-}
 
 /* 凡例 */
 #usageGuideArea_loadData {
@@ -303,8 +297,14 @@ td img.required-icon {
 /* メイン領域 */
 #detailArea_loadOutputLayer {
     margin: 12px 0;
+    width: 560px;
 }
 
+/* 帳票出力 */
+#actionOutput_loadOutputLayer {
+    width: 120px;
+    height: 24px;
+}
 /*endregion*/
 
 /*region 色定義 */
