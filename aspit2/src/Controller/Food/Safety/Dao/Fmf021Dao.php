@@ -519,19 +519,20 @@ TEMPLATE;
     public function selectHistoryData(array $requestData, array $masterColumnList): array
     {
         //登録テーブル名のリストを取得
-        $masterTableNameList = array_unique(array_map(function ($item) use ($requestData) {
-            if ($requestData['dataType'] === UserType::SHIIRE) {
-                return $item['登録ﾃｰﾌﾞﾙ名'];
-            } else {
-                return $item['登録ﾃｰﾌﾞﾙ名'] . '_企業';
-            }
+        $masterTableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $masterColumnList));
 
         $data = [];
-        foreach ($masterTableNameList as $tableName) {
+        foreach ($masterTableNameList as $masterTableName) {
+            if ($requestData['dataType'] === UserType::SHIIRE) {
+                $tableName = $masterTableName;
+            } else {
+                $tableName = $masterTableName . '_企業';
+            }
             $historyTableName = str_replace('M_', 'M_履歴_', $tableName);
-            $selectedColumnList = array_filter($masterColumnList, function (array $item) use ($tableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
+            $selectedColumnList = array_filter($masterColumnList, function (array $item) use ($masterTableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $masterTableName;
             });
 
             //SELECT句用
