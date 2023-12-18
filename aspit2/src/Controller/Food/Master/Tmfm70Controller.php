@@ -203,9 +203,12 @@ class Tmfm70Controller extends BaseAspitMasterController
         $userId = $requestData["userId"];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $userData = $dao->selectSettingList($createDateTime, $userId);
-
+            //TODO: とりあえずダミー値。後で $dao->selectUserData($createDateTime, $userId); と置き替え
+            $userData = [
+                'name1' => 'value1',
+                'name2' => 'value2',
+                'name3' => 'value3',
+            ];
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm70Controller->loadLayerTenpoSetting：店舗設定レイヤーHTML読み込み処理エラー', $e);
