@@ -130,6 +130,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                 'approvedRequestId'      => '0',
             ];
 
+            //・食の安心機能の使用区分チェック
+            if (!$dao->selectExistFdbUseKubun()) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                $this->set('resultCode', CODE_DB_ERROR);
+                return;
+            }
+
             //・モード毎の事前チェックを実施
             switch ($requestData['mode']) {
                 case Fmf020Define::MODE_REFER:

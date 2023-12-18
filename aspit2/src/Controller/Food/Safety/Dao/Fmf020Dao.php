@@ -148,6 +148,53 @@ SQL;
         }
     }
 
+    /**
+     * 食の安心機能使用区分の存在チェック処理。
+     *
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistFdbUseKubun(): bool
+    {
+        //SQL構築
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+                $sql = <<<SQL
+SELECT *
+ FROM [M_企業修正] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [食の安心情報ｻｰﾋﾞｽ使用区分] = 1
+SQL;
+                break;
+            case UserType::SHIIRE:
+                $sql = <<<SQL
+SELECT *
+ FROM [M_仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :workComCode
+ AND [FDB使用区分] = 1
+SQL;
+                break;
+            case UserType::MAKER:
+                $sql = <<<SQL
+SELECT *
+ FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
+ WHERE [ASPITﾒｰｶｰCD] = :workComCode
+ AND [FDB使用区分] = 1
+SQL;
+                break;
+            default:
+                //想定外
+                throw new AspitDatabaseUnexpectedException();
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region メーカー情報の取得
