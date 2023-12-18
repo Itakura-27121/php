@@ -160,14 +160,18 @@ function afOnloadOnce() { // jshint ignore:line
     const $kigyo = $("#kigyo");
     const $eigyosho = $("#eigyosho");
     const kigyoCriteriaFactory = () => {
-        return {"eigyoshoCode": $eigyosho.val(), "fixOnly": ($eigyosho.val() === "9999")};
+        return {
+            "eigyoshoCode": $eigyosho.val()
+        };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての企業"
     }]);
     //店舗セレクト
     const tenpoCriteriaFactory = () => {
-        return {"kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0")};
+        return {
+            "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val()
+        };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての店舗"
