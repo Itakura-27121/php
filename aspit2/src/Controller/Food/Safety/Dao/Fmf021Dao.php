@@ -433,7 +433,11 @@ TEMPLATE;
         $from = '';
         foreach ($masterTableNameList as $tableName) {
             if ($from) {
-                $from .= " INNER JOIN [$tableName] WITH(NOLOCK)";
+                if (strpos($tableName, 'M_FDBASPIT使用期間') === 0) {
+                    $from .= " LEFT JOIN [$tableName] WITH(NOLOCK)";
+                } else {
+                    $from .= " INNER JOIN [$tableName] WITH(NOLOCK)";
+                }
                 $from .= " ON [$tableName].[業者CD] = [$mainTable].[業者CD]";
                 $from .= " AND [$tableName].[メーカーコード] = [$mainTable].[メーカーコード]";
                 $from .= " AND [$tableName].[メーカープライベートコード] = [$mainTable].[メーカープライベートコード]";
