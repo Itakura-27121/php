@@ -41,6 +41,23 @@
  * @property {Object} textStandard
  * @property {Object} sequence
  * @property {Object} pageLimit
+ * @property {Object} textRequester
+ * @property {Object} textShoninRoute
+ * @property {Object} shoninWait_1
+ * @property {Object} shoninWait_2
+ * @property {Object} shoninWait_3
+ * @property {Object} shoninWait_4
+ * @property {Object} shoninWait_5
+ * @property {Object} notShonin
+ * @property {Object} radioShoninUser
+ * @property {Object} textShoninUser
+ * @property {Object} makerNameArea
+ * @property {Object} dateBaseDateFrom_Y
+ * @property {Object} dateBaseDateFrom_M
+ * @property {Object} dateBaseDateFrom_D
+ * @property {Object} dateBaseDateTo_Y
+ * @property {Object} dateBaseDateTo_M
+ * @property {Object} dateBaseDateTo_D
  */
 
 //DateObj
@@ -984,10 +1001,39 @@ function asOnClick_updateCheckbox() {
         if (confirm("承認します。よろしいですか？")) {
             isModified_meisaiForm = false;
 
-            let xMergeData = [{
-                "name": "createDateTime",
-                "value": $("#meisaiForm #createDateTime").val()
-            }];
+            let xMergeData = [
+                {"name": "createDateTime", "value": $("#meisaiForm #createDateTime").val()},
+                {"name": "searchType", "value": "0"},
+                {"name": "textRequester", "value": $(searchForm.textRequester).val()},
+                {"name": "textShoninRoute", "value": $(searchForm.textShoninRoute).val()},
+                {"name": "shoninWait_1", "value": $(searchForm.shoninWait_1).val()},
+                {"name": "shoninWait_2", "value": $(searchForm.shoninWait_2).val()},
+                {"name": "shoninWait_3", "value": $(searchForm.shoninWait_3).val()},
+                {"name": "shoninWait_4", "value": $(searchForm.shoninWait_4).val()},
+                {"name": "shoninWait_5", "value": $(searchForm.shoninWait_5).val()},
+                {"name": "notShonin", "value": $(searchForm.notShonin).val()},
+                {"name": "radioShoninUser", "value": $(searchForm.radioShoninUser).val()},
+                {"name": "textShoninUser", "value": $(searchForm.textShoninUser).val()},
+                {"name": "makerPrivateCodeFrom", "value": $(searchForm.makerPrivateCodeFrom).val()},
+                {"name": "makerPrivateCodeTo", "value": $(searchForm.makerPrivateCodeTo).val()},
+                {"name": "makerPrivateCodeList", "value": $(searchForm.makerPrivateCodeList).val()},
+                {"name": "makerPrivateCodeMethod", "value": $(searchForm.makerPrivateCodeMethod).val()},
+                {"name": "commonShohinCodeFrom", "value": $(searchForm.commonShohinCodeFrom).val()},
+                {"name": "commonShohinCodeTo", "value": $(searchForm.commonShohinCodeTo).val()},
+                {"name": "commonShohinCodeList", "value": $(searchForm.commonShohinCodeList).val()},
+                {"name": "commonShohinCodeMethod", "value": $(searchForm.commonShohinCodeMethod).val()},
+                {"name": "textShohinName", "value": $(searchForm.textShohinName).val()},
+                {"name": "textStandard", "value": $(searchForm.textStandard).val()},
+                {"name": "textShohinName", "value": $(searchForm.textShohinName).val()},
+                {"name": "makerNameArea", "value": $(searchForm.makerNameArea).val()},
+                {"name": "dateBaseDateFrom_Y", "value": $(searchForm.dateBaseDateFrom_Y).val()},
+                {"name": "dateBaseDateFrom_M", "value": $(searchForm.dateBaseDateFrom_M).val()},
+                {"name": "dateBaseDateFrom_D", "value": $(searchForm.dateBaseDateFrom_D).val()},
+                {"name": "dateBaseDateTo_Y", "value": $(searchForm.dateBaseDateTo_Y).val()},
+                {"name": "dateBaseDateTo_M", "value": $(searchForm.dateBaseDateTo_M).val()},
+                {"name": "dateBaseDateTo_D", "value": $(searchForm.dateBaseDateTo_D).val()},
+                {"name": "sequence", "value": $(searchForm.sequence).val()},
+            ];
             updateCheckbox(aspit.getFormData(meisaiForm, xMergeData, null));
         }
     }
