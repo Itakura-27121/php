@@ -310,9 +310,9 @@ class Tmfm70Controller extends BaseAspitMasterController
             $rowCount = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $result = 0;
-                //[M_ユーザ参照不可店舗]削除
+                //[M_仕入先ユーザ参照不可店舗]削除
                 $result += $dao->deleteTable($createDateTime, $requestData);
-                //[M_ユーザ参照不可店舗]登録
+                //[M_仕入先ユーザ参照不可店舗]登録
                 $result += $dao->insertRecords($createDateTime, $updateDateTime, $requestData);
                 return $result;
             }, $dao->getConnectionNo());

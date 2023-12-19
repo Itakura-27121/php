@@ -349,7 +349,7 @@ SELECT
     , :aspitId AS [AspitID]
     , ROW_NUMBER() OVER (ORDER BY [企業CD], [店舗CD]) AS [行番号]
     , CASE WHEN EXISTS(SELECT *
-                       FROM [M_ユーザ参照不可店舗]
+                       FROM [M_仕入先ユーザ参照不可店舗]
                        WHERE [仕入先CD] = :shiireCode
                          AND [ﾕｰｻﾞID] = :userID
                          AND [参照不可企業CD] = :kigyoCode_01
@@ -493,7 +493,7 @@ SQL;
     //region updateメソッド
 
     /**
-     * [M_ユーザ参照不可店舗]のレコード削除処理。
+     * [M_仕入先ユーザ参照不可店舗]のレコード削除処理。
      *
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
@@ -505,15 +505,15 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE * FROM [M_ユーザ参照不可店舗]
+DELETE * FROM [M_仕入先ユーザ参照不可店舗]
        INNER JOIN [WTM_仕入先ユーザ参照可能店舗設定]
          ON [作成日時] = :createDateTime
          AND [AspitID] = :aspitId
-         AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_ユーザ参照不可店舗].[参照不可企業CD]
-         AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = [M_ユーザ参照不可店舗].[参照不可店舗CD]
+         AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_仕入先ユーザ参照不可店舗].[参照不可企業CD]
+         AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD]
          AND [参照可能] = 1
- WHERE [M_ユーザ参照不可店舗].[企業CD] = :kigyo
-   AND [M_ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userID
+ WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyo
+   AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userID
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -528,11 +528,11 @@ SQL;
     }
 
     /**
-     * [M_ユーザ参照不可店舗]のレコード登録処理。
+     * [M_仕入先ユーザ参照不可店舗]のレコード登録処理。
      *
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
-     * @param string $updateDateTime [M_ユーザ参照不可店舗].[更新日付]
+     * @param string $updateDateTime [M_仕入先ユーザ参照不可店舗].[更新日付]
      * @param string $requestData    画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
@@ -541,7 +541,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_ユーザ参照不可店舗]
+INSERT INTO [M_仕入先ユーザ参照不可店舗]
 ([企業CD]
 ,[ﾕｰｻﾞID]
 ,[参照不可企業CD]
@@ -561,11 +561,11 @@ SELECT
     AND [AspitID] = :aspitId
     AND [参照可能] = 0
     AND NOT EXISTS(select *
-                   from [M_ユーザ参照不可店舗]
-                   WHERE [M_ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
-                    AND [M_ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userID_02
-                    AND [M_ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
-                    AND [M_ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
+                   from [M_仕入先ユーザ参照不可店舗]
+                   WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
+                    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userID_02
+                    AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
+                    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
                        )
 SQL;
 
