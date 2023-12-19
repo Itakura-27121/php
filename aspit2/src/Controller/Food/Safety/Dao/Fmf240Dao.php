@@ -1856,9 +1856,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [L_商品情報承認実行ログ]
-  ([SESSIONID]
+  ([AspitID]
   ,[作成日時]
-  ,[ｻｰﾊﾞｰ名]
   ,[実行日時]
   ,[企業CD]
   ,[実行ﾕｰｻﾞID]
@@ -1866,9 +1865,8 @@ INSERT INTO [L_商品情報承認実行ログ]
   ,[処理ｽﾃｰﾀｽ]
   )
 VALUES
-  (:sessionId
+  (:aspitID
   ,:createDateTime
-  ,:serverName
   ,:dateTime
   ,:kigyoCD
   ,:logonUserId
@@ -1878,9 +1876,8 @@ VALUES
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', $this->getAspitSession()->aspitId());
+        $stmt->bindStrValue('aspitID', $this->getAspitSession()->aspitId());
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
-        $stmt->bindStrValue('serverName', gethostname());
         $stmt->bindStrValue('dateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindIntValue('kigyoCD', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
