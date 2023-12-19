@@ -601,7 +601,7 @@ class Fmf020FdbData
             return '';
         }
         //・セレクトボックスは置き替え
-        if ($column['要素'] === '1') {
+        if ($this->isExistCodeList($column)) {
             $codeList = $this->getCodeList($column);
             if (array_key_exists($data, $codeList)) {
                 return $codeList[$data];

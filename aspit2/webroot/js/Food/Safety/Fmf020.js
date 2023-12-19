@@ -2235,7 +2235,9 @@ function asInitialize_commonColumns() {
     //販売対象国コード
     $("#" + af_getIdOfFdbInput("0_1_61")).change();
     //原産国コード
-    $("#" + af_getIdOfFdbInput("0_3_313")).change();
+    if ($("#" + af_getIdOfFdbInput("0_3_314")).val() === "") {
+        $("#" + af_getIdOfFdbInput("0_3_313")).change();
+    }
     //消費税区分
     $("#" + af_getIdOfFdbInput("0_11_90")).change();
 }
