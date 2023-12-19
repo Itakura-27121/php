@@ -137,6 +137,10 @@
     top: 4px;
 }
 
+.category-group-header:has(.category-toggle-button:not(.display-none)) {
+    cursor: pointer;
+}
+
 /* 入力項目 */
 .input-fdb-column {
     align-items: center;
@@ -305,6 +309,7 @@ td img.required-icon {
     width: 120px;
     height: 24px;
 }
+
 /*endregion*/
 
 /*region 色定義 */
