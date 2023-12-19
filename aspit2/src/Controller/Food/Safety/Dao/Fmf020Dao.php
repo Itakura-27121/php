@@ -7351,7 +7351,7 @@ SQL;
      * @return bool エラーがある場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function existWMFdbInfoEntryError(string $createDateTime, int $caution): bool
+    public function selectExistWMFdbInfoEntryError(string $createDateTime, int $caution): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -7368,6 +7368,38 @@ SQL;
         $stmt->bindIntValue('caution', $caution);
         //存在チェック
         return $stmt->selectExistData();
+    }
+
+    /**
+     * 入力不備データリスト取得処理。
+     *
+     * @param string $createDateTime [WM_FDB商品情報登録ｴﾗｰ].[作成日時]
+     * @return array 入力不備データリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectErrorDataList(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [WM_FDB商品情報登録ｴﾗｰ].[マスタ区分] AS [masterKeyCode]
+,[WM_FDB商品情報登録ｴﾗｰ].[SubKey] AS [subKey]
+,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] AS [categoryCode]
+,[M_FDBﾏｽﾀ項目名管理].[項目連番] AS [columnNumber]
+ FROM [WM_FDB商品情報登録ｴﾗｰ] WITH(NOLOCK)
+ LEFT JOIN [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [WM_FDB商品情報登録ｴﾗｰ].[マスタ区分]
+ AND [M_FDBﾏｽﾀ項目名管理].[項目名] = [WM_FDB商品情報登録ｴﾗｰ].[項目名]
+ WHERE [WM_FDB商品情報登録ｴﾗｰ].[作成日時] = :createDateTime
+ AND [WM_FDB商品情報登録ｴﾗｰ].[AspitID] = :aspitId
+ AND [WM_FDB商品情報登録ｴﾗｰ].[警告ﾌﾗｸﾞ] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     //endregion
