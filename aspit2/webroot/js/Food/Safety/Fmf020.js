@@ -823,7 +823,7 @@ function asOnClick_enableImage(vObj) {
         .then(((vCategory) => {
             return (vJson) => {
                 asToggle_categoryToggleIcon(vCategory);
-                asToggle_categoryGroup(vCategory, false);
+                asToggle_categoryGroup(vCategory, true);
             };
         })($(vObj).data("category")));
 }
