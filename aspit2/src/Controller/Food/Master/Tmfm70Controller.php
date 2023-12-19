@@ -205,9 +205,10 @@ class Tmfm70Controller extends BaseAspitMasterController
         try {
             //TODO: とりあえずダミー値。後で $dao->selectUserData($createDateTime, $userId); と置き替え
             $userData = [
-                'name1' => 'value1',
-                'name2' => 'value2',
-                'name3' => 'value3',
+                '仕入先名' => 'あいうえ仕入先',
+                '営業所名' => 'あいうえ営業所名',
+                'ﾕｰｻﾞID'   => 'あいうえﾕｰｻﾞID',
+                'ﾕｰｻﾞ名'   => 'あいうえﾕｰｻﾞ名',
             ];
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
