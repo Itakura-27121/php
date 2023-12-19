@@ -7195,15 +7195,13 @@ SQL;
     /**
      * W_バッチ実行経過、W_バッチ連携抽出条件の登録処理。
      *
-     * @param string $createDateTime 作成日時
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBatchProgressAndCriteria(string $createDateTime)
+    public function insertBatchProgressAndCriteria(array $requestData)
     {
         $aspitSession = $this->getAspitSession();
-
-        //・登録した主キー
-        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
+        $createDateTime = $requestData['createDateTime'];
 
         //・事前削除
         //SQL構築
@@ -7263,11 +7261,13 @@ SQL;
         $stmt->executeSql();
 
         //・[W_バッチ連携抽出条件]の登録
+        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
         $optionCriteria = [
             'gyoshaCode'       => $primaryKeys['gyoshaCode'],
             'makerCode'        => $primaryKeys['makerCode'],
             'makerPrivateCode' => $primaryKeys['makerPrivateCode'],
             'commonItemCode'   => $primaryKeys['commonShohinCode'],
+            'tblFlg'           => ($requestData['kigyoCode'] > '0' ? '1' : '0'),
         ];
         $batchCriteriaDao = new WBatchCriteriaDao($this->info);
         $batchCriteriaDao->insertCriteria($createDateTime, '', '', $optionCriteria);

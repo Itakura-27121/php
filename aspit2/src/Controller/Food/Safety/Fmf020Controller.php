@@ -112,6 +112,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             parent::initializeForIndexPage(22010, 0);
 
             //・変数初期化処理
+            $aspitSession = $this->getAspitSession();
             $dao = new Fmf020Dao($this);
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
@@ -202,12 +203,19 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = ($dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1');
 
-            //・引継ぎ値の業者食材CDが指定有りの場合、新規登録として扱う
-            if ($requestData['shiiresakiCode'] > '0' && $requestData['shiiresakiShokuzaiCode'] > '') {
+            if ($requestData['shiiresakiShokuzaiCode'] > '') {
+                //引継ぎ値の業者食材CDが指定有り（＝企業食材マスタからの遷移時）の場合、新規登録として扱う
                 $requestData['isUpdate'] = false;
             } else {
                 //・商品情報の存在チェック
                 $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+
+                //・新規登録で企業ログオンの場合、FDB商品情報_企業を登録対象にする。
+                if (!$requestData['isUpdate']) {
+                    if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
+                        $requestData['kigyoCode'] = $aspitSession->workComCode();
+                    }
+                }
             }
 
             //・承認機能利用フラグ
@@ -886,7 +894,7 @@ HTML;
                 $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
 
                 //・バッチ実行テーブルに登録
-                $dao->insertBatchProgressAndCriteria($requestData['createDateTime']);
+                $dao->insertBatchProgressAndCriteria($requestData);
 
             }, $dao->getConnectionNo());
 
