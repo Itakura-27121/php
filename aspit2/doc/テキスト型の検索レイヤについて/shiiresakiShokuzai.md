@@ -33,7 +33,6 @@
     'addedShokuzaiIdList'     => '追加済み食材IDのカンマ区切り文字列'
     'isRebate'                => '0 or 1（リベート伝票の場合1）',
     'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
-    'choaiSakiCode'           => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
     ]
     指定営業所CDは食材検索用ではなく、検索部の「大分類」セレクト・「中分類」セレクト・「仕入先配送パターン」セレクト用
     企業CDは特定必須。0でない値を渡すようにすること。
@@ -73,12 +72,13 @@ Cookie保存対象は以下の２つ
 
 'cookiePrefix'未指定の場合はCookie保存なし
 
-#### 'choaiSakiCode'について
+#### 'searchShiiresakiShokuzai_choaisaki'について
 
 メーカー仕入先の場合（'isChoai'で判定）
+    検索部の帳合先セレクトボックスから引継
     0：帳合先による絞り込みを行わない
     -1：帳合先が設定されていない食材を抽出する
     上記以外：指定した帳合先CDで絞り込む
 
 帳合仕入先の場合
-    ログイン仕入先CDを帳合先CDとして絞り込むので'choaiSakiCode'は使用しない
+    ログイン仕入先CDを帳合先CDとして絞り込むので'searchShiiresakiShokuzai_choaisaki'は使用しない
