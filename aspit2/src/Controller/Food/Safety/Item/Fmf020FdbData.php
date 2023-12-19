@@ -214,8 +214,6 @@ class Fmf020FdbData
      */
     public function setDataList(array $leftList, array $rightList)
     {
-        //・左側データ設定
-        //・右側データ設定（取得した場合）
         foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $numberKey) {
             $column = $this->fdbFixedList[$numberKey];
             if (empty($column)) {
@@ -224,16 +222,24 @@ class Fmf020FdbData
                     continue;
                 }
             }
-            if ($column['型区分'] === '0') {
-                //数値型はフォーマット
-                $this->fdbDataList[$numberKey] = floatval(number_format($leftList[$numberKey], 4));
-                if (!empty($rightList)) {
-                    $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightList[$numberKey], 4));
-                }
+
+            //・左側データ設定
+            $leftValue = $leftList[$numberKey];
+            if ($column['型区分'] === '0' && $leftValue !== '' && !is_null($leftValue)) {
+                //数値型かつ設定有りの場合はフォーマット
+                $this->fdbDataList[$numberKey] = floatval(number_format($leftValue, 4));
             } else {
-                $this->fdbDataList[$numberKey] = $leftList[$numberKey];
-                if (!empty($rightList)) {
-                    $this->fdbDataListMaster[$numberKey] = $rightList[$numberKey];
+                $this->fdbDataList[$numberKey] = $leftValue;
+            }
+
+            //・右側データ設定（取得した場合）
+            if (!empty($rightList)) {
+                $rightValue = $rightList[$numberKey];
+                if ($column['型区分'] === '0' && $rightValue !== '' && !is_null($rightValue)) {
+                    //数値型かつ設定有りの場合はフォーマット
+                    $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightValue, 4));
+                } else {
+                    $this->fdbDataListMaster[$numberKey] = $rightValue;
                 }
             }
         }
