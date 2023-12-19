@@ -69,6 +69,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                        'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                        'isRebate'                => '0 or 1（リベート伝票の場合1）',
      *                        'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                        'showChoaiSaki'           => '0 or 1（メーカー仕入先で取引の帳合先を表示する必要がある場合1）'
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -113,6 +114,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                               'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
      *                               'isRebate'                => '0 or 1（リベート伝票の場合1）',
      *                               'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                               'showChoaiSaki'           => '0 or 1（メーカー仕入先で取引の帳合先を表示する必要がある場合1）'
      *                               'labelType'               => '返却ラベル形式 name：名称 codeName：（コード）名称',
      *                               'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                               'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
@@ -198,6 +200,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                         'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
      *                         'isRebate'                => '0 or 1（リベート伝票の場合1）',
      *                         'isChoai'                 => '0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                         'showChoaiSaki'           => '0 or 1（メーカー仕入先で取引の帳合先を表示する必要がある場合1）'
      *                         'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                         'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
      *                         'searchShiiresakiShokuzai_codeFrom'                        => '仕入先食材コード(From)',
@@ -234,6 +237,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
             'disableAddedDelivery'                                     => false,
             'isRebate'                                                 => 0,
             'isChoai'                                                  => 0,
+            'showChoaiSaki'                                            => 0,
             'searchShiiresakiShokuzai_daibunrui'                       => '',
             'searchShiiresakiShokuzai_chubunrui'                       => '',
             'searchShiiresakiShokuzai_codeFrom'                        => '',
@@ -585,7 +589,7 @@ SQL;
         $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList), $sql);
 
         //帳合先CD、帳合先名称の取得
-        if ($criteria['isChoai']) {
+        if ($criteria['isChoai'] || $criteria['showChoaiSaki']) {
             $search = "SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称";
             $replace = <<<SQL_PARTS
  SELECT [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID]
