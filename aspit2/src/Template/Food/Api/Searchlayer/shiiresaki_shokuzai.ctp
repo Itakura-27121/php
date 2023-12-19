@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  *
  * @version Rev 19.4.4   No.18_015 軽減税率対応(s-57) 新規作成 by 吉村
+ * @version Rev 23.12.18 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 廣瀬
  */
 $this->loadHelper('AspitFood');
 
@@ -199,6 +200,16 @@ if ($requestData['deliveryPatternFixed']) {
                 </span>
             </td>
         </tr>
+        <?php if ($requestData['showChoaiSaki']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    帳合先
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->select('searchShiiresakiShokuzai_choaisaki', [], ['class' => 'width-full']) ?>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
     <?php foreach ($requestData as $name => $value): ?>
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
