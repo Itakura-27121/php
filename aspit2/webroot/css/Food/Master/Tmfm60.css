@@ -47,12 +47,13 @@
 
 #paginationArea_loadMeisai,
 #paginationArea_loadMeisai_bottom {
-    width: 850px;
+    width: 100%;
 }
 
 #modifyUseArea {
     width: 620px;
     justify-content: flex-end;
+    margin: 0 0 0 auto;
 }
 
 #modifyUseArea div.text-button {
@@ -67,11 +68,13 @@
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 100%;
     /*table.detail-table 指定*/
 }
 
+
 #detailTable_loadMeisai tbody td {
+    width: auto;
     text-align: center;
 }
 
