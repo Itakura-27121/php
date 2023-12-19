@@ -3510,7 +3510,7 @@ SQL;
      * FDB情報ワークの後続レコード更新処理。
      *
      * 必ず更新する項目
-     * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付
+     * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付, 確認ﾕｰｻﾞID, 最新確認日付
      *
      * 差異有りの場合に更新する項目
      * - [WM_FDB商品情報_価格他]: 納価・条件情報の更新日
@@ -3518,14 +3518,16 @@ SQL;
      * - [WM_FDB商品情報_品質詳細]: 品質系・栄養情報の更新日
      *
      * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $makerInfo      メーカー情報
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecordsToPostUpdateRecords(array $requestData, string $updateDateTime)
+    public function updateWorkRecordsToPostUpdateRecords(array $requestData, array $makerInfo, string $updateDateTime)
     {
         $createDateTime = $requestData['createDateTime'];
         $isUpdate = $requestData['isUpdate'];
         $updateDate = date_create_immutable($updateDateTime)->format(DateTimeUtility::DATE);
+        $userId = $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId();
 
         //・WM_FDB商品情報_商品基本他
         //SQL構築
@@ -3533,18 +3535,23 @@ SQL;
 UPDATE [WM_FDB商品情報_商品基本他] SET
  [最新変更日付] = :updateDate_1
 ,[新規登録日付] = :updateDate_2
+,[確認ﾕｰｻﾞID] = :userId
+,[最新確認日付] = :updateDate_3
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        if (!$isUpdate) {
+        if ($isUpdate) {
             $sql = str_replace(',[新規登録日付] = :updateDate_2', '', $sql);
         }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDate_1', $updateDate);
-        if ($isUpdate) {
+        if (!$isUpdate) {
             $stmt->bindStrValue('updateDate_2', $updateDate);
         }
+        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('updateDate_3', $updateDate);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -7188,15 +7195,13 @@ SQL;
     /**
      * W_バッチ実行経過、W_バッチ連携抽出条件の登録処理。
      *
-     * @param string $createDateTime 作成日時
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBatchProgressAndCriteria(string $createDateTime)
+    public function insertBatchProgressAndCriteria(array $requestData)
     {
         $aspitSession = $this->getAspitSession();
-
-        //・登録した主キー
-        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
+        $createDateTime = $requestData['createDateTime'];
 
         //・事前削除
         //SQL構築
@@ -7256,11 +7261,13 @@ SQL;
         $stmt->executeSql();
 
         //・[W_バッチ連携抽出条件]の登録
+        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
         $optionCriteria = [
             'gyoshaCode'       => $primaryKeys['gyoshaCode'],
             'makerCode'        => $primaryKeys['makerCode'],
             'makerPrivateCode' => $primaryKeys['makerPrivateCode'],
             'commonItemCode'   => $primaryKeys['commonShohinCode'],
+            'tblFlg'           => ($requestData['kigyoCode'] > '0' ? '1' : '0'),
         ];
         $batchCriteriaDao = new WBatchCriteriaDao($this->info);
         $batchCriteriaDao->insertCriteria($createDateTime, '', '', $optionCriteria);

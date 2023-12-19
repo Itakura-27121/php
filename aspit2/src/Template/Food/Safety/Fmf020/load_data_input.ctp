@@ -443,8 +443,7 @@ HTML;
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbShohin->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area">
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
-                                         data-category="<?= h($categoryKey) ?>">
+                                    <div class="category-toggle-button image-button">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
@@ -529,8 +528,7 @@ HTML;
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbItf->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area">
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
-                                         data-category="<?= h($categoryKey) ?>">
+                                    <div class="category-toggle-button image-button">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
@@ -592,8 +590,7 @@ HTML;
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbUchiwake->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area">
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
-                                         data-category="<?= h($categoryKey) ?>">
+                                    <div class="category-toggle-button image-button">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
@@ -658,19 +655,15 @@ HTML;
                                 <div class="header-sticky-area flexbox-flex-start">
                                     <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                          class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
-                                         data-category="<?= h($categoryKey) ?>"
                                          data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                         登録
                                     </div>
                                     <div id="actionDisableImage_<?= h($categoryKey) ?>"
                                          class="category-additional-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
-                                         data-category="<?= h($categoryKey) ?>"
                                          data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                         削除
                                     </div>
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>"
-                                         class="image-button <?= h($isExistImage ? '' : 'display-none') ?>"
-                                         data-category="<?= h($categoryKey) ?>">
+                                    <div class="category-toggle-button image-button <?= h($isExistImage ? '' : 'display-none') ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>

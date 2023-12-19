@@ -166,7 +166,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function (event) {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandOpenWindowTmf210":
@@ -310,14 +310,13 @@ function afOnloadOnce() { // jshint ignore:line
                 asResetCriteria(MASTER_KEY_CODE_IMAGE);
                 break;
             default:
-                if (!this.id.indexOf("actionToggleCategory")) {
-                    //カテゴリ開閉ボタン
-                    asOnClick_toggleCategory(this);
-                } else if (!this.id.indexOf("actionEnableImage")) {
+                if (!this.id.indexOf("actionEnableImage")) {
                     //画像情報：登録ボタン
+                    event.stopPropagation(); //ヘッダのクリックイベントを発火させない
                     asOnClick_enableImage(this);
                 } else if (!this.id.indexOf("actionDisableImage")) {
                     //画像情報：削除ボタン
+                    event.stopPropagation(); //ヘッダのクリックイベントを発火させない
                     asOnClick_disableImage(this);
                 }
         }
@@ -347,6 +346,15 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
+    //カテゴリ開閉
+    $(document).on("click", "#criteriaTabArea_loadData .category-group-header", function () {
+        const xCategory = $(this).find(".category-unique-key").val();
+        if (xCategory) {
+            if (!$(this).find(".category-toggle-button").hasClass("display-none")) {
+                asToggle_categoryGroup(xCategory);
+            }
+        }
+    });
     //項目説明レイヤ
     $(document).on("click", ".description", function () {
         const xDescriptionId = $(this).find(".id").val();
@@ -448,7 +456,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //消費税区分
     $(document).on("change", "#fdbInput_0_11_90", function () {
-        const $input = $("#fdbInput_0_11_91").parent().find("input");
+        const $input = $("#" + af_getIdOfFdbInput("0_11_91"));
+        const $span = $("#" + af_getIdOfFdbSpan("0_11_91"));
         let xTaxRate;
 
         switch ($(this).val()) {
@@ -456,19 +465,16 @@ function afOnloadOnce() { // jshint ignore:line
                 xTaxRate = "0";
                 break;
             case "3": //標準税率
-                xTaxRate = $("#setting_taxRate").val();
+                xTaxRate = +$("#setting_taxRate").val();
                 break;
             case "5": //軽減税率
-                xTaxRate = $("#setting_reducedTaxRate").val();
+                xTaxRate = +$("#setting_reducedTaxRate").val();
                 break;
             default:
                 xTaxRate = "";
         }
-        $input.each(((vTaxRate) => {
-            return (index, elem) => {
-                $(elem).val(vTaxRate);
-            };
-        })(xTaxRate));
+        $input.val(xTaxRate);
+        $span.text(xTaxRate);
     });
     /*--------------------
      * レイヤ部イベント割り当て
@@ -665,15 +671,6 @@ function asResetCriteria(vMasterKeyCode) {
 //region カテゴリ開閉用の関数
 
 /**
- * カテゴリ開閉ボタン押下時処理。
- *
- * @param {object} vObj 押下されたボタンのオブジェクト
- */
-function asOnClick_toggleCategory(vObj) {
-    asToggle_categoryGroup($(vObj).data("category"));
-}
-
-/**
  * カテゴリ開閉処理。
  *
  * @param {string} vCategory 対象カテゴリキー
@@ -823,9 +820,9 @@ function asOnClick_enableImage(vObj) {
         .then(((vCategory) => {
             return (vJson) => {
                 asToggle_categoryToggleIcon(vCategory);
-                asToggle_categoryGroup(vCategory, false);
+                asToggle_categoryGroup(vCategory, true);
             };
-        })($(vObj).data("category")));
+        })($(vObj).closest("tr").find(".category-unique-key").val()));
 }
 
 /**
@@ -859,7 +856,7 @@ function asOnClick_disableImage(vObj) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             };
-        })($(vObj).data("category")));
+        })($(vObj).closest("tr").find(".category-unique-key").val()));
 }
 
 /**
@@ -871,7 +868,7 @@ function asOnClick_disableImage(vObj) {
 function asToggle_categoryToggleIcon(vCategory, vFlg) {
     const $enableButton = $("#actionEnableImage_" + vCategory);
     const $disableButton = $("#actionDisableImage_" + vCategory);
-    const $toggleIcon = $("#actionToggleCategory_" + vCategory);
+    const $toggleIcon = $enableButton.closest("tr").find(".category-toggle-button");
     const $exist = $("#hidExistImage_" + vCategory);
     let xSwitch;
     if (typeof vFlg === "boolean") {
