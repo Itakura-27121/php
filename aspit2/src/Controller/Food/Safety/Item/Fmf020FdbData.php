@@ -228,7 +228,7 @@ class Fmf020FdbData
                 $data = array_filter($numberKeyList, function ($numberKey) use ($category) {
                     return strpos($numberKey, $category['categoryKey']) === 0;
                 });
-                $this->existImageList[$category['ｶﾃｺﾞﾘｰCD']] = count($data) > 0;
+                $this->existImageList[$category['ｶﾃｺﾞﾘｰCD']] = !empty($data);
             }
         }
 
