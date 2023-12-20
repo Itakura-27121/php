@@ -1400,7 +1400,7 @@ SQL;
         $sql .= ' ORDER BY [M_業者企業食材].[企業食材CD],[M_仕入先].[仕入先CD]';
 
         $formattedDate = date('Y/m/d', strtotime($createDateTime));
-        $endDateTime = date('Y/m/d', strtotime($createDateTime . ' +1 year'));
+        $endDateTime = date('Y/m/d', strtotime($createDateTime . ' -1 year'));
         $parameterInfoList->addStrValue('createDateTime01', $createDateTime);
         $parameterInfoList->addStrValue('createDateTime02', $formattedDate);
         $parameterInfoList->addStrValue('createDateTime03', $formattedDate);
@@ -1504,12 +1504,39 @@ SELECT
 ,[WM_FDB商品企業食材情報].[メーカーコード]
 ,[WM_FDB商品企業食材情報].[メーカープライベートコード]
 ,[WM_FDB商品企業食材情報].[共通商品コード]
+,COALESCE(
+    CAST([M_FDB商品関連_企業].[ITFコード] AS VARCHAR(14)),
+    CAST([全企業_FDB商品関連].[ITFコード] AS VARCHAR(14)),
+    CAST([企業_FDB商品関連].[ITFコード] AS VARCHAR(14)),
+    '0'
+) AS ITFコード
 ,[WM_FDB商品企業食材情報].[FDBFLG]
 ,[WM_FDB商品企業食材情報].[選択ﾌﾗｸﾞ]
 ,[WM_FDB商品企業食材情報].[企業関連ﾌﾗｸﾞ]
 ,[WM_FDB商品企業食材情報].[業者企業食材JANCD]
 ,[WM_FDB商品企業食材情報].[行番号]
  FROM [WM_FDB商品企業食材情報] WITH(NOLOCK)
+ LEFT JOIN [M_FDB商品関連] AS [企業_FDB商品関連]
+ ON [企業_FDB商品関連].[業者CD] = [WM_FDB商品企業食材情報].[業者CD]
+ AND [企業_FDB商品関連].[企業CD] = :kigyoCode01
+ AND [企業_FDB商品関連].[業者食材CD] = [WM_FDB商品企業食材情報].[業者食材CD]
+ AND [企業_FDB商品関連].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ AND [企業_FDB商品関連].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
+ AND [企業_FDB商品関連].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
+ LEFT JOIN [M_FDB商品関連] AS [全企業_FDB商品関連]
+ ON [全企業_FDB商品関連].[業者CD] = [WM_FDB商品企業食材情報].[業者CD]
+ AND [全企業_FDB商品関連].[企業CD] = 0
+ AND [全企業_FDB商品関連].[業者食材CD] = [WM_FDB商品企業食材情報].[業者食材CD]
+ AND [全企業_FDB商品関連].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ AND [全企業_FDB商品関連].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ AND [全企業_FDB商品関連].[共通商品コード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ LEFT JOIN [M_FDB商品関連_企業]
+ ON [M_FDB商品関連_企業].[業者CD] = [WM_FDB商品企業食材情報].[業者CD]
+ AND [M_FDB商品関連_企業].[企業CD] = :kigyoCode02
+ AND [M_FDB商品関連_企業].[業者食材CD] = [WM_FDB商品企業食材情報].[業者食材CD]
+ AND [M_FDB商品関連_企業].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ AND [M_FDB商品関連_企業].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
+ AND [M_FDB商品関連_企業].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -1519,6 +1546,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('kigyoCode01', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('kigyoCode02', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
