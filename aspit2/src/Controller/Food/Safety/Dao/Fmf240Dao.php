@@ -152,7 +152,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        }
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -187,7 +191,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
@@ -216,7 +224,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        }
 
         //複数項目取得
         return $stmt->selectKeyValueData();
@@ -338,7 +350,11 @@ SQL_ROUTE;
             $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
             $stmt->bindStrValue('aspitID', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                $stmt->bindIntValue('workUserType', UserType::HONBU);
+            } else {
+                $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+            }
             //SQL実行
             $count += $stmt->executeSql();
         }
@@ -576,7 +592,11 @@ SQL;
             $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
             $stmt->bindStrValue('aspitID', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                $stmt->bindIntValue('workUserType', UserType::HONBU);
+            } else {
+                $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+            }
             //SQL実行
             $count += $stmt->executeSql();
         }
@@ -917,8 +937,13 @@ SQL;
         $parameterInfoList->addStrValue('aspitID', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
-        $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $parameterInfoList->addIntValue('workUserType_1', UserType::HONBU);
+            $parameterInfoList->addIntValue('workUserType_2', UserType::HONBU);
+        } else {
+            $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+            $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
+        }
         $parameterInfoList->addIntValue('selfKigyoCode', $this->getAspitSession()->workComCode());
 
         //承認依頼元(メーカーログイン時は非表示)
@@ -1326,9 +1351,13 @@ SQL;
         $parameterInfoList->addStrValue('aspitID', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
-        $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
-        $parameterInfoList->addIntValue('selfKigyoCode', $this->getAspitSession()->workComCode());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $parameterInfoList->addIntValue('workUserType_1', UserType::HONBU);
+            $parameterInfoList->addIntValue('workUserType_2', UserType::HONBU);
+        } else {
+            $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+            $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
+        }
 
         //ステータス（履歴）：承認履歴タブのみ
         if ($criteria['shoninStatus'] === "1") {
@@ -1886,7 +1915,11 @@ SQL;
         $stmt->bindStrValue('dateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindIntValue('kigyoCD', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
+        if ($this->getAspitSession()->logonUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('logonUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
+        }
         //INSERT実行
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
@@ -2368,7 +2401,11 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('numLogonUserType_1', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('numLogonUserType_1', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('numLogonUserType_1', $this->getAspitSession()->workUserType());
+        }
         $stmt->bindStrValue('varLogonUserId_1', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('varLogonUserId_2', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('varLogonUserId_3', $this->getAspitSession()->logonUserId());
@@ -2520,14 +2557,18 @@ SQL;
             //承認依頼先
             switch ($this->getAspitSession()->workUserType()) {
                 case UserType::SHIIRE:
-                    $stmt->bindIntValue('userType', 3);
+                    $stmt->bindIntValue('userType', UserType::HONBU);
                     break;
                 case UserType::MAKER:
-                    $stmt->bindIntValue('userType', 2);
+                    $stmt->bindIntValue('userType', UserType::SHIIRE);
                     break;
             }
         } else {
-            $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                $stmt->bindIntValue('userType', UserType::HONBU);
+            } else {
+                $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+            }
         }
         //更新処理
         $stmt->executeSql();
