@@ -43,6 +43,8 @@ class Fmf020FdbData
     private $diffFlgList = [];
     /** @var array FDB情報リスト存在フラグ */
     private $existFdbData = false;
+    /** @var array 画像区分存在フラグリスト */
+    private $existImageList = [];
     //endregion
 
     //region コンストラクタ
@@ -214,9 +216,24 @@ class Fmf020FdbData
      */
     public function setDataList(array $leftList, array $rightList)
     {
-        //・左側データ設定
-        //・右側データ設定（取得した場合）
-        foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $numberKey) {
+        //'numberKey'リストを取得
+        $numberKeyList = array_merge(array_keys($leftList), array_keys($rightList));
+
+        //・FDB情報存在判定
+        $this->existFdbData = !empty($leftList) || !empty($rightList);
+
+        //・画像情報は画像区分ごとに登録されているかチェックする
+        if ($this->masterKeyCode === MasterKeyCode::IMAGE) {
+            foreach ($this->getCategoryList() as $category) {
+                $data = array_filter($numberKeyList, function ($numberKey) use ($category) {
+                    return strpos($numberKey, $category['categoryKey']) === 0;
+                });
+                $this->existImageList[$category['ｶﾃｺﾞﾘｰCD']] = !empty($data);
+            }
+        }
+
+        //・[M_FDBﾏｽﾀ項目名管理]に合致するデータをリストに設定する
+        foreach ($numberKeyList as $numberKey) {
             $column = $this->fdbFixedList[$numberKey];
             if (empty($column)) {
                 $column = $this->fdbTabList[$numberKey];
@@ -224,27 +241,28 @@ class Fmf020FdbData
                     continue;
                 }
             }
-            if ($column['型区分'] === '0') {
-                //数値型はフォーマット
-                $this->fdbDataList[$numberKey] = floatval(number_format($leftList[$numberKey], 4));
-                if (!empty($rightList)) {
-                    $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightList[$numberKey], 4));
-                }
+
+            //・左側データ設定
+            $leftValue = $leftList[$numberKey];
+            if ($column['型区分'] === '0' && $leftValue !== '' && !is_null($leftValue)) {
+                //数値型かつ設定有りの場合はフォーマット
+                $this->fdbDataList[$numberKey] = number_format_trim_zero($leftValue, 4);
             } else {
-                $this->fdbDataList[$numberKey] = $leftList[$numberKey];
-                if (!empty($rightList)) {
-                    $this->fdbDataListMaster[$numberKey] = $rightList[$numberKey];
-                }
+                $this->fdbDataList[$numberKey] = $leftValue;
             }
-        }
 
-        //・存在判定
-        $this->existFdbData = !empty($leftList) || !empty($rightList);
+            //・右側データ設定（取得した場合）
+            if (!empty($rightList)) {
+                $rightValue = $rightList[$numberKey];
+                if ($column['型区分'] === '0' && $rightValue !== '' && !is_null($rightValue)) {
+                    //数値型かつ設定有りの場合はフォーマット
+                    $this->fdbDataListMaster[$numberKey] = number_format_trim_zero($rightValue, 4);
+                } else {
+                    $this->fdbDataListMaster[$numberKey] = $rightValue;
+                }
 
-        //・差異有りの場合フラグを保持
-        if (!empty($leftList) && !empty($rightList)) {
-            foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $key) {
-                $this->diffFlgList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+                //・差異有りの場合フラグを保持
+                $this->diffFlgList[$numberKey] = $leftValue !== $rightValue ? 1 : 0;
             }
         }
     }
@@ -601,13 +619,24 @@ class Fmf020FdbData
             return '';
         }
         //・セレクトボックスは置き替え
-        if ($column['要素'] === '1') {
+        if ($this->isExistCodeList($column)) {
             $codeList = $this->getCodeList($column);
             if (array_key_exists($data, $codeList)) {
                 return $codeList[$data];
             }
         }
         return $data;
+    }
+
+    /**
+     * 画像情報の存在チェック
+     *
+     * @param string $category 指定カテゴリCD
+     * @return bool true:存在する／false:存在しない
+     */
+    public function isExistImage(string $category): bool
+    {
+        return $this->existImageList[$category];
     }
 
     /**
@@ -624,20 +653,6 @@ class Fmf020FdbData
         } else {
             return $this->fileList[$key] ?: [];
         }
-    }
-
-    /**
-     * カテゴリの存在チェック
-     *
-     * @param string $category 指定カテゴリCD
-     * @return bool true:存在する／false:存在しない
-     */
-    public function isExistCategory(string $category): bool
-    {
-        $data = array_filter(array_keys($this->fdbDataList), function ($key) use ($category) {
-            return strpos($key, "{$this->masterKeyCode}_$category") === 0;
-        });
-        return count($data) > 0;
     }
 
     /**

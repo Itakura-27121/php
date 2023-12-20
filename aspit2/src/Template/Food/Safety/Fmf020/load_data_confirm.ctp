@@ -545,7 +545,7 @@ HTML;
                         $categoryKey = $category['categoryKey'];
                         // グループヘッダタイトル
                         $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                        $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
+                        $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
                         ?>
                         <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                             <?php if ($groupContents > ''): ?>

@@ -934,8 +934,9 @@ HTML;
         $requestData = $this->request->getData();
 
         $createDateTime = $requestData['createDateTime'] ?: '';
-        $existError = false;
         $existWarn = false;
+        $existError = false;
+        $errorList = [];
 
         //・バッチ処理の問い合わせ結果を取得
         $batchStatus = $this->selectBatchStatus($requestData['batchId']);
@@ -950,8 +951,12 @@ HTML;
                     $status = $dao->selectWBatchProgressStatus($createDateTime);
                     //・正常終了時、WM_FDB商品情報登録ｴﾗｰを存在チェック
                     if ($status === LStatusCode::SUCCESSFUL) {
-                        $existError = $dao->existWMFdbInfoEntryError($createDateTime, 0);
-                        $existWarn = $dao->existWMFdbInfoEntryError($createDateTime, 1);
+                        $existWarn = $dao->selectExistWMFdbInfoEntryError($createDateTime, 1);
+                        $existError = $dao->selectExistWMFdbInfoEntryError($createDateTime, 0);
+                        if ($existError) {
+                            //エラー項目を取得
+                            $errorList = $dao->selectErrorDataList($createDateTime);
+                        }
                     }
                     break;
                 default:
@@ -968,7 +973,7 @@ HTML;
             $status = LStatusCode::NG;
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'status', 'existError', 'existWarn'));
+        $this->set(compact('resultCode', 'resultMessage', 'status', 'existWarn', 'existError', 'errorList'));
     }
 
     /**
@@ -1885,9 +1890,9 @@ HTML;
         ];
 
         try {
-            [$imageString, $extension, $fileName] = $dao->selectFdbFileInfoForDownload($requestData);
+            [$imageString, $filename] = $dao->selectFdbFileInfoForDownload($requestData);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->getDownloadResponseByString($imageString, $fileName, $extension);
+            return $this->response->withStringBody($imageString)->withDownload($filename);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf020Controller->downloadFile：画像ファイルのダウンロードエラー', new AspitException($e->getMessage()));
             $this->viewBuilder()->setTemplate('error');

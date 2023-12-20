@@ -1723,7 +1723,7 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      */
     const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
-        //・フォーカス
+        //・項目にフォーカス
         asFocusErrorColumn($target, vMasterKey, vCateKey);
         //・アラート
         alert(vMsg);
@@ -1894,16 +1894,14 @@ function dfd_validateFdbInput(vMasterKeyCode) {
 }
 
 /**
- * エラー項目の強制表示
+ * エラー項目にフォーカス
  *
  * @param {object} $target 判定対象の要素
  * @param {string} vMasterKey ﾏｽﾀ識別CD
  * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
  */
 function asFocusErrorColumn($target, vMasterKey, vCateKey) {
-    const xCategory = vMasterKey + "_" + vCateKey;
     let xTabKey;
-
     switch (vMasterKey) {
         case MASTER_KEY_CODE_SHOHIN:
             xTabKey = "shohin";
@@ -1920,8 +1918,25 @@ function asFocusErrorColumn($target, vMasterKey, vCateKey) {
         default:
             break;
     }
-    //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
+    //・タブ切替
     asSwitch_loadData_tab(xTabKey);
+    //・項目の強制表示
+    asShowErrorColumn($target, vMasterKey, vCateKey);
+    // 要素が画面中央に来るようにスクロール
+    document.getElementById($target.attr("id")).closest("tr").nextElementSibling.scrollIntoView({block: "center"});
+    aspit.setFocus($target);
+}
+
+/**
+ * エラー項目の強制表示
+ *
+ * @param {object} $target 表示対象の要素
+ * @param {string} vMasterKey ﾏｽﾀ識別CD
+ * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+ */
+function asShowErrorColumn($target, vMasterKey, vCateKey) {
+    const xCategory = vMasterKey + "_" + vCateKey;
+    //・対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
     if ($target.filter(":hidden")) {
         $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
         $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
@@ -1929,10 +1944,6 @@ function asFocusErrorColumn($target, vMasterKey, vCateKey) {
         $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
         $target.closest("table").prev("div.all-hide-message").remove();
     }
-    $target.closest("td").addClass("fdb-cell-error");
-    // 要素が画面中央に来るようにスクロール
-    document.getElementById($target.attr("id")).closest("tr").nextElementSibling.scrollIntoView({block: "center"});
-    aspit.setFocus($target);
 }
 
 //endregion
@@ -2224,7 +2235,9 @@ function asInitialize_commonColumns() {
     //販売対象国コード
     $("#" + af_getIdOfFdbInput("0_1_61")).change();
     //原産国コード
-    $("#" + af_getIdOfFdbInput("0_3_313")).change();
+    if ($("#" + af_getIdOfFdbInput("0_3_314")).val() === "") {
+        $("#" + af_getIdOfFdbInput("0_3_313")).change();
+    }
     //消費税区分
     $("#" + af_getIdOfFdbInput("0_11_90")).change();
 }
@@ -2338,8 +2351,9 @@ function as_waitValidate(jsonOfWaiting) {
             /**
              * @typedef {Object} json
              * @property {numeric} status
-             * @property {boolean} existError
              * @property {boolean} existWarn
+             * @property {boolean} existError
+             * @property {Object} errorList
              */
             const xStatus = json.status - 0;
             if (xStatus < 100) {
@@ -2353,6 +2367,16 @@ function as_waitValidate(jsonOfWaiting) {
                 }
                 //・エラー有りの場合、画面遷移しない
                 if (json.existError) {
+                    //エラー項目の背景色を変更
+                    for (let xIdx in json.errorList) {
+                        const xData = json.errorList[xIdx];
+                        const xCategoryCode = xData["masterKeyCode"] === MASTER_KEY_CODE_IMAGE ? xData["subKey"] : xData["categoryCode"];
+                        const $obj = $("#" + af_getIdOfFdbInput(xData["masterKeyCode"] + "_" + xCategoryCode + "_" + xData["columnNumber"]));
+                        //・エラー項目を表示
+                        asShowErrorColumn($obj, xData["masterKeyCode"], xCategoryCode);
+                        //・背景色変更
+                        $obj.closest("td").addClass("fdb-cell-error");
+                    }
                     //コマンドリストの初期化
                     asInitialize_commandList();
                     //処理待ち画像非表示化
@@ -4128,13 +4152,9 @@ function as_openWindowFmf022() {
  */
 function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { // jshint ignore:line
     const xMasterKeyCode = "" + vMasterKeyCode;
-    let $obj;
+    const xCategoryCode = xMasterKeyCode === MASTER_KEY_CODE_IMAGE ? vSubKey : vCategoryCode;
+    const $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + xCategoryCode + "_" + vColumnNumber));
 
-    if (xMasterKeyCode === MASTER_KEY_CODE_IMAGE) {
-        $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + vSubKey + "_" + vColumnNumber));
-    } else {
-        $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + vCategoryCode + "_" + vColumnNumber));
-    }
     switch (xMasterKeyCode) {
         case MASTER_KEY_CODE_ITF:
             //データ取得
@@ -4149,8 +4169,8 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
         default:
             break;
     }
-    //・フォーカス
-    asFocusErrorColumn($obj, xMasterKeyCode, vCategoryCode);
+    //・項目にフォーカス
+    asFocusErrorColumn($obj, xMasterKeyCode, xCategoryCode);
 }
 
 //endregion
