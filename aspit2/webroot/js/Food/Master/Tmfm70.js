@@ -196,9 +196,9 @@ function afOnloadOnce() { // jshint ignore:line
         $(document).on("change", "#kigyo", function () {
             //処理待ち画像表示
             aspit.openLoadingWait();
-            return jQuery.when(dfd_tenpo()).fail(function () {
-                asShowMainMessage(CODE_DB_ERROR);
-            }).always(aspit.closeLoadingWait);
+            dfd_tenpo()
+                .fail(() => asShowMainMessage(CODE_DB_ERROR))
+                .always(aspit.closeLoadingWait);
         });
     }
 
