@@ -1085,6 +1085,9 @@ function updateCheckbox_success(json) {
     switch (json.resultCode) {
         case CODE_SUCCESSFUL:
             vMessage = "承認が終了しました。";
+
+            //明細再表示
+            asLoadMeisaiShonin(aspit.getFormData(searchForm, null, null));
             //レイヤ表示
             asLoadLayerShoninHistory(aspit.getFormData(null, null, null));
 
