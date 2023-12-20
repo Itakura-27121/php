@@ -49,6 +49,7 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
+                <?= $this->AspitFood->hidden('rowNumber_' . $key, ['value' => h($row['行番号'])]); ?>
                 <tr>
                     <td class="check">
                         <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>

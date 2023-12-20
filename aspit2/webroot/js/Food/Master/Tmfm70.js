@@ -559,7 +559,7 @@ function asInitialize_loadLayerTenpoSetting(vResetFlg) {
  * loadLayerTenpoSettingボタン押下時処理。
  */
 function asOnClick_loadLayerTenpoSetting(userId) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerTenpoSetting();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -583,7 +583,7 @@ function as_loadLayerTenpoSetting(vData) {
     //TODO: 必要ならば、明細Divをクリア・非表示
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerTenpoSetting();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -596,16 +596,36 @@ function as_loadLayerTenpoSetting(vData) {
                 aspit.openLayer(xLayerLevel);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
         }, error: () => {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_DB_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }, complete: () => {
 
         }
     });
+}
+
+/**
+ * 店舗設定レイヤメッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerTenpoSetting(vMessage) {
+    $("#messageText_loadLayerTenpoSetting").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerTenpoSetting").removeClass("display-none");
+}
+
+/**
+ * 店舗設定レイヤメッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerTenpoSetting() {
+    $("#messageText_loadLayerTenpoSetting").empty();
+    $("#messageContainer_loadLayerTenpoSetting").addClass("display-none");
 }
 
 //endregion
@@ -616,7 +636,7 @@ function as_loadLayerTenpoSetting(vData) {
  * loadTenpoSettingMeisaiボタン押下時処理。
  */
 function asOnClick_loadTenpoSettingMeisai() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerTenpoSetting();
     //TODO：aspit.scrollTop() と afValidate_loadTenpoSettingMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -656,7 +676,7 @@ function as_loadTenpoSettingMeisai(vData) {
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#meisaiContainer_loadLayerTenpoSetting").empty().hide();
-    asHideMainMessage();
+    asHideMainMessage_loadLayerTenpoSetting();
     //Ajax呼び出し
     aspit.load({
         selector: "#meisaiContainer_loadLayerTenpoSetting",
@@ -685,13 +705,13 @@ function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
             $("#meisaiContainer_loadLayerTenpoSetting").show();
             break;
         case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_NO_RECORD));
             break;
         case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
         default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_DB_ERROR));
             break;
     }
 }
@@ -705,7 +725,7 @@ function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
  */
 function as_loadTenpoSettingMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
@@ -730,7 +750,7 @@ function as_loadTenpoSettingMeisai_complete(responseText, textStatus, jqXHR) {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerTenpoSetting();
     //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -754,7 +774,7 @@ function as_updateRecords(vData) {
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#meisaiContainer_loadLayerTenpoSetting").empty().hide();
-    asHideMainMessage();
+    asHideMainMessage_loadLayerTenpoSetting();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecords", url: URL_UPDATE_RECORDS, data: vData, success: json => { // 正常系処理
@@ -762,13 +782,13 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            asShowMainMessage_loadLayerTenpoSetting(json.resultMessage);
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_DB_ERROR));
         }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            asToggleSearchBlock_loadLayerTenpoSetting(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

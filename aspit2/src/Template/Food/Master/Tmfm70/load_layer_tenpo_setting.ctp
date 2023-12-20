@@ -30,12 +30,6 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
-    <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerTenpoSetting" class="display-none">
-        <div class="flexbox-center">
-            <span id="messageText_loadLayerTenpoSetting" class="notice-message"></span>
-        </div>
-    </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerTenpoSetting', 'type' => 'post']); ?>
@@ -51,7 +45,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">営業所名</td>
                     <td colspan="3">
-                        <?= h($userData['営業所名']); ?>
+                        <?= ($userData['営業所名'] == null) ? 営業所なし : h($userData['営業所名']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -68,6 +62,13 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
 
+            <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
+            <div id="messageContainer_loadLayerTenpoSetting" class="display-none">
+                <div class="flexbox-center">
+                    <span id="messageText_loadLayerTenpoSetting" class="notice-message"></span>
+                </div>
+            </div>
+
             <div class="flexbox-flex-end">
                 <div>
                     <div id="actionToggleCriteria_loadLayerTenpoSetting" class="toggle-criteria-button text-button">
@@ -76,6 +77,7 @@ use App\View\AspitFoodView;
                     </div>
                 </div>
             </div>
+
             <div id="layerForm_loadLayerTenpoSetting_search">
                 <div class="criteria-none-tab-area">
                     <div id="actionResetCriteria_loadLayerTenpoSetting" class="reset-criteria-button text-button">
@@ -133,6 +135,7 @@ use App\View\AspitFoodView;
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
+
     <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
     <div id="meisaiContainer_loadLayerTenpoSetting">
     </div>
