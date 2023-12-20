@@ -246,7 +246,7 @@ class Fmf020FdbData
             $leftValue = $leftList[$numberKey];
             if ($column['型区分'] === '0' && $leftValue !== '' && !is_null($leftValue)) {
                 //数値型かつ設定有りの場合はフォーマット
-                $this->fdbDataList[$numberKey] = floatval(number_format($leftValue, 4));
+                $this->fdbDataList[$numberKey] = number_format_trim_zero($leftValue, 4);
             } else {
                 $this->fdbDataList[$numberKey] = $leftValue;
             }
@@ -256,7 +256,7 @@ class Fmf020FdbData
                 $rightValue = $rightList[$numberKey];
                 if ($column['型区分'] === '0' && $rightValue !== '' && !is_null($rightValue)) {
                     //数値型かつ設定有りの場合はフォーマット
-                    $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightValue, 4));
+                    $this->fdbDataListMaster[$numberKey] = number_format_trim_zero($rightValue, 4);
                 } else {
                     $this->fdbDataListMaster[$numberKey] = $rightValue;
                 }
