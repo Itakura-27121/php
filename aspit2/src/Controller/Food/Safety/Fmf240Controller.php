@@ -139,7 +139,11 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_INSERT_MAIL', 'fmf240', 'insertMail');
 
             //ユーザ区分の受け渡し
-            $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                $this->addJsStringParameter('USER_TYPE', UserType::HONBU);
+            } else {
+                $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
+            }
 
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
@@ -159,6 +163,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             //承認依頼元（企業／仕入先）の指定
             switch ($this->getAspitSession()->workUserType()) {
                 case UserType::HONBU:
+                case UserType::TENPO:
                     $requestType = "shiiresaki";
                     break;
                 case UserType::SHIIRE:
