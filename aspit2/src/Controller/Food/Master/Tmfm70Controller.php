@@ -155,9 +155,6 @@ class Tmfm70Controller extends BaseAspitMasterController
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfm70Controller->loadUserMeisai：[WTM_仕入先ユーザ参照可能店舗設定_ユーザ明細]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -205,9 +202,10 @@ class Tmfm70Controller extends BaseAspitMasterController
         try {
             //TODO: とりあえずダミー値。後で $dao->selectUserData($createDateTime, $userId); と置き替え
             $userData = [
-                'name1' => 'value1',
-                'name2' => 'value2',
-                'name3' => 'value3',
+                '仕入先名' => 'あいうえ仕入先',
+                '営業所名' => 'あいうえ営業所名',
+                'ﾕｰｻﾞID'   => 'あいうえﾕｰｻﾞID',
+                'ﾕｰｻﾞ名'   => 'あいうえﾕｰｻﾞ名',
             ];
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -309,13 +307,13 @@ class Tmfm70Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $result = 0;
-                //[M_ユーザ参照不可店舗]削除
-                $result += $dao->deleteTable($createDateTime);
-                //[M_ユーザ参照不可店舗]登録・更新
-                $result += $dao->updateRecords($createDateTime, $updateDateTime);
+                //[M_仕入先ユーザ参照不可店舗]削除
+                $result += $dao->deleteTable($createDateTime, $requestData);
+                //[M_仕入先ユーザ参照不可店舗]登録
+                $result += $dao->insertRecords($createDateTime, $updateDateTime, $requestData);
                 return $result;
             }, $dao->getConnectionNo());
 
