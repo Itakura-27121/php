@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @version  Rev 19.4.4   No.18_015 軽減税率対応(s-57) 新規作成 by 吉村
  * @version  Rev 19.6.7   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.8.9   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
+ * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先項目追加 by 廣瀬
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -195,7 +196,11 @@ $convertHasuDigit = function ($hasuDigitKubun): int {
 
                              data-kamoku-code="<?= $row['科目CD']; ?>"
                              data-kamoku-name="<?= $row['科目名称']; ?>"
-                             data-state-id="searchShiiresakiShokuzai_state_<?= $key; ?>">
+                             data-state-id="searchShiiresakiShokuzai_state_<?= $key; ?>"
+
+                             data-choai-saki-code="<?= $row['帳合先CD']; ?>"
+                             data-choai-saki-name="<?= $row['帳合先名称']; ?>"
+                        >
                             追加
                         </div>
                     </td>
