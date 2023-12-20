@@ -262,7 +262,7 @@ class Fmf020FdbData
                 }
 
                 //・差異有りの場合フラグを保持
-                $this->diffFlgList[$numberKey] = $leftList[$numberKey] !== $rightList[$numberKey] ? 1 : 0;
+                $this->diffFlgList[$numberKey] = $leftValue !== $rightValue ? 1 : 0;
             }
         }
     }
