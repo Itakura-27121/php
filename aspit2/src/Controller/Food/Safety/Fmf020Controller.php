@@ -1890,9 +1890,9 @@ HTML;
         ];
 
         try {
-            [$imageString, $extension, $fileName] = $dao->selectFdbFileInfoForDownload($requestData);
+            [$imageString, $filename] = $dao->selectFdbFileInfoForDownload($requestData);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->getDownloadResponseByString($imageString, $fileName, $extension);
+            return $this->response->withStringBody($imageString)->withDownload($filename);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf020Controller->downloadFile：画像ファイルのダウンロードエラー', new AspitException($e->getMessage()));
             $this->viewBuilder()->setTemplate('error');

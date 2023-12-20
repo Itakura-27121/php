@@ -7848,7 +7848,7 @@ SQL;
      * ・[WM_FDBASPIT添付ファイル].[添付ファイル]
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return array [画像ファイルデータ, 拡張子, ファイル名]
+     * @return array [画像ファイルデータ, ファイル名]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFdbFileInfoForDownload(array $requestData): array
@@ -7869,6 +7869,7 @@ SQL;
                 $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB商品情報_品質詳細', $selectList);
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
+                $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
                 break;
             case 'G10':
                 //SQL構築
@@ -7879,6 +7880,7 @@ SQL;
                 $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB商品情報_品質詳細', $selectList);
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
+                $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
                 break;
             case 'G99':
                 //SQL構築
@@ -7890,6 +7892,7 @@ SQL;
                 $sql .= ' AND [添付ファイルCD] = :fileCode';
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
+                $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
                 $stmt->bindIntValue('fileCode', $requestData['fileCode']);
                 break;
             default:
@@ -7902,15 +7905,15 @@ SQL;
                 $sql .= ' AND [画像区分] = :imageKubun';
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
+                $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
                 $stmt->bindStrValue('imageKubun', $requestData['imageKubun']);
                 break;
         }
-        $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
         try {
             //１行の全項目取得
             $data = $stmt->selectFirstRow();
-            $fileName = "{$criteria['makerCode']}{$criteria['makerPrivateCode']}{$criteria['commonShohinCode']}{$requestData['imageKubun']}.{$data['拡張子']}";
-            return [$data['ファイル'], $data['拡張子'], $fileName];
+            $filename = "{$criteria['makerCode']}{$criteria['makerPrivateCode']}{$criteria['commonShohinCode']}{$requestData['imageKubun']}.{$data['拡張子']}";
+            return [$data['ファイル'], $filename];
         } catch (AspitNoRecordException $e) {
             //あり得ない
             throw new AspitDatabaseUnexpectedException();
