@@ -73,6 +73,7 @@ AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
 MAKER;
                 break;
             case UserType::HONBU:
+            case UserType::TENPO:
                 $sql = <<<HONBU
 SELECT *
 FROM [M_企業修正] WITH(NOLOCK)
@@ -112,7 +113,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        }
 
         //存在チェック
         return $stmt->selectExistData();
