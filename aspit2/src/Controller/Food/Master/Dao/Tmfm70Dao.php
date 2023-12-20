@@ -278,8 +278,72 @@ SQL;
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
+        //複数項目取得
+        $pagingData->data = $stmt->selectArrayData();
+        return $pagingData;
+    }
+    //endregion
 
-        return $stmt->selectArrayData();
+    //region 店舗設定レイヤーHTML読み込み処理の操作関連のメソッド群
+    /**
+     * [WTM_仕入先ユーザ参照可能店舗設定_ユーザ明細]レコード取得処理。
+     *
+     *
+     * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
+     * @param string $userId         [WTM_仕入先ユーザ参照可能店舗設定].[ﾕｰｻﾞID]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUserData(string $createDateTime, string $userId): array
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [WTM_仕入先ユーザ参照可能店舗設定_ユーザ明細] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [ﾕｰｻﾞID] = :userId
+ AND [行番号] > 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $userId);
+        try {
+            //集約結果取得
+            $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+ :shiireCode AS[仕入先名]
+,[店舗名称] AS [営業所名]
+,:userId_01 AS [ﾕｰｻﾞID]
+,[ﾕｰｻﾞ名]
+ FROM [WTM_仕入先ユーザ参照可能店舗設定_ユーザ明細] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [ﾕｰｻﾞID] = :userId_02
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiireCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId_01', $userId);
+        $stmt->bindStrValue('userId_02', $userId);
+
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
     //endregion
 
@@ -351,16 +415,16 @@ SELECT
     , CASE WHEN EXISTS(SELECT *
                        FROM [M_仕入先ユーザ参照不可店舗]
                        WHERE [仕入先CD] = :shiireCode
-                         AND [ﾕｰｻﾞID] = :userID
+                         AND [ﾕｰｻﾞID] = :userId
                          AND [参照不可企業CD] = :kigyoCode_01
                          AND [参照不可店舗CD] = :tenpoCode_01 )
         THEN 1
         ELSE 0
         END AS [参照可能]
     , :kigyoCode_02 AS [企業CD]
-    , :kigyoName AS [企業名]
+    , (SELECT [企業名称] FROM [M_企業] WHERE [企業CD] = :kigyoCode_03) AS [企業名]
     , :tenpoCode_02 AS [店舗CD]
-    , :tenpoName AS [店舗名]
+    , (SELECT [店舗名称] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_04 AND [店舗CD] = :tenpoCode_03 ) AS [店舗名]
 ORDER BY
     [企業CD], [店舗CD]
 
@@ -371,13 +435,14 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('shiireCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addStrValue('userID', $criteria['userID']);
-        $parameterInfoList->addIntValue('kigyoCode_01', $criteria['kigyoCode']);
-        $parameterInfoList->addIntValue('tenpoCode_01', $criteria['tenpoCode']);
-        $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyoCode']);
-        $parameterInfoList->addStrValue('kigyoName', $criteria['kigyoName']);
-        $parameterInfoList->addIntValue('tenpoCode_02', $criteria['tenpoCode']);
-        $parameterInfoList->addStrValue('tenpoName', $criteria['tenpoName']);
+        $parameterInfoList->addStrValue('userId', $criteria['userId']);
+        $parameterInfoList->addIntValue('kigyoCode_01', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('tenpoCode_01', $criteria['tenpo']);
+        $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('tenpoCode_02', $criteria['tenpo']);
+        $parameterInfoList->addIntValue('kigyoCode_03', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_04', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('tenpoCode_03', $criteria['tenpo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -511,15 +576,15 @@ DELETE * FROM [M_仕入先ユーザ参照不可店舗]
          AND [AspitID] = :aspitId
          AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_仕入先ユーザ参照不可店舗].[参照不可企業CD]
          AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD]
-         AND [参照可能] = 1
+         AND [参照可能] = 0
  WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyo
-   AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userID
+   AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userID', $requestData['userID']);
+        $stmt->bindIntValue('userId', $requestData['userId']);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
@@ -551,7 +616,7 @@ INSERT INTO [M_仕入先ユーザ参照不可店舗]
 )
 SELECT
  :kigyoCode_01 AS [企業CD]
-,:userID_01 AS [ﾕｰｻﾞID]
+,:userId_01 AS [ﾕｰｻﾞID]
 ,[WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
 ,[WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
 ,:logonUserId AS [更新ﾕｰｻﾞID]
@@ -563,7 +628,7 @@ SELECT
     AND NOT EXISTS(select *
                    from [M_仕入先ユーザ参照不可店舗]
                    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
-                    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userID_02
+                    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId_02
                     AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
                     AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
                        )
@@ -572,13 +637,13 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode_01', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userID_01', $requestData['userID']);
+        $stmt->bindIntValue('userId_01', $requestData['userId']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('kigyoCode_02', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userID_02', $requestData['userID']);
+        $stmt->bindIntValue('userId_02', $requestData['userId']);
 
         //更新処理
         return $stmt->executeSql();

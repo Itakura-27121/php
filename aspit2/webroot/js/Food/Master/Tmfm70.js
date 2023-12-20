@@ -22,10 +22,6 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
  */
 
@@ -525,7 +521,7 @@ function as_loadUserMeisai_complete(responseText, textStatus, jqXHR) {
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock_loadLayerTenpoSetting(vFlg) {
-    aspit.toggleTargetBlock($("#layerForm_loadLayerTenpoSetting")
+    aspit.toggleTargetBlock($("#layerForm_loadLayerTenpoSetting_search")
         , "検索条件"
         , $("#actionToggleCriteriaText_loadLayerTenpoSetting")
         , $("#actionToggleCriteriaSymbol_loadLayerTenpoSetting")
@@ -569,7 +565,7 @@ function asOnClick_loadLayerTenpoSetting(userId) {
 
     //レイヤ表示
     const xMergeData = [{"name": "userId", "value": userId}];
-    as_loadLayerTenpoSetting(aspit.getFormData(null, xMergeData, null));
+    as_loadLayerTenpoSetting(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**

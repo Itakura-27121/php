@@ -200,13 +200,7 @@ class Tmfm70Controller extends BaseAspitMasterController
         $userId = $requestData["userId"];
 
         try {
-            //TODO: とりあえずダミー値。後で $dao->selectUserData($createDateTime, $userId); と置き替え
-            $userData = [
-                '仕入先名' => 'あいうえ仕入先',
-                '営業所名' => 'あいうえ営業所名',
-                'ﾕｰｻﾞID'   => 'あいうえﾕｰｻﾞID',
-                'ﾕｰｻﾞ名'   => 'あいうえﾕｰｻﾞ名',
-            ];
+            $userData = $dao->selectUserData($createDateTime, $userId);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm70Controller->loadLayerTenpoSetting：店舗設定レイヤーHTML読み込み処理エラー', $e);
@@ -215,7 +209,7 @@ class Tmfm70Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'userData'));
+        $this->set(compact('resultCode', 'settingList', 'userData', 'userId'));
     }
 
     /**

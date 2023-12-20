@@ -54,16 +54,16 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
                     </td>
                     <td class="kigyo-code">
-                        <?= h($row['企業CD']); ?>企業CD
+                        <?= h($row['企業CD']); ?>
                     </td>
                     <td class="kigyo-name">
-                        <?= h($row['企業名']); ?>企業名
+                        <?= h($row['企業名']); ?>
                     </td>
                     <td class="tenpo-code">
-                        <?= h($row['店舗CD']); ?>店舗CD
+                        <?= h($row['店舗CD']); ?>
                     </td>
                     <td class="tenpo-name">
-                        <?= h($row['店舗名']); ?>店舗名
+                        <?= h($row['店舗名']); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
