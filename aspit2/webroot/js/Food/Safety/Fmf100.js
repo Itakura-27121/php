@@ -875,10 +875,12 @@ function as_updateRequired(vData) {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }, complete: () => { // 共通後処理
-            //コマンドボタン表示
-            $("#commandUpdate").removeClass("display-none");
+            //コマンドボタン非表示
+            $("#commandUpdate").addClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+            //編集フラグ
+            isModified_meisaiForm = false;
         }
     });
 }
@@ -912,10 +914,12 @@ function as_updatePrivateItem(vData) {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }, complete: () => { // 共通後処理
-            //コマンドボタン表示
-            $("#commandUpdate").removeClass("display-none");
+            //コマンドボタン非表示
+            $("#commandUpdate").addClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+            //編集フラグ
+            isModified_meisaiForm = false;
         }
     });
 }
@@ -1476,6 +1480,8 @@ function as_updatePrivateShohin(vData) {
             $("#commandUpdate").addClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+            //編集フラグ
+            isModified_meisaiForm = false;
         }
     });
 }
@@ -2301,6 +2307,8 @@ function as_updateDlPattern(vData) {
             asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+            //編集フラグ
+            isModified_meisaiForm = false;
         }
     });
 }
@@ -2454,6 +2462,8 @@ function as_updateUlPattern(vData) {
             asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+            //編集フラグ
+            isModified_meisaiForm = false;
         }
     });
 }
