@@ -101,6 +101,7 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
         var xCookiePrefix = "";
         var windowTmfk20 = null;
         var choaiSakiCode = "0";
+        var showChoaiSaki = 0;
         if ("callback" in xData) {
             xCallback = xData["callback"];
         }
@@ -115,6 +116,9 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
         };
         if ("choaiSakiCode" in xData) {
             choaiSakiCode = xData["choaiSakiCode"];
+        }
+        if ("showChoaiSaki" in xData) {
+            showChoaiSaki = xData["showChoaiSaki"];
         }
         var xUnlockButtons = function () {
             window.setTimeout(function () {
@@ -284,14 +288,16 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
                 var xShokuzaiData = $(this).data();
                 var shokuzaiId = xShokuzaiData["shokuzaiId"];
                 //帳合先が異なる食材は追加できない
-                if (choaiSakiCode !== "0") {
-                    if (xShokuzaiData["choaiSakiCode"] != choaiSakiCode) {
-                        alert("帳合先が異なる食材は追加できません。");
-                        xUnlockButtons();
-                        return;
+                if (showChoaiSaki) {
+                    if (choaiSakiCode !== "0") {
+                        if (xShokuzaiData["choaiSakiCode"] != choaiSakiCode) {
+                            alert("帳合先が異なる食材は追加できません。");
+                            xUnlockButtons();
+                            return;
+                        }
+                    } else {
+                        choaiSakiCode = xShokuzaiData["choaiSakiCode"];
                     }
-                } else {
-                    choaiSakiCode = xShokuzaiData["choaiSakiCode"];
                 }
                 //追加済みにする
                 $("#" + xShokuzaiData["stateId"]).removeClass("display-none");
