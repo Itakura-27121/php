@@ -46,6 +46,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">営業所名</td>
                     <td colspan="3">
                         <?= ($userData['営業所名'] == null) ? 営業所なし : h($userData['営業所名']); ?>
+                        <?= $this->AspitFood->hidden('eigyosho', ['value' => ($userData['営業所CD'])]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -125,7 +126,7 @@ use App\View\AspitFoodView;
                         </table>
                     </div>
                 </div>
-                <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+                <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
                 <div class="flexbox-flex-end">
                     <div class="text-button command-important command-button" id="actionSearch_loadLayerTenpoSetting">
                         検索
