@@ -1001,18 +1001,17 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         //・更新処理
         try {
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
 
-                if ($requestData["outputType"] === "2") {
-                    //更新対象以外の定期パッチの件数をカウント(新規登録の場合 $requestData["patternId"] = "")
+            $check = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+
+                if ($requestData["outputTypeBefore"] !== "2" && $requestData["outputType"] === "2") {
+                    //定期パッチの件数をカウント
                     $this->logger->debug('Fmf100Controller->updateDlPattern：定期バッチ数カウント');
                     $count = $dao->countRegularBatch($requestData["patternId"]);
-                    if ($count >= self::CON_MAX_BATCH_CNT) {
+                    if ($count + 1 > self::CON_MAX_BATCH_CNT) {
                         //最大件数以上の場合はエラー
                         $this->viewBuilder()->setTemplate('error');
-                        $resultMessage = '項目「出力形式」で設定できる<br>定期(パッチ)の件数は最大' . self::CON_MAX_BATCH_CNT . '件までです。';
-                        $this->set('resultMessage', $resultMessage);
-                        return;
+                        return false;
                     }
                 }
 
@@ -1058,12 +1057,20 @@ class Fmf100Controller extends BaseAspitSafetyController
                         $dao->insertDlPatternSettingRelease($requestData, $createDateTime);
                     }
                 }
-
+                return true;
             }, $dao->getConnectionNo());
 
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-            $resultCode = CODE_SUCCESSFUL;
-
+            if ($check) {
+                $resultCode = CODE_SUCCESSFUL;
+                if ($requestData["patternId"] === "") {
+                    $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+                } else {
+                    $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                }
+            } else {
+                $resultCode = CODE_DB_ERROR;
+                $resultMessage = "項目「出力形式」で設定できる\n定期(パッチ)の件数は最大" . self::CON_MAX_BATCH_CNT . "件までです。";
+            }
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

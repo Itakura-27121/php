@@ -225,6 +225,10 @@ function afOnloadOnce() { // jshint ignore:line
     * 明細部イベント割り当て
     */
     //ファイル形式変更時
+    $(document).on("change", "input[name='archiveType']", function () {
+        asOnChange_archiveType();
+    });
+    //ファイル形式変更時
     $(document).on("change", "input[name='fileType']", function () {
         asOnChange_fileType();
     });
@@ -2086,6 +2090,7 @@ function as_loadMeisaiSetDl_success(responseText, textStatus, jqXHR) {
             //パターンステップの表示、ステップ３
             asShow_patternStep(true, 3);
             //初期イベント処理
+            asOnChange_archiveType();
             asOnChange_fileType();
             asOnChange_outputType();
             asOnChange_allergy();
@@ -2131,6 +2136,23 @@ function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
     isModified_meisaiForm = true;
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 圧縮形式変更時
+ */
+function asOnChange_archiveType() {
+
+    let archiveType = $("input[name='archiveType']:checked").val();
+    let $target = $("input[name='itemName']");
+    switch (archiveType) {
+        case "1":
+            $target.prop("checked", true).prop("disabled", false);
+            break;
+        case "2":
+            $target.prop("checked", false).prop("disabled", true);
+            break;
+    }
 }
 
 /**
@@ -2289,26 +2311,33 @@ function as_updateDlPattern(vData) {
         success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {int} resultCode
              * @property {string} resultMessage
              */
+
+            //メッセージ表示
+            if (json.resultCode !== 2001) {
+                //コマンドボタン非表示
+                $("#commandUpdate").addClass("display-none");
+                //ステップエリアを非表示
+                asShow_patternStep(true, 1);
+                //明細の再読み込み
+                asStart_loadMeisaiDlPattern();
+            }
+
+            //メッセージ表示
             asShowMainMessage(json.resultMessage);
 
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }, complete: () => { // 共通後処理
-            //コマンドボタン非表示
-            $("#commandUpdate").addClass("display-none");
-            //ステップエリアを非表示
-            asShow_patternStep(true, 1);
-            //明細の再読み込み
-            asStart_loadMeisaiDlPattern();
-            //メッセージ表示
-            asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+
             //編集フラグ
             isModified_meisaiForm = false;
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+
         }
     });
 }

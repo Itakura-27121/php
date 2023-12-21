@@ -2016,17 +2016,11 @@ SELECT COUNT(*)
   FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 AND [出力形式] = 2
-AND [ﾊﾟﾀｰﾝID] = :patternId
 AND [企業区分] = :workUserType
 SQL;
         $parameterInfoList = new ParameterInfoList();
 
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($patternId === '') {
-            $sql = str_replace('AND [ﾊﾟﾀｰﾝID] = :patternId', '', $sql);
-        } else {
-            $parameterInfoList->addIntValue('patternId', (int)$patternId);
-        }
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             $parameterInfoList->addIntValue('workUserType', UserType::HONBU);
         } else {
