@@ -492,20 +492,54 @@ SQL;
      */
     public function selectExistShoninUseFlg(): bool
     {
+        return $this->selectFdbShoninBase()['承認機能利用フラグ'] === 1;
+    }
+
+    /**
+     * [M_FDB商品情報基本]の取得処理。
+     *
+     * @return array M_FDB商品情報基本
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbShoninBase(): array
+    {
         //SQL構築
         $sql = <<<SQL
-SELECT *
+SELECT
+ [初期表示_業務用商品_基本]
+,[初期表示_業務用商品_品質]
+,[初期表示_家庭用商品_基本]
+,[初期表示_家庭用商品_品質]
+,[初期表示_酒類_基本]
+,[初期表示_必須項目]
+,[初期表示_カテゴリーなし]
+,[初期表示_PITS項目]
+,[承認機能利用フラグ]
 FROM [M_FDB商品情報基本] WITH(NOLOCK)
 WHERE [M_FDB商品情報基本].[利用者区分] = :workUserType
 AND [M_FDB商品情報基本].[企業CD] = :workComCode
-AND [M_FDB商品情報基本].[承認機能利用フラグ] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        //存在チェック
-        return $stmt->selectExistData();
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //存在しない場合初期値
+            return [
+                '初期表示_業務用商品_基本' => 1,
+                '初期表示_業務用商品_品質' => 1,
+                '初期表示_家庭用商品_基本' => 0,
+                '初期表示_家庭用商品_品質' => 0,
+                '初期表示_酒類_基本'       => 0,
+                '初期表示_必須項目'        => 0,
+                '初期表示_カテゴリーなし'         => 0,
+                '初期表示_PITS項目'        => 0,
+                '承認機能利用フラグ'          => 0,
+            ];
+        }
     }
 
     /**

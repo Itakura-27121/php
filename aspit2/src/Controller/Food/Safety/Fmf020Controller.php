@@ -383,15 +383,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 });
                 if (!$this->notEmpty($checkList)) {
                     //初回チェック状態
+                    $data = $dao->selectFdbShoninBase();
                     $requestData += [
-                        'checkFilter_gyomuBase'    => '1',
-                        'checkFilter_gyomuQuality' => '1',
-                        'checkFilter_homeBase'     => '',
-                        'checkFilter_homeQuality'  => '',
-                        'checkFilter_liquorBase'   => '',
-                        'checkFilter_required'     => '',
-                        'checkFilter_none'         => '',
-                        'checkFilter_pits'         => '',
+                        'checkFilter_gyomuBase'    => $data['初期表示_業務用商品_基本'],
+                        'checkFilter_gyomuQuality' => $data['初期表示_業務用商品_品質'],
+                        'checkFilter_homeBase'     => $data['初期表示_家庭用商品_基本'],
+                        'checkFilter_homeQuality'  => $data['初期表示_家庭用商品_品質'],
+                        'checkFilter_liquorBase'   => $data['初期表示_酒類_基本'],
+                        'checkFilter_required'     => $data['初期表示_必須項目'],
+                        'checkFilter_none'         => $data['初期表示_カテゴリーなし'],
+                        'checkFilter_pits'         => $data['初期表示_PITS項目'],
                     ];
                 }
 
