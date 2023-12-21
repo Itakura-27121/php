@@ -223,8 +223,8 @@ SQL;
                 return $searchTable . '.' . $item;
             }
         }, explode(',', $searchItem['表示項目']));
-        $updateItemList = array_map(function ($item) use ($updateTable) {
-            return $updateTable . '.' . $item['項目名'] . ' AS 更新' . $item['項目名'];
+        $updateItemList = array_map(function ($item) {
+            return 'UT.' . $item['項目名'] . ' AS 更新' . $item['項目名'];
         }, $searchMeisaiItem);
         $searchItemList = array_map(function ($item) use ($searchTable) {
             // 検索項目にテーブル名が設定してある場合を考慮
@@ -238,12 +238,12 @@ SQL;
 
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem['検索項目']);
-        $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
+        $onList = array_map(function ($searchCondition) use ($searchTable) {
             // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
             if (strstr($searchCondition, '.')) {
-                return $searchCondition . ' = ' . $updateTable . '.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+                return $searchCondition . ' = UT.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
             } else {
-                return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+                return $searchTable . '.' . $searchCondition . ' = UT.' . $searchCondition;
             }
         }, $searchConditionList);
 
@@ -295,7 +295,7 @@ SQL;
         $limitPlus1 = Tzf030Controller::SEARCH_RECORD_LIMIT + 1;
         $sql = 'SELECT TOP ' . $limitPlus1 . ' ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $selectList);
         $sql .= ' FROM ' . $searchTable;
-        $sql .= ' LEFT OUTER JOIN ' . $updateTable;
+        $sql .= ' LEFT OUTER JOIN ' . $updateTable . ' UT ';
         $sql .= ' ON ' . implode(' AND ', $onList);
         if ($this->notEmpty($whereConditionList)) {
             $sql .= ' WHERE ' . implode(' AND ', $whereConditionList);
@@ -338,12 +338,12 @@ SQL;
 
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem['検索項目']);
-        $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
+        $onList = array_map(function ($searchCondition) use ($searchTable) {
             // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
             if (strstr($searchCondition, '.')) {
-                return $searchCondition . ' = ' . $updateTable . '.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+                return $searchCondition . ' = UT.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
             } else {
-                return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+                return $searchTable . '.' . $searchCondition . ' = UT.' . $searchCondition;
             }
         }, $searchConditionList);
 
@@ -394,7 +394,7 @@ SQL;
 
         $sql = 'SELECT ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $searchList);
         $sql .= ' FROM ' . $searchTable;
-        $sql .= ' LEFT OUTER JOIN ' . $updateTable;
+        $sql .= ' LEFT OUTER JOIN ' . $updateTable . ' UT ';
         $sql .= ' ON ' . implode(' AND ', $onList);
         if ($this->notEmpty($whereConditionList)) {
             $sql .= ' WHERE ' . implode(' AND ', $whereConditionList);
