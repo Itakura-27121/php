@@ -125,7 +125,7 @@ use App\View\AspitFoodView;
                         </table>
                     </div>
                 </div>
-                <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+                <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
                 <div class="flexbox-flex-end">
                     <div class="text-button command-important command-button" id="actionSearch_loadLayerTenpoSetting">
                         検索

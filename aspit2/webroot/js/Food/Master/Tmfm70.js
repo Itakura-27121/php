@@ -157,7 +157,7 @@ function afOnloadOnce() { // jshint ignore:line
     const $eigyosho = $("#eigyosho");
     const kigyoCriteriaFactory = () => {
         return {
-            "eigyoshoCode": $eigyosho.val()
+            "eigyoshoCode": $eigyosho.val(), "isChoai": isChoai ? 1 : 0
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -167,7 +167,7 @@ function afOnloadOnce() { // jshint ignore:line
     const $tenpo = $("#tenpo");
     const tenpoCriteriaFactory = () => {
         return {
-            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val()
+            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val(), "isChoai": isChoai ? 1 : 0
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
@@ -652,7 +652,8 @@ function asOnClick_loadTenpoSettingMeisai() {
     aspit.saveCookie("pageLimit_layer", $(layerForm_loadLayerTenpoSetting.pageLimit).val());
 
     //検索実行
-    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadLayerTenpoSetting, null, null));
+    const xMergeData = [{"name": "isChoai", "value": isChoai}];
+    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadLayerTenpoSetting, xMergeData, null));
 }
 
 /**
