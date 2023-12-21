@@ -134,22 +134,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadUserMeisai").click(function () {
-        asOnClick_loadUserMeisai();
-    });
-    $("#dummy_loadLayerTenpoSetting").click(function () {
-        asOnClick_loadLayerTenpoSetting();
-    });
-    $(document).on("click", "#actionInsert_loadLayerTenpoSetting", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_loadTenpoSettingMeisai").click(function () {
-        asOnClick_loadTenpoSettingMeisai();
-    });
-
-    /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
     //企業セレクト
