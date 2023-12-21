@@ -355,15 +355,6 @@ function afOnloadOnce() { // jshint ignore:line
             }
         }
     });
-    //項目説明レイヤ
-    $(document).on("click", ".description", function () {
-        const xDescriptionId = $(this).find(".id").val();
-        const $xLayerContainer = $("#" + xDescriptionId);
-        const xTitle = $(this).find(".title").val();
-        const xText = $(this).find(".text").val();
-        $xLayerContainer.find(".title-main").find("span").html(xTitle);
-        $xLayerContainer.find(".description-text").html(xText);
-    });
     //年月日
     $(document).on("change", ".nengappi-year, .nengappi-month, .nengappi-day", function () {
         asOnChange_nengappi(this);
@@ -2020,6 +2011,8 @@ function asInitialize_loadData_success() {
     asInitialize_calender();
     //・キー項目の初期化
     asInitialize_commonColumns();
+    //・項目レイヤの生成
+    asInitialize_descriptionLayers();
 }
 
 /**
@@ -2240,6 +2233,41 @@ function asInitialize_commonColumns() {
     }
     //消費税区分
     $("#" + af_getIdOfFdbInput("0_11_90")).change();
+}
+
+/**
+ * 項目説明レイヤの生成処理
+ *
+ * ・項目ごとに項目説明レイヤを作成しておく
+ */
+function asInitialize_descriptionLayers() {
+    const xIsCloned = $(".layer-description-category").length > 1;
+
+    $(".category-group-column .description").each((($base, vIsCloned) => {
+        return (index, elem) => {
+            const xNewId = "description_category_" + index;
+            let $clone;
+            let xTitle;
+            let xText;
+
+            //・IDを書き換え
+            $(elem).find(".id").val(xNewId);
+
+            //・未生成の場合、項目説明レイヤを複製
+            if (!vIsCloned) {
+                $clone = $base.clone();
+                //・IDを書き換え
+                $clone.attr("id", xNewId);
+                //・タイトルと説明内容を設定
+                xTitle = $(elem).find(".title").val();
+                xText = $(elem).find(".text").val();
+                $clone.find(".title-main").find("span").html(xTitle);
+                $clone.find(".description-text").html(xText);
+                //・HTML追加
+                $base.after($clone);
+            }
+        };
+    })($("#description_category"), xIsCloned));
 }
 
 //endregion

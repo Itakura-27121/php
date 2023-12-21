@@ -107,7 +107,7 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<div class="layer-description" id="description_category">
+<div class="layer-description layer-description-category" id="description_category">
     <div class="flexbox-space-between">
         <div class="title-main">「<span></span>」の説明</div>
         <div>
