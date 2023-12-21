@@ -426,7 +426,7 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                         <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
                     </td>
                 </tr>
-            <?php elseif ($showChoaiSaki): /* メーカー仕入先で、帳合の食材がある場合、帳合先名ラベルを表示する */ ?>
+            <?php elseif ($showChoaiSaki): /* メーカー仕入先で、帳合仕入先と取引がある場合、帳合先名ラベルを表示する */ ?>
                 <tr>
                     <td class="criteria-cell-label">帳合先名</td>
                     <td class="cell-criteria-field" colspan="5">

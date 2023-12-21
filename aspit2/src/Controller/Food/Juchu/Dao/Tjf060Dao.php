@@ -146,22 +146,17 @@ SQL;
     //region 帳合食材関連
 
     /**
-     * 帳合食材の有無取得処理
+     * 帳合仕入先と取引有無取得処理
      *
-     * @return bool 帳合食材がある場合true
+     * @return bool 帳合仕入先と取引がある場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistChoaiShokuzai(): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 1 * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
- WHERE EXISTS
- (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
-   WHERE [M_業者企業食材].[食材ID] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID]
-     AND [M_業者企業食材].[業者CD] = :shiiresakiCode
- )
- AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > FORMAT(GETDATE(), 'yyyyMMdd')
+SELECT TOP 1 * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [メーカー仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
