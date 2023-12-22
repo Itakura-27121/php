@@ -176,10 +176,6 @@ function afOnloadOnce() { // jshint ignore:line
      * 必須項目設定 / DLパターン設定：項目選択
      * 明細部イベント割り当て
      */
-    //説明レイヤが開く時の処理（説明レイヤの内容切替）
-    $(document).on("click", ".description", function () {
-        asClickDescriptionLayer($(this));
-    });
     //全選択チェックボックスイベント
     $(document).on("change", "input[name='selectAll']", function () {
         asChangeSelectAll($(this));
@@ -191,6 +187,11 @@ function afOnloadOnce() { // jshint ignore:line
     //項目絞込設定 チェックボックス変更時
     $(document).on("change", "#shohinGroup input[type=checkbox],#itfGroup input[type=checkbox],#breakdownGroup input[type=checkbox],#attachedGroup input[type=checkbox],input[name=shokuzai]", function () {
         asChangeFilter($(this));
+    });
+
+    //項目絞込設定 チェックボックス変更時
+    $(document).on("change", "input[name=shohinFilter]", function () {
+        asChangeCategoryFilter($(this));
     });
 
     //全て追加ボタン押下時処理
@@ -224,10 +225,6 @@ function afOnloadOnce() { // jshint ignore:line
     * DLパターン内容設定
     * 明細部イベント割り当て
     */
-    //ファイル形式変更時
-    $(document).on("change", "input[name='archiveType']", function () {
-        asOnChange_archiveType();
-    });
     //ファイル形式変更時
     $(document).on("change", "input[name='fileType']", function () {
         asOnChange_fileType();
@@ -346,6 +343,41 @@ function afConfirmForPageClosing() { // jshint ignore:line
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     return true;
+}
+
+/**
+ * 項目説明レイヤの生成処理
+ *
+ * ・項目ごとに項目説明レイヤを作成しておく
+ */
+function asInitialize_descriptionLayers() {
+    const xIsCloned = $(".layer-description_items").length > 1;
+
+    $(".descriptionArea .description").each((($base, vIsCloned) => {
+        return (index, elem) => {
+            const xNewId = "description_items_" + index;
+            let $clone;
+            let xTitle;
+            let xText;
+
+            //・IDを書き換え
+            $(elem).find(".id").val(xNewId);
+
+            //・未生成の場合、項目説明レイヤを複製
+            if (!vIsCloned) {
+                $clone = $base.clone();
+                //・IDを書き換え
+                $clone.attr("id", xNewId);
+                //・タイトルと説明内容を設定
+                xTitle = $(elem).data("title");
+                xText = $(elem).data("contents");
+                $clone.find(".title-main").find("span").html(xTitle);
+                $clone.find(".description-text").html(xText);
+                //・HTML追加
+                $base.after($clone);
+            }
+        };
+    })($("#description_items"), xIsCloned));
 }
 
 //endregion
@@ -488,19 +520,6 @@ function asOnClick_actionSearch() {
 }
 
 /**
- * 「説明レイヤ」が開いた時の処理
- *
- * @param $target 対象のリンク
- */
-function asClickDescriptionLayer($target) {
-    let title = $target.data("title");
-    let contents = $target.data("contents");
-
-    $("#layerDescriptions #description_title").html(title);
-    $("#layerDescriptions #description_contents").html(contents);
-}
-
-/**
  * 「全選択」チェックボックス変更時処理
  *
  * @param $target 対象のチェックボックス
@@ -513,6 +532,43 @@ function asChangeSelectAll($target) {
     } else {
         $targetCheckbox.prop("checked", false);
     }
+
+    $("input[name=shohinFilter]").each(function (index, element) {
+        asChangeCategoryFilter($(element));
+    });
+}
+
+/**
+ * 項目絞込設定変更時
+ *
+ * @param $target 変更対象のチェックボックス
+ */
+function asChangeCategoryFilter($target) {
+    let filterCode = "." + $target.val();
+    let filterSet = "";
+    let categoryList = ["#shohinGroup", "#itfGroup", "#breakdownGroup", "#attachedGroup"];
+
+    $.each(categoryList, function (index, value) {
+
+        //フィルター項目のチェック状態を取得
+        let classList = $(value + " input[type=checkbox]:checked").map(function () {
+            return $(this).attr("class").split(" ");
+        }).get();
+
+        $.each(classList, function (index2, value2) {
+            filterSet += "." + value2;
+        });
+
+        //表示・非表示対象行
+        if ($target.prop("checked")) {
+            if (filterSet !== "") {
+                $("#selectTable").find(filterSet + filterCode).show();
+            }
+        } else {
+            $("#selectTable").find(filterCode).hide();
+        }
+
+    });
 }
 
 /**
@@ -1043,6 +1099,9 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
     $("#pageType").val("required");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+
+    //・項目レイヤの生成
+    asInitialize_descriptionLayers();
 }
 
 //endregion
@@ -1945,6 +2004,9 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
     isModified_meisaiForm = true;
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+
+    //・項目レイヤの生成
+    asInitialize_descriptionLayers();
 }
 
 /**
@@ -2090,7 +2152,6 @@ function as_loadMeisaiSetDl_success(responseText, textStatus, jqXHR) {
             //パターンステップの表示、ステップ３
             asShow_patternStep(true, 3);
             //初期イベント処理
-            asOnChange_archiveType();
             asOnChange_fileType();
             asOnChange_outputType();
             asOnChange_allergy();
@@ -2139,37 +2200,24 @@ function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
 }
 
 /**
- * 圧縮形式変更時
- */
-function asOnChange_archiveType() {
-
-    let archiveType = $("input[name='archiveType']:checked").val();
-    let $target = $("input[name='itemName']");
-    switch (archiveType) {
-        case "1":
-            $target.prop("checked", true).prop("disabled", false);
-            break;
-        case "2":
-            $target.prop("checked", false).prop("disabled", true);
-            break;
-    }
-}
-
-/**
  * ファイル形式変更時
  */
 function asOnChange_fileType() {
 
     let fileType = $("input[name='fileType']:checked").val();
     let $target = $(".fileTypeStr");
+    let $check = $("input[name='itemName']");
     switch (fileType) {
         case "0":
             $target.text("CSV");
+            $check.prop("checked", true).prop("disabled", false);
             break;
         case "1":
             $target.text("DAT");
+            $check.prop("checked", false).prop("disabled", true);
             break;
     }
+
 }
 
 /**

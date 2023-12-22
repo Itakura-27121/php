@@ -12,10 +12,12 @@
     background: #fff;
 }
 
-#selectTable tbody tr td {
+#selectTable tbody tr td,
+#setTable tbody tr td {
     border: 1px solid #cccccc;
     padding: 2px 5px;
     vertical-align: middle;
+    height: 34px;
 }
 
 .buttonArea,
@@ -195,8 +197,8 @@ table td.order input {
 .select-button,
 .release-button {
     display: inline-block;
-    margin: 2px 0;
-    padding: 4px;
+    margin: 1px 0;
+    padding: 3px;
     border-radius: 2px;
 }
 

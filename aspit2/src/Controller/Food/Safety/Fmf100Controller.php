@@ -183,6 +183,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $setListData = [];
         $categoryData = [];
         $shohinListData = [];
+        $defaultData = [];
         $caution = "";
         $label = "";
 
@@ -296,6 +297,9 @@ class Fmf100Controller extends BaseAspitSafetyController
                         "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
                     ];
                 }
+
+                //項目絞込みの初期値を取得
+                $defaultData = $dao->selectDefaultData();
             }
 
             $resultCode = CODE_SUCCESSFUL;
@@ -306,7 +310,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'setListData', 'caution', 'label'));
+        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'setListData', 'caution', 'label', 'defaultData'));
     }
 
     /**
@@ -877,6 +881,9 @@ class Fmf100Controller extends BaseAspitSafetyController
                 ];
             }
 
+            //項目絞込みの初期値を取得
+            $defaultData = $dao->selectDefaultData();
+
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワーク操作処理エラー', $e);
@@ -884,7 +891,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'shokuzaiListData', 'setListData'));
+        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'shokuzaiListData', 'setListData', 'defaultData'));
     }
     //endregion
 
