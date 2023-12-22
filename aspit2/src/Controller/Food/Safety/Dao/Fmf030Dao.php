@@ -2104,6 +2104,7 @@ SELECT
  , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'0') AS ITFコード
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[商品名・長], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'') AS ITF_Name
+ , [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ]
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
@@ -2126,6 +2127,7 @@ SELECT
  , [WM_FDB商品情報].[商品名]
  , [WM_FDB商品情報].[品質非公開ﾌﾗｸﾞ]
  , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
+ , [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ]
  ORDER BY
  [行番号];
 SQL;

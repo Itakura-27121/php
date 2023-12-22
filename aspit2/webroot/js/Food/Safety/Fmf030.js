@@ -452,12 +452,7 @@ function afOnloadOnce() { // jshint ignore:line
         const hideQualityFlg = $("#hideQualityFlg_" + key).val();
         const hidePriceFlg = $("#hidePriceFlg_" + key).val();
         const shohinInfoGyoshaCode = $("#shohinInfoGyoshaCode_" + key).val();
-        let kigyoRelationFlg;
-        if (shohinInfoGyoshaCode === "0") {
-            kigyoRelationFlg = "0";
-        } else if (USER_TYPE === "3") {
-            kigyoRelationFlg = "1";
-        }
+        const kigyoRelationFlg = $("#kigyoRelationFlg_loadLayerShohinInfoSelect_" + key).val();
 
         const xData = {
             "makerCode": makerCode,
@@ -1682,18 +1677,22 @@ function asOnClick_openWindowFmf020(vData) {
             if (vData.fdbFlg === "1") {
                 // メーカー商品を関連付け
                 openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+                openWindowFmf020Form.kigyoCode.value = 0;
             } else if (vData.fdbFlg === "0") {
                 // 企業商品を関連付け
                 openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+                openWindowFmf020Form.gyoshaCode.value = 0;
             }
         } else {
             // 仕入先が関連付け
             openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+            openWindowFmf020Form.kigyoCode.value = 0;
         }
     } else {
         // 仕入先ログイン
         //業者CDをセット
         openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+        openWindowFmf020Form.kigyoCode.value = 0;
     }
 
     openWindowFmf020Form.submit();

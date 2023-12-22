@@ -52,6 +52,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidePriceFlg_' . $key, ['val' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
                     <?= $this->AspitFood->hidden('itfCode_loadLayerShohinInfoSelect_' . $key, ['val' => $row['ITFコード']]); ?>
                     <?= $this->AspitFood->hidden('itfName_loadLayerShohinInfoSelect_' . $key, ['val' => $row['ITF_Name']]); ?>
+                    <?= $this->AspitFood->hidden('kigyoRelationFlg_loadLayerShohinInfoSelect_' . $key, ['val' => $row['企業登録ﾌﾗｸﾞ']]); ?>
                     <?= $this->AspitFood->hidden('key_loadLayerShohinInfoSelect', ['val' => $key]); ?>
                 </tr>
             <?php endforeach; ?>
