@@ -46,8 +46,10 @@
 }
 
 #paginationArea_loadMeisai,
-#paginationArea_loadMeisai_bottom {
-    width: 100%;
+#paginationArea_loadMeisai_bottom,
+#loadMeisaiHeaderArea_3,
+#footerArea_loadMeisai {
+    width: 1000px;
 }
 
 #modifyUseArea {
@@ -68,14 +70,39 @@
 }
 
 #detailTable_loadMeisai {
-    width: 100%;
+    width: 1000px;
     /*table.detail-table 指定*/
 }
 
 
 #detailTable_loadMeisai tbody td {
-    width: auto;
     text-align: center;
+    width: 20px;
+}
+
+#detailTable_loadMeisai tbody td.user-id {
+    text-align: left;
+    width: 80px;
+}
+
+#detailTable_loadMeisai tbody td.user-name {
+    text-align: left;
+    width: 200px;
+}
+
+#detailTable_loadMeisai tbody td.mail-address {
+    text-align: left;
+    width: 200px;
+}
+
+#detailTable_loadMeisai tbody td.eigyosho-code {
+    text-align: right;
+    width: 40px;
+}
+
+#detailTable_loadMeisai tbody td.eigyosho-name {
+    text-align: left;
+    width: 150px;
 }
 
 #detailTable_loadMeisai tbody tr.user-stop-color td {
