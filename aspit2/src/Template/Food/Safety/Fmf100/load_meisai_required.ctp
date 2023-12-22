@@ -150,9 +150,9 @@ use App\View\AspitFoodView;
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
                                 <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
                                       data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                <?= h($row['表示用項目名']) ?>
-                                <input type="hidden" class="id" value="">
-                            </span>
+                                    <?= h($row['表示用項目名']) ?>
+                                    <input type="hidden" class="id" value="">
+                                </span>
                             <?php else: ?>
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
@@ -161,8 +161,7 @@ use App\View\AspitFoodView;
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
-                    <tr class="addRow bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>"
-                        style="display:none;">
+                    <tr class="addRow bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?> orderRow" style="display:none;">
                         <td>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
                                 <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
@@ -226,7 +225,7 @@ use App\View\AspitFoodView;
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
-                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> orderRow">
                         <td>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
                                 <span class="description" data-title="<?= h($row['表示用項目名']) ?>"

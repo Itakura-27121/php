@@ -2335,8 +2335,10 @@ SELECT
 ,[ﾊﾟﾀｰﾝ名] AS パターン名
 ,[ﾕｰｻﾞID] AS ユーザID
   FROM [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] WITH(NOLOCK)
-WHERE [企業区分] = :workUserType
-  AND [企業CD] = :kigyoCode
+WHERE
+    ([企業区分] = :workUserType AND [企業CD] = :kigyoCode)
+    OR
+    ([企業区分] = 0 AND [企業CD] = 0)
   ORDER BY [ﾊﾟﾀｰﾝID], [ﾊﾟﾀｰﾝ名]
 SQL;
 
