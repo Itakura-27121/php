@@ -182,12 +182,7 @@ use App\View\AspitFoodView;
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td class="center">
-                            <div class="text-button select-button normal-color-button"
-                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>" style="display:none;">
-                                追加
-                            </div>
-                        </td>
+                        <td class="center"></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
@@ -286,11 +281,7 @@ use App\View\AspitFoodView;
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td class="center">
-                            <div class="text-button select-button normal-color-button"
-                                 data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                            </div>
-                        </td>
+                        <td class="center">必須</td>
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>

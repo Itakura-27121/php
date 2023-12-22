@@ -682,11 +682,11 @@ function asClickAddButton($target) {
     $clone.find(".select-button").removeData("add").html("解除").next().hide();
     $clone.find(".select-button").attr("data-release", str);
 
-    if (pageType === "DL" || pageType === "UL") {
-        let maxOrder = 0;
-        let $order = $("#setTable input[name='order[]']");
-        let orderCount = $order.length;
+    let maxOrder = 0;
+    let $order = $("#setTable input[name='order[]']");
 
+    if (pageType === "DL" || pageType === "UL") {
+        let orderCount = $order.length;
         //項目順を表示
         $clone.find(".order").show();
 
@@ -708,6 +708,10 @@ function asClickAddButton($target) {
 
     //ボタンを非表示、ラベルを表示
     $target.hide().next().show();
+
+    if (pageType === "required") {
+        asOnChange_orderRequired();
+    }
 
 }
 
@@ -1103,6 +1107,40 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
     //・項目レイヤの生成
     asInitialize_descriptionLayers();
 }
+
+function asOnChange_orderRequired() {
+    //tr要素を取得して並び替え
+    let $orderRow = $("#setTable tbody tr.orderRow");
+
+    let $elements = $orderRow.sort(function (before, after) {
+        //データ属性の値を参照
+        let beforeMasterCode = $(before).find("input[name='masterCode[]']").val();
+        let afterMasterCode = $(after).find("input[name='masterCode[]']").val();
+        let beforeNum = $(before).find("input[name='num[]']").val();
+        let afterNum = $(after).find("input[name='num[]']").val();
+        let beforeVal;
+        let afterVal;
+
+        beforeVal = Number(beforeMasterCode + ("000" + beforeNum).slice(-3));
+        afterVal = Number(afterMasterCode + ("000" + afterNum).slice(-3));
+
+        //昇順ソート
+        if (beforeVal > afterVal) {
+            return 1;
+        } else if (beforeVal < afterVal) {
+            return -1;
+        }
+        return 0;
+    });
+
+    $orderRow.remove();
+
+    $elements.each(function () {
+        $("#setTable tbody").append($(this));
+    });
+
+}
+
 
 //endregion
 
