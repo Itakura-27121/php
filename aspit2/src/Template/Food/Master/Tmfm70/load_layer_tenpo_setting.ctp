@@ -46,7 +46,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">営業所名</td>
                     <td colspan="3">
                         <?= ($userData['営業所名'] == null) ? 営業所なし : h($userData['営業所名']); ?>
-                        <?= $this->AspitFood->hidden('eigyosho', ['value' => ($userData['営業所CD'])]); ?>
+                        <?= $this->AspitFood->hidden('eigyosho', ['value' => h($userData['営業所CD'])]); ?>
                     </td>
                 </tr>
                 <tr>

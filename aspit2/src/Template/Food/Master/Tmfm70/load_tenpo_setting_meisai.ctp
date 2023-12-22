@@ -55,16 +55,16 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
                     </td>
                     <td class="kigyo-code">
-                        <?= h($row['企業CD']); ?>
+                        <?= ($row['店舗CD'] === "0") ? h($row['企業CD']) : "" ?>
                     </td>
                     <td class="kigyo-name">
-                        <?= h($row['企業名称']); ?>
+                        <?= ($row['店舗CD'] === "0") ? h($row['企業名称']) : "" ?>
                     </td>
                     <td class="tenpo-code">
-                        <?= h($row['店舗CD']); ?>
+                        <?= ($row['店舗CD'] === "0") ? "" : h($row['店舗CD']) ?>
                     </td>
                     <td class="tenpo-name">
-                        <?= h($row['店舗名称']); ?>
+                        <?= ($row['店舗CD'] === "0") ? "" : h($row['店舗名称']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -97,17 +97,17 @@ use App\View\AspitFoodView;
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
     /**
-     * meisaiFormに含まれる名称かどうか判定
+     * layerForm_loadTenpoSettingに含まれる名称かどうか判定
      *
      * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
+     * @return bool layerForm_loadTenpoSettingに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
         $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['check_'];
+        $prefixList = ['check_', 'rowNumber_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

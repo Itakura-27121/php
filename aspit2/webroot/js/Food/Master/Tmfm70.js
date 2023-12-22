@@ -138,10 +138,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //企業セレクト
     const $kigyo = $("#kigyo");
-    const $eigyosho = $("#eigyosho");
     const kigyoCriteriaFactory = () => {
         return {
-            "eigyoshoCode": $eigyosho.val(), "isChoai": isChoai ? 1 : 0
+            "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -151,7 +150,7 @@ function afOnloadOnce() { // jshint ignore:line
     const $tenpo = $("#tenpo");
     const tenpoCriteriaFactory = () => {
         return {
-            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val(), "isChoai": isChoai ? 1 : 0
+            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
@@ -746,7 +745,7 @@ function asOnClick_updateRecords() {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
+    as_updateRecords(aspit.getFormData(layerForm_loadTenpoSetting, null, null));
 }
 
 /**

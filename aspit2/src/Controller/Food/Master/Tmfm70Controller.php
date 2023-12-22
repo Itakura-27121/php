@@ -231,7 +231,7 @@ class Tmfm70Controller extends BaseAspitMasterController
             'createDateTime' => '',
             'baseDate'       => $this->getBaseDate(),
             'tenpoKubun'     => $this->getTenpoKubun(),
-            'shiiresakiCode' => $this->getAspitSession()->workComCode(),
+            'kigyoTenpo'     => $this->getKigyoTenpo(),
         ];
         $dao = new Tmfm70Dao($this);
         $pagingData = new PagingItem();

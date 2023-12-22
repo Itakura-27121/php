@@ -396,45 +396,47 @@ INSERT INTO [WTM_仕入先ユーザ参照可能店舗設定] (
 SELECT
     :createDateTime AS [作成日時]
     , :aspitId AS [AspitID]
-    , ROW_NUMBER() OVER (ORDER BY [M_企業].[企業CD], [M_店舗].[店舗CD]) AS [行番号]
-    , CASE WHEN EXISTS(SELECT [M_仕入先ユーザ参照不可店舗].[企業CD]
-                       FROM [M_仕入先ユーザ参照不可店舗]
-                       WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode
+    , ROW_NUMBER() OVER (ORDER BY TMP.[企業CD], TMP.[店舗CD]) AS [行番号]
+    , CASE
+        WHEN EXISTS( SELECT [M_仕入先ユーザ参照不可店舗].[企業CD]
+                        FROM [M_仕入先ユーザ参照不可店舗]
+                        WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode
                         AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
-                        AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_企業].[企業CD]
-                        AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [M_店舗].[店舗CD])
+                        AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = TMP.[企業CD]
+                        AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = TMP.[店舗CD]
+                    )
         THEN 1
         ELSE 0
         END AS [参照可能]
-    , [M_企業].[企業CD]
-    , [M_企業].[企業名称]
-    , [M_店舗].[店舗CD]
-    , [M_店舗].[店舗名称]
-FROM [M_企業]
- INNER JOIN [M_店舗]
- ON [M_店舗].[企業CD] = [M_企業].[企業CD]
- WHERE EXISTS
-(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗
- WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD]
- AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
-)
- AND [M_企業].[企業CD] = :kigyoCode
- AND [M_店舗].[店舗CD] IN (:tenpoCode)
- ORDER BY
- [M_企業].[企業CD]
-,[M_店舗].[店舗CD]
+    , TMP.[企業CD]
+    , TMP.[企業名称]
+    , TMP.[店舗CD]
+    , TMP.[店舗名称]
+FROM
+    (SELECT
+        [企業CD]
+        , [企業名称]
+        , 0 AS [店舗CD]
+        , '' AS [店舗名称]
+    FROM
+        [M_企業]
+    WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])
+    UNION ALL
+    SELECT
+        [企業CD]
+        , '' AS [企業名称]
+        , [店舗CD]
+        , [店舗名称]
+    FROM
+        [M_店舗]
+    WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])
+    ) AS TMP
+ORDER BY
+    TMP.[企業CD], TMP.[店舗CD]
 
 SQL;
-        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
-        if ($criteria['isChoai']) {
-            $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ')';
-        } else {
-            //仕入先メーカ用
-            $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $criteria['eigyoshoCode']) . ')';
-        }
-        $sql = str_replace($search, $replace, $sql);
 
-
+        $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -448,39 +450,75 @@ SQL;
 
         //「全ての企業」選択時
         if ($criteria['kigyo'] === "0") {
-            $sql = str_replace(' AND [M_企業].[企業CD] = :kigyoCode', '', $sql);
+
+            //抽出企業
+            $search = "(SELECT 0 AS 企業CD)";
+            if ($criteria['isChoai'] === "true") {
+                //帳合仕入先用
+                $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01') . ')';
+            } else {
+                //仕入先メーカ用
+                $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
+            }
+            $sql = str_replace($search, $replace, $sql);
+
+            //抽出店舗
+            $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
+            if ($criteria['isChoai'] === "true") {
+                //帳合仕入先用
+                $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02') . ')';
+            } else {
+                //仕入先メーカ用
+                $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
+            }
+            $sql = str_replace($search, $replace, $sql);
         } else {
-            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+            //共通関数不使用（抽出企業）
+            $search = "WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])";
+            $replace = 'WHERE [企業CD] = :kigyoCode_01';
+            $sql = str_replace($search, $replace, $sql);
+
+            $parameterInfoList->addIntValue('kigyoCode_01', $criteria['kigyo']);
         }
 
         //検索条件の店舗が指定された場合
-        $paramList = [];
         if (is_array($criteria['tenpo']) && !in_array('0', $criteria['tenpo'], true)) {
+            //共通関数不使用（抽出店舗）
+            $search = "WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])";
+            $replace = 'WHERE [企業CD] = :kigyoCode_02 AND [店舗CD] IN (:tenpoCode)';
+            $sql = str_replace($search, $replace, $sql);
+
+            $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyo']);
+
+            //店舗取得
             $parameterList = [];
             foreach ($criteria['tenpo'] as $key => $tenpoCode) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                 $parameterList[] = ':tenpoCode_' . $suffix;
-                $paramList[':tenpoCode_' . $suffix] = ['int', $tenpoCode];
+                $parameterInfoList->addIntValue('tenpoCode_' . $suffix, $tenpoCode);
             }
-            $replace = ' AND [M_店舗].[店舗CD] IN (' . implode(',', $parameterList) . ')';
-            $sql = str_replace(' AND [M_店舗].[店舗CD] IN (:tenpoCode)', $replace, $sql);
-            foreach ($paramList as $key => list($type, $value)) {
-                $parameterInfoList->addIntValue($key, $value);
-                break;
-            }
-        } else {
-            //「全ての店舗」選択時
-            $sql = str_replace(' AND [M_店舗].[店舗CD] IN (:tenpoCode)', '', $sql);
+            $replace = ' (' . implode(',', $parameterList) . ')';
+            $sql = str_replace(' (:tenpoCode)', $replace, $sql);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['isChoai']) {
-            //帳合仕入先用
-            $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode']);
-        } else {
-            //仕入先メーカ用
-            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+        if ($criteria['kigyo'] === "0") {
+            if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
+                if ($criteria['isChoai'] === "true") {
+                    //帳合仕入先用
+                    //抽出企業
+                    $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode());
+                    //抽出店舗
+                    $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode());
+                } else {
+                    //仕入先メーカ用
+                    //抽出企業
+                    $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode(), $criteria['eigyosho']);
+                    //抽出店舗
+                    $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode(), $criteria['eigyosho']);
+                }
+            }
         }
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
