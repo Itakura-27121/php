@@ -228,6 +228,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
 <input type="hidden" name="commonShohinCode" value="">
+<input type="hidden" name="itfCode" value="">
 <input type="hidden" name="hideQualityFlg" value="">
 <input type="hidden" name="hidePriceFlg" value="">
 <input type="hidden" name="gyoshaCode" value="">

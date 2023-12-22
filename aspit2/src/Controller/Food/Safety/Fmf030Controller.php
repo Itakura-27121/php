@@ -132,6 +132,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR_HANDLING_DATE', $handlingDateMinYear);
             $this->addJsNumberParameter('MAX_YEAR_HANDLING_DATE', $handlingDateMaxYear);
             $this->addJsNumberParameter('GYOSHA_CODE', $this->getAspitSession()->workComCode());
+            $this->addJsNumberParameter('USER_TYPE', $this->getAspitSession()->workUserType());
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit', 'maxYear', 'minYear'));

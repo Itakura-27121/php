@@ -18,6 +18,7 @@
 /*global layerForm_loadLayerShohinInfoSelect: false */
 /*global URL_BLANK: false */
 /*global GYOSHA_CODE: false */
+/*global USER_TYPE: false */
 /*global MAX_YEAR_HANDLING_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
 
@@ -263,6 +264,7 @@ function afOnloadOnce() { // jshint ignore:line
         const makerCode = $(this).closest("tr").find("input[name='makerCode']").val();
         const makerPrivateCode = $(this).closest("tr").find("input[name='makerPrivateCode']").val();
         const janCode = $(this).closest("tr").find("input[name='janCode']").val();
+        const itfCode = $(this).closest("tr").find("input[name='itfCode']").val();
         const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
         const kigyoRelationFlg = $(this).closest("tr").find("input[name='kigyoRelationFlg']").val();
         let shohinInfoGyoshaCode;
@@ -303,6 +305,7 @@ function afOnloadOnce() { // jshint ignore:line
             "makerCode": makerCode,
             "makerPrivateCode": makerPrivateCode,
             "commonShohinCode": janCode,
+            "itfCode": itfCode,
             "fdbFlg": fdbFlg,
             "hideQualityFlg": "",
             "hidePriceFlg": "",
@@ -438,24 +441,28 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    // 商品情報選択明細の詳細ボタン押下
     $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai div.input-button", function () {
         const key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
         const makerCode = $("#makerCode_" + key).val();
         const makerPrivateCode = $("#makerPrivateCode_" + key).val();
         const janCode = $("#janCode_" + key).val();
+        const itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
         const fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
         const hideQualityFlg = $("#hideQualityFlg_" + key).val();
         const hidePriceFlg = $("#hidePriceFlg_" + key).val();
         const shohinInfoGyoshaCode = $("#shohinInfoGyoshaCode_" + key).val();
+        const kigyoRelationFlg = $("#kigyoRelationFlg_loadLayerShohinInfoSelect_" + key).val();
 
         const xData = {
             "makerCode": makerCode,
             "makerPrivateCode": makerPrivateCode,
             "commonShohinCode": janCode,
+            "itfCode": itfCode,
             "fdbFlg": fdbFlg,
             "hideQualityFlg": hideQualityFlg,
             "hidePriceFlg": hidePriceFlg,
-            "kigyoRelationFlg": "0",
+            "kigyoRelationFlg": kigyoRelationFlg,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
@@ -1658,27 +1665,34 @@ function asOnClick_openWindowFmf020(vData) {
     openWindowFmf020Form.makerCode.value = vData.makerCode;
     openWindowFmf020Form.makerPrivateCode.value = vData.makerPrivateCode;
     openWindowFmf020Form.commonShohinCode.value = vData.commonShohinCode;
+    if (vData.itfCode.split(",").length === 1) {
+        openWindowFmf020Form.itfCode.value = vData.itfCode;
+    }
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
     if (typeof vData.kigyoRelationFlg !== "undefined") {
         // 企業ログイン
-        if (kigyoRelationFlg === "1") {
+        if (vData.kigyoRelationFlg === "1") {
             // 企業が関連付け
             if (vData.fdbFlg === "1") {
                 // メーカー商品を関連付け
                 openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+                openWindowFmf020Form.kigyoCode.value = 0;
             } else if (vData.fdbFlg === "0") {
                 // 企業商品を関連付け
                 openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+                openWindowFmf020Form.gyoshaCode.value = 0;
             }
         } else {
             // 仕入先が関連付け
             openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+            openWindowFmf020Form.kigyoCode.value = 0;
         }
     } else {
         // 仕入先ログイン
         //業者CDをセット
         openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
+        openWindowFmf020Form.kigyoCode.value = 0;
     }
 
     openWindowFmf020Form.submit();
