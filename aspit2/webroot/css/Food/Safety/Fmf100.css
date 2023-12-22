@@ -87,6 +87,7 @@ table td.order input {
     width: 60px;
 }
 
+
 /*endregion*/
 
 /*region loadMeisaiRequired , loadSelectDlPattern */
@@ -310,6 +311,11 @@ table td.order input {
 #detailTable_loadMeisaiUlPattern td.control {
     text-align: center;
     width: 220px;
+}
+
+#detailTable_loadMeisaiUlPattern th.light-color {
+    padding: 9px 8px;
+    text-align: left;
 }
 
 #detailTable_loadMeisaiUlPattern td.control > div {
