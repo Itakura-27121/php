@@ -1983,8 +1983,8 @@ SQL;
             //--企業名
             if ($workUserType === UserType::SHIIRE) {
                 $kigyo = "企業名称";
-                $shokuzaiCodeName = "仕入先食材コード";
-                $shokuzaiName = "仕入先食材名称";
+                $shokuzaiCodeName = ($requestData['referenceTarget'] === '2' ? '自社管理' : '仕入先'). '食材コード';
+                $shokuzaiName = ($requestData['referenceTarget'] === '2' ? '自社管理' : '仕入先'). "食材名称";
             } else {
                 $kigyo = "仕入先名称";
                 $shokuzaiCodeName = "企業食材コード";
