@@ -77,32 +77,32 @@
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
-    width: 20px;
+    width: 40px;
 }
 
 #detailTable_loadMeisai tbody td.user-id {
     text-align: left;
-    width: 80px;
+    width: 90px;
 }
 
 #detailTable_loadMeisai tbody td.user-name {
     text-align: left;
-    width: 200px;
+    width: 300px;
 }
 
 #detailTable_loadMeisai tbody td.mail-address {
     text-align: left;
-    width: 200px;
+    width: 260px;
 }
 
 #detailTable_loadMeisai tbody td.eigyosho-code {
     text-align: right;
-    width: 40px;
+    width: 80px;
 }
 
 #detailTable_loadMeisai tbody td.eigyosho-name {
     text-align: left;
-    width: 150px;
+    width: 230px;
 }
 
 #detailTable_loadMeisai tbody tr.user-stop-color td {

@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerInsert">
     <div class="flexbox-space-between">
-        <div class="title-main">仕入先ユーザ情報の登録・更新</div>
+        <div class="title-main">ユーザ情報の登録・更新</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
                 閉じる
