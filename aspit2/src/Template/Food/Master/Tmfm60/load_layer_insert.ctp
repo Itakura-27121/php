@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerInsert">
     <div class="flexbox-space-between">
-        <div class="title-main">仕入先ユーザ情報の登録・更新</div>
+        <div class="title-main">ユーザ情報の登録・更新</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
                         <?php else: ?>
                             <?= $this->AspitFood->radio('passDayMethod', ['1' => '無期限', '2' => '有効期限設定'], ['id' => 'passDayMethod_loadLayerInsert', 'val' => '1']); ?>
                         <?php endif; ?>
-                        <?= $this->AspitFood->text('passDay', 3, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => ($userData['ﾊﾟｽﾜｰﾄﾞ期限']) ?? '']); ?>
+                        <?= $this->AspitFood->text('passDay', 3, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'val' => ($userData['ﾊﾟｽﾜｰﾄﾞ期限']) ?? '60']); ?>
                     </td>
                 </tr>
                 <tr>
