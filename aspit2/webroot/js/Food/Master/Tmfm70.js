@@ -137,7 +137,6 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //企業セレクト
-    const $kigyo = $("#kigyo");
     const kigyoCriteriaFactory = () => {
         return {
             "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
@@ -147,10 +146,14 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0", text: "全ての企業"
     }]);
     //店舗セレクト
-    const $tenpo = $("#tenpo");
     const tenpoCriteriaFactory = () => {
+        const $kigyo = $("#kigyo");
+        const $eigyosho = $("#eigyosho");
         return {
-            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
+            "kigyoCode": $kigyo.val(),
+            "fixOnly": ($kigyo.val() === "0"),
+            "eigyoshoCode": $eigyosho.val(),
+            "isChoai": isChoai ? 1 : 0
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
@@ -159,14 +162,12 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    if ($kigyo.length) {
-        //企業検索レイヤ
-        aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
-    }
-    if ($tenpo.length) {
-        //店舗検索レイヤ
-        aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
-    }
+    //企業検索レイヤ
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 2, "#kigyo", "code", "name", kigyoCriteriaFactory);
+
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 2, "#tenpo", "code", "name", tenpoCriteriaFactory);
+
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -175,15 +176,13 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=userIdMethod]", asChangeUserIdMethod);
 
     //企業セレクト変更時処理
-    if ($kigyo.length) {
-        $(document).on("change", "#kigyo", function () {
-            //処理待ち画像表示
-            aspit.openLoadingWait();
-            dfd_tenpo()
-                .fail(() => asShowMainMessage(CODE_DB_ERROR))
-                .always(aspit.closeLoadingWait);
-        });
-    }
+    $(document).on("change", "#kigyo", function () {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        dfd_tenpo()
+            .fail(() => asShowMainMessage(CODE_DB_ERROR))
+            .always(aspit.closeLoadingWait);
+    });
 
     /*--------------------
      * 明細部イベント割り当て

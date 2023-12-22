@@ -50,21 +50,21 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?= $this->AspitFood->hidden('rowNumber_' . $key, ['value' => h($row['行番号'])]); ?>
-                <tr>
+                <tr class="<?= ($row['店舗CD']) ? "kigyo-color" : "tenpo-color" ?>">
                     <td class="check">
                         <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
                     </td>
                     <td class="kigyo-code">
-                        <?= ($row['店舗CD'] === "0") ? h($row['企業CD']) : "" ?>
+                        <?= h($row['店舗CD'] ? "" : $row['企業CD']) ?>
                     </td>
                     <td class="kigyo-name">
-                        <?= ($row['店舗CD'] === "0") ? h($row['企業名称']) : "" ?>
+                        <?= h($row['企業名称']) ?>
                     </td>
                     <td class="tenpo-code">
-                        <?= ($row['店舗CD'] === "0") ? "" : h($row['店舗CD']) ?>
+                        <?= h($row['店舗CD'] ?: "") ?>
                     </td>
                     <td class="tenpo-name">
-                        <?= ($row['店舗CD'] === "0") ? "" : h($row['店舗名称']) ?>
+                        <?= h($row['店舗名称']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
