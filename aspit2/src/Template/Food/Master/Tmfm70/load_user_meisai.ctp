@@ -38,6 +38,7 @@ use App\View\AspitFoodView;
                     <td class="user-id">
                         <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞID']); ?></span>
                         <?= $this->AspitFood->hidden('userId_' . $key, ['value' => h($row['ﾕｰｻﾞID'])]); ?>
+                        <?= $this->AspitFood->hidden('eigyosho', ['value' => h($row['店舗CD'])]); ?>
                     </td>
                     <td class="user-name">
                         <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
