@@ -96,6 +96,47 @@ HONBU;
      * @return array 表示情報
      * @throws AspitDatabaseException DBエラー発生時
      */
+    public function selectDefaultData(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[初期表示_PITS項目]
+,[初期表示_業務用商品_基本]
+,[初期表示_業務用商品_品質]
+,[初期表示_家庭用商品_基本]
+,[初期表示_家庭用商品_品質]
+,[初期表示_酒類_基本]
+,[初期表示_カテゴリーなし]
+FROM [M_FDB商品情報基本] WITH(NOLOCK)
+WHERE [利用者区分] = :workUserType
+  AND [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        }
+
+        //１行を[項目名 => 値]形式の１次元配列で読み込む
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * 表示情報の取得処理。
+     **
+     * @return array 表示情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectCategoryData(): array
     {
 
@@ -1408,8 +1449,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[食材ｺｰﾄﾞ検索区分]
 ,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
 ,[共通商品ｺｰﾄﾞ検索区分]
-,[自社管理食材CDFROM]
-,[自社管理食材CDTO]
 )
 SELECT
 :aspitId AS [AspitID]
@@ -1467,8 +1506,6 @@ SELECT
 ,4 AS [食材ｺｰﾄﾞ検索区分]
 ,4 AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
 ,4 AS [共通商品ｺｰﾄﾞ検索区分]
-,'' AS [自社管理食材CDFROM]
-,''AS [自社管理食材CDTO]
 SQL;
 
         //プリペアドステートメント
@@ -2016,17 +2053,11 @@ SELECT COUNT(*)
   FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 AND [出力形式] = 2
-AND [ﾊﾟﾀｰﾝID] = :patternId
 AND [企業区分] = :workUserType
 SQL;
         $parameterInfoList = new ParameterInfoList();
 
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($patternId === '') {
-            $sql = str_replace('AND [ﾊﾟﾀｰﾝID] = :patternId', '', $sql);
-        } else {
-            $parameterInfoList->addIntValue('patternId', (int)$patternId);
-        }
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             $parameterInfoList->addIntValue('workUserType', UserType::HONBU);
         } else {

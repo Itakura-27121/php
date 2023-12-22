@@ -212,9 +212,9 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<div class="layer-description" id="description_items">
+<div class="layer-description layer-description_items" id="description_items">
     <div class="flexbox-space-between">
-        <div class="title-main">「<span id="description_title"></span>」の説明</div>
+        <div class="title-main">「<span></span>」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -222,7 +222,6 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        <span id="description_contents"></span>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
