@@ -425,8 +425,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[食材ｺｰﾄﾞ検索区分]
 ,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
 ,[共通商品ｺｰﾄﾞ検索区分]
-,[自社管理食材CDFROM]
-,[自社管理食材CDTO]
 )
 SELECT
 :aspitId AS [AspitID]
@@ -483,8 +481,6 @@ SELECT
 ,:shokuzaiCodeKubun AS [食材ｺｰﾄﾞ検索区分]
 ,:makerPrivateCodeKubun AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
 ,:commonShohinCodeKubun AS [共通商品ｺｰﾄﾞ検索区分]
-,:jishaKanriShokuzaiCodeFrom AS [自社管理食材CDFROM]
-,:jishaKanriShokuzaiCodeTo AS [自社管理食材CDTO]
 SQL;
         // 仕入実績期間が未指定の場合は登録を行わない
         if ($criteria['dateShiireBaseDateFrom'] === "" && $criteria['dateShiireBaseDateTo'] === "") {
@@ -692,27 +688,6 @@ SQL;
         $stmt->bindIntValue('makerPrivateCodeKubun', $criteria['makerPrivateCodeMethod']);
         //共通商品ｺｰﾄﾞ検索区分
         $stmt->bindIntValue('commonShohinCodeKubun', $criteria['commonShohinCodeMethod']);
-
-        //自社管理食材CDFROM・自社管理食材CDTO
-        if ($workUserType === UserType::SHIIRE && $criteria['referenceTarget'] === "2") {
-            switch ($criteria['shokuzaiCodeMethod']) {
-                case CodeMethod::VALUE:
-                case CodeMethod::FORWARD_MATCH:
-                    $stmt->bindStrValue('jishaKanriShokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
-                    $stmt->bindStrValue('jishaKanriShokuzaiCodeTo', $criteria['shokuzaiCodeFrom']);
-                    break;
-                case CodeMethod::RANGE:
-                    $stmt->bindStrValue('jishaKanriShokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
-                    $stmt->bindStrValue('jishaKanriShokuzaiCodeTo', $criteria['shokuzaiCodeTo']);
-                    break;
-                default:
-                    $stmt->bindStrValue('jishaKanriShokuzaiCodeFrom', '');
-                    $stmt->bindStrValue('jishaKanriShokuzaiCodeTo', '');
-            }
-        } else {
-            $stmt->bindStrValue('jishaKanriShokuzaiCodeFrom', '');
-            $stmt->bindStrValue('jishaKanriShokuzaiCodeTo', '');
-        }
 
         //登録処理
         $count += $stmt->executeSql();
