@@ -94,7 +94,6 @@ class Tmfm70Controller extends BaseAspitMasterController
             $dao = new Tmfm70Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-
             //存在チェック
             if ($this->getAspitSession()->workUserType() !== UserType::SHIIRE) {
                 //仕入先でない場合

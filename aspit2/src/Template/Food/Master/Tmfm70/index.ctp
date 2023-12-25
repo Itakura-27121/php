@@ -124,14 +124,6 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadUserMeisai" value="loadUserMeisai">
-    <input type="button" id="dummy_loadLayerTenpoSetting" value="loadLayerTenpoSetting">
-    <input type="button" id="dummy_loadTenpoSettingMeisai" value="loadTenpoSettingMeisai">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>

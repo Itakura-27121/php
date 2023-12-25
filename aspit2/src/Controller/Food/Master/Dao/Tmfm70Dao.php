@@ -405,8 +405,8 @@ SELECT
                         AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = TMP.[企業CD]
                         AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = TMP.[店舗CD]
                     )
-        THEN 1
-        ELSE 0
+        THEN 0
+        ELSE 1
         END AS [参照可能]
     , TMP.[企業CD]
     , TMP.[企業名称]
@@ -420,7 +420,7 @@ FROM
         , '' AS [店舗名称]
     FROM
         [M_企業]
-    WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])
+    WHERE [企業CD] = :kigyoCode_01 AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])
     UNION ALL
     SELECT
         [企業CD]
@@ -429,10 +429,8 @@ FROM
         , [店舗名称]
     FROM
         [M_店舗]
-    WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])
+    WHERE [企業CD] = :kigyoCode_02 AND [店舗CD] IN (:tenpoCode) AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])
     ) AS TMP
-ORDER BY
-    TMP.[企業CD], TMP.[店舗CD]
 
 SQL;
 
@@ -448,10 +446,11 @@ SQL;
         // 残りの条件は後述
         //---------------------------------------------------------
 
-        //「全ての企業」選択時
+        //--------------------
+        // 企業
+        //--------------------
         if ($criteria['kigyo'] === "0") {
-
-            //抽出企業
+            //「全ての企業」指定時
             $search = "(SELECT 0 AS 企業CD)";
             if ($criteria['isChoai'] === "true") {
                 //帳合仕入先用
@@ -462,7 +461,22 @@ SQL;
             }
             $sql = str_replace($search, $replace, $sql);
 
-            //抽出店舗
+            $search = "[企業CD] = :kigyoCode_01 AND";
+            $sql = str_replace($search, '', $sql);
+        } else {
+            //特定の企業を指定時
+            //共通関数不使用（抽出企業）
+            $search = "AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])";
+            $sql = str_replace($search, '', $sql);
+
+            $parameterInfoList->addIntValue('kigyoCode_01', $criteria['kigyo']);
+        }
+
+        //--------------------
+        // 店舗
+        //--------------------
+        if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
+            //「全ての店舗」指定時
             $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
             if ($criteria['isChoai'] === "true") {
                 //帳合仕入先用
@@ -472,21 +486,21 @@ SQL;
                 $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
             }
             $sql = str_replace($search, $replace, $sql);
+
+            if ($criteria['kigyo'] === "0") {
+                //「全ての店舗」かつ「全ての企業」指定時
+                $search = "[企業CD] = :kigyoCode_02 AND [店舗CD] IN (:tenpoCode) AND";
+                $sql = str_replace($search, '', $sql);
+            } else {
+                $search = "[店舗CD] IN (:tenpoCode) AND";
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyo']);
+            }
         } else {
-            //共通関数不使用（抽出企業）
-            $search = "WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])";
-            $replace = 'WHERE [企業CD] = :kigyoCode_01';
-            $sql = str_replace($search, $replace, $sql);
-
-            $parameterInfoList->addIntValue('kigyoCode_01', $criteria['kigyo']);
-        }
-
-        //検索条件の店舗が指定された場合
-        if (is_array($criteria['tenpo']) && !in_array('0', $criteria['tenpo'], true)) {
+            //特定の店舗を指定時
             //共通関数不使用（抽出店舗）
-            $search = "WHERE EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])";
-            $replace = 'WHERE [企業CD] = :kigyoCode_02 AND [店舗CD] IN (:tenpoCode)';
-            $sql = str_replace($search, $replace, $sql);
+            $search = "AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])";
+            $sql = str_replace($search, '', $sql);
 
             $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyo']);
 
@@ -504,20 +518,25 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($criteria['kigyo'] === "0") {
-            if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
-                if ($criteria['isChoai'] === "true") {
-                    //帳合仕入先用
-                    //抽出企業
-                    $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode());
-                    //抽出店舗
-                    $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode());
-                } else {
-                    //仕入先メーカ用
-                    //抽出企業
-                    $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode(), $criteria['eigyosho']);
-                    //抽出店舗
-                    $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode(), $criteria['eigyosho']);
-                }
+            if ($criteria['isChoai'] === "true") {
+                //帳合仕入先用
+                //抽出企業
+                $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode());
+            } else {
+                //仕入先メーカ用
+                //抽出企業
+                $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode(), $criteria['eigyosho']);
+            }
+        }
+        if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
+            if ($criteria['isChoai'] === "true") {
+                //帳合仕入先用
+                //抽出店舗
+                $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode());
+            } else {
+                //仕入先メーカ用
+                //抽出店舗
+                $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode(), $criteria['eigyosho']);
             }
         }
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -532,7 +551,8 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
+    public
+    function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -572,7 +592,8 @@ SQL;
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchTenpoMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public
+    function selectSearchTenpoMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -626,24 +647,25 @@ SQL;
         $pagingData->data = $stmt->selectArrayData();
         return $pagingData;
     }
-    //endregion
 
-    //region updateメソッド
+//endregion
+
+//region updateメソッド
 
     /**
      * [M_仕入先ユーザ参照不可店舗]のレコード削除処理。
      *
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
-     * @param string $requestData    画面からのリクエストデータ
+     * @param array  $requestData    画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteTable(string $createDateTime, string $requestData): int
+    public function deleteTable(string $createDateTime, array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
-DELETE * FROM [M_仕入先ユーザ参照不可店舗]
+DELETE [M_仕入先ユーザ参照不可店舗] FROM [M_仕入先ユーザ参照不可店舗]
        INNER JOIN [WTM_仕入先ユーザ参照可能店舗設定]
          ON [作成日時] = :createDateTime
          AND [AspitID] = :aspitId
@@ -671,11 +693,12 @@ SQL;
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param string $updateDateTime [M_仕入先ユーザ参照不可店舗].[更新日付]
-     * @param string $requestData    画面からのリクエストデータ
+     * @param array  $requestData    画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecords(string $createDateTime, string $updateDateTime, string $requestData): int
+    public
+    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -685,7 +708,7 @@ INSERT INTO [M_仕入先ユーザ参照不可店舗]
 ,[参照不可企業CD]
 ,[参照不可店舗CD]
 ,[更新ﾕｰｻﾞID]
-,[更新日時]
+,[更新日付]
 )
 SELECT
  :kigyoCode_01 AS [企業CD]
@@ -693,11 +716,12 @@ SELECT
 ,[WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
 ,[WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
 ,:logonUserId AS [更新ﾕｰｻﾞID]
-,:updateDateTime AS [更新日時]
+,:updateDateTime AS [更新日付]
  FROM [WTM_仕入先ユーザ参照可能店舗設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
     AND [AspitID] = :aspitId
     AND [参照可能] = 0
+    AND [店舗CD] <> 0
     AND NOT EXISTS(select *
                    from [M_仕入先ユーザ参照不可店舗]
                    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
@@ -722,5 +746,5 @@ SQL;
         return $stmt->executeSql();
     }
 
-    //endregion
+//endregion
 }
