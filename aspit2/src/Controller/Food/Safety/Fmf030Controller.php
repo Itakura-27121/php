@@ -811,7 +811,7 @@ class Fmf030Controller extends BaseAspitSafetyController
         try {
             $header = ['"メーカーコード"', '"メーカープライベートコード"', '"共通商品コード"', '"商品名称"', '"業者食材コード"', '"業者食材名称"', '"規格"'];
 
-            $csvData = implode(",", $header) . "\n";
+            $csvData = implode(",", $header) . ",\n";
             $dataRowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
@@ -831,7 +831,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                     '"' . $record['規格'] . '"'
                 ];
                 // CSVデータに追加
-                $csvData .= implode(",", $csvRow) . "\n";
+                $csvData .= implode(",", $csvRow) . ",\n";
                 $dataRowCount++;
             }
 
