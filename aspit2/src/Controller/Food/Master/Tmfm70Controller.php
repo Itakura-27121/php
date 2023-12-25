@@ -303,25 +303,19 @@ class Tmfm70Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
+            $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $result = 0;
                 //[M_仕入先ユーザ参照不可店舗]削除
-                $result += $dao->deleteTable($createDateTime, $requestData);
+                $dao->deleteTable($createDateTime, $requestData);
                 //[M_仕入先ユーザ参照不可店舗]登録
-                $result += $dao->insertRecords($createDateTime, $updateDateTime, $requestData);
-                return $result;
+                $dao->insertRecords($createDateTime, $updateDateTime, $requestData);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfm70Controller->updateRecords：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfm70Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmfm70Controller->updateRecords：更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
         } catch (AspitException $e) {
             $this->logger->error('Tmfm70Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();

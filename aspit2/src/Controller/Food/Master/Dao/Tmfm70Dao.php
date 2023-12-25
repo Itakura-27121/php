@@ -596,10 +596,9 @@ SQL;
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteTable(string $createDateTime, array $requestData): int
+    public function deleteTable(string $createDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -622,7 +621,7 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
         //SQL実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -632,11 +631,10 @@ SQL;
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param string $updateDateTime [M_仕入先ユーザ参照不可店舗].[更新日付]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData): int
+    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -681,7 +679,7 @@ SQL;
         $stmt->bindIntValue('userId_02', $requestData['userId']);
 
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
 //endregion
