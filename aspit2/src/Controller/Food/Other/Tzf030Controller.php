@@ -371,7 +371,7 @@ class Tzf030Controller extends BaseAspitOtherController
                         // 更新用[WTM_内部設定画面_サブ]取得
                         $workSubList = $dao->selectWorkSubForUpdate($requestData['createDateTime'], $workMain['行番号']);
                         // 実テーブル登録・更新処理
-                        $result += $workDao->updateRecords($requestData['updateTable'], $keyItemList, $keyDataList, $workSubList);
+                        $result += $workDao->updateRecords($requestData['updateTable'], $keyItemList, $keyDataList, $workSubList, $requestData['createDateTime'], $searchConditionData);
                     }
                 }
                 // ワークテーブル事後削除
