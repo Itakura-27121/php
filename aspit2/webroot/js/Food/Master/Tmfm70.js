@@ -122,6 +122,26 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "last");
                 break;
+            case "loadTenpoSettingMeisai_allToggleOn":
+            case "footer_loadTenpoSettingMeisai_allToggleOn":
+                //全件選択（店舗設定明細部）
+                asStartPagination_loadTenpoSettingMeisai(this, "allToggleOn");
+                break;
+            case "loadTenpoSettingMeisai_allToggleOff":
+            case "footer_loadTenpoSettingMeisai_allToggleOn":
+                //全件選択解除（店舗設定明細部）
+                asStartPagination_loadTenpoSettingMeisai(this, "allToggleOff");
+                break;
+            case "loadTenpoSettingMeisai_toggleOn":
+            case "footer_loadTenpoSettingMeisai_toggleOn":
+                //ページ内全選択（店舗設定明細部）
+                $(layerForm_loadTenpoSetting).find(".check").prop("checked", true);
+                break;
+            case "loadTenpoSettingMeisai_toggleOff":
+            case "footer_loadTenpoSettingMeisai_toggleOff":
+                //ページ内全選択解除（店舗設定明細部）
+                $(layerForm_loadTenpoSetting).find(".check").prop("checked", false);
+                break;
             case "actionUpdate_loadTenpoSetting":
                 //更新（店舗設定明細部）
                 asOnClick_updateRecords();
@@ -142,47 +162,19 @@ function afOnloadOnce() { // jshint ignore:line
             "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
         };
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
-        value: "0", text: "全ての企業"
-    }]);
-    //店舗セレクト
-    const tenpoCriteriaFactory = () => {
-        const $kigyo = $("#kigyo");
-        const $eigyosho = $("#eigyosho");
-        return {
-            "kigyoCode": $kigyo.val(),
-            "fixOnly": ($kigyo.val() === "0"),
-            "eigyoshoCode": $eigyosho.val(),
-            "isChoai": isChoai ? 1 : 0
-        };
-    };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
-        value: "0", text: "全ての店舗"
-    }]);
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false);
+
     /*--------------------
      * 検索レイヤ表示用
      */
     //企業検索レイヤ
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 2, "#kigyo", "code", "name", kigyoCriteriaFactory);
 
-    //店舗検索レイヤ
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 2, "#tenpo", "code", "name", tenpoCriteriaFactory);
-
-
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：会員様コード・指定方法
     $(document).on("change", "#searchForm input[name=userIdMethod]", asChangeUserIdMethod);
-
-    //企業セレクト変更時処理
-    $(document).on("change", "#kigyo", function () {
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        dfd_tenpo()
-            .fail(() => asShowMainMessage(CODE_DB_ERROR))
-            .always(aspit.closeLoadingWait);
-    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -645,8 +637,22 @@ function asOnClick_loadTenpoSettingMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
+    let xMergeData = null;
+    let xPaginatorName = vPaginatorName;
+    switch (vPaginatorName) {
+        case "allToggleOn":
+            //全件選択は「allToggle=on」を渡す指定ページ遷移扱い
+            xMergeData = [{"name": "allToggle", "value": "on"}];
+            xPaginatorName = "page";
+            break;
+        case "allToggleOff":
+            //全件選択解除は「allToggle=off」を渡す指定ページ遷移扱い
+            xMergeData = [{"name": "allToggle", "value": "off"}];
+            xPaginatorName = "page";
+            break;
+    }
     //検索実行
-    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, null, vPaginatorName));
+    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, vPaginatorName));
 }
 
 /**

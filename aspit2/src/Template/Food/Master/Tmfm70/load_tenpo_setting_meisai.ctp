@@ -18,6 +18,24 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <div>
+        <table class="criteria-table">
+            <tr>
+                <td class="criteria-cell-label">
+                    企業コード
+                </td>
+                <td class="criteria-cell-field">
+                    <?= $pagingData->data[0]['企業CD'] ?>
+                </td>
+                <td class="criteria-cell-label">
+                    　企業名
+                </td>
+                <td class="criteria-cell-field">
+                    <?= $pagingData->data[0]['企業名称'] ?>
+                </td>
+            </tr>
+        </table>
+    </div>
     <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
             <div class="color-sample kigyo-color"></div>
@@ -34,15 +52,15 @@ use App\View\AspitFoodView;
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadTenpoSetting', 'type' => 'post']); ?>
     <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
+        <div id="loadTenpoSettingMeisai_allToggleOn" class="toggle-checkbox-button text-button">全件選択</div>
+        <div id="loadTenpoSettingMeisai_allToggleOff" class="toggle-checkbox-button text-button">全件選択解除</div>
+        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_', 'ページ内'); ?>
     </div>
     <div id="detailArea_loadTenpoSettingMeisai">
         <table id="detailTable_loadTenpoSettingMeisai" class="detail-table">
             <thead>
             <tr>
                 <td class="check">参照可能</td>
-                <td class="kigyo-code">企業コード</td>
-                <td class="kigyo-name">企業名</td>
                 <td class="tenpo-code">店舗コード</td>
                 <td class="tenpo-name">店舗名</td>
             </tr>
@@ -50,15 +68,11 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?= $this->AspitFood->hidden('rowNumber_' . $key, ['value' => h($row['行番号'])]); ?>
-                <tr class="<?= ($row['店舗CD']) ? "kigyo-color" : "tenpo-color" ?>">
+                <tr class="tenpo-color">
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
-                    </td>
-                    <td class="kigyo-code">
-                        <?= h($row['店舗CD'] ? "" : $row['企業CD']) ?>
-                    </td>
-                    <td class="kigyo-name">
-                        <?= h($row['企業名称']) ?>
+                        <?php if ($row['店舗CD'] <> "0"): ?>
+                            <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
+                        <?php endif; ?>
                     </td>
                     <td class="tenpo-code">
                         <?= h($row['店舗CD'] ?: "") ?>
@@ -104,7 +118,9 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
+        <div id="footer_loadTenpoSettingMeisai_allToggleOn" class="toggle-checkbox-button text-button">全件選択</div>
+        <div id="footer_loadTenpoSettingMeisai_allToggleOff" class="toggle-checkbox-button text-button">全件選択解除</div>
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_', 'ページ内'); ?>
     </div>
     <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
