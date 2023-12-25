@@ -105,6 +105,8 @@ SELECT [レコード番号]
      , [表示項目]
      , [更新対象テーブル]
      , [削除有無]
+     , [更新者設定]
+     , [更新日設定]
   FROM [MNT_内部設定] WITH(NOLOCK)
  WHERE [レコード番号] = :recordNo
 SQL;
@@ -923,22 +925,24 @@ SQL;
      * @param array  $keyItemList          検索条件項目リスト
      * @param array  $keyDataList          検索対象キーリスト
      * @param array  $targetUpdateDataList 更新対象データリスト
+     * @param string $createDateTime       更新日付
+     * @param array  $searchConditionData  更新対象項目
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $updateTable, array $keyItemList, array $keyDataList, array $targetUpdateDataList): int
+    public function updateRecords(string $updateTable, array $keyItemList, array $keyDataList, array $targetUpdateDataList, string $createDateTime, array $searchConditionData): int
     {
         $existsRecode = $this->selectExistsUpdateTable($keyItemList, $updateTable, $keyDataList);
 
         if ($existsRecode) {
             // 実テーブル更新処理
-            return $this->updateRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
+            return $this->updateRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList, $createDateTime, $searchConditionData);
         } else {
             if (count(array_filter($targetUpdateDataList, function ($updateDataKey) {
                     return ($updateDataKey['更新する値'] !== "") && (!is_null($updateDataKey['更新する値']));
                 })) != 0) {
                 // 実テーブル登録処理
-                return $this->insertRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
+                return $this->insertRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList, $createDateTime, $searchConditionData);
             }
         }
         return 0;
@@ -951,10 +955,12 @@ SQL;
      * @param array  $searchConditionList 検索条件項目リスト
      * @param array  $targetDataKeyList   更新対象キーリスト
      * @param array  $updateDataKeyList   更新内容リスト
+     * @param string $createDateTime      更新日付
+     * @param array  $searchConditionData 更新対象項目
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList): int
+    private function updateRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList, string $createDateTime, array $searchConditionData): int
     {
         $parameterInfoList = new ParameterInfoList();
 
@@ -963,6 +969,14 @@ SQL;
             $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
             return $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
         }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
+        if (!empty($searchConditionData['更新者設定'])) {
+            $updateList[] = $searchConditionData['更新者設定'] . ' = :updateUser';
+            $parameterInfoList->addStrValue('updateUser', $this->getAspitSession()->logonUserId());
+        }
+        if (!empty($searchConditionData['更新日設定'])) {
+            $updateList[] = $searchConditionData['更新日設定'] . ' = :updateDateTime';
+            $parameterInfoList->addStrValue('updateDateTime', $createDateTime);
+        }
 
         // WHERE生成
         $whereList = array_map(function ($searchCondition, $targetDataKey, $index) use ($parameterInfoList) {
@@ -989,10 +1003,12 @@ SQL;
      * @param array  $searchConditionList 検索条件項目リスト
      * @param array  $targetDataKeyList   更新対象キーリスト
      * @param array  $updateDataKeyList   更新内容リスト
+     * @param string $createDateTime      更新日付
+     * @param array  $searchConditionData 更新対象項目
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList): int
+    private function insertRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList, string $createDateTime, array $searchConditionData): int
     {
         // selectの生成
         $parameterInfoList = new ParameterInfoList();
@@ -1008,9 +1024,25 @@ SQL;
         $insertList = array_merge($searchConditionList, array_map(function ($targetUpdate) {
             return $targetUpdate['更新する項目'];
         }, $targetUpdateList));
-        $valuesList = array_merge($targetDataKeyList, array_map(function ($targetUpdate) {
-            return $targetUpdate['更新する値'];
-        }, $targetUpdateList));
+        $valuesList = array_map(function ($targetDataKey, $index) use ($parameterInfoList) {
+            $parameterInfoList->addStrValue('insertKey_' . $index, $targetDataKey);
+            return ':insertKey_' . $index;
+        }, $targetDataKeyList, range(0, count($targetDataKeyList) - 1));
+        $valuesList = array_merge($valuesList, array_map(function ($targetUpdate, $index) use ($parameterInfoList) {
+            $parameterInfoList->addStrValue('insertDataKey_' . $index, $targetUpdate['更新する値']);
+            return ':insertDataKey_' . $index;
+        }, $targetUpdateList, range(0, count($targetUpdateList) - 1)));
+
+        if (!empty($searchConditionData['更新者設定'])) {
+            $insertList[] = $searchConditionData['更新者設定'];
+            $parameterInfoList->addStrValue('updateUser', $this->getAspitSession()->logonUserId());
+            $valuesList[] = ':updateUser';
+        }
+        if (!empty($searchConditionData['更新日設定'])) {
+            $insertList[] = $searchConditionData['更新日設定'];
+            $parameterInfoList->addStrValue('updateDateTime', $createDateTime);
+            $valuesList[] = ':updateDateTime';
+        }
 
         //SQL構築
         $sql = ' INSERT INTO ' . $updateTable;
