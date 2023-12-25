@@ -1358,6 +1358,7 @@ SQL;
             $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
             $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
         }
+        $parameterInfoList->addIntValue('selfKigyoCode', $this->getAspitSession()->workComCode());
 
         //ステータス（履歴）：承認履歴タブのみ
         if ($criteria['shoninStatus'] === "1") {
