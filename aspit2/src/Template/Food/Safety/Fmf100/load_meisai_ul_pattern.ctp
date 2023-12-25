@@ -26,24 +26,48 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
+
             <?php foreach ($meisaiData as $key => $row): ?>
-                <tr>
-                    <td class="patternName">
-                        <span><?= h($row['パターン名']) ?></span>
-                    </td>
-                    <td class="control center">
-                        <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
-                            <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">編集</div>
+                <?php if ($key === 0): ?>
+                    <tr>
+                        <th colspan="2" class="light-color">自社登録パターン</th>
+                    </tr>
+                <?php endif; ?>
+                <?php if ((h($row['企業区分'] !== "0") && h($row['企業CD'] !== "0"))): ?>
+                    <tr>
+                        <td class="patternName">
+                            <span><?= h($row['パターン名']) ?></span>
+                        </td>
+                        <td class="control center">
+                            <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
+                                <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">編集
+                                </div>
+                                <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
+                                    複写
+                                </div>
+                                <div class="text-button normal-button deletePattern" data-id="<?= h($row['パターンID']) ?>">削除</div>
+                            <?php else: ?>
+                                <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">複写
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (h($row['企業区分'] === "0") && h($row['企業CD'] === "0")): ?>
+                    <tr>
+                        <th colspan="2" class="light-color">ASPIT標準パターン</th>
+                    </tr>
+                    <tr>
+                        <td class="patternName">
+                            <span><?= h($row['パターン名']) ?></span>
+                        </td>
+                        <td class="control center">
                             <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
                                 複写
                             </div>
-                            <div class="text-button normal-button deletePattern" data-id="<?= h($row['パターンID']) ?>">削除</div>
-                        <?php else: ?>
-                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">複写
-                            </div>
-                        <?php endif; ?>
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
+                <?php endif; ?>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -78,7 +102,6 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisaiUlPattern" value="<?= h($resultCode) ?>"/>

@@ -2339,7 +2339,8 @@ WHERE
     ([企業区分] = :workUserType AND [企業CD] = :kigyoCode)
     OR
     ([企業区分] = 0 AND [企業CD] = 0)
-  ORDER BY [ﾊﾟﾀｰﾝID], [ﾊﾟﾀｰﾝ名]
+  ORDER BY
+      [企業区分] DESC, [ﾊﾟﾀｰﾝID]
 SQL;
 
         //プリペアドステートメント
