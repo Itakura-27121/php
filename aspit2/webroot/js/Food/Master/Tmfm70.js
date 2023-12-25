@@ -1,6 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
-/*global meisaiForm: false */
+/*global meisaiForm_loadUserMeisai: false */
 /*global layerForm_loadLayerTenpoSetting: false */
 /*global layerForm_loadTenpoSetting: false */
 /*global URL_LOAD_USER_MEISAI: false */
@@ -231,7 +231,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
+    $(document).on("change", "#meisaiForm_loadUserMeisai input", () => {
         isModified_meisaiForm = true;
     });
 
@@ -416,7 +416,7 @@ function afValidate_loadUserMeisai() {
  */
 function asStartPagination_loadUserMeisai(vObj, vPaginatorName) {
     //検索実行
-    as_loadUserMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadUserMeisai(aspit.getFormData(meisaiForm_loadUserMeisai, null, vPaginatorName));
 }
 
 /**
@@ -547,7 +547,7 @@ function asOnClick_loadLayerTenpoSetting(userId) {
 
     //レイヤ表示
     const xMergeData = [{"name": "userId", "value": userId}];
-    as_loadLayerTenpoSetting(aspit.getFormData(meisaiForm, xMergeData, null));
+    as_loadLayerTenpoSetting(aspit.getFormData(meisaiForm_loadUserMeisai, xMergeData, null));
 }
 
 /**

@@ -71,28 +71,6 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
-    <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
-    </div>
-    <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
-        <div class="color">
-            <div class="color-sample kigyo-color"></div>
-            <span class="color-description">：企業</span>
-        </div>
-        <div class="color">
-            <div class="color-sample tenpo-check-color"></div>
-            <span class="color-description">：店舗（参照可否設定）</span>
-        </div>
-        <div class="color">
-            <div class="color-sample tenpo-color"></div>
-            <span class="color-description">：店舗（参照可能設定不可）</span>
-        </div>
-    </div>
-    <div class="flexbox-flex-end">
-        <div class="text-button command-important command-button" id="actionUpdate_loadTenpoSetting">
-            更新
-        </div>
-    </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
@@ -125,6 +103,28 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
+    </div>
+    <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
+        <div class="color">
+            <div class="color-sample kigyo-color"></div>
+            <span class="color-description">：企業</span>
+        </div>
+        <div class="color">
+            <div class="color-sample tenpo-check-color"></div>
+            <span class="color-description">：店舗（参照可否設定）</span>
+        </div>
+        <div class="color">
+            <div class="color-sample tenpo-color"></div>
+            <span class="color-description">：店舗（参照可能設定不可）</span>
+        </div>
+    </div>
+    <div class="flexbox-flex-end">
+        <div class="text-button command-important command-button" id="actionUpdate_loadTenpoSetting">
+            更新
+        </div>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadTenpoSettingMeisai" value="<?= h($resultCode) ?>"/>
 

@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_loadUserMeisai', 'type' => 'post']); ?>
     <div id="headerArea_loadUserMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadUserMeisai_'); ?>
     </div>
@@ -59,17 +59,14 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
-    <div id="footerArea_loadUserMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'footer_loadUserMeisai_'); ?>
-    </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
     /**
-     * meisaiFormに含まれる名称かどうか判定
+     * meisaiForm_loadUserMeisaiに含まれる名称かどうか判定
      *
      * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
+     * @return bool meisaiForm_loadUserMeisaiに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
         $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
@@ -94,6 +91,9 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="footerArea_loadUserMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadUserMeisai_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadUserMeisai" value="<?= h($resultCode) ?>"/>
 

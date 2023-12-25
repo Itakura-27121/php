@@ -405,8 +405,8 @@ SELECT
                         AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = TMP.[企業CD]
                         AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = TMP.[店舗CD]
                     )
-        THEN 1
-        ELSE 0
+        THEN 0
+        ELSE 1
         END AS [参照可能]
     , TMP.[企業CD]
     , TMP.[企業名称]
@@ -657,16 +657,15 @@ SQL;
      *
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
-     * @param string $requestData    画面からのリクエストデータ
+     * @param array  $requestData    画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function deleteTable(string $createDateTime, string $requestData): int
+    public function deleteTable(string $createDateTime, array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
-DELETE * FROM [M_仕入先ユーザ参照不可店舗]
+DELETE [M_仕入先ユーザ参照不可店舗] FROM [M_仕入先ユーザ参照不可店舗]
        INNER JOIN [WTM_仕入先ユーザ参照可能店舗設定]
          ON [作成日時] = :createDateTime
          AND [AspitID] = :aspitId
@@ -694,12 +693,12 @@ SQL;
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param string $updateDateTime [M_仕入先ユーザ参照不可店舗].[更新日付]
-     * @param string $requestData    画面からのリクエストデータ
+     * @param array  $requestData    画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertRecords(string $createDateTime, string $updateDateTime, string $requestData): int
+    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -709,7 +708,7 @@ INSERT INTO [M_仕入先ユーザ参照不可店舗]
 ,[参照不可企業CD]
 ,[参照不可店舗CD]
 ,[更新ﾕｰｻﾞID]
-,[更新日時]
+,[更新日付]
 )
 SELECT
  :kigyoCode_01 AS [企業CD]
@@ -717,11 +716,12 @@ SELECT
 ,[WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
 ,[WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
 ,:logonUserId AS [更新ﾕｰｻﾞID]
-,:updateDateTime AS [更新日時]
+,:updateDateTime AS [更新日付]
  FROM [WTM_仕入先ユーザ参照可能店舗設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
     AND [AspitID] = :aspitId
     AND [参照可能] = 0
+    AND [店舗CD] <> 0
     AND NOT EXISTS(select *
                    from [M_仕入先ユーザ参照不可店舗]
                    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
