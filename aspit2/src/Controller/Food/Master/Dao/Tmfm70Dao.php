@@ -440,7 +440,7 @@ SQL;
         //---------------------------------------------------------
 
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
-        if ($criteria['isChoai'] === "true") {
+        if ($criteria['isChoai']) {
             //帳合仕入先用
             $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ')';
         } else {
@@ -451,7 +451,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['isChoai'] === "true") {
+        if ($criteria['isChoai']) {
             //帳合仕入先用
             //抽出店舗
             $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
@@ -472,8 +472,7 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
     {
         if ($requestData['allToggle']) {
             //SQL構築（全件選択または、全件選択解除）
@@ -530,8 +529,7 @@ SQL;
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function selectSearchTenpoMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchTenpoMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -633,8 +631,7 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
+    public function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
