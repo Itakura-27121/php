@@ -140,7 +140,13 @@ class Fmf050Controller extends BaseAspitSafetyController
             $allergenList = $dao->selectAllergenList();
             // 栄養成分一覧の取得
             $nutritionList = $dao->selectNutritionList();
-
+            // ﾒｰｶｰ仕入先の取得(メーカーログオン時のみ使用)
+            $makerShiiresakiList = [-1 => '自社', 0 => '全ての仕入先'];
+            $makerShiiresakiList += $dao->selectMakerShiiresakiList();
+            // 必須項目絞込の選択肢
+            $requiredItemConditionList = [0 => '指定無し',
+                                          1 => '全て入力済み',
+                                          2 => '一部未入力'];
             // 検索項目の選択肢
             $settingList = [
                 'referenceTargetList'           => self::referenceTargetList($workUserType, $isExistShiireJishaShokuzai),
@@ -150,6 +156,8 @@ class Fmf050Controller extends BaseAspitSafetyController
                 'allergenKubunList'             => $allergenKubunList,
                 'allergenList'                  => $allergenList,
                 'nutritionList'                 => $nutritionList,
+                'makerShiiresakiList'           => $makerShiiresakiList,
+                'requiredItemConditionList'     => $requiredItemConditionList
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -196,7 +204,8 @@ class Fmf050Controller extends BaseAspitSafetyController
                 'handlingDateMinYear'           => $handlingDateMinYear,
                 'handlingDateMaxYear'           => $handlingDateMaxYear,
                 'lastUpdateDateMinYear'         => DateTimeUtility::MIN_YEAR,
-                'lastUpdateDateMaxYear'         => $currentYear
+                'lastUpdateDateMaxYear'         => $currentYear,
+                'requiredItemCondition'         => 0,
             ];
 
             //・画面固有View変数の初期化
@@ -305,14 +314,13 @@ class Fmf050Controller extends BaseAspitSafetyController
             'makerPrivateCodeMethod'    => '0',
             'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
-            'requiredItemAll'           => '0',
-            'requiredItemPart'          => '0',
-            'requiredItemTarget'        => '0',
             'registeredByKigyo'         => '0',
             'registeredByShiiresaki'    => '0',
             'registeredByMaker'         => $aspitSession->workUserType() === UserType::MAKER ? '1' : '0',
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
+            'requiredItemCondition'     => '0',
+            'kigyo-requiredItem'        => '-1',
         ];
         $dao = new Fmf050Dao($this);
         $shoriId = '';
@@ -482,14 +490,13 @@ class Fmf050Controller extends BaseAspitSafetyController
             'makerPrivateCodeMethod'    => '0',
             'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
-            'requiredItemAll'           => '0',
-            'requiredItemPart'          => '0',
-            'requiredItemTarget'        => '0',
             'registeredByKigyo'         => '0',
             'registeredByShiiresaki'    => '0',
             'registeredByMaker'         => $aspitSession->workUserType() === UserType::MAKER ? '1' : '0',
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
+            'requiredItemCondition'     => '0',
+            'kigyo-requiredItem'        => '-1',
         ];
         $dao = new Fmf050Dao($this);
         $shoriId = '';
