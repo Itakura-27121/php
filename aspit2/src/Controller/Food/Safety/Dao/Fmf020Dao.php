@@ -7588,7 +7588,7 @@ SQL;
             $file = file_get_contents($fileInfo['tmp_name']);
             $extension = substr($fileInfo['name'], strrpos($fileInfo['name'], '.') + 1);
             //※FDBの仕様によりJPEGは添付可能な拡張子でないがアップロードは許可し、DBには'jpg'で登録する。
-            if ($extension === 'jpeg') {
+            if (strtolower($extension) === 'jpeg') {
                 $extension = 'jpg';
             }
 
