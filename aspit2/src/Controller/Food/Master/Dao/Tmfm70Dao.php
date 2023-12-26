@@ -414,130 +414,51 @@ SELECT
     , TMP.[店舗名称]
 FROM
     (SELECT
-        [企業CD]
-        , [企業名称]
-        , 0 AS [店舗CD]
-        , '' AS [店舗名称]
-    FROM
-        [M_企業]
-    WHERE [企業CD] = :kigyoCode_01 AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])
-    UNION ALL
-    SELECT
-        [企業CD]
-        , '' AS [企業名称]
+        [M_店舗].[企業CD]
+        , [M_企業].[企業名称] AS [企業名称]
         , [店舗CD]
         , [店舗名称]
     FROM
         [M_店舗]
-    WHERE [企業CD] = :kigyoCode_02 AND [店舗CD] IN (:tenpoCode) AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])
+    INNER JOIN [M_企業]
+    ON [M_企業].[企業CD] = [M_店舗].[企業CD]
+    WHERE [M_店舗].[企業CD] = :kigyoCode AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])
     ) AS TMP
 
 SQL;
-
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $parameterInfoList->addStrValue('userId', $criteria['userId']);
+        $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
 
-        //--------------------
-        // 企業
-        //--------------------
-        if ($criteria['kigyo'] === "0") {
-            //「全ての企業」指定時
-            $search = "(SELECT 0 AS 企業CD)";
-            if ($criteria['isChoai'] === "true") {
-                //帳合仕入先用
-                $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01') . ')';
-            } else {
-                //仕入先メーカ用
-                $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
-            }
-            $sql = str_replace($search, $replace, $sql);
-
-            $search = "[企業CD] = :kigyoCode_01 AND";
-            $sql = str_replace($search, '', $sql);
+        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
+        if ($criteria['isChoai'] === "true") {
+            //帳合仕入先用
+            $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ')';
         } else {
-            //特定の企業を指定時
-            //共通関数不使用（抽出企業）
-            $search = "AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_企業].[企業CD])";
-            $sql = str_replace($search, '', $sql);
-
-            $parameterInfoList->addIntValue('kigyoCode_01', $criteria['kigyo']);
+            //仕入先メーカ用
+            $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
         }
-
-        //--------------------
-        // 店舗
-        //--------------------
-        if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
-            //「全ての店舗」指定時
-            $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
-            if ($criteria['isChoai'] === "true") {
-                //帳合仕入先用
-                $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02') . ')';
-            } else {
-                //仕入先メーカ用
-                $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
-            }
-            $sql = str_replace($search, $replace, $sql);
-
-            if ($criteria['kigyo'] === "0") {
-                //「全ての店舗」かつ「全ての企業」指定時
-                $search = "[企業CD] = :kigyoCode_02 AND [店舗CD] IN (:tenpoCode) AND";
-                $sql = str_replace($search, '', $sql);
-            } else {
-                $search = "[店舗CD] IN (:tenpoCode) AND";
-                $sql = str_replace($search, '', $sql);
-                $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyo']);
-            }
-        } else {
-            //特定の店舗を指定時
-            //共通関数不使用（抽出店舗）
-            $search = "AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])";
-            $sql = str_replace($search, '', $sql);
-
-            $parameterInfoList->addIntValue('kigyoCode_02', $criteria['kigyo']);
-
-            //店舗取得
-            $parameterList = [];
-            foreach ($criteria['tenpo'] as $key => $tenpoCode) {
-                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $parameterList[] = ':tenpoCode_' . $suffix;
-                $parameterInfoList->addIntValue('tenpoCode_' . $suffix, $tenpoCode);
-            }
-            $replace = ' (' . implode(',', $parameterList) . ')';
-            $sql = str_replace(' (:tenpoCode)', $replace, $sql);
-        }
+        $sql = str_replace($search, $replace, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['kigyo'] === "0") {
-            if ($criteria['isChoai'] === "true") {
-                //帳合仕入先用
-                //抽出企業
-                $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode());
-            } else {
-                //仕入先メーカ用
-                //抽出企業
-                $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode(), $criteria['eigyosho']);
-            }
-        }
-        if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
-            if ($criteria['isChoai'] === "true") {
-                //帳合仕入先用
-                //抽出店舗
-                $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode());
-            } else {
-                //仕入先メーカ用
-                //抽出店舗
-                $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode(), $criteria['eigyosho']);
-            }
+        if ($criteria['isChoai'] === "true") {
+            //帳合仕入先用
+            //抽出店舗
+            $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
+        } else {
+            //仕入先メーカ用
+            //抽出店舗
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $criteria['eigyosho']);
         }
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
@@ -554,31 +475,48 @@ SQL;
     public
     function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
     {
-        //SQL構築
-        $sql = <<<SQL
+        if ($requestData['allToggle']) {
+            //SQL構築（全件選択または、全件選択解除）
+            $sql = <<<SQL
+UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
+ [参照可能] = :isCheck
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindBoolValue('isCheck', ($requestData['allToggle'] === 'on'));
+            //更新処理
+            $stmt->executeSql();
+        } else {
+            //SQL構築（通常の[参照可能]更新）
+            $sql = <<<SQL
 UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
  [参照可能] = :isCheck
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] = :rowNumber
 SQL;
-        if (array_key_exists('detailCount', $requestData)) {
-            $maxKey = (int)$requestData['detailCount'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //レコードを１行ずつ更新する
-                $requestData += [
-                    'check_' . $key     => '0',
-                    'rowNumber_' . $key => '0',
-                ];
+            if (array_key_exists('detailCount', $requestData)) {
+                $maxKey = (int)$requestData['detailCount'];
+                for ($key = 0; $key <= $maxKey; $key++) {
+                    //レコードを１行ずつ更新する
+                    $requestData += [
+                        'check_' . $key     => '0',
+                        'rowNumber_' . $key => '0',
+                    ];
 
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('createDateTime', $createDateTime);
-                $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('isCheck', $requestData['check_' . $key]);
-                $stmt->bindIntValue('rowNumber', $requestData['rowNumber_' . $key]);
-                //更新処理
-                $stmt->executeSql();
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindStrValue('createDateTime', $createDateTime);
+                    $stmt->bindStrValue('aspitId', $this->getAspitID());
+                    $stmt->bindIntValue('isCheck', $requestData['check_' . $key]);
+                    $stmt->bindIntValue('rowNumber', $requestData['rowNumber_' . $key]);
+                    //更新処理
+                    $stmt->executeSql();
+                }
             }
         }
     }
@@ -658,10 +596,9 @@ SQL;
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteTable(string $createDateTime, array $requestData): int
+    public function deleteTable(string $createDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -684,7 +621,7 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
         //SQL実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -694,11 +631,10 @@ SQL;
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param string $updateDateTime [M_仕入先ユーザ参照不可店舗].[更新日付]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData): int
+    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -743,7 +679,7 @@ SQL;
         $stmt->bindIntValue('userId_02', $requestData['userId']);
 
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
 //endregion

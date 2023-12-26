@@ -137,6 +137,5 @@ use App\View\AspitFoodView;
 
 <?php /* レイヤ用 */ ?>
 <?php $this->addSearchLayerList('kigyo'); ?>
-<?php $this->addSearchLayerList('tenpo'); ?>
 
 
