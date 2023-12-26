@@ -239,7 +239,9 @@ class Tmf490Controller extends BaseAspitMasterController
             }
 
             //表示項目設定を取得する
-            if ($settingList['項目設定']) {
+            if ($meisaiFormData['choaiFlg'] === "1") {
+                $showTable = $dao->selectShowTable_choai();
+            } else if ($settingList['項目設定']) {
                 // 表示項目設定ありの場合
                 $showTable = $dao->selectShowTable_Setting($settingList, 'view');
                 $timeList['4_selectShowTable_Setting'] = microtime(true);

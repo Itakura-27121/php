@@ -367,6 +367,35 @@ SQL;
     }
 
     /**
+     * 表示項目設定の取得（帳合先専用ﾓｼﾞｭｰﾙ）
+     *
+     * @return array 項目
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShowTable_choai(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [MNT_業者食材一覧表示項目_PHP].[項目ID]
+,[MNT_業者食材一覧表示項目_PHP].[TBL項目名]
+,[MNT_業者食材一覧表示項目_PHP].[表示項目名]
+,[MNT_業者食材一覧表示項目_PHP].[選択必須項目区分]
+,[MNT_業者食材一覧表示項目_PHP].[項目説明ID]
+,[MNT_業者食材一覧表示項目_PHP].[表示固定区分]
+,[MNT_業者食材一覧表示項目_PHP].[出力ﾌｫｰﾏｯﾄ]
+,[MNT_業者食材一覧表示項目_PHP].[表示順] AS 表示順
+ FROM [MNT_業者食材一覧表示項目_PHP] WITH(NOLOCK)
+ WHERE [MNT_業者食材一覧表示項目_PHP].[帳合先項目] = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * 表示項目設定の取得（標準設定）
      *
      * @param array  $settingList 表示制御用の設定リスト
@@ -635,6 +664,7 @@ SQL;
     {
         $isExistSpecialItem = $settingList['発注ｺﾝﾄﾛｰﾙ有無'] > 0;
         $isUseNPrice = ($settingList['N価使用'] > 0);
+        $isChoai = ($criteria['choaiFlg'] === "1");
 
         if (!$perTenpoDlFlg) {
             //検索・通常ダウンロード
@@ -1414,12 +1444,30 @@ SQLPARTS;
 
 SQLPARTS;
         }
+        if ($isChoai) {
+            //内部結合して帳合に入る可能性のある食材のみ抽出する
+            $sql .= <<<SQLPARTS
+    INNER JOIN [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
+        AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
+SQLPARTS;
+            if ($perTenpoDlFlg) {
+                //さらに店舗情報を紐づける
+                $sql .= <<<SQLPARTS
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+SQLPARTS;
+            }
+        }
 
         //---------------------------
         // ここから WHERE 句
         //---------------------------
         //以下WHERE句
-        $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
+        if ($isChoai) {
+            $sql .= ' WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode';
+        } else {
+            $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
+        }
 
         //--------------------
         // 企業名
@@ -1427,6 +1475,14 @@ SQLPARTS;
         if ($criteria['kigyo'] !== '0') {
             //企業名指定あり時
             $sql .= ' AND [M_業者企業食材].[企業CD] = :kigyoCode';
+        }
+
+        //--------------------
+        // 仕入先名
+        //--------------------
+        if ($criteria['shiiresaki'] !== '0' && $criteria['shiiresaki'] !== NULL) {
+            //仕入先名指定あり時
+            $sql .= ' AND [M_業者企業食材].[業者CD] = :shokuzaiGyoshaCode';
         }
 
         //--------------------
@@ -1689,11 +1745,21 @@ SQLPARTS;
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        if ($isChoai) {
+            $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        }
         //--------------------
         // 企業名
         //--------------------
         if ($criteria['kigyo']) {
             $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
+        }
+
+        //--------------------
+        // 仕入先名
+        //--------------------
+        if ($criteria['shiiresaki'] !== '0' && $criteria['shiiresaki'] !== NULL) {
+            $stmt->bindIntValue('shokuzaiGyoshaCode', $criteria['shiiresaki']);
         }
 
         //--------------------

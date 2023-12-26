@@ -635,9 +635,13 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("usingShokuzai", $(searchForm.usingShokuzai).filter(":checked").val());
     aspit.saveCookie("attachFile", $(searchForm.attachFile).filter(":checked").val());
     aspit.saveCookie("deleteExpectedFood", $(searchForm.deleteExpectedFood).filter(":checked").val());
+    let xMergeData = [
+        {"name": "choaiFlg", "value": IS_CHOAI ? 1 : 0}
+        ,
+    ];
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -1146,9 +1150,13 @@ function asOnClick_perTenpoDownload() {
     $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
     $("#chubunruiName").val($("#chubunrui").find("option:selected").text());
     $("#haisouPatternName").val($("#haisouPattern").find("option:selected").text());
+    let xMergeData = [
+        {"name": "choaiFlg", "value": IS_CHOAI ? 1 : 0}
+        ,
+    ];
 
     //ダウンロード開始
-    asKickExeDownload(aspit.getFormData(searchForm, null, null));
+    asKickExeDownload(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
