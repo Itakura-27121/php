@@ -266,7 +266,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($alwaysListData as $key => $row): ?>
                     <tr>
                         <td class="order">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>
@@ -287,7 +287,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($setListData as $key => $row): ?>
                     <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
                         <td class="order">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>

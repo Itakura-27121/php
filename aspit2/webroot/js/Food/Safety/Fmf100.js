@@ -2118,23 +2118,28 @@ function asStart_loadMeisaiSetDl() {
 function afValidate_loadMeisaiSetPattern(page) {
 
     //項目順
-    let errCount = 0;
+    let emptyCount = 0;
+    let numericCount = 0;
     let numArray = [];
     $("#setTable input[name='order[]'").each(function () {
         //必須チェック
-        if (!aspit.validateNotEmpty($(this), "項目順")) {
-            errCount++;
+        if (!aspit.notEmpty($(this).val())) {
+            emptyCount++;
         }
         //数値チェック
-        if (!aspit.validateNumericCode1($(this), "項目順", 3)) {
-            errCount++;
+        if (!aspit.isValidNumericCode($(this).val())) {
+            numericCount++;
         }
         numArray.push($(this).val());
     });
     if (numArray.length === 0) {
         alert(page + "項目を一つ以上設定してください");
         return false;
-    } else if (errCount > 0) {
+    } else if (emptyCount > 0) {
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "項目順"));
+        return false;
+    } else if (numericCount > 0) {
+        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "項目順"));
         return false;
     }
     //重複チェック
