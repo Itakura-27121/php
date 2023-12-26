@@ -39,7 +39,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="innerArea">
                         <div class="inner-border-box">
-                            <div><?= $this->AspitFood->checkbox('selectAll', []); ?>全選択</div>
+                            <div><?= $this->AspitFood->checkbox('selectAll', ['id' => 'selectAll',]); ?>
+                                <label for="selectAll">全選択</label>
+                            </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',
                                                                                 'checked' => $defaultData['初期表示_PITS項目'] === "1"]); ?>
@@ -180,6 +182,7 @@ use App\View\AspitFoodView;
                             <span style="display:none;">済</span>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            <?= $this->AspitFood->hidden('order[]', ["value" => h($row['表示順'])]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -243,6 +246,7 @@ use App\View\AspitFoodView;
                             </div>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            <?= $this->AspitFood->hidden('order[]', ["value" => h($row['表示順'])]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

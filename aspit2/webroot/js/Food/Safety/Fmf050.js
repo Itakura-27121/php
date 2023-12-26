@@ -55,6 +55,7 @@
  * @property {Object} kikakuCondition
  * @property {Object} genzairyoCondition
  * @property {Object} genzairyoGensanchiCondition
+ * @property {Object} requiredItemCondition
  * @property {Object} createDateTime
  * @property {Object} mode
  * @property {Object} kigyoCode
@@ -617,16 +618,11 @@ function afOnloadOnce() { // jshint ignore:line
     //「アレルゲンコンタミを含む」チェックボックスの表示制御
     $(document).on("change", "#allergenSelect", asControlAllergenContamination);
 
-    //必須項目絞込のラベルの表示制御
-    $(document).on("change","[name=kigyo]", asChangeRequiredKigyoLabel);
-
-    //取引先必須項目のチェックボックス表示制御
-    $(document).on("change","input[name=requiredItemAll], input[name=requiredItemPart]", asControlRequiredItemTarget);
-
     //仕入実績期間のラジオボタンによる表示制御
-    $(document).on("change","[name=shiireAchievementsKbn]:checked",function () {
-        asControlShiireLabel();
-    });
+    $(document).on("change","[name=shiireAchievementsKbn]:checked",asControlShiireLabel);
+
+    //必須項目絞込のラジオボタンによる表示制御
+    $(document).on("change","[name=requiredItemCondition]:checked",asControlRequiredItemSelect);
 
     //メーカーポップアップセレクトの実装
     $(document).on("click", "#makerSearch", () => {
@@ -724,10 +720,9 @@ function asInitialize(vResetFlg) {
     asChangeShokuzaiCodeMethod();
     asLabelControl();
     asControlShiireLabel();
-    asChangeRequiredKigyoLabel();
-    asControlRequiredItemTarget();
     asChangeMakerPrivateCodeMethod();
     asChangeCommonShohinCodeMethod();
+    asControlRequiredItemSelect();
 
     //曜日表示リセット
     if (WORK_USER_TYPE !== USER_TYPE_MAKER) {
@@ -766,8 +761,8 @@ function asInitialize(vResetFlg) {
             break;
         case USER_TYPE_SHIIRE:
             // 仕入先ユーザログオン
-            $("#kigyo").empty();
-            jQuery.when(dfd_kigyo()).always(aspit.closeLoadingWait);
+            $("#kigyo, #kigyo-requiredItem").empty();
+            jQuery.when(dfd_kigyo()).done(asSetKigyoSelectBox).always(aspit.closeLoadingWait);
             break;
         default:
             aspit.closeLoadingWait();
@@ -792,6 +787,7 @@ function asSaveCookie() {
     aspit.saveCookie("kikakuCondition", $("[name=kikakuCondition]:checked").val());
     aspit.saveCookie("genzairyoCondition", $("[name=genzairyoCondition]:checked").val());
     aspit.saveCookie("genzairyoGensanchiCondition", $("[name=genzairyoGensanchiCondition]:checked").val());
+    aspit.saveCookie("requiredItemCondition", $("[name=requiredItemCondition]:checked").val());
 }
 
 /**
@@ -811,6 +807,7 @@ function asLoadCookie() {
     $(searchForm.kikakuCondition).val([aspit.loadCookie("kikakuCondition", 1)]);
     $(searchForm.genzairyoCondition).val([aspit.loadCookie("genzairyoCondition", 1)]);
     $(searchForm.genzairyoGensanchiCondition).val([aspit.loadCookie("genzairyoGensanchiCondition", 1)]);
+    $(searchForm.requiredItemCondition).val([aspit.loadCookie("requiredItemCondition", 0)]);
 }
 
 /**
@@ -969,34 +966,6 @@ function asClearDateBaseDate(vPrefix, vName) {
 }
 
 /**
- * 必須項目絞込のラベル制御
- */
-function asChangeRequiredKigyoLabel() {
-    if (WORK_USER_TYPE === USER_TYPE_SHIIRE) {
-        const $kigyoSelect = $("[name=kigyo] option:selected");
-        if ($kigyoSelect.val() === "0") {
-            $("#requiredItemTargetLabel").text("外食企業の指定必須項目");
-        } else {
-            $("#requiredItemTargetLabel").text("「" + $kigyoSelect.text() + "」の指定必須項目");
-        }
-    }
-}
-
-/**
- * 取引先の指定項目の制御
- */
-function asControlRequiredItemTarget() {
-    const $requiredItemTarget = $("[name=requiredItemTarget]");
-    const xIsCheckedAll = $("[name=requiredItemAll]").prop("checked");
-    const xIsCheckedPart = $("[name=requiredItemPart]").prop("checked");
-    if (xIsCheckedAll || xIsCheckedPart) {
-        $requiredItemTarget.prop("disabled", false);
-    } else {
-        $requiredItemTarget.prop("disabled", true);
-    }
-}
-
-/**
  * アレルゲン情報タブの表示制御
  *
  */
@@ -1025,6 +994,35 @@ function asControlAllergenContamination() {
         $allergenIncluded.prop("disabled", true);
     }
 }
+
+/**
+ * 必須項目の企業セレクトボックス制御(企業セレクトボックスの複製)
+ *
+ */
+function asSetKigyoSelectBox() {
+    let xOption = "<option value=\"-1\">自社</option>";
+    $("#kigyo-requiredItem").append(xOption);
+    $("#kigyo option").each(function() {
+        xOption = "<option value=\"" + $(this).val() + "\">" + $(this).text() + "</option>";
+        $("#kigyo-requiredItem").append(xOption);
+    });
+}
+
+/**
+ * 必須項目の企業セレクトボックス活性制御
+ *
+ */
+function asControlRequiredItemSelect() {
+    const $select = $("#kigyo-requiredItem");
+    const xValue = $("[name=requiredItemCondition]:checked").val();
+    if (xValue === "0") {
+        // 指定無し
+        $select.prop("disabled", true);
+    } else {
+        $select.prop("disabled", false);
+    }
+}
+
 
 /**
  * ページ移動前確認処理。
@@ -1917,7 +1915,8 @@ function asOnClick_kickExeDownload() {
     }
 
     // 企業ログイン時の必須項目絞込のチェックボックス名取得
-    const requiredKigyoLabel = $("#requiredItemTargetLabel").text();
+    const requiredKigyoLabel = (WORK_USER_TYPE === USER_TYPE_SHIIRE || WORK_USER_TYPE === USER_TYPE_MAKER) ?
+        $("#kigyo-requiredItem option:selected").text() : "";
 
     let patternId = "";
     let patternName = "";

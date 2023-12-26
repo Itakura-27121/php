@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -237,34 +238,39 @@ class Tmfm70Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            if ($requestData['kigyo'] <> null) {
+                if ($createDateTime === '') {
+                    $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                    $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ登録');
-                $dao->insertTenpoWorkTable($createDateTime, $requestData);
+                    //・ワークデータを登録
+                    $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ登録');
+                    $dao->insertTenpoWorkTable($createDateTime, $requestData);
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+                    //・初回は１ページ目を表示
+                    $pagingData->limit = (int)$requestData['pageLimit'];
+                    $pagingData->page = 1;
+                } else {
+                    //・ワークデータ更新
+                    $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
+                    $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
+
+                    //・指定ページへのページネーション
+                    $pagingData->limit = (int)$requestData['limit'];
+                    $pagingData->page = (int)$requestData['page'];
+                }
+
+                //・ワークデータのレコードを取得
+                $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータのレコードを取得');
+                $pagingData = $dao->selectSearchTenpoMeisai($createDateTime, $pagingData);
+                if ($pagingData->total === 0) {
+                    $resultCode = CODE_NO_RECORD;
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
-                $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchTenpoMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
+                $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：検索結果なし');
                 $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm70Controller->loadTenpoSettingMeisai：ワーク操作処理エラー', $e);
@@ -342,18 +348,18 @@ class Tmfm70Controller extends BaseAspitMasterController
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
 //TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+    }
 
     /**
      * FCModeの返却。

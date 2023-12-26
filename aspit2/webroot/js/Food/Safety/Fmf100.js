@@ -1116,13 +1116,13 @@ function asOnChange_orderRequired() {
         //データ属性の値を参照
         let beforeMasterCode = $(before).find("input[name='masterCode[]']").val();
         let afterMasterCode = $(after).find("input[name='masterCode[]']").val();
-        let beforeNum = $(before).find("input[name='num[]']").val();
-        let afterNum = $(after).find("input[name='num[]']").val();
+        let beforeOrder = $(before).find("input[name='order[]']").val();
+        let afterOrder = $(after).find("input[name='order[]']").val();
         let beforeVal;
         let afterVal;
 
-        beforeVal = Number(beforeMasterCode + ("000" + beforeNum).slice(-3));
-        afterVal = Number(afterMasterCode + ("000" + afterNum).slice(-3));
+        beforeVal = Number(beforeMasterCode + ("000" + beforeOrder).slice(-3));
+        afterVal = Number(afterMasterCode + ("000" + afterOrder).slice(-3));
 
         //昇順ソート
         if (beforeVal > afterVal) {
@@ -2118,23 +2118,28 @@ function asStart_loadMeisaiSetDl() {
 function afValidate_loadMeisaiSetPattern(page) {
 
     //項目順
-    let errCount = 0;
+    let emptyCount = 0;
+    let numericCount = 0;
     let numArray = [];
     $("#setTable input[name='order[]'").each(function () {
         //必須チェック
-        if (!aspit.validateNotEmpty($(this), "項目順")) {
-            errCount++;
+        if (!aspit.notEmpty($(this).val())) {
+            emptyCount++;
         }
         //数値チェック
-        if (!aspit.validateNumericCode1($(this), "項目順", 3)) {
-            errCount++;
+        if (!aspit.isValidNumericCode($(this).val())) {
+            numericCount++;
         }
         numArray.push($(this).val());
     });
     if (numArray.length === 0) {
         alert(page + "項目を一つ以上設定してください");
         return false;
-    } else if (errCount > 0) {
+    } else if (emptyCount > 0) {
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "項目順"));
+        return false;
+    } else if (numericCount > 0) {
+        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "項目順"));
         return false;
     }
     //重複チェック

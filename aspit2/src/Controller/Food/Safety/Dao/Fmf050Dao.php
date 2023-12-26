@@ -307,6 +307,44 @@ SQL;
         }
     }
     //endregion
+
+    //region M_ﾒｰｶｰ仕入先の取得
+
+    /**
+     * [M_ﾒｰｶｰ仕入先]の取得処理。
+     *
+     * @return array [M_ﾒｰｶｰ仕入先]リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMakerShiiresakiList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [M_仕入先].[仕入先CD]
+    , [M_仕入先].[仕入先名称]
+FROM
+    [M_仕入先] WITH (NOLOCK)
+    INNER JOIN [M_ﾒｰｶｰ仕入先] WITH (NOLOCK)
+        ON [M_仕入先].[仕入先CD] = [M_ﾒｰｶｰ仕入先].[関連仕入先CD]
+WHERE
+    [ASPITﾒｰｶｰCD] = :workComCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        try {
+            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                return $stmt->selectKeyValueData();
+            } else {
+                return [];
+            }
+        } catch (AspitDatabaseException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
@@ -629,11 +667,15 @@ SQL;
         //主原料の遺伝子組換
         $stmt->bindIntValue('geneticRecombination', $criteria['geneticRecombination']);
         //必須項目_全て
-        $stmt->bindIntValue('RequiredItem_all', $criteria['requiredItemAll'] === "1" ? 1 : 0);
+        $stmt->bindIntValue('RequiredItem_all', $criteria['requiredItemCondition'] === '1' ? 1 : 0);
         //必須項目_一部
-        $stmt->bindIntValue('RequiredItem_part', $criteria['requiredItemPart'] === "1" ? 1 : 0);
+        $stmt->bindIntValue('RequiredItem_part', $criteria['requiredItemCondition'] === '2' ? 1 : 0);
         //必須項目_取引先
-        $stmt->bindIntValue('RequiredItem_torihikisaki', $criteria['requiredItemTarget'] === '1' ? 1 : 0);
+        if ($criteria['requiredItemCondition'] !== '0' && $criteria['kigyo-requiredItem'] !== '-1') {
+            $stmt->bindIntValue('RequiredItem_torihikisaki', 1);
+        } else {
+            $stmt->bindIntValue('RequiredItem_torihikisaki', 0);
+        }
         //店舗区分
         $stmt->bindIntValue('tenpoKubun', $workUserType);
         //参照対象
@@ -1021,12 +1063,9 @@ SQL;
         }
 
         //[WM_FDB商品情報条件設定_項目設定_DL用]の登録
-        if (($criteria['requiredItemAll'] === '1' && $criteria['requiredItemPart'] === '0') ||
-            ($criteria['requiredItemAll'] === '0' && $criteria['requiredItemPart'] === '1')) {
-            // 『全て入力済み』『一部未入力』のどちらか一方にチェックがある場合のみ
-
+        if ($criteria['requiredItemCondition'] !== '0') {
             // 必須項目一覧の取得
-            $requiredItemList = $this->selectRequiredItemList($criteria['requiredItemTarget'] === '1', $criteria['kigyo']);
+            $requiredItemList = $this->selectRequiredItemList($criteria['kigyo-requiredItem'] !== '-1', $criteria['kigyo-requiredItem']);
 
             if ($requiredItemList) {
                 //SQL構築
@@ -1092,13 +1131,14 @@ SQL;
      * 必須項目一覧の取得処理
      *
      * @return array 必須項目リスト
-     * @param bool $anotherCheckFlg true:検索条件で自社以外の必須項目にチェックが入っている false:入っていない
-     * @param string $targetKigyoCode 検索条件.企業セレクト
+     * @param bool $anotherCheckFlg true:検索条件で自社以外の必須項目が選択されている false:されていない
+     * @param string $targetKigyoCode 検索条件.必須項目絞込の企業or仕入先セレクト
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectRequiredItemList(bool $anotherCheckFlg, string $targetKigyoCode):array
     {
         $aspitSession = $this->getAspitSession();
+        $comCode = $aspitSession->workComCode();
 
         $sql = <<<SQL
 SELECT DISTINCT
@@ -1118,7 +1158,7 @@ WHERE
     AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :comCode
 SQL;
 
-        // 自社以外の必須項目にチェックが入っている場合
+        // 「自社」以外が選択されている場合
         if ($anotherCheckFlg) {
             switch ($aspitSession->workUserType()) {
                 case UserType::SHIIRE:
@@ -1132,8 +1172,8 @@ SQL;
             }
 
             if ($targetKigyoCode === '0') {
-                // 仕入先ログオン時に企業の指定有りの場合
-                $subQuery = ' AND EXISTS (';
+                // 仕入先ログオン時「全ての企業」or メーカーログオン時「全ての仕入先」を選択している場合
+                $subQuery = ' AND [M_FDB商品情報条件設定_必須項目].[企業CD] IN (';
                 if ($targetKigyoKubun === 3) {
                     $subQuery .= <<< PARTS
 SELECT
@@ -1148,8 +1188,8 @@ WHERE
     [M_企業選択].[仕入先CD] = :comCode
     AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
 PARTS;
-                    $subQuery .= ' AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_企業選択].[仕入先CD]';
                 } else {
+                    // メーカーログオン時に「全ての仕入先」を選択している場合
                     $subQuery .= <<< PARTS
 SELECT
     [関連仕入先CD]
@@ -1158,20 +1198,21 @@ FROM
 WHERE
     [ASPITﾒｰｶｰCD] = :comCode
 PARTS;
-                    $subQuery .= ' AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_ﾒｰｶｰ仕入先].[関連仕入先CD]';
                 }
                 $subQuery .= ')';
                 $sql = str_replace('AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :comCode', $subQuery, $sql);
+            } else {
+                // 特定の企業名称（仕入先ログオン時）や仕入先名称（メーカーログオン時）を選択している場合
+                $comCode = $targetKigyoCode;
             }
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('comType', $targetKigyoKubun);
+            $comType = $targetKigyoKubun;
         } else {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('comType', $aspitSession->workUserType() !== UserType::TENPO ? $aspitSession->workUserType() : 3);
+            $comType = $aspitSession->workUserType() !== UserType::TENPO ? $aspitSession->workUserType() : 3;
         }
-        $stmt->bindIntValue('comCode', $aspitSession->workComCode());
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('comType', $comType);
+        $stmt->bindIntValue('comCode', $comCode);
 
         try {
             return $stmt->selectArrayData();
@@ -2443,19 +2484,16 @@ SQL;
         }
         $criteriaList[] = ['name' => '最終確認日付', 'value' => $criteria];
 
-        //--必須項目絞込
-        if (($requestData['requiredItemAll'] === '1' && $requestData['requiredItemPart'] === '0') ||
-            ($requestData['requiredItemAll'] === '0' && $requestData['requiredItemPart'] === '1')) {
-            if ($requestData['requiredItemAll'] === "1") {
-                $criteria = '全て入力済み';
-            } else {
-                $criteria = '一部未入力';
-            }
-            if ($requestData['requiredItemTarget'] === "1") {
-            $criteria .= ' ('. $requestData['requiredKigyoLabel']. ')';
-            }
-        } else {
+        //--必須項目絞込(絞込方法)
+        if ($requestData['requiredItemCondition'] === '0') {
+            // 指定無し
             $criteria = '指定無し';
+        } else {
+            // 「全て入力済み」or 「一部未入力」
+            $criteria = $requestData['requiredItemCondition'] === '1' ? '全て入力済み' : '一部未入力';
+            if ($workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER) {
+                $criteria .= '(「' . $requestData['requiredKigyoLabel'] . '」の指定必須項目)';
+            }
         }
         $criteriaList[] = ['name' => '必須項目絞込', 'value' => $criteria];
 

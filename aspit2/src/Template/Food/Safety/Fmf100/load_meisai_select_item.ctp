@@ -42,7 +42,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="innerArea">
                         <div class="inner-border-box">
-                            <div><?= $this->AspitFood->checkbox('selectAll', []); ?>全選択</div>
+                            <div><?= $this->AspitFood->checkbox('selectAll', ['id' => 'selectAll',]); ?>
+                                <label for="selectAll">全選択</label>
+                            </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',
                                                                                 'checked' => $defaultData['初期表示_PITS項目'] === "1"]); ?>
@@ -182,7 +184,18 @@ use App\View\AspitFoodView;
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td class="center"></td>
+
+                        <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] !== "1"): ?>
+                            <td class="center">
+                                <div class="text-button select-button normal-color-button"
+                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>" style="display:none;">
+                                    追加
+                                </div>
+                            </td>
+                        <?php else: ?>
+                            <td class="center"></td>
+                        <?php endif; ?>
+
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
@@ -266,7 +279,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($alwaysListData as $key => $row): ?>
                     <tr>
                         <td class="order">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>
@@ -281,13 +294,23 @@ use App\View\AspitFoodView;
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td class="center">必須</td>
+
+                        <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] !== "1"): ?>
+                            <td class="center">
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
+                            </td>
+                        <?php else: ?>
+                            <td class="center">必須</td>
+                        <?php endif; ?>
+
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
                     <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
                         <td class="order">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>
