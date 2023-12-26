@@ -162,7 +162,7 @@ function afOnloadOnce() { // jshint ignore:line
             "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
         };
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false);
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, "", "", true);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -225,6 +225,17 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm_loadUserMeisai input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //チェックボックスによる背景色変更
+    $(document).on("change", "#layerForm_loadTenpoSetting .check", function () {
+        const rowId = $(this).data("rowId");
+        // チェックされている場合
+        if (this.checked) {
+            $("#" + rowId).removeClass("tenpo-color").addClass("checked-color");
+        } else {
+            $("#" + rowId).removeClass("checked-color").addClass("tenpo-color");
+        }
     });
 
     return true;
@@ -313,6 +324,7 @@ function asChangeUserIdMethod() {
         case "1":
             //値指定
             $IdTo.prop("disabled", true);
+            $IdTo.val("");
             break;
         case "4":
             //範囲指定

@@ -38,11 +38,7 @@ use App\View\AspitFoodView;
     </div>
     <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
-            <div class="color-sample kigyo-color"></div>
-            <span class="color-description">：企業</span>
-        </div>
-        <div class="color">
-            <div class="color-sample tenpo-check-color"></div>
+            <div class="color-sample checked-color"></div>
             <span class="color-description">：店舗（参照可否設定）</span>
         </div>
         <div class="color">
@@ -51,10 +47,14 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadTenpoSetting', 'type' => 'post']); ?>
-    <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+    <div id="flexbox-bottom">
         <div id="loadTenpoSettingMeisai_allToggleOn" class="toggle-checkbox-button text-button">全件選択</div>
         <div id="loadTenpoSettingMeisai_allToggleOff" class="toggle-checkbox-button text-button">全件選択解除</div>
-        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_', 'ページ内'); ?>
+        <div id="loadTenpoSettingMeisai_toggleOn" class="toggle-checkbox-button text-button">ページ内全選択</div>
+        <div id="loadTenpoSettingMeisai_toggleOff" class="toggle-checkbox-button text-button">ページ内全選択解除</div>
+    </div>
+    <div id="paginationArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_'); ?>
     </div>
     <div id="detailArea_loadTenpoSettingMeisai">
         <table id="detailTable_loadTenpoSettingMeisai" class="detail-table">
@@ -68,14 +68,12 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?= $this->AspitFood->hidden('rowNumber_' . $key, ['value' => h($row['行番号'])]); ?>
-                <tr class="tenpo-color">
+                <tr class=<?= $row['参照可能'] ? 'checked-color' : 'tenpo-color' ?> id=<?= "row_" + $row['店舗CD'] ?>>
                     <td class="check">
-                        <?php if ($row['店舗CD'] <> "0"): ?>
-                            <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能']]); ?>
-                        <?php endif; ?>
+                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能'], 'data-row-id' => "row_" + $row['店舗CD']]); ?>
                     </td>
                     <td class="tenpo-code">
-                        <?= h($row['店舗CD'] ?: "") ?>
+                        <?= h($row['店舗CD']) ?>
                     </td>
                     <td class="tenpo-name">
                         <?= h($row['店舗名称']) ?>
@@ -117,18 +115,18 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
-    <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+    <div id="footer_flexbox-bottom">
         <div id="footer_loadTenpoSettingMeisai_allToggleOn" class="toggle-checkbox-button text-button">全件選択</div>
         <div id="footer_loadTenpoSettingMeisai_allToggleOff" class="toggle-checkbox-button text-button">全件選択解除</div>
-        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_', 'ページ内'); ?>
+        <div id="footer_loadTenpoSettingMeisai_toggleOn" class="toggle-checkbox-button text-button">ページ内全選択</div>
+        <div id="footer_loadTenpoSettingMeisai_toggleOff" class="toggle-checkbox-button text-button">ページ内全選択解除</div>
+    </div>
+    <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
     </div>
     <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
-            <div class="color-sample kigyo-color"></div>
-            <span class="color-description">：企業</span>
-        </div>
-        <div class="color">
-            <div class="color-sample tenpo-check-color"></div>
+            <div class="color-sample checked-color"></div>
             <span class="color-description">：店舗（参照可否設定）</span>
         </div>
         <div class="color">

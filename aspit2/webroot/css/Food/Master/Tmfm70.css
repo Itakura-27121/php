@@ -48,29 +48,33 @@
     width: 850px;
 }
 
-#detailTable_loadMeisai {
+#detailTable_loadUserMeisai {
     width: 850px;
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody td {
+#detailTable_loadUserMeisai tbody td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.user-id {
-    width: 100px;
+#detailTable_loadUserMeisai tbody tr td.user-id {
+    width: 80px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.user-name {
+#detailTable_loadUserMeisai tbody tr td.user-name {
+    width: 450px;
+    text-align: left;
+}
+
+#detailTable_loadUserMeisai tbody tr td.eigyosho-code {
+    width: 70px;
+    text-align: right;
+}
+
+#detailTable_loadUserMeisai tbody tr td.eigyosho-name {
     width: 200px;
-}
-
-#detailTable_loadMeisai tbody tr td.eigyosho-code {
-    width: 50px;
-}
-
-#detailTable_loadMeisai tbody tr td.eigyosho-name {
-    width: 150px;
+    text-align: left;
 }
 
 /*endregion*/
@@ -101,9 +105,32 @@
     margin: 15px;
 }
 
+#detailTable_loadTenpoSettingMeisai td.check {
+    width: 7%;
+}
+
+#detailTable_loadTenpoSettingMeisai td.tenpo-code {
+    width: 13%;
+    text-align: right;
+}
+
+#detailTable_loadTenpoSettingMeisai td.tenpo-name {
+    width: 80%;
+    text-align: left;
+}
+
 /*endregion*/
 
 /*region loadTenpoSettingMeisai用 */
+#footer_flexbox-bottom,
+#flexbox-bottom {
+    display: flex;
+}
+
+div#headerArea_loadTenpoSettingMeisai {
+    margin: 10px;
+}
+
 #headerArea_loadTenpoSettingMeisai div.color {
     width: 200px;
 }
@@ -151,17 +178,13 @@ div.color-sample {
     border: 1px solid #cacaca;
 }
 
-div.color-sample.kigyo-color,
-#detailTable_loadTenpoSettingMeisai tbody tr.kigyo-color {
-    background-color: #FFC0CB;
-}
-
-div.color-sample.tenpo-check-color,
-#detailTable_loadTenpoSettingMeisai tbody tr.tenpo-color {
+div.color-sample.checked-color,
+#detailTable_loadTenpoSettingMeisai tr.checked-color td {
     background-color: white;
 }
 
-div.color-sample.tenpo-color {
+div.color-sample.tenpo-color,
+#detailTable_loadTenpoSettingMeisai tr.tenpo-color td {
     background-color: #bbbbbb;
 }
 
