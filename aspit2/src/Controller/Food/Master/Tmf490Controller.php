@@ -44,6 +44,7 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.10.03  V2A9-98 食の安心情報サービス リニューアル by 村山
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 class Tmf490Controller extends BaseAspitMasterController
 {
@@ -120,13 +121,24 @@ class Tmf490Controller extends BaseAspitMasterController
 
             $dao = new Tmf490Dao($this);
 
+            // 帳合先専用ﾓｼﾞｭｰﾙ判定
+            $isChoai = $this->isChoai();
+
             //・必須マスタ存在チェック
             $criteria = ['kigyoTenpo' => $this->getKigyoTenpo(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'maintenanceOnly' => 0];
-            //-->企業リストの存在チェック
-            if (!$dao->selectExistKigyoList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
-                return;
+            if ($isChoai) {
+                if (!$dao->selectExistChoaiTenpo($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '帳合先店舗'));
+                    return;
+                }
+            } else {
+                //-->企業リストの存在チェック
+                if (!$dao->selectExistKigyoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
+                    return;
+                }
             }
 
             //表示制御用の設定リスト取得
@@ -152,9 +164,10 @@ class Tmf490Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
+            $this->addJsNumberParameter('IS_CHOAI', $isChoai);
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isDisplayPerTenpoDownloadButton'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isDisplayPerTenpoDownloadButton', 'isChoai'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf490Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');

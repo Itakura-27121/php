@@ -41,6 +41,7 @@ use App\Controller\Food\Master\Tmf490Controller;
  * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.10.03  V2A9-98 食の安心情報サービス リニューアル by 村山
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 class Tmf490Dao extends BaseAspitFoodDao
 {
@@ -56,6 +57,27 @@ class Tmf490Dao extends BaseAspitFoodDao
 
 
     //region 初期表示時用のチェック処理関連
+
+    /**
+     * 帳合先店舗 存在チェック。
+     *
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistChoaiTenpo(): bool
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ *
+ FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [帳合仕入先CD] = :shiiresakiCode
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectExistData();
+    }
 
     /**
      * 企業リストの存在チェック処理。

@@ -30,9 +30,11 @@ use App\View\AspitFoodView;
  * @var bool          $isDisplayDeleteShokuzai
  * @var bool          $existChubunrui
  * @var bool          $isDisplayPerTenpoDownloadButton
+ * @var bool          $isChoai
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
- * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 $colspan = $existChubunrui ? 3 : 1;
 
@@ -43,7 +45,9 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <li id="commandInsertNewData" class="text-button command-button display-none">新規登録</li>
-<li id="commandConfigureDisplayItem" class="text-button command-button display-none">表示項目<br>設定</li>
+<?php if (!$isChoai): ?>
+    <li id="commandConfigureDisplayItem" class="text-button command-button display-none">表示項目<br>設定</li>
+<?php endif; ?>
 <li id="commandConfigureDownloadOutputItem" class="text-button command-button display-none">ダウンロード<br>出力項目設定</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -54,10 +58,12 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php if ($isDisplayKigyoInfoUpdateButton): ?>
     <li id="commandUpdateKigyoInfo" class="text-button command-button command-important display-none">企業情報<br>上書更新</li>
 <?php endif; ?>
-<li id="commandBrowseConfiguration" class="text-button command-button display-none">設定状況<br>確認</li>
-<li id="commandConfigureDiscontinue" class="text-button command-button display-none">食材使用可否<br>取扱終了設定</li>
-<li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
-<?php if ($isDisplayPerTenpoDownloadButton): ?>
+<?php if (!$isChoai): ?>
+    <li id="commandBrowseConfiguration" class="text-button command-button display-none">設定状況<br>確認</li>
+    <li id="commandConfigureDiscontinue" class="text-button command-button display-none">食材使用可否<br>取扱終了設定</li>
+    <li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
+<?php endif; ?>
+<?php if ($isDisplayPerTenpoDownloadButton or $isChoai): ?>
     <li id="commandPerTenpoDownload" class="text-button command-button display-none">店舗毎単価<br>ダウン<br>ロード</li>
 <?php endif; ?>
 <li id="commandUpload" class="text-button command-button display-none">アップ<br>ロード</li>
@@ -138,6 +144,17 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             <?php endif; ?>
         </tr>
+        <?php if ($isChoai): ?>
+            <tr>
+                <td id="shiiresakiLabel" class="criteria-cell-label-search">
+                    <span>仕入先名<?= $this->AspitFood->loupeIcon(); ?></span>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td colspan="<?= $colspan ?>">
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 <span>仕入先食材コード</span>
