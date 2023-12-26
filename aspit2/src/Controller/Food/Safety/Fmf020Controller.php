@@ -209,12 +209,12 @@ class Fmf020Controller extends BaseAspitSafetyController
             } else {
                 //・商品情報の存在チェック
                 $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+            }
 
-                //・新規登録で企業ログオンの場合、FDB商品情報_企業を登録対象にする。
-                if (!$requestData['isUpdate']) {
-                    if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
-                        $requestData['kigyoCode'] = $aspitSession->workComCode();
-                    }
+            //・企業ログオンの新規登録である場合、FDB商品情報_企業を登録対象にする。
+            if (!$requestData['isUpdate']) {
+                if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
+                    $requestData['kigyoCode'] = $aspitSession->workComCode();
                 }
             }
 
@@ -1185,7 +1185,7 @@ HTML;
                 }
 
                 //・マスタ反映前のワーク更新
-                $dao->updateWorkRecordsToPostUpdateRecords($requestData, $makerInfo, $updateDateTime);
+                $dao->updateWorkRecordsToPostUpdateRecords($requestData, $primaryKeys, $makerInfo, $updateDateTime);
 
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);

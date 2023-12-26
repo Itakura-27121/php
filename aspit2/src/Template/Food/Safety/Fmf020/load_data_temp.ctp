@@ -117,6 +117,7 @@ use App\View\AspitFoodView;
                                    data-create-date-time="<?= h($row['作成日時']) ?>"
                                    data-aspit-id="<?= h($row['AspitID']) ?>"
                                    data-gyosha-code="<?= h($row['業者CD']) ?>"
+                                   data-kigyo-code="<?= h($requestData['kigyoCode']) ?>"
                                    data-maker-code="<?= h($row['メーカーコード']) ?>"
                                    data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
                                    data-common-shohin-code="<?= h($row['共通商品コード']) ?>"/>

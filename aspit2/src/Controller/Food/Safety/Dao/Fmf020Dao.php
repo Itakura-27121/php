@@ -2100,7 +2100,7 @@ SQL;
             //-- 更新時 --
 
             //引継ぎ値で絞り込み
-            $parameterInfoList->addIntValue('gyoshaCode', $requestData['gyoshaCode']);
+            $parameterInfoList->addIntValue('gyoshaCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
             $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
             $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -2141,7 +2141,6 @@ PARTS;
                 $parameterInfoList->addIntValue('gyoshaCode', $aspitSession->workComCode());
             }
 
-            //・マスタに存在する商品情報は除外
             if ($requestData['kigyoCode'] > '0') {
                 //FDB商品情報_企業をチェック
                 $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
@@ -3511,11 +3510,12 @@ SQL;
      * - [WM_FDB商品情報_品質詳細]: 品質系・栄養情報の更新日
      *
      * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
      * @param array  $makerInfo      メーカー情報
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecordsToPostUpdateRecords(array $requestData, array $makerInfo, string $updateDateTime)
+    public function updateWorkRecordsToPostUpdateRecords(array $requestData, array $primaryKeys, array $makerInfo, string $updateDateTime)
     {
         $createDateTime = $requestData['createDateTime'];
         $isUpdate = $requestData['isUpdate'];
@@ -3551,10 +3551,19 @@ SQL;
         $stmt->executeSql();
 
         //・差異チェックで更新判定
+        //比較：ワーク <> マスタ
         $fromTableType = self::FDB_TABLE_TYPE_WORK;
-        $fromCriteria = $this->getFdbDataCriteria($fromTableType, $requestData);
-        $mainTableType = $requestData['kigyoCode'] > '0' ? self::FDB_TABLE_TYPE_KIGYO : self::FDB_TABLE_TYPE_MAIN;
-        $mainCriteria = $this->getFdbDataCriteria($mainTableType, $requestData);
+        $fromCriteria = $primaryKeys + [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ];
+        if ($requestData['kigyoCode'] > '0') {
+            $mainTableType = self::FDB_TABLE_TYPE_KIGYO;
+            $mainCriteria = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
+        } else {
+            $mainTableType = self::FDB_TABLE_TYPE_MAIN;
+            $mainCriteria = $primaryKeys;
+        }
 
         // '--------------------------------------------------
         // ' 納価・条件情報の更新日
