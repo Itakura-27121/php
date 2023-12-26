@@ -3327,7 +3327,11 @@ function asInitialize_loadImageLayer() {
      */
     const _selectFile = function (vFile) {
         const xTemp = vFile.name.split(".");
-        const xExtension = (xTemp.length === 1 || (xTemp[0] === "" && xTemp.length === 2)) ? "" : xTemp.pop().toLowerCase();
+        let xExtension = (xTemp.length === 1 || (xTemp[0] === "" && xTemp.length === 2)) ? "" : xTemp.pop().toLowerCase();
+        //※FDBの仕様によりJPEGは添付可能な拡張子でないがアップロードは許可し、DBには'jpg'で登録する。
+        if (xExtension === "jpeg") {
+            xExtension = "jpg";
+        }
         if (!xExtension || $.inArray(xExtension, xExtensionList) < 0) {
             $fileName.html(aspit.lfToBr("登録できないファイル種類です。\n登録可能なファイルの拡張子は、" + xExtensionList.join("、") + "となります。"));
             return false;
