@@ -19,6 +19,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global CON_FILE_SIZE_MAX_MB: false */
+/*global IS_CHOAI: false */
 
 
 /**
@@ -226,7 +227,9 @@ function afOnloadOnce() { // jshint ignore:line
     var $kigyo = $("#kigyo");
     //企業
     var kigyoCriteriaFactory = function () {
-        return {};
+        return {
+            "isChoai": IS_CHOAI ? 1 : 0,
+        };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0",
