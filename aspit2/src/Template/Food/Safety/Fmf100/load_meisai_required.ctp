@@ -182,6 +182,7 @@ use App\View\AspitFoodView;
                             <span style="display:none;">済</span>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            <?= $this->AspitFood->hidden('order[]', ["value" => h($row['表示順'])]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -245,6 +246,7 @@ use App\View\AspitFoodView;
                             </div>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            <?= $this->AspitFood->hidden('order[]', ["value" => h($row['表示順'])]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -217,6 +217,7 @@ SQL;
 SELECT
 [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理].[表示順]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[表示用項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
@@ -622,7 +623,7 @@ END AS 表示用項目名
  WHERE [WM_FDB商品情報条件設定_項目設定].[作成日時] = :createDateTime
    AND [WM_FDB商品情報条件設定_項目設定].[AspitID] = :aspitId
    AND NOT ([WM_FDB商品情報条件設定_項目設定].[常時表示ﾌﾗｸﾞ] = 1 AND [WM_FDB商品情報条件設定_項目設定].[ﾏｽﾀ識別CD] <> 0)
- ORDER BY [常時表示ﾌﾗｸﾞ] DESC, [ﾏｽﾀ識別CD]
+ ORDER BY [常時表示ﾌﾗｸﾞ] DESC, [ﾏｽﾀ識別CD],[表示順]
 SQL;
 
         //プリペアドステートメント
