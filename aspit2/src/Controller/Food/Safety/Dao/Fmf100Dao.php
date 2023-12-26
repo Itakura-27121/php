@@ -127,7 +127,16 @@ SQL;
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            return [];
+            //存在しない場合初期値
+            return [
+                '初期表示_PITS項目'        => 0,
+                '初期表示_業務用商品_基本' => 1,
+                '初期表示_業務用商品_品質' => 1,
+                '初期表示_家庭用商品_基本' => 0,
+                '初期表示_家庭用商品_品質' => 0,
+                '初期表示_酒類_基本'       => 0,
+                '初期表示_カテゴリーなし'         => 0
+            ];
         }
     }
 
@@ -217,6 +226,7 @@ SQL;
 SELECT
 [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理].[表示順]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[表示用項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
@@ -622,7 +632,7 @@ END AS 表示用項目名
  WHERE [WM_FDB商品情報条件設定_項目設定].[作成日時] = :createDateTime
    AND [WM_FDB商品情報条件設定_項目設定].[AspitID] = :aspitId
    AND NOT ([WM_FDB商品情報条件設定_項目設定].[常時表示ﾌﾗｸﾞ] = 1 AND [WM_FDB商品情報条件設定_項目設定].[ﾏｽﾀ識別CD] <> 0)
- ORDER BY [常時表示ﾌﾗｸﾞ] DESC, [ﾏｽﾀ識別CD]
+ ORDER BY [常時表示ﾌﾗｸﾞ] DESC, [ﾏｽﾀ識別CD],[表示順]
 SQL;
 
         //プリペアドステートメント
@@ -2040,11 +2050,10 @@ SQL;
     /**
      * 定期パッチ件数の取得処理。
      **
-     * @param string $patternId 取得対象のパターンID
      * @return int 取得件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function countRegularBatch(string $patternId): int
+    public function countRegularBatch(): int
     {
 
         //SQL構築

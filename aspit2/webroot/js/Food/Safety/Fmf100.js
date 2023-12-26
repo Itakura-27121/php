@@ -1116,13 +1116,13 @@ function asOnChange_orderRequired() {
         //データ属性の値を参照
         let beforeMasterCode = $(before).find("input[name='masterCode[]']").val();
         let afterMasterCode = $(after).find("input[name='masterCode[]']").val();
-        let beforeNum = $(before).find("input[name='num[]']").val();
-        let afterNum = $(after).find("input[name='num[]']").val();
+        let beforeOrder = $(before).find("input[name='order[]']").val();
+        let afterOrder = $(after).find("input[name='order[]']").val();
         let beforeVal;
         let afterVal;
 
-        beforeVal = Number(beforeMasterCode + ("000" + beforeNum).slice(-3));
-        afterVal = Number(afterMasterCode + ("000" + afterNum).slice(-3));
+        beforeVal = Number(beforeMasterCode + ("000" + beforeOrder).slice(-3));
+        afterVal = Number(afterMasterCode + ("000" + afterOrder).slice(-3));
 
         //昇順ソート
         if (beforeVal > afterVal) {
