@@ -2100,7 +2100,7 @@ SQL;
             //-- 更新時 --
 
             //引継ぎ値で絞り込み
-            $parameterInfoList->addIntValue('gyoshaCode', $requestData['gyoshaCode']);
+            $parameterInfoList->addIntValue('gyoshaCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
             $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
             $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -2141,7 +2141,6 @@ PARTS;
                 $parameterInfoList->addIntValue('gyoshaCode', $aspitSession->workComCode());
             }
 
-            //・マスタに存在する商品情報は除外
             if ($requestData['kigyoCode'] > '0') {
                 //FDB商品情報_企業をチェック
                 $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
