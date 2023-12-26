@@ -120,7 +120,7 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                         <?php $this->addSearchLayerList('daibunrui'); ?>
                     </td>
                     <td id="daibunruiContent">
-                        <?= $this->AspitFood->select('daibunrui', ['全ての大分類'],
+                        <?= $this->AspitFood->select('daibunrui', [],
                             ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
@@ -131,7 +131,7 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                         <?php $this->addSearchLayerList('kigyo'); ?>
                     </td>
                     <td colspan="3">
-                        <?= $this->AspitFood->select('kigyo', ['全ての企業'],
+                        <?= $this->AspitFood->select('kigyo', [],
                             ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
@@ -443,16 +443,16 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                 必須項目絞込
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->checkbox('requiredItemAll', []); ?>
-                全て入力済み
-                <?= $this->AspitFood->checkbox('requiredItemPart', []); ?>
-                一部未入力
                 <?php if ($workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER): ?>
-                    <?= $this->AspitFood->checkbox('requiredItemTarget', []); ?>
-                    <label id="requiredItemTargetLabel">
-                        <?= $workUserType === UserType::SHIIRE ? '外食企業の指定必須項目' : '取引先(卸業者)の指定必須項目'?>
-                    </label>
+                    <div id="divRequiredItemSelect">
+                        <?= $this->AspitFood->select('kigyo-requiredItem', $settingList['makerShiiresakiList'], ['class' => 'kigyoSelect', 'multiple' => false]) ?>
+                        の指定必須項目
+                    </div>
                 <?php endif; ?>
+                <div class="<?=h(($workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER) ? 'divRequiredItemRadio' : '') ?>">
+                    <?= $this->AspitFood->radio('requiredItemCondition',
+                        $settingList['requiredItemConditionList'], ['val' => $searchFormData['requiredItemCondition']]); ?>
+                </div>
             </td>
         </tr>
         <?php if ($workUserType !== UserType::MAKER): ?>
