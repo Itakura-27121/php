@@ -1185,7 +1185,7 @@ HTML;
                 }
 
                 //・マスタ反映前のワーク更新
-                $dao->updateWorkRecordsToPostUpdateRecords($requestData, $makerInfo, $updateDateTime);
+                $dao->updateWorkRecordsToPostUpdateRecords($requestData, $primaryKeys, $makerInfo, $updateDateTime);
 
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
