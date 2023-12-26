@@ -1019,7 +1019,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 if ($requestData["outputTypeBefore"] !== "2" && $requestData["outputType"] === "2") {
                     //定期パッチの件数をカウント
                     $this->logger->debug('Fmf100Controller->updateDlPattern：定期バッチ数カウント');
-                    $count = $dao->countRegularBatch($requestData["patternId"]);
+                    $count = $dao->countRegularBatch();
                     if ($count + 1 > self::CON_MAX_BATCH_CNT) {
                         //最大件数以上の場合はエラー
                         $this->viewBuilder()->setTemplate('error');

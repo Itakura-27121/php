@@ -127,7 +127,16 @@ SQL;
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            return [];
+            //存在しない場合初期値
+            return [
+                '初期表示_PITS項目'        => 0,
+                '初期表示_業務用商品_基本' => 1,
+                '初期表示_業務用商品_品質' => 1,
+                '初期表示_家庭用商品_基本' => 0,
+                '初期表示_家庭用商品_品質' => 0,
+                '初期表示_酒類_基本'       => 0,
+                '初期表示_カテゴリーなし'         => 0
+            ];
         }
     }
 
@@ -2041,11 +2050,10 @@ SQL;
     /**
      * 定期パッチ件数の取得処理。
      **
-     * @param string $patternId 取得対象のパターンID
      * @return int 取得件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function countRegularBatch(string $patternId): int
+    public function countRegularBatch(): int
     {
 
         //SQL構築
