@@ -66,6 +66,7 @@ var isModified_meisaiForm;
 var $iFrameContents;
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyo;
+let dfd_shiiresaki;
 var dfd_daibunrui;
 var dfd_chubunrui;
 var dfd_haisouPattern;
@@ -232,6 +233,17 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての企業"
     }]);
 
+    //仕入先
+    const shiiresakiCriteriaFactory = function () {
+        return {
+            "isChoai": 1,
+        };
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての仕入先"
+    }]);
+
     //大分類
     var daibunruiCriteriaFactory = function () {
         var kigyoCode = $kigyo.val();
@@ -288,9 +300,10 @@ function afOnloadOnce() { // jshint ignore:line
      *
      * 企業セレクト->大分類セレクト->中分類セレクト
      * 企業セレクト->配送パターン
+     * 企業セレクト->仕入先セレクト
      */
     $(document).on("change", "#kigyo", function () {
-        jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_haisouPattern());
+        jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_shiiresaki(), dfd_haisouPattern());
     });
 
     //大分類セレクトの変更イベント
@@ -305,6 +318,8 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.addSearchLayer("daibunrui", "#daibunruiLabel", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
     //中分類
     aspit.addSearchLayer("chubunrui", "#chubunruiLabel", 1, "#chubunrui", "code", "name", chubunruiCriteriaFactory);
+    //仕入先
+    aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -408,14 +423,14 @@ function asInitialize(vResetFlg) {
         $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem,#commandBrowseConfiguration, #commandConfigureDiscontinue, #commandUpdateKigyoInfo, #commandDownload, #commandPerTenpoDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
     }
     //セレクトボックス全部クリア
-    $("#kigyo, #daibunrui, #chubunrui, #haisouPattern").empty();
+    $("#kigyo, #daibunrui, #chubunrui, #shiiresaki, #haisouPattern").empty();
     //セレクトボックス初期化処理
     //仕入先初期化
     //->大分類初期化->中分類初期化 ＆ 配送パターン初期化
     //->全て終了後に処理待ち画像非表示化
     dfd_kigyo()
         .done(function () {
-            return jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_haisouPattern());
+            return jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_shiiresaki(), dfd_haisouPattern());
         }).always(aspit.closeLoadingWait);
 }
 

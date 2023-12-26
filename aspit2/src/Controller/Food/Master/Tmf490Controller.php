@@ -127,7 +127,7 @@ class Tmf490Controller extends BaseAspitMasterController
             //・必須マスタ存在チェック
             $criteria = ['kigyoTenpo' => $this->getKigyoTenpo(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'maintenanceOnly' => 0];
             if ($isChoai) {
-                if (!$dao->selectExistChoaiTenpo($criteria)) {
+                if (!$dao->selectExistChoaiTenpo()) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '帳合先店舗'));
                     return;
@@ -164,7 +164,7 @@ class Tmf490Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
-            $this->addJsNumberParameter('IS_CHOAI', $isChoai);
+            $this->addJsBoolParameter('IS_CHOAI', $isChoai);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isDisplayPerTenpoDownloadButton', 'isChoai'));
