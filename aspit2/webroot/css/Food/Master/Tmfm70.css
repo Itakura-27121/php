@@ -127,11 +127,13 @@
     display: flex;
 }
 
-div#headerArea_loadTenpoSettingMeisai {
+div#headerArea_loadTenpoSettingMeisai,
+div#footer_loadTenpoSettingMeisai {
     margin: 10px;
 }
 
-#headerArea_loadTenpoSettingMeisai div.color {
+#headerArea_loadTenpoSettingMeisai div.color,
+#footer_loadTenpoSettingMeisai div.color {
     width: 200px;
 }
 

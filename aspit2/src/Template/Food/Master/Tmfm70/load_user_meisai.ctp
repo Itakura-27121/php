@@ -92,7 +92,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="footerArea_loadUserMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'footer_loadUserMeisai_'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadUserMeisai_bottom_'); ?>
     </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadUserMeisai" value="<?= h($resultCode) ?>"/>

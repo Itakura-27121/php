@@ -69,22 +69,22 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadUserMeisai();
                 break;
             case "loadUserMeisai_first":
-            case "footer_loadUserMeisai_first":
+            case "loadUserMeisai_bottom_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "first");
                 break;
             case "loadUserMeisai_prev":
-            case "footer_loadUserMeisai_prev":
+            case "loadUserMeisai_bottom_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "prev");
                 break;
             case "loadUserMeisai_next":
-            case "footer_loadUserMeisai_next":
+            case "loadUserMeisai_bottom_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "next");
                 break;
             case "loadUserMeisai_last":
-            case "footer_loadUserMeisai_last":
+            case "loadUserMeisai_bottom_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadUserMeisai(this, "last");
                 break;
@@ -103,42 +103,42 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadTenpoSettingMeisai();
                 break;
             case "loadTenpoSettingMeisai_first":
-            case "footer_loadTenpoSettingMeisai_first":
+            case "loadTenpoSettingMeisai_bottom_first":
                 //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "first");
                 break;
             case "loadTenpoSettingMeisai_prev":
-            case "footer_loadTenpoSettingMeisai_prev":
+            case "loadTenpoSettingMeisai_bottom_prev":
                 //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "prev");
                 break;
             case "loadTenpoSettingMeisai_next":
-            case "footer_loadTenpoSettingMeisai_next":
+            case "loadTenpoSettingMeisai_bottom_next":
                 //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "next");
                 break;
             case "loadTenpoSettingMeisai_last":
-            case "footer_loadTenpoSettingMeisai_last":
+            case "loadTenpoSettingMeisai_bottom_last":
                 //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "last");
                 break;
             case "loadTenpoSettingMeisai_allToggleOn":
-            case "footer_loadTenpoSettingMeisai_allToggleOn":
+            case "loadTenpoSettingMeisai_bottom_allToggleOn":
                 //全件選択（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "allToggleOn");
                 break;
             case "loadTenpoSettingMeisai_allToggleOff":
-            case "footer_loadTenpoSettingMeisai_allToggleOn":
+            case "loadTenpoSettingMeisai_bottom_allToggleOn":
                 //全件選択解除（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "allToggleOff");
                 break;
             case "loadTenpoSettingMeisai_toggleOn":
-            case "footer_loadTenpoSettingMeisai_toggleOn":
+            case "loadTenpoSettingMeisai_bottom_toggleOn":
                 //ページ内全選択（店舗設定明細部）
                 $(layerForm_loadTenpoSetting).find(".check").prop("checked", true);
                 break;
             case "loadTenpoSettingMeisai_toggleOff":
-            case "footer_loadTenpoSettingMeisai_toggleOff":
+            case "loadTenpoSettingMeisai_bottom_toggleOff":
                 //ページ内全選択解除（店舗設定明細部）
                 $(layerForm_loadTenpoSetting).find(".check").prop("checked", false);
                 break;
@@ -187,18 +187,18 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadUserMeisai_page, #loadUserMeisai_limit", function () {
         //明細上部から明細下部へセレクトボックスの値を同期
-        $("#footer_loadUserMeisai_page").val($("#loadUserMeisai_page").val());
-        $("#footer_loadUserMeisai_limit").val($("#loadUserMeisai_limit").val());
+        $("#loadUserMeisai_bottom_page").val($("#loadUserMeisai_page").val());
+        $("#loadUserMeisai_bottom_limit").val($("#loadUserMeisai_limit").val());
         asStartPagination_loadUserMeisai(this, this.name);
     });
-    $(document).on("change", "#footer_loadUserMeisai_page, #footer_loadUserMeisai_limit", function () {
+    $(document).on("change", "#loadUserMeisai_bottom_page, #loadUserMeisai_bottom_limit", function () {
         //明細下部から明細上部へセレクトボックスの値を同期
-        $("#loadUserMeisai_page").val($("#footer_loadUserMeisai_page").val());
-        $("#loadUserMeisai_limit").val($("#footer_loadUserMeisai_limit").val());
+        $("#loadUserMeisai_page").val($("#loadUserMeisai_bottom_page").val());
+        $("#loadUserMeisai_limit").val($("#loadUserMeisai_bottom_limit").val());
         asStartPagination_loadUserMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadUserMeisai_page, #loadUserMeisai_limit, #footer_loadUserMeisai_page, #footer_loadUserMeisai_limit", function () {
+    $(document).on("focus", "#loadUserMeisai_page, #loadUserMeisai_limit, #loadUserMeisai_bottom_page, #loadUserMeisai_bottom_limit", function () {
         this.prevValue = this.value;
     });
     /*--------------------
@@ -207,18 +207,18 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadTenpoSettingMeisai_page, #loadTenpoSettingMeisai_limit", function () {
         //明細上部から明細下部へセレクトボックスの値を同期
-        $("#footer_loadTenpoSettingMeisai_page").val($("#loadTenpoSettingMeisai_page").val());
-        $("#footer_loadTenpoSettingMeisai_limit").val($("#loadTenpoSettingMeisai_limit").val());
+        $("#loadTenpoSettingMeisai_bottom_page").val($("#loadTenpoSettingMeisai_page").val());
+        $("#loadTenpoSettingMeisai_bottom_limit").val($("#loadTenpoSettingMeisai_limit").val());
         asStartPagination_loadTenpoSettingMeisai(this, this.name);
     });
-    $(document).on("change", "#footer_loadTenpoSettingMeisai_page, #footer_loadTenpoSettingMeisai_limit", function () {
+    $(document).on("change", "#loadTenpoSettingMeisai_bottom_page, #loadTenpoSettingMeisai_bottom_limit", function () {
         //明細下部から明細上部へセレクトボックスの値を同期
-        $("#loadTenpoSettingMeisai_page").val($("#footer_loadTenpoSettingMeisai_page").val());
-        $("#loadTenpoSettingMeisai_limit").val($("#footer_loadTenpoSettingMeisai_limit").val());
+        $("#loadTenpoSettingMeisai_page").val($("#loadTenpoSettingMeisai_bottom_page").val());
+        $("#loadTenpoSettingMeisai_limit").val($("#loadTenpoSettingMeisai_bottom_limit").val());
         asStartPagination_loadTenpoSettingMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadTenpoSettingMeisai_page, #loadTenpoSettingMeisai_limit, #footer_loadTenpoSettingMeisai_page, #footer_loadTenpoSettingMeisai_limit", function () {
+    $(document).on("focus", "#loadTenpoSettingMeisai_page, #loadTenpoSettingMeisai_limit, #loadTenpoSettingMeisai_bottom_page, #loadTenpoSettingMeisai_bottom_limit", function () {
         this.prevValue = this.value;
     });
 

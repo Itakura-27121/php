@@ -122,9 +122,9 @@ use App\View\AspitFoodView;
         <div id="footer_loadTenpoSettingMeisai_toggleOff" class="toggle-checkbox-button text-button">ページ内全選択解除</div>
     </div>
     <div id="footerArea_loadTenpoSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'footer_loadTenpoSettingMeisai_'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadTenpoSettingMeisai_bottom_'); ?>
     </div>
-    <div id="headerArea_loadTenpoSettingMeisai" class="flexbox-flex-start">
+    <div id="footer_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
             <div class="color-sample checked-color"></div>
             <span class="color-description">：店舗（参照可否設定）</span>
