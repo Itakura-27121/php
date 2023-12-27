@@ -164,7 +164,6 @@ class Tmf490Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
-            $this->addJsBoolParameter('IS_CHOAI', $isChoai);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isDisplayPerTenpoDownloadButton', 'isChoai'));

@@ -19,7 +19,6 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global CON_FILE_SIZE_MAX_MB: false */
-/*global IS_CHOAI: false */
 
 
 /**
@@ -111,6 +110,9 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandConfigureDownloadOutputItem":
                 //ダウンロード出力項目設定
                 if (afConfirmForPageClosing()) {
+                    if (isChoai) {
+                        toTmf492Form.querySelector("input[name='isChoai']").value = "true";
+                    }
                     toTmf492Form.submit();
                 }
                 break;
@@ -228,7 +230,7 @@ function afOnloadOnce() { // jshint ignore:line
     //企業
     var kigyoCriteriaFactory = function () {
         return {
-            "isChoai": IS_CHOAI ? 1 : 0,
+            "isChoai": isChoai ? 1 : 0,
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
@@ -636,7 +638,7 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("attachFile", $(searchForm.attachFile).filter(":checked").val());
     aspit.saveCookie("deleteExpectedFood", $(searchForm.deleteExpectedFood).filter(":checked").val());
     let xMergeData = [
-        {"name": "choaiFlg", "value": IS_CHOAI ? 1 : 0}
+        {"name": "choaiFlg", "value": isChoai ? 1 : 0}
         ,
     ];
 
@@ -1151,7 +1153,7 @@ function asOnClick_perTenpoDownload() {
     $("#chubunruiName").val($("#chubunrui").find("option:selected").text());
     $("#haisouPatternName").val($("#haisouPattern").find("option:selected").text());
     let xMergeData = [
-        {"name": "choaiFlg", "value": IS_CHOAI ? 1 : 0}
+        {"name": "choaiFlg", "value": isChoai ? 1 : 0}
         ,
     ];
 
