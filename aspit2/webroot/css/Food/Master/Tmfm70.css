@@ -178,12 +178,12 @@ div.color-sample {
     border: 1px solid #cacaca;
 }
 
-div.color-sample.checked-color,
+div.color-sample.checked-color-sample,
 #detailTable_loadTenpoSettingMeisai tr.checked-color td {
     background-color: white;
 }
 
-div.color-sample.tenpo-color,
+div.color-sample.tenpo-color-sample,
 #detailTable_loadTenpoSettingMeisai tr.tenpo-color td {
     background-color: #bbbbbb;
 }
