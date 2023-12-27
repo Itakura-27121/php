@@ -7191,6 +7191,7 @@ MERGE INTO [M_FDB商品関連_企業] AS [MAIN] USING (
 ,[共通商品コード]
 ,[ITFコード]
 ,[FDBFLG]
+,[TBLFLG]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
  ) VALUES (
@@ -7202,6 +7203,7 @@ MERGE INTO [M_FDB商品関連_企業] AS [MAIN] USING (
 ,[SUB].[共通商品コード]
 ,[SUB].[ITFコード]
 ,[SUB].[FDBFLG]
+,[SUB].[TBLFLG]
 ,:userId_2
 ,:updateDateTime_2
  )
