@@ -460,8 +460,10 @@ SQL;
      */
     public function selectShiiresakiShokuzaiCodeAsRecipe(array $requestData): string
     {
+        $aspitSession = $this->getAspitSession();
+
         //・企業ユーザ以外はレシピマスタへの遷移無し
-        if ($this->getAspitSession()->workUserType() !== UserType::HONBU && $this->getAspitSession()->workUserType() !== UserType::TENPO) {
+        if ($aspitSession->workUserType() !== UserType::HONBU && $aspitSession->workUserType() !== UserType::TENPO) {
             return '';
         }
 
@@ -470,33 +472,47 @@ SQL;
         $sql = <<<SQL
 SELECT DISTINCT [業者食材CD]
  FROM [M_FDB商品関連_企業] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ WHERE [企業CD] = :workComCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
- AND ( [TBLFLG] = 0 AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
-  WHERE [業者CD] = CASE WHEN [M_FDB商品関連_企業].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode END
-  AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
-  AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
-  AND [共通商品コード] = [M_FDB商品関連_企業].[共通商品コード]
- ) OR [TBLFLG] = 1 AND EXISTS (
+SQL;
+        if ($requestData['kigyoCode'] > '0') {
+            //・企業登録商品の存在チェック
+            $sql .= <<<PARTS
+ AND [TBLFLG] = 1
+ AND EXISTS (
   SELECT *
   FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
   WHERE [企業CD] = [M_FDB商品関連_企業].[企業CD]
   AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
   AND [共通商品コード] = [M_FDB商品関連_企業].[共通商品コード]
- ) )
-SQL;
+ )
+PARTS;
+        } else {
+            //・メーカー仕入先登録商品の存在チェック
+            $sql .= <<<PARTS
+ AND [TBLFLG] = 0
+ AND EXISTS (
+  SELECT *
+  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
+  WHERE [業者CD] = CASE WHEN [M_FDB商品関連_企業].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode END
+  AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
+  AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
+  AND [共通商品コード] = [M_FDB商品関連_企業].[共通商品コード]
+ )
+PARTS;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        if ($requestData['kigyoCode'] === '0') {
+            $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        }
         //１項目の全行取得
         $data = $stmt->selectFirstCol();
         if ($this->notEmpty($data)) {
@@ -514,7 +530,7 @@ SQL;
         $sql = <<<SQL
 SELECT DISTINCT [業者食材CD]
  FROM [M_FDB商品関連] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ WHERE [企業CD] = :workComCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
@@ -529,7 +545,7 @@ SELECT DISTINCT [業者食材CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
