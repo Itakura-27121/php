@@ -775,6 +775,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $categoryData = [];
         $shohinListData = [];
         $shokuzaiListData = [];
+        $defaultData = [];
         $createDateTime = "";
 
         //・変数初期化処理
