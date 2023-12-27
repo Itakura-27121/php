@@ -111,7 +111,10 @@ SELECT
   THEN 9999
   ELSE [M_ユーザ].[店舗CD]
   END AS [店舗CD]
-,[M_ユーザ].[店舗名称]
+, CASE WHEN [M_ユーザ].[店舗CD] = 0
+  THEN '営業所なし'
+  ELSE [M_ユーザ].[店舗名称]
+  END AS [店舗名称]
 ,[M_ユーザ].[企業名称]
  FROM [M_ユーザ] WITH(NOLOCK)
  INNER JOIN [M_仕入先]

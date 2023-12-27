@@ -47,11 +47,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </td>
                     <td class="eigyosho-name">
-                        <?php if (($row['店舗CD'] == 0) or ($row['店舗CD'] == 9999)): ?>
-                            営業所なし
-                        <?php else: ?>
-                            <?= h($row['店舗名称']); ?>
-                        <?php endif; ?>
+                        <?= h($row['店舗名称']); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
