@@ -177,8 +177,12 @@ function afOnloadOnce() { // jshint ignore:line
      * 明細部イベント割り当て
      */
     //全選択チェックボックスイベント
-    $(document).on("change", "input[name='selectAll']", function () {
-        asChangeSelectAll($(this));
+    $(document).on("click", "#toggleOn", function () {
+        asClickToggle(true);
+    });
+    //全解除チェックボックスイベント
+    $(document).on("click", "#toggleOff", function () {
+        asClickToggle(false);
     });
     //表示・非表示トグルクリックイベント
     $(document).on("click", "#shohin_header, #itf_header, #breakdown_header, #attached_header", function () {
@@ -186,12 +190,12 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //項目絞込設定 チェックボックス変更時
     $(document).on("change", "#shohinGroup input[type=checkbox],#itfGroup input[type=checkbox],#breakdownGroup input[type=checkbox],#attachedGroup input[type=checkbox],input[name=shokuzai]", function () {
-        asChangeFilter($(this));
+        asChangeFilter();
     });
 
     //項目絞込設定 チェックボックス変更時
     $(document).on("change", "input[name=shohinFilter]", function () {
-        asChangeCategoryFilter($(this));
+        asChangeFilter();
     });
 
     //全て追加ボタン押下時処理
@@ -521,97 +525,60 @@ function asOnClick_actionSearch() {
 
 /**
  * 「全選択」チェックボックス変更時処理
+ * @param bool true=全選択、false=全解除
  *
- * @param $target 対象のチェックボックス
  */
-function asChangeSelectAll($target) {
+function asClickToggle(bool) {
     let $targetCheckbox = $("input[name='shohinFilter']");
     //表示・非表示対象行
-    if ($target.prop("checked")) {
+    if (bool) {
         $targetCheckbox.prop("checked", true);
     } else {
         $targetCheckbox.prop("checked", false);
     }
-
-    $("input[name=shohinFilter]").each(function (index, element) {
-        asChangeCategoryFilter($(element));
-    });
+    //フィルター動作
+    asChangeFilter();
 }
 
 /**
  * 項目絞込設定変更時
  *
- * @param $target 変更対象のチェックボックス
  */
-function asChangeCategoryFilter($target) {
-    let filterCode = "." + $target.val();
+function asChangeFilter() {
+
+    let $selectTable = $("#selectTable");
+
+    //カテゴリーでチェックのある項目を取得
+    let filterArr = $("input[name=shohinFilter]:checked").map(function () {
+        return $(this).val();
+    }).get();
+
     let filterSet = "";
     let categoryList = ["#shohinGroup", "#itfGroup", "#breakdownGroup", "#attachedGroup"];
+    let cls = "";
 
     $.each(categoryList, function (index, value) {
 
-        //フィルター項目のチェック状態を取得
+        //グループのチェック状態を取得
         let classList = $(value + " input[type=checkbox]:checked").map(function () {
-            return $(this).attr("class").split(" ");
+            cls = "." + $(this).attr("class").replace(" ", ".");
+            return cls;
         }).get();
 
         $.each(classList, function (index2, value2) {
-            filterSet += "." + value2;
+            $.each(filterArr, function (index3, value3) {
+                if (index2 === 0 && index3 === 0) {
+                    filterSet += "." + value3 + value2;
+                } else {
+                    filterSet += ",." + value3 + value2;
+                }
+            });
         });
 
-        //表示・非表示対象行
-        if ($target.prop("checked")) {
-            if (filterSet !== "") {
-                $("#selectTable").find(filterSet + filterCode).show();
-            }
-        } else {
-            $("#selectTable").find(filterCode).hide();
-        }
+        $selectTable.find(".addRow:not(.always)").hide();
+        $selectTable.find(filterSet).show();
 
     });
-}
-
-/**
- * 項目絞込設定変更時
- *
- * @param $target 変更対象のチェックボックス
- */
-function asChangeFilter($target) {
-
-    let classList = $target.attr("class").split(" ");
-    let filterCode = "";
-    let filterSet = "";
-
-    //マスター識別CD、ｶﾃｺﾞﾘｰCDをフィルター用に成形
-    $.each(classList, function (index, value) {
-        filterCode += "." + value;
-    });
-
-    if (filterCode === ".master_9") {
-        //食材の情報の場合、ｶﾃｺﾞﾘｰを参照しない
-        filterSet = filterCode;
-    } else {
-        //フィルター項目のチェック状態を取得
-        let filterArr = $("input[name=shohinFilter]:checked").map(function () {
-            return $(this).val();
-        }).get();
-
-        $.each(filterArr, function (index, value) {
-            if (index === 0) {
-                filterSet += filterCode + "." + value;
-            } else {
-                filterSet += "," + filterCode + "." + value;
-            }
-        });
-    }
-
-    //表示・非表示対象行
-    if ($target.prop("checked")) {
-        $("#selectTable").find(filterSet).show();
-    } else {
-        $("#selectTable").find(filterCode).hide();
-    }
-
 }
 
 /**
@@ -2564,14 +2531,10 @@ function as_updateUlPattern(vData) {
         success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {int} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
 
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
             //コマンドボタン非表示
             $("#commandUpdate").addClass("display-none");
             //ステップエリアを非表示
@@ -2579,11 +2542,17 @@ function as_updateUlPattern(vData) {
             //明細の再読み込み
             asStart_loadMeisaiUlPattern();
             //メッセージ表示
-            asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            asShowMainMessage(json.resultMessage);
+
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }, complete: () => { // 共通後処理
             //編集フラグ
             isModified_meisaiForm = false;
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+
         }
     });
 }

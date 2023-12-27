@@ -42,8 +42,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="innerArea">
                         <div class="inner-border-box">
-                            <div><?= $this->AspitFood->checkbox('selectAll', ['id' => 'selectAll',]); ?>
-                                <label for="selectAll">全選択</label>
+                            <div class="buttonArea">
+                                <div id="toggleOn" class="normal-button text-button">全選択</div>
+                                <div id="toggleOff" class="normal-button text-button">全解除</div>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',
@@ -167,9 +168,9 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($alwaysListData as $key => $row): ?>
-                    <tr class="addRow">
+                    <tr class="addRow always">
                         <td class="order" style="display:none;">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>
@@ -201,7 +202,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($shohinListData as $key => $row): ?>
                     <tr class="addRow bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>" style="display:none;">
                         <td class="order" style="display:none;">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>
@@ -227,7 +228,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($shokuzaiListData as $key => $row): ?>
                     <tr class="addRow bg_color_9 master_9" style="display:none;">
                         <td class="order" style="display:none;">
-                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
                             <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>

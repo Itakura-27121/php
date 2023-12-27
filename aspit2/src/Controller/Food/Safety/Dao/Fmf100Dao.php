@@ -2505,7 +2505,7 @@ SELECT
 ,[作成日時] AS 更新日時
 ,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1
   THEN 1 ELSE 0
-END AS 常時DLﾌﾗｸﾞ
+END AS 常時ULﾌﾗｸﾞ
 FROM [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]
 WHERE [AspitID] = :aspitId
 AND [作成日時] = :createDateTime

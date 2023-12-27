@@ -215,6 +215,10 @@ table td.order input {
     background: #fff;
 }
 
+#toggleOn, #toggleOff {
+    width: 43%;
+}
+
 /*endregion*/
 
 /*region loadMeisaiPrivate用 */

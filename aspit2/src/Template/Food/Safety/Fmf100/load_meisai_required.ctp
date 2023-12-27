@@ -39,8 +39,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="innerArea">
                         <div class="inner-border-box">
-                            <div><?= $this->AspitFood->checkbox('selectAll', ['id' => 'selectAll',]); ?>
-                                <label for="selectAll">全選択</label>
+                            <div class="buttonArea">
+                                <div id="toggleOn" class="normal-button text-button">全選択</div>
+                                <div id="toggleOff" class="normal-button text-button">全解除</div>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',

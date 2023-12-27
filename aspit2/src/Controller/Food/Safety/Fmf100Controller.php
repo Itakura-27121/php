@@ -1176,9 +1176,11 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             }, $dao->getConnectionNo());
 
+            $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
 
         } catch (AspitException $e) {
+            $resultCode = CODE_DB_ERROR;
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
             $this->logger->error('Fmf100Controller->updateUlPattern：登録・更新失敗', $e);
         }
@@ -1186,7 +1188,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //返却形式をJSON指定
         $this->response->withtype('json');
         //・結果返却
-        $this->set(compact('resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     //endregion
