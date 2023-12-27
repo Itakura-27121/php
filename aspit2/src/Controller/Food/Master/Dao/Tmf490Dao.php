@@ -69,7 +69,7 @@ class Tmf490Dao extends BaseAspitFoodDao
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
- *
+ 1
  FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
  WHERE [帳合仕入先CD] = :shiiresakiCode
 SQL;
@@ -1449,28 +1449,30 @@ SQLPARTS;
 
 SQLPARTS;
         }
-        if ($isChoai) {
+        if ($perTenpoDlFlg && $isChoai) {
+            //帳合先仕入先の店舗単価ダウンロード用
             //内部結合して帳合に入る可能性のある食材のみ抽出する
             $sql .= <<<SQLPARTS
     INNER JOIN [M_ﾄｰﾎｰ食材店舗帳合先関連]
         ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
-SQLPARTS;
-            if ($perTenpoDlFlg) {
-                //さらに店舗情報を紐づける
-                $sql .= <<<SQLPARTS
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
 SQLPARTS;
-            }
         }
 
         //---------------------------
         // ここから WHERE 句
         //---------------------------
         //以下WHERE句
-        if ($isChoai) {
+        if ($perTenpoDlFlg && $isChoai) {
+            //帳合先専用ﾓｼﾞｭｰﾙの店舗毎単価ダウンロード
             $sql .= ' WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode';
+        } else if ($isChoai) {
+            //帳合先専用ﾓｼﾞｭｰﾙの明細表示
+            //食材重複を防ぐ
+            $sql .= " WHERE EXISTS (SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID] AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode)";
         } else {
+            //通常ﾓｼﾞｭｰﾙ
             $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
         }
 
@@ -1750,7 +1752,8 @@ SQLPARTS;
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        if ($isChoai) {
+        if ($perTenpoDlFlg && $isChoai) {
+            //帳合先専用ﾓｼﾞｭｰﾙの店舗毎単価ダウンロードの場合
             $stmt->bindStrValue('createDateTime_2', $createDateTime);
         }
         //--------------------
