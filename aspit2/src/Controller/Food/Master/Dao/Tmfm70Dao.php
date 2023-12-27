@@ -195,17 +195,17 @@ SQL;
             default:
             case '1':
                 //会員様コード
-                $sortColumns[] = '[ﾕｰｻﾞID]';
+                $sortColumns[] = '[M_ユーザ].[ﾕｰｻﾞID]';
                 break;
             case '2':
                 //ユーザ名
-                $sortColumns[] = '[ﾕｰｻﾞ名]';
-                $sortColumns[] = '[ﾕｰｻﾞID]';
+                $sortColumns[] = '[M_ユーザ].[ﾕｰｻﾞ名]';
+                $sortColumns[] = '[M_ユーザ].[ﾕｰｻﾞID]';
                 break;
             case '3':
                 //営業所CD
-                $sortColumns[] = '[店舗CD]';
-                $sortColumns[] = '[ﾕｰｻﾞID]';
+                $sortColumns[] = '[M_ユーザ].[店舗CD]';
+                $sortColumns[] = '[M_ユーザ].[ﾕｰｻﾞID]';
                 break;
         }
         $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
