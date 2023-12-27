@@ -142,8 +142,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* レシピマスタ遷移Form */ ?>
-<?php /* 「seniSyokuzaiCodeFrom」：ASP基準なので特例。*/ ?>
-<?php /* 「seniSyokuzaiCodeFrom」：カンマ区切り可。*/ ?>
+<?php /* 「seniSyokuzaiCodeFrom」：ASP基準なので特例。カンマ区切り可。*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
 <input type="hidden" name="seniSyokuzaiCodeFrom" value="<?= h($requestData['shokuzaiCodeAsRecipe']) ?>">
 <?= $this->AspitFood->formEnd(); ?>
