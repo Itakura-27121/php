@@ -41,6 +41,7 @@ use App\Controller\Food\Master\Tmf490Controller;
  * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.10.03  V2A9-98 食の安心情報サービス リニューアル by 村山
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 class Tmf490Dao extends BaseAspitFoodDao
 {
@@ -56,6 +57,27 @@ class Tmf490Dao extends BaseAspitFoodDao
 
 
     //region 初期表示時用のチェック処理関連
+
+    /**
+     * 帳合先店舗 存在チェック。
+     *
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistChoaiTenpo(): bool
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ *
+ FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [帳合仕入先CD] = :shiiresakiCode
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectExistData();
+    }
 
     /**
      * 企業リストの存在チェック処理。
@@ -345,6 +367,36 @@ SQL;
     }
 
     /**
+     * 表示項目設定の取得（帳合先専用ﾓｼﾞｭｰﾙ）
+     *
+     * @return array 項目
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShowTable_choai(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [MNT_業者食材一覧表示項目_PHP].[項目ID]
+,[MNT_業者食材一覧表示項目_PHP].[TBL項目名]
+,[MNT_業者食材一覧表示項目_PHP].[表示項目名]
+,[MNT_業者食材一覧表示項目_PHP].[選択必須項目区分]
+,[MNT_業者食材一覧表示項目_PHP].[項目説明ID]
+,[MNT_業者食材一覧表示項目_PHP].[表示固定区分]
+,[MNT_業者食材一覧表示項目_PHP].[出力ﾌｫｰﾏｯﾄ]
+,[MNT_業者食材一覧表示項目_PHP].[表示順] AS 表示順
+ FROM [MNT_業者食材一覧表示項目_PHP] WITH(NOLOCK)
+ WHERE [MNT_業者食材一覧表示項目_PHP].[帳合先項目] = 1
+ ORDER BY [MNT_業者食材一覧表示項目_PHP].[帳合先表示順]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * 表示項目設定の取得（標準設定）
      *
      * @param array  $settingList 表示制御用の設定リスト
@@ -613,6 +665,7 @@ SQL;
     {
         $isExistSpecialItem = $settingList['発注ｺﾝﾄﾛｰﾙ有無'] > 0;
         $isUseNPrice = ($settingList['N価使用'] > 0);
+        $isChoai = ($criteria['choaiFlg'] === "1");
 
         if (!$perTenpoDlFlg) {
             //検索・通常ダウンロード
@@ -624,6 +677,7 @@ INSERT INTO [WM_業者食材一覧]
     ,[削除予定日付]
     ,[承認区分]
     ,[ｽﾃｰﾀｽ]
+    ,[仕入先略称]
     ,[仕入先CD]
     ,[食材ID]
     ,[仕入先食材CD]
@@ -827,6 +881,7 @@ SQLPARTS;
      WHEN 3 THEN 3
      ELSE 0
      END AS ｽﾃｰﾀｽ
+    ,[M_仕入先].[仕入先略称]
     ,[M_業者企業食材].[業者CD] AS 仕入先CD
     ,[M_業者企業食材].[食材ID]
     ,[M_業者企業食材].[業者食材CD] AS 仕入先食材CD
@@ -1242,6 +1297,8 @@ SQLPARTS;
         $sql .= <<<SQLPARTS
     LEFT JOIN [M_企業] WITH(NOLOCK)
            ON [M_企業].[企業CD] = [M_業者企業食材].[企業CD]
+    INNER JOIN [M_仕入先]
+      ON [M_仕入先].[仕入先CD] = [M_業者企業食材].[業者CD]
     LEFT JOIN [M_単位]
       AS 単価単位 WITH(NOLOCK)
       ON 単価単位.[単位CD] = [M_業者企業食材].[業者単価単位]
@@ -1392,12 +1449,30 @@ SQLPARTS;
 
 SQLPARTS;
         }
+        if ($isChoai) {
+            //内部結合して帳合に入る可能性のある食材のみ抽出する
+            $sql .= <<<SQLPARTS
+    INNER JOIN [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
+        AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
+SQLPARTS;
+            if ($perTenpoDlFlg) {
+                //さらに店舗情報を紐づける
+                $sql .= <<<SQLPARTS
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+SQLPARTS;
+            }
+        }
 
         //---------------------------
         // ここから WHERE 句
         //---------------------------
         //以下WHERE句
-        $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
+        if ($isChoai) {
+            $sql .= ' WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode';
+        } else {
+            $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
+        }
 
         //--------------------
         // 企業名
@@ -1405,6 +1480,14 @@ SQLPARTS;
         if ($criteria['kigyo'] !== '0') {
             //企業名指定あり時
             $sql .= ' AND [M_業者企業食材].[企業CD] = :kigyoCode';
+        }
+
+        //--------------------
+        // 仕入先名
+        //--------------------
+        if ($criteria['shiiresaki'] !== '0' && $criteria['shiiresaki'] !== NULL) {
+            //仕入先名指定あり時
+            $sql .= ' AND [M_業者企業食材].[業者CD] = :shokuzaiGyoshaCode';
         }
 
         //--------------------
@@ -1667,11 +1750,21 @@ SQLPARTS;
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        if ($isChoai) {
+            $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        }
         //--------------------
         // 企業名
         //--------------------
         if ($criteria['kigyo']) {
             $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
+        }
+
+        //--------------------
+        // 仕入先名
+        //--------------------
+        if ($criteria['shiiresaki'] !== '0' && $criteria['shiiresaki'] !== NULL) {
+            $stmt->bindIntValue('shokuzaiGyoshaCode', $criteria['shiiresaki']);
         }
 
         //--------------------
@@ -2087,6 +2180,7 @@ SELECT
 ,[削除予定日付]
 ,[確認ﾌﾗｸﾞ]
 ,[ｽﾃｰﾀｽ]
+,[仕入先略称]
 ,[仕入先CD]
 ,[食材ID]
 ,[仕入先食材CD]

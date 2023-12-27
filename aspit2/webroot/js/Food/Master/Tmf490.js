@@ -53,7 +53,8 @@
  *
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
- * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 
 //DateObj
@@ -65,6 +66,7 @@ var isModified_meisaiForm;
 var $iFrameContents;
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyo;
+let dfd_shiiresaki;
 var dfd_daibunrui;
 var dfd_chubunrui;
 var dfd_haisouPattern;
@@ -108,6 +110,9 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandConfigureDownloadOutputItem":
                 //ダウンロード出力項目設定
                 if (afConfirmForPageClosing()) {
+                    if (isChoai) {
+                        toTmf492Form.querySelector("input[name='isChoai']").value = "true";
+                    }
                     toTmf492Form.submit();
                 }
                 break;
@@ -224,11 +229,24 @@ function afOnloadOnce() { // jshint ignore:line
     var $kigyo = $("#kigyo");
     //企業
     var kigyoCriteriaFactory = function () {
-        return {};
+        return {
+            "isChoai": isChoai ? 1 : 0,
+        };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての企業"
+    }]);
+
+    //仕入先
+    const shiiresakiCriteriaFactory = function () {
+        return {
+            "isChoai": 1,
+        };
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての仕入先"
     }]);
 
     //大分類
@@ -287,9 +305,10 @@ function afOnloadOnce() { // jshint ignore:line
      *
      * 企業セレクト->大分類セレクト->中分類セレクト
      * 企業セレクト->配送パターン
+     * 企業セレクト->仕入先セレクト
      */
     $(document).on("change", "#kigyo", function () {
-        jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_haisouPattern());
+        jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_shiiresaki(), dfd_haisouPattern());
     });
 
     //大分類セレクトの変更イベント
@@ -304,6 +323,8 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.addSearchLayer("daibunrui", "#daibunruiLabel", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
     //中分類
     aspit.addSearchLayer("chubunrui", "#chubunruiLabel", 1, "#chubunrui", "code", "name", chubunruiCriteriaFactory);
+    //仕入先
+    aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -407,14 +428,14 @@ function asInitialize(vResetFlg) {
         $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem,#commandBrowseConfiguration, #commandConfigureDiscontinue, #commandUpdateKigyoInfo, #commandDownload, #commandPerTenpoDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
     }
     //セレクトボックス全部クリア
-    $("#kigyo, #daibunrui, #chubunrui, #haisouPattern").empty();
+    $("#kigyo, #daibunrui, #chubunrui, #shiiresaki, #haisouPattern").empty();
     //セレクトボックス初期化処理
     //仕入先初期化
     //->大分類初期化->中分類初期化 ＆ 配送パターン初期化
     //->全て終了後に処理待ち画像非表示化
     dfd_kigyo()
         .done(function () {
-            return jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_haisouPattern());
+            return jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_shiiresaki(), dfd_haisouPattern());
         }).always(aspit.closeLoadingWait);
 }
 
@@ -616,9 +637,13 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("usingShokuzai", $(searchForm.usingShokuzai).filter(":checked").val());
     aspit.saveCookie("attachFile", $(searchForm.attachFile).filter(":checked").val());
     aspit.saveCookie("deleteExpectedFood", $(searchForm.deleteExpectedFood).filter(":checked").val());
+    let xMergeData = [
+        {"name": "choaiFlg", "value": isChoai ? 1 : 0}
+        ,
+    ];
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -1127,9 +1152,13 @@ function asOnClick_perTenpoDownload() {
     $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
     $("#chubunruiName").val($("#chubunrui").find("option:selected").text());
     $("#haisouPatternName").val($("#haisouPattern").find("option:selected").text());
+    let xMergeData = [
+        {"name": "choaiFlg", "value": isChoai ? 1 : 0}
+        ,
+    ];
 
     //ダウンロード開始
-    asKickExeDownload(aspit.getFormData(searchForm, null, null));
+    asKickExeDownload(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
