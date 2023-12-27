@@ -125,11 +125,11 @@ use App\View\AspitFoodView;
     </div>
     <div id="footer_loadTenpoSettingMeisai" class="flexbox-flex-start">
         <div class="color">
-            <div class="color-sample checked-color"></div>
+            <div class="color-sample checked-color-sample"></div>
             <span class="color-description">：店舗（参照可否設定）</span>
         </div>
         <div class="color">
-            <div class="color-sample tenpo-color"></div>
+            <div class="color-sample tenpo-color-sample"></div>
             <span class="color-description">：店舗（参照可能設定不可）</span>
         </div>
     </div>
