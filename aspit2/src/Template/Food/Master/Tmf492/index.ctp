@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var array         $showTable_All_PerTenpo
  * @var array         $showTable_Setting_PerTenpo
  * @var bool          $isDisplayPerTenpoDownloadButton
+ * @var bool          $isChoai
  * @var array         $settingList
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
@@ -88,6 +89,16 @@ $formatStringFunc = function (string $format) use ($formatList): string {
                     <td class="criteria-cell-label table-cell-center">ファイル区分</td>
                     <td>
                         <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
+                    </td>
+                </tr>
+            </table>
+        <?php elseif ($isChoai): ?>
+            <table id="fileKbnTable" class="criteria-table">
+                <tr>
+                    <td class="criteria-cell-label table-cell-center">ファイル区分</td>
+                    <td>
+                        店舗毎単価
+                        <?= $this->AspitFood->hidden('fileKbn', ['val' => 2]); ?>
                     </td>
                 </tr>
             </table>
@@ -266,7 +277,7 @@ $formatStringFunc = function (string $format) use ($formatList): string {
                 <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
                 <?= $this->AspitFood->hidden('mode', ['val' => 'download']); ?>
                 <?= $this->AspitFood->formEnd(); ?>
-                <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+                <?php if ($isDisplayPerTenpoDownloadButton or $isChoai): /* 店舗毎単価テーブル */ ?>
                     <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateFormPerTenpo', 'type' => 'post']); ?>
                     <table id="settingTablePerTenpo" class="criteria-table">
                         <thead>
@@ -634,6 +645,7 @@ $formatStringFunc = function (string $format) use ($formatList): string {
 <input type="hidden" name="shoriMode" value="10">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf490Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf490', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="isChoai">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf491Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf491', 'prefix' => 'food/master', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
