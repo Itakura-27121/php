@@ -27,21 +27,6 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/food/master/tmfm70/ と対応。
  *
  *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
@@ -52,7 +37,6 @@ class Tmfm70Controller extends BaseAspitMasterController
     const REVISION = '23.12.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -82,7 +66,6 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tmfm70Controller->index：検索条件画面初期表示');
 
@@ -92,7 +75,6 @@ class Tmfm70Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13078, 0);
 
             //・変数初期化処理
-            $dao = new Tmfm70Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //存在チェック
@@ -104,14 +86,12 @@ class Tmfm70Controller extends BaseAspitMasterController
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_USER_MEISAI', 'tmfm70', 'loadUserMeisai');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TENPO_SETTING', 'tmfm70', 'loadLayerTenpoSetting');
             $this->addJsUrlParameter('URL_LOAD_TENPO_SETTING_MEISAI', 'tmfm70', 'loadTenpoSettingMeisai');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmfm70', 'updateRecords');
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfm70Controller->index：検索条件画面初期表示エラー', $e);
@@ -127,13 +107,10 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function loadUserMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ユーザ明細画面HTML読み込み処理');
         $this->logger->debug('Tmfm70Controller->loadUserMeisai：ユーザ明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -175,7 +152,6 @@ class Tmfm70Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
@@ -186,12 +162,10 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function loadLayerTenpoSetting()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗設定レイヤーHTML読み込み処理');
         $this->logger->debug('Tmfm70Controller->loadLayerTenpoSetting：店舗設定レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData() + ['createDateTime' => '', 'userId' => ''];
         $dao = new Tmfm70Dao($this);
         $settingList = [];
@@ -208,7 +182,6 @@ class Tmfm70Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'settingList', 'userData', 'userId'));
     }
 
@@ -219,26 +192,24 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function loadTenpoSettingMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗設定レイヤー明細HTML読み込み処理');
         $this->logger->debug('Tmfm70Controller->loadTenpoSettingMeisai：店舗設定レイヤー明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
             'baseDate'       => $this->getBaseDate(),
             'tenpoKubun'     => $this->getTenpoKubun(),
             'kigyoTenpo'     => $this->getKigyoTenpo(),
+            'kigyo'          => '',
         ];
         $dao = new Tmfm70Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($requestData['kigyo'] <> null) {
+            if ($this->notEmpty($requestData['kigyo'])) {
                 if ($createDateTime === '') {
                     $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                     $requestData['createDateTime'] = $createDateTime;
@@ -278,7 +249,6 @@ class Tmfm70Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
@@ -289,29 +259,23 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function updateRecords()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Tmfm70Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm70Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
-        //・更新処理
-        //TODO: 業務要件に応じて実装してください。
+        //・登録削除処理
         try {
             //・ワークデータ更新
             $this->logger->debug('Tmfm70Controller->updateRecords：[WTM_仕入先ユーザ参照可能店舗設定]ワークデータ更新');
             $dao->updateTenpoWorkByRequestData($createDateTime, $requestData);
 
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            //・トランザクションテーブルの登録削除
             $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $result = 0;
                 //[M_仕入先ユーザ参照不可店舗]削除
                 $dao->deleteTable($createDateTime, $requestData);
                 //[M_仕入先ユーザ参照不可店舗]登録
@@ -347,7 +311,6 @@ class Tmfm70Controller extends BaseAspitMasterController
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
     /**
      * 企業店舗選択の返却。
      *
@@ -358,7 +321,7 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function getKigyoTenpo(): string
     {
-        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI;
     }
 
     /**
@@ -369,14 +332,10 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -387,7 +346,6 @@ class Tmfm70Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 

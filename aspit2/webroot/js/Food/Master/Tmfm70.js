@@ -9,9 +9,6 @@
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerTenpoSetting: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「仕入先ユーザ参照可能店舗設定」画面用JavaScriptファイル
  *
@@ -44,7 +41,6 @@ let dfd_tenpo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -128,7 +124,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asStartPagination_loadTenpoSettingMeisai(this, "allToggleOn");
                 break;
             case "loadTenpoSettingMeisai_allToggleOff":
-            case "loadTenpoSettingMeisai_bottom_allToggleOn":
+            case "loadTenpoSettingMeisai_bottom_allToggleOff":
                 //全件選択解除（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "allToggleOff");
                 break;
@@ -136,11 +132,13 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadTenpoSettingMeisai_bottom_toggleOn":
                 //ページ内全選択（店舗設定明細部）
                 $(layerForm_loadTenpoSetting).find(".check").prop("checked", true);
+                $(".tenpo-color").removeClass("tenpo-color").addClass("checked-color");
                 break;
             case "loadTenpoSettingMeisai_toggleOff":
             case "loadTenpoSettingMeisai_bottom_toggleOff":
                 //ページ内全選択解除（店舗設定明細部）
                 $(layerForm_loadTenpoSetting).find(".check").prop("checked", false);
+                $(".checked-color").removeClass("checked-color").addClass("tenpo-color");
                 break;
             case "actionUpdate_loadTenpoSetting":
                 //更新（店舗設定明細部）
@@ -162,7 +160,7 @@ function afOnloadOnce() { // jshint ignore:line
             "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
         };
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, "", "", true);
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, null, null, true);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -265,7 +263,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerTenpoSetting,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerTenpoSetting").removeClass("display-none");
     }
     aspit.closeLoadingWait();
 }
@@ -360,7 +358,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadUserMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadUserMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -388,7 +385,7 @@ function asOnClick_loadUserMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadUserMeisai() {
-//会員様CD：コードチェック(8,0)
+    //会員様CD：コードチェック(8,0)
     let $userIdFrom = $("#userIdFrom");
     let $userIdTo = $("#userIdTo");
     if (!aspit.validateHankaku($userIdFrom, "会員様コード", 8)) {
@@ -560,14 +557,9 @@ function asOnClick_loadLayerTenpoSetting(userId) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerTenpoSetting(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage_loadLayerTenpoSetting();
     $("#layerLevel1Container").empty();
@@ -623,7 +615,6 @@ function asHideMainMessage_loadLayerTenpoSetting() {
  */
 function asOnClick_loadTenpoSettingMeisai() {
     asHideMainMessage_loadLayerTenpoSetting();
-    //TODO：aspit.scrollTop() と afValidate_loadTenpoSettingMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -752,7 +743,6 @@ function as_loadTenpoSettingMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_updateRecords() {
     asHideMainMessage_loadLayerTenpoSetting();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 

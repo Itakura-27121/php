@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -47,7 +46,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadTenpoSetting', 'type' => 'post']); ?>
-    <div id="flexbox-bottom">
+    <div id="toggle_checkbox" class="flexbox-flex-start">
         <div id="loadTenpoSettingMeisai_allToggleOn" class="toggle-checkbox-button text-button">全件選択</div>
         <div id="loadTenpoSettingMeisai_allToggleOff" class="toggle-checkbox-button text-button">全件選択解除</div>
         <div id="loadTenpoSettingMeisai_toggleOn" class="toggle-checkbox-button text-button">ページ内全選択</div>
@@ -115,7 +114,7 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
-    <div id="footer_flexbox-bottom">
+    <div id="toggle_checkbox_bottom" class="flexbox-flex-start">
         <div id="footer_loadTenpoSettingMeisai_allToggleOn" class="toggle-checkbox-button text-button">全件選択</div>
         <div id="footer_loadTenpoSettingMeisai_allToggleOff" class="toggle-checkbox-button text-button">全件選択解除</div>
         <div id="footer_loadTenpoSettingMeisai_toggleOn" class="toggle-checkbox-button text-button">ページ内全選択</div>
