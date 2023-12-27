@@ -8,6 +8,7 @@
 /*global URL_LOAD_TENPO_SETTING_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerTenpoSetting: false */
+/*global isChoai: false */
 
 /**
  * 「仕入先ユーザ参照可能店舗設定」画面用JavaScriptファイル
@@ -629,7 +630,8 @@ function asOnClick_loadTenpoSettingMeisai() {
     aspit.saveCookie("pageLimit_layer", $(layerForm_loadLayerTenpoSetting.pageLimit).val());
 
     //検索実行
-    const xMergeData = [{"name": "isChoai", "value": isChoai}];
+
+    const xMergeData = [{"name": "isChoai", "value": isChoai ? 1 : 0}];
     as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadLayerTenpoSetting, xMergeData, null));
 }
 

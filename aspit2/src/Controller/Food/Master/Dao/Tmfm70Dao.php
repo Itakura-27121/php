@@ -36,11 +36,8 @@ class Tmfm70Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等のメソッド群
-
-    //endregion
-
     //region ワークテーブル(WTM_仕入先ユーザ参照可能店舗設定_ユーザ明細)の操作関連のメソッド群
+
     /**
      * ワークテーブル(WTM_仕入先ユーザ参照可能店舗設定_ユーザ明細)登録処理。
      *
@@ -108,14 +105,20 @@ SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,99999 AS [行番号]
-,[ﾕｰｻﾞID]
-,[ﾕｰｻﾞ名]
-,[店舗CD]
-,[店舗名称]
-,[企業名称]
+,[M_ユーザ].[ﾕｰｻﾞID]
+,[M_ユーザ].[ﾕｰｻﾞ名]
+, CASE WHEN (SELECT [M_仕入先].[営業所無しユーザ全営業所操作フラグ]
+            FROM [M_仕入先]
+            WHERE [M_仕入先].[仕入先CD] = [M_ユーザ].[企業CD]) = 1
+            AND [M_ユーザ].[店舗CD] = 0
+        THEN 9999
+        ELSE [M_ユーザ].[店舗CD]
+    END AS [店舗CD]
+,[M_ユーザ].[店舗名称]
+,[M_ユーザ].[企業名称]
  FROM [M_ユーザ] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
-    AND [利用者区分] = 2
+ WHERE [M_ユーザ].[企業CD] = :kigyoCode
+    AND [M_ユーザ].[利用者区分] = 2
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -208,8 +211,6 @@ SQL;
         }
         $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
         $sql = str_replace($search, $replace, $sql);
-        $sql .= ' ORDER BY [行番号] ';
-
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -431,7 +432,7 @@ SQL;
         //---------------------------------------------------------
 
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
-        if ($criteria['isChoai'] === "true") {
+        if ($criteria['isChoai']) {
             //帳合仕入先用
             $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ')';
         } else {
@@ -442,7 +443,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['isChoai'] === "true") {
+        if ($criteria['isChoai']) {
             //帳合仕入先用
             //抽出店舗
             $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
