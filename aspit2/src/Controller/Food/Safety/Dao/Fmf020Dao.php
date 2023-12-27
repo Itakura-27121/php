@@ -5433,23 +5433,122 @@ SQL;
             return;
         }
 
-        //SQL構築
-        $sql = <<<SQL
-MERGE INTO [M_FDB商品関連_企業_承認前] AS [MAIN] USING (
+        if ($toTableType === self::FDB_TABLE_TYPE_SHONIN) {
+            //・[M_FDB商品関連_企業]のキー項目以外はそのままで複写する
+            //SQL構築
+            $sql = <<<SQL
+INSERT INTO [M_FDB商品関連_企業_承認前] (
+ [承認依頼ID]
+,[業者CD]
+,[企業CD]
+,[業者食材CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ITFコード]
+,[FDBFLG]
+,[TBLFLG]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ )
+SELECT
+ :requestId AS [承認依頼ID]
+,[業者CD]
+,[企業CD]
+,[業者食材CD]
+,:makerCode
+,:makerPrivateCode
+,:commonShohinCode
+,:itfCode
+,[FDBFLG]
+,[TBLFLG]
+,:userId
+,:updateDateTime
+ FROM [M_FDB商品関連_企業]
+ WHERE [業者CD] = :shiiresakiCode
+ AND [企業CD] = :kigyoCode
+ AND [業者食材CD] = :shiiresakiShokuzaiCode
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('requestId', $toCriteria['approvedRequestId']);
+            $stmt->bindStrValue('makerCode', $toCriteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $toCriteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $toCriteria['commonShohinCode']);
+            $stmt->bindStrValue('itfCode', $requestData['choiceItfCode']);
+            $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $toCriteria['createDateTime']);
+            $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+            //INSERT実行
+            $count = $stmt->executeSql();
+
+            //・関連付けされてない場合、企業登録商品として新規登録
+            if ($count === 0) {
+                //SQL構築
+                $sql = <<<SQL
+INSERT INTO [M_FDB商品関連_企業_承認前] (
+ [承認依頼ID]
+,[業者CD]
+,[企業CD]
+,[業者食材CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ITFコード]
+,[FDBFLG]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ ) VALUES (
+ :requestId
+,:shiiresakiCode
+,:kigyoCode
+,:shiiresakiShokuzaiCode
+,:makerCode
+,:makerPrivateCode
+,:commonShohinCode
+,:itfCode
+,0
+,:userId
+,:updateDateTime
+ )
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('requestId', $toCriteria['approvedRequestId']);
+                $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+                $stmt->bindStrValue('makerCode', $toCriteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $toCriteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $toCriteria['commonShohinCode']);
+                $stmt->bindStrValue('itfCode', $requestData['choiceItfCode']);
+                $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+                $stmt->bindStrValue('updateDateTime', $toCriteria['createDateTime']);
+                //INSERT実行
+                $stmt->executeSql();
+            }
+        } else {
+            //・[M_FDB商品関連_企業]の更新また登録
+            //SQL構築
+            $sql = <<<SQL
+MERGE INTO [M_FDB商品関連_企業] AS [MAIN] USING (
  SELECT
  :shiiresakiCode AS [業者CD]
 ,:kigyoCode AS [企業CD]
 ,:shiiresakiShokuzaiCode AS [業者食材CD]
-,:requestId AS [承認依頼ID]
  ) AS [SUB] ON (
      [SUB].[業者CD] = [MAIN].[業者CD]
  AND [SUB].[企業CD] = [MAIN].[企業CD]
  AND [SUB].[業者食材CD] = [MAIN].[業者食材CD]
- AND [SUB].[承認依頼ID] = [MAIN].[承認依頼ID]
  )
  WHEN MATCHED THEN
  UPDATE SET
- [ITFコード] = :itfCode_1
+ [メーカーコード] = :makerCode_1
+,[メーカープライベートコード] = :makerPrivateCode_1
+,[共通商品コード] = :commonShohinCode_1
+,[ITFコード] = :itfCode_1
 ,[ﾕｰｻﾞID] = :userId_1
 ,[更新日付] = :updateDateTime_1
  WHEN NOT MATCHED THEN
@@ -5457,7 +5556,6 @@ MERGE INTO [M_FDB商品関連_企業_承認前] AS [MAIN] USING (
  [業者CD]
 ,[企業CD]
 ,[業者食材CD]
-,[承認依頼ID]
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
@@ -5469,10 +5567,9 @@ MERGE INTO [M_FDB商品関連_企業_承認前] AS [MAIN] USING (
  [SUB].[業者CD]
 ,[SUB].[企業CD]
 ,[SUB].[業者食材CD]
-,[SUB].[承認依頼ID]
-,:makerCode
-,:makerPrivateCode
-,:commonShohinCode
+,:makerCode_2
+,:makerPrivateCode_2
+,:commonShohinCode_2
 ,:itfCode_2
 ,0
 ,:userId_2
@@ -5480,33 +5577,26 @@ MERGE INTO [M_FDB商品関連_企業_承認前] AS [MAIN] USING (
  )
 ;
 SQL;
-        //・登録先が承認前ではない場合、[M_FDB商品関連_企業]に登録する。
-        if ($toTableType !== self::FDB_TABLE_TYPE_SHONIN) {
-            $sql = str_replace('[M_FDB商品関連_企業_承認前]', '[M_FDB商品関連_企業]', $sql);
-            $sql = str_replace(',:requestId AS [承認依頼ID]', '', $sql);
-            $sql = str_replace('AND [SUB].[承認依頼ID] = [MAIN].[承認依頼ID]', '', $sql);
-            $sql = str_replace(',[承認依頼ID]', '', $sql);
-            $sql = str_replace(',[SUB].[承認依頼ID]', '', $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+            $stmt->bindStrValue('makerCode_1', $toCriteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode_1', $toCriteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode_1', $toCriteria['commonShohinCode']);
+            $stmt->bindStrValue('itfCode_1', $requestData['choiceItfCode']);
+            $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
+            $stmt->bindStrValue('updateDateTime_1', $toCriteria['createDateTime']);
+            $stmt->bindStrValue('makerCode_2', $toCriteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode_2', $toCriteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode_2', $toCriteria['commonShohinCode']);
+            $stmt->bindStrValue('itfCode_2', $requestData['choiceItfCode']);
+            $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
+            $stmt->bindStrValue('updateDateTime_2', $toCriteria['createDateTime']);
+            //UPDATE実行
+            $stmt->executeSql();
         }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
-        if ($toTableType === self::FDB_TABLE_TYPE_SHONIN) {
-            $stmt->bindIntValue('requestId', $toCriteria['approvedRequestId']);
-        }
-        $stmt->bindStrValue('makerCode', $toCriteria['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $toCriteria['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $toCriteria['commonShohinCode']);
-        $stmt->bindStrValue('itfCode_1', $requestData['choiceItfCode']);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDateTime_1', $toCriteria['createDateTime']);
-        $stmt->bindStrValue('itfCode_2', $requestData['choiceItfCode']);
-        $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDateTime_2', $toCriteria['createDateTime']);
-        //UPDATE実行
-        $stmt->executeSql();
     }
 
     //endregion
@@ -7085,7 +7175,10 @@ MERGE INTO [M_FDB商品関連_企業] AS [MAIN] USING (
  )
  WHEN MATCHED THEN
  UPDATE SET
- [ITFコード] = [SUB].[ITFコード]
+ [メーカーコード] = [SUB].[メーカーコード]
+,[メーカープライベートコード] = [SUB].[メーカープライベートコード]
+,[共通商品コード] = [SUB].[共通商品コード]
+,[ITFコード] = [SUB].[ITFコード]
 ,[ﾕｰｻﾞID] = :userId_1
 ,[更新日付] = :updateDateTime_1
  WHEN NOT MATCHED THEN
