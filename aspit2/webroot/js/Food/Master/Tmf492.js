@@ -38,6 +38,13 @@ function afOnloadOnce() { // jshint ignore:line
     if (!$("#defaultSetTable").length) {
         return false;
     }
+    if (isChoai) {
+        //帳合先専用ﾓｼﾞｭｰﾙの場合、店舗毎単価ダウンロード出力項目設定を表示
+        $("#defaultSetTable").hide();
+        $("#settingTable").hide();
+        $("#defaultSetTablePerTenpo").show();
+        $("#settingTablePerTenpo").show();
+    }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し

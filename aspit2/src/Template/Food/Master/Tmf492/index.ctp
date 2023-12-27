@@ -151,7 +151,7 @@ $formatStringFunc = function (string $format) use ($formatList): string {
                     <?php endforeach; ?>
                     </tbody>
                 </table>
-                <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+                <?php if ($isDisplayPerTenpoDownloadButton or $isChoai): /* 店舗毎単価テーブル */ ?>
                     <table id="defaultSetTablePerTenpo" class="criteria-table">
                         <thead>
                         <tr>
