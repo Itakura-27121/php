@@ -21,15 +21,6 @@ use App\Common\Item\PagingItem;
 /**
  * 「仕入先ユーザ参照可能店舗設定」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
@@ -126,7 +117,7 @@ SELECT
  WHERE [企業CD] = :kigyoCode
     AND [利用者区分] = 2
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
+
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -416,8 +407,8 @@ FROM
     (SELECT
         [M_店舗].[企業CD]
         , [M_企業].[企業名称] AS [企業名称]
-        , [店舗CD]
-        , [店舗名称]
+        , [M_店舗].[店舗CD]
+        , [M_店舗].[店舗名称]
     FROM
         [M_店舗]
     INNER JOIN [M_企業]
@@ -440,7 +431,7 @@ SQL;
         //---------------------------------------------------------
 
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
-        if ($criteria['isChoai']) {
+        if ($criteria['isChoai'] === "true") {
             //帳合仕入先用
             $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ')';
         } else {
@@ -451,7 +442,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['isChoai']) {
+        if ($criteria['isChoai'] === "true") {
             //帳合仕入先用
             //抽出店舗
             $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());

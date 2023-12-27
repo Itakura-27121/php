@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var string        $userId
  * @version  Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerTenpoSetting">
@@ -45,7 +44,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">営業所名</td>
                     <td colspan="3">
-                        <?= ($userData['営業所名'] == null) ? 営業所なし : h($userData['営業所名']); ?>
+                        <?= ($userData['営業所名'] == null) ? '営業所なし' : h($userData['営業所名']); ?>
                         <?= $this->AspitFood->hidden('eigyosho', ['value' => h($userData['営業所CD'])]); ?>
                     </td>
                 </tr>

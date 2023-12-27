@@ -44,7 +44,9 @@
 
 /*region loadUserMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai,
+#headerArea_loadUserMeisai,
+#footerArea_loadUserMeisai {
     width: 850px;
 }
 
@@ -122,13 +124,9 @@
 /*endregion*/
 
 /*region loadTenpoSettingMeisai用 */
-#footer_flexbox-bottom,
-#flexbox-bottom {
-    display: flex;
-}
 
-div#headerArea_loadTenpoSettingMeisai,
-div#footer_loadTenpoSettingMeisai {
+#headerArea_loadTenpoSettingMeisai,
+#footer_loadTenpoSettingMeisai {
     margin: 10px;
 }
 
