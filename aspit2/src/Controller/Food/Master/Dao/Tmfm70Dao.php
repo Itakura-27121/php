@@ -107,16 +107,15 @@ SELECT
 ,99999 AS [行番号]
 ,[M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[ﾕｰｻﾞ名]
-, CASE WHEN (SELECT [M_仕入先].[営業所無しユーザ全営業所操作フラグ]
-            FROM [M_仕入先]
-            WHERE [M_仕入先].[仕入先CD] = [M_ユーザ].[企業CD]) = 1
-            AND [M_ユーザ].[店舗CD] = 0
-        THEN 9999
-        ELSE [M_ユーザ].[店舗CD]
-    END AS [店舗CD]
+, CASE WHEN [M_ユーザ].[店舗CD] = 0 AND [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1
+  THEN 9999
+  ELSE [M_ユーザ].[店舗CD]
+  END AS [店舗CD]
 ,[M_ユーザ].[店舗名称]
 ,[M_ユーザ].[企業名称]
  FROM [M_ユーザ] WITH(NOLOCK)
+ INNER JOIN [M_仕入先]
+    ON [M_仕入先].[仕入先CD] = [M_ユーザ].[企業CD]
  WHERE [M_ユーザ].[企業CD] = :kigyoCode
     AND [M_ユーザ].[利用者区分] = 2
 SQL;

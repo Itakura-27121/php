@@ -42,9 +42,7 @@ use App\View\AspitFoodView;
                         <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
                     </td>
                     <td class="eigyosho-code">
-                        <?php if (($row['店舗CD'] == 0) or ($row['店舗CD'] == 9999)): ?>
-
-                        <?php else: ?>
+                        <?php if (($row['店舗CD'] > 0 && $row['店舗CD'] < 9999)): ?>
                             <?= h($row['店舗CD']); ?>
                         <?php endif; ?>
                     </td>
