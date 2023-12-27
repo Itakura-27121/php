@@ -67,9 +67,9 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?= $this->AspitFood->hidden('rowNumber_' . $key, ['value' => h($row['行番号'])]); ?>
-                <tr class=<?= $row['参照可能'] ? 'checked-color' : 'tenpo-color' ?> id=<?= "row_" + $row['店舗CD'] ?>>
+                <tr class=<?= $row['参照可能'] ? 'checked-color' : 'tenpo-color' ?> id="row_<?= $row['店舗CD'] ?>">
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能'], 'data-row-id' => "row_" + $row['店舗CD']]); ?>
+                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能'], 'data-row-id' => "row_" . $row['店舗CD']]); ?>
                     </td>
                     <td class="tenpo-code">
                         <?= h($row['店舗CD']) ?>

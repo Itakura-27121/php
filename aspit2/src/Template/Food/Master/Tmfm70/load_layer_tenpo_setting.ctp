@@ -20,8 +20,8 @@ use App\View\AspitFoodView;
 <div id="layerContainer_loadLayerTenpoSetting">
     <div class="flexbox-space-between">
         <div>
-            <div class="title-main">仕入先ユーザ参照可能店舗設定</div>
-            <div class="title-sub">仕入先ユーザ毎に参照可能な店舗を設定します</div>
+            <div class="title-main">ユーザ参照可能店舗設定</div>
+            <div class="title-sub">ユーザ毎に参照可能な店舗を設定します</div>
         </div>
         <div>
             <div id="actionCloseLayer_loadLayerTenpoSetting" class="layer-closer-1 layer-close-button text-button">
