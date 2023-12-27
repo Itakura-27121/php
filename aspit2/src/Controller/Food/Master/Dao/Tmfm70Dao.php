@@ -431,7 +431,7 @@ SQL;
         //---------------------------------------------------------
 
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD)";
-        if ($criteria['isChoai']) {
+        if ($criteria['isChoai'] === "true") {
             //帳合仕入先用
             $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ')';
         } else {
@@ -442,7 +442,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($criteria['isChoai']) {
+        if ($criteria['isChoai'] === "true") {
             //帳合仕入先用
             //抽出店舗
             $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
