@@ -387,6 +387,7 @@ SELECT
 ,[MNT_業者食材一覧表示項目_PHP].[表示順] AS 表示順
  FROM [MNT_業者食材一覧表示項目_PHP] WITH(NOLOCK)
  WHERE [MNT_業者食材一覧表示項目_PHP].[帳合先項目] = 1
+ ORDER BY [MNT_業者食材一覧表示項目_PHP].[帳合先表示順]
 SQL;
 
         //プリペアドステートメント
@@ -676,6 +677,7 @@ INSERT INTO [WM_業者食材一覧]
     ,[削除予定日付]
     ,[承認区分]
     ,[ｽﾃｰﾀｽ]
+    ,[仕入先略称]
     ,[仕入先CD]
     ,[食材ID]
     ,[仕入先食材CD]
@@ -879,6 +881,7 @@ SQLPARTS;
      WHEN 3 THEN 3
      ELSE 0
      END AS ｽﾃｰﾀｽ
+    ,[M_仕入先].[仕入先略称]
     ,[M_業者企業食材].[業者CD] AS 仕入先CD
     ,[M_業者企業食材].[食材ID]
     ,[M_業者企業食材].[業者食材CD] AS 仕入先食材CD
@@ -1294,6 +1297,8 @@ SQLPARTS;
         $sql .= <<<SQLPARTS
     LEFT JOIN [M_企業] WITH(NOLOCK)
            ON [M_企業].[企業CD] = [M_業者企業食材].[企業CD]
+    INNER JOIN [M_仕入先]
+      ON [M_仕入先].[仕入先CD] = [M_業者企業食材].[業者CD]
     LEFT JOIN [M_単位]
       AS 単価単位 WITH(NOLOCK)
       ON 単価単位.[単位CD] = [M_業者企業食材].[業者単価単位]
@@ -2175,6 +2180,7 @@ SELECT
 ,[削除予定日付]
 ,[確認ﾌﾗｸﾞ]
 ,[ｽﾃｰﾀｽ]
+,[仕入先略称]
 ,[仕入先CD]
 ,[食材ID]
 ,[仕入先食材CD]
