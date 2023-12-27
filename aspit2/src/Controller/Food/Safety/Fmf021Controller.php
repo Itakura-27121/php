@@ -41,7 +41,7 @@ class Fmf021Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.19';
+    const REVISION = '23.9.19a';
     //endregion
 
     /** @var string FCMode。 */
