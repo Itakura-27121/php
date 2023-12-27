@@ -1065,7 +1065,7 @@ SQL;
         //[WM_FDB商品情報条件設定_項目設定_DL用]の登録
         if ($criteria['requiredItemCondition'] !== '0') {
             // 必須項目一覧の取得
-            $requiredItemList = $this->selectRequiredItemList($criteria['kigyo-requiredItem'] !== '-1', $criteria['kigyo-requiredItem']);
+            $requiredItemList = $this->selectRequiredItemList($criteria['kigyo-requiredItem']);
 
             if ($requiredItemList) {
                 //SQL構築
@@ -1084,7 +1084,7 @@ VALUES ('', '', 0, 0, 0, 0, '')
 SQL;
                 $parameterInfoList = new ParameterInfoList();
                 $sqlPart = '';
-                $targetKigyoCode = $workUserType === UserType::SHIIRE ? (int)$criteria['kigyo'] : 0;
+                $targetKigyoCode = $workUserType === UserType::SHIIRE ? (int)$criteria['kigyo-requiredItem'] : 0;
                 switch ($workUserType) {
                     case UserType::SHIIRE:
                         $userType = 3;
@@ -1131,11 +1131,10 @@ SQL;
      * 必須項目一覧の取得処理
      *
      * @return array 必須項目リスト
-     * @param bool $anotherCheckFlg true:検索条件で自社以外の必須項目が選択されている false:されていない
-     * @param string $targetKigyoCode 検索条件.必須項目絞込の企業or仕入先セレクト
+     * @param string $targetKigyoCode 検索条件.必須項目絞込用の企業CD(仕入先ログオン時) or 仕入先CD(メーカーログオン時)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectRequiredItemList(bool $anotherCheckFlg, string $targetKigyoCode):array
+    private function selectRequiredItemList(string $targetKigyoCode):array
     {
         $aspitSession = $this->getAspitSession();
         $comCode = $aspitSession->workComCode();
@@ -1159,7 +1158,7 @@ WHERE
 SQL;
 
         // 「自社」以外が選択されている場合
-        if ($anotherCheckFlg) {
+        if ($targetKigyoCode !== '-1') {
             switch ($aspitSession->workUserType()) {
                 case UserType::SHIIRE:
                     $targetKigyoKubun = 3;
