@@ -77,6 +77,9 @@ class Tmf492Controller extends BaseAspitMasterController
             $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
             $PerTenpoDlSetting = $settingList['店舗毎単価項目設定'] > 0;
 
+            // 帳合先専用ﾓｼﾞｭｰﾙ判定
+            $isChoai = $this->isChoai();
+
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
             if (!$showTable_All) {
@@ -115,7 +118,7 @@ class Tmf492Controller extends BaseAspitMasterController
 
             $showTable_All_PerTenpo = [];
             $showTable_Setting_PerTenpo = [];
-            if ($isDisplayPerTenpoDownloadButton) {
+            if ($isDisplayPerTenpoDownloadButton or $isChoai) {
                 //店舗毎単価のすべての表示項目の取得
                 $showTable_All_PerTenpo = $dao->selectShowTable_All_PerTenpo();
                 if ($PerTenpoDlSetting) {
@@ -149,9 +152,10 @@ class Tmf492Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE', 'tmf492', 'update');
             $this->addJsStringParameter('VIEW_MODE', $settingList['項目設定'] ? 'edit' : 'show');
             $this->addJsStringParameter('VIEW_MODE_PER_TENPO', $settingList['店舗毎単価項目設定'] ? 'edit' : 'show');
+            $this->addJsBoolParameter('IS_CHOAI', $isChoai);
 
             //・画面固有View変数の初期化
-            $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'isDisplayPerTenpoDownloadButton'));
+            $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'isDisplayPerTenpoDownloadButton', 'isChoai'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf492Controller->index：設定画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');

@@ -5,6 +5,7 @@
 /*global openTmf210Form: false */
 /*global meisaiForm: false */
 /*global downloadFileForm: false */
+/*global isChoai: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_CANCEL_DELETE: false */
 /*global URL_UPDATE_CONFIRM: false */
@@ -111,7 +112,8 @@ function afOnloadOnce() { // jshint ignore:line
                 //ダウンロード出力項目設定
                 if (afConfirmForPageClosing()) {
                     if (isChoai) {
-                        toTmf492Form.querySelector("input[name='isChoai']").value = "true";
+                        toTmf492Form.querySelector("input[name='isChoai']").value = "1";
+                        toTmf492Form.action = "/aspit2/food/master/tmf492?isChoai=1";
                     }
                     toTmf492Form.submit();
                 }
