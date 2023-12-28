@@ -5,6 +5,7 @@
 /*global openTmf210Form: false */
 /*global updateForm: false */
 /*global updateFormPerTenpo: false */
+/*global isChoai: false */
 /*global URL_UPDATE: false */
 /*global VIEW_MODE: false */
 /*global VIEW_MODE_PER_TENPO: false */
@@ -37,6 +38,13 @@ function afOnloadOnce() { // jshint ignore:line
     if (!$("#defaultSetTable").length) {
         return false;
     }
+    if (isChoai) {
+        //帳合先専用ﾓｼﾞｭｰﾙの場合、店舗毎単価ダウンロード出力項目設定を表示
+        $("#defaultSetTable").hide();
+        $("#settingTable").hide();
+        $("#defaultSetTablePerTenpo").show();
+        $("#settingTablePerTenpo").show();
+    }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
@@ -47,6 +55,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandBackToIndex":
                 //検索画面に戻る
                 if (afConfirmForPageClosing()) {
+                    if (isChoai) {
+                        toTmf490Form.querySelector("input[name='isChoai']").value = "1";
+                        toTmf490Form.action = "/aspit2/food/master/tmf490?isChoai=1";
+                    }
                     toTmf490Form.submit();
                 }
                 break;

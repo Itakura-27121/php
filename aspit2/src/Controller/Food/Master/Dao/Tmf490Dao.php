@@ -69,7 +69,7 @@ class Tmf490Dao extends BaseAspitFoodDao
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
- *
+ 1
  FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
  WHERE [帳合仕入先CD] = :shiiresakiCode
 SQL;
@@ -367,36 +367,6 @@ SQL;
     }
 
     /**
-     * 表示項目設定の取得（帳合先専用ﾓｼﾞｭｰﾙ）
-     *
-     * @return array 項目
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectShowTable_choai(): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [MNT_業者食材一覧表示項目_PHP].[項目ID]
-,[MNT_業者食材一覧表示項目_PHP].[TBL項目名]
-,[MNT_業者食材一覧表示項目_PHP].[表示項目名]
-,[MNT_業者食材一覧表示項目_PHP].[選択必須項目区分]
-,[MNT_業者食材一覧表示項目_PHP].[項目説明ID]
-,[MNT_業者食材一覧表示項目_PHP].[表示固定区分]
-,[MNT_業者食材一覧表示項目_PHP].[出力ﾌｫｰﾏｯﾄ]
-,[MNT_業者食材一覧表示項目_PHP].[表示順] AS 表示順
- FROM [MNT_業者食材一覧表示項目_PHP] WITH(NOLOCK)
- WHERE [MNT_業者食材一覧表示項目_PHP].[帳合先項目] = 1
- ORDER BY [MNT_業者食材一覧表示項目_PHP].[帳合先表示順]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
      * 表示項目設定の取得（標準設定）
      *
      * @param array  $settingList 表示制御用の設定リスト
@@ -418,46 +388,57 @@ SELECT
 ,標準設定.[出力ﾌｫｰﾏｯﾄ]
 ,標準設定.[表示順] AS 表示順
  FROM [MNT_業者食材一覧表示項目_PHP] AS 標準設定 WITH(NOLOCK)
+SQL;
+        if ($mode === 'choai') {
+            $sql .= <<<SQLPARTS
+ WHERE 標準設定.帳合先項目 = 1
+ ORDER BY 標準設定.帳合先表示順
+SQLPARTS;
+        } else {
+            $sql .= <<<SQLPARTS
  WHERE 標準設定.[表示区分] IN (1, :displayKubun)
  AND 標準設定.[表示対象区分] IN (0, :displayTargetKubun)
  AND 標準設定.[表示順] > 0
-SQL;
-        // 発注コントロールデータによる項目の表示
-        if ($settingList['発注ｺﾝﾄﾛｰﾙ有無'] === '0') {
-            $sql .= '  AND 標準設定.[特別項目] = 0';
-        }
-        // 取引設定マスタからN価を使用する設定か取得
-        if ($settingList['N価使用'] === '0') {
-            $sql .= '  AND 標準設定.[N価項目] = 0';
-        }
-        // FDB使用区分による項目の表示制御を設定
-        if ($settingList['FDB加入区分'] === '0') {
-            $sql .= '  AND 標準設定.[FDB項目] = 0';
-        }
-        // 食材承認ルート使用有無区分 = 0 の場合
-        if ($settingList['食材承認ルート使用有無区分'] === '0') {
-            $sql .= '  AND 標準設定.[食材承認ﾙｰﾄ項目] = 0';
-        }
-        // 新消費税区分使用ﾌﾗｸﾞ = 0 の場合
-        if ($settingList['新消費税区分使用ﾌﾗｸﾞ'] === '0') {
-            $sql .= '  AND 標準設定.[新消費税区分項目] = 0';
-        }
-        // 伝票明細入力対象使用ﾌﾗｸﾞ = 0 の場合
-        if ($settingList['伝票明細入力対象使用ﾌﾗｸﾞ'] === '0') {
-            $sql .= '  AND 標準設定.[伝票明細入力項目] = 0';
-        }
-        $sql .= ' ORDER BY 標準設定.[表示順],標準設定.[項目ID]';
+SQLPARTS;
+            // 発注コントロールデータによる項目の表示
+            if ($settingList['発注ｺﾝﾄﾛｰﾙ有無'] === '0') {
+                $sql .= '  AND 標準設定.[特別項目] = 0';
+            }
+            // 取引設定マスタからN価を使用する設定か取得
+            if ($settingList['N価使用'] === '0') {
+                $sql .= '  AND 標準設定.[N価項目] = 0';
+            }
+            // FDB使用区分による項目の表示制御を設定
+            if ($settingList['FDB加入区分'] === '0') {
+                $sql .= '  AND 標準設定.[FDB項目] = 0';
+            }
+            // 食材承認ルート使用有無区分 = 0 の場合
+            if ($settingList['食材承認ルート使用有無区分'] === '0') {
+                $sql .= '  AND 標準設定.[食材承認ﾙｰﾄ項目] = 0';
+            }
+            // 新消費税区分使用ﾌﾗｸﾞ = 0 の場合
+            if ($settingList['新消費税区分使用ﾌﾗｸﾞ'] === '0') {
+                $sql .= '  AND 標準設定.[新消費税区分項目] = 0';
+            }
+            // 伝票明細入力対象使用ﾌﾗｸﾞ = 0 の場合
+            if ($settingList['伝票明細入力対象使用ﾌﾗｸﾞ'] === '0') {
+                $sql .= '  AND 標準設定.[伝票明細入力項目] = 0';
+            }
+            $sql .= ' ORDER BY 標準設定.[表示順],標準設定.[項目ID]';
 
-        if ($mode === 'download') {
-            // DL出力項目設定の場合、抽出対象・抽出条件・ソートの全てで[表示順]に代わり、[DL表示順]を参照する
-            // ※抽出の項目名は「表示順」のまま
-            $sql = str_replace('標準設定.[表示順]', '標準設定.[DL表示順]', $sql);
+            if ($mode === 'download') {
+                // DL出力項目設定の場合、抽出対象・抽出条件・ソートの全てで[表示順]に代わり、[DL表示順]を参照する
+                // ※抽出の項目名は「表示順」のまま
+                $sql = str_replace('標準設定.[表示順]', '標準設定.[DL表示順]', $sql);
+            }
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('displayTargetKubun', $mode === 'download' ? 2 : 1);
-        $stmt->bindIntValue('displayKubun', $mode === 'download' ? 3 : 2);
+        if ($mode !== 'choai') {
+            $stmt->bindIntValue('displayTargetKubun', $mode === 'download' ? 2 : 1);
+            $stmt->bindIntValue('displayKubun', $mode === 'download' ? 3 : 2);
+        }
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -1449,28 +1430,28 @@ SQLPARTS;
 
 SQLPARTS;
         }
-        if ($isChoai) {
-            //内部結合して帳合に入る可能性のある食材のみ抽出する
-            $sql .= <<<SQLPARTS
-    INNER JOIN [M_ﾄｰﾎｰ食材店舗帳合先関連]
-        ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
-        AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
-SQLPARTS;
-            if ($perTenpoDlFlg) {
-                //さらに店舗情報を紐づける
-                $sql .= <<<SQLPARTS
-        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
-SQLPARTS;
-            }
-        }
 
         //---------------------------
         // ここから WHERE 句
         //---------------------------
         //以下WHERE句
         if ($isChoai) {
-            $sql .= ' WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode';
+            //帳合先専用ﾓｼﾞｭｰﾙ
+            $sql .= <<<SQLPARTS
+    WHERE EXISTS (
+        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
+        AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+    )
+SQLPARTS;
+            if (!$perTenpoDlFlg) {
+                //明細表示の場合は店舗CDの条件を外す
+                $sql = str_replace('AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]', '', $sql);
+            }
         } else {
+            //通常ﾓｼﾞｭｰﾙ
             $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
         }
 
@@ -1751,6 +1732,7 @@ SQLPARTS;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         if ($isChoai) {
+            //帳合先専用ﾓｼﾞｭｰﾙの場合
             $stmt->bindStrValue('createDateTime_2', $createDateTime);
         }
         //--------------------
