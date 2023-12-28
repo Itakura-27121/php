@@ -540,7 +540,7 @@ SELECT DISTINCT [M_FDB商品関連].[業者食材CD]
   AND [メーカーコード] = :makerCode
   AND [メーカープライベートコード] = :makerPrivateCode
   AND [共通商品コード] = :commonShohinCode
-  ORDER BY [企業CD]
+  ORDER BY [企業CD] DESC
  ) AS [SUB]
  ON [SUB].[業者CD] = [M_FDB商品関連].[業者CD]
  AND [SUB].[企業CD] = [M_FDB商品関連].[企業CD]
