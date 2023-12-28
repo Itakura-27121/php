@@ -5316,12 +5316,15 @@ DELETE FROM [M_履歴_FDB公開商品設定]
  AND [メーカープライベートコード] = :makerPrivateCode_1
  AND [共通商品コード] = :commonShohinCode_1
  AND [変更日付] NOT IN (
+  SELECT :updateDateTime_1 AS [変更日付]
+  UNION
   SELECT DISTINCT TOP (:keepCount) [変更日付]
   FROM [M_履歴_FDB商品情報_商品基本他]
   WHERE [業者CD] = :comCode_2
   AND [メーカーコード] = :makerCode_2
   AND [メーカープライベートコード] = :makerPrivateCode_2
   AND [共通商品コード] = :commonShohinCode_2
+  AND [変更日付] <> :updateDateTime_2
   ORDER BY [変更日付] DESC
  )
 SQL;
@@ -5334,16 +5337,18 @@ SQL;
                 }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('keepCount', $keepCount);
+                $stmt->bindIntValue('keepCount', $keepCount - 1);
                 $stmt->bindIntValue('shiiresakiCode_1', $mainCriteria['shiiresakiCode']);
                 $stmt->bindIntValue('gyoshaCode_1', $mainCriteria['gyoshaCode']);
                 $stmt->bindStrValue('makerCode_1', $mainCriteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
+                $stmt->bindStrValue('updateDateTime_1', $mainCriteria['createDateTime']);
                 $stmt->bindIntValue('comCode_2', $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? $mainCriteria['kigyoCode'] : $mainCriteria['gyoshaCode']);
                 $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
+                $stmt->bindStrValue('updateDateTime_2', $mainCriteria['createDateTime']);
                 //DELETE実行
                 $stmt->executeSql();
             }
@@ -5471,12 +5476,15 @@ DELETE FROM [M_履歴_FDBﾒｰｶｰ登録商品]
  AND [メーカープライベートコード] = :makerPrivateCode_1
  AND [共通商品コード] = :commonShohinCode_1
  AND [変更日付] NOT IN (
+  SELECT :updateDateTime_1 AS [変更日付]
+  UNION
   SELECT DISTINCT TOP (:keepCount) [変更日付]
   FROM [M_履歴_FDB商品情報_商品基本他]
   WHERE [業者CD] = :comCode_2
   AND [メーカーコード] = :makerCode_2
   AND [メーカープライベートコード] = :makerPrivateCode_2
   AND [共通商品コード] = :commonShohinCode_2
+  AND [変更日付] <> :updateDateTime_2
   ORDER BY [変更日付] DESC
  )
 SQL;
@@ -5486,15 +5494,17 @@ SQL;
                 }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('keepCount', $keepCount);
+                $stmt->bindIntValue('keepCount', $keepCount - 1);
                 $stmt->bindIntValue('aspitMakerCode_1', $mainCriteria['aspitMakerCode']);
                 $stmt->bindStrValue('makerCode_1', $mainCriteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
+                $stmt->bindStrValue('updateDateTime_1', $mainCriteria['createDateTime']);
                 $stmt->bindIntValue('comCode_2', $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? $mainCriteria['kigyoCode'] : $mainCriteria['gyoshaCode']);
                 $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
+                $stmt->bindStrValue('updateDateTime_2', $mainCriteria['createDateTime']);
                 //DELETE実行
                 $stmt->executeSql();
             }
