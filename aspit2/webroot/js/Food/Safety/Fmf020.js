@@ -1039,6 +1039,9 @@ function asOnClick_deleteItf() {
         .then((() => {
             return (vJson) => {
                 const $select = $("#itfCodeList");
+                //コマンドリストの初期化
+                asInitialize_commandList();
+
                 as_controlSelectbox($select, vJson.itfCodeList);
 
                 if ($select.children().length > 0) {
@@ -1046,8 +1049,6 @@ function asOnClick_deleteItf() {
                     asOnChange_itfCodeList();
                 } else {
                     $(inputForm.hidDeleteItfCode).val("");
-                    //コマンドリストの初期化
-                    asInitialize_commandList();
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
                 }
@@ -1120,6 +1121,9 @@ function asOnClick_deleteUchiwake() {
         .then((() => {
             return (vJson) => {
                 const $select = $("#uchiwakeCodeList");
+                //コマンドリストの初期化
+                asInitialize_commandList();
+
                 as_controlSelectbox($select, vJson.uchiwakeCodeList);
 
                 if ($select.children().length > 0) {
@@ -1127,8 +1131,6 @@ function asOnClick_deleteUchiwake() {
                     asOnChange_uchiwakeCodeList();
                 } else {
                     $(inputForm.hidDeleteUchiwakeCode).val("");
-                    //コマンドリストの初期化
-                    asInitialize_commandList();
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
                 }
@@ -3937,10 +3939,10 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                // 待ち合わせ（初回は5秒）
+                // 待ち合わせ（初回は7秒）
                 setTimeout(() => {
                     as_waitDownload(json);
-                }, 5000);
+                }, 7000);
             } else {
                 $("#messageContainer_loadOutputLayer").removeClass("display-none");
                 $("#messageText_loadOutputLayer").html(aspit.lfToBr(getAspitMessage(CODE_DB_ERROR)));

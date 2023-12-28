@@ -227,6 +227,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・モジュール区分
             $requestData['moduleKubun'] = $dao->selectModuleKubun();
 
+            //・レシピマスタ遷移用の業者食材CD
+            $requestData['shokuzaiCodeAsRecipe'] = $dao->selectShiiresakiShokuzaiCodeAsRecipe($requestData);
+
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
 
