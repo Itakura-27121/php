@@ -14,8 +14,9 @@ use App\View\AspitFoodView;
  * @var string        $program_css
  * @var bool          $isDisplayPerTenpoDownloadButton
  * @var bool          $isChoai
- * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 吉村
- * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 吉村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 ?>
 <!DOCTYPE html>
