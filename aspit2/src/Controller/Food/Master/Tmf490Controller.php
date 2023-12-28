@@ -679,12 +679,12 @@ MESSAGE
     {
         $this->logger->operation('アップロードフォームHTML読み込み処理');
         //iFrame専用の共通初期化処理を実施
-
+        $isChoai = ($_GET['isChoai'] === "1");
         $dao = new Tmf490Dao($this);
         $settingList = $dao->selectDisplaySetting('view');
         $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
         //・画面固有View変数の初期化
-        $this->set(compact('isDisplayPerTenpoDownloadButton'));
+        $this->set(compact('isDisplayPerTenpoDownloadButton', 'isChoai'));
 
         $this->initializeForIFrame();
     }

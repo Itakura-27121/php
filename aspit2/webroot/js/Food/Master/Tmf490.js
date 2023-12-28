@@ -1390,7 +1390,12 @@ function asInitialize_iFrameUpload(iFrame) {
 
     // <iframe>の中へアップロードフォームをロードする
     $(document).ready(function () {
-        $("#iframeUpload").attr("src", URL_UPLOAD_FORM);
+        if (isChoai) {
+            //帳合先専用ﾓｼﾞｭｰﾙの場合GETパラメータを渡す
+            $("#iframeUpload").attr("src", URL_UPLOAD_FORM + "?isChoai=1");
+        } else {
+            $("#iframeUpload").attr("src", URL_UPLOAD_FORM);
+        }
     });
 }
 
