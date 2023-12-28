@@ -295,7 +295,6 @@ class Fmf240Controller extends BaseAspitSafetyController
             'status'           => '',
             'shoninStatus'     => '',
             'shoninRoute'      => '',
-            'comName'          => '',
             'shohinName'       => '',
             'makerPrivateCode' => '',
             'commonShohinCode' => '',
