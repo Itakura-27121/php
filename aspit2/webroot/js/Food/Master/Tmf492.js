@@ -75,6 +75,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandConfigureDownloadOutputItem":
                 //ダウンロード出力項目設定
                 if (afConfirmForPageClosing()) {
+                    if (isChoai) {
+                        toTmf492Form.querySelector("input[name='isChoai']").value = "1";
+                        toTmf492Form.action = "/aspit2/food/master/tmf492?isChoai=1";
+                    }
                     toTmf492Form.submit();
                 }
                 break;

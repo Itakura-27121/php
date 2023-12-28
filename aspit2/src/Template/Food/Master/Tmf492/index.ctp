@@ -51,7 +51,9 @@ $formatStringFunc = function (string $format) use ($formatList): string {
 <!--コマンドリスト（左側）-->
 <li id="commandBackToIndex" class="text-button command-button">検索画面に戻る</li>
 <li id="commandInsertNewData" class="text-button command-button">新規登録</li>
-<li id="commandConfigureDisplayItem" class="text-button command-button">表示項目<br>設定</li>
+<?php if (!$isChoai): ?>
+    <li id="commandConfigureDisplayItem" class="text-button command-button">表示項目<br>設定</li>
+<?php endif; ?>
 <li id="commandConfigureDownloadOutputItem" class="text-button command-button">ﾀﾞｳﾝﾛｰﾄﾞ<br>出力項目<br>設定</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -650,4 +652,5 @@ $formatStringFunc = function (string $format) use ($formatList): string {
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf491Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf491', 'prefix' => 'food/master', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf492Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf492', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="isChoai">
 <?= $this->AspitFood->formEnd(); ?>
