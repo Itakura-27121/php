@@ -409,6 +409,7 @@ function afOnloadOnce() { // jshint ignore:line
         }
     };
     //受注仕入先・受注営業所セレクト用
+    const $juchuShiiresaki = $("#juchuShiiresaki");
     if (isKigyo) {
         dfd_juchuShiiresaki = aspit.createDummyDeferred();
         dfd_juchuEigyosho = aspit.createDummyDeferred();
@@ -421,7 +422,7 @@ function afOnloadOnce() { // jshint ignore:line
                 value: "0", text: "選択無し"
             }]);
             const juchuEigyoshoCriteriaFactory = function () {
-                return {"isChoai": 1, "shiiresakiCode": $("#juchuShiiresaki").val()};
+                return {"isChoai": 1, "shiiresakiCode": $juchuShiiresaki.val()};
             };
             dfd_juchuEigyosho = aspit.createSelectboxDeferred("eigyosho", "#juchuEigyosho", "code", "name", juchuEigyoshoCriteriaFactory, DEFAULT_JUCHU_EIGYOSHO_CODE, false, [{
                 value: "-1", text: "選択無し"
@@ -604,7 +605,15 @@ function afOnloadOnce() { // jshint ignore:line
                     aspit.setFocus($shiiresaki);
                     return false;
                 }
-
+            } else {
+                if (isChoai) {
+                    shiiresakiCode = $juchuShiiresaki.val() - 0;
+                    if (!shiiresakiCode) {
+                        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "受注仕入先名"));
+                        aspit.setFocus($juchuShiiresaki);
+                        return false;
+                    }
+                }
             }
             //・店舗CD
             let tenpoCode = 0;
