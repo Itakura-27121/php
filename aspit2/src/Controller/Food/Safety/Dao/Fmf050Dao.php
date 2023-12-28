@@ -1186,26 +1186,26 @@ SQL;
                 if ($comType === UserType::HONBU) {
                     $subQuery .= <<< PARTS
 SELECT
-[M_企業].[企業CD]
+    [M_企業].[企業CD]
 FROM
-[M_企業選択] WITH (NOLOCK)
-LEFT JOIN [M_企業] WITH (NOLOCK)
-    ON [M_企業選択].[企業CD] = [M_企業].[企業CD]
-LEFT JOIN [M_企業修正] WITH (NOLOCK)
-    ON [M_企業].[企業CD] = [M_企業修正].[企業CD]
+    [M_企業選択] WITH (NOLOCK)
+    LEFT JOIN [M_企業] WITH (NOLOCK)
+        ON [M_企業選択].[企業CD] = [M_企業].[企業CD]
+    LEFT JOIN [M_企業修正] WITH (NOLOCK)
+        ON [M_企業].[企業CD] = [M_企業修正].[企業CD]
 WHERE
-[M_企業選択].[仕入先CD] = :comCode
-AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
+    [M_企業選択].[仕入先CD] = :comCode
+    AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
 PARTS;
                 } else {
                     // メーカーログオン時に「全ての仕入先」を選択している場合
                     $subQuery .= <<< PARTS
 SELECT
-[関連仕入先CD]
+    [関連仕入先CD]
 FROM
-[M_ﾒｰｶｰ仕入先] WITH (NOLOCK)
+    [M_ﾒｰｶｰ仕入先] WITH (NOLOCK)
 WHERE
-[ASPITﾒｰｶｰCD] = :comCode
+    [ASPITﾒｰｶｰCD] = :comCode
 PARTS;
                 }
                 $subQuery .= ')';
