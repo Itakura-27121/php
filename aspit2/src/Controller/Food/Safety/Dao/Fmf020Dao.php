@@ -962,8 +962,8 @@ SELECT
     WHERE [企業CD] = :workComCode_2
     AND [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
     AND [項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
-    AND [FC区分] IN (0, :fcKubun_2)
-    AND ISNULL([PB/NB分類ｺｰﾄﾞ], '') IN ('', '9', :shohinKubun_2)
+    AND [FC区分] IN (9, :fcKubun_2)
+    AND [PB/NB分類ｺｰﾄﾞ] IN ('9', :shohinKubun_2)
  ) THEN 1 ELSE 0 END AS 非公開項目
  FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
@@ -980,8 +980,8 @@ SQL;
     WHERE [企業CD] = :workComCode_2
     AND [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
     AND [項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
-    AND [FC区分] IN (0, :fcKubun_2)
-    AND ISNULL([PB/NB分類ｺｰﾄﾞ], '') IN ('', '9', :shohinKubun_2)
+    AND [FC区分] IN (9, :fcKubun_2)
+    AND [PB/NB分類ｺｰﾄﾞ] IN ('9', :shohinKubun_2)
  ) THEN 1 ELSE 0 END AS 非公開項目
 PARTS;
             $replace = <<<PARTS
@@ -1004,7 +1004,7 @@ PARTS;
         if ($this->notEmpty($criteria)) {
             $stmt->bindIntValue('workComCode_2', $aspitSession->workComCode());
             $stmt->bindIntValue('fcKubun_2', $criteria['fcKubun']);
-            $stmt->bindIntValue('shohinKubun_2', $criteria['shohinKubun']);
+            $stmt->bindStrValue('shohinKubun_2', $criteria['shohinKubun']);
         }
         //複数項目取得
         return $stmt->selectArrayData();
