@@ -528,12 +528,23 @@ PARTS;
         //・[M_FDB商品関連]から業者食材CDを取得
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT [業者食材CD]
+SELECT DISTINCT [M_FDB商品関連].[業者食材CD]
  FROM [M_FDB商品関連] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ INNER JOIN (
+  SELECT TOP 1
+   [業者CD]
+  ,[企業CD]
+  ,[業者食材CD]
+  FROM [M_FDB商品関連] WITH(NOLOCK)
+  WHERE [企業CD] IN (0, :workComCode)
+  AND [メーカーコード] = :makerCode
+  AND [メーカープライベートコード] = :makerPrivateCode
+  AND [共通商品コード] = :commonShohinCode
+  ORDER BY [企業CD]
+ ) AS [SUB]
+ ON [SUB].[業者CD] = [M_FDB商品関連].[業者CD]
+ AND [SUB].[企業CD] = [M_FDB商品関連].[企業CD]
+ AND [SUB].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
  AND EXISTS (
   SELECT *
   FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
