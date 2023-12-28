@@ -1621,6 +1621,7 @@ SELECT
      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
      ELSE NULL END AS [承認担当承認ルートCD]
     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
+    ,[M_FDB商品情報_承認履歴].[承認段階]
      FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
      INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
      ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
@@ -1640,6 +1641,7 @@ SQL;
   WHERE [企業CD] = [M_FDB承認ルート].[企業CD]
   AND [利用者区分] = [M_FDB承認ルート].[利用者区分]
   AND [承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+  AND [承認段階] = [承認担当].[承認段階]
   AND [承認ユーザID] = :logonUserId
  )
 PARTS;
