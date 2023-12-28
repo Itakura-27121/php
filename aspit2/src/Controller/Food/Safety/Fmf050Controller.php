@@ -141,7 +141,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             // 栄養成分一覧の取得
             $nutritionList = $dao->selectNutritionList();
             // ﾒｰｶｰ仕入先の取得(メーカーログオン時のみ使用)
-            $makerShiiresakiList = [-1 => '自社', 0 => '全ての仕入先'];
+            $makerShiiresakiList = ['*' => '自社', 0 => '全ての仕入先'];
             $makerShiiresakiList += $dao->selectMakerShiiresakiList();
             // 必須項目絞込の選択肢
             $requiredItemConditionList = [0 => '指定無し',
@@ -320,7 +320,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
             'requiredItemCondition'     => '0',
-            'kigyo-requiredItem'        => '-1',
+            'kigyo-requiredItem'        => '*',
         ];
         $dao = new Fmf050Dao($this);
         $shoriId = '';
@@ -496,7 +496,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
             'requiredItemCondition'     => '0',
-            'kigyo-requiredItem'        => '-1',
+            'kigyo-requiredItem'        => '*',
         ];
         $dao = new Fmf050Dao($this);
         $shoriId = '';

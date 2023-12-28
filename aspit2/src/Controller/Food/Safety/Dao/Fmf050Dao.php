@@ -671,7 +671,7 @@ SQL;
         //必須項目_一部
         $stmt->bindIntValue('RequiredItem_part', $criteria['requiredItemCondition'] === '2' ? 1 : 0);
         //必須項目_取引先
-        if ($criteria['requiredItemCondition'] !== '0' && $criteria['kigyo-requiredItem'] !== '-1') {
+        if ($criteria['requiredItemCondition'] !== '0' && $criteria['kigyo-requiredItem'] !== '*') {
             $stmt->bindIntValue('RequiredItem_torihikisaki', 1);
         } else {
             $stmt->bindIntValue('RequiredItem_torihikisaki', 0);
@@ -1084,17 +1084,23 @@ VALUES ('', '', 0, 0, 0, 0, '')
 SQL;
                 $parameterInfoList = new ParameterInfoList();
                 $sqlPart = '';
-                $targetKigyoCode = $workUserType === UserType::SHIIRE ? (int)$criteria['kigyo-requiredItem'] : 0;
-                switch ($workUserType) {
-                    case UserType::SHIIRE:
-                        $userType = 3;
-                        break;
-                    case UserType::MAKER:
-                        $userType = 2;
-                        break;
-                    default:
-                        $userType = 0;
+
+                if ($criteria['kigyo-requiredItem'] === '*') {
+                    // 自社の場合は自社の利用者区分をセット
+                    $userType = $workUserType === UserType::TENPO ? UserType::HONBU : $workUserType;
+                } else {
+                    if ($workUserType === UserType::SHIIRE) {
+                        // 仕入先
+                        $userType = UserType::HONBU;
+                    } else {
+                        // メーカー
+                        $userType = UserType::SHIIRE;
+                    }
                 }
+
+                $targetKigyoCode = $criteria['kigyo-requiredItem'] === '*' ?
+                    $this->getAspitSession()->workComCode() : $criteria['kigyo-requiredItem'];
+
                 foreach ($requiredItemList as $key => $data) {
                     if ($key !== 0) {
                         $sqlPart .= ',';
@@ -1137,8 +1143,8 @@ SQL;
     private function selectRequiredItemList(string $targetKigyoCode):array
     {
         $aspitSession = $this->getAspitSession();
-        $comCode = $aspitSession->workComCode();
 
+        //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
     [M_FDBﾏｽﾀ項目名管理].[登録ﾃｰﾌﾞﾙ名] + '.[' + [M_FDBﾏｽﾀ項目名管理].[項目名] + ']' AS [登録ﾃｰﾌﾞﾙ+項目名]
@@ -1157,23 +1163,27 @@ WHERE
     AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :comCode
 SQL;
 
-        // 「自社」以外が選択されている場合
-        if ($targetKigyoCode !== '-1') {
-            switch ($aspitSession->workUserType()) {
-                case UserType::SHIIRE:
-                    $targetKigyoKubun = 3;
-                    break;
-                case UserType::MAKER:
-                    $targetKigyoKubun = 2;
-                    break;
-                default:
-                    $targetKigyoKubun = 0;
-            }
+        switch ($aspitSession->workUserType()) {
+            case UserType::SHIIRE:
+                $comType = UserType::HONBU;
+                break;
+            case UserType::MAKER:
+                $comType = UserType::SHIIRE;
+                break;
+            default:
+                $comType = '0';
+        }
 
-            if ($targetKigyoCode === '0') {
+        switch ($targetKigyoCode) {
+            case '*':
+                // 「自社」の場合
+                $comType = $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType();
+                $comCode = $aspitSession->workComCode();
+                break;
+            case '0':
                 // 仕入先ログオン時「全ての企業」or メーカーログオン時「全ての仕入先」を選択している場合
                 $subQuery = ' AND [M_FDB商品情報条件設定_必須項目].[企業CD] IN (';
-                if ($targetKigyoKubun === 3) {
+                if ($comType === UserType::HONBU) {
                     $subQuery .= <<< PARTS
 SELECT
     [M_企業].[企業CD]
@@ -1200,14 +1210,13 @@ PARTS;
                 }
                 $subQuery .= ')';
                 $sql = str_replace('AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :comCode', $subQuery, $sql);
-            } else {
-                // 特定の企業名称（仕入先ログオン時）や仕入先名称（メーカーログオン時）を選択している場合
+                $comCode = $aspitSession->workComCode();
+                break;
+            default:
+                // 特定の企業or仕入先を選択している場合
                 $comCode = $targetKigyoCode;
-            }
-            $comType = $targetKigyoKubun;
-        } else {
-            $comType = $aspitSession->workUserType() !== UserType::TENPO ? $aspitSession->workUserType() : 3;
         }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('comType', $comType);

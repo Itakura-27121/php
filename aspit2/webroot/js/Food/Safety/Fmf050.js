@@ -616,7 +616,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //「アレルゲンコンタミを含む」チェックボックスの表示制御
-    $(document).on("change", "#allergenSelect", asControlAllergenContamination);
+    $(document).on("change", "#allergenSelect",asControlAllergenContamination);
 
     //仕入実績期間のラジオボタンによる表示制御
     $(document).on("change","[name=shiireAchievementsKbn]:checked",asControlShiireLabel);
@@ -1000,7 +1000,7 @@ function asControlAllergenContamination() {
  *
  */
 function asSetKigyoSelectBox() {
-    let xOption = "<option value=\"-1\">自社</option>";
+    let xOption = "<option value=\"*\">自社</option>";
     $("#kigyo-requiredItem").append(xOption);
     $("#kigyo option").each(function() {
         xOption = "<option value=\"" + $(this).val() + "\">" + $(this).text() + "</option>";
