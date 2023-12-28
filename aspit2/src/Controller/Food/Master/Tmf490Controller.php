@@ -713,10 +713,8 @@ MESSAGE
                 if (!file_exists($uploadFolder)) {
                     mkdir($uploadFolder, 0777, TRUE);
                 }
-                $settingList = $dao->selectDisplaySetting('view');
-                $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
                 $requestData = $this->request->getData();
-                if ($isDisplayPerTenpoDownloadButton) {
+                if ($requestData['fileKbn']) {
                     $fileKbn = (int)$requestData['fileKbn'];
                 } else {
                     $fileKbn = 1;
