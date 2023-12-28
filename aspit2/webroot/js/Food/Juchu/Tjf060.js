@@ -940,9 +940,9 @@ function asInitialize(vResetFlg) {
     //セレクトボックス初期化処理
     $("#kigyo, #shiiresaki, #tenpo, #bumon, #kamoku, #shiiresakiDeliveryPattern, #eigyosho, #juchuShiiresaki, #juchuEigyosho").empty();
     if (isKigyo) {
-        // 仕入先、科目
-        // 仕入先 -> 店舗、配送パターン
-        // 店舗   -> 部門
+        // 仕入先 -> 店舗 -> 部門、
+        //       -> 仕入先配送パターン、
+        // 科目
         jQuery.when(dfd_shiiresaki()
             .then(function () {
                 return jQuery.when(dfd_tenpo().then(dfd_bumon), dfd_shiiresakiDeliveryPattern());
@@ -952,24 +952,24 @@ function asInitialize(vResetFlg) {
             })
             .always(aspit.closeLoadingWait);
     } else {
-        // 企業 -> 店舗、科目、仕入先配送パターン、発注グループ使用判定
-        // 店舗 -> 部門、受注仕入先
+        // 企業 -> 店舗 -> 部門、
+        //     -> 科目、
+        //     -> 仕入先配送パターン、
+        //     -> 発注グループ使用判定 -> 営業所
         // 受注仕入先 -> 受注営業所
-        // 発注グループ使用判定 -> 営業所
-        dfd_kigyo()
-            .then(() => jQuery.when(
-                dfd_tenpo().then(() => jQuery.when(
-                    dfd_bumon(),
-                    dfd_juchuShiiresaki().then(dfd_juchuEigyosho)
-                )),
-                dfd_kamoku(),
-                dfd_shiiresakiDeliveryPattern(),
-                dfd_useHacchuGroup().then(dfd_eigyoshoCell)
-            ))
-            .fail(function () {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            })
-            .always(aspit.closeLoadingWait);
+        jQuery.when(
+            dfd_kigyo()
+                .then(() => jQuery.when(
+                        dfd_tenpo().then(dfd_bumon),
+                        dfd_kamoku(),
+                        dfd_shiiresakiDeliveryPattern(),
+                        dfd_useHacchuGroup().then(dfd_eigyoshoCell)
+                    )
+                ),
+            dfd_juchuShiiresaki().then(dfd_juchuEigyosho)
+        ).fail(() => {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
     }
 }
 
@@ -1720,18 +1720,15 @@ function asChange_kigyo(vObj) {
     aspit.openLoadingWait();
     const $kigyo = $(vObj);
     const $tenpo = $("#tenpo");
-    // 企業 -> 店舗、科目、仕入先配送パターン、発注グループ使用判定
-    // 店舗 -> 部門、受注仕入先
-    // 受注仕入先 -> 受注営業所
-    // 発注グループ使用判定 -> 営業所
+    // 企業 -> 店舗 -> 部門、
+    //             -> 店舗変更時処理、
+    //     -> 科目、
+    //     -> 仕入先配送パターン、
+    //     -> 発注グループ使用判定 -> 営業所
     jQuery.when(
         dfd_tenpo().then(() => jQuery.when(
                 dfd_bumon(),
-                dfd_juchuShiiresaki().then(() => jQuery.when(
-                        dfd_juchuEigyosho(),
-                        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj)
-                    )
-                )
+                asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj)
             )
         ),
         dfd_kamoku(),
@@ -1755,6 +1752,9 @@ function asChange_shiiresaki(vObj) {
     aspit.openLoadingWait();
     const $shiiresaki = $("#shiiresaki");
     const $tenpo = $("#tenpo");
+    // 仕入先 -> 店舗 -> 部門、
+    //              -> 仕入先変更時処理、
+    //       -> 仕入先配送パターン
     jQuery.when(
         dfd_tenpo().then(() => jQuery.when(
                 dfd_bumon(),
@@ -1781,15 +1781,11 @@ function asChange_tenpo(vObj) {
     const $kigyo = $("#kigyo");
     const $shiiresaki = $("#shiiresaki");
     const $tenpo = $(vObj);
-    // 店舗 -> 部門、受注仕入先、店舗変更時処理
-    // 受注仕入先 -> 受注営業所
+    // 店舗 -> 部門、
+    //        店舗変更時処理
     jQuery.when(
         dfd_bumon(),
-        dfd_juchuShiiresaki().then(jQuery.when(
-                dfd_juchuEigyosho(),
-                asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
-            )
-        )
+        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
     ).fail(function () {
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     }).always(aspit.closeLoadingWait);
@@ -1807,6 +1803,7 @@ function asChange_juchuShiiresaki(vObj) {
 
     aspit.openLoadingWait();
     // 受注仕入先 -> 受注営業所
+    //          -> 仕入先変更時処理
     jQuery.when(
         dfd_juchuEigyosho(),
         asGet_settingListByKigyoAndShiiresakiAndTenpo($("#kigyo").val(), $(vObj).val(), $("#tenpo").val(), vObj)
