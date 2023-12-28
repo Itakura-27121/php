@@ -331,14 +331,14 @@ SQL;
         $sql = <<<SQL
 SELECT MAX([承認依頼ID])
 FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
-WHERE [業者CD] = :gyoshaCode
+WHERE [業者CD] = :comCode
 AND [メーカーコード] = :makerCode
 AND [メーカープライベートコード] = :makerPrivateCode
 AND [共通商品コード] = :commonShohinCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('comCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -613,7 +613,7 @@ SQL;
      */
     public function selectExistShoninUseFlg(): bool
     {
-        return $this->selectFdbShoninBase()['承認機能利用フラグ'] === '1';
+        return ($this->selectFdbShoninBase()['承認機能利用フラグ'] === '1');
     }
 
     /**
@@ -1777,7 +1777,7 @@ PARTS;
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
                 $criteria['approvedRequestId'] = $requestData['approvedRequestId'];
-                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
+                $criteria['gyoshaCode'] = $this->selectComCodeByUnapproved((int)$requestData['approvedRequestId'])['comCode'];
                 $criteria['makerCode'] = $requestData['makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
