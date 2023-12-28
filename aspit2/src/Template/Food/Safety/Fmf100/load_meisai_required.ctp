@@ -39,42 +39,43 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="innerArea">
                         <div class="inner-border-box">
-                            <div><?= $this->AspitFood->checkbox('selectAll', ['id' => 'selectAll',]); ?>
-                                <label for="selectAll">全選択</label>
+                            <div class="buttonArea">
+                                <div id="toggleOn" class="normal-button text-button">全選択</div>
+                                <div id="toggleOff" class="normal-button text-button">全解除</div>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',
-                                                                                'checked' => $defaultData['初期表示_PITS項目'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_PITS項目'] === '1']); ?>
                                 <label for="pits">PITS項目</label>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'business_basic', 'value' => 'business_basic',
-                                                                                'checked' => $defaultData['初期表示_業務用商品_基本'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_業務用商品_基本'] === '1']); ?>
                                 <label for="business_basic">業務用商品（基本）</label>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'business_quality', 'value' => 'business_quality',
-                                                                                'checked' => $defaultData['初期表示_業務用商品_品質'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_業務用商品_品質'] === '1']); ?>
                                 <label for="business_quality">業務用商品（品質）</label>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'home_basic', 'value' => 'home_basic',
-                                                                                'checked' => $defaultData['初期表示_家庭用商品_基本'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_家庭用商品_基本'] === '1']); ?>
                                 <label for="home_basic">家庭用商品（基本）</label>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'home_quality', 'value' => 'home_quality',
-                                                                                'checked' => $defaultData['初期表示_家庭用商品_品質'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_家庭用商品_品質'] === '1']); ?>
                                 <label for="home_quality">家庭用商品（品質）</label>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'liquor_basic', 'value' => 'liquor_basic',
-                                                                                'checked' => $defaultData['初期表示_酒類_基本'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_酒類_基本'] === '1']); ?>
                                 <label for="liquor_basic">酒類（基本）</label>
                             </div>
                             <div class="padding-checkbox">
                                 <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'category_none', 'value' => 'category_none',
-                                                                                'checked' => $defaultData['初期表示_カテゴリーなし'] === "1"]); ?>
+                                                                                'checked' => $defaultData['初期表示_カテゴリーなし'] === '1']); ?>
                                 <label for="category_none">カテゴリーなし</label>
                             </div>
                         </div>
