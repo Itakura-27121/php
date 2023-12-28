@@ -189,7 +189,7 @@ use App\View\AspitFoodView;
                 <td class="cell-criteria-field return-moto-ym display-none">
                     <?php if ($requestMode->isEditHeader()): ?>
                         <?php $returnMotoDate = ($requestMode->isModify() && $headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
-                        <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate, []); ?>
+                        <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate); ?>
                     <?php else: ?>
                         <?php $returnMotoYM = date_create($headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
                         <span><?= h($returnMotoYM->format('Y年m月')); ?></span>
@@ -339,7 +339,7 @@ use App\View\AspitFoodView;
                     <?= h(Tjf060RequestData::formatDate($rangeYearList['nouhin']['date'])); ?>
                     <?= $this->AspitFood->hidden('nouhinDate', ['val' => $rangeYearList['nouhin']['date']]); ?>
                 <?php else: ?>
-                    <?= $this->AspitFood->nengappi('nouhinDate', $rangeYearList['nouhin']['minYear'], $rangeYearList['nouhin']['maxYear'], $rangeYearList['nouhin']['date'], []); ?>
+                    <?= $this->AspitFood->nengappi('nouhinDate', $rangeYearList['nouhin']['minYear'], $rangeYearList['nouhin']['maxYear'], $rangeYearList['nouhin']['date']); ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -350,7 +350,7 @@ use App\View\AspitFoodView;
                 data-seisan-shiire-date="<?= $headerData['仕入_精算仕入日']; ?>"><?= h($fixedSettingList['replaceUriageDate']); ?></td>
             <td id="uriageDateField" class="cell-criteria-field">
                 <?php if ($requestMode->isEditHeader()): ?>
-                    <?= $this->AspitFood->nengappi('uriageDate', $rangeYearList['uriage']['minYear'], $rangeYearList['uriage']['maxYear'], $rangeYearList['uriage']['date'], []); ?>
+                    <?= $this->AspitFood->nengappi('uriageDate', $rangeYearList['uriage']['minYear'], $rangeYearList['uriage']['maxYear'], $rangeYearList['uriage']['date']); ?>
                 <?php else: ?>
                     <?= h(Tjf060RequestData::formatDate($rangeYearList['uriage']['date'])); ?>
                     <?= $this->AspitFood->hidden('uriageDate', ['val' => $rangeYearList['uriage']['date']]); ?>
@@ -682,8 +682,8 @@ use App\View\AspitFoodView;
                 <div id="actionAddRow" class="action-button text-button">
                     追加食材選択
                     <?php $this->addSearchLayerList('shiiresakiShokuzai'); ?>
-                    <?= $this->AspitFood->hidden('shiiresakiShokuzai', []); ?>
-                    <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', []); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiShokuzai'); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiShokuzaiName'); ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -947,13 +947,13 @@ use App\View\AspitFoodView;
                             <span><?= Tjf060RequestData::formatBaika($meisaiData['仕入_仕入単価']); ?></span>
                         </div>
                         <div class="honbu-kingaku">
-                            <span><?= number_format($meisaiData['仕入_仕入金額'], 0); ?></span>
+                            <span><?= number_format($meisaiData['仕入_仕入金額']); ?></span>
                         </div>
                         <div class="tenpo-tanka <?= h($tenpoColumnClass); ?>">
                             <span><?= Tjf060RequestData::formatBaika($meisaiData['仕入_店舗仕入単価']); ?></span>
                         </div>
                         <div class="tenpo-kingaku <?= h($tenpoColumnClass); ?>">
-                            <span><?= number_format($meisaiData['仕入_店舗仕入金額'], 0); ?></span>
+                            <span><?= number_format($meisaiData['仕入_店舗仕入金額']); ?></span>
                         </div>
                     </td>
                 </tr>
