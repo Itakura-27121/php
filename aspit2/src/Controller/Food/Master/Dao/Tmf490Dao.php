@@ -69,7 +69,7 @@ class Tmf490Dao extends BaseAspitFoodDao
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
- 1
+ *
  FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
  WHERE [帳合仕入先CD] = :shiiresakiCode
 SQL;
