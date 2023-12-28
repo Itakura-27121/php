@@ -476,7 +476,7 @@ $formatStringFunc = function (string $format) use ($formatList): string {
             <?php endforeach; ?>
             </tbody>
         </table>
-        <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+        <?php if ($isDisplayPerTenpoDownloadButton or $isChoai): /* 店舗毎単価テーブル */ ?>
             <?php /* 「標準表示項目に戻す」用の非表示のバックアップ（左側） */ ?>
             <table id="defaultSetTablePerTenpoBackup" class="criteria-table">
                 <thead>
