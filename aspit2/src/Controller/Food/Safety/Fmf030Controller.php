@@ -335,6 +335,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                         'janCode'          => $shohinInfo[0]['共通商品コード'],
                         'itfCode'          => $shohinInfo[0]['ITFコード'],
                         'fdbFlg'           => $shohinInfo[0]['FDBFLG'],
+                        'kigyoShohinFlg'   => $shohinInfo[0]['企業商品フラグ'],
                     ];
 
                     $rowCount += $this->transaction(function () use ($dao, $resultArray) {
