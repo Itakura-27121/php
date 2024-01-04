@@ -264,7 +264,7 @@ function afOnloadOnce() { // jshint ignore:line
         const janCode = $(this).closest("tr").find("input[name='janCode']").val();
         const itfCode = $(this).closest("tr").find("input[name='itfCode']").val();
         const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
-        const kigyoShohinFlg = $(this).closest("tr").find("input[name='kigyoShohinFlg']").val();
+        const tblFlg = $(this).closest("tr").find("input[name='tblFlg']").val();
         const shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='shohinInfoGyoshaCode']").val();
 
         const xData = {
@@ -275,7 +275,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": "",
             "hidePriceFlg": "",
-            "kigyoShohinFlg": kigyoShohinFlg,
+            "tblFlg": tblFlg,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
@@ -348,7 +348,7 @@ function afOnloadOnce() { // jshint ignore:line
         const makerPrivateCode = $("#makerPrivateCode_" + key).val();
         const janCode = $("#janCode_" + key).val();
         const fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
-        const kigyoShohinFlg = $("#kigyoShohinFlg_loadLayerShohinInfoSelect_" + key).val();
+        const tblFlg = $("#tblFlg_loadLayerShohinInfoSelect_" + key).val();
         const itfCodeList = itfCode.split(",");
         if (itfCodeList.length > 1) {
             const xMergeData = [
@@ -403,7 +403,7 @@ function afOnloadOnce() { // jshint ignore:line
                 ,
                 {"name": "shokuzaiKbn", "value": shokuzaiKbn}
                 ,
-                {"name": "kigyoShohinFlg", "value": kigyoShohinFlg}
+                {"name": "tblFlg", "value": tblFlg}
             ];
 
             asOnClick_updateRecords(xMergeData);
@@ -421,7 +421,7 @@ function afOnloadOnce() { // jshint ignore:line
         const hideQualityFlg = $("#hideQualityFlg_" + key).val();
         const hidePriceFlg = $("#hidePriceFlg_" + key).val();
         const shohinInfoGyoshaCode = $("#shohinInfoGyoshaCode_" + key).val();
-        const kigyoShohinFlg = $("#kigyoShohinFlg_loadLayerShohinInfoSelect_" + key).val();
+        const tblFlg = $("#tblFlg_loadLayerShohinInfoSelect_" + key).val();
 
         const xData = {
             "makerCode": makerCode,
@@ -432,7 +432,7 @@ function afOnloadOnce() { // jshint ignore:line
             "hideQualityFlg": hideQualityFlg,
             "hidePriceFlg": hidePriceFlg,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
-            "kigyoShohinFlg": kigyoShohinFlg,
+            "tblFlg": tblFlg,
         };
 
         asOnClick_openWindowFmf020(xData);
@@ -1640,7 +1640,7 @@ function asOnClick_openWindowFmf020(vData) {
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
 
-    if (vData.kigyoShohinFlg === "1") {
+    if (vData.tblFlg === "1") {
         // 企業登録商品
         openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
         openWindowFmf020Form.gyoshaCode.value = 0;

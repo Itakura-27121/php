@@ -1528,7 +1528,7 @@ SELECT
     AND [WM_FDB商品企業食材情報].[FDBFLG] = 0
     THEN 1
     ELSE 0
- END AS 企業商品フラグ
+ END AS 企業登録商品フラグ
 ,CASE
     WHEN [WM_FDB商品企業食材情報].[FDBFLG] = 1 THEN 0
     WHEN EXISTS (
@@ -1654,7 +1654,7 @@ SELECT
  , [WM_FDB商品情報].[FDBFLG]
  , [WM_FDB商品情報].[メーカー名]
  , [WM_FDB商品情報].[商品名]
- , CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 THEN [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] ELSE 0 END AS 企業商品フラグ
+ , CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 THEN [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] ELSE 0 END AS 企業登録商品フラグ
  , ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
@@ -2142,7 +2142,7 @@ SELECT
  , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'0') AS ITFコード
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[商品名・長], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'') AS ITF_Name
- , CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 THEN [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] ELSE 0 END AS 企業商品フラグ
+ , CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 THEN [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] ELSE 0 END AS 企業登録商品フラグ
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
@@ -2329,7 +2329,7 @@ SQL;
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
             $sql = str_replace(',[更新日付]', ', [更新日付], [TBLFLG]', $sql);
-            if ($requestData['kigyoShohinFlg'] === "1") {
+            if ($requestData['tblFlg'] === "1") {
                 //企業登録商品の場合、TBLFLGを1
                 $sql = str_replace(',:updateDateTime', ',:updateDateTime, 1', $sql);
             } else {
