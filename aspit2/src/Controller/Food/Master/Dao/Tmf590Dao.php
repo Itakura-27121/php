@@ -89,7 +89,6 @@ class Tmf590Dao extends BaseAspitFoodDao
     {
         //SQL構築
         //画面上での項目並びに準拠
-        //TODO 休出加算ありﾌﾗｸﾞを追加
         $sql = <<<SQL
 SELECT
   CASE WHEN ISNULL(M_勤怠基本.企業CD,0) = 0 THEN 1 ELSE 0 END AS 勤怠基本初期登録ﾌﾗｸﾞ --初期登録か判断(店舗設定などが可能か判断する)
@@ -168,6 +167,7 @@ SELECT
 , ISNULL(M_勤怠基本.月給変動単価算出区分,1) AS 月給変動単価算出区分
 , ISNULL(M_勤怠基本.時間外区分,1) AS 人件費計算対象時間外区分
 , ISNULL(M_勤怠基本.週40時間超過ﾌﾗｸﾞ,0) AS 人件費計算対象週40時間超過ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.休出加算ありﾌﾗｸﾞ,1) AS 週40時間計算対象休出加算ありﾌﾗｸﾞ
 , ISNULL(M_勤怠基本.深夜時間ﾌﾗｸﾞ,0) AS 人件費計算対象深夜時間ﾌﾗｸﾞ
 , ISNULL(M_勤怠基本.休日出勤ﾌﾗｸﾞ,0) AS 人件費計算対象休日出勤ﾌﾗｸﾞ
 , ISNULL(M_勤怠基本.欠勤適用ﾌﾗｸﾞ,0) AS 人件費計算対象欠勤適用ﾌﾗｸﾞ
@@ -336,7 +336,6 @@ SQL;
      */
     public function updateKintaiMaster(array $dataList): int
     {
-        //TODO 休出加算ありﾌﾗｸﾞを追加
         $sql = <<<SQL
 UPDATE M_勤怠基本
 SET
@@ -417,6 +416,7 @@ SET
   , 月給変動単価算出区分 = :salaryOfMonthTankaCalculate
   , 時間外区分 = :calculateTargetOvertimeWork
   , 週40時間超過ﾌﾗｸﾞ = :overtimeWork40HourOver
+  , 休出加算ありﾌﾗｸﾞ = :holidayShiftIn40Hour
   , 深夜時間ﾌﾗｸﾞ = :calculateTargetMidnightTime
   , 休日出勤ﾌﾗｸﾞ = :calculateTargetHolidayShift
   , 欠勤適用ﾌﾗｸﾞ = :calculateTargetAbsence
@@ -504,7 +504,6 @@ SQL;
      */
     public function insertKintaiMaster(array $dataList): int
     {
-        //TODO 休出加算ありﾌﾗｸﾞを追加
         $sql = <<<SQL
 INSERT INTO M_勤怠基本
 ( 企業CD
@@ -609,6 +608,7 @@ INSERT INTO M_勤怠基本
 , 月給変動単価算出区分
 , 時間外区分
 , 週40時間超過ﾌﾗｸﾞ
+, 休出加算ありﾌﾗｸﾞ
 , 深夜時間ﾌﾗｸﾞ
 , 休日出勤ﾌﾗｸﾞ
 , 欠勤適用ﾌﾗｸﾞ
@@ -780,6 +780,7 @@ VALUES(
   , :salaryOfMonthTankaCalculate
   , :calculateTargetOvertimeWork
   , :overtimeWork40HourOver
+  , :holidayShiftIn40Hour
   , :calculateTargetMidnightTime
   , :calculateTargetHolidayShift
   , :calculateTargetAbsence
@@ -951,6 +952,7 @@ SQL;
         $stmt->bindDecValue('salaryOfMonthTankaCalculate', $dataList['salaryOfMonthTankaCalculate']);
         $stmt->bindDecValue('calculateTargetOvertimeWork', $dataList['calculateTargetOvertimeWork']);
         $stmt->bindDecValue('overtimeWork40HourOver', $dataList['overtimeWork40HourOver']);
+        $stmt->bindDecValue('holidayShiftIn40Hour', $dataList['calculateTargetHolidayShift'] === '1' ? $dataList['holidayShiftIn40Hour'] : '1');
         $stmt->bindDecValue('calculateTargetMidnightTime', $dataList['calculateTargetMidnightTime']);
         $stmt->bindDecValue('calculateTargetHolidayShift', $dataList['calculateTargetHolidayShift']);
         $stmt->bindDecValue('calculateTargetAbsence', $dataList['calculateTargetAbsence']);
@@ -2383,7 +2385,7 @@ SQL;
             $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
             $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
             $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
-            //TODO 休出加算ありﾌﾗｸﾞ変更なし &&
+            $kintaiMasterDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ'] === $baseInformationDataList['holidayShiftIn40Hour'] &&
             $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
             $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
             $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
@@ -2433,7 +2435,7 @@ SQL;
             $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
             $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
             $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
-            //TODO 休出加算ありﾌﾗｸﾞ変更なし &&
+            $kintaiMasterDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ'] === $baseInformationDataList['holidayShiftIn40Hour'] &&
             $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
             $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
             $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
@@ -2479,7 +2481,7 @@ SQL;
             $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
             $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
             $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
-            //TODO 休出加算ありﾌﾗｸﾞ変更なし &&
+            $kintaiMasterDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ'] === $baseInformationDataList['holidayShiftIn40Hour'] &&
             $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
             $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
             $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
@@ -2614,7 +2616,7 @@ SQL;
             $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
             $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
             $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
-            //TODO 休出加算ありﾌﾗｸﾞ変更なし &&
+            $kintaiMasterDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ'] === $baseInformationDataList['holidayShiftIn40Hour'] &&
             $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
             $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
             $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
