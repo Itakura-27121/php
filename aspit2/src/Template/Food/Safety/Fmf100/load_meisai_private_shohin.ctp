@@ -44,7 +44,7 @@ use App\View\AspitFoodView;
                             追加
                         </div>
                         <span style="display:none;">済</span>
-                        <?= $this->AspitFood->hidden('gyoshaCode[]', ["value" => $row['業者CD']]); ?>
+                        <?= $this->AspitFood->hidden('shohinInfoGyoshaCode[]', ["value" => $row['商品情報業者CD']]); ?>
                         <?= $this->AspitFood->hidden('makerCode[]', ["value" => $row['メーカーコード']]); ?>
                         <?= $this->AspitFood->hidden('makerPrivateCode[]', ["value" => $row['メーカープライベートコード']]); ?>
                         <?= $this->AspitFood->hidden('commonShohinCode[]', ["value" => $row['共通商品コード']]); ?>

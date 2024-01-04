@@ -1347,7 +1347,7 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-    [業者CD]
+    [商品情報業者CD]
     , [メーカーコード]
     , [メーカープライベートコード]
     , [共通商品コード]
@@ -1590,17 +1590,17 @@ SQL;
     public function insertPrivateShohin(array $criteria, string $createDateTime): void
     {
         $recordList = [];
-        foreach ($criteria['gyoshaCode'] as $key => $value) {
+        foreach ($criteria['shohinInfoGyoshaCode'] as $key => $value) {
             $record = [
-                'kigyoCode'        => $this->getAspitSession()->workComCode(),
-                'targetTenpo'      => $criteria['targetTenpo'],
-                'kigyoEntryFlag'   => $criteria['kigyoEntryFlag'][$key],
-                'gyoshaCode'       => $value,
-                'makerCode'        => $criteria['makerCode'][$key],
-                'makerPrivateCode' => $criteria['makerPrivateCode'][$key],
-                'commonShohinCode' => $criteria['commonShohinCode'][$key],
-                'userId'           => $this->getAspitSession()->logonUserId(),
-                'createDateTime'   => $createDateTime,
+                'kigyoCode'            => $this->getAspitSession()->workComCode(),
+                'targetTenpo'          => $criteria['targetTenpo'],
+                'kigyoEntryFlag'       => $criteria['kigyoEntryFlag'][$key],
+                'shohinInfoGyoshaCode' => $value,
+                'makerCode'            => $criteria['makerCode'][$key],
+                'makerPrivateCode'     => $criteria['makerPrivateCode'][$key],
+                'commonShohinCode'     => $criteria['commonShohinCode'][$key],
+                'userId'               => $this->getAspitSession()->logonUserId(),
+                'createDateTime'       => $createDateTime,
             ];
             $recordList[] = $record;
         }
@@ -1633,25 +1633,25 @@ INSERT INTO [M_FDB商品情報条件設定_非公開商品]
 ,[更新日時]
 )
 VALUES
-(:kigyoCode,:targetTenpo,:kigyoEntryFlag,:gyoshaCode,:makerCode,:makerPrivateCode,:commonShohinCode,:userId,:createDateTime)
+(:kigyoCode,:targetTenpo,:kigyoEntryFlag,:shohinInfoGyoshaCode,:makerCode,:makerPrivateCode,:commonShohinCode,:userId,:createDateTime)
 SQL;
         foreach ($record250List as $record250) {
             $parameterInfoList = new ParameterInfoList();
             $valuesList = [];
             foreach ($record250 as $key => $record) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $valuesList[] = "(:kigyoCode_$suffix,:targetTenpo_$suffix,:kigyoEntryFlag_$suffix,:gyoshaCode_$suffix,:makerCode_$suffix,:makerPrivateCode_$suffix,:commonShohinCode_$suffix,:userId_$suffix,:createDateTime_$suffix)";
+                $valuesList[] = "(:kigyoCode_$suffix,:targetTenpo_$suffix,:kigyoEntryFlag_$suffix,:shohinInfoGyoshaCode_$suffix,:makerCode_$suffix,:makerPrivateCode_$suffix,:commonShohinCode_$suffix,:userId_$suffix,:createDateTime_$suffix)";
                 $parameterInfoList->addIntValue("kigyoCode_$suffix", $record['kigyoCode']);
                 $parameterInfoList->addIntValue("targetTenpo_$suffix", $record['targetTenpo']);
                 $parameterInfoList->addIntValue("kigyoEntryFlag_$suffix", $record['kigyoEntryFlag']);
-                $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
+                $parameterInfoList->addIntValue("shohinInfoGyoshaCode_$suffix", $record['shohinInfoGyoshaCode']);
                 $parameterInfoList->addStrValue("makerCode_$suffix", $record['makerCode']);
                 $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $record['makerPrivateCode']);
                 $parameterInfoList->addStrValue("commonShohinCode_$suffix", $record['commonShohinCode']);
                 $parameterInfoList->addStrValue("userId_$suffix", $record['userId']);
                 $parameterInfoList->addStrValue("createDateTime_$suffix", $record['createDateTime']);
             }
-            $sql = str_replace("(:kigyoCode,:targetTenpo,:kigyoEntryFlag,:gyoshaCode,:makerCode,:makerPrivateCode,:commonShohinCode,:userId,:createDateTime)", implode(',', $valuesList), $baseSql);
+            $sql = str_replace("(:kigyoCode,:targetTenpo,:kigyoEntryFlag,:shohinInfoGyoshaCode,:makerCode,:makerPrivateCode,:commonShohinCode,:userId,:createDateTime)", implode(',', $valuesList), $baseSql);
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
