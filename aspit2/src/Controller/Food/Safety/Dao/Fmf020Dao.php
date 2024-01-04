@@ -2701,13 +2701,15 @@ SQL;
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
         ];
         //・FDB情報を登録
-        $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+        $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
-        //・基本テーブルを登録（直前の登録処理で参照元が存在しない場合の対応）
-        $defaultCriteria = $toCriteria + [
-                'moduleKubun' => $requestData['moduleKubun'],
-            ];
-        $this->insertWorkDefaultFdbData($defaultCriteria, $makerInfo);
+        //・FDB情報を初期値で登録（直前の登録処理で参照元が存在しない場合の対応）
+        if ($count === 0) {
+            $insertValues = $toCriteria + [
+                    'moduleKubun' => $requestData['moduleKubun']
+                ];
+            $this->insertWorkFdbInfoAsDefaultValue($insertValues, $makerInfo);
+        }
 
         //・WM_FDB一時保存情報の登録
         if ($fromTableType === self::FDB_TABLE_TYPE_TEMP) {
@@ -2734,28 +2736,20 @@ SQL;
     }
 
     /**
-     * FDB情報ワーク（M_FDB商品情報_商品基本他）のレコード登録処理。
+     * 初期値でFDB情報ワーク登録処理。
      *
-     * @param array $criteria  抽出条件
-     * @param array $makerInfo メーカー情報
+     * @param array $insertValues 登録値
+     * @param array $makerInfo    メーカー情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkDefaultFdbData(array $criteria, array $makerInfo)
+    private function insertWorkFdbInfoAsDefaultValue(array $insertValues, array $makerInfo)
     {
-        $aspitSession = $this->getAspitSession();
+        $nowDate = date_create_immutable($insertValues['createDateTime'])->format(DateTimeUtility::DATE);
+        $gyoshaCode = $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $this->getAspitSession()->workComCode();
 
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
- SELECT
- :createDateTime_1 AS [作成日時]
-,:aspitId_1 AS [AspitId]
- ) AS SUB ON (
- SUB.[作成日時] = WM.[作成日時]
- AND SUB.[AspitId] = WM.[AspitId]
- )
- WHEN NOT MATCHED THEN
- INSERT (
+INSERT INTO [WM_FDB商品情報_商品基本他] (
  [作成日時]
 ,[AspitID]
 ,[メーカーコード区分]
@@ -2765,12 +2759,16 @@ MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
 ,[共通商品コード]
 ,[メーカー名（正式メーカー名）]
 ,[メーカー名（正式メーカーカナ名）]
+,[商品名－短縮メーカー名]
+,[商品カナ名－短縮メーカー名]
+,[同一JAN存在数]
+,[単品（個装）入数]
 ,[PB/NB分類コード]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 ) VALUES (
- :createDateTime_2
-,:aspitId_2
+ :createDateTime
+,:aspitId
 ,:makerCodeKubun
 ,:gyoshaCode
 ,:makerCode
@@ -2778,25 +2776,204 @@ MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
 ,''
 ,:makerName
 ,:makerKanaName
+,:shohinName
+,:shohinKanaName
+,1
+,1
 ,:moduleKubun
 ,:userId
 ,:updateDateTime
-);
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime_1', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_2', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
-        $stmt->bindIntValue('gyoshaCode', $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
         $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
         $stmt->bindStrValue('makerName', $makerInfo['ﾒｰｶｰ名称']);
         $stmt->bindStrValue('makerKanaName', $makerInfo['ﾒｰｶｰｶﾅ名称']);
-        $stmt->bindStrValue('moduleKubun', $criteria['moduleKubun']);
-        $stmt->bindStrValue('userId', $criteria['userId']);
-        $stmt->bindStrValue('updateDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('shohinName', $makerInfo['ﾒｰｶｰ略称']);
+        $stmt->bindStrValue('shohinKanaName', $makerInfo['ﾒｰｶｰ略称ｶﾅ名称']);
+        $stmt->bindStrValue('moduleKubun', $insertValues['moduleKubun']);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDB商品情報_品質一般] (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDB商品情報_品質詳細] (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[品質系・栄養情報の更新日]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,:updateDate
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('updateDate', $nowDate);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDB商品情報_価格他] (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[納価・条件情報の更新日]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,:updateDate
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('updateDate', $nowDate);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDB商品情報_表示2] (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDBASPIT使用期間] (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ASPIT使用開始日]
+,[ASPIT使用終了日]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,'0000/00/00'
+,'9999/99/99'
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
         //INSERT実行
         $stmt->executeSql();
     }
@@ -2950,6 +3127,7 @@ SQL;
      * - [WM_FDB商品情報_商品基本他]: 同一JAN存在数, 単品（個装）入数, 内訳商品数
      * - [WM_FDB商品情報_価格他]: メーカー希望小売価格区分, 調理方法有無区分
      * - [WM_FDB商品情報_アレルゲン他]: 推奨以下のアレルギー物質確認実施（1:全て、2:1~全て未満、9:なし）
+     * - [WM_FDBASPIT使用期間]: ASPIT使用開始日, ASPIT使用終了日
      *
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
@@ -3083,6 +3261,21 @@ SQL;
         } catch (AspitNoRecordException $e) {
             //追加処理無し
         }
+
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBASPIT使用期間] SET
+ [ASPIT使用開始日] = CASE WHEN ISNULL([ASPIT使用開始日], '') = '' THEN '0000/00/00' ELSE [ASPIT使用開始日] END
+,[ASPIT使用終了日] = CASE WHEN ISNULL([ASPIT使用終了日], '') = '' THEN '9999/99/99' ELSE [ASPIT使用終了日] END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     /**

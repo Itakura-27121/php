@@ -445,18 +445,14 @@ class Fmf020FdbData
     {
         $data = $this->getData($column['numberKey']);
         //置換
-        if ($data === '9999/99/99') {
+        if ($data === '0000/00/00' || $data === '9999/99/99') {
             return '';
         }
-        //空で必須項目の場合、現在日時を返す
-        if (empty($data)) {
-            if ($column['必須項目'] === '1') {
-                return date_create_immutable()->format(DateTimeUtility::DATE);
-            } else {
-                return '';
-            }
+        if ($data > '') {
+            return date_create_immutable($data)->format(DateTimeUtility::DATE);
+        } else {
+            return '';
         }
-        return date_create_immutable($data)->format(DateTimeUtility::DATE);
     }
 
     /**
