@@ -142,7 +142,7 @@ use App\View\AspitFoodView;
                                  data-release="<?= h($row['業者CD']) . '_' . h($row['メーカーコード']) . '_' . h($row['メーカープライベートコード']) . '_' . h($row['共通商品コード']) ?>">
                                 解除
                             </div>
-                            <?= $this->AspitFood->hidden('gyoshaCode[]', ["value" => $row['業者CD']]); ?>
+                            <?= $this->AspitFood->hidden('shohinInfoGyoshaCode[]', ["value" => $row['業者CD']]); ?>
                             <?= $this->AspitFood->hidden('makerCode[]', ["value" => $row['メーカーコード']]); ?>
                             <?= $this->AspitFood->hidden('makerPrivateCode[]', ["value" => $row['メーカープライベートコード']]); ?>
                             <?= $this->AspitFood->hidden('commonShohinCode[]', ["value" => $row['共通商品コード']]); ?>
