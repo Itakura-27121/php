@@ -17,6 +17,7 @@
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 
 //編集フラグ
@@ -75,6 +76,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandConfigureDownloadOutputItem":
                 //ダウンロード出力項目設定
                 if (afConfirmForPageClosing()) {
+                    if (isChoai) {
+                        toTmf492Form.querySelector("input[name='isChoai']").value = "1";
+                        toTmf492Form.action = "/aspit2/food/master/tmf492?isChoai=1";
+                    }
                     toTmf492Form.submit();
                 }
                 break;
@@ -135,7 +140,12 @@ function afOnloadOnce() { // jshint ignore:line
 
     //ファイル区分変更イベント
     $(document).on("change", "input[name='fileKbn']", function () {
-        const fileKbn = $("input[name='fileKbn']:checked").val();
+        let fileKbn;
+        if (isChoai) {
+            fileKbn = $("input[name='fileKbn']").val();
+        } else {
+            fileKbn = $("input[name='fileKbn']:checked").val();
+        }
         if (fileKbn === "1") {
             $("#defaultSetTablePerTenpo").hide();
             $("#settingTablePerTenpo").hide();
@@ -165,7 +175,12 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //設定画面の表示可否変更
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         asInitializeSetting(VIEW_MODE);
     } else {
@@ -240,7 +255,12 @@ function asResetSetting() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_CONFIGULATION))) {
         return;
     }
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
 
     if (fileKbn !== "2") {
         const $defaultSetTable = $("#defaultSetTable");
@@ -298,7 +318,12 @@ function asResetSetting() {
 function asStartSetting() {
     asInitializeSetting("edit");
 
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         const $settingTable = $("#settingTable");
         const newKey = $settingTable.find("tr.edit-view:last input.rowNum").val();
@@ -403,7 +428,12 @@ function asCheckAddMode($Obj, mode) {
  * @param num 行番号
  */
 function asAddItem(num) {
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         const $choiceRow = $("#defaultSetTable").find(".default-row-" + num);
         const colId = $choiceRow.find("input.colId").val();
@@ -513,7 +543,12 @@ function asAddItem(num) {
  * 全て追加
  */
 function asAddAll() {
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         $("#defaultSetTable").find("tr").each(function () {
             const $row = $(this);
@@ -555,7 +590,12 @@ function asAddAll() {
  * @param num 行番号
  */
 function asRemoveItem(num) {
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         const $settingTable = $("#settingTable");
         const $removeTr = $settingTable.find(".edit-row-" + num);
@@ -590,7 +630,12 @@ function asRemoveAll() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_CONFIGULATION))) {
         return;
     }
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         //左表：「済」→「追加」に戻す
         $("#defaultSetTable").find("tr").each(function () {
@@ -673,7 +718,12 @@ function asOnClick_update() {
     isModified_updateForm = false;
 
     //更新実行
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         as_update(aspit.getFormData(updateForm, null, null));
     } else {
@@ -688,7 +738,12 @@ function asOnClick_update() {
  */
 function afValidate_update() {
     let $settingTable;
-    const fileKbn = $("input[name='fileKbn']:checked").val();
+    let fileKbn;
+    if (isChoai) {
+        fileKbn = $("input[name='fileKbn']").val();
+    } else {
+        fileKbn = $("input[name='fileKbn']:checked").val();
+    }
     if (fileKbn !== "2") {
         $settingTable = $("#settingTable");
     } else {

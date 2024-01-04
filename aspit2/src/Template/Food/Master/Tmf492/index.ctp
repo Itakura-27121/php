@@ -26,9 +26,10 @@ use App\View\AspitFoodView;
  * @var bool          $isDisplayPerTenpoDownloadButton
  * @var bool          $isChoai
  * @var array         $settingList
- * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
- * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
- * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
+ * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 
 $formatList = [0 => '', 1 => '""で括る', 2 => '"[]"で括る'];
@@ -51,7 +52,9 @@ $formatStringFunc = function (string $format) use ($formatList): string {
 <!--コマンドリスト（左側）-->
 <li id="commandBackToIndex" class="text-button command-button">検索画面に戻る</li>
 <li id="commandInsertNewData" class="text-button command-button">新規登録</li>
-<li id="commandConfigureDisplayItem" class="text-button command-button">表示項目<br>設定</li>
+<?php if (!$isChoai): ?>
+    <li id="commandConfigureDisplayItem" class="text-button command-button">表示項目<br>設定</li>
+<?php endif; ?>
 <li id="commandConfigureDownloadOutputItem" class="text-button command-button">ﾀﾞｳﾝﾛｰﾄﾞ<br>出力項目<br>設定</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -474,7 +477,7 @@ $formatStringFunc = function (string $format) use ($formatList): string {
             <?php endforeach; ?>
             </tbody>
         </table>
-        <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+        <?php if ($isDisplayPerTenpoDownloadButton or $isChoai): /* 店舗毎単価テーブル */ ?>
             <?php /* 「標準表示項目に戻す」用の非表示のバックアップ（左側） */ ?>
             <table id="defaultSetTablePerTenpoBackup" class="criteria-table">
                 <thead>
@@ -650,4 +653,5 @@ $formatStringFunc = function (string $format) use ($formatList): string {
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf491Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf491', 'prefix' => 'food/master', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf492Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf492', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="isChoai">
 <?= $this->AspitFood->formEnd(); ?>
