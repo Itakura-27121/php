@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version Rev 23.5.12 V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 //ヘッダ固定のため、fixed_midashi.jsを利用
@@ -235,6 +236,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
+        <?php //TODO 伝票種別 ?>
         <?php if ($settingList['existUseSoftMerit']): ?>
             <tr>
                 <td class="criteria-cell-label">

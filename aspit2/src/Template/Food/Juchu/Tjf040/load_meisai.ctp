@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @version  Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version  Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
@@ -42,6 +43,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php if ($requestData['isKigyo']): ?>
                     <td class="td-name">仕入先名</td>
                 <?php endif; ?>
+                <?php //TODO 受注仕入先名 ?>
                 <?php if ($requestData['existExpectEigyosho']): ?>
                     <td class="td-eigyosho-name">営業所名</td>
                 <?php endif; ?>
@@ -79,6 +81,8 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="td-date">受注日</td>
                 <td class="td-number">自社<br/>伝票番号</td>
                 <td class="td-denpyo-issuance">伝票起票</td>
+                <?php //TODO 帳合先名 ?>
+                <?php //TODO 伝票種別 ?>
                 <?php if ($requestData['existRemarksKubun']): ?>
                     <td class="td-remarks">備考</td>
                 <?php endif; ?>
@@ -116,6 +120,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                             <?= h($row['仕入先名']); ?>
                         </td>
                     <?php endif; ?>
+                    <?php //TODO 受注仕入先名 ?>
                     <?php if ($requestData['existExpectEigyosho']): ?>
                         <td class="td-eigyosho-name">
                             <?= h($row['営業所名']); ?>
@@ -192,6 +197,8 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="td-denpyo-issuance">
                         <?= h($row['伝票起票']); ?>
                     </td>
+                    <?php //TODO 帳合先名 ?>
+                    <?php //TODO 伝票種別 ?>
                     <?php if ($requestData['existRemarksKubun']): ?>
                         <td class="td-remarks">
                             <?= h($row['備考']); ?>

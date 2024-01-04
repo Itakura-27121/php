@@ -41,6 +41,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
+ * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -130,7 +131,13 @@ class Tjf040Dao extends JuchuDao
         $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
 
         //営業所名セレクトボックス使用可否の取得
-        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg();
+        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg(); //TODO or 発注グループ利用企業仕入先有無 を追加
+
+        //TODO トーホー取引有無の取得（発注NO指定使用可否の取得処理を使用）
+
+        //TODO 帳合仕入先ﾌﾗｸﾞの取得
+
+        //TODO 自社食材帳合先有無の取得
 
         return $settingList;
     }
@@ -244,6 +251,8 @@ SQL;
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
         //SQL構築
+        //TODO 伝票種別、帳合先名を追加
+        //TODO 仕入先の登録内容を変更
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧]
 (
@@ -1211,6 +1220,7 @@ SQL;
         }
 
         //SQL構築(表示用リスト取得)
+        //TODO 伝票種別、帳合先名を追加
         $sql = <<<SQL
 SELECT
   [業者CD]
