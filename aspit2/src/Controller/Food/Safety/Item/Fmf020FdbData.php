@@ -605,13 +605,11 @@ class Fmf020FdbData
     public function getDataLabel(array $column, bool $isMaster = false): string
     {
         //・非公開フラグによる表示制御
-        if ($this->paramList['hideQuality'] === '1' && $column['品質公開項目'] === '1'
+        if ($column['非公開項目'] === '1') {
+            return '非公開';
+        } else if ($this->paramList['hideQuality'] === '1' && $column['品質公開項目'] === '1'
             || $this->paramList['hidePrice'] === '1' && $column['価格公開項目'] === '1') {
-            if ($column['非公開項目'] === '1') {
-                return '非公開';
-            } else {
-                return '';
-            }
+            return '';
         }
         //・データ取得
         $data = $this->getData($column['numberKey'], $isMaster);

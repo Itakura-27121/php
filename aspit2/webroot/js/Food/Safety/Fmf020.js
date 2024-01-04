@@ -1066,6 +1066,10 @@ function asOnChange_itfCodeList() {
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
         {"name": "itfCode", "value": $("#itfCodeList").val()},
     ];
+
+    //ITF情報のエラークラスを削除
+    $("#criteriaFixedTable_itf td, #criteriaTabTable_itf td").removeClass("fdb-cell-error");
+
     //データ取得
     dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null))
         .then(() => {
@@ -1148,6 +1152,10 @@ function asOnChange_uchiwakeCodeList() {
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
         {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
     ];
+
+    //内訳情報のエラークラスを削除
+    $("#criteriaFixedTable_uchiwake td, #criteriaTabTable_uchiwake td").removeClass("fdb-cell-error");
+
     //データ取得
     dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null))
         .then(() => {
@@ -1181,10 +1189,13 @@ function dfd_getFdbInfo(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              * @property {Object} dataList
+             * @property {Object} errorList
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //描画更新
                 as_changeFdbData(json.dataList);
+                //エラー項目の制御
+                asControlErrorColumn(json.errorList);
                 dfd.resolve();
             } else {
                 asShowMainMessage(json.resultMessage);
@@ -1887,6 +1898,49 @@ function dfd_validateFdbInput(vMasterKeyCode) {
 }
 
 /**
+ * エラー項目の制御処理
+ *
+ * ・背景色の変更
+ * ・強制表示
+ *
+ * @param {object} vErrorList エラー項目リスト
+ */
+function asControlErrorColumn(vErrorList) {
+    const xItfCode = $("#itfCodeList").val();
+    const xUchiwakeCode = $("#uchiwakeCodeList").val();
+    let xData;
+    let xCategoryCode;
+    let $obj;
+
+    //エラー項目の背景色を変更
+    for (let xIdx in vErrorList) {
+        xData = vErrorList[xIdx];
+        xCategoryCode = xData["masterKeyCode"] === MASTER_KEY_CODE_IMAGE ? xData["subKey"] : xData["categoryCode"];
+        $obj = $("#" + af_getIdOfFdbInput(xData["masterKeyCode"] + "_" + xCategoryCode + "_" + xData["columnNumber"]));
+        switch (xData["masterKeyCode"]) {
+            case MASTER_KEY_CODE_ITF:
+                //・選択中のITFコードのみ背景色変更
+                if (xItfCode === xData["subKey"]) {
+                    $obj.closest("td").addClass("fdb-cell-error");
+                }
+                break;
+            case MASTER_KEY_CODE_UCHIWAKE:
+                //・選択中の内訳プライベートコードのみ背景色変更
+                if (xUchiwakeCode === xData["subKey"]) {
+                    $obj.closest("td").addClass("fdb-cell-error");
+                }
+                break;
+            default:
+                //・背景色変更
+                $obj.closest("td").addClass("fdb-cell-error");
+                break;
+        }
+        //・エラー項目を表示
+        asShowErrorColumn($obj, xData["masterKeyCode"], xCategoryCode);
+    }
+}
+
+/**
  * エラー項目にフォーカス
  *
  * @param {object} $target 判定対象の要素
@@ -2381,32 +2435,24 @@ function as_waitValidate(jsonOfWaiting) {
             /**
              * @typedef {Object} json
              * @property {numeric} status
-             * @property {boolean} existWarn
-             * @property {boolean} existError
+             * @property {numeric} errorKubun
              * @property {Object} errorList
              */
             const xStatus = json.status - 0;
+            const xErrorKubun = json.errorKubun - 0;
             if (xStatus < 100) {
                 setTimeout(() => {
                     as_waitValidate(jsonOfWaiting);
                 }, 1000);
             } else if (xStatus === 100) {
                 //・エラーまたは警告有りの場合、ポップアップ表示
-                if (json.existError || json.existWarn) {
+                if (xErrorKubun === 0 || xErrorKubun === 1) {
                     as_openWindowFmf022();
                 }
                 //・エラー有りの場合、画面遷移しない
-                if (json.existError) {
-                    //エラー項目の背景色を変更
-                    for (let xIdx in json.errorList) {
-                        const xData = json.errorList[xIdx];
-                        const xCategoryCode = xData["masterKeyCode"] === MASTER_KEY_CODE_IMAGE ? xData["subKey"] : xData["categoryCode"];
-                        const $obj = $("#" + af_getIdOfFdbInput(xData["masterKeyCode"] + "_" + xCategoryCode + "_" + xData["columnNumber"]));
-                        //・エラー項目を表示
-                        asShowErrorColumn($obj, xData["masterKeyCode"], xCategoryCode);
-                        //・背景色変更
-                        $obj.closest("td").addClass("fdb-cell-error");
-                    }
+                if (xErrorKubun === 0) {
+                    //エラー項目の制御
+                    asControlErrorColumn(json.errorList);
                     //コマンドリストの初期化
                     asInitialize_commandList();
                     //処理待ち画像非表示化
@@ -4186,22 +4232,31 @@ function as_openWindowFmf022() {
  */
 function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { // jshint ignore:line
     const xMasterKeyCode = "" + vMasterKeyCode;
-    const xCategoryCode = xMasterKeyCode === MASTER_KEY_CODE_IMAGE ? vSubKey : vCategoryCode;
+    const xSubKey = "" + vSubKey;
+    const xCategoryCode = xMasterKeyCode === MASTER_KEY_CODE_IMAGE ? xSubKey : vCategoryCode;
     const $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + xCategoryCode + "_" + vColumnNumber));
 
-    switch (xMasterKeyCode) {
-        case MASTER_KEY_CODE_ITF:
-            //データ取得
-            $("#itfCodeList").val(vSubKey);
-            asOnChange_itfCodeList();
-            break;
-        case MASTER_KEY_CODE_UCHIWAKE:
-            //データ取得
-            $("#uchiwakeCodeList").val(vSubKey);
-            asOnChange_uchiwakeCodeList();
-            break;
-        default:
-            break;
+    if (xSubKey !== "") {
+        switch (xMasterKeyCode) {
+            case MASTER_KEY_CODE_ITF:
+                const $itf = $("#itfCodeList");
+                if ($itf.val() !== xSubKey) {
+                    //データ取得
+                    $itf.val(xSubKey);
+                    asOnChange_itfCodeList();
+                }
+                break;
+            case MASTER_KEY_CODE_UCHIWAKE:
+                const $uchiwake = $("#uchiwakeCodeList");
+                if ($uchiwake.val() !== xSubKey) {
+                    //データ取得
+                    $uchiwake.val(xSubKey);
+                    asOnChange_uchiwakeCodeList();
+                }
+                break;
+            default:
+                break;
+        }
     }
     //・項目にフォーカス
     asFocusErrorColumn($obj, xMasterKeyCode, xCategoryCode);

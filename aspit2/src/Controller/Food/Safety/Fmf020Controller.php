@@ -743,6 +743,7 @@ HTML;
         $requestData = $this->request->getData();
 
         $dataList = [];
+        $errorList = [];
         try {
             //・メーカ―情報取得
             $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
@@ -752,6 +753,10 @@ HTML;
 
             //・Jsに渡す登録値リスト
             $dataList = $fdbData->getFdbDataKeyValueList();
+
+            //・エラー項目リスト
+            $errorKubun = $dao->selectErrorKubun($requestData['createDateTime']);
+            $errorList = $dao->selectErrorDataList($requestData['createDateTime'], $requestData['masterKeyCode'], $errorKubun);
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage($resultCode);
@@ -763,7 +768,7 @@ HTML;
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'dataList'));
+        $this->set(compact('resultCode', 'resultMessage', 'dataList', 'errorList'));
     }
 
     //endregion
@@ -941,8 +946,7 @@ HTML;
         $requestData = $this->request->getData();
 
         $createDateTime = $requestData['createDateTime'] ?: '';
-        $existWarn = false;
-        $existError = false;
+        $errorKubun = 2;
         $errorList = [];
 
         //・バッチ処理の問い合わせ結果を取得
@@ -958,12 +962,10 @@ HTML;
                     $status = $dao->selectWBatchProgressStatus($createDateTime);
                     //・正常終了時、WM_FDB商品情報登録ｴﾗｰを存在チェック
                     if ($status === LStatusCode::SUCCESSFUL) {
-                        $existWarn = $dao->selectExistWMFdbInfoEntryError($createDateTime, 1);
-                        $existError = $dao->selectExistWMFdbInfoEntryError($createDateTime, 0);
-                        if ($existError) {
-                            //エラー項目を取得
-                            $errorList = $dao->selectErrorDataList($createDateTime);
-                        }
+                        //エラー警告区分取得
+                        $errorKubun = $dao->selectErrorKubun($createDateTime);
+                        //エラー項目を取得
+                        $errorList = $dao->selectErrorDataList($createDateTime, '', $errorKubun);
                     }
                     break;
                 default:
@@ -980,7 +982,7 @@ HTML;
             $status = LStatusCode::NG;
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'status', 'existWarn', 'existError', 'errorList'));
+        $this->set(compact('resultCode', 'resultMessage', 'status', 'errorKubun', 'errorList'));
     }
 
     /**

@@ -7531,43 +7531,55 @@ SQL;
     }
 
     /**
-     * [WM_FDB商品情報登録ｴﾗｰ]の存在チェック処理。
+     * エラー警告区分取得処理。
      *
-     * @param string $createDateTime 作成日時
-     * @param int    $caution        警告ﾌﾗｸﾞ（0:エラー、1:警告）
-     * @return bool エラーがある場合true
+     * @param string $createDateTime [WM_FDB商品情報登録ｴﾗｰ].[作成日時]
+     * @return int エラー警告区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWMFdbInfoEntryError(string $createDateTime, int $caution): bool
+    public function selectErrorKubun(string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
- FROM [WM_FDB商品情報登録ｴﾗｰ] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitId] = :aspitId
- AND [警告ﾌﾗｸﾞ] = :caution
+SELECT
+ CASE
+ WHEN EXISTS (SELECT * FROM [WM_FDB商品情報登録ｴﾗｰ] WITH(NOLOCK) WHERE [作成日時] = :createDateTime_1 AND [AspitID] = :aspitId_1 AND [警告ﾌﾗｸﾞ] = 0)
+ THEN 0
+ WHEN EXISTS (SELECT * FROM [WM_FDB商品情報登録ｴﾗｰ] WITH(NOLOCK) WHERE [作成日時] = :createDateTime_2 AND [AspitID] = :aspitId_2 AND [警告ﾌﾗｸﾞ] = 1)
+ THEN 1
+ ELSE 2
+ END AS エラー警告区分
 SQL;
+        $aspitId = $this->getAspitSession()->aspitId();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('caution', $caution);
-        //存在チェック
-        return $stmt->selectExistData();
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $aspitId);
+        $stmt->bindStrValue('aspitId_2', $aspitId);
+
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
      * 入力不備データリスト取得処理。
      *
      * @param string $createDateTime [WM_FDB商品情報登録ｴﾗｰ].[作成日時]
+     * @param string $masterKeyCode  ﾏｽﾀ識別CD
+     * @param int    $errorKubun     エラー警告区分
      * @return array 入力不備データリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectErrorDataList(string $createDateTime): array
+    public function selectErrorDataList(string $createDateTime, string $masterKeyCode, int $errorKubun): array
     {
-        //SQL構築
-        $sql = <<<SQL
+        if ($errorKubun === 0) {
+            //SQL構築
+            $sql = <<<SQL
 SELECT DISTINCT
  [WM_FDB商品情報登録ｴﾗｰ].[マスタ区分] AS [masterKeyCode]
 ,[WM_FDB商品情報登録ｴﾗｰ].[SubKey] AS [subKey]
@@ -7579,14 +7591,24 @@ SELECT DISTINCT
  AND [M_FDBﾏｽﾀ項目名管理].[項目名] = [WM_FDB商品情報登録ｴﾗｰ].[項目名]
  WHERE [WM_FDB商品情報登録ｴﾗｰ].[作成日時] = :createDateTime
  AND [WM_FDB商品情報登録ｴﾗｰ].[AspitID] = :aspitId
- AND [WM_FDB商品情報登録ｴﾗｰ].[警告ﾌﾗｸﾞ] = 0
+ AND [WM_FDB商品情報登録ｴﾗｰ].[警告ﾌﾗｸﾞ] = :errorKubun
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
-        //複数項目取得
-        return $stmt->selectArrayData();
+            if ($this->notEmpty($masterKeyCode)) {
+                $sql .= ' AND [WM_FDB商品情報登録ｴﾗｰ].[マスタ区分] = :masterKeyCode ';
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+            $stmt->bindIntValue('errorKubun', $errorKubun);
+            if ($this->notEmpty($masterKeyCode)) {
+                $stmt->bindStrValue('masterKeyCode', $masterKeyCode);
+            }
+            //複数項目取得
+            return $stmt->selectArrayData();
+        } else {
+            return [];
+        }
     }
 
     //endregion
