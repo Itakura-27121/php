@@ -236,7 +236,6 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
-        <?php //TODO 伝票種別 ?>
         <?php if ($settingList['existUseSoftMerit']): ?>
             <tr>
                 <td class="criteria-cell-label">
@@ -257,6 +256,21 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                伝票種別
+            </td>
+            <td>
+                <?php
+                $denpyoShubetsuList = [
+                    '0'               => '通常',
+                    '1'               => '直送',
+                    ExistsFilter::ALL => '全て',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('denpyoShubetsu', $denpyoShubetsuList, ['val' => $searchFormData['denpyoShubetsu']]); ?>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                 マスタ単価差異
