@@ -162,11 +162,11 @@ use App\View\AspitFoodView;
 
 <?php /* 商品情報変更履歴（商品情報登録）遷移Form */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'fmf021', '_base' => false])]); ?>
-<input type="hidden" name="dataType" value="<?= h($requestData['kigyoCode'] > '0' ? UserType::HONBU : UserType::SHIIRE) ?>">
-<input type="hidden" name="comCode" value="<?= h($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']) ?>">
-<input type="hidden" name="makerCode" value="<?= h($requestData['makerCode']) ?>">
-<input type="hidden" name="makerPrivateCode" value="<?= h($requestData['makerPrivateCode']) ?>">
-<input type="hidden" name="commonItemCode" value="<?= h($requestData['commonShohinCode']) ?>">
+<input type="hidden" name="dataType" value="">
+<input type="hidden" name="comCode" value="">
+<input type="hidden" name="makerCode" value="">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="commonItemCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 入力不備一覧（商品情報登録）遷移Form */ ?>
