@@ -47,13 +47,14 @@ use Cake\Http\Response;
  * @version  Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  * @version  Rev 23.01.16 V2A9-450 レスポンス向上対応 第2フェーズ by 田坂
  * @version  Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
- * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
+ * @version  Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
+ * @version  Rev 23.12.26 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.10.24';
+    const REVISION = '23.12.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -785,6 +786,9 @@ class Tbf230Controller extends BaseAspitKintaiController
             $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：dao->selectTimeRecorderDisplayData：' . $e);
             $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：$request：' . print_r($request, true));
         }
+
+        $this->logger->info("【保守対応】部署CD：{$existsBusho}");
+        $this->logger->info("　　　　　　社員CD：{$request["inputEmployeeCode"]}");
 
         //返却形式をJSON指定
         /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
