@@ -274,7 +274,7 @@ SQL;
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
         //SQL構築
-        //TODO 伝票種別、帳合先名を追加
+        //TODO 帳合先名を追加
         //TODO 仕入先の登録内容を変更
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧]
@@ -313,6 +313,7 @@ INSERT INTO [WTJ_未出荷一覧]
 , [発注区分対象]
 , [発注書兼納品書番号]
 , [行番号]
+, [伝票種別]
 )
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
@@ -401,6 +402,12 @@ SELECT TOP (1000)
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
+, CASE WHEN :existDenpyoType = 1
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = 1 THEN '直送'
+                 ELSE '通常'
+            END
+       ELSE ''
+  END AS [伝票種別]
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
 LEFT JOIN M_仕入先営業所設定 WITH(NOLOCK)
   ON [S_入出荷予定伝票HF].[企業CD] = [M_仕入先営業所設定].[企業CD]
@@ -507,6 +514,7 @@ REPLACE;
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            $parameterInfoList->addIntValue('existDenpyoType', 0);
         } else {
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
             $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
@@ -515,6 +523,11 @@ REPLACE;
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 1);
             } else {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            }
+            if ($criteria['existDenpyoType']) {
+                $parameterInfoList->addIntValue('existDenpyoType', 1);
+            } else {
+                $parameterInfoList->addIntValue('existDenpyoType', 0);
             }
         }
 
@@ -778,6 +791,18 @@ PARTS;
         if ($criteria['displayShimeDenpyo'] === ExistsFilter::NOT_EXISTS) {
             //表示しない場合
             $sql .= " AND [S_入出荷予定伝票HF].[精算仕入日] > ISNULL([最大買掛締].[買掛締日], '') ";
+        }
+
+        //伝票種別
+        switch ($criteria['denpyoType']) {
+            case '0':
+                //通常伝票
+                $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] <> 1 ";
+                break;
+            case '1':
+                //直送伝票
+                $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = 1 ";
+                break;
         }
 
         //プリペアドステートメント
