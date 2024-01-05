@@ -357,7 +357,7 @@ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
 INNER JOIN [M_企業] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_企業].[企業CD]
 WHERE [M_企業仕入先].[仕入先CD] = :kigyoCode
-  AND [M_ユーザ].[利用者区分] = 3
+  AND [M_ユーザ].[利用者区分] IN (3,4)
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_企業].[企業名称] LIKE :comNameLike

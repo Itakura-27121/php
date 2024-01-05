@@ -146,22 +146,17 @@ SQL;
     //region 帳合食材関連
 
     /**
-     * 帳合食材の有無取得処理
+     * 帳合仕入先と取引有無取得処理
      *
-     * @return bool 帳合食材がある場合true
+     * @return bool 帳合仕入先と取引がある場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistChoaiShokuzai(): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 1 * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
- WHERE EXISTS
- (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
-   WHERE [M_業者企業食材].[食材ID] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID]
-     AND [M_業者企業食材].[業者CD] = :shiiresakiCode
- )
- AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > FORMAT(GETDATE(), 'yyyyMMdd')
+SELECT TOP 1 * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [メーカー仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -471,6 +466,8 @@ SELECT
  ,[M_部門].[部門名称]
  ,[M_科目].[科目名称]
  ,[M_企業仕入先].[仕入先略称]
+ ,[M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]
+ ,[M_仕入先営業所].[営業所名称]
  ,[M_店舗].[FC区分]
  ,CASE WHEN dbo.fn_GetGetsudo([S_仕入伝票HF].[精算仕入日], [M_企業仕入先].[締日], 1) <> dbo.fn_GetGetsudo([WORK_HF].[売上日], [M_企業仕入先].[締日], 1)
        THEN 1
@@ -622,6 +619,9 @@ LEFT JOIN [M_科目] WITH(NOLOCK)
 LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [M_企業仕入先].[企業CD]
   AND [WORK_HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
+LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+  ON [M_仕入先営業所].[仕入先CD] = [WORK_HF].[仕入先CD]
+  AND [M_仕入先営業所].[営業所CD] = [WORK_HF].[仕入先営業所CD]
 LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
   ON [WORK_SUB_HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [WORK_SUB_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]

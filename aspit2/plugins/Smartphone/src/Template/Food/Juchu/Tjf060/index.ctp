@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\DenpyoKubun;
 use App\Common\Enum\Food\Master\DenpyoMeisaiInputTargetKubun;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Juchu\Item\Tjf060RequestData;
@@ -18,6 +19,7 @@ use App\View\AspitFoodView;
  * @var string            $fcmode
  * @var string            $tenpoKubun
  * @var string            $baseDate
+ * @var bool              $isChoai
  * @var bool              $isAspit
  * @var bool              $isTenpo
  * ・コントローラーで設定したView変数
@@ -31,10 +33,16 @@ use App\View\AspitFoodView;
  * @var string            $maxYear
  * @var bool              $isShowIsanInfo
  * @var bool              $isShowResetDenpyo
+ * @var bool              $existHacchuGroup
+ * @var string            $workBrcName
+ * @var string            $showChoaiSaki
+ * @var string            $showDenpyoType
+ * @var array             $directDeliveryList
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 ?>
 
@@ -181,7 +189,7 @@ use App\View\AspitFoodView;
                 <td class="cell-criteria-field return-moto-ym display-none">
                     <?php if ($requestMode->isEditHeader()): ?>
                         <?php $returnMotoDate = ($requestMode->isModify() && $headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
-                        <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate, []); ?>
+                        <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate); ?>
                     <?php else: ?>
                         <?php $returnMotoYM = date_create($headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
                         <span><?= h($returnMotoYM->format('Y年m月')); ?></span>
@@ -293,6 +301,36 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
             </td>
         </tr>
+        <?php if (!$fixedSettingList['isKigyo']): ?>
+            <?php if ($existHacchuGroup): /* 発注グループを利用する企業仕入先が存在する場合、営業所セレクトを表示する */ ?>
+                <tr>
+                    <td class="criteria-cell-label">営業所名</td>
+                    <td class="cell-criteria-field">
+                        <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full display-none']); ?>
+                        <span id="eigyoshoName"><?= h($workBrcName) ?></span>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <?php if ($isChoai): /* 帳合仕入先の場合、受注仕入先セレクトと受注営業所セレクトを表示する */ ?>
+                <tr>
+                    <td class="criteria-cell-label">受注仕入先名</td>
+                    <td class="cell-criteria-field">
+                        <?php if ($requestMode->isModify()): ?>
+                            <?= h($headerData['仕入先略称']) ?>
+                            <?= $this->AspitFood->hidden('juchuShiiresaki', ['val' => $headerData['仕入先CD']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('juchuShiiresaki', [], ['class' => 'width-full']); ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">受注営業所名</td>
+                    <td class="cell-criteria-field">
+                        <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+        <?php endif; ?>
         <tr>
             <td id="nouhinDateName"
                 class="criteria-cell-label"><?= h($fixedSettingList['replaceNouhinDate']); ?></td>
@@ -301,7 +339,7 @@ use App\View\AspitFoodView;
                     <?= h(Tjf060RequestData::formatDate($rangeYearList['nouhin']['date'])); ?>
                     <?= $this->AspitFood->hidden('nouhinDate', ['val' => $rangeYearList['nouhin']['date']]); ?>
                 <?php else: ?>
-                    <?= $this->AspitFood->nengappi('nouhinDate', $rangeYearList['nouhin']['minYear'], $rangeYearList['nouhin']['maxYear'], $rangeYearList['nouhin']['date'], []); ?>
+                    <?= $this->AspitFood->nengappi('nouhinDate', $rangeYearList['nouhin']['minYear'], $rangeYearList['nouhin']['maxYear'], $rangeYearList['nouhin']['date']); ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -312,7 +350,7 @@ use App\View\AspitFoodView;
                 data-seisan-shiire-date="<?= $headerData['仕入_精算仕入日']; ?>"><?= h($fixedSettingList['replaceUriageDate']); ?></td>
             <td id="uriageDateField" class="cell-criteria-field">
                 <?php if ($requestMode->isEditHeader()): ?>
-                    <?= $this->AspitFood->nengappi('uriageDate', $rangeYearList['uriage']['minYear'], $rangeYearList['uriage']['maxYear'], $rangeYearList['uriage']['date'], []); ?>
+                    <?= $this->AspitFood->nengappi('uriageDate', $rangeYearList['uriage']['minYear'], $rangeYearList['uriage']['maxYear'], $rangeYearList['uriage']['date']); ?>
                 <?php else: ?>
                     <?= h(Tjf060RequestData::formatDate($rangeYearList['uriage']['date'])); ?>
                     <?= $this->AspitFood->hidden('uriageDate', ['val' => $rangeYearList['uriage']['date']]); ?>
@@ -344,6 +382,106 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
             </td>
         </tr>
+        <?php if (!$fixedSettingList['isKigyo']): ?>
+            <?php if ($showChoaiSaki): /* メーカー仕入先で、帳合仕入先と取引がある場合、帳合先名ラベルを表示する */ ?>
+                <tr>
+                    <td class="criteria-cell-label">帳合先名</td>
+                    <td class="cell-criteria-field" colspan="3">
+                        <span id="choaiSakiName"><?= h($headerData['帳合先名']) ?></span>
+                        <?= $this->AspitFood->hidden('choaiSakiCode', ['val' => $headerData['帳合仕入先CD']]); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
+                <?php
+                $denpyoTypeList = [Tjf060RequestData::DENPYO_TYPE_NORMAL => '通常', Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI => '直送'];
+                if ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
+                    $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
+                }
+                if ($requestMode->isModify()) {
+                    switch ($headerData['伝票種別']) {
+                        case Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO:
+                        case Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI:
+                            $colspanDenpyoType = '1';
+                            $denpyoTypeName = '直送';
+                            break;
+                        case Tjf060RequestData::DENPYO_TYPE_REBATE:
+                            $colspanDenpyoType = '3';
+                            $denpyoTypeName = 'リベート';
+                            break;
+                        default:
+                            $colspanDenpyoType = '3';
+                            $denpyoTypeName = '通常';
+                            break;
+                    }
+                } else {
+                    $colspanDenpyoType = '1';
+                    $denpyoTypeName = '';
+                }
+                ?>
+                <tr id="denpyoTypeRow">
+                    <td class="criteria-cell-label">伝票種別</td>
+                    <td class="cell-criteria-field" colspan="<?= $colspanDenpyoType ?>>">
+                        <?php if ($requestMode->isModify()): ?>
+                            <?= h($denpyoTypeName) ?>
+                            <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL, 'disabled' => true]); ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php if ($colspanDenpyoType === '1'): ?>
+                    <tr>
+                        <td class="criteria-cell-label">直送先名</td>
+                        <td class="cell-criteria-field">
+                            <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                                <?= h($headerData['直送先名称']) ?>
+                            <?php else: ?>
+                                <?php
+                                if (in_array($headerData['直送先名称'], $directDeliveryList)) {
+                                    $directDeliveryListValue = $headerData['直送先名称'];
+                                    $directDeliveryValue = '';
+                                } else {
+                                    $directDeliveryListValue = '';
+                                    $directDeliveryValue = $headerData['直送先名称'];
+                                }
+                                $directDeliveryOptions = ['' => ''] + array_combine($directDeliveryList, $directDeliveryList);
+                                ?>
+                                <div id="directDeliveryContainer">
+                                    <div>
+                                        <?= $this->AspitFood->select('directDeliveryList', $directDeliveryOptions, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryListValue]); ?>
+                                    </div>
+                                    <div>
+                                        <?= $this->AspitFood->text('directDelivery', 50, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryValue]); ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+                <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                    <tr>
+                        <td class="criteria-cell-label">直送先住所</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['直送先郵便番号']) ?><br>
+                            <?= h($headerData['直送先住所']) ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">直送先TEL</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['直送先電話番号']) ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">直送備考</td>
+                        <td class="cell-criteria-field" colspan="3">
+                            <?= h($headerData['直送備考']) ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            <?php endif; ?>
+        <?php endif; ?>
     </table>
     <table id="denpyoHeader2Table" class="criteria-table">
         <tr>
@@ -544,8 +682,8 @@ use App\View\AspitFoodView;
                 <div id="actionAddRow" class="action-button text-button">
                     追加食材選択
                     <?php $this->addSearchLayerList('shiiresakiShokuzai'); ?>
-                    <?= $this->AspitFood->hidden('shiiresakiShokuzai', []); ?>
-                    <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', []); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiShokuzai'); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiShokuzaiName'); ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -809,13 +947,13 @@ use App\View\AspitFoodView;
                             <span><?= Tjf060RequestData::formatBaika($meisaiData['仕入_仕入単価']); ?></span>
                         </div>
                         <div class="honbu-kingaku">
-                            <span><?= number_format($meisaiData['仕入_仕入金額'], 0); ?></span>
+                            <span><?= number_format($meisaiData['仕入_仕入金額']); ?></span>
                         </div>
                         <div class="tenpo-tanka <?= h($tenpoColumnClass); ?>">
                             <span><?= Tjf060RequestData::formatBaika($meisaiData['仕入_店舗仕入単価']); ?></span>
                         </div>
                         <div class="tenpo-kingaku <?= h($tenpoColumnClass); ?>">
-                            <span><?= number_format($meisaiData['仕入_店舗仕入金額'], 0); ?></span>
+                            <span><?= number_format($meisaiData['仕入_店舗仕入金額']); ?></span>
                         </div>
                     </td>
                 </tr>

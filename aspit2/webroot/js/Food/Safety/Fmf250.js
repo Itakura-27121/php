@@ -131,7 +131,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //ユーザ検索用
     let userCriteriaFactory = function () {
-        return {"searchUserType": USER_TYPE};
+        return {"searchUserType": USER_TYPE === "3" ? "3,4" : USER_TYPE};
     };
     /*--------------------
      * 検索レイヤ表示用(承認担当ユーザ情報)
@@ -450,7 +450,7 @@ function asOpenWindow($vObject) {
     if (windowFmf251 != null && !windowFmf251.closed) {
         windowFmf251.close();
     }
-    let xOption = "scrollbars=1,resizable=1,width=1100";
+    let xOption = "scrollbars=1,resizable=1,width=1100,height=550";
     windowFmf251 = window.open(URL_BLANK, "FMF251", xOption);
     fmf251Form.submit();
 }

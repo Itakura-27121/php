@@ -1515,6 +1515,33 @@ SELECT
 ,[WM_FDB商品企業食材情報].[企業関連ﾌﾗｸﾞ]
 ,[WM_FDB商品企業食材情報].[業者企業食材JANCD]
 ,[WM_FDB商品企業食材情報].[行番号]
+,CASE
+    WHEN
+    EXISTS (
+        SELECT 1
+        FROM [M_FDB商品情報_商品基本他_企業]
+        WHERE [M_FDB商品情報_商品基本他_企業].[企業CD] = [WM_FDB商品企業食材情報].[企業CD]
+        AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+        AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
+        AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
+    )
+    AND [WM_FDB商品企業食材情報].[FDBFLG] = 0
+    THEN 1
+    ELSE 0
+ END AS 企業登録商品フラグ
+,CASE
+    WHEN [WM_FDB商品企業食材情報].[FDBFLG] = 1 THEN 0
+    WHEN EXISTS (
+        SELECT *
+        FROM [M_FDB商品情報_商品基本他_企業]
+        WHERE [M_FDB商品情報_商品基本他_企業].[企業CD] = [WM_FDB商品企業食材情報].[企業CD]
+        AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+        AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
+        AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
+    )
+    THEN [WM_FDB商品企業食材情報].[企業CD]
+    ELSE [M_FDB商品情報_商品基本他].[業者CD]
+ END AS 商品情報業者CD
  FROM [WM_FDB商品企業食材情報] WITH(NOLOCK)
  LEFT JOIN [M_FDB商品関連] AS [企業_FDB商品関連]
  ON [企業_FDB商品関連].[業者CD] = [WM_FDB商品企業食材情報].[業者CD]
@@ -1537,6 +1564,15 @@ SELECT
  AND [M_FDB商品関連_企業].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
  AND [M_FDB商品関連_企業].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
  AND [M_FDB商品関連_企業].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
+ LEFT JOIN [M_FDB商品情報_商品基本他]
+ ON [M_FDB商品情報_商品基本他].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
+ AND [M_FDB商品情報_商品基本他].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
+ LEFT JOIN [M_FDB商品情報_商品基本他_企業]
+ ON [M_FDB商品情報_商品基本他_企業].[企業CD] = [WM_FDB商品企業食材情報].[企業CD]
+ AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [WM_FDB商品企業食材情報].[メーカーコード]
+ AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [WM_FDB商品企業食材情報].[メーカープライベートコード]
+ AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [WM_FDB商品企業食材情報].[共通商品コード]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -1618,7 +1654,8 @@ SELECT
  , [WM_FDB商品情報].[FDBFLG]
  , [WM_FDB商品情報].[メーカー名]
  , [WM_FDB商品情報].[商品名]
- ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
+ , CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 THEN [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] ELSE 0 END AS 企業登録商品フラグ
+ , ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
@@ -1637,6 +1674,7 @@ SELECT
  , [WM_FDB商品情報].[FDBFLG]
  , [WM_FDB商品情報].[メーカー名]
  , [WM_FDB商品情報].[商品名]
+ , [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2104,7 +2142,7 @@ SELECT
  , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'0') AS ITFコード
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[商品名・長], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'') AS ITF_Name
- , [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ]
+ , CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 THEN [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] ELSE 0 END AS 企業登録商品フラグ
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
@@ -2291,12 +2329,12 @@ SQL;
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
             $sql = str_replace(',[更新日付]', ', [更新日付], [TBLFLG]', $sql);
-            if ($requestData['fdbFlg'] === "1") {
-                //fdbFlgが1の場合はTBLFLGを0(メーカー登録商品)
-                $sql = str_replace(',:updateDateTime', ',:updateDateTime, 0', $sql);
-            } else {
-                //fdbFlgが0の場合はTBLFLGを1(企業登録商品)
+            if ($requestData['tblFlg'] === "1") {
+                //企業登録商品の場合、TBLFLGを1
                 $sql = str_replace(',:updateDateTime', ',:updateDateTime, 1', $sql);
+            } else {
+                //仕入先・メーカー登録商品の場合、TBLFLGを0
+                $sql = str_replace(',:updateDateTime', ',:updateDateTime, 0', $sql);
             }
         }
 

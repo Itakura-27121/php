@@ -62,8 +62,12 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                     <td class="confirm">確認</td>
                     <td class="image">画像</td>
                     <?php if ($workUserType !== UserType::MAKER):?>
-                        <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                        <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                        <td class="shiiresakiShokuzaiCode">
+                            <?= h($requestData['referenceTarget'] !== '2' ? '仕入先食材コード' : '自社管理食材コード') ?>
+                        </td>
+                        <td class="shiiresakiShokuzaiName">
+                            <?= h($requestData['referenceTarget'] !== '2' ? '仕入先食材名称' : '自社管理食材名称') ?>
+                        </td>
                     <?php endif;?>
                     <td class="makerName">メーカー名称</td>
                     <td class="shohinName">商品名</td>

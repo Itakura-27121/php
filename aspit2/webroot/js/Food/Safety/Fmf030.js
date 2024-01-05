@@ -17,8 +17,6 @@
 /*global URL_DOWNLOAD_FILE_CSV: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
 /*global URL_BLANK: false */
-/*global GYOSHA_CODE: false */
-/*global USER_TYPE: false */
 /*global MAX_YEAR_HANDLING_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
 
@@ -266,40 +264,8 @@ function afOnloadOnce() { // jshint ignore:line
         const janCode = $(this).closest("tr").find("input[name='janCode']").val();
         const itfCode = $(this).closest("tr").find("input[name='itfCode']").val();
         const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
-        const kigyoRelationFlg = $(this).closest("tr").find("input[name='kigyoRelationFlg']").val();
-        let shohinInfoGyoshaCode;
-        if (typeof kigyoRelationFlg !== "undefined") {
-            // 企業ログイン
-            // 企業関連ﾌﾗｸﾞは企業ログインのみ存在
-            if (kigyoRelationFlg === "1") {
-                // 企業が関連付けた商品
-                if (fdbFlg === "1") {
-                    // メーカー登録商品
-                    shohinInfoGyoshaCode = 0;
-                } else if (fdbFlg === "0") {
-                    // 企業登録商品
-                    shohinInfoGyoshaCode = GYOSHA_CODE;
-                }
-            } else if (kigyoRelationFlg === "0") {
-                // 仕入先が関連付けた商品
-                if (fdbFlg === "1") {
-                    // メーカー登録商品
-                    shohinInfoGyoshaCode = 0;
-                } else if (fdbFlg === "0") {
-                    // 仕入先登録商品
-                    shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='kigyoCode']").val();
-                }
-            }
-        } else {
-            // 仕入先ログイン
-            if (fdbFlg === "1") {
-                // メーカー登録商品
-                shohinInfoGyoshaCode = 0;
-            } else if (fdbFlg === "0") {
-                // 仕入先登録商品
-                shohinInfoGyoshaCode = GYOSHA_CODE;
-            }
-        }
+        const tblFlg = $(this).closest("tr").find("input[name='tblFlg']").val();
+        const shohinInfoGyoshaCode = $(this).closest("tr").find("input[name='shohinInfoGyoshaCode']").val();
 
         const xData = {
             "makerCode": makerCode,
@@ -309,7 +275,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": "",
             "hidePriceFlg": "",
-            "kigyoRelationFlg": kigyoRelationFlg,
+            "tblFlg": tblFlg,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
         };
 
@@ -382,6 +348,7 @@ function afOnloadOnce() { // jshint ignore:line
         const makerPrivateCode = $("#makerPrivateCode_" + key).val();
         const janCode = $("#janCode_" + key).val();
         const fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
+        const tblFlg = $("#tblFlg_loadLayerShohinInfoSelect_" + key).val();
         const itfCodeList = itfCode.split(",");
         if (itfCodeList.length > 1) {
             const xMergeData = [
@@ -435,6 +402,8 @@ function afOnloadOnce() { // jshint ignore:line
                 {"name": "itfCode", "value": itfCode}
                 ,
                 {"name": "shokuzaiKbn", "value": shokuzaiKbn}
+                ,
+                {"name": "tblFlg", "value": tblFlg}
             ];
 
             asOnClick_updateRecords(xMergeData);
@@ -452,7 +421,7 @@ function afOnloadOnce() { // jshint ignore:line
         const hideQualityFlg = $("#hideQualityFlg_" + key).val();
         const hidePriceFlg = $("#hidePriceFlg_" + key).val();
         const shohinInfoGyoshaCode = $("#shohinInfoGyoshaCode_" + key).val();
-        const kigyoRelationFlg = $("#kigyoRelationFlg_loadLayerShohinInfoSelect_" + key).val();
+        const tblFlg = $("#tblFlg_loadLayerShohinInfoSelect_" + key).val();
 
         const xData = {
             "makerCode": makerCode,
@@ -462,8 +431,8 @@ function afOnloadOnce() { // jshint ignore:line
             "fdbFlg": fdbFlg,
             "hideQualityFlg": hideQualityFlg,
             "hidePriceFlg": hidePriceFlg,
-            "kigyoRelationFlg": kigyoRelationFlg,
             "shohinInfoGyoshaCode": shohinInfoGyoshaCode,
+            "tblFlg": tblFlg,
         };
 
         asOnClick_openWindowFmf020(xData);
@@ -1670,27 +1639,13 @@ function asOnClick_openWindowFmf020(vData) {
     }
     openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
     openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
-    if (typeof vData.kigyoRelationFlg !== "undefined") {
-        // 企業ログイン
-        if (vData.kigyoRelationFlg === "1") {
-            // 企業が関連付け
-            if (vData.fdbFlg === "1") {
-                // メーカー商品を関連付け
-                openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
-                openWindowFmf020Form.kigyoCode.value = 0;
-            } else if (vData.fdbFlg === "0") {
-                // 企業商品を関連付け
-                openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
-                openWindowFmf020Form.gyoshaCode.value = 0;
-            }
-        } else {
-            // 仕入先が関連付け
-            openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
-            openWindowFmf020Form.kigyoCode.value = 0;
-        }
+
+    if (vData.tblFlg === "1") {
+        // 企業登録商品
+        openWindowFmf020Form.kigyoCode.value = vData.shohinInfoGyoshaCode;
+        openWindowFmf020Form.gyoshaCode.value = 0;
     } else {
-        // 仕入先ログイン
-        //業者CDをセット
+        // メーカーor業者登録商品
         openWindowFmf020Form.gyoshaCode.value = vData.shohinInfoGyoshaCode;
         openWindowFmf020Form.kigyoCode.value = 0;
     }

@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version Rev 23.5.12 V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 //ヘッダ固定のため、fixed_midashi.jsを利用
@@ -252,6 +253,23 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                             <?= $this->AspitFood->radio('hacchuNouhinNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE]), ['val' => $searchFormData['hacchuNouhinNoMethod']]); ?>
                         </div>
                     </div>
+                </td>
+            </tr>
+        <?php endif; ?>
+        <?php if ($settingList['existDenpyoType']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    伝票種別
+                </td>
+                <td>
+                    <?php
+                    $denpyoTypeList = [
+                        '0'               => '通常',
+                        '1'               => '直送',
+                        ExistsFilter::ALL => '全て',
+                    ];
+                    ?>
+                    <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $searchFormData['denpyoType']]); ?>
                 </td>
             </tr>
         <?php endif; ?>

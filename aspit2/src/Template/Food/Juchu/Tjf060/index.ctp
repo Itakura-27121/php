@@ -423,10 +423,15 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                     </td>
                     <td class="criteria-cell-label">受注営業所名</td>
                     <td class="cell-criteria-field">
-                        <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                        <?php if ($requestMode->isModify() && !$headerData['ﾄｰﾎｰ発注グループ利用フラグ']): ?>
+                            <?= h($headerData['営業所名称']) ?>
+                            <?= $this->AspitFood->hidden('juchuEigyosho', ['val' => $headerData['仕入先営業所CD']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
-            <?php elseif ($showChoaiSaki): /* メーカー仕入先で、帳合の食材がある場合、帳合先名ラベルを表示する */ ?>
+            <?php elseif ($showChoaiSaki): /* メーカー仕入先で、帳合仕入先と取引がある場合、帳合先名ラベルを表示する */ ?>
                 <tr>
                     <td class="criteria-cell-label">帳合先名</td>
                     <td class="cell-criteria-field" colspan="5">
@@ -1269,6 +1274,10 @@ $getIsanInfoClass = function (string $value1, string $value2) {
 <input type="hidden" name="paymentKubun" value="">
 <input type="hidden" name="oldTaxRateFlag" value="">
 <input type="hidden" name="tempMotoProgramId" value="<?= h($requestMode->tempMotoProgramId()); ?>">
+<input type="hidden" name="eigyoshoCode" value="-1">
+<input type="hidden" name="juchuShiiresakiCode" value="0">
+<input type="hidden" name="juchuEigyoshoCode" value="-1">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tmfk20ポップアップ画面用フォーム ▼▼▼*/ ?>

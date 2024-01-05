@@ -39,6 +39,7 @@ use Cake\Http\Response;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
+ * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 class Tjf040Controller extends BaseAspitJuchuController
 {
@@ -97,6 +98,7 @@ class Tjf040Controller extends BaseAspitJuchuController
                 'denpyoNoMethod'          => CodeMethod::VALUE,
                 'hacchuNoMethod'          => CodeMethod::VALUE,
                 'hacchuNouhinNoMethod'    => CodeMethod::VALUE,
+                'denpyoType'              => ExistsFilter::ALL,
                 'masterTankaDifference'   => ExistsFilter::ALL,
                 'existsSummary'           => ExistsFilter::ALL,
                 'existsRemarks'           => ExistsFilter::ALL,

@@ -241,7 +241,8 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['共通商品コード']]); ?>
                         <?= $this->AspitFood->hidden('itfCode', ['val' => $row['ITFコード']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
-                        <?= $this->AspitFood->hidden('kigyoRelationFlg', ['val' => $row['企業関連ﾌﾗｸﾞ']]); ?>
+                        <?= $this->AspitFood->hidden('tblFlg', ['val' => $row['企業登録商品フラグ']]); ?>
+                        <?= $this->AspitFood->hidden('shohinInfoGyoshaCode', ['val' => $row['商品情報業者CD']]); ?>
                         <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>
                         <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
