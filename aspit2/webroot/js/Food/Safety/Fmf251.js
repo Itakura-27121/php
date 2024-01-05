@@ -97,7 +97,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //ユーザ検索用
     let userCriteriaFactory = function () {
-        return {"searchUserType": USER_TYPE};
+        return {"searchUserType": USER_TYPE === "3" ? "3,4" : USER_TYPE};
     };
     /*--------------------
      * 検索レイヤ表示用(承認担当ユーザ情報)
