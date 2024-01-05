@@ -1910,13 +1910,22 @@ function asControlErrorColumn(vErrorList) {
     const xUchiwakeCode = $("#uchiwakeCodeList").val();
     let xData;
     let xCategoryCode;
+    let xNumberKey;
     let $obj;
 
     //エラー項目の背景色を変更
     for (let xIdx in vErrorList) {
         xData = vErrorList[xIdx];
+
         xCategoryCode = xData["masterKeyCode"] === MASTER_KEY_CODE_IMAGE ? xData["subKey"] : xData["categoryCode"];
-        $obj = $("#" + af_getIdOfFdbInput(xData["masterKeyCode"] + "_" + xCategoryCode + "_" + xData["columnNumber"]));
+        xNumberKey = xData["masterKeyCode"] + "_" + xCategoryCode + "_" + xData["columnNumber"];
+
+        if ($("#fdbInputParam_" + xNumberKey).data("type") === "date") {
+            $obj = $("#" + af_getIdOfFdbInput(xNumberKey) + "_Y");
+        } else {
+            $obj = $("#" + af_getIdOfFdbInput(xNumberKey));
+        }
+
         switch (xData["masterKeyCode"]) {
             case MASTER_KEY_CODE_ITF:
                 //・選択中のITFコードのみ背景色変更
@@ -1970,7 +1979,7 @@ function asFocusErrorColumn($target, vMasterKey, vCateKey) {
     //・項目の強制表示
     asShowErrorColumn($target, vMasterKey, vCateKey);
     // 要素が画面中央に来るようにスクロール
-    document.getElementById($target.attr("id")).closest("tr").nextElementSibling.scrollIntoView({block: "center"});
+    $target.closest("tr")[0].scrollIntoView({block: "center"});
     aspit.setFocus($target);
 }
 
@@ -2745,7 +2754,7 @@ function asOnClick_updateConfirm() {
     isModified_inputForm = false;
 
     //更新実行
-    as_updateConfirm(aspit.getFormData(requestForm, null, null));
+    as_updateConfirm(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -2801,7 +2810,7 @@ function asOnClick_deleteRecord() {
     isModified_inputForm = false;
 
     //更新実行
-    as_deleteRecords(aspit.getFormData(requestForm, null, null));
+    as_deleteRecords(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -3965,7 +3974,7 @@ function asOnClick_outputInOutputLayer() {
     ];
 
     //ダウンロード用Exe起動処理要求
-    as_kickExeDownload(aspit.getFormData(requestForm, xMergeData, null));
+    as_kickExeDownload(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -4234,29 +4243,34 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
     const xMasterKeyCode = "" + vMasterKeyCode;
     const xSubKey = "" + vSubKey;
     const xCategoryCode = xMasterKeyCode === MASTER_KEY_CODE_IMAGE ? xSubKey : vCategoryCode;
-    const $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + xCategoryCode + "_" + vColumnNumber));
+    const xNumberKey = xMasterKeyCode + "_" + xCategoryCode + "_" + vColumnNumber;
+    let $obj;
 
-    if (xSubKey !== "") {
-        switch (xMasterKeyCode) {
-            case MASTER_KEY_CODE_ITF:
-                const $itf = $("#itfCodeList");
-                if ($itf.val() !== xSubKey) {
-                    //データ取得
-                    $itf.val(xSubKey);
-                    asOnChange_itfCodeList();
-                }
-                break;
-            case MASTER_KEY_CODE_UCHIWAKE:
-                const $uchiwake = $("#uchiwakeCodeList");
-                if ($uchiwake.val() !== xSubKey) {
-                    //データ取得
-                    $uchiwake.val(xSubKey);
-                    asOnChange_uchiwakeCodeList();
-                }
-                break;
-            default:
-                break;
-        }
+    if ($("#fdbInputParam_" + xNumberKey).data("type") === "date") {
+        $obj = $("#" + af_getIdOfFdbInput(xNumberKey) + "_Y");
+    } else {
+        $obj = $("#" + af_getIdOfFdbInput(xNumberKey));
+    }
+
+    switch (xMasterKeyCode) {
+        case MASTER_KEY_CODE_ITF:
+            const $itf = $("#itfCodeList");
+            if (xSubKey !== "" && xSubKey !== $itf.val()) {
+                //データ取得
+                $itf.val(xSubKey);
+                asOnChange_itfCodeList();
+            }
+            break;
+        case MASTER_KEY_CODE_UCHIWAKE:
+            const $uchiwake = $("#uchiwakeCodeList");
+            if (xSubKey !== "" && xSubKey !== $uchiwake.val()) {
+                //データ取得
+                $uchiwake.val(xSubKey);
+                asOnChange_uchiwakeCodeList();
+            }
+            break;
+        default:
+            break;
     }
     //・項目にフォーカス
     asFocusErrorColumn($obj, xMasterKeyCode, xCategoryCode);
