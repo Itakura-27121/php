@@ -262,13 +262,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </td>
             <td>
                 <?php
-                $denpyoShubetsuList = [
+                $denpyoTypeList = [
                     '0'               => '通常',
                     '1'               => '直送',
                     ExistsFilter::ALL => '全て',
                 ];
                 ?>
-                <?= $this->AspitFood->radio('denpyoShubetsu', $denpyoShubetsuList, ['val' => $searchFormData['denpyoShubetsu']]); ?>
+                <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $searchFormData['denpyoType']]); ?>
             </td>
         </tr>
         <tr>

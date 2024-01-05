@@ -98,7 +98,7 @@ class Tjf040Controller extends BaseAspitJuchuController
                 'denpyoNoMethod'          => CodeMethod::VALUE,
                 'hacchuNoMethod'          => CodeMethod::VALUE,
                 'hacchuNouhinNoMethod'    => CodeMethod::VALUE,
-                'denpyoShubetsu'          => ExistsFilter::ALL,
+                'denpyoType'              => ExistsFilter::ALL,
                 'masterTankaDifference'   => ExistsFilter::ALL,
                 'existsSummary'           => ExistsFilter::ALL,
                 'existsRemarks'           => ExistsFilter::ALL,
