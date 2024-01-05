@@ -3932,7 +3932,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_FDBITF情報] SET
- [最新変更日付] = CASE WHEN EXISTS (
+ [最新変更日付] = CASE WHEN [最新変更日付] IS NULL OR EXISTS (
     SELECT * FROM [M_FDBITF情報]
     WHERE [業者CD] = [WM_FDBITF情報].[業者CD]
     AND [メーカーコード] = [WM_FDBITF情報].[メーカーコード]
