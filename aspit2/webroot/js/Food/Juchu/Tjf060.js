@@ -96,6 +96,9 @@
  * @property {Object} shiiresakiDeliveryPatternCode
  * @property {Object} paymentKubun
  * @property {Object} oldTaxRateFlag
+ * @property {Object} eigyoshoCode
+ * @property {Object} juchuShiiresakiCode
+ * @property {Object} juchuEigyoshoCode
  *
  * 〇tmfk20ポップアップ用フォームの要素定義
  * @typedef {Object} openTmfk20Form
@@ -3821,6 +3824,24 @@ function gotoTjf060_afterUpdated(vIsModify) {
         } else {
             gotoTjf060Form.kigyoCode.value = $("#kigyo").val();
             gotoTjf060Form.shiiresakiCode.value = "0";
+            const $eigyosho = $("#eigyosho");
+            if ($eigyosho.length) {
+                gotoTjf060Form.eigyoshoCode.value = $eigyosho.val();
+            } else {
+                gotoTjf060Form.eigyoshoCode.value = "-1";
+            }
+            const $juchuShiiresaki = $("#juchuShiiresaki");
+            if ($juchuShiiresaki.length) {
+                gotoTjf060Form.juchuShiiresakiCode.value = $juchuShiiresaki.val();
+            } else {
+                gotoTjf060Form.juchuShiiresakiCode.value = "0";
+            }
+            const $juchuEigyosho = $("#juchuEigyosho");
+            if ($juchuEigyosho.length) {
+                gotoTjf060Form.juchuEigyoshoCode.value = $juchuEigyosho.val();
+            } else {
+                gotoTjf060Form.juchuEigyoshoCode.value = "-1";
+            }
         }
     }
     gotoTjf060Form.isModify.value = vIsModify;
