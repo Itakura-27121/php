@@ -277,7 +277,6 @@ SQL;
 
         //SQL構築
         //TODO 帳合先名を追加
-        //TODO 仕入先の登録内容を変更
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧]
 (
