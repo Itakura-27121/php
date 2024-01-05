@@ -82,7 +82,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="td-number">自社<br/>伝票番号</td>
                 <td class="td-denpyo-issuance">伝票起票</td>
                 <?php //TODO 帳合先名 ?>
-                <?php //TODO 伝票種別 ?>
+                <td class="td-denpyo-issuance">伝票種別</td>
                 <?php if ($requestData['existRemarksKubun']): ?>
                     <td class="td-remarks">備考</td>
                 <?php endif; ?>
@@ -198,7 +198,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <?= h($row['伝票起票']); ?>
                     </td>
                     <?php //TODO 帳合先名 ?>
-                    <?php //TODO 伝票種別 ?>
+                    <td class="td-denpyo-issuance">
+                        <?= h($row['伝票種別']); ?>
+                    </td>
                     <?php if ($requestData['existRemarksKubun']): ?>
                         <td class="td-remarks">
                             <?= h($row['備考']); ?>
