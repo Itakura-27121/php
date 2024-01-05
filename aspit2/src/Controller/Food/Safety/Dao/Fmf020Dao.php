@@ -3952,6 +3952,10 @@ UPDATE [WM_FDBITF情報] SET
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
+        if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('[M_FDBITF情報]', '[M_FDBITF情報_企業]', $sql);
+            $sql = str_replace('WHERE [業者CD]', 'WHERE [企業CD]', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDate_1', $updateDate);
