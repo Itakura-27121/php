@@ -3128,6 +3128,7 @@ SQL;
      * - [WM_FDB商品情報_価格他]: メーカー希望小売価格区分, 調理方法有無区分
      * - [WM_FDB商品情報_アレルゲン他]: 推奨以下のアレルギー物質確認実施（1:全て、2:1~全て未満、9:なし）
      * - [WM_FDBASPIT使用期間]: ASPIT使用開始日, ASPIT使用終了日
+     * - [WM_FDBITF情報]: ＩＴＦコード識別区分, パック（中装）容積, ケース（外装）容積, 梱（バンド掛・半裁品）容積, パレット容積
      *
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
@@ -3267,6 +3268,52 @@ SQL;
 UPDATE [WM_FDBASPIT使用期間] SET
  [ASPIT使用開始日] = CASE WHEN ISNULL([ASPIT使用開始日], '') = '' THEN '0000/00/00' ELSE [ASPIT使用開始日] END
 ,[ASPIT使用終了日] = CASE WHEN ISNULL([ASPIT使用終了日], '') = '' THEN '9999/99/99' ELSE [ASPIT使用終了日] END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBITF情報] SET
+ [ＩＴＦコード識別区分] = CASE LEN([ITFコード]) WHEN 14 THEN 1 WHEN 16 THEN 2 ELSE [ＩＴＦコード識別区分] END
+,[パック（中装）容積] = CASE
+    WHEN ISNULL([パック（中装）容積], 0) > 0
+         THEN [パック（中装）容積]
+    WHEN [パック（中装）サイズ（縦）] IS NULL AND [パック（中装）サイズ（横）] IS NULL AND [パック（中装）サイズ（高さ）] IS NULL
+         THEN NULL
+    WHEN LEN(ISNULL([パック（中装）サイズ（縦）], 0) * ISNULL([パック（中装）サイズ（横）], 0) * ISNULL([パック（中装）サイズ（高さ）], 0)) <= 7
+         THEN ISNULL([パック（中装）サイズ（縦）], 0) * ISNULL([パック（中装）サイズ（横）], 0) * ISNULL([パック（中装）サイズ（高さ）], 0)
+    ELSE 0 END
+,[ケース（外装）容積] = CASE
+    WHEN ISNULL([ケース（外装）容積], 0) > 0
+         THEN [ケース（外装）容積]
+    WHEN [ケース（外装）サイズ（縦）] IS NULL AND [ケース（外装）サイズ（横）] IS NULL AND [ケース（外装）サイズ（高さ）] IS NULL
+         THEN NULL
+    WHEN LEN(ISNULL([ケース（外装）サイズ（縦）], 0) * ISNULL([ケース（外装）サイズ（横）], 0) * ISNULL([ケース（外装）サイズ（高さ）], 0)) <= 7
+         THEN ISNULL([ケース（外装）サイズ（縦）], 0) * ISNULL([ケース（外装）サイズ（横）], 0) * ISNULL([ケース（外装）サイズ（高さ）], 0)
+    ELSE 0 END
+,[梱（バンド掛・半裁品）容積] = CASE
+    WHEN ISNULL([梱（バンド掛・半裁品）容積], 0) > 0
+         THEN [梱（バンド掛・半裁品）容積]
+    WHEN [梱（バンド掛・半裁品）サイズ（縦）] IS NULL AND [梱（バンド掛・半裁品）サイズ（横）] IS NULL AND [梱（バンド掛・半裁品）サイズ（高さ）] IS NULL
+         THEN NULL
+    WHEN LEN(ISNULL([梱（バンド掛・半裁品）サイズ（縦）], 0) * ISNULL([梱（バンド掛・半裁品）サイズ（横）], 0) * ISNULL([梱（バンド掛・半裁品）サイズ（高さ）], 0)) <= 7
+         THEN ISNULL([梱（バンド掛・半裁品）サイズ（縦）], 0) * ISNULL([梱（バンド掛・半裁品）サイズ（横）], 0) * ISNULL([梱（バンド掛・半裁品）サイズ（高さ）], 0)
+    ELSE 0 END
+,[パレット容積] = CASE
+    WHEN ISNULL([パレット容積], 0) > 0
+         THEN [パレット容積]
+    WHEN [パレットサイズ（縦）] IS NULL AND [パレットサイズ（横）] IS NULL AND [パレットサイズ（高さ）] IS NULL
+         THEN NULL
+    WHEN LEN(ISNULL([パレットサイズ（縦）], 0) * ISNULL([パレットサイズ（横）], 0) * ISNULL([パレットサイズ（高さ）], 0)) <= 7
+         THEN ISNULL([パレットサイズ（縦）], 0) * ISNULL([パレットサイズ（横）], 0) * ISNULL([パレットサイズ（高さ）], 0)
+    ELSE 0 END
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -3547,7 +3594,7 @@ SQL;
                     }
                 }
 
-                //・ITFコード、内訳商品のメーカープライベートコードを追加
+                //・ﾏｽﾀ識別CD毎の追加項目
                 switch ($masterKeyCode) {
                     case MasterKeyCode::ITF:
                         $usingList = array_merge($usingList, [':use_itfCode AS [ITFコード]']);
@@ -3819,6 +3866,7 @@ SQL;
      *
      * 必ず更新する項目
      * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付, 確認ﾕｰｻﾞID, 最新確認日付
+     * - [WM_FDBITF情報]: 新規登録日付, 最新変更日付
      *
      * 差異有りの場合に更新する項目
      * - [WM_FDB商品情報_価格他]: 納価・条件情報の更新日
@@ -3837,6 +3885,20 @@ SQL;
         $isUpdate = $requestData['isUpdate'];
         $updateDate = date_create_immutable($updateDateTime)->format(DateTimeUtility::DATE);
         $userId = $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId();
+
+        //・比較用
+        $fromTableType = self::FDB_TABLE_TYPE_WORK;
+        $fromCriteria = $primaryKeys + [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ];
+        if ($requestData['kigyoCode'] > '0') {
+            $mainTableType = self::FDB_TABLE_TYPE_KIGYO;
+            $mainCriteria = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
+        } else {
+            $mainTableType = self::FDB_TABLE_TYPE_MAIN;
+            $mainCriteria = $primaryKeys;
+        }
 
         //・WM_FDB商品情報_商品基本他
         //SQL構築
@@ -3866,20 +3928,42 @@ SQL;
         //UPDATE実行
         $stmt->executeSql();
 
-        //・差異チェックで更新判定
-        //比較：ワーク <> マスタ
-        $fromTableType = self::FDB_TABLE_TYPE_WORK;
-        $fromCriteria = $primaryKeys + [
-                'createDateTime' => $createDateTime,
-                'aspitId'        => $this->getAspitID(),
-            ];
-        if ($requestData['kigyoCode'] > '0') {
-            $mainTableType = self::FDB_TABLE_TYPE_KIGYO;
-            $mainCriteria = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
-        } else {
-            $mainTableType = self::FDB_TABLE_TYPE_MAIN;
-            $mainCriteria = $primaryKeys;
+        //・WM_FDBITF情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBITF情報] SET
+ [最新変更日付] = CASE WHEN EXISTS (
+    SELECT * FROM [M_FDBITF情報]
+    WHERE [業者CD] = [WM_FDBITF情報].[業者CD]
+    AND [メーカーコード] = [WM_FDBITF情報].[メーカーコード]
+    AND [メーカープライベートコード] = [WM_FDBITF情報].[メーカープライベートコード]
+    AND [共通商品コード] = [WM_FDBITF情報].[共通商品コード]
+    AND [ITFコード] = [WM_FDBITF情報].[ITFコード]
+    AND [更新日付] <> [WM_FDBITF情報].[更新日付]
+ ) THEN :updateDate_1 ELSE [最新変更日付] END
+,[新規登録日付] = CASE WHEN NOT EXISTS (
+    SELECT * FROM [M_FDBITF情報]
+    WHERE [業者CD] = [WM_FDBITF情報].[業者CD]
+    AND [メーカーコード] = [WM_FDBITF情報].[メーカーコード]
+    AND [メーカープライベートコード] = [WM_FDBITF情報].[メーカープライベートコード]
+    AND [共通商品コード] = [WM_FDBITF情報].[共通商品コード]
+    AND [ITFコード] = [WM_FDBITF情報].[ITFコード]
+ ) THEN :updateDate_2 ELSE [新規登録日付] END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('[M_FDBITF情報]', '[M_FDBITF情報_企業]', $sql);
+            $sql = str_replace('WHERE [業者CD]', 'WHERE [企業CD]', $sql);
         }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDate_1', $updateDate);
+        $stmt->bindStrValue('updateDate_2', $updateDate);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
 
         // '--------------------------------------------------
         // ' 納価・条件情報の更新日
@@ -4623,6 +4707,7 @@ SQL;
         }
 
         //・テーブル登録
+        $parameterInfoList = new ParameterInfoList();
         //SELECT句用
         //-- 登録先に影響しないキー項目を追加
         $selectList = array_merge($selectList, [
@@ -4633,16 +4718,25 @@ SQL;
         //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
         $selectList = array_merge($selectList, $this->getColumnNameListNotInTable($tableName, true));
 
-        //-- 共通項目を追加
+        //-- 更新情報の項目（ワーク登録時は参照元から取得）
         $toSelectList = array_merge($selectList, [
             '[ﾕｰｻﾞID]',
             '[更新日付]',
         ]);
         // ↑↓ 項目が一致する事
-        $fromSelectList = array_merge($selectList, [
-            ':userId',
-            ':updateDateTime',
-        ]);
+        if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
+            $fromSelectList = array_merge($selectList, [
+                ':userId',
+                ':updateDateTime',
+            ]);
+            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
+            $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
+        } else {
+            $fromSelectList = array_merge($selectList, [
+                '[ﾕｰｻﾞID]',
+                '[更新日付]',
+            ]);
+        }
 
         //-- 登録先テーブルにより項目を変更
         switch ($toTableType) {
@@ -4658,6 +4752,9 @@ SQL;
                     ':aspitId',
                     ':gyoshaCode',
                 ]);
+                $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
+                $parameterInfoList->addStrValue('aspitId', $toCriteria['aspitId']);
+                $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP: //TMP_xxx に登録
                 $toSelectList = array_merge($toSelectList, [
@@ -4671,6 +4768,9 @@ SQL;
                     ':gyoshaCode',
                     ':kigyoCode',
                 ]);
+                $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
+                $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
+                $parameterInfoList->addIntValue('kigyoCode', $toCriteria['kigyoCode']);
                 break;
             case self::FDB_TABLE_TYPE_SHONIN: //M_xxx_承認前 に登録
                 $toSelectList = array_merge($toSelectList, [
@@ -4682,6 +4782,8 @@ SQL;
                     ':approvedRequestId',
                     ':gyoshaCode',
                 ]);
+                $parameterInfoList->addIntValue('approvedRequestId', $toCriteria['approvedRequestId']);
+                $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_KIGYO: //M_xxx_企業 に登録
                 $toSelectList = array_merge($toSelectList, [
@@ -4712,27 +4814,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $this->bindFdbDataValue($stmt, '', $fromTableType, $fromCriteria);
-        $stmt->bindStrValue('userId', $toCriteria['userId']);
-        $stmt->bindStrValue('updateDateTime', $toCriteria['createDateTime']);
-        //-- 登録先テーブルにより項目を変更
-        switch ($toTableType) {
-            case self::FDB_TABLE_TYPE_WORK:
-                $stmt->bindStrValue('createDateTime', $toCriteria['createDateTime']);
-                $stmt->bindStrValue('aspitId', $toCriteria['aspitId']);
-                $stmt->bindIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
-                break;
-            case self::FDB_TABLE_TYPE_TEMP:
-                $stmt->bindStrValue('createDateTime', $toCriteria['createDateTime']);
-                $stmt->bindIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
-                $stmt->bindIntValue('kigyoCode', $toCriteria['kigyoCode']);
-                break;
-            case self::FDB_TABLE_TYPE_SHONIN:
-                $stmt->bindIntValue('approvedRequestId', $toCriteria['approvedRequestId']);
-                $stmt->bindIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
-                break;
-            default:
-                break;
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
         //INSERT実行
         $count = $stmt->executeSql();
 
@@ -4789,17 +4871,26 @@ SQL;
             '[品質非公開ﾌﾗｸﾞ]',
             '[価格非公開ﾌﾗｸﾞ]',
         ];
+
+        //-- 更新情報の項目（ワーク登録時は参照元から取得）
         $toSelectList = array_merge($selectList, [
             '[ﾕｰｻﾞID]',
             '[更新日付]',
         ]);
         // ↑↓ 項目が一致する事
-        $fromSelectList = array_merge($selectList, [
-            ':userId',
-            ':updateDateTime',
-        ]);
-        $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
-        $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
+        if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
+            $fromSelectList = array_merge($selectList, [
+                ':userId',
+                ':updateDateTime',
+            ]);
+            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
+            $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
+        } else {
+            $fromSelectList = array_merge($selectList, [
+                '[ﾕｰｻﾞID]',
+                '[更新日付]',
+            ]);
+        }
 
         //-- 登録先テーブルにより項目を変更
         switch ($toTableType) {
@@ -4949,17 +5040,26 @@ SQL;
             '[品質非公開ﾌﾗｸﾞ]',
             '[価格非公開ﾌﾗｸﾞ]',
         ];
+
+        //-- 更新情報の項目（ワーク登録時は参照元から取得）
         $toSelectList = array_merge($selectList, [
             '[ﾕｰｻﾞID]',
             '[更新日付]',
         ]);
         // ↑↓ 項目が一致する事
-        $fromSelectList = array_merge($selectList, [
-            ':userId',
-            ':updateDateTime',
-        ]);
-        $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
-        $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
+        if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
+            $fromSelectList = array_merge($selectList, [
+                ':userId',
+                ':updateDateTime',
+            ]);
+            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
+            $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
+        } else {
+            $fromSelectList = array_merge($selectList, [
+                '[ﾕｰｻﾞID]',
+                '[更新日付]',
+            ]);
+        }
 
         //-- 登録先テーブルにより項目を変更
         switch ($toTableType) {
