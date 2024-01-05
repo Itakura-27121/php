@@ -256,21 +256,23 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
-                伝票種別
-            </td>
-            <td>
-                <?php
-                $denpyoTypeList = [
-                    '0'               => '通常',
-                    '1'               => '直送',
-                    ExistsFilter::ALL => '全て',
-                ];
-                ?>
-                <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $searchFormData['denpyoType']]); ?>
-            </td>
-        </tr>
+        <?php if ($settingList['existDenpyoType']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    伝票種別
+                </td>
+                <td>
+                    <?php
+                    $denpyoTypeList = [
+                        '0'               => '通常',
+                        '1'               => '直送',
+                        ExistsFilter::ALL => '全て',
+                    ];
+                    ?>
+                    <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $searchFormData['denpyoType']]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 マスタ単価差異
