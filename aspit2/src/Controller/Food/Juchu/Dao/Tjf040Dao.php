@@ -133,7 +133,8 @@ class Tjf040Dao extends JuchuDao
         //営業所名セレクトボックス使用可否の取得
         $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
-        //TODO トーホー取引有無の取得（発注NO指定使用可否の取得処理を使用）
+        //伝票種別使用可否の取得
+        $settingList['existDenpyoType'] = $this->selectExistHacchuNoDesignation();
 
         //TODO 帳合仕入先ﾌﾗｸﾞの取得
 

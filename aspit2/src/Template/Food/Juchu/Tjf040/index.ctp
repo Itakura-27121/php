@@ -236,7 +236,6 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
-        <?php //TODO 伝票種別 ?>
         <?php if ($settingList['existUseSoftMerit']): ?>
             <tr>
                 <td class="criteria-cell-label">
@@ -254,6 +253,23 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                             <?= $this->AspitFood->radio('hacchuNouhinNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE]), ['val' => $searchFormData['hacchuNouhinNoMethod']]); ?>
                         </div>
                     </div>
+                </td>
+            </tr>
+        <?php endif; ?>
+        <?php if ($settingList['existDenpyoType']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    伝票種別
+                </td>
+                <td>
+                    <?php
+                    $denpyoTypeList = [
+                        '0'               => '通常',
+                        '1'               => '直送',
+                        ExistsFilter::ALL => '全て',
+                    ];
+                    ?>
+                    <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $searchFormData['denpyoType']]); ?>
                 </td>
             </tr>
         <?php endif; ?>
