@@ -100,10 +100,11 @@ class Tjf040Dao extends JuchuDao
     /**
      * 設定リストの取得処理。
      *
+     * @param bool $isChoai 帳合仕入先フラグ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectSettingList(bool $isChoai): array
     {
         $this->logger->debug('Tjf040Dao->selectSettingList：設定リストの取得');
         $settingList = [];
@@ -136,7 +137,8 @@ class Tjf040Dao extends JuchuDao
         //伝票種別使用可否の取得
         $settingList['existDenpyoType'] = $this->selectExistHacchuNoDesignation();
 
-        //TODO 帳合仕入先ﾌﾗｸﾞの取得
+        //帳合仕入先フラグの取得
+        $settingList['isChoai'] = $isChoai;
 
         //TODO 自社食材帳合先有無の取得
 
