@@ -136,6 +136,17 @@
  * @property {Object} shohinNameKana
  */
 
+/**
+ * Fmf021フォームの要素定義
+ *
+ * @typedef {Object} openWindowFmf021Form
+ * @property {Object} dataType
+ * @property {Object} comCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonItemCode
+ */
+
 //DateObj
 let dateObjList = [];
 
@@ -4205,6 +4216,11 @@ function as_openWindowFmf021() {
     }
     windowFmf021 = aspit.openWindow("", "windowFmf021", 1100, 600);
 
+    openWindowFmf021Form.dataType.value = $(inputForm.kigyoCode).val() > "0" ? "3" : "2"; //3:本部 or 2:仕入先
+    openWindowFmf021Form.comCode.value = $(inputForm.kigyoCode).val() > "0" ? $(inputForm.kigyoCode).val() : $(inputForm.gyoshaCode).val();
+    openWindowFmf021Form.makerCode.value = $(inputForm.makerCode).val();
+    openWindowFmf021Form.makerPrivateCode.value = $(inputForm.makerPrivateCode).val();
+    openWindowFmf021Form.commonItemCode.value = $(inputForm.commonShohinCode).val();
     openWindowFmf021Form.submit();
 }
 
