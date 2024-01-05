@@ -131,7 +131,7 @@ class Tjf040Dao extends JuchuDao
         $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
 
         //営業所名セレクトボックス使用可否の取得
-        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg(); //TODO or 発注グループ利用企業仕入先有無 を追加
+        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
         //TODO トーホー取引有無の取得（発注NO指定使用可否の取得処理を使用）
 
@@ -141,6 +141,28 @@ class Tjf040Dao extends JuchuDao
 
         return $settingList;
     }
+
+    /**
+     * 発注グループ利用企業仕入先有無を取得
+     *
+     * @return bool 存在する場合True
+     * @throws AspitDatabaseException
+     */
+    private function selectExistHacchuGroup(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region [WTJ_未出荷一覧]／[WTJ_未出荷一覧明細]の操作関連のメソッド群
