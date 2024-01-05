@@ -466,6 +466,8 @@ SELECT
  ,[M_部門].[部門名称]
  ,[M_科目].[科目名称]
  ,[M_企業仕入先].[仕入先略称]
+ ,[M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]
+ ,[M_仕入先営業所].[営業所名称]
  ,[M_店舗].[FC区分]
  ,CASE WHEN dbo.fn_GetGetsudo([S_仕入伝票HF].[精算仕入日], [M_企業仕入先].[締日], 1) <> dbo.fn_GetGetsudo([WORK_HF].[売上日], [M_企業仕入先].[締日], 1)
        THEN 1
@@ -617,6 +619,9 @@ LEFT JOIN [M_科目] WITH(NOLOCK)
 LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
   ON [WORK_HF].[企業CD] = [M_企業仕入先].[企業CD]
   AND [WORK_HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
+LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+  ON [M_仕入先営業所].[仕入先CD] = [WORK_HF].[仕入先CD]
+  AND [M_仕入先営業所].[営業所CD] = [WORK_HF].[仕入先営業所CD]
 LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
   ON [WORK_SUB_HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [WORK_SUB_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]

@@ -423,7 +423,12 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                     </td>
                     <td class="criteria-cell-label">受注営業所名</td>
                     <td class="cell-criteria-field">
-                        <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                        <?php if ($requestMode->isModify() && !$headerData['ﾄｰﾎｰ発注グループ利用フラグ']): ?>
+                            <?= h($headerData['営業所名称']) ?>
+                            <?= $this->AspitFood->hidden('juchuEigyosho', ['val' => $headerData['仕入先営業所CD']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php elseif ($showChoaiSaki): /* メーカー仕入先で、帳合仕入先と取引がある場合、帳合先名ラベルを表示する */ ?>
