@@ -1269,6 +1269,10 @@ $getIsanInfoClass = function (string $value1, string $value2) {
 <input type="hidden" name="paymentKubun" value="">
 <input type="hidden" name="oldTaxRateFlag" value="">
 <input type="hidden" name="tempMotoProgramId" value="<?= h($requestMode->tempMotoProgramId()); ?>">
+<input type="hidden" name="eigyoshoCode" value="-1">
+<input type="hidden" name="juchuShiiresakiCode" value="0">
+<input type="hidden" name="juchuEigyoshoCode" value="-1">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tmfk20ポップアップ画面用フォーム ▼▼▼*/ ?>
