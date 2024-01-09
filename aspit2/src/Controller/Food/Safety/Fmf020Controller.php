@@ -374,6 +374,10 @@ class Fmf020Controller extends BaseAspitSafetyController
 
                     //・以降はこの作成日時でWMを参照する
                     $requestData['createDateTime'] = $createDateTime;
+
+                    //・[WM_FDB商品情報登録]を取得し、初期値にする
+                    $data = $dao->selectWMShoninInfoEntry($requestData);
+                    $requestData['shoninRouteCode'] = $data['承認ルートCD'];
                 }
             }
 
