@@ -140,7 +140,12 @@ class Tjf040Dao extends JuchuDao
         //帳合仕入先フラグの取得
         $settingList['isChoai'] = $isChoai;
 
-        //TODO 自社食材帳合先有無の取得
+        //自社食材帳合先有無の取得
+        if ($isChoai) {
+            $settingList['existChoai'] = false;
+        } else {
+            $settingList['existChoai'] = $this->selectExistChoaiTenpo();
+        }
 
         return $settingList;
     }
@@ -158,6 +163,26 @@ class Tjf040Dao extends JuchuDao
 SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
  AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 自社食材帳合先有無を取得
+     *
+     * @return bool 存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectExistChoaiTenpo(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [メーカー仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
