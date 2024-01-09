@@ -16,6 +16,7 @@ use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\DenpyoTypeKubun;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\Master\DenpyoMeisaiInputTargetKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -304,7 +305,7 @@ SQL;
             '仕入先営業所CD'      => '-1',
             '帳合仕入先CD'        => '0',
             '帳合先名'            => '',
-            '伝票種別'            => Tjf060RequestData::DENPYO_TYPE_NORMAL,
+            '伝票種別'            => DenpyoShubetsu::NORMAL,
             '直送先名称'          => '',
             '直送先郵便番号'      => '',
             '直送先住所'          => '',

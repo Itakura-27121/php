@@ -10,6 +10,7 @@ namespace App\Controller\Food\Juchu\Item;
 
 //インポート
 use App\Common\Enum\Food\DenpyoKubun;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\UserType;
 use App\Common\Item\AspitSession;
 use App\Common\Utility\DateTimeUtility;
@@ -31,17 +32,6 @@ class Tjf060RequestData
     const MOTO_PROGRAM_ID_TJF050 = 'tjf050';
     /** @const string 売掛明細照合(guf020) */
     const MOTO_PROGRAM_ID_GUF020 = 'guf020';
-    //endregion
-
-    //region 伝票種別の定数
-    /** @const string 伝票種別・通常 */
-    const DENPYO_TYPE_NORMAL = '0';
-    /** @const string 伝票種別・直送（企業登録） */
-    const DENPYO_TYPE_DIRECT_KIGYO = '1';
-    /** @const string 伝票種別・直送（仕入先登録） */
-    const DENPYO_TYPE_DIRECT_SHIIRESAKI = '2';
-    /** @const string 伝票種別・リベート */
-    const DENPYO_TYPE_REBATE = '3';
     //endregion
 
     //region フィールド（引継パラメータ）
@@ -90,7 +80,7 @@ class Tjf060RequestData
     /** @var string 帳合仕入先CD */
     private $choaiSakiCode;
     /** @var string 伝票種別 */
-    private $denpyoType = Tjf060RequestData::DENPYO_TYPE_NORMAL;
+    private $denpyoType = DenpyoShubetsu::NORMAL;
     /** @var string 直送先名 */
     private $directDelivery;
     /** @var string 伝票区分 */
@@ -192,7 +182,7 @@ class Tjf060RequestData
             'juchuShiiresakiCode'           => '0',
             'juchuEigyoshoCode'             => '-1',
             'choaiSakiCode'                 => '0',
-            'denpyoType'                    => self::DENPYO_TYPE_NORMAL,
+            'denpyoType'                    => DenpyoShubetsu::NORMAL,
             'directDelivery'                => '',
         ];
         if ($this->aspitSession->workUserType() === UserType::HONBU) {
@@ -261,7 +251,7 @@ class Tjf060RequestData
             'juchuShiiresaki'               => '0',
             'juchuEigyosho'                 => '-1',
             'choaiSakiCode'                 => '0',
-            'denpyoType'                    => self::DENPYO_TYPE_NORMAL,
+            'denpyoType'                    => DenpyoShubetsu::NORMAL,
             'directDeliveryList'            => '',
             'directDelivery'                => '',
             'popup'                         => '0',
