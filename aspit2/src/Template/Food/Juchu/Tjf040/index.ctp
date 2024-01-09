@@ -3,6 +3,7 @@
 use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\AspitPath;
@@ -264,9 +265,9 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 <td>
                     <?php
                     $denpyoTypeList = [
-                        '0'               => '通常',
-                        '1'               => '直送',
-                        ExistsFilter::ALL => '全て',
+                        DenpyoShubetsu::NORMAL       => '通常',
+                        DenpyoShubetsu::DIRECT_KIGYO => '直送',
+                        ExistsFilter::ALL            => '全て',
                     ];
                     ?>
                     <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $searchFormData['denpyoType']]); ?>

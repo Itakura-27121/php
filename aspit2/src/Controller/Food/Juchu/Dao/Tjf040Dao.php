@@ -13,6 +13,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\RecompileOption;
 use App\Common\Enum\UserType;
@@ -300,6 +301,9 @@ SQL;
         $result = $dao->selectData();
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
+        //伝票種別の取得
+        $denpyoShubetsuDirectKigyo = DenpyoShubetsu::DIRECT_KIGYO;
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧]
@@ -433,7 +437,7 @@ SELECT TOP (1000)
        ELSE ''
   END AS [帳合先名]
 , CASE WHEN :existDenpyoType = 1
-       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = 1 THEN '直送'
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuDirectKigyo} THEN '直送'
                  ELSE '通常'
             END
        ELSE ''
@@ -829,7 +833,8 @@ PARTS;
 
         //伝票種別
         if ($criteria['existDenpyoType'] && $criteria['denpyoType'] !== ExistsFilter::ALL) {
-            $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], 0) = :denpyoType ";
+            $denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
+            $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$denpyoShubetsuNormal}) = :denpyoType ";
             $parameterInfoList->addIntValue('denpyoType', $criteria['denpyoType']);
         }
 
