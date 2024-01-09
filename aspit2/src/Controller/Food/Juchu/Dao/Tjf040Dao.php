@@ -100,10 +100,11 @@ class Tjf040Dao extends JuchuDao
     /**
      * 設定リストの取得処理。
      *
+     * @param bool $isChoai 帳合仕入先フラグ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectSettingList(bool $isChoai): array
     {
         $this->logger->debug('Tjf040Dao->selectSettingList：設定リストの取得');
         $settingList = [];
@@ -136,9 +137,15 @@ class Tjf040Dao extends JuchuDao
         //伝票種別使用可否の取得
         $settingList['existDenpyoType'] = $this->selectExistHacchuNoDesignation();
 
-        //TODO 帳合仕入先ﾌﾗｸﾞの取得
+        //帳合仕入先フラグの取得
+        $settingList['isChoai'] = $isChoai;
 
-        //TODO 自社食材帳合先有無の取得
+        //自社食材帳合先有無の取得
+        if ($isChoai) {
+            $settingList['existChoai'] = false;
+        } else {
+            $settingList['existChoai'] = $this->selectExistChoaiTenpo();
+        }
 
         return $settingList;
     }
@@ -156,6 +163,26 @@ class Tjf040Dao extends JuchuDao
 SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
  AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 自社食材帳合先有無を取得
+     *
+     * @return bool 存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectExistChoaiTenpo(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [メーカー仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -274,8 +301,6 @@ SQL;
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
         //SQL構築
-        //TODO 伝票種別、帳合先名を追加
-        //TODO 仕入先の登録内容を変更
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧]
 (
@@ -313,6 +338,8 @@ INSERT INTO [WTJ_未出荷一覧]
 , [発注区分対象]
 , [発注書兼納品書番号]
 , [行番号]
+, [帳合先名]
+, [伝票種別]
 )
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
@@ -401,6 +428,16 @@ SELECT TOP (1000)
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
+, CASE WHEN :isChoai = 0 AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] IS NOT NULL
+       THEN [M_仕入先].[仕入先略称]
+       ELSE ''
+  END AS [帳合先名]
+, CASE WHEN :existDenpyoType = 1
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = 1 THEN '直送'
+                 ELSE '通常'
+            END
+       ELSE ''
+  END AS [伝票種別]
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
 LEFT JOIN M_仕入先営業所設定 WITH(NOLOCK)
   ON [S_入出荷予定伝票HF].[企業CD] = [M_仕入先営業所設定].[企業CD]
@@ -450,6 +487,8 @@ LEFT JOIN (
 LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
   ON [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+LEFT JOIN [M_仕入先]
+  ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = [M_仕入先].[仕入先CD]
 
 SQL;
 
@@ -507,6 +546,8 @@ REPLACE;
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            $parameterInfoList->addIntValue('existDenpyoType', 0);
+            $parameterInfoList->addIntValue('isChoai', 0);
         } else {
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
             $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
@@ -516,6 +557,12 @@ REPLACE;
             } else {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
             }
+            if ($criteria['existDenpyoType']) {
+                $parameterInfoList->addIntValue('existDenpyoType', 1);
+            } else {
+                $parameterInfoList->addIntValue('existDenpyoType', 0);
+            }
+            $parameterInfoList->addIntValue('isChoai', $criteria['isChoai'] ? 1 : 0);
         }
 
         //---------------------------------------------------------
@@ -778,6 +825,12 @@ PARTS;
         if ($criteria['displayShimeDenpyo'] === ExistsFilter::NOT_EXISTS) {
             //表示しない場合
             $sql .= " AND [S_入出荷予定伝票HF].[精算仕入日] > ISNULL([最大買掛締].[買掛締日], '') ";
+        }
+
+        //伝票種別
+        if ($criteria['existDenpyoType'] && $criteria['denpyoType'] !== ExistsFilter::ALL) {
+            $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], 0) = :denpyoType ";
+            $parameterInfoList->addIntValue('denpyoType', $criteria['denpyoType']);
         }
 
         //プリペアドステートメント
@@ -1243,7 +1296,7 @@ SQL;
         }
 
         //SQL構築(表示用リスト取得)
-        //TODO 伝票種別、帳合先名を追加
+        //TODO 帳合先名を追加
         $sql = <<<SQL
 SELECT
   [業者CD]
@@ -1293,6 +1346,8 @@ SELECT
        WHEN [在庫管理制御ﾌﾗｸﾞ] = 1 THEN '在庫管理対象でない業者食材があるため'
        ELSE ''
   END AS [伝票内容]
+, [帳合先名]
+, [伝票種別]
 FROM [WTJ_未出荷一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId

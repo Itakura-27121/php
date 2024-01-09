@@ -43,7 +43,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php if ($requestData['isKigyo']): ?>
                     <td class="td-name">仕入先名</td>
                 <?php endif; ?>
-                <?php //TODO 受注仕入先名 ?>
+                <?php if ($requestData['isChoai']): ?>
+                    <td class="td-name">受注仕入先名</td>
+                <?php endif; ?>
                 <?php if ($requestData['existExpectEigyosho']): ?>
                     <td class="td-eigyosho-name">営業所名</td>
                 <?php endif; ?>
@@ -81,8 +83,12 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="td-date">受注日</td>
                 <td class="td-number">自社<br/>伝票番号</td>
                 <td class="td-denpyo-issuance">伝票起票</td>
-                <?php //TODO 帳合先名 ?>
-                <?php //TODO 伝票種別 ?>
+                <?php if ($requestData['existChoai']): ?>
+                    <td class="td-name">帳合先名</td>
+                <?php endif; ?>
+                <?php if ($requestData['existDenpyoType']): ?>
+                    <td class="td-denpyo-type">伝票種別</td>
+                <?php endif; ?>
                 <?php if ($requestData['existRemarksKubun']): ?>
                     <td class="td-remarks">備考</td>
                 <?php endif; ?>
@@ -120,7 +126,11 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                             <?= h($row['仕入先名']); ?>
                         </td>
                     <?php endif; ?>
-                    <?php //TODO 受注仕入先名 ?>
+                    <?php if ($requestData['isChoai']): ?>
+                        <td class="td-name">
+                            <?= h($row['仕入先名']); ?>
+                        </td>
+                    <?php endif; ?>
                     <?php if ($requestData['existExpectEigyosho']): ?>
                         <td class="td-eigyosho-name">
                             <?= h($row['営業所名']); ?>
@@ -197,8 +207,16 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="td-denpyo-issuance">
                         <?= h($row['伝票起票']); ?>
                     </td>
-                    <?php //TODO 帳合先名 ?>
-                    <?php //TODO 伝票種別 ?>
+                    <?php if ($requestData['existChoai']): ?>
+                        <td class="td-name">
+                            <?= h($row['帳合先名']); ?>
+                        </td>
+                    <?php endif; ?>
+                    <?php if ($requestData['existDenpyoType']): ?>
+                        <td class="td-denpyo-type">
+                            <?= h($row['伝票種別']); ?>
+                        </td>
+                    <?php endif; ?>
                     <?php if ($requestData['existRemarksKubun']): ?>
                         <td class="td-remarks">
                             <?= h($row['備考']); ?>
