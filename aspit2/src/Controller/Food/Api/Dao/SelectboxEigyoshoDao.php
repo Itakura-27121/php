@@ -237,18 +237,29 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
         //・コード（From・To）
         $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
         $criteria['codeTo'] = ctype_digit($criteria['codeTo']) ? (int)$criteria['codeTo'] : 999;
-        //・append9999Allは「ログオン営業所CD = 0 かつ [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1」の場合のみ有効
+        //・append9999Allは「（ログオン営業所CD = 0 かつ [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1）
+        //  または [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 の企業仕入先が存在する」の場合のみ有効
         if ($criteria['append9999All']) {
+            $tmpAppend9999All = FALSE;
             if ($aspitSession->workBrcCode() === '0') {
                 $sql = 'SELECT * FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所無しユーザ全営業所操作フラグ] = 1';
                 $stmt = $this->prepare($sql);
                 $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
                 if ($stmt->selectExistData()) {
                     //OK
-                } else {
-                    $criteria['append9999All'] = 0;
+                    $tmpAppend9999All = TRUE;
                 }
-            } else {
+            }
+            if (!$tmpAppend9999All) {
+                $sql = 'SELECT * FROM [M_企業仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1';
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
+                if ($stmt->selectExistData()) {
+                    //OK
+                    $tmpAppend9999All = TRUE;
+                }
+            }
+            if (!$tmpAppend9999All) {
                 $criteria['append9999All'] = 0;
             }
         }
