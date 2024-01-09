@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\DenpyoKubun;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\Master\DenpyoMeisaiInputTargetKubun;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -444,18 +445,15 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                 <tr id="denpyoTypeRow">
                     <td class="criteria-cell-label">伝票種別</td>
                     <?php
-                    $denpyoTypeList = [Tjf060RequestData::DENPYO_TYPE_NORMAL => '通常', Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI => '直送'];
-                    if ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
-                        $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
-                    }
+                    $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN);
                     if ($requestMode->isModify()) {
                         switch ($headerData['伝票種別']) {
-                            case Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO:
-                            case Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI:
+                            case DenpyoShubetsu::DIRECT_KIGYO:
+                            case DenpyoShubetsu::DIRECT_SHIIRESAKI:
                                 $colspanDenpyoType = '3';
                                 $denpyoTypeName = '直送';
                                 break;
-                            case Tjf060RequestData::DENPYO_TYPE_REBATE:
+                            case DenpyoShubetsu::REBATE:
                                 $colspanDenpyoType = '5';
                                 $denpyoTypeName = 'リベート';
                                 break;
@@ -474,13 +472,13 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL, 'disabled' => true]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => DenpyoShubetsu::NORMAL, 'disabled' => true]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($colspanDenpyoType === '3'): ?>
                         <td class="criteria-cell-label">直送先名</td>
                         <td class="cell-criteria-field">
-                            <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                            <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                                 <?= h($headerData['直送先名称']) ?>
                             <?php else: ?>
                                 <?php
@@ -505,7 +503,7 @@ $getIsanInfoClass = function (string $value1, string $value2) {
                         </td>
                     <?php endif; ?>
                 </tr>
-                <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                     <tr>
                         <td class="criteria-cell-label">直送先住所</td>
                         <td class="cell-criteria-field" colspan="3">

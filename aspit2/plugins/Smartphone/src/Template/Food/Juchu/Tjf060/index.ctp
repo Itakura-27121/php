@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\DenpyoKubun;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\Master\DenpyoMeisaiInputTargetKubun;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Juchu\Item\Tjf060RequestData;
@@ -394,18 +395,15 @@ use App\View\AspitFoodView;
             <?php endif; ?>
             <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
                 <?php
-                $denpyoTypeList = [Tjf060RequestData::DENPYO_TYPE_NORMAL => '通常', Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI => '直送'];
-                if ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
-                    $denpyoTypeList[Tjf060RequestData::DENPYO_TYPE_REBATE] = 'リベート';
-                }
+                $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN);
                 if ($requestMode->isModify()) {
                     switch ($headerData['伝票種別']) {
-                        case Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO:
-                        case Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI:
+                        case DenpyoShubetsu::DIRECT_KIGYO:
+                        case DenpyoShubetsu::DIRECT_SHIIRESAKI:
                             $colspanDenpyoType = '1';
                             $denpyoTypeName = '直送';
                             break;
-                        case Tjf060RequestData::DENPYO_TYPE_REBATE:
+                        case DenpyoShubetsu::REBATE:
                             $colspanDenpyoType = '3';
                             $denpyoTypeName = 'リベート';
                             break;
@@ -426,7 +424,7 @@ use App\View\AspitFoodView;
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => Tjf060RequestData::DENPYO_TYPE_NORMAL, 'disabled' => true]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => DenpyoShubetsu::NORMAL, 'disabled' => true]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -434,7 +432,7 @@ use App\View\AspitFoodView;
                     <tr>
                         <td class="criteria-cell-label">直送先名</td>
                         <td class="cell-criteria-field">
-                            <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                            <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                                 <?= h($headerData['直送先名称']) ?>
                             <?php else: ?>
                                 <?php
@@ -459,7 +457,7 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                 <?php endif; ?>
-                <?php if ($headerData['伝票種別'] === Tjf060RequestData::DENPYO_TYPE_DIRECT_KIGYO): ?>
+                <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                     <tr>
                         <td class="criteria-cell-label">直送先住所</td>
                         <td class="cell-criteria-field">
