@@ -1346,6 +1346,7 @@ SELECT
        WHEN [在庫管理制御ﾌﾗｸﾞ] = 1 THEN '在庫管理対象でない業者食材があるため'
        ELSE ''
   END AS [伝票内容]
+, [帳合先名]
 , [伝票種別]
 FROM [WTJ_未出荷一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime

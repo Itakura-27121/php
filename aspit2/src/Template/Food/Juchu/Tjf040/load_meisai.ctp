@@ -83,7 +83,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="td-date">受注日</td>
                 <td class="td-number">自社<br/>伝票番号</td>
                 <td class="td-denpyo-issuance">伝票起票</td>
-                <?php //TODO 帳合先名 ?>
+                <td class="td-name">帳合先名</td>
                 <?php if ($requestData['existDenpyoType']): ?>
                     <td class="td-denpyo-type">伝票種別</td>
                 <?php endif; ?>
@@ -205,7 +205,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="td-denpyo-issuance">
                         <?= h($row['伝票起票']); ?>
                     </td>
-                    <?php //TODO 帳合先名 ?>
+                    <td class="td-name">
+                        <?= h($row['帳合先名']); ?>
+                    </td>
                     <?php if ($requestData['existDenpyoType']): ?>
                         <td class="td-denpyo-type">
                             <?= h($row['伝票種別']); ?>
