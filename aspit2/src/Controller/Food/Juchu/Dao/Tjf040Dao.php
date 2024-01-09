@@ -820,15 +820,9 @@ PARTS;
         }
 
         //伝票種別
-        switch ($criteria['denpyoType']) {
-            case '0':
-                //通常伝票
-                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], 0) = 0 ";
-                break;
-            case '1':
-                //直送伝票
-                $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = 1 ";
-                break;
+        if ($criteria['existDenpyoType'] && $criteria['denpyoType'] !== ExistsFilter::ALL) {
+            $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], 0) = :denpyoType ";
+            $parameterInfoList->addIntValue('denpyoType', $criteria['denpyoType']);
         }
 
         //プリペアドステートメント
