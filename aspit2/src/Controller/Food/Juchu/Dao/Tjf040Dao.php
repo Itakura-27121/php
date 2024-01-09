@@ -301,7 +301,6 @@ SQL;
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
         //SQL構築
-        //TODO 帳合先名を追加
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧]
 (
@@ -339,6 +338,7 @@ INSERT INTO [WTJ_未出荷一覧]
 , [発注区分対象]
 , [発注書兼納品書番号]
 , [行番号]
+, [帳合先名]
 , [伝票種別]
 )
 SELECT TOP (1000)
@@ -428,6 +428,10 @@ SELECT TOP (1000)
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
+, CASE WHEN :isChoai = 0 AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] IS NOT NULL
+       THEN [M_仕入先].[仕入先略称]
+       ELSE ''
+  END AS [帳合先名]
 , CASE WHEN :existDenpyoType = 1
        THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = 1 THEN '直送'
                  ELSE '通常'
@@ -483,6 +487,8 @@ LEFT JOIN (
 LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
   ON [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+LEFT JOIN [M_仕入先]
+  ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = [M_仕入先].[仕入先CD]
 
 SQL;
 
@@ -541,6 +547,7 @@ REPLACE;
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
             $parameterInfoList->addIntValue('existDenpyoType', 0);
+            $parameterInfoList->addIntValue('isChoai', 0);
         } else {
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
             $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
@@ -555,6 +562,7 @@ REPLACE;
             } else {
                 $parameterInfoList->addIntValue('existDenpyoType', 0);
             }
+            $parameterInfoList->addIntValue('isChoai', $criteria['isChoai'] ? 1 : 0);
         }
 
         //---------------------------------------------------------
