@@ -2240,7 +2240,7 @@ SELECT
  AND NOT EXISTS (
      SELECT *
      FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
-     WHERE MASTER.[業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
+     WHERE MASTER.[業者CD] = :workComCode
      AND MASTER.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
      AND MASTER.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
@@ -2267,7 +2267,7 @@ SQL;
  AND NOT EXISTS (
      SELECT *
      FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
-     WHERE MASTER.[業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
+     WHERE MASTER.[業者CD] = :workComCode
      AND MASTER.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
      AND MASTER.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
@@ -2304,6 +2304,9 @@ PARTS;
                 $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
                 $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
             }
+            //メーカーログイン：0、それ以外：作業ユーザ企業CD
+            $workComCode = $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode();
+            $parameterInfoList->addIntValue('workComCode', $workComCode);
         }
 
         //プリペアドステートメント
@@ -2728,7 +2731,6 @@ SQL;
         $toCriteria = [
             'createDateTime' => $createDateTime,
             'aspitId'        => $this->getAspitID(),
-            'gyoshaCode'     => $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode(),
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
         ];
         //・FDB情報を登録
@@ -4535,12 +4537,13 @@ SQL;
                 ':createDateTime',
                 ':aspitId',
                 ':gyoshaCode',
-                '[ﾕｰｻﾞID]',
+                ':userId',
                 '[更新日付]',
             ]);
             $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
             $parameterInfoList->addStrValue('aspitId', $toCriteria['aspitId']);
             $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
+            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
         } else {
             $toSelectList = array_merge($selectList, [
                 '[作成日時]',
@@ -5016,24 +5019,19 @@ SQL;
         //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
         $selectList = array_merge($selectList, $this->getColumnNameListNotInTable($tableName, true));
 
-        //-- 更新情報の項目（ワーク登録時は参照元から取得）
+        //-- 更新情報の項目（ワーク登録時、更新日付は参照元から取得）
         $toSelectList = array_merge($selectList, [
             '[ﾕｰｻﾞID]',
             '[更新日付]',
         ]);
         // ↑↓ 項目が一致する事
+        $fromSelectList = array_merge($selectList, [
+            ':userId',
+            $toTableType !== self::FDB_TABLE_TYPE_WORK ? ':updateDateTime' : '[更新日付]',
+        ]);
+        $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
         if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
-            $fromSelectList = array_merge($selectList, [
-                ':userId',
-                ':updateDateTime',
-            ]);
-            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
             $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
-        } else {
-            $fromSelectList = array_merge($selectList, [
-                '[ﾕｰｻﾞID]',
-                '[更新日付]',
-            ]);
         }
 
         //-- 登録先テーブルにより項目を変更
@@ -5048,11 +5046,10 @@ SQL;
                 $fromSelectList = array_merge($fromSelectList, [
                     ':createDateTime',
                     ':aspitId',
-                    ':gyoshaCode',
+                    $fromTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
                 ]);
                 $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
                 $parameterInfoList->addStrValue('aspitId', $toCriteria['aspitId']);
-                $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP: //TMP_xxx に登録
                 $toSelectList = array_merge($toSelectList, [
@@ -5170,24 +5167,19 @@ SQL;
             '[価格非公開ﾌﾗｸﾞ]',
         ];
 
-        //-- 更新情報の項目（ワーク登録時は参照元から取得）
+        //-- 更新情報の項目（ワーク登録時、更新日付は参照元から取得）
         $toSelectList = array_merge($selectList, [
             '[ﾕｰｻﾞID]',
             '[更新日付]',
         ]);
         // ↑↓ 項目が一致する事
+        $fromSelectList = array_merge($selectList, [
+            ':userId',
+            $toTableType !== self::FDB_TABLE_TYPE_WORK ? ':updateDateTime' : '[更新日付]',
+        ]);
+        $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
         if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
-            $fromSelectList = array_merge($selectList, [
-                ':userId',
-                ':updateDateTime',
-            ]);
-            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
             $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
-        } else {
-            $fromSelectList = array_merge($selectList, [
-                '[ﾕｰｻﾞID]',
-                '[更新日付]',
-            ]);
         }
 
         //-- 登録先テーブルにより項目を変更
@@ -5339,24 +5331,19 @@ SQL;
             '[価格非公開ﾌﾗｸﾞ]',
         ];
 
-        //-- 更新情報の項目（ワーク登録時は参照元から取得）
+        //-- 更新情報の項目（ワーク登録時、更新日付は参照元から取得）
         $toSelectList = array_merge($selectList, [
             '[ﾕｰｻﾞID]',
             '[更新日付]',
         ]);
         // ↑↓ 項目が一致する事
+        $fromSelectList = array_merge($selectList, [
+            ':userId',
+            $toTableType !== self::FDB_TABLE_TYPE_WORK ? ':updateDateTime' : '[更新日付]',
+        ]);
+        $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
         if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
-            $fromSelectList = array_merge($selectList, [
-                ':userId',
-                ':updateDateTime',
-            ]);
-            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
             $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
-        } else {
-            $fromSelectList = array_merge($selectList, [
-                '[ﾕｰｻﾞID]',
-                '[更新日付]',
-            ]);
         }
 
         //-- 登録先テーブルにより項目を変更
