@@ -1010,11 +1010,11 @@ SQL;
             //範囲指定
             case CodeMethod::RANGE:
                 if ($criteria['makerPrivateCodeFrom'] <> "") {
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] <= :makerPrivateCodeFrom";
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] >= :makerPrivateCodeFrom";
                     $parameterInfoList->addStrValue('makerPrivateCodeFrom', $criteria['makerPrivateCodeFrom']);
                 }
                 if ($criteria['makerPrivateCodeTo'] <> "") {
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] >= :makerPrivateCodeTo";
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] <= :makerPrivateCodeTo";
                     $parameterInfoList->addStrValue('makerPrivateCodeTo', $criteria['makerPrivateCodeTo']);
                 }
                 break;
@@ -1030,11 +1030,11 @@ SQL;
                 break;
             case 4:
                 if ($criteria['commonShohinCodeFrom'] <> "") {
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] <= :commonShohinCodeFrom";
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] >= :commonShohinCodeFrom";
                     $parameterInfoList->addStrValue('commonShohinCodeFrom', $criteria['commonShohinCodeFrom']);
                 }
                 if ($criteria['commonShohinCodeTo'] <> "") {
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] >= :commonShohinCodeTo";
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] <= :commonShohinCodeTo";
                     $parameterInfoList->addStrValue('commonShohinCodeTo', $criteria['commonShohinCodeTo']);
                 }
                 break;
@@ -1042,28 +1042,51 @@ SQL;
 
         //商品名称
         if ($criteria['textShohinName'] <> "") {
-            switch ($criteria['radioShohinName']) {
-                case 1:
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] = :textShohinName";
-                    break;
-                case 2:
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] LIKE :textShohinName";
-                    break;
+            //改行・全角空白を半角空白に変換後、半角空白で分割
+            $shohinNameList = explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['textShohinName']))));
+            $tmpList = [];
+            foreach ($shohinNameList as $i => $value) {
+                if ($this->notEmpty($value)) {
+                    $suffix = str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+                    $tmpList[] = "([WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] like :textShohinName_$suffix)";
+                    $shohinNameLike = $this->formatToFuzzySearch($value);
+                    $parameterInfoList->addStrValue('textShohinName_' . $suffix, $shohinNameLike);
+                }
             }
-            $parameterInfoList->addStrValue('textShohinName', $criteria['textShohinName']);
+            if ($tmpList) {
+                if ($criteria['radioShohinName'] === '1') {
+                    // いずれかを含む
+                    $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
+                } else {
+                    // 全て含む
+                    $sql .= ' AND (' . implode(' AND ', $tmpList) . ')';
+                }
+            }
         }
 
         //規格
+        //商品名称
         if ($criteria['textStandard'] <> "") {
-            switch ($criteria['radioStandard']) {
-                case 1:
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] = :textStandard";
-                    break;
-                case 2:
-                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] LIKE :textStandard";
-                    break;
+            //改行・全角空白を半角空白に変換後、半角空白で分割
+            $textStandardList = explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['textStandard']))));
+            $tmpList = [];
+            foreach ($textStandardList as $i => $value) {
+                if ($this->notEmpty($value)) {
+                    $suffix = str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+                    $tmpList[] = "([WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] like :textStandard_$suffix)";
+                    $textStandardLike = $this->formatToFuzzySearch($value);
+                    $parameterInfoList->addStrValue('textStandard_' . $suffix, $textStandardLike);
+                }
             }
-            $parameterInfoList->addStrValue('textStandard', $criteria['textStandard']);
+            if ($tmpList) {
+                if ($criteria['radioStandard'] === '1') {
+                    // いずれかを含む
+                    $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
+                } else {
+                    // 全て含む
+                    $sql .= ' AND (' . implode(' AND ', $tmpList) . ')';
+                }
+            }
         }
 
         //メーカー
@@ -1766,12 +1789,7 @@ SQL;
         //メーカー
         $criteria = '';
         if ($this->notEmpty($requestData['makerName'])) {
-            foreach ($requestData['makerName'] as $key => $value) {
-                if ($key !== 0) {
-                    $criteria .= '、';
-                }
-                $criteria .= $value;
-            }
+            $criteria = $requestData['makerName'];
         } else {
             $criteria = '指定無し';
         }
@@ -2554,8 +2572,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('shoninKigyoCd', $postList['shoninKigyoCd']);
-        if ($postList['shoninKigyoCd']) {
-            //承認依頼先
+        if ($postList['shoninOrder']) {
+            //承認依頼先承認中
             switch ($this->getAspitSession()->workUserType()) {
                 case UserType::SHIIRE:
                     $stmt->bindIntValue('userType', UserType::HONBU);

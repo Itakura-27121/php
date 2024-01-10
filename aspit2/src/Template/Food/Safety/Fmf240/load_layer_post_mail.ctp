@@ -33,8 +33,8 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <div class="buttonArea">
-            <div id="gyosha_toggleOn" class="normal-button text-button">全選択</div>
-            <div id="gyosha_toggleOff" class="normal-button text-button">全解除</div>
+            <div id="mail_toggleOn" class="normal-button text-button">全選択</div>
+            <div id="mail_toggleOff" class="normal-button text-button">全解除</div>
         </div>
         <div id="detailArea_loadLayerPostMail">
             <table id="detailTable_loadLayerPostMail" class="detail-table">
