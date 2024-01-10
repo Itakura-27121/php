@@ -2240,7 +2240,7 @@ SELECT
  AND NOT EXISTS (
      SELECT *
      FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
-     WHERE MASTER.[業者CD] = :workComCode
+     WHERE MASTER.[業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
      AND MASTER.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
      AND MASTER.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
@@ -2267,7 +2267,7 @@ SQL;
  AND NOT EXISTS (
      SELECT *
      FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
-     WHERE MASTER.[業者CD] = :workComCode
+     WHERE MASTER.[業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
      AND MASTER.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
      AND MASTER.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
@@ -2285,7 +2285,7 @@ PARTS;
  AND [共通商品コード] = :commonShohinCode
 PARTS;
                 $sql = str_replace($search, '', $sql);
-                $parameterInfoList->addIntValue('gyoshaCode', 0);
+                $parameterInfoList->addIntValue('gyoshaCode', '0');
                 $parameterInfoList->addStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
             } else {
                 //企業・仕入先は、作業ユーザ企業CDで絞り込み（企業ログイン時は業者CDに企業CDが入る）
@@ -2304,9 +2304,6 @@ PARTS;
                 $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
                 $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
             }
-            //メーカーログイン：0、それ以外：作業ユーザ企業CD
-            $workComCode = $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode();
-            $parameterInfoList->addIntValue('workComCode', $workComCode);
         }
 
         //プリペアドステートメント
@@ -2731,6 +2728,7 @@ SQL;
         $toCriteria = [
             'createDateTime' => $createDateTime,
             'aspitId'        => $this->getAspitID(),
+            'gyoshaCode'     => $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode(),
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
         ];
         //・FDB情報を登録
@@ -5046,10 +5044,11 @@ SQL;
                 $fromSelectList = array_merge($fromSelectList, [
                     ':createDateTime',
                     ':aspitId',
-                    $fromTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
+                    ':gyoshaCode',
                 ]);
                 $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
                 $parameterInfoList->addStrValue('aspitId', $toCriteria['aspitId']);
+                $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP: //TMP_xxx に登録
                 $toSelectList = array_merge($toSelectList, [
