@@ -289,7 +289,7 @@ SQL;
         //仕入先ログオン時、対象企業リストの取得
         $kigyoCodeList = [];
         if ($aspitSession->workUserType() === UserType::SHIIRE) {
-            $kigyoCodeList = $this->selectTargetKigyoCodeList($workComCode);
+            $kigyoCodeList = $this->selectTargetKigyoCodeList($workComCode, $criteria['isChoai']);
             if (count($kigyoCodeList) === 0) {
                 //対象企業が存在しなければ処理を抜ける
                 return 0;
@@ -591,6 +591,12 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode_02
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('kigyoCode_02', $workComCode);
+        } else if ($criteria['isChoai']) {
+            $sql .= <<<PARTS
+WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode_02
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
         } else if ($criteria['eigyosho'] !== '9999') {
             $sql .= <<<PARTS
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
@@ -848,18 +854,31 @@ PARTS;
      * WTJ_未出荷一覧の登録処理用に対象企業CDを抽出する
      *
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $isChoai        帳合仕入先フラグ
      * @return array 対象企業CDリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectTargetKigyoCodeList(string $shiiresakiCode): array
+    private function selectTargetKigyoCodeList(string $shiiresakiCode, string $isChoai): array
     {
         //SQL構築
-        $sql = <<<SQL
+        if (!$isChoai) {
+            $sql = <<<SQL
 SELECT DISTINCT [企業CD]
   FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
    AND [出荷確定ﾌﾗｸﾞ] = 0
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT DISTINCT [S_入出荷予定伝票HF].[企業CD]
+  FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+ WHERE [帳合仕入先CD] = :shiiresakiCode
+   AND [出荷確定ﾌﾗｸﾞ] = 0
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
