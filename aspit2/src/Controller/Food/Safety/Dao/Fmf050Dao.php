@@ -343,6 +343,37 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+
+    /**
+     * [M_ﾒｰｶｰ仕入先]の取得処理。
+     *
+     * @return array 仕入先に関連付いたメーカーリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectRelationMakerList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [AspitﾒｰｶｰCD]
+FROM
+    [M_ﾒｰｶｰ仕入先] WITH (NOLOCK)
+WHERE
+    [関連仕入先CD] = :workComCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        try {
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                return $stmt->selectFirstCol();
+            } else {
+                return [];
+            }
+        } catch (AspitDatabaseException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
     //endregion
 
     //endregion

@@ -237,6 +237,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $pagingData = new PagingItem();
         $checkedRecordFlg = false;
         $createDateTime = $requestData['createDateTime'];
+        $relationMakerList = [];
 
         try {
             if ($requestData['kensakuFlg'] === '0') {
@@ -257,6 +258,9 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf050Controller->loadMeisai：[WM_FDB商品情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+
+            // 仕入先に関連付いたメーカー一覧の取得(仕入先ログオン時のみ使用)
+            $relationMakerList = $dao->selectRelationMakerList();
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -280,7 +284,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $checkedRecordFlg = $checkedRecordFlg ? '1':'0';
 
         //・画面固有View変数の初期化
-        $this->set(compact( 'resultCode', 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg'));
+        $this->set(compact( 'resultCode', 'requestData', 'pagingData', 'relationMakerList', 'checkedRecordFlg'));
     }
 
     /**
