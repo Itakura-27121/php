@@ -1808,9 +1808,12 @@ SQL;
         $criteriaList[] = ['name' => '規格', 'value' => $requestData['textStandard'] . $criteria];
 
         //メーカー
-        $criteria = '';
         if ($this->notEmpty($requestData['makerName'])) {
-            $criteria = $requestData['makerName'];
+            if (is_array($requestData['makerName']) === true) {
+                $criteria = implode("、", $requestData['makerName']);
+            } else {
+                $criteria = $requestData['makerName'];
+            }
         } else {
             $criteria = '指定無し';
         }

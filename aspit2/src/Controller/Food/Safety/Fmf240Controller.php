@@ -429,6 +429,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
+            /*
             //バッチ起動
             //商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP250' . DS . 'FMP250.exe ' . $shoriId . ' ' . $batchSqlId;
@@ -445,6 +446,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 //バッチエラー時、ログから削除
                 $dao->deleteDownloadLogTables($shoriId);
             }
+            */
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->kickExeDownload：ダウンロード処理エラー', $e);
