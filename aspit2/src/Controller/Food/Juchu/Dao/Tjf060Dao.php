@@ -4182,7 +4182,7 @@ SQL;
      */
     private function mergeTohoAdditionalInformation(Tjf060RequestData $requestData): int
     {
-        $DIRECT_SHIIRESAKI = Tjf060RequestData::DENPYO_TYPE_DIRECT_SHIIRESAKI;
+        $DIRECT_SHIIRESAKI = DenpyoShubetsu::DIRECT_SHIIRESAKI;
         $sql = <<<SQL
 MERGE INTO [S_ﾄｰﾎｰ発注伝票付加情報HF] USING
 (SELECT
