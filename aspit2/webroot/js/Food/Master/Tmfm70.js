@@ -237,7 +237,6 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             // チェックされている場合
             if (this.checked) {
-                //TODO　紐づいている企業にチェックを付ける処理を追加する
                 $("#" + rowId).removeClass("tenpo-color").addClass("checked-color");
             } else {
                 $("#" + rowId).removeClass("checked-color").addClass("tenpo-color");

@@ -48,10 +48,11 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <?= $this->AspitFood->hidden('rowNumber_' . $key, ['value' => h($row['行番号'])]); ?>
+                <?= $this->AspitFood->hidden('rowKigyo_' . $key, ['value' => h($row['企業CD'])]); ?>
+                <?= $this->AspitFood->hidden('rowTenpo_' . $key, ['value' => h($row['店舗CD'])]); ?>
                 <tr class=<?= $row['参照可能'] ? 'checked-color' : 'tenpo-color' ?> id="row_<?= $row['店舗CD'] ?>">
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能'], 'data-row-id' => "row_" . $row['店舗CD'],'data-kigyo-code' =>$row['企業CD']]); ?>
+                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能'], 'data-row-id' => "row_" . $row['店舗CD'], 'data-kigyo-code' => $row['企業CD']]); ?>
                     </td>
                     <td class="kigyo-code">
                         <?= h($row['店舗CD'] ? "" : $row['企業CD']) ?>
@@ -84,7 +85,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['check_', 'rowNumber_'];
+        $prefixList = ['check_', 'rowKigyo_', 'rowTenpo_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
