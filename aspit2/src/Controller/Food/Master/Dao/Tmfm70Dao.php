@@ -544,8 +544,7 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
     {
         if ($requestData['checkKigyo'] <> "") {
             //SQL構築（企業行選択時）
@@ -677,6 +676,7 @@ SQL;
      */
     public function existsTable(string $createDateTime, array $requestData)
     {
+        //TODO　明細に表示されていない店舗の取得
         //SQL構築
         $sql = <<<SQL
 /*
@@ -740,8 +740,7 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
+    public function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
     {
         //TODO　店舗＝0登録時にその企業と紐づいている店舗は登録されないようにする
         //TODO　企業行にチェックがついた場合existsTable()で取得した店舗登録
