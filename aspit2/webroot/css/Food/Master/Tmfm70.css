@@ -163,7 +163,8 @@ div.color-sample {
     border: 1px solid #cacaca;
 }
 
-div.color-sample.kigyo-color-sample {
+div.color-sample.kigyo-color-sample,
+#detailTable_loadTenpoSettingMeisai tr.kigyo-color td {
     background-color: #FFC0CB;
 }
 

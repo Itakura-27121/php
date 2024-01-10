@@ -50,9 +50,14 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?= $this->AspitFood->hidden('rowKigyo_' . $key, ['value' => h($row['企業CD'])]); ?>
                 <?= $this->AspitFood->hidden('rowTenpo_' . $key, ['value' => h($row['店舗CD'])]); ?>
-                <tr class=<?= $row['参照可能'] ? 'checked-color' : 'tenpo-color' ?> id="row_<?= $row['店舗CD'] ?>">
+                <tr class=<?= $row['店舗CD'] ? ($row['参照可能'] ? 'checked-color' : 'tenpo-color') : 'kigyo-color' ?> id="row_<?= $row['店舗CD'] ?>">
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'check', 'checked' => $row['参照可能'], 'data-row-id' => "row_" . $row['店舗CD'], 'data-kigyo-code' => $row['企業CD']]); ?>
+                        <?= $this->AspitFood->checkbox('check_' . $key,
+                            ['class'           => 'check',
+                             'checked'         => $row['参照可能'],
+                             'data-row-id'     => "row_" . $row['店舗CD'],
+                             'data-kigyo-code' => $row['企業CD'],
+                                $row['企業参照可能'] ? "" : 'disabled']); ?>
                     </td>
                     <td class="kigyo-code">
                         <?= h($row['店舗CD'] ? "" : $row['企業CD']) ?>

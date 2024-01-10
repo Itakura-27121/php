@@ -380,7 +380,7 @@ SQL;
 INSERT INTO [WTM_仕入先ユーザ参照可能店舗設定] (
     [作成日時]
     , [AspitID]
-    , [行番号]
+    , [店舗行番号]
     , [参照可能]
     , [企業CD]
     , [企業名称]
@@ -640,27 +640,91 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [作成日時]
-,[AspitID]
-,[行番号]
-,[参照可能]
-,[企業CD]
-,[企業名称]
-,[店舗CD]
-,[店舗名称]
- FROM ([WTM_仕入先ユーザ参照可能店舗設定] )
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
+    WTM_参照可能設定.企業CD
+    ,WTM_参照可能設定.企業名称
+    ,WTM_参照可能設定.店舗CD
+    ,WTM_参照可能設定.店舗名称
+    ,WTM_参照可能設定.参照可能
+    ,WTM_参照可能設定.企業参照可能
+FROM
+    (SELECT
+        店舗TB.[作成日時]
+        , 店舗TB.[AspitID]
+        , 店舗TB.[参照可能]
+        , 店舗TB.[店舗行番号]
+        , 店舗TB.[企業CD]
+        , 店舗TB.[企業名称]
+        , 店舗TB.[店舗CD]
+        , 店舗TB.[店舗名称]
+        , 企業TB.参照可能 AS 企業参照可能
+    FROM
+        (
+        SELECT
+            *
+        FROM
+            [WTM_仕入先ユーザ参照可能店舗設定]
+        WHERE
+            [作成日時] = :createDateTime_01
+            AND [AspitID] = :aspitId_01
+            AND [店舗行番号] BETWEEN :rowNumberFrom_01 AND :rowNumberTo_01
+        ) AS 店舗TB
+        LEFT JOIN (
+            SELECT
+                参照可能
+                , 作成日時
+                , AspitID
+                , 企業CD
+            FROM
+                [WTM_仕入先ユーザ参照可能店舗設定]
+            WHERE
+                [店舗CD] = 0
+                AND [店舗行番号] = 0
+        ) AS 企業TB
+            ON 企業TB.作成日時 = 店舗TB.作成日時
+            AND 企業TB.AspitID = 店舗TB.AspitID
+            AND 企業TB.企業CD = 店舗TB.企業CD
+    UNION
+    SELECT
+        [作成日時]
+        , [AspitID]
+        , [参照可能]
+        , [店舗行番号]
+        , [企業CD]
+        , [企業名称]
+        , [店舗CD]
+        , [店舗名称]
+        , [参照可能] AS 企業参照可能
+    FROM
+        [WTM_仕入先ユーザ参照可能店舗設定]
+    WHERE
+        [店舗CD] = 0
+        AND [店舗行番号] = 0
+        AND 企業CD IN (
+            SELECT
+                企業CD
+            FROM
+                [WTM_仕入先ユーザ参照可能店舗設定]
+            WHERE
+                [作成日時] = :createDateTime_02
+                AND [AspitID] = :aspitId_02
+                AND [店舗行番号] BETWEEN :rowNumberFrom_02 AND :rowNumberTo_02
+        )
+) AS WTM_参照可能設定
+ORDER BY
+    WTM_参照可能設定.[企業CD], WTM_参照可能設定.[店舗行番号]
+
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        $stmt->bindStrValue('createDateTime_01', $createDateTime);
+        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom_01', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo_01', $pagingData->rowNumberTo());
+        $stmt->bindStrValue('createDateTime_02', $createDateTime);
+        $stmt->bindStrValue('aspitId_02', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom_02', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo_02', $pagingData->rowNumberTo());
 
         //複数項目取得
         $pagingData->data = $stmt->selectArrayData();

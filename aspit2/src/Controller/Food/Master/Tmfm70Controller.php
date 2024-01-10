@@ -277,9 +277,6 @@ class Tmfm70Controller extends BaseAspitMasterController
             //・トランザクションテーブルの登録削除
             $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //TODO 明細に表示されていない店舗の存在確認
-                //TODO 企業選択＆店舗選択時に動くように
-                //$dao->existsTable($createDateTime, $requestData);
                 //[M_仕入先ユーザ参照不可店舗]削除
                 $dao->deleteTable($createDateTime, $requestData);
                 //[M_仕入先ユーザ参照不可店舗]登録
