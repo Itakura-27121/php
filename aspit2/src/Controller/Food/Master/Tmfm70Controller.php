@@ -203,6 +203,7 @@ class Tmfm70Controller extends BaseAspitMasterController
             'tenpoKubun'     => $this->getTenpoKubun(),
             'kigyoTenpo'     => $this->getKigyoTenpo(),
             'kigyo'          => '',
+            'checkKigyo'     => '',
         ];
         $dao = new Tmfm70Dao($this);
         $pagingData = new PagingItem();
@@ -263,7 +264,7 @@ class Tmfm70Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfm70Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['checkKigyo' => '',];
         $dao = new Tmfm70Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
@@ -276,6 +277,9 @@ class Tmfm70Controller extends BaseAspitMasterController
             //・トランザクションテーブルの登録削除
             $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //TODO 明細に表示されていない店舗の存在確認
+                //TODO 企業選択＆店舗選択時に動くように
+                //$dao->existsTable($createDateTime, $requestData);
                 //[M_仕入先ユーザ参照不可店舗]削除
                 $dao->deleteTable($createDateTime, $requestData);
                 //[M_仕入先ユーザ参照不可店舗]登録

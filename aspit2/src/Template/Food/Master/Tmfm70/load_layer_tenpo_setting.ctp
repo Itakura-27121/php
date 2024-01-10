@@ -98,6 +98,14 @@ use App\View\AspitFoodView;
                                     <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
                                 </td>
                             </tr>
+                            <tr>
+                                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                                </td>
+                                <td>
+                                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true]) ?>
+                                </td>
+                            </tr>
                         </table>
                     </div>
                     <div class="criteria-group-header">
