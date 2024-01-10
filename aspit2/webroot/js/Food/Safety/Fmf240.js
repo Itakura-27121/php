@@ -51,7 +51,7 @@
  * @property {Object} notShonin
  * @property {Object} radioShoninUser
  * @property {Object} textShoninUser
- * @property {Object} makerNameArea
+ * @property {Object} makerName
  * @property {Object} dateBaseDateFrom_Y
  * @property {Object} dateBaseDateFrom_M
  * @property {Object} dateBaseDateFrom_D
@@ -220,11 +220,11 @@ function afOnloadOnce() { // jshint ignore:line
         asOpenWindow($(this));
     });
     //承認依頼メール送信レイヤ 全選択クリック時
-    $(document).on("click", "#gyosha_toggleOn", function () {
+    $(document).on("click", "#mail_toggleOn", function () {
         asOnClick_selectAllMail(true);
     });
     //承認依頼メール送信レイヤ 全解除クリック時
-    $(document).on("click", "#gyosha_toggleOff", function () {
+    $(document).on("click", "#mail_toggleOff", function () {
         asOnClick_selectAllMail(false);
     });
 
@@ -820,19 +820,19 @@ function afValidate_loadMeisai() {
     switch (commonShohinCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeFrom, "共通商品コード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード(開始)", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeFrom, "共通商品コード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($commonShohinCodeTo, "共通商品コード(終了)", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeTo, "共通商品コード(終了)", 13)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
+            if (!aspit.validateCompareString($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
                 return false;
             }
             break;
@@ -1001,6 +1001,15 @@ function asOnClick_updateCheckbox() {
         if (confirm("承認します。よろしいですか？")) {
             isModified_meisaiForm = false;
 
+            let nameNameString = "";
+            $("#searchForm input[name='makerName[]']").each(function (index) {
+                if (index === 0) {
+                    nameNameString = $(this).val();
+                } else {
+                    nameNameString += "、" + $(this).val();
+                }
+            });
+
             let xMergeData = [
                 {"name": "createDateTime", "value": $("#meisaiForm #createDateTime").val()},
                 {"name": "searchType", "value": "0"},
@@ -1025,7 +1034,7 @@ function asOnClick_updateCheckbox() {
                 {"name": "textShohinName", "value": $(searchForm.textShohinName).val()},
                 {"name": "textStandard", "value": $(searchForm.textStandard).val()},
                 {"name": "textShohinName", "value": $(searchForm.textShohinName).val()},
-                {"name": "makerNameArea", "value": $(searchForm.makerNameArea).val()},
+                {"name": "makerName", "value": nameNameString},
                 {"name": "dateBaseDateFrom_Y", "value": $(searchForm.dateBaseDateFrom_Y).val()},
                 {"name": "dateBaseDateFrom_M", "value": $(searchForm.dateBaseDateFrom_M).val()},
                 {"name": "dateBaseDateFrom_D", "value": $(searchForm.dateBaseDateFrom_D).val()},
@@ -1690,7 +1699,7 @@ function asInsertMailRecords(vData) {
  * @param bool 全選択=true、全解除=false
  */
 function asOnClick_selectAllMail(bool) {
-    let $targetCheckbox = $("input[name='user[]']");
+    let $targetCheckbox = $("input[name='check[]']");
     $targetCheckbox.prop("checked", bool);
 }
 
