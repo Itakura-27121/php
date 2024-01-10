@@ -781,7 +781,6 @@ SQL;
      */
     public function insertRecords(string $createDateTime, string $updateDateTime, array $requestData)
     {
-        //TODO　企業行にチェックがついた場合existsTable()で取得した店舗登録
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [M_仕入先ユーザ参照不可店舗]
