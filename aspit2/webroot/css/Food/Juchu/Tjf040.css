@@ -124,7 +124,7 @@ div.denpyo-sample.kaikake-shime {
 #detailTable_loadMeisai tbody tr td.td-date,
 #detailTable_loadMeisai tbody tr td.td-picking-date,
 #detailTable_loadMeisai tbody tr td.td-denpyo-issuance,
-#detailTable_loadMeisai tbody tr td.td-denpyo-type {
+#detailTable_loadMeisai tbody tr td.td-denpyo-shubetsu {
     text-align: center;
 }
 

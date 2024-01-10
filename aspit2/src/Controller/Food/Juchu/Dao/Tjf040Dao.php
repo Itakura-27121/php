@@ -136,7 +136,7 @@ class Tjf040Dao extends JuchuDao
         $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
         //伝票種別使用可否の取得
-        $settingList['existDenpyoType'] = $this->selectExistHacchuNoDesignation();
+        $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
 
         //帳合仕入先フラグの取得
         $settingList['isChoai'] = $isChoai;
@@ -436,7 +436,7 @@ SELECT TOP (1000)
        THEN [M_仕入先].[仕入先略称]
        ELSE ''
   END AS [帳合先名]
-, CASE WHEN :existDenpyoType = 1
+, CASE WHEN :existDenpyoShubetsu = 1
        THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuDirectKigyo} THEN '直送'
                  ELSE '通常'
             END
@@ -550,7 +550,7 @@ REPLACE;
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
-            $parameterInfoList->addIntValue('existDenpyoType', 0);
+            $parameterInfoList->addIntValue('existDenpyoShubetsu', 0);
             $parameterInfoList->addIntValue('isChoai', 0);
         } else {
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
@@ -561,10 +561,10 @@ REPLACE;
             } else {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
             }
-            if ($criteria['existDenpyoType']) {
-                $parameterInfoList->addIntValue('existDenpyoType', 1);
+            if ($criteria['existDenpyoShubetsu']) {
+                $parameterInfoList->addIntValue('existDenpyoShubetsu', 1);
             } else {
-                $parameterInfoList->addIntValue('existDenpyoType', 0);
+                $parameterInfoList->addIntValue('existDenpyoShubetsu', 0);
             }
             $parameterInfoList->addIntValue('isChoai', $criteria['isChoai'] ? 1 : 0);
         }
@@ -832,10 +832,10 @@ PARTS;
         }
 
         //伝票種別
-        if ($criteria['existDenpyoType'] && $criteria['denpyoType'] !== ExistsFilter::ALL) {
+        if ($criteria['existDenpyoShubetsu'] && $criteria['denpyoShubetsu'] !== ExistsFilter::ALL) {
             $denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
-            $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$denpyoShubetsuNormal}) = :denpyoType ";
-            $parameterInfoList->addIntValue('denpyoType', $criteria['denpyoType']);
+            $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$denpyoShubetsuNormal}) = :denpyoShubetsu ";
+            $parameterInfoList->addIntValue('denpyoShubetsu', $criteria['denpyoShubetsu']);
         }
 
         //プリペアドステートメント
