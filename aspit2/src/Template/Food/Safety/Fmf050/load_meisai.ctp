@@ -14,11 +14,12 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
  * @var int           $resultCode
  * @var PagingItem    $pagingData
  * @var Array         $requestData
- * @var string        $workUserType
+ * @var Array         $relationMakerList
  * @var string       $checkedRecordFlg
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 ?>
+<?php $workUserType = $this->getAspitSession()->workUserType(); ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -214,6 +215,9 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                             break;
                         case UserType::SHIIRE:
                             if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):
+                                $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
+                            endif;
+                            if (in_array($row['メーカーコード'], $relationMakerList)):
                                 $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
                             endif;
                             break;
