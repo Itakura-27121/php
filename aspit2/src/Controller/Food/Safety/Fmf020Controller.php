@@ -894,6 +894,9 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'shoninRouteCode' => '',
+        ];
 
         $batchId = '';
 
@@ -1043,6 +1046,9 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'shoninRouteCode' => '',
+        ];
 
         $primaryKeys = [];
 
