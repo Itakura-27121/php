@@ -4,6 +4,7 @@ use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Enum\UserType;
@@ -31,6 +32,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 //ヘッダ固定のため、fixed_midashi.jsを利用
@@ -279,6 +281,24 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                伝票種別
+            </td>
+            <td>
+                <?php
+                //「直送」は直送（企業登録）と直送（仕入先登録）どちらも対象だが、ここではいったん直送（企業登録）として送信される
+                $denpyoShubetsuList = [
+                    DenpyoShubetsu::NORMAL       => '通常',
+                    DenpyoShubetsu::DIRECT_KIGYO => '直送',
+                    DenpyoShubetsu::REBATE       => 'リベート',
+                    ExistsFilter::ALL            => '全て',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('denpyoShubetsu', $denpyoShubetsuList, ['val' => $searchFormData['denpyoShubetsu']]); ?>
+            </td>
+        </tr>
+
         <tr>
             <td class="criteria-cell-label">
                 マスタ単価差異

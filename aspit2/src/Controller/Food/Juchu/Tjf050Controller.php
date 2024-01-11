@@ -36,12 +36,13 @@ use Cake\Http\Response;
  * @version  Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version  Rev 19.3.19  No.18_015 軽減税率対応 s-57 企業ユーザ対応 by 吉村
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 class Tjf050Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.5.16';
+    const REVISION = '24.1.11';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */
@@ -97,6 +98,7 @@ class Tjf050Controller extends BaseAspitJuchuController
                 'denpyoNoMethod'          => CodeMethod::VALUE,
                 'hacchuNoMethod'          => CodeMethod::VALUE,
                 'hacchuOrNouhinNoMethod'  => CodeMethod::VALUE,
+                'denpyoShubetsu'          => ExistsFilter::ALL,
                 'masterTankaDifference'   => ExistsFilter::ALL,
                 'existsSummary'           => ExistsFilter::ALL,
                 'existsRemarks'           => ExistsFilter::ALL,
