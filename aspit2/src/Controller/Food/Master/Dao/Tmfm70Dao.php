@@ -580,7 +580,7 @@ UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
  AND [店舗CD] = :rowTenpo
 SQL;
             if (array_key_exists('detailCount', $requestData)) {
-                $maxKey = (int)$requestData['detailCount'];
+                $maxKey = (int)$requestData['detailCount'] - 1;
                 for ($key = 0; $key <= $maxKey; $key++) {
                     //レコードを１行ずつ更新する
                     $requestData += [
@@ -621,7 +621,7 @@ SELECT
  FROM [WTM_仕入先ユーザ参照可能店舗設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [行番号] > 0
+ AND [店舗行番号] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -697,7 +697,9 @@ FROM
     FROM
         [WTM_仕入先ユーザ参照可能店舗設定]
     WHERE
-        [店舗CD] = 0
+        [作成日時] = :createDateTime_02
+        AND [AspitID] = :aspitId_02
+        AND[店舗CD] = 0
         AND [店舗行番号] = 0
         AND 企業CD IN (
             SELECT
@@ -705,8 +707,8 @@ FROM
             FROM
                 [WTM_仕入先ユーザ参照可能店舗設定]
             WHERE
-                [作成日時] = :createDateTime_02
-                AND [AspitID] = :aspitId_02
+                [作成日時] = :createDateTime_03
+                AND [AspitID] = :aspitId_03
                 AND [店舗行番号] BETWEEN :rowNumberFrom_02 AND :rowNumberTo_02
         )
 ) AS WTM_参照可能設定
@@ -723,6 +725,8 @@ SQL;
         $stmt->bindIntValue('rowNumberTo_01', $pagingData->rowNumberTo());
         $stmt->bindStrValue('createDateTime_02', $createDateTime);
         $stmt->bindStrValue('aspitId_02', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_03', $createDateTime);
+        $stmt->bindStrValue('aspitId_03', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom_02', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo_02', $pagingData->rowNumberTo());
 
