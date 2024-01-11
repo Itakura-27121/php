@@ -469,7 +469,6 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="motoDenpyoNumber" value="">
 <input type="hidden" name="zaikoUnManaged" value="0">
 <input type="hidden" name="popup" value="1">
-<input type="hidden" name="juchuShiiresakiCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060ポップアップ画面用フォーム ▲▲▲*/ ?>
 

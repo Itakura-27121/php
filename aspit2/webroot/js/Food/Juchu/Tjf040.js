@@ -57,7 +57,6 @@
  * @property {Object} denpyoNumber
  * @property {Object} denpyoKubun
  * @property {Object} motoDenpyoNumber
- * @property {Object} juchuShiiresakiCode
  *
  * 〇tjf060遷移画面の要素定義
  * @typedef {Object} gotoTjf060Form
@@ -388,9 +387,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "span.link-tjf060", function () {
         var xKigyoCode = $(this).data("kigyo-code");
         var xDenpyoNumber = $(this).data("denpyo-no");
-        const xIsChoai = $(this).data("is-choai");
-        const xJuchuShiiresakiCode = $(this).data("juchu-shiiresaki-code");
-        openWindowTjf060(xKigyoCode, "", xDenpyoNumber, xIsChoai, xJuchuShiiresakiCode);
+        openWindowTjf060(xKigyoCode, "", xDenpyoNumber);
     });
 
     //Tjf040の画面を閉じるときにTjf060の画面も閉じる
@@ -1432,10 +1429,8 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
  * @param {number} vKigyoCode      企業CD
  * @param {string} vShiiresakiCode 仕入先CD
  * @param {number} vDenpyoNumber   伝票番号
- * @param {number} vIsChoai 帳合仕入先フラグ
- * @param {number} vJuchuShiiresakiCode   受注仕入先CD
  */
-function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vIsChoai, vJuchuShiiresakiCode) {
+function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber) {
     openTjf060Form.reset();
     if (windowTjf060 != null && !windowTjf060.closed) {
         windowTjf060.close();
@@ -1445,18 +1440,6 @@ function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vIsChoai, 
     openTjf060Form.kigyoCode.value = vKigyoCode;
     openTjf060Form.shiiresakiCode.value = vShiiresakiCode;
     openTjf060Form.denpyoNumber.value = vDenpyoNumber;
-    aspit.log(vJuchuShiiresakiCode);    //TODO 後で消す
-    aspit.log(vIsChoai);  //TODO 後で消す
-    aspit.log(typeof vIsChoai);  //TODO 後で消す
-    if (!!vIsChoai) {
-        aspit.log("帳合仕入先ユーザだよ");  //TODO 後で消す
-        openTjf060Form.juchuShiiresakiCode.value = vJuchuShiiresakiCode;
-    } else {
-        aspit.log("帳合仕入先ユーザじゃないよ");  //TODO 後で消す
-        openTjf060Form.juchuShiiresakiCode.value = 0;
-    }
-    aspit.log(openTjf060Form.juchuShiiresakiCode.value);    //TODO 後で消す
-    aspit.log(openTjf060Form);  //TODO 後で消す
     openTjf060Form.submit();
 }
 
