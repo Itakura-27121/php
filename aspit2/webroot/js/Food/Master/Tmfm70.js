@@ -649,8 +649,10 @@ function asOnClick_loadTenpoSettingMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
+
+    const xMergeData = [{"name": "updateFlg", "value": 1},];
     //検索実行
-    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, null, vPaginatorName));
+    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, vPaginatorName));
 }
 
 /**
@@ -663,7 +665,8 @@ function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
 function asKigyoCheck_loadTenpoSettingMeisai(vObj, vChecked, vKigyoCode) {
     const xMergeData = [
         {"name": "checkKigyo", "value": vChecked ? 1 : 0},
-        {"name": "kigyoCode", "value": vKigyoCode}
+        {"name": "kigyoCode", "value": vKigyoCode},
+        {"name": "updateFlg", "value": 0},
     ];
     //検索実行
     as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, null));
@@ -762,8 +765,9 @@ function asOnClick_updateRecords() {
     }
     isModified_meisaiForm = false;
 
+    const xMergeData = [{"name": "updateFlg", "value": 1},];
     //更新実行
-    as_updateRecords(aspit.getFormData(layerForm_loadTenpoSetting, null, null));
+    as_updateRecords(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, null));
 }
 
 /**

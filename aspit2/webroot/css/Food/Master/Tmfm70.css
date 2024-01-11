@@ -80,6 +80,10 @@
 /*endregion*/
 
 /*region loadLayerTenpoSetting用 */
+#layerLevel1Container {
+    top: 150px !important;
+}
+
 #layerContainer_loadLayerTenpoSetting {
     width: 600px;
     height: auto;
@@ -116,7 +120,8 @@
 
 #headerArea_loadTenpoSettingMeisai div.color,
 #footer_loadTenpoSettingMeisai div.color {
-    width: 200px;
+    width: auto;
+    margin: inherit;
 }
 
 #detailTable_loadTenpoSettingMeisai tbody td {

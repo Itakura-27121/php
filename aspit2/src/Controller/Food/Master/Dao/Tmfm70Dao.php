@@ -548,7 +548,7 @@ SQL;
      */
     public function updateTenpoWorkByRequestData(string $createDateTime, array $requestData)
     {
-        if ($requestData['checkKigyo'] <> "") {
+        if (($requestData['checkKigyo'] <> "") and !($requestData['updateFlg'])) {
             //SQL構築（企業行選択時）
             $sql = <<<SQL
 UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
@@ -749,7 +749,6 @@ SQL;
      */
     public function deleteTable(string $createDateTime, array $requestData)
     {
-        //TODO insertRecords()で店舗CD＝0登録前に企業に紐づいている店舗を事前削除
         //SQL構築
         $sql = <<<SQL
 DELETE [M_仕入先ユーザ参照不可店舗] FROM [M_仕入先ユーザ参照不可店舗]
@@ -757,16 +756,24 @@ DELETE [M_仕入先ユーザ参照不可店舗] FROM [M_仕入先ユーザ参照
          ON [作成日時] = :createDateTime
          AND [AspitID] = :aspitId
          AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_仕入先ユーザ参照不可店舗].[参照不可企業CD]
-         AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD]
-         AND [参照可能] = 1
  WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode
    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
+   AND (
+        (
+            [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD]
+            AND [WTM_仕入先ユーザ参照可能店舗設定].[参照可能] = 1
+        )
+        OR (
+            [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = 0
+            AND [WTM_仕入先ユーザ参照可能店舗設定].[参照可能] = 0
+        )
+    )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
@@ -798,8 +805,8 @@ INSERT INTO [M_仕入先ユーザ参照不可店舗]
 SELECT
  :kigyoCode_01 AS [企業CD]
 ,:userId_01 AS [ﾕｰｻﾞID]
-,[work_01].[企業CD]
-,[work_01].[店舗CD]
+,[WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
+,[WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
 ,:logonUserId AS [更新ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
 FROM
@@ -827,17 +834,6 @@ WHERE
         AND WTM_仕入先ユーザ参照可能店舗設定.[AspitID] = :aspitId_02
         AND WTM_仕入先ユーザ参照可能店舗設定.[参照可能] = 0
         AND WTM_仕入先ユーザ参照可能店舗設定.[店舗CD] <> 0
-        AND WTM_仕入先ユーザ参照可能店舗設定.[企業CD] <> (
-            SELECT
-                企業CD
-            FROM
-                WTM_仕入先ユーザ参照可能店舗設定
-            WHERE
-                WTM_仕入先ユーザ参照可能店舗設定.[作成日時] = :createDateTime_03
-                AND WTM_仕入先ユーザ参照可能店舗設定.[AspitID] = :aspitId_03
-                AND WTM_仕入先ユーザ参照可能店舗設定.[参照可能] = 0
-                AND WTM_仕入先ユーザ参照可能店舗設定.[店舗CD] = 0
-        )
         AND NOT EXISTS (
             SELECT
                 *
@@ -856,19 +852,17 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode_01', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userId_01', $requestData['userId']);
+        $stmt->bindStrValue('userId_01', $requestData['userId']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('createDateTime_01', $createDateTime);
         $stmt->bindStrValue('aspitId_01', $this->getAspitID());
         $stmt->bindStrValue('kigyoCode_02', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userId_02', $requestData['userId']);
+        $stmt->bindStrValue('userId_02', $requestData['userId']);
         $stmt->bindStrValue('createDateTime_02', $createDateTime);
         $stmt->bindStrValue('aspitId_02', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_03', $createDateTime);
-        $stmt->bindStrValue('aspitId_03', $this->getAspitID());
         $stmt->bindStrValue('kigyoCode_03', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('userId_03', $requestData['userId']);
+        $stmt->bindStrValue('userId_03', $requestData['userId']);
 
         //更新処理
         $stmt->executeSql();

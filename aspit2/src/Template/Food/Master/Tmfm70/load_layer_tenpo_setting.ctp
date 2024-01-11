@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
                                 </td>
                             </tr>
                             <tr>
-                                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                                <td class="criteria-cell-label-search" id="idTenpoSearch">
                                     店舗名<?= $this->AspitFood->loupeIcon(); ?>
                                 </td>
                                 <td>
