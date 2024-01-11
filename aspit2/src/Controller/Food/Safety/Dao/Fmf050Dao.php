@@ -1627,27 +1627,26 @@ ORDER BY [行番号]
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $search = '0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]';
+            // 仕入先ログインの場合はログインユーザに関連付けられたメーカーの商品は更新モードとなる
             $replace = <<< PARTS
 CASE
-    WHEN [M_ﾕｰｻﾞ関連付け].[企業CD] IS NOT NULL
+    WHEN EXISTS (
+        SELECT
+            *
+        FROM
+            [M_ﾒｰｶｰ] WITH (NOLOCK)
+            LEFT JOIN [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
+                ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+        WHERE
+            [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = [WM_FDB商品情報].[メーカーコード]
+            AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
+            AND [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :logonUserId
+    )
         THEN 1
     ELSE 0
     END AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
 PARTS;
-            $sql = str_replace($search, $replace, $sql);
-
-            $search = '[WM_FDB商品情報] WITH (NOLOCK)';
-            $replace = <<< PARTS
-    [WM_FDB商品情報] WITH (NOLOCK)
-LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
-    ON [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = [WM_FDB商品情報].[メーカーコード]
-LEFT JOIN [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
-    ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
-    AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
-    AND [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :logonUserId
-PARTS;
-            $sql = str_replace($search, $replace, $sql);
+            $sql = str_replace('0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]', $replace, $sql);
         }
 
         //プリペアドステートメント
