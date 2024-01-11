@@ -967,7 +967,7 @@ SQL;
         // UPDATE生成
         $updateList = array_map(function ($updateDataKey, $index) use ($parameterInfoList) {
             if ($updateDataKey['更新する値'] == "") {
-                $return = $updateDataKey['更新する項目'] . ' = null';
+                $return = $updateDataKey['更新する項目'] . ' = NULL';
             } else {
                 $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
                 $return = $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
