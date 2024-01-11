@@ -213,7 +213,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         </td>
                     <?php endif; ?>
                     <?php if ($requestData['existDenpyoShubetsu']): ?>
-                        <td class="td-denpyo-Shubetsu">
+                        <td class="td-denpyo-shubetsu">
                             <?= h($row['伝票種別']); ?>
                         </td>
                     <?php endif; ?>
