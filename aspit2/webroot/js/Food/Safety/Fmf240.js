@@ -1260,25 +1260,25 @@ function afValidate_loadMeisaiHistory() {
     switch (commonShohinCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeFrom, "共通商品コード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード(開始)", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeFrom, "共通商品コード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($commonShohinCodeTo, "共通商品コード(終了)", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeTo, "共通商品コード(終了)", 13)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
+            if (!aspit.validateCompareString($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード", 13)) {
+            if (!aspit.validateStringCode($commonShohinCodeFrom, "共通商品コード", 13)) {
                 return false;
             }
             break;
