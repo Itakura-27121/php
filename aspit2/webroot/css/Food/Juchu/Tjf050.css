@@ -4,6 +4,7 @@
  *
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 24.1.11 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 /*region index用 */
@@ -123,7 +124,8 @@ div.denpyo-sample.henpin {
 #detailTable_loadMeisai tbody tr td.td-kubun,
 #detailTable_loadMeisai tbody tr td.td-date,
 #detailTable_loadMeisai tbody tr td.td-picking-date,
-#detailTable_loadMeisai tbody tr td.td-denpyo-issuance {
+#detailTable_loadMeisai tbody tr td.td-denpyo-issuance,
+#detailTable_loadMeisai tbody tr td.td-denpyo-shubetsu {
     text-align: center;
 }
 

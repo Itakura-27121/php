@@ -14,6 +14,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -96,10 +97,11 @@ class Tjf050Dao extends JuchuDao
     /**
      * 設定リストの取得処理。
      *
+     * @param bool $isChoai 帳合仕入先フラグ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectSettingList(bool $isChoai): array
     {
         $this->logger->debug('Tjf050Dao->selectSettingList：設定リストの取得');
         $settingList = [];
@@ -130,7 +132,10 @@ class Tjf050Dao extends JuchuDao
         $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
         //伝票種別使用可否の取得
-        $settingList['existDenpyoType'] = $this->selectExistHacchuNoDesignation();
+        $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
+
+        //帳合仕入先フラグの取得
+        $settingList['isChoai'] = $isChoai;
 
         return $settingList;
     }
@@ -249,6 +254,11 @@ SQL;
         $result = $dao->selectData();
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
+        //伝票種別の取得
+        $const_denpyoShubetsuDirectKigyo = DenpyoShubetsu::DIRECT_KIGYO;
+        $const_denpyoShubetsuDirectShiiresaki = DenpyoShubetsu::DIRECT_SHIIRESAKI;
+        $const_denpyoShubetsuRebate = DenpyoShubetsu::REBATE;
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WTJ_出荷確定一覧]
@@ -286,6 +296,7 @@ INSERT INTO [WTJ_出荷確定一覧]
 , [発注区分対象]
 , [発注書兼納品書番号]
 , [行番号]
+, [伝票種別]
 )
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
@@ -360,6 +371,14 @@ SELECT TOP (1000)
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([売上伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
+, CASE WHEN :existDenpyoShubetsu = 1
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectKigyo}
+                   OR [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectShiiresaki} THEN '直送'
+                 WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuRebate} THEN 'リベート'
+                 ELSE '通常'
+            END
+       ELSE ''
+  END AS [伝票種別]
 FROM [S_売上伝票HF] WITH(NOLOCK)
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [S_売上伝票HF].[企業CD] = [M_企業].[企業CD]
@@ -467,6 +486,7 @@ REPLACE;
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('kigyoCode_00', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            $parameterInfoList->addIntValue('existDenpyoShubetsu', 0);
         } else {
             $parameterInfoList->addIntValue('eigyoshoCode_00', $workBrcCode);
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
@@ -475,6 +495,7 @@ REPLACE;
             } else {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
             }
+            $parameterInfoList->addIntValue('existDenpyoShubetsu', $criteria['existDenpyoShubetsu'] ? 1 : 0);
         }
 
         //---------------------------------------------------------
@@ -771,6 +792,19 @@ PARTS;
             }
 
         }
+
+        //伝票種別
+        if ($criteria['existDenpyoShubetsu'] && $criteria['denpyoShubetsu'] !== ExistsFilter::ALL) {
+            $const_denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
+            if ($criteria['denpyoShubetsu'] === $const_denpyoShubetsuDirectKigyo) {
+                //「直送」選択時、直送（企業登録）の値で送られてくるが、直送（企業登録）と直送（仕入先登録）どちらも抽出する
+                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) IN({$const_denpyoShubetsuDirectKigyo}, {$const_denpyoShubetsuDirectShiiresaki}) ";
+            } else {
+                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) = :denpyoShubetsu ";
+                $parameterInfoList->addIntValue('denpyoShubetsu', $criteria['denpyoShubetsu']);
+            }
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -1161,6 +1195,7 @@ SELECT
        WHEN [在庫管理制御ﾌﾗｸﾞ] = 1 THEN '在庫管理対象でない業者食材があるため'
        ELSE ''
   END AS [伝票内容]
+, [伝票種別]
 FROM [WTJ_出荷確定一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
