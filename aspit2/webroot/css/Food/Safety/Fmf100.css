@@ -227,11 +227,11 @@ table td.order input {
 
 /*region loadMeisaiPrivate用 */
 #narrowTable .input-short {
-    width: calc(50% - 18px);
+    width: calc(50% - 24px);
 }
 
 #narrowTable .input-search-text {
-    width: calc(100% - 34px);
+    width: calc(100% - 40px);
 }
 
 #narrowButtonArea {
