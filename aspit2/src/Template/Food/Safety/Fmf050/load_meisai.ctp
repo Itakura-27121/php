@@ -112,7 +112,7 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::SHIIRE: ?>
-                                    <?php if ($bgColor === 'shiiresakiRegistered'):?>
+                                    <?php if ($bgColor === 'shiiresakiRegistered' || $row['関連ﾒｰｶｰ商品ﾌﾗｸﾞ'] === '1'):?>
                                         <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => h($row['行番号'])]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
@@ -214,10 +214,8 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                             endif;
                             break;
                         case UserType::SHIIRE:
-                            if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):
-                                $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
-                            endif;
-                            if (in_array($row['メーカーコード'], $relationMakerList)):
+                            // 自社登録商品 or 関連付いたメーカーの商品は更新モードとなる
+                            if (($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0') || $row['関連ﾒｰｶｰ商品ﾌﾗｸﾞ'] === '1'):
                                 $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
                             endif;
                             break;

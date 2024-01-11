@@ -343,37 +343,6 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-
-    /**
-     * [M_ﾒｰｶｰ仕入先]の取得処理。
-     *
-     * @return array 仕入先に関連付いたメーカーリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectRelationMakerList(): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-    [AspitﾒｰｶｰCD]
-FROM
-    [M_ﾒｰｶｰ仕入先] WITH (NOLOCK)
-WHERE
-    [関連仕入先CD] = :workComCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        try {
-            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-                return $stmt->selectFirstCol();
-            } else {
-                return [];
-            }
-        } catch (AspitDatabaseException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
     //endregion
 
     //endregion
@@ -1326,6 +1295,7 @@ FROM
             , [業者CD]
             , [商品情報業者CD]
             , [業者食材CD]
+            , [業者食材名称]
             , [メーカーコード]
             , [メーカープライベートコード]
             , [共通商品コード]
@@ -1348,6 +1318,10 @@ FROM
                         END
                     ,[業者CD]
                     ,[業者食材CD]
+                    ,[商品情報業者CD]
+                    ,[メーカーコード]
+                    ,[メーカープライベートコード]
+                    ,[共通商品コード]
             ) AS 行番号
         FROM
             [WM_FDB商品情報]
@@ -1360,6 +1334,7 @@ WHERE
     AND TMP.[AspitID] = [WM_FDB商品情報].[AspitID]
     AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]
     AND TMP.[業者食材CD] = [WM_FDB商品情報].[業者食材CD]
+    AND TMP.[業者食材名称] = [WM_FDB商品情報].[業者食材名称]
     AND TMP.[商品情報業者CD] = [WM_FDB商品情報].[商品情報業者CD]
     AND TMP.[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
     AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
@@ -1641,20 +1616,50 @@ SELECT
     , [品質非公開ﾌﾗｸﾞ]
     , [価格非公開ﾌﾗｸﾞ]
     , [最新確認日付更新ﾌﾗｸﾞ]
+    , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
     , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ORDER BY [行番号]
 SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            // 仕入先ログインの場合はログインユーザに関連付けられたメーカーの商品は更新モードとなる
+            $replace = <<< PARTS
+CASE
+    WHEN EXISTS (
+        SELECT
+            *
+        FROM
+            [M_ﾒｰｶｰ] WITH (NOLOCK)
+            LEFT JOIN [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
+                ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+        WHERE
+            [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = [WM_FDB商品情報].[メーカーコード]
+            AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
+            AND [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :logonUserId
+    )
+        THEN 1
+    ELSE 0
+    END AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
+PARTS;
+            $sql = str_replace('0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]', $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        }
+
         //複数項目取得
         $data = $stmt->selectArrayData();
         $pagingData->data = $data;
