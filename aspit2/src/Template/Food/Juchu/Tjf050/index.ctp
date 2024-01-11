@@ -281,24 +281,25 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
-                伝票種別
-            </td>
-            <td>
-                <?php
-                //「直送」は直送（企業登録）と直送（仕入先登録）どちらも対象だが、ここではいったん直送（企業登録）として送信される
-                $denpyoShubetsuList = [
-                    DenpyoShubetsu::NORMAL       => '通常',
-                    DenpyoShubetsu::DIRECT_KIGYO => '直送',
-                    DenpyoShubetsu::REBATE       => 'リベート',
-                    ExistsFilter::ALL            => '全て',
-                ];
-                ?>
-                <?= $this->AspitFood->radio('denpyoShubetsu', $denpyoShubetsuList, ['val' => $searchFormData['denpyoShubetsu']]); ?>
-            </td>
-        </tr>
-
+        <?php if ($settingList['existDenpyoType']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    伝票種別
+                </td>
+                <td>
+                    <?php
+                    //「直送」は直送（企業登録）と直送（仕入先登録）どちらも対象だが、ここではいったん直送（企業登録）として送信される
+                    $denpyoShubetsuList = [
+                        DenpyoShubetsu::NORMAL       => '通常',
+                        DenpyoShubetsu::DIRECT_KIGYO => '直送',
+                        DenpyoShubetsu::REBATE       => 'リベート',
+                        ExistsFilter::ALL            => '全て',
+                    ];
+                    ?>
+                    <?= $this->AspitFood->radio('denpyoShubetsu', $denpyoShubetsuList, ['val' => $searchFormData['denpyoShubetsu']]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 マスタ単価差異
