@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
@@ -73,6 +74,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php endif; ?>
                 <td class="td-number">自社<br/>伝票番号</td>
                 <td class="td-denpyo-issuance">伝票起票</td>
+                <td class="td-denpyo-shubetsu">伝票種別</td>
                 <?php if ($requestData['existRemarksKubun']): ?>
                     <td class="td-remarks">備考</td>
                 <?php endif; ?>
@@ -178,6 +180,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     </td>
                     <td class="td-denpyo-issuance">
                         <span><?= h($row['伝票起票']); ?></span>
+                    </td>
+                    <td class="td-denpyo-shubetsu">
+                        <span><?= h($row['伝票種別']); ?></span>
                     </td>
                     <?php if ($requestData['existRemarksKubun']): ?>
                         <td class="td-remarks">
