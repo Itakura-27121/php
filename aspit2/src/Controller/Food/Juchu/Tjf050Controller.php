@@ -127,7 +127,7 @@ class Tjf050Controller extends BaseAspitJuchuController
             };
 
             //画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList($this->isChoai());
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tjf050', 'loadMeisai');
