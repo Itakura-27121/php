@@ -37,6 +37,7 @@ use App\Controller\Food\Juchu\Tjf050Controller;
  * @version  Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
+ * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 class Tjf050Dao extends JuchuDao
 {
@@ -126,10 +127,32 @@ class Tjf050Dao extends JuchuDao
         $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
 
         //営業所名セレクトボックス使用可否の取得
-        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg();
+        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
         return $settingList;
     }
+
+    /**
+     * 発注グループ利用企業仕入先有無を取得
+     *
+     * @return bool 存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectExistHacchuGroup(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region WTJ_出荷確定一覧の操作関連のメソッド群
