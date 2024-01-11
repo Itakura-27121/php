@@ -37,6 +37,7 @@ use PDO;
  * @version  Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  * @version  Rev 23.5.31  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
+ * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  */
 class Tsf050Dao extends BaseAspitFoodDao
 {
