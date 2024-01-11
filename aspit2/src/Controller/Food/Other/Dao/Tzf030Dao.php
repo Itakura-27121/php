@@ -966,8 +966,13 @@ SQL;
 
         // UPDATE生成
         $updateList = array_map(function ($updateDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
-            return $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
+            if ($updateDataKey['更新する値'] == "") {
+                $return = $updateDataKey['更新する項目'] . ' = null';
+            } else {
+                $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
+                $return = $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
+            }
+            return $return;
         }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
         if (!empty($searchConditionData['更新者設定'])) {
             $updateList[] = $searchConditionData['更新者設定'] . ' = :updateUser';
