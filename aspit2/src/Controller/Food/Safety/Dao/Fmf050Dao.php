@@ -1647,20 +1647,51 @@ SELECT
     , [品質非公開ﾌﾗｸﾞ]
     , [価格非公開ﾌﾗｸﾞ]
     , [最新確認日付更新ﾌﾗｸﾞ]
+    , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
     , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ORDER BY [行番号]
 SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $search = '0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]';
+            $replace = <<< PARTS
+CASE
+    WHEN [M_ﾕｰｻﾞ関連付け].[企業CD] IS NOT NULL
+        THEN 1
+    ELSE 0
+    END AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+
+            $search = '[WM_FDB商品情報] WITH (NOLOCK)';
+            $replace = <<< PARTS
+    [WM_FDB商品情報] WITH (NOLOCK)
+LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
+    ON [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = [WM_FDB商品情報].[メーカーコード]
+LEFT JOIN [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
+    ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+    AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
+    AND [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :logonUserId
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        }
+
         //複数項目取得
         $data = $stmt->selectArrayData();
         $pagingData->data = $data;
