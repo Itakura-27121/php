@@ -186,16 +186,7 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
 
-                        <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] !== "1"): ?>
-                            <td class="center">
-                                <div class="text-button select-button normal-color-button"
-                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>" style="display:none;">
-                                    追加
-                                </div>
-                            </td>
-                        <?php else: ?>
-                            <td class="center"></td>
-                        <?php endif; ?>
+                        <td class="center"></td>
 
                     </tr>
                 <?php endforeach; ?>
@@ -296,15 +287,7 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
 
-                        <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] !== "1"): ?>
-                            <td class="center">
-                                <div class="text-button select-button normal-color-button"
-                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                                </div>
-                            </td>
-                        <?php else: ?>
-                            <td class="center">必須</td>
-                        <?php endif; ?>
+                        <td class="center">必須</td>
 
                     </tr>
                 <?php endforeach; ?>
@@ -327,9 +310,13 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <td class="center">
-                            <div class="text-button select-button normal-color-button"
-                                 data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                            </div>
+                            <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] !== "1"): ?>
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
+                            <?php else: ?>
+                                必須
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
