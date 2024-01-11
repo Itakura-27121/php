@@ -746,7 +746,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 //商品情報承認実行ログに保存
                 return $dao->insertShoninLogTables($requestData);
             });
-
+            
             //バッチ起動
             //商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;
