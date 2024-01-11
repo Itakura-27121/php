@@ -74,7 +74,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php endif; ?>
                 <td class="td-number">自社<br/>伝票番号</td>
                 <td class="td-denpyo-issuance">伝票起票</td>
-                <td class="td-denpyo-shubetsu">伝票種別</td>
+                <?php if ($requestData['existDenpyoShubetsu']): ?>
+                    <td class="td-denpyo-shubetsu">伝票種別</td>
+                <?php endif; ?>
                 <?php if ($requestData['existRemarksKubun']): ?>
                     <td class="td-remarks">備考</td>
                 <?php endif; ?>
@@ -181,9 +183,11 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="td-denpyo-issuance">
                         <span><?= h($row['伝票起票']); ?></span>
                     </td>
-                    <td class="td-denpyo-shubetsu">
-                        <span><?= h($row['伝票種別']); ?></span>
-                    </td>
+                    <?php if ($requestData['existDenpyoShubetsu']): ?>
+                        <td class="td-denpyo-shubetsu">
+                            <span><?= h($row['伝票種別']); ?></span>
+                        </td>
+                    <?php endif; ?>
                     <?php if ($requestData['existRemarksKubun']): ?>
                         <td class="td-remarks">
                             <span><?= h($row['表示用備考']); ?></span>
