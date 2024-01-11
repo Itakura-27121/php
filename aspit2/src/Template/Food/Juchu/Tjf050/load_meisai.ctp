@@ -38,6 +38,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php if ($requestData['isKigyo']): ?>
                     <td class="td-name">仕入先名</td>
                 <?php endif; ?>
+                <td class="td-name">受注仕入先名</td>
                 <?php if ($requestData['existExpectEigyosho']): ?>
                     <td class="td-eigyosho-name">営業所名</td>
                 <?php endif; ?>
@@ -110,6 +111,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                             <?= h($row['仕入先名']); ?>
                         </td>
                     <?php endif; ?>
+                    <td class="td-name">
+                        <?= h($row['仕入先名']); ?>
+                    </td>
                     <?php if ($requestData['existExpectEigyosho']): ?>
                         <td class="td-eigyosho-name">
                             <span><?= h($row['営業所名']); ?></span>
