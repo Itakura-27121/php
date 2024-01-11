@@ -136,8 +136,8 @@ use App\View\AspitFoodView;
                 <tbody>
                 <?php foreach ($privateShohinListData as $key => $row): ?>
                     <tr>
-                        <td><?= h($row['商品名']) ?></td>
-                        <td class="center">
+                        <td class="itemName"><?= h($row['商品名']) ?></td>
+                        <td class="center select">
                             <div class="text-button select-button normal-color-button"
                                  data-release="<?= h($row['業者CD']) . '_' . h($row['メーカーコード']) . '_' . h($row['メーカープライベートコード']) . '_' . h($row['共通商品コード']) ?>">
                                 解除

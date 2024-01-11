@@ -80,7 +80,11 @@
 
 table td.select,
 table td.order {
-    width: 60px;
+    width: 40px;
+}
+
+table td.itemName {
+    word-break: break-all;
 }
 
 table td.order input {
@@ -223,11 +227,11 @@ table td.order input {
 
 /*region loadMeisaiPrivate用 */
 #narrowTable .input-short {
-    width: calc(50% - 17px);
+    width: calc(50% - 18px);
 }
 
 #narrowTable .input-search-text {
-    width: calc(100% - 33px);
+    width: calc(100% - 34px);
 }
 
 #narrowButtonArea {
@@ -247,13 +251,12 @@ table td.order input {
 
 #detailTable_loadMeisaiDlPattern td.control {
     text-align: center;
-    width: 220px;
+    width: 180px;
 }
 
 #detailTable_loadMeisaiDlPattern td.control > div {
     display: inline;
-    padding: 5px 15px;
-    margin: 0 2px;
+    padding: 5px 10px;
 }
 
 /*endregion*/
@@ -314,7 +317,7 @@ table td.order input {
 
 #detailTable_loadMeisaiUlPattern td.control {
     text-align: center;
-    width: 220px;
+    width: 180px;
 }
 
 #detailTable_loadMeisaiUlPattern th.light-color {
@@ -324,8 +327,7 @@ table td.order input {
 
 #detailTable_loadMeisaiUlPattern td.control > div {
     display: inline;
-    padding: 5px 15px;
-    margin: 0 2px;
+    padding: 5px 10px;
 }
 
 #detailTable_loadMeisaiUlPattern .column-header {

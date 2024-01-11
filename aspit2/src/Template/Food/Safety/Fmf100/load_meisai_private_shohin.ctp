@@ -37,11 +37,10 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr class="addRow">
-                    <td><?= h($row['商品名']) ?></td>
-                    <td class="center">
+                    <td class="itemName"><?= h($row['商品名']) ?></td>
+                    <td class="center select">
                         <div class="text-button select-button normal-color-button"
-                             data-add="<?= h($row['業者CD']) . '_' . h($row['メーカーコード']) . '_' . h($row['メーカープライベートコード']) . '_' . h($row['共通商品コード']) ?>">
-                            追加
+                             data-add="<?= h($row['業者CD']) . '_' . h($row['メーカーコード']) . '_' . h($row['メーカープライベートコード']) . '_' . h($row['共通商品コード']) ?>">追加
                         </div>
                         <span style="display:none;">済</span>
                         <?= $this->AspitFood->hidden('shohinInfoGyoshaCode[]', ["value" => $row['商品情報業者CD']]); ?>
