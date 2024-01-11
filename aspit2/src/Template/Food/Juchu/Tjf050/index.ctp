@@ -281,7 +281,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
-        <?php if ($settingList['existDenpyoType']): ?>
+        <?php if ($settingList['existDenpyoShubetsu']): ?>
             <tr>
                 <td class="criteria-cell-label">
                     伝票種別
