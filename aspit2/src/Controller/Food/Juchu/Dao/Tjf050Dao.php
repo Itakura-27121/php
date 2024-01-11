@@ -255,9 +255,9 @@ SQL;
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
         //伝票種別の取得
-        $denpyoShubetsuDirectKigyo = DenpyoShubetsu::DIRECT_KIGYO;
-        $denpyoShubetsuDirectShiiresaki = DenpyoShubetsu::DIRECT_SHIIRESAKI;
-        $denpyoShubetsuRebate = DenpyoShubetsu::REBATE;
+        $const_denpyoShubetsuDirectKigyo = DenpyoShubetsu::DIRECT_KIGYO;
+        $const_denpyoShubetsuDirectShiiresaki = DenpyoShubetsu::DIRECT_SHIIRESAKI;
+        $const_denpyoShubetsuRebate = DenpyoShubetsu::REBATE;
 
         //SQL構築
         $sql = <<<SQL
@@ -372,9 +372,9 @@ SELECT TOP (1000)
 , ISNULL([売上伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
 , CASE WHEN :existDenpyoShubetsu = 1
-       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuDirectKigyo}
-                   OR [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuDirectShiiresaki} THEN '直送'
-                 WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuRebate} THEN 'リベート'
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectKigyo}
+                   OR [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectShiiresaki} THEN '直送'
+                 WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuRebate} THEN 'リベート'
                  ELSE '通常'
             END
        ELSE ''
@@ -795,12 +795,12 @@ PARTS;
 
         //伝票種別
         if ($criteria['existDenpyoShubetsu'] && $criteria['denpyoShubetsu'] !== ExistsFilter::ALL) {
-            $denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
-            if ($criteria['denpyoShubetsu'] === $denpyoShubetsuDirectKigyo) {
+            $const_denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
+            if ($criteria['denpyoShubetsu'] === $const_denpyoShubetsuDirectKigyo) {
                 //「直送」選択時、直送（企業登録）の値で送られてくるが、直送（企業登録）と直送（仕入先登録）どちらも抽出する
-                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$denpyoShubetsuNormal}) IN({$denpyoShubetsuDirectKigyo}, {$denpyoShubetsuDirectShiiresaki}) ";
+                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) IN({$const_denpyoShubetsuDirectKigyo}, {$const_denpyoShubetsuDirectShiiresaki}) ";
             } else {
-                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$denpyoShubetsuNormal}) = :denpyoShubetsu ";
+                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) = :denpyoShubetsu ";
                 $parameterInfoList->addIntValue('denpyoShubetsu', $criteria['denpyoShubetsu']);
             }
         }
