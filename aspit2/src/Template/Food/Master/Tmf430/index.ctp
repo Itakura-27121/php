@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
  * @var string        $tmfk20Url
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
- * @version  Rev 23.4.24  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.4.24  V2A9-98    食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 //ｶﾅ自動入力

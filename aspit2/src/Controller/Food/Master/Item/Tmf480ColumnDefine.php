@@ -37,7 +37,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category Item
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
- * @version  Rev 23.5.9   No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 class Tmf480ColumnDefine
 {
