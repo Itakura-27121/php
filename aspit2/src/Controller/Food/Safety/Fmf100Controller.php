@@ -821,7 +821,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                         "項目連番"     => $value['項目連番'],
                         "項目名"       => $value['項目名'],
                         "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
-                        "表示順_設定"  => $value['表示順_設定']
+                        "表示順_設定"  => $value['表示順_設定'],
                     ];
                 }
                 //登録済み項目を取得
