@@ -673,7 +673,7 @@ PARTS;
  )
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            $parameterInfoList->addIntValue('userId', $aspitSession->logonUserId());
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
         if ($criteria['kamoku'] !== '0') {
             //科目CDが選択無し以外の場合

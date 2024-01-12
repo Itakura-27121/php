@@ -675,7 +675,7 @@ PARTS;
  )
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_03', $workComCode);
-            $parameterInfoList->addIntValue('userId', $aspitSession->logonUserId());
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
         if ($criteria['kamoku'] !== '0') {
             //科目CDが選択無し以外の場合
@@ -1632,7 +1632,7 @@ SQL;
                 $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
-                $parameterInfoList->addIntValue('UserId', $aspitSession->logonUserId());
+                $parameterInfoList->addStrValue('UserId', $aspitSession->logonUserId());
             } else if ($aspitSession->workBrcCode() !== '0') {
                 //SQL構築
                 $sql = <<<SQL
@@ -1671,7 +1671,7 @@ SQL;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
                 $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('shiiresakiCode_03', $shiiresakiCode);
-                $parameterInfoList->addIntValue('UserId', $aspitSession->logonUserId());
+                $parameterInfoList->addStrValue('UserId', $aspitSession->logonUserId());
             } else {
                 //SQL構築
                 $sql = <<<SQL
@@ -1708,7 +1708,7 @@ SQL;
                 $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
                 $parameterInfoList->addIntValue('shiiresakiCode_03', $shiiresakiCode);
-                $parameterInfoList->addIntValue('UserId', $aspitSession->logonUserId());
+                $parameterInfoList->addStrValue('UserId', $aspitSession->logonUserId());
             }
         }
 
