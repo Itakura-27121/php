@@ -46,7 +46,7 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 19.6.11  JS入力チェック処理の修正 by 吉村
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
- * @version  Rev 23.12.4  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 class Tmf420Controller extends BaseAspitMasterController
 {
