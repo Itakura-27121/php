@@ -3230,17 +3230,10 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [アレルギー物質：小麦]
-,[アレルギー物質：そば]
-,[アレルギー物質：卵]
-,[アレルギー物質：乳]
-,[アレルギー物質：落花生]
-,[アレルギー物質：あわび]
+ [アレルギー物質：あわび]
 ,[アレルギー物質：いか]
 ,[アレルギー物質：いくら]
-,[アレルギー物質：えび]
 ,[アレルギー物質：オレンジ]
-,[アレルギー物質：かに]
 ,[アレルギー物質：キウイフルーツ]
 ,[アレルギー物質：牛肉]
 ,[アレルギー物質：くるみ]
@@ -3258,7 +3251,6 @@ SELECT
 ,[アレルギー物質：魚介類]
 ,[アレルギー物質：カシューナッツ]
 ,[アレルギー物質：ごま]
-,[アレルギー物質：アーモンド]
  FROM [WM_FDB商品情報_ｱﾚﾙｹﾞﾝ他] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -4579,17 +4571,17 @@ SQL;
             $sql .= ' AND [AspitID] = :__aspitId__';
             $parameterInfoList->addStrValue('__aspitId__', $fromCriteria['aspitId']);
         } else {
+            $sql .= ' AND [業者CD] = :__gyoshaCode__';
             $sql .= ' AND [企業CD] = :__kigyoCode__';
+            $sql .= ' AND [メーカーコード] = :__makerCode__';
+            $sql .= ' AND [メーカープライベートコード] = :__makerPrivateCode__';
+            $sql .= ' AND [共通商品コード] = :__commonShohinCode__';
+            $parameterInfoList->addIntValue('__gyoshaCode__', $fromCriteria['gyoshaCode']);
             $parameterInfoList->addIntValue('__kigyoCode__', $fromCriteria['kigyoCode']);
+            $parameterInfoList->addStrValue('__makerCode__', $fromCriteria['makerCode']);
+            $parameterInfoList->addStrValue('__makerPrivateCode__', $fromCriteria['makerPrivateCode']);
+            $parameterInfoList->addStrValue('__commonShohinCode__', $fromCriteria['commonShohinCode']);
         }
-        $sql .= ' AND [業者CD] = :__gyoshaCode__';
-        $sql .= ' AND [メーカーコード] = :__makerCode__';
-        $sql .= ' AND [メーカープライベートコード] = :__makerPrivateCode__';
-        $sql .= ' AND [共通商品コード] = :__commonShohinCode__';
-        $parameterInfoList->addIntValue('__gyoshaCode__', $fromCriteria['gyoshaCode']);
-        $parameterInfoList->addStrValue('__makerCode__', $fromCriteria['makerCode']);
-        $parameterInfoList->addStrValue('__makerPrivateCode__', $fromCriteria['makerPrivateCode']);
-        $parameterInfoList->addStrValue('__commonShohinCode__', $fromCriteria['commonShohinCode']);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
