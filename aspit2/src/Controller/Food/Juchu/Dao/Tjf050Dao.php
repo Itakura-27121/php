@@ -555,6 +555,11 @@ WHERE [S_売上伝票HF].[企業CD] = :kigyoCode_01
 )
 PARTS;
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
+        } else if ($criteria['isChoai']) {
+            $sql .= <<<PARTS
+WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode_01
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
         } else {
             //ログオン(選択)情報による抽出
             if ($criteria['eigyosho'] === '9999') {
