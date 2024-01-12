@@ -673,7 +673,7 @@ PARTS;
  )
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            $parameterInfoList->addIntValue('userId', $aspitSession->logonUserId());
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
         if ($criteria['kamoku'] !== '0') {
             //科目CDが選択無し以外の場合
@@ -1479,6 +1479,17 @@ PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
             }
             $sql .= " ) ";
+            $sql .= <<<PARTS
+ AND NOT EXISTS
+ (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)
+  WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
+    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_売上伝票HF].[企業CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_売上伝票HF].[店舗CD]
+ )
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_03', $aspitSession->workComCode());
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
 
         //プリペアドステートメント
