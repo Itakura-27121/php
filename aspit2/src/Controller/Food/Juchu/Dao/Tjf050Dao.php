@@ -1479,6 +1479,17 @@ PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
             }
             $sql .= " ) ";
+            $sql .= <<<PARTS
+ AND NOT EXISTS
+ (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)
+  WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
+    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_入出荷予定伝票HF].[企業CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+ )
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_03', $aspitSession->workComCode());
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
 
         //プリペアドステートメント
