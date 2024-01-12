@@ -132,7 +132,7 @@ SELECT [レコード番号]
      , [項目名]
      , [入力方法]
      , [桁数]
-     , [登録コード]
+     , REPLACE([登録コード], CHAR(13) + CHAR(10), '') AS 登録コード
      , [コード内容]
   FROM [MNT_内部設定明細] WITH(NOLOCK)
  WHERE [レコード番号] = :recordNo
@@ -966,8 +966,13 @@ SQL;
 
         // UPDATE生成
         $updateList = array_map(function ($updateDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
-            return $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
+            if ($updateDataKey['更新する値'] == "") {
+                $return = $updateDataKey['更新する項目'] . ' = NULL';
+            } else {
+                $parameterInfoList->addStrValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
+                $return = $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
+            }
+            return $return;
         }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
         if (!empty($searchConditionData['更新者設定'])) {
             $updateList[] = $searchConditionData['更新者設定'] . ' = :updateUser';
