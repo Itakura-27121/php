@@ -213,6 +213,7 @@ use App\View\AspitFoodView;
                                  data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
                             </div>
                             <span style="display:none;">済</span>
+
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -286,9 +287,7 @@ use App\View\AspitFoodView;
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-
                         <td class="center">必須</td>
-
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
@@ -310,12 +309,12 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <td class="center">
-                            <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] !== "1"): ?>
+                            <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] === "1"): ?>
+                                <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
+                            <?php else: ?>
                                 <div class="text-button select-button normal-color-button"
                                      data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
                                 </div>
-                            <?php else: ?>
-                                必須
                             <?php endif; ?>
                         </td>
                     </tr>

@@ -1996,8 +1996,15 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
     $("#shohinGroup, #itfGroup, #breakdownGroup, #attachedGroup").addClass("display-none");
 
     let str;
-    //DL項目選択に表示のある項目の「追加」ボタン（項目選択テーブル）非表示
+    //DL/UL項目選択に表示のある項目の「追加」ボタン（項目選択テーブル）非表示
     $("#setTable .select-button").each(function (index, elem) {
+        str = $(elem).data("release");
+        //項目選択テーブルのボタンを非表示、ラベルを表示
+        $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
+    });
+
+    //UL項目選択が必須項目の場合、「追加」ボタン（項目選択テーブル）非表示
+    $("#setTable .required").each(function (index, elem) {
         str = $(elem).data("release");
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
