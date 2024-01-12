@@ -4571,17 +4571,17 @@ SQL;
             $sql .= ' AND [AspitID] = :__aspitId__';
             $parameterInfoList->addStrValue('__aspitId__', $fromCriteria['aspitId']);
         } else {
+            $sql .= ' AND [業者CD] = :__gyoshaCode__';
             $sql .= ' AND [企業CD] = :__kigyoCode__';
+            $sql .= ' AND [メーカーコード] = :__makerCode__';
+            $sql .= ' AND [メーカープライベートコード] = :__makerPrivateCode__';
+            $sql .= ' AND [共通商品コード] = :__commonShohinCode__';
+            $parameterInfoList->addIntValue('__gyoshaCode__', $fromCriteria['gyoshaCode']);
             $parameterInfoList->addIntValue('__kigyoCode__', $fromCriteria['kigyoCode']);
+            $parameterInfoList->addStrValue('__makerCode__', $fromCriteria['makerCode']);
+            $parameterInfoList->addStrValue('__makerPrivateCode__', $fromCriteria['makerPrivateCode']);
+            $parameterInfoList->addStrValue('__commonShohinCode__', $fromCriteria['commonShohinCode']);
         }
-        $sql .= ' AND [業者CD] = :__gyoshaCode__';
-        $sql .= ' AND [メーカーコード] = :__makerCode__';
-        $sql .= ' AND [メーカープライベートコード] = :__makerPrivateCode__';
-        $sql .= ' AND [共通商品コード] = :__commonShohinCode__';
-        $parameterInfoList->addIntValue('__gyoshaCode__', $fromCriteria['gyoshaCode']);
-        $parameterInfoList->addStrValue('__makerCode__', $fromCriteria['makerCode']);
-        $parameterInfoList->addStrValue('__makerPrivateCode__', $fromCriteria['makerPrivateCode']);
-        $parameterInfoList->addStrValue('__commonShohinCode__', $fromCriteria['commonShohinCode']);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
