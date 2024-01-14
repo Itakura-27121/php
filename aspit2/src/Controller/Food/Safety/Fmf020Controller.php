@@ -579,22 +579,21 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_CONFIRM:
-                if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
-                } else {
-                    switch ($command) {
-                        case 'retry':
-                            //-- 入力内容を修正
-                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                        case 'next':
-                            //-- 次へ
-                            return [Fmf020Define::VIEW_TYPE_PUBLISH, 3];
-                        case 'complete':
-                            //-- 登録
-                            return [Fmf020Define::VIEW_TYPE_COMPLETE, 3];
-                        default:
-                            break;
-                    }
+                switch ($command) {
+                    case 'retry':
+                        //-- 入力内容を修正
+                        return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                    case 'next':
+                        //-- 次へ
+                        return [Fmf020Define::VIEW_TYPE_PUBLISH, 3];
+                    case 'complete':
+                        //-- 登録
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE, 3];
+                    case 'shonin':
+                        //-- 承認
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
+                    default:
+                        break;
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_PUBLISH:
@@ -706,25 +705,23 @@ HTML;
 HTML;
                 }
             case Fmf020Define::VIEW_TYPE_COMPLETE:
-                if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return <<<HTML
-承認が完了しました。
-HTML;
-                } else {
-                    switch ($command) {
-                        case 'confirm':
-                            return <<<HTML
+                switch ($command) {
+                    case 'confirm':
+                        return <<<HTML
 確認が完了しました。
 HTML;
-                        case 'temporary':
-                            return <<<HTML
+                    case 'temporary':
+                        return <<<HTML
 一時保存が完了しました。
 HTML;
-                        default:
-                            return <<<HTML
+                    case 'shonin':
+                        return <<<HTML
+承認が完了しました。
+HTML;
+                    default:
+                        return <<<HTML
 登録が完了しました。
 HTML;
-                    }
                 }
         }
         return '';
