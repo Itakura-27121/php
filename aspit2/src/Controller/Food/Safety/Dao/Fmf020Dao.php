@@ -3027,6 +3027,9 @@ SQL;
 
         //・主キーを一括更新
         $this->updateWorkRecordsToMatchPrimaryKeys($requestData);
+
+        //・入力値から算出される項目の更新
+        $this->updateWorkRecordsByInputValue($requestData);
     }
 
     /**
@@ -3052,7 +3055,7 @@ SQL;
         $this->updateWorkRecordsToMatchPrimaryKeys($requestData);
 
         //・入力値から算出される項目の更新
-        $this->updateWorkRecordsByInputValue($requestData['createDateTime']);
+        $this->updateWorkRecordsByInputValue($requestData);
 
         //・[WM_FDB商品情報登録]のマージ
         $this->mergeWMShohinInfoEntry($requestData, $makerInfo, $updateDateTime);
@@ -3167,14 +3170,17 @@ SQL;
      * - [WM_FDBASPIT使用期間]: ASPIT使用開始日, ASPIT使用終了日
      * - [WM_FDBITF情報]: ＩＴＦコード識別区分, パック（中装）容積, ケース（外装）容積, 梱（バンド掛・半裁品）容積, パレット容積
      *
-     * @param string $createDateTime ワーク作成日時
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRecordsByInputValue(string $createDateTime)
+    private function updateWorkRecordsByInputValue(array $requestData)
     {
-        //・WM_FDB商品情報_商品基本他
-        //SQL構築
-        $sql = <<<SQL
+        $createDateTime = $requestData['createDateTime'];
+
+        if (!$this->notEmpty($requestData['masterKeyCode']) || $requestData['masterKeyCode'] === MasterKeyCode::SHOHIN) {
+            //・WM_FDB商品情報_商品基本他
+            //SQL構築
+            $sql = <<<SQL
 UPDATE [WM_FDB商品情報_商品基本他] SET
  [同一JAN存在数] = 1
 ,[単品（個装）入数] = CASE WHEN [単品（個装）・集合包装識別区分] IN (1,4) THEN 1 ELSE [単品（個装）入数] END
@@ -3187,16 +3193,16 @@ UPDATE [WM_FDB商品情報_商品基本他] SET
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //UPDATE実行
+            $stmt->executeSql();
 
-        //・WM_FDB商品情報_価格他
-        //SQL構築
-        $sql = <<<SQL
+            //・WM_FDB商品情報_価格他
+            //SQL構築
+            $sql = <<<SQL
 UPDATE [WM_FDB商品情報_価格他] SET
  [メーカー希望小売価格区分] = CASE
     WHEN [メーカー希望小売価格] IS NULL THEN ''
@@ -3219,16 +3225,16 @@ UPDATE [WM_FDB商品情報_価格他] SET
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //UPDATE実行
+            $stmt->executeSql();
 
-        //・WM_FDB商品情報_アレルゲン他
-        //SQL構築
-        $sql = <<<SQL
+            //・WM_FDB商品情報_アレルゲン他
+            //SQL構築
+            $sql = <<<SQL
 SELECT
  [アレルギー物質：あわび]
 ,[アレルギー物質：いか]
@@ -3255,60 +3261,63 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        try {
-            //１行の全項目取得
-            $data = $stmt->selectFirstRow();
-            $sum = count($data);
-            $off = count(array_filter($data, function ($item) {
-                return $item !== '1';
-            }));
-            if ($sum === $off) {
-                $kubun = '9'; //全て未入力
-            } else if ($off > 0) {
-                $kubun = '2'; //1つ以上未入力
-            } else {
-                $kubun = '1'; //全て
-            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            try {
+                //１行の全項目取得
+                $data = $stmt->selectFirstRow();
+                $sum = count($data);
+                $off = count(array_filter($data, function ($item) {
+                    return $item !== '1';
+                }));
+                if ($sum === $off) {
+                    $kubun = '9'; //全て未入力
+                } else if ($off > 0) {
+                    $kubun = '2'; //1つ以上未入力
+                } else {
+                    $kubun = '1'; //全て
+                }
 
-            //SQL構築
-            $sql = <<<SQL
+                //SQL構築
+                $sql = <<<SQL
 UPDATE [WM_FDB商品情報_ｱﾚﾙｹﾞﾝ他] SET
  [推奨以下のアレルギー物質確認実施] = :kubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('kubun', $kubun);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            //UPDATE実行
-            $stmt->executeSql();
-        } catch (AspitNoRecordException $e) {
-            //追加処理無し
-        }
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('kubun', $kubun);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //UPDATE実行
+                $stmt->executeSql();
+            } catch (AspitNoRecordException $e) {
+                //追加処理無し
+            }
 
-        //SQL構築
-        $sql = <<<SQL
+            //SQL構築
+            $sql = <<<SQL
 UPDATE [WM_FDBASPIT使用期間] SET
  [ASPIT使用開始日] = CASE WHEN ISNULL([ASPIT使用開始日], '') = '' THEN '0000/00/00' ELSE [ASPIT使用開始日] END
 ,[ASPIT使用終了日] = CASE WHEN ISNULL([ASPIT使用終了日], '') = '' THEN '9999/99/99' ELSE [ASPIT使用終了日] END
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //UPDATE実行
+            $stmt->executeSql();
+        }
 
-        //SQL構築
-        $sql = <<<SQL
+        if (!$this->notEmpty($requestData['masterKeyCode']) || $requestData['masterKeyCode'] === MasterKeyCode::ITF) {
+            //・WM_FDBITF情報
+            //SQL構築
+            $sql = <<<SQL
 UPDATE [WM_FDBITF情報] SET
  [ＩＴＦコード識別区分] = CASE LEN([ITFコード]) WHEN 14 THEN 1 WHEN 16 THEN 2 ELSE [ＩＴＦコード識別区分] END
 ,[パック（中装）容積] = CASE
@@ -3346,12 +3355,13 @@ UPDATE [WM_FDBITF情報] SET
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //UPDATE実行
+            $stmt->executeSql();
+        }
     }
 
     /**

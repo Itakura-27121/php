@@ -447,6 +447,12 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //ITFコード
+    $(document).on("change", "#fdbInput_1_0_1", function () {
+        //・[WM_FDBITF情報].[ＩＴＦコード識別区分]の更新条件と合わせる
+        $("#" + af_getIdOfFdbSpan("1_1_8")).text($(this).val().length === 14 ? "ＩＴＦコード１４桁" : "ＩＴＦコード１６桁");
+
+    });
     //販売対象国コード
     $(document).on("change", "#fdbInput_0_1_61", function () {
         $("#text_0_1_61").val($(this).val());
@@ -2317,9 +2323,10 @@ function asInitialize_commonColumns() {
  * ・項目ごとに項目説明レイヤを作成しておく
  */
 function asInitialize_descriptionLayers() {
-    const xIsCloned = $(".layer-description-category").length > 1;
+    //生成済み項目レイヤ削除
+    $(".layer-description-category-cloned").remove();
 
-    $(".category-group-column .description").each((($base, vIsCloned) => {
+    $(".category-group-column .description").each(($base => {
         return (index, elem) => {
             const xNewId = "description_category_" + index;
             let $clone;
@@ -2328,22 +2335,20 @@ function asInitialize_descriptionLayers() {
 
             //・IDを書き換え
             $(elem).find(".id").val(xNewId);
-
-            //・未生成の場合、項目説明レイヤを複製
-            if (!vIsCloned) {
-                $clone = $base.clone();
-                //・IDを書き換え
-                $clone.attr("id", xNewId);
-                //・タイトルと説明内容を設定
-                xTitle = $(elem).find(".title").val();
-                xText = $(elem).find(".text").val();
-                $clone.find(".title-main").find("span").html(xTitle);
-                $clone.find(".description-text").html(xText);
-                //・HTML追加
-                $base.after($clone);
-            }
+            //・レイヤを複製
+            $clone = $base.clone();
+            //・複製したレイヤのIDを書き換え、クラス追加
+            $clone.attr("id", xNewId);
+            $clone.addClass("layer-description-category-cloned");
+            //・タイトルと説明内容を設定
+            xTitle = $(elem).find(".title").val();
+            xText = $(elem).find(".text").val();
+            $clone.find(".title-main").find("span").html(xTitle);
+            $clone.find(".description-text").html(xText);
+            //・HTML追加
+            $base.after($clone);
         };
-    })($("#description_category"), xIsCloned));
+    })($("#description_category")));
 }
 
 //endregion
@@ -3292,7 +3297,7 @@ function asOnChange_lastNameInTableLayer() {
         return aspit.isValidNumeric(v);
     });
     //・合計を設定
-    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m)));
+    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m), 0));
 }
 
 /**
@@ -4260,6 +4265,8 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
     const xSubKey = "" + vSubKey;
     const xCategoryCode = xMasterKeyCode === MASTER_KEY_CODE_IMAGE ? xSubKey : vCategoryCode;
     const xNumberKey = xMasterKeyCode + "_" + xCategoryCode + "_" + vColumnNumber;
+    const $itf = $("#itfCodeList");
+    const $uchiwake = $("#uchiwakeCodeList");
     let $obj;
 
     if ($("#fdbInputParam_" + xNumberKey).data("type") === "date") {
@@ -4270,19 +4277,31 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
 
     switch (xMasterKeyCode) {
         case MASTER_KEY_CODE_ITF:
-            const $itf = $("#itfCodeList");
-            if (xSubKey !== "" && xSubKey !== $itf.val()) {
-                //データ取得
-                $itf.val(xSubKey);
-                asOnChange_itfCodeList();
+            if (xSubKey !== "") {
+                //セレクト内に存在しない場合、処理中断
+                if (!$itf.children("option[value=" + xSubKey + "]").length) {
+                    return;
+                }
+                //選択しているITFコードと異なる場合、描画更新
+                if (xSubKey !== $itf.val()) {
+                    //データ取得
+                    $itf.val(xSubKey);
+                    asOnChange_itfCodeList();
+                }
             }
             break;
         case MASTER_KEY_CODE_UCHIWAKE:
-            const $uchiwake = $("#uchiwakeCodeList");
-            if (xSubKey !== "" && xSubKey !== $uchiwake.val()) {
-                //データ取得
-                $uchiwake.val(xSubKey);
-                asOnChange_uchiwakeCodeList();
+            if (xSubKey !== "") {
+                //セレクト内に存在しない場合、処理中断
+                if (!$uchiwake.children("option[value=" + xSubKey + "]").length) {
+                    return;
+                }
+                //選択している内訳商品のメーカープライベートコードと異なる場合、描画更新
+                if (xSubKey !== $uchiwake.val()) {
+                    //データ取得
+                    $uchiwake.val(xSubKey);
+                    asOnChange_uchiwakeCodeList();
+                }
             }
             break;
         default:
