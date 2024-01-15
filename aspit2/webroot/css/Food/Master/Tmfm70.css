@@ -80,10 +80,6 @@
 /*endregion*/
 
 /*region loadLayerTenpoSetting用 */
-#layerLevel1Container {
-    top: 150px !important;
-}
-
 #layerContainer_loadLayerTenpoSetting {
     width: 600px;
     height: auto;
