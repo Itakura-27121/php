@@ -203,6 +203,8 @@ class Tmfm70Controller extends BaseAspitMasterController
             'tenpoKubun'     => $this->getTenpoKubun(),
             'kigyoTenpo'     => $this->getKigyoTenpo(),
             'kigyo'          => '',
+            'checkKigyo'     => '',
+            'updateFlg'      => '',
         ];
         $dao = new Tmfm70Dao($this);
         $pagingData = new PagingItem();
@@ -263,7 +265,7 @@ class Tmfm70Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfm70Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['checkKigyo' => '', 'updateFlg' => '1',];
         $dao = new Tmfm70Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
