@@ -447,6 +447,12 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //ITFコード
+    $(document).on("change", "#fdbInput_1_0_1", function () {
+        //・[WM_FDBITF情報].[ＩＴＦコード識別区分]の更新条件と合わせる
+        $("#" + af_getIdOfFdbSpan("1_1_8")).text($(this).val().length === 14 ? "ＩＴＦコード１４桁" : "ＩＴＦコード１６桁");
+
+    });
     //販売対象国コード
     $(document).on("change", "#fdbInput_0_1_61", function () {
         $("#text_0_1_61").val($(this).val());
@@ -4260,6 +4266,8 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
     const xSubKey = "" + vSubKey;
     const xCategoryCode = xMasterKeyCode === MASTER_KEY_CODE_IMAGE ? xSubKey : vCategoryCode;
     const xNumberKey = xMasterKeyCode + "_" + xCategoryCode + "_" + vColumnNumber;
+    const $itf = $("#itfCodeList");
+    const $uchiwake = $("#uchiwakeCodeList");
     let $obj;
 
     if ($("#fdbInputParam_" + xNumberKey).data("type") === "date") {
@@ -4270,19 +4278,31 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
 
     switch (xMasterKeyCode) {
         case MASTER_KEY_CODE_ITF:
-            const $itf = $("#itfCodeList");
-            if (xSubKey !== "" && xSubKey !== $itf.val()) {
-                //データ取得
-                $itf.val(xSubKey);
-                asOnChange_itfCodeList();
+            if (xSubKey !== "") {
+                //セレクト内に存在しない場合、処理中断
+                if (!$itf.children("option[value=" + xSubKey + "]").length) {
+                    return;
+                }
+                //選択しているITFコードと異なる場合、描画更新
+                if (xSubKey !== $itf.val()) {
+                    //データ取得
+                    $itf.val(xSubKey);
+                    asOnChange_itfCodeList();
+                }
             }
             break;
         case MASTER_KEY_CODE_UCHIWAKE:
-            const $uchiwake = $("#uchiwakeCodeList");
-            if (xSubKey !== "" && xSubKey !== $uchiwake.val()) {
-                //データ取得
-                $uchiwake.val(xSubKey);
-                asOnChange_uchiwakeCodeList();
+            if (xSubKey !== "") {
+                //セレクト内に存在しない場合、処理中断
+                if (!$uchiwake.children("option[value=" + xSubKey + "]").length) {
+                    return;
+                }
+                //選択している内訳商品のメーカープライベートコードと異なる場合、描画更新
+                if (xSubKey !== $uchiwake.val()) {
+                    //データ取得
+                    $uchiwake.val(xSubKey);
+                    asOnChange_uchiwakeCodeList();
+                }
             }
             break;
         default:
