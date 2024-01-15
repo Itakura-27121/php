@@ -735,7 +735,7 @@ SQL;
         $dataListL = $this->selectFdbDataList($masterKeyCode, $tableTypeL, $requestData);
 
         //４´．FDB情報を取得（右側）
-        $tableTypeR = $requestData['typeTypeOfRight'];
+        $tableTypeR = $requestData['tableTypeOfRight'];
         $dataListR = [];
         if ($tableTypeR > '') {
             //参照元の指定がある

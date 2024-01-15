@@ -303,7 +303,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             'command'            => '',
             'createDateTime'     => '',
             'shoninRouteCode'    => '',
-            'typeTypeOfRight'    => '',
+            'tableTypeOfRight'   => '',
             'isGetUnapproved'    => '',
             'showItfChoiceLayer' => '',
         ];
@@ -340,14 +340,14 @@ class Fmf020Controller extends BaseAspitSafetyController
             //-- 承認モードかつ確認画面 or 更新時かつ入力画面
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
                 || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
+                $requestData['tableTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
             } else {
                 //参照無し
-                $requestData['typeTypeOfRight'] = '';
+                $requestData['tableTypeOfRight'] = '';
             }
             //・画面左側：承認前テーブルを参照元とするかどうか判定する
             //-- 画面右側のFDB情報取得時 or 完了画面
-            if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+            if ($requestData['tableTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 $requestData['isGetUnapproved'] = '1';
             } else {
                 $requestData['isGetUnapproved'] = '';
