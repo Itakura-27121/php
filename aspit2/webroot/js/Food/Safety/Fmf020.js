@@ -2323,9 +2323,10 @@ function asInitialize_commonColumns() {
  * ・項目ごとに項目説明レイヤを作成しておく
  */
 function asInitialize_descriptionLayers() {
-    const xIsCloned = $(".layer-description-category").length > 1;
+    //生成済み項目レイヤ削除
+    $(".layer-description-category-cloned").remove();
 
-    $(".category-group-column .description").each((($base, vIsCloned) => {
+    $(".category-group-column .description").each(($base => {
         return (index, elem) => {
             const xNewId = "description_category_" + index;
             let $clone;
@@ -2334,22 +2335,20 @@ function asInitialize_descriptionLayers() {
 
             //・IDを書き換え
             $(elem).find(".id").val(xNewId);
-
-            //・未生成の場合、項目説明レイヤを複製
-            if (!vIsCloned) {
-                $clone = $base.clone();
-                //・IDを書き換え
-                $clone.attr("id", xNewId);
-                //・タイトルと説明内容を設定
-                xTitle = $(elem).find(".title").val();
-                xText = $(elem).find(".text").val();
-                $clone.find(".title-main").find("span").html(xTitle);
-                $clone.find(".description-text").html(xText);
-                //・HTML追加
-                $base.after($clone);
-            }
+            //・レイヤを複製
+            $clone = $base.clone();
+            //・複製したレイヤのIDを書き換え、クラス追加
+            $clone.attr("id", xNewId);
+            $clone.addClass("layer-description-category-cloned");
+            //・タイトルと説明内容を設定
+            xTitle = $(elem).find(".title").val();
+            xText = $(elem).find(".text").val();
+            $clone.find(".title-main").find("span").html(xTitle);
+            $clone.find(".description-text").html(xText);
+            //・HTML追加
+            $base.after($clone);
         };
-    })($("#description_category"), xIsCloned));
+    })($("#description_category")));
 }
 
 //endregion
