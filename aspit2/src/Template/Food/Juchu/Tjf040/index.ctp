@@ -489,6 +489,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="kamokuCode" value="">
 <input type="hidden" name="shiiresakiDeliveryPatternCode" value="">
 <input type="hidden" name="targetDate" value="<?= h(date_create('today')->format(DateTimeUtility::DATE)); ?>">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 

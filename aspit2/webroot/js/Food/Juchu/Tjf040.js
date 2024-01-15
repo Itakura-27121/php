@@ -76,6 +76,7 @@
  * @property {Object} kamokuCode
  * @property {Object} shiiresakiDeliveryPatternCode
  * @property {Object} targetDate
+ * @property {Object} isChoai
  */
 
 //DateObj
@@ -1397,7 +1398,7 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     var xMergeData = [{"name": "existAllEigyoshoControlFlg", "value": xExistAllEigyoshoControlFlg}, {"name": "kigyoCode", "value": xKigyoCode}, {
         "name": "shiiresakiCode", "value": xShiiresakiCode
     }, {"name": "denpyoNumber", "value": xDenpyoNumber},
-        {"name": "isChoai", "value": isChoai}];
+        {"name": "isChoai", "value": isChoai ? 1 : 0}];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
             /**
@@ -1457,7 +1458,7 @@ function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vJuchuShii
     openTjf060Form.kigyoCode.value = vKigyoCode;
     openTjf060Form.shiiresakiCode.value = vShiiresakiCode;
     openTjf060Form.denpyoNumber.value = vDenpyoNumber;
-    openTjf060Form.isChoai.value = isChoai;
+    openTjf060Form.isChoai.value = isChoai ? 1 : 0;
     if (isChoai) {
         openTjf060Form.juchuShiiresakiCode.value = vJuchuShiiresaki;
         openTjf060Form.juchuEigyoshoCode.value = vJuchuEigyosho;
@@ -1574,6 +1575,7 @@ function gotoWindowTjf060(vDenpyoKubun) {
     } else {
         gotoTjf060Form.targetDate.value = "";
     }
+    gotoTjf060Form.isChoai.value = isChoai ? 1 : 0;
     gotoTjf060Form.submit();
 }
 
