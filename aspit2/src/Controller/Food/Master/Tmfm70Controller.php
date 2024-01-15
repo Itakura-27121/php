@@ -278,10 +278,8 @@ class Tmfm70Controller extends BaseAspitMasterController
             //・トランザクションテーブルの登録削除
             $this->transaction(function () use ($dao, $createDateTime, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //[M_仕入先ユーザ参照不可店舗]削除
-                $dao->deleteTable($createDateTime, $requestData);
-                //[M_仕入先ユーザ参照不可店舗]登録
-                $dao->insertRecords($createDateTime, $updateDateTime, $requestData);
+                //[M_仕入先ユーザ参照不可店舗]の更新（※削除と登録）
+                $dao->updateRecords($createDateTime, $updateDateTime, $requestData);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm70Controller->updateRecords：更新処理成功');

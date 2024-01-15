@@ -57,7 +57,7 @@ use App\View\AspitFoodView;
                              'checked'         => $row['参照可能'],
                              'data-row-id'     => "row_" . $row['店舗CD'],
                              'data-kigyo-code' => $row['企業CD'],
-                                $row['店舗CD'] ? ($row['企業参照可能'] ? "" : 'disabled') : ""]); ?>
+                             'disabled'        => ($row['店舗CD'] && !$row['企業参照可能']),]); ?>
                     </td>
                     <td class="kigyo-code">
                         <?= h($row['店舗CD'] ? "" : $row['企業CD']) ?>

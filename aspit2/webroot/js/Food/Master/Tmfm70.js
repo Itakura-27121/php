@@ -579,7 +579,7 @@ function as_loadLayerTenpoSetting(vData) {
                 //企業・店舗セレクトボックス初期化
                 asInitialize_loadLayerTenpoSetting(false);
                 //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
+                aspit.openLayer(xLayerLevel, 150);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
                 //処理待ち画像非表示化
