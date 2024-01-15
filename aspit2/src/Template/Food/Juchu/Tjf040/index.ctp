@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var bool          $isChoai
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $settingList
@@ -469,7 +470,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="motoDenpyoNumber" value="">
 <input type="hidden" name="zaikoUnManaged" value="0">
 <input type="hidden" name="popup" value="1">
-<input type="hidden" name="isChoai" value="<?= $settingList['isChoai'] ? 1 : 0; ?>">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <input type="hidden" name="juchuShiiresakiCode" value="">
 <input type="hidden" name="juchuEigyoshoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
