@@ -11,6 +11,7 @@
 /*global MAX_YEAR: false */
 /*global MIN_YEAR: false */
 /*global isKigyo: false */
+/*global isChoai: false */
 /*global URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO: false */
 
 /**
@@ -392,8 +393,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "span.link-tjf060", function () {
         var xKigyoCode = $(this).data("kigyo-code");
         var xDenpyoNumber = $(this).data("denpyo-no");
-        const xIsChoai = $(this).data("is-choai");
-        openWindowTjf060(xKigyoCode, "", xDenpyoNumber, xIsChoai);
+        openWindowTjf060(xKigyoCode, "", xDenpyoNumber);
     });
 
     //Tjf040の画面を閉じるときにTjf060の画面も閉じる
@@ -1388,7 +1388,6 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     var xKigyoCode = isKigyo ? "" : $("#kigyo").val();
     var xShiiresakiCode = isKigyo ? $("#shiiresaki").val() : "";
     var xDenpyoNumber = $("#denpyoNoFrom").val();
-    const xIsChoai = $("input[name='isChoai']").val();
 
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1396,7 +1395,7 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     var xMergeData = [{"name": "existAllEigyoshoControlFlg", "value": xExistAllEigyoshoControlFlg}, {"name": "kigyoCode", "value": xKigyoCode}, {
         "name": "shiiresakiCode", "value": xShiiresakiCode
     }, {"name": "denpyoNumber", "value": xDenpyoNumber},
-        {"name": "isChoai", "value": xIsChoai}];
+        {"name": "isChoai", "value": isChoai}];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
             /**
@@ -1408,14 +1407,14 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
                 case CODE_SUCCESSFUL:
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
-                    if (xIsChoai) {
+                    if (isChoai) {
                         //帳合仕入先の場合、受注仕入先と受注営業所を取得後にTjf060をポップアップ起動
                         asGetJuchuShiiresakiJuchuEigyosho(xKigyoCode, xDenpyoNumber, function (vJuchuShiiresaki, vJuchuEigyosho) {
-                            openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber, xIsChoai, vJuchuShiiresaki, vJuchuEigyosho);
+                            openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber, vJuchuShiiresaki, vJuchuEigyosho);
                         });
                     } else {
                         //メーカー仕入先の場合、そのままTjf060をポップアップ起動
-                        openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber, xIsChoai, "", "");
+                        openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber, "", "");
                     }
 
                     break;
@@ -1443,11 +1442,10 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
  * @param {number} vKigyoCode      企業CD
  * @param {string} vShiiresakiCode 仕入先CD
  * @param {number} vDenpyoNumber   伝票番号
- * @param {number} vIsChoai 帳合仕入先フラグ
  * @param {number} vJuchuShiiresaki 受注仕入先CD
  * @param {number} vJuchuEigyosho 受注営業所CD
  */
-function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vIsChoai, vJuchuShiiresaki, vJuchuEigyosho) {
+function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vJuchuShiiresaki, vJuchuEigyosho) {
     openTjf060Form.reset();
     if (windowTjf060 != null && !windowTjf060.closed) {
         windowTjf060.close();
@@ -1457,8 +1455,8 @@ function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vIsChoai, 
     openTjf060Form.kigyoCode.value = vKigyoCode;
     openTjf060Form.shiiresakiCode.value = vShiiresakiCode;
     openTjf060Form.denpyoNumber.value = vDenpyoNumber;
-    openTjf060Form.isChoai.value = vIsChoai;
-    if (vIsChoai) {
+    openTjf060Form.isChoai.value = isChoai;
+    if (isChoai) {
         openTjf060Form.juchuShiiresakiCode.value = vJuchuShiiresaki;
         openTjf060Form.juchuEigyoshoCode.value = vJuchuEigyosho;
     }
