@@ -1763,12 +1763,14 @@ SQL;
 SELECT [仕入先CD]
      , [仕入先営業所CD]
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
-LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH (NOLOCK)
-   ON [S_入出荷予定伝票HF].[企業CD] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
-  AND [S_入出荷予定伝票HF].[企業伝票番号] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
 WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
-  AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode
+  AND EXISTS
+  (SELECT * FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+   WHERE [S_入出荷予定伝票HF].[企業CD] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+     AND [S_入出荷予定伝票HF].[企業伝票番号] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode
+  )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
