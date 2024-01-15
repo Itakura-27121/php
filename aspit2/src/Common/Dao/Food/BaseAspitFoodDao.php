@@ -422,6 +422,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
         $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
         $sql .= " )";
         $sql .= ")";
@@ -491,6 +492,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
         $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
         $sql .= " )";
         $sql .= ")";
@@ -617,6 +619,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             }
             $aspitSession = $this->info->getAspitSession();
             $logonUserId = $aspitSession->logonUserId();
+            $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
             $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
         } catch (AspitDatabaseArgumentException $e) {
             throw new AspitDatabaseUnexpectedException();
@@ -641,6 +644,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             }
             $aspitSession = $this->info->getAspitSession();
             $logonUserId = $aspitSession->logonUserId();
+            $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
             $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
         } catch (AspitDatabaseArgumentException $e) {
             throw new AspitDatabaseUnexpectedException();
@@ -1020,6 +1024,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
         $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
         $sql .= " )";
         $sql .= ")";
@@ -1088,6 +1093,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
         $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
         $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
         $sql .= " )";
         $sql .= ")";
