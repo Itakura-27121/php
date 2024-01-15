@@ -344,6 +344,7 @@ INSERT INTO [WTJ_未出荷一覧]
 , [行番号]
 , [帳合先名]
 , [伝票種別]
+, [受注営業所CD]
 )
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
@@ -442,6 +443,7 @@ SELECT TOP (1000)
             END
        ELSE ''
   END AS [伝票種別]
+, [S_入出荷予定伝票HF].[仕入先営業所CD] AS [受注営業所CD]
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
 LEFT JOIN M_仕入先営業所設定 WITH(NOLOCK)
   ON [S_入出荷予定伝票HF].[企業CD] = [M_仕入先営業所設定].[企業CD]
