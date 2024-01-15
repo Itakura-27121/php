@@ -1569,11 +1569,14 @@ function asOnClick_loadDataNext() {
 function afValidate_updateWork() {
     //・承認ルート
     const $obj = $("#shoninRouteCode");
-    if ($obj.length) {
-        //必須チェック
+    //必須チェック
+    if ($obj.is("select")) {
         if (!aspit.validateSelected($obj, "承認ルート", [""])) {
             return false;
         }
+    } else if ($obj.val() === "") {
+        alert("承認ルートの登録が必要です。");
+        return false;
     }
 
     //OK
@@ -3014,11 +3017,9 @@ function afValidate_updateShonin() {
         if (!aspit.validateSelected($obj, "承認ルート", [""])) {
             return false;
         }
-    } else {
-        if ($obj.val() === "") {
-            alert("承認ルートの登録が必要です。");
-            return false;
-        }
+    } else if ($obj.val() === "") {
+        alert("承認ルートの登録が必要です。");
+        return false;
     }
 
     //OK
@@ -3286,11 +3287,9 @@ function asOnChange_lastNameInTableLayer() {
         //合計欄は表示しないので処理中断
         return;
     }
-    //・末尾カラムの入力値を取得（フォーマットして更新）
+    //・末尾カラムの入力値を取得
     const xValues = $("#detailTable_loadTableLayer tbody tr td:nth-last-child(2)").find("input").map(function () {
-        const xValue = aspit.zenkakuToHankaku(aspit.convertByRule(this.value));
-        this.value = xValue;
-        return xValue;
+        return aspit.zenkakuToHankaku(aspit.convertByRule(this.value));
     }).get();
     //・数値のみ抽出
     const xValue = xValues.filter(function (v) {
