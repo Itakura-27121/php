@@ -1524,11 +1524,17 @@ HTML;
             //末尾カラムを合算
             if ($isSum) {
                 if ($requestData['key3'] > '') {
-                    $sum = array_sum($valueList3);
+                    $sum = array_sum(array_map(function ($value) {
+                        return mb_convert_kana($value, 'a');
+                    }, $valueList3));
                 } else if ($requestData['key2'] > '') {
-                    $sum = array_sum($valueList2);
+                    $sum = array_sum(array_map(function ($value) {
+                        return mb_convert_kana($value, 'a');
+                    }, $valueList2));
                 } else {
-                    $sum = array_sum($valueList1);
+                    $sum = array_sum(array_map(function ($value) {
+                        return mb_convert_kana($value, 'a');
+                    }, $valueList1));
                 }
             }
 
