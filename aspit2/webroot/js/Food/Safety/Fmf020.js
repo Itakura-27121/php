@@ -3287,7 +3287,7 @@ function asOnChange_lastNameInTableLayer() {
         //合計欄は表示しないので処理中断
         return;
     }
-    //・末尾カラムの入力値を取得（フォーマットして更新）
+    //・末尾カラムの入力値を取得
     const xValues = $("#detailTable_loadTableLayer tbody tr td:nth-last-child(2)").find("input").map(function () {
         return aspit.zenkakuToHankaku(aspit.convertByRule(this.value));
     }).get();
