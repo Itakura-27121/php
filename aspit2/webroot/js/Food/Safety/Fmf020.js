@@ -3298,7 +3298,7 @@ function asOnChange_lastNameInTableLayer() {
         return aspit.isValidNumeric(v);
     });
     //・合計を設定
-    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m)));
+    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m), 0));
 }
 
 /**
