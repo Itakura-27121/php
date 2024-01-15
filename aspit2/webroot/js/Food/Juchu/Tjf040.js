@@ -11,6 +11,7 @@
 /*global MAX_YEAR: false */
 /*global MIN_YEAR: false */
 /*global isKigyo: false */
+/*global URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO: false */
 
 /**
  * 「未出荷一覧」画面用JavaScriptファイル
@@ -18,6 +19,7 @@
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version Rev 23.5.12 V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 /**
@@ -57,6 +59,9 @@
  * @property {Object} denpyoNumber
  * @property {Object} denpyoKubun
  * @property {Object} motoDenpyoNumber
+ * @property {Object} isChoai
+ * @property {Object} juchuShiiresakiCode
+ * @property {Object} juchuEigyoshoCode
  *
  * 〇tjf060遷移画面の要素定義
  * @typedef {Object} gotoTjf060Form
@@ -387,7 +392,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "span.link-tjf060", function () {
         var xKigyoCode = $(this).data("kigyo-code");
         var xDenpyoNumber = $(this).data("denpyo-no");
-        openWindowTjf060(xKigyoCode, "", xDenpyoNumber);
+        const xIsChoai = $(this).data("is-choai");
+        openWindowTjf060(xKigyoCode, "", xDenpyoNumber, xIsChoai);
     });
 
     //Tjf040の画面を閉じるときにTjf060の画面も閉じる
@@ -1382,13 +1388,15 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     var xKigyoCode = isKigyo ? "" : $("#kigyo").val();
     var xShiiresakiCode = isKigyo ? $("#shiiresaki").val() : "";
     var xDenpyoNumber = $("#denpyoNoFrom").val();
+    const xIsChoai = $("input[name='isChoai']").val();
 
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
     var xMergeData = [{"name": "existAllEigyoshoControlFlg", "value": xExistAllEigyoshoControlFlg}, {"name": "kigyoCode", "value": xKigyoCode}, {
         "name": "shiiresakiCode", "value": xShiiresakiCode
-    }, {"name": "denpyoNumber", "value": xDenpyoNumber}];
+    }, {"name": "denpyoNumber", "value": xDenpyoNumber},
+        {"name": "isChoai", "value": xIsChoai}];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
             /**
@@ -1400,9 +1408,15 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
                 case CODE_SUCCESSFUL:
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
-
-                    //ポップアップ表示
-                    openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber);
+                    if (xIsChoai) {
+                        //帳合仕入先の場合、受注仕入先と受注営業所を取得後にTjf060をポップアップ起動
+                        asGetJuchuShiiresakiJuchuEigyosho(xKigyoCode, xDenpyoNumber, function (vJuchuShiiresaki, vJuchuEigyosho) {
+                            openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber, xIsChoai, vJuchuShiiresaki, vJuchuEigyosho);
+                        });
+                    } else {
+                        //メーカー仕入先の場合、そのままTjf060をポップアップ起動
+                        openWindowTjf060(xKigyoCode, xShiiresakiCode, xDenpyoNumber, xIsChoai, "", "");
+                    }
 
                     break;
                 case CODE_NO_RECORD:
@@ -1429,8 +1443,11 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
  * @param {number} vKigyoCode      企業CD
  * @param {string} vShiiresakiCode 仕入先CD
  * @param {number} vDenpyoNumber   伝票番号
+ * @param {number} vIsChoai 帳合仕入先フラグ
+ * @param {number} vJuchuShiiresaki 受注仕入先CD
+ * @param {number} vJuchuEigyosho 受注営業所CD
  */
-function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber) {
+function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber, vIsChoai, vJuchuShiiresaki, vJuchuEigyosho) {
     openTjf060Form.reset();
     if (windowTjf060 != null && !windowTjf060.closed) {
         windowTjf060.close();
@@ -1440,7 +1457,65 @@ function openWindowTjf060(vKigyoCode, vShiiresakiCode, vDenpyoNumber) {
     openTjf060Form.kigyoCode.value = vKigyoCode;
     openTjf060Form.shiiresakiCode.value = vShiiresakiCode;
     openTjf060Form.denpyoNumber.value = vDenpyoNumber;
+    openTjf060Form.isChoai.value = vIsChoai;
+    if (vIsChoai) {
+        openTjf060Form.juchuShiiresakiCode.value = vJuchuShiiresaki;
+        openTjf060Form.juchuEigyoshoCode.value = vJuchuEigyosho;
+    }
     openTjf060Form.submit();
+}
+
+/**
+ * 受注仕入先受注営業所取得処理
+ *
+ * @param {number} vKigyoCode      企業CD
+ * @param {number} vDenpyoNumber   伝票番号
+ * @param {function} vCallback   コールバック関数
+ */
+function asGetJuchuShiiresakiJuchuEigyosho(vKigyoCode, vDenpyoNumber, vCallback) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    const xMergeData = [
+        {"name": "kigyoCode", "value": vKigyoCode}
+        , {"name": "denpyoNumber", "value": vDenpyoNumber}
+    ];
+    aspit.ajaxJSON({
+        name: "afGetJuchuShiiresakiJuchuEigyosho",
+        url: URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO,
+        data: aspit.getFormData(null, xMergeData, null),
+        success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} juchuShiiresaki
+             * @property {number} juchuEigyosho
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             */
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    vCallback(json.juchuShiiresaki, json.juchuEigyosho);
+                    break;
+                case CODE_NO_RECORD:
+                    //事前に存在チェックがあるため普通は到達しない
+                    alert(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+                default: //CODE_DB_ERROR
+                    as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
+        },
+        error: function () { // Ajaxエラー時処理
+            as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+    });
 }
 
 /**
