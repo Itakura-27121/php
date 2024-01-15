@@ -694,6 +694,7 @@ SELECT
     ,ISNULL(ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD ,M_部署_社員.部署CD), M_社員.部署CD) AS 入力部署CD
     ,ISNULL(ISNULL(M_部署.部署名称 ,M_部署_社員.部署名称), '部署不明') AS 部署名称
     ,ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.処理ステータス ,0) AS 処理ｽﾃｰﾀｽ
+    ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD AS 部署CD_TRF --調査ログ用
     ,M_部署_社員.部署CD AS 部署CD_部署 --調査ログ用
     ,M_社員.部署CD AS 部署CD_社員 --調査ログ用
 FROM [M_社員] WITH(NOLOCK)
