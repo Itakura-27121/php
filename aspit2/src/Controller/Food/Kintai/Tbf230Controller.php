@@ -776,6 +776,8 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , $displayData["bushoCode"]
             );
 
+            $this->logger->operation('Tbf230Controller->getTimeRecorderDisplayJsonData：$existsBusho' . print_r($existsBusho, true) . ', $request' . print_r($request, true));
+
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
             $errorInfo["message"] = $this->getMessage(CODE_NO_RECORD);
@@ -786,9 +788,6 @@ class Tbf230Controller extends BaseAspitKintaiController
             $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：dao->selectTimeRecorderDisplayData：' . $e);
             $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：$request：' . print_r($request, true));
         }
-
-        $this->logger->info("【保守対応】部署CD：{$existsBusho}");
-        $this->logger->info("　　　　　　社員CD：{$request["inputEmployeeCode"]}");
 
         //返却形式をJSON指定
         /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */

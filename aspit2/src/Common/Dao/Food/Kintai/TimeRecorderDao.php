@@ -43,7 +43,8 @@ use Exception;
  * @version  Rev 21.12.3  No.309 タイムレコーダーレスポンス対応 by 吉村
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version  Rev 22.9.6   【保守対応】V2A9-430 応援先で打刻したカウントが反映しない不具合 by 松尾
- * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
+ * @version  Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
+ * @version  Rev 24.01.15 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -693,6 +694,8 @@ SELECT
     ,ISNULL(ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD ,M_部署_社員.部署CD), M_社員.部署CD) AS 入力部署CD
     ,ISNULL(ISNULL(M_部署.部署名称 ,M_部署_社員.部署名称), '部署不明') AS 部署名称
     ,ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.処理ステータス ,0) AS 処理ｽﾃｰﾀｽ
+    ,M_部署_社員.部署CD AS 部署CD_部署 --調査ログ用
+    ,M_社員.部署CD AS 部署CD_社員 --調査ログ用
 FROM [M_社員] WITH(NOLOCK)
 LEFT JOIN (
     SELECT
@@ -731,6 +734,8 @@ SQL;
 
         //SQL実行
         $timeRecorderDataList = $stmt->selectArrayData();
+
+        $this->logger->operation('TimeRecorderDao->selectTimeRecorderDisplayData：$timeRecorderDataList[0]' . print_r($timeRecorderDataList[0], true));
 
         // 部署情報
         $returnData["bushoCode"] = $timeRecorderDataList[0]["入力部署CD"];
@@ -1664,6 +1669,7 @@ SQL;
             // 部署移動レコードを先に登録するため、順序を逆にする
             $dakokuArray = array_reverse($dakokuArray);
             $bushoCode = $requestData["hidChangeBushoCode"];
+            $this->logger->operation('TimeRecorderDao->insertB_TimeRecorder_F：$requestData' . print_r($requestData, true));
         }
         // カウント１有り
         if ($requestData["hidCount1"] - 0 > 0) {
