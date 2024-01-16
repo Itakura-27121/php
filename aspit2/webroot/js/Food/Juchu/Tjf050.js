@@ -84,6 +84,7 @@
  * @property {Object} kamokuCode
  * @property {Object} shiiresakiDeliveryPatternCode
  * @property {Object} targetDate
+ * @property {Object} isChoai
  */
 
 //DateObj
@@ -1483,6 +1484,7 @@ function gotoWindowTjf060(vDenpyoKubun) {
     } else {
         gotoTjf060Form.targetDate.value = "";
     }
+    gotoTjf060Form.isChoai.value = isChoai ? 1 : 0;
     gotoTjf060Form.submit();
 }
 
