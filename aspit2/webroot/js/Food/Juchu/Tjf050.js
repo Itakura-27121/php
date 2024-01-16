@@ -1352,8 +1352,10 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
  *
  * @param {number} vKigyoCode 企業CD
  * @param {number} vDenpyoNumber 伝票番号
+ * @param {number} vJuchuShiiresaki 受注仕入先CD
+ * @param {number} vJuchuEigyosho 受注営業所CD
  */
-function openWindowTjf060(vKigyoCode, vDenpyoNumber) {
+function openWindowTjf060(vKigyoCode, vDenpyoNumber, vJuchuShiiresaki, vJuchuEigyosho) {
     openTjf060Form.reset();
     if (windowTjf060 != null && !windowTjf060.closed) {
         windowTjf060.close();
@@ -1362,6 +1364,11 @@ function openWindowTjf060(vKigyoCode, vDenpyoNumber) {
     windowTjf060 = aspit.openWindow(URL_BLANK, "windowTjf060", 1250, 750);
     openTjf060Form.kigyoCode.value = vKigyoCode;
     openTjf060Form.denpyoNumber.value = vDenpyoNumber;
+    openTjf060Form.isChoai.value = isChoai ? 1 : 0;
+    if (isChoai) {
+        openTjf060Form.juchuShiiresakiCode.value = vJuchuShiiresaki;
+        openTjf060Form.juchuEigyoshoCode.value = vJuchuEigyosho;
+    }
     openTjf060Form.submit();
 }
 
