@@ -39,6 +39,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
  * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  */
 ?>
 
@@ -292,6 +293,8 @@ use App\View\AspitFoodView;
         <input type="hidden" id="hidYesterdayFlg" name="hidYesterdayFlg" value="0">
         <?php /*保持用当日日付*/ ?>
         <input type="hidden" id="hidBaseToday" name="hidBaseToday" value="<?= h($kintaiMasterData['本日日付']) ?>">
+        <?php /*従業員選択時日時*/ ?>
+        <input type="hidden" id="hidSelectedEmployeeDateTime" name="hidSelectedEmployeeDateTime" value="">
         <?php /*日付切替時間*/ ?>
         <input type="hidden" id="hidSwitchTime" name="hidSwitchTime" value="<?= h($kintaiMasterData['日付切替時刻']) ?>">
         <?php /*日付切替区分*/ ?>

@@ -83,6 +83,7 @@
  * @version Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  * @version Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
  * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
+ * @version Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  */
 
 //編集フラグ
@@ -995,6 +996,9 @@ function afCheckTimeRecorderDisplay(vData) {
                 return;
             }
 
+            // 従業員選択日時
+            $("#hidSelectedEmployeeDateTime").val(jsonData["selectedEmployeeDateTime"]);
+
             // 前日退勤打刻
             var $yesterday = $("#hidYesterday");
             var $today = $("#hidToday");
@@ -1665,6 +1669,11 @@ function asUpdateDakokuData(vData) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
 
+            } else if (jsonData["errorInfo"]["errorType"] === "3") {
+                //複数回打刻の場合、画面変化なし
+
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             } else if (jsonData["errorInfo"]["errorType"] === "9") {
                 //エラーメッセージは出ず、操作可能、画面は初期化
 
