@@ -1386,6 +1386,7 @@ SELECT
   END AS [伝票内容]
 , [帳合先名]
 , [伝票種別]
+, [受注営業所CD]
 FROM [WTJ_未出荷一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
@@ -1751,7 +1752,6 @@ SQL;
      *
      * @param array $criteria [
      *                        'kigyoCode'      => 企業CD
-     *                        'shiiresakiCode' => 帳合仕入先CD
      *                        'denpyoNumber'   => 企業伝票番号
      *                        ]
      * @return array ['仕入先CD': 受注仕入先CD, '仕入先営業所CD': 受注営業所CD]
