@@ -10,7 +10,6 @@ namespace App\Controller\Food\Kintai\Dao;
 use App\Common\Dao\Food\kintai\TimeRecorderDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Api\Dao\AizeDao;
@@ -457,8 +456,8 @@ INSERT INTO L_タイムレコーダー打刻管理
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('employeeCode', $employeeCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
 
         //INSERT実行
@@ -676,8 +675,8 @@ AND 処理開始日時 = :selectDateTime
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('employeeCode', $employeeCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
 
         //UPDATE実行
