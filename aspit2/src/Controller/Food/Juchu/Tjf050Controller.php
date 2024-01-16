@@ -138,6 +138,7 @@ class Tjf050Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
             $this->addJsBoolParameter('isKigyo', $settingList['isKigyo']);
+            $this->addJsUrlParameter('URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO', 'tjf050', 'getJuchuShiiresakiJuchuEigyosho');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear'));
@@ -336,7 +337,7 @@ class Tjf050Controller extends BaseAspitJuchuController
         try {
             //・ワークデータ更新
             $this->logger->debug('Tjf050Controller->getExistDenpyo：企業伝票番号取得');
-            $kigyoDenpyoNumber = $dao->selectKigyoDenpyoNumberForOneDenpyo($requestData['existAllEigyoshoControlFlg'] ?? "", $requestData['kigyo'], $requestData['denpyoNumber'], $requestData['denpyoKubun']);
+            $kigyoDenpyoNumber = $dao->selectKigyoDenpyoNumberForOneDenpyo($requestData['existAllEigyoshoControlFlg'] ?? "", $requestData['kigyo'], $requestData['denpyoNumber'], $requestData['denpyoKubun'], $requestData['isChoai']);
             if ($kigyoDenpyoNumber > '0') {
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_SUCCESSFUL);
@@ -354,6 +355,40 @@ class Tjf050Controller extends BaseAspitJuchuController
         //・JSON形式で結果返却
         $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'kigyoDenpyoNumber'));
+    }
+
+    /**
+     * 受注仕入先受注営業所取得処理
+     *
+     * URL:/ASPIT_BASE/food/juchu/tjf040/getJuchuShiiresakiJuchuEigyosho で呼ばれる。
+     */
+    public function getJuchuShiiresakiJuchuEigyosho()
+    {
+        $this->logger->operation('受注仕入先受注営業所取得処理');
+        $this->logger->debug('Tjf050Controller->getJuchuShiiresakiJuchuEigyosho：受注仕入先受注営業所取得処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tjf050Dao($this);
+        //・取得処理
+        try {
+            $this->logger->debug('Tjf050Controller->getJuchuShiiresakiJuchuEigyosho：受注仕入先受注営業所取得処理');
+            $juchuShiiresakiJuchuEigyosho = $dao->selectJuchuShiiresakiJuchuEigyosho($requestData);
+            $juchuShiiresaki = $juchuShiiresakiJuchuEigyosho['仕入先CD'];
+            $juchuEigyosho = $juchuShiiresakiJuchuEigyosho['仕入先営業所CD'];
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Tjf050Controller->getJuchuShiiresakiJuchuEigyosho：受注仕入先受注営業所取得処理エラー', $e);
+            $juchuShiiresaki = '';
+            $juchuEigyosho = '';
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('juchuShiiresaki', 'juchuEigyosho', 'resultCode', 'resultMessage'));
     }
 
     /**
