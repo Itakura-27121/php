@@ -1065,20 +1065,21 @@ HTML;
                 }
 
                 //・登録予定の主キーをTMPテーブル用に持ち替える。
+                $aspitSession = $this->getAspitSession();
                 $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
-                switch ($this->getAspitSession()->workUserType()) {
-                    case UserType::MAKER:
-                        $primaryKeys['kigyoCode'] = '0';
+                switch ($aspitSession->workUserType()) {
+                    case UserType::HONBU:
+                    case UserType::TENPO:
                         $primaryKeys['gyoshaCode'] = '0';
+                        $primaryKeys['kigyoCode'] = $aspitSession->workComCode();
                         break;
                     case UserType::SHIIRE:
+                        $primaryKeys['gyoshaCode'] = $aspitSession->workComCode();
                         $primaryKeys['kigyoCode'] = '0';
-                        //$primaryKeys['gyoshaCode'] は、そのまま。
                         break;
                     default:
-                        $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
                         $primaryKeys['gyoshaCode'] = '0';
-                        break;
+                        $primaryKeys['kigyoCode'] = '0';
                 }
 
                 //・テンポラリ一括更新
