@@ -1520,6 +1520,42 @@ PARTS;
         }
     }
 
+    /**
+     * １伝票ボタン押下時の受注仕入先と受注営業所を取得
+     *
+     * @param array $criteria [
+     *                        'kigyoCode'      => 企業CD
+     *                        'denpyoNumber'   => 企業伝票番号
+     *                        ]
+     * @return array ['仕入先CD': 受注仕入先CD, '仕入先営業所CD': 受注営業所CD]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
+     */
+    public function selectJuchuShiiresakiJuchuEigyosho(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [仕入先CD]
+     , [仕入先営業所CD]
+FROM [S_売上伝票HF] WITH(NOLOCK)
+WHERE [S_売上伝票HF].[企業CD] = :kigyoCode
+  AND [S_売上伝票HF].[企業伝票番号] = :denpyoNumber
+  AND EXISTS
+  (SELECT * FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+   WHERE [S_売上伝票HF].[企業CD] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+     AND [S_売上伝票HF].[企業伝票番号] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode
+  )
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        $stmt->bindIntValue('denpyoNumber', $criteria['denpyoNumber']);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->logonComCode());
+        //SQL実行
+        return $stmt->selectFirstRow();
+    }
+
     //endregion
 
     //region 単価更新操作関連のメソッド群

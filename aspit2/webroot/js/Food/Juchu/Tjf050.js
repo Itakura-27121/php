@@ -11,6 +11,7 @@
 /*global MEISAI_MAX_COUNT: false */
 /*global isKigyo: false */
 /*global isChoai: false */
+/*global URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO: false */
 
 /**
  * 「出荷確定一覧」画面用JavaScriptファイル
@@ -67,6 +68,8 @@
  * @property {Object} denpyoKubun
  * @property {Object} motoDenpyoNumber
  * @property {Object} isChoai
+ * @property {Object} juchuShiiresakiCode
+ * @property {Object} juchuEigyoshoCode
  *
  * 〇tjf060遷移画面の要素定義
  * @typedef {Object} gotoTjf060Form
@@ -1315,8 +1318,15 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
 
-                    //ポップアップ表示
-                    openWindowTjf060(xKigyoCode, json.kigyoDenpyoNumber);
+                    if (isChoai) {
+                        //帳合仕入先の場合、受注仕入先と受注営業所を取得後にTjf060をポップアップ起動
+                        asGetJuchuShiiresakiJuchuEigyosho(xKigyoCode, json.kigyoDenpyoNumber, function (vJuchuShiiresaki, vJuchuEigyosho) {
+                            openWindowTjf060(xKigyoCode, json.kigyoDenpyoNumber, vJuchuShiiresaki, vJuchuEigyosho);
+                        });
+                    } else {
+                        //メーカー仕入先の場合、そのままTjf060をポップアップ起動
+                        openWindowTjf060(xKigyoCode, json.kigyoDenpyoNumber, "", "");
+                    }
 
                     break;
                 case CODE_NO_RECORD:
@@ -1353,6 +1363,59 @@ function openWindowTjf060(vKigyoCode, vDenpyoNumber) {
     openTjf060Form.kigyoCode.value = vKigyoCode;
     openTjf060Form.denpyoNumber.value = vDenpyoNumber;
     openTjf060Form.submit();
+}
+
+/**
+ * 受注仕入先受注営業所取得処理
+ *
+ * @param {number} vKigyoCode      企業CD
+ * @param {number} vDenpyoNumber   伝票番号
+ * @param {function} vCallback   コールバック関数
+ */
+function asGetJuchuShiiresakiJuchuEigyosho(vKigyoCode, vDenpyoNumber, vCallback) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    const xMergeData = [
+        {"name": "kigyoCode", "value": vKigyoCode}
+        , {"name": "denpyoNumber", "value": vDenpyoNumber}
+    ];
+    aspit.ajaxJSON({
+        name: "afGetJuchuShiiresakiJuchuEigyosho",
+        url: URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO,
+        data: aspit.getFormData(null, xMergeData, null),
+        success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} juchuShiiresaki
+             * @property {number} juchuEigyosho
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             */
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    vCallback(json.juchuShiiresaki, json.juchuEigyosho);
+                    break;
+                case CODE_NO_RECORD:
+                    //事前に存在チェックがあるため普通は到達しない
+                    alert(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+                default: //CODE_DB_ERROR
+                    as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
+        },
+        error: function () { // Ajaxエラー時処理
+            as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+    });
 }
 
 /**
