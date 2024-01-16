@@ -10,12 +10,14 @@
 /*global MIN_YEAR: false */
 /*global MEISAI_MAX_COUNT: false */
 /*global isKigyo: false */
+/*global isChoai: false */
 
 /**
  * 「出荷確定一覧」画面用JavaScriptファイル
  *
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 /**
@@ -64,6 +66,7 @@
  * @property {Object} denpyoNumber
  * @property {Object} denpyoKubun
  * @property {Object} motoDenpyoNumber
+ * @property {Object} isChoai
  *
  * 〇tjf060遷移画面の要素定義
  * @typedef {Object} gotoTjf060Form
@@ -1296,7 +1299,8 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
         {"name": "existAllEigyoshoControlFlg", "value": xExistAllEigyoshoControlFlg},
         {"name": "kigyo", "value": xKigyoCode},
         {"name": "denpyoNumber", "value": xDenpyoNumber},
-        {"name": "denpyoKubun", "value": $(searchForm.denpyoKubun).filter(":checked").val()}
+        {"name": "denpyoKubun", "value": $(searchForm.denpyoKubun).filter(":checked").val()},
+        {"name": "isChoai", "value": isChoai ? 1 : 0}
     ];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
