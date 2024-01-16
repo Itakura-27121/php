@@ -10,6 +10,7 @@ namespace App\Controller\Food\Kintai\Dao;
 use App\Common\Dao\Food\kintai\TimeRecorderDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Api\Dao\AizeDao;
@@ -435,9 +436,10 @@ SQL;
      * @param string $kigyoCode              作業ユーザ企業CD
      * @param string $employeeCode           選択した従業員の社員CD
      * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
+     * @return int
      * @throws AspitDatabaseException
      */
-    public function insertEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime):int
+    public function insertEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -651,7 +653,6 @@ SQL;
         $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
 
         return $stmt->selectExistData();
-
     }
 
     /**
@@ -663,7 +664,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException  DBエラー発生時
      */
-    public function updateEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime):int
+    public function updateEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
