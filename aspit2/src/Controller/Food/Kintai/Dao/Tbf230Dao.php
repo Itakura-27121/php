@@ -21,6 +21,7 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @version  Rev 2018.3.5 No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version  Rev 21.12.9 【保守対応】 No.311 タイムレコーダー B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 キー違反対応(help-7219) by tamura
  * @version  Rev 22.11.8 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
+ * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  */
 class Tbf230Dao extends TimeRecorderDao
 {
@@ -428,6 +429,39 @@ SQL;
         return $stmt->selectExistData();
     }
 
+    /**
+     * [L_タイムレコーダー打刻管理]登録
+     *
+     * @param string $kigyoCode              作業ユーザ企業CD
+     * @param string $employeeCode           選択した従業員の社員CD
+     * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
+     * @throws AspitDatabaseException
+     */
+    public function insertEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime):int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO L_タイムレコーダー打刻管理
+( 企業CD
+, 社員CD
+, 処理開始日時
+, 処理済みフラグ
+) VALUES (
+  :kigyoCode
+, :employeeCode
+, :selectDateTime
+, 0
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
+
+        //INSERT実行
+        return $stmt->executeSql();
+    }
 #endregion
 
 #region マスタ処理
@@ -586,5 +620,68 @@ SQL;
         return (int)$apiData['最大パターン登録数'];
     }
     //endregion
+
+
+#region 確定処理
+    /**
+     * 処理済みフラグの取得処理
+     *
+     * @param string $kigyoCode              作業ユーザ企業CD
+     * @param string $employeeCode           選択した従業員の社員CD
+     * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
+     * @return bool 処理済みフラグ＝0のデータが存在すればTrue
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectProcessedFlg(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理済みフラグ]
+ FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [処理開始日時] = :selectDateTime
+ AND [処理済みフラグ] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
+
+        return $stmt->selectExistData();
+
+    }
+
+    /**
+     * [L_タイムレコーダー打刻管理]更新
+     *
+     * @param string $kigyoCode              作業ユーザ企業CD
+     * @param string $employeeCode           選択した従業員の社員CD
+     * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
+     * @return int
+     * @throws AspitDatabaseException  DBエラー発生時
+     */
+    public function updateEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime):int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE L_タイムレコーダー打刻管理 SET
+ 処理済みフラグ = 1
+WHERE 企業CD = :kigyoCode
+AND 社員CD = :employeeCode
+AND 処理開始日時 = :selectDateTime
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
+
+        //UPDATE実行
+        return $stmt->executeSql();
+    }
+//endregion
 
 }

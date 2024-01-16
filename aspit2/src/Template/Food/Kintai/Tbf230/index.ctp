@@ -292,6 +292,8 @@ use App\View\AspitFoodView;
         <input type="hidden" id="hidYesterdayFlg" name="hidYesterdayFlg" value="0">
         <?php /*保持用当日日付*/ ?>
         <input type="hidden" id="hidBaseToday" name="hidBaseToday" value="<?= h($kintaiMasterData['本日日付']) ?>">
+        <?php /*従業員選択時日時*/ ?>
+        <input type="hidden" id="hidSelectedEmployeeDateTime" name="hidSelectedEmployeeDateTime" value="">
         <?php /*日付切替時間*/ ?>
         <input type="hidden" id="hidSwitchTime" name="hidSwitchTime" value="<?= h($kintaiMasterData['日付切替時刻']) ?>">
         <?php /*日付切替区分*/ ?>
