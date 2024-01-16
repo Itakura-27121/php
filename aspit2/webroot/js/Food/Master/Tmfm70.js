@@ -703,12 +703,15 @@ function as_loadTenpoSettingMeisai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
+    const xLayerLevel = 1;
     //縦位置調整
     aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
     switch ($("#resultCode_loadTenpoSettingMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#meisaiContainer_loadLayerTenpoSetting").show();
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel, 150);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_NO_RECORD));
