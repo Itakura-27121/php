@@ -710,7 +710,7 @@ function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#meisaiContainer_loadLayerTenpoSetting").show();
-            //レイヤを初期化して表示
+            //ページ推移でレイヤ位置がずれないように、レイヤ再表示
             aspit.openLayer(xLayerLevel, 150);
             break;
         case CODE_NO_RECORD:
