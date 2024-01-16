@@ -397,7 +397,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "span.link-tjf060", function () {
         var xKigyoCode = $(this).data("kigyo-code");
         var xDenpyoNumber = $(this).data("denpyo-no");
-        openWindowTjf060(xKigyoCode, xDenpyoNumber);
+        const xJuchuShiiresakiCode = $(this).data("juchu-shiiresaki-code");
+        const xJuchuEigyoshoCode = $(this).data("juchu-eigyosho-code");
+        openWindowTjf060(xKigyoCode, xDenpyoNumber, xJuchuShiiresakiCode, xJuchuEigyoshoCode);
     });
 
     //Tjf050の画面を閉じるときにTjf060の画面も閉じる

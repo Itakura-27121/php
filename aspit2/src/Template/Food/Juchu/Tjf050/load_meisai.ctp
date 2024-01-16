@@ -141,7 +141,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <?php endif; ?>
                     <td class="td-number">
                         <span class="link-text link-tjf060" data-kigyo-code="<?= h($row['企業CD']); ?>"
-                              data-denpyo-no="<?= h($row['企業伝票番号']); ?>"><?= h($row['企業伝票番号']); ?></span>
+                              data-denpyo-no="<?= h($row['企業伝票番号']); ?>"
+                              data-juchu-shiiresaki-code="<?= h($row['仕入先CD']); ?>"
+                              data-juchu-eigyosho-code="<?= h($row['受注営業所CD']); ?>"><?= h($row['企業伝票番号']); ?></span>
                     </td>
                     <?php if ($requestData['existHacchuNoDesignation']): ?>
                         <td class="td-number">

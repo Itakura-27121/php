@@ -325,6 +325,7 @@ INSERT INTO [WTJ_出荷確定一覧]
 , [行番号]
 , [帳合先名]
 , [伝票種別]
+, [受注営業所CD]
 )
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
@@ -411,6 +412,7 @@ SELECT TOP (1000)
             END
        ELSE ''
   END AS [伝票種別]
+, [S_売上伝票HF].[仕入先営業所CD] AS [受注営業所CD]
 FROM [S_売上伝票HF] WITH(NOLOCK)
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [S_売上伝票HF].[企業CD] = [M_企業].[企業CD]
@@ -1250,6 +1252,7 @@ SELECT
   END AS [伝票内容]
 , [帳合先名]
 , [伝票種別]
+, [受注営業所CD]
 FROM [WTJ_出荷確定一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
