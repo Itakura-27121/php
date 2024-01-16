@@ -2121,7 +2121,7 @@ SELECT
     ,[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        //・TMPテーブルの業者CD・企業CDは、作業ユーザ企業CDが設定されている（メーカーログインはどちらも0）
+        //・TMPテーブルの業者CD・企業CDは、作業ユーザ企業CDが設定されている（メーカーはどちらも0）
         switch ($aspitSession->workUserType()) {
             case UserType::HONBU:
             case UserType::TENPO:
@@ -2135,6 +2135,7 @@ SQL;
             default:
                 $parameterInfoList->addIntValue('gyoshaCode', '0');
                 $parameterInfoList->addIntValue('kigyoCode', '0');
+                break;
         }
 
         if ($requestData['isUpdate']) {
