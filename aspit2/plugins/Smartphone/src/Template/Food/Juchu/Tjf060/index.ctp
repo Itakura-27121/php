@@ -445,7 +445,7 @@ use App\View\AspitFoodView;
                                 }
                                 $directDeliveryOptions = ['' => ''] + array_combine($directDeliveryList, $directDeliveryList);
                                 ?>
-                                <div id="directDeliveryContainer">
+                                <div id="directDeliveryContainerSmartphone">
                                     <div>
                                         <?= $this->AspitFood->select('directDeliveryList', $directDeliveryOptions, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryListValue]); ?>
                                     </div>

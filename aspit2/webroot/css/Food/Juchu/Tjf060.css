@@ -105,6 +105,14 @@
     width: 50%;
 }
 
+#directDeliveryContainerSmartphone {
+    width: 100%;
+}
+
+#directDeliveryContainerSmartphone > div {
+    margin: 3px 0;
+}
+
 /* 伝票情報 金額部分 ラベル列 */
 #denpyoHeader2Table tr td:nth-child(1),
 #denpyoHeader2Table tr td:nth-child(3),
