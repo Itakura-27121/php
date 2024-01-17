@@ -737,6 +737,7 @@ SQL;
         $timeRecorderDataList = $stmt->selectArrayData();
 
         $this->logger->info('TimeRecorderDao->selectTimeRecorderDisplayData：help10715：部署CD(BﾀｲﾑﾚｺｰﾀﾞｰF2018, M_部署, M_社員) '
+        . '[企業CD:' . $kigyoCode . ', 社員CD:' . $employeeCode . '] '
         . $timeRecorderDataList[0]["部署CD_TRF"] . ', '
         . $timeRecorderDataList[0]["部署CD_部署"] . ', '
         . $timeRecorderDataList[0]["部署CD_社員"]);
@@ -1674,6 +1675,7 @@ SQL;
             $dakokuArray = array_reverse($dakokuArray);
             $bushoCode = $requestData["hidChangeBushoCode"];
             $this->logger->info('TimeRecorderDao->insertB_TimeRecorder_F：help10715：(hidBushoCode, hidChangeBushoCode) '
+            . '[企業CD:' . $requestData["hidKigyoCode"] . ', 社員CD:' . $requestData["hidEmployeeCode"] . '] '
             . $requestData["hidBushoCode"] . ', '
             . $requestData["hidChangeBushoCode"]); 
         }

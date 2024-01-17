@@ -800,10 +800,11 @@ class Tbf230Controller extends BaseAspitKintaiController
             );
 
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
+            . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
             . $existsBusho . ', '
             . $request['hidBushoCode'] . ', '
-            . $request['hidChangeBushoCode']
-            . $displayData["bushoCode"] . ', '); 
+            . $request['hidChangeBushoCode'] . ', '
+            . $displayData["bushoCode"]); 
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
