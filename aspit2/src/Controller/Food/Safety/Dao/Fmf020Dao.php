@@ -4964,10 +4964,8 @@ SQL;
         //・一時保存情報を削除
         $this->deleteTMPFdbInfo($createDateTime);
 
-        //・ASPITメーカーCDを更新（メーカーログイン時のみ）
-        if ($aspitSession->workUserType() === UserType::MAKER) {
-            $this->updateAspitMakerCode($toTableType, $toCriteria);
-        }
+        //・ASPITメーカーCDを更新
+        $this->updateAspitMakerCode($toTableType, $toCriteria);
 
         //・公開設定を更新
         if ($requestData['isMaker']) {
@@ -6354,6 +6352,13 @@ SQL;
      */
     private function updateAspitMakerCode(string $tableType, array $criteria)
     {
+        $aspitSession = $this->getAspitSession();
+
+        //・メーカーログイン以外は更新しない
+        if ($aspitSession->workUserType() !== UserType::MAKER) {
+            return;
+        }
+
         if ($tableType === self::FDB_TABLE_TYPE_MAIN) {
             //SQL構築
             $sql = <<<SQL
@@ -6366,7 +6371,7 @@ UPDATE [M_FDB商品情報_商品基本他] SET
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
             $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
             $stmt->bindStrValue('makerCode', $criteria['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
@@ -6386,7 +6391,7 @@ UPDATE [M_FDB商品情報_商品基本他_承認前] SET
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
             $stmt->bindIntValue('requestId', $criteria['approvedRequestId']);
             $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
             $stmt->bindStrValue('makerCode', $criteria['makerCode']);
