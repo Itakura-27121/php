@@ -86,6 +86,11 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
+                            <?php if ($row['全企業FDBFLG'] === "1"): ?>
+                                <?= $this->AspitFood->hidden('shohinInfoGyoshaCode', ['val' => 0]); ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->hidden('shohinInfoGyoshaCode', ['val' => $this->getAspitSession()->workComCode()]); ?>
+                            <?php endif; ?>
                             <?= $this->AspitFood->hidden('makerCode', ['val' => $row['全企業メーカーコード']]); ?>
                             <?= $this->AspitFood->hidden('makerPrivateCode', ['val' => $row['全企業メーカープライベートコード']]); ?>
                             <?= $this->AspitFood->hidden('janCode', ['val' => $row['全企業共通商品コード']]); ?>
@@ -129,6 +134,11 @@ use App\View\AspitFoodView;
                             </td>
                             <?= $this->AspitFood->hidden('shokuzaiCode', ['val' => $row['業者食材CD']]); ?>
                             <?= $this->AspitFood->hidden('shokuzaiName', ['val' => $row['業者食材名称']]); ?>
+                            <?php if ($row['FDBFLG'] === "1"): ?>
+                                <?= $this->AspitFood->hidden('shohinInfoGyoshaCode', ['val' => 0]); ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->hidden('shohinInfoGyoshaCode', ['val' => $this->getAspitSession()->workComCode()]); ?>
+                            <?php endif; ?>
                             <?= $this->AspitFood->hidden('makerCode', ['val' => $row['メーカーコード']]); ?>
                             <?= $this->AspitFood->hidden('makerPrivateCode', ['val' => $row['メーカープライベートコード']]); ?>
                             <?= $this->AspitFood->hidden('janCode', ['val' => $row['共通商品コード']]); ?>
