@@ -1452,7 +1452,7 @@ SQL;
     //region 承認ルートの取得
 
     /**
-     * 承認ルートリスト（商品更新時）の取得処理。
+     * 承認ルートリスト（確認時）の取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return array 承認ルートリスト
@@ -1689,6 +1689,74 @@ PARTS;
             //key-value取得
             return $stmt->selectKeyValueData();
         }
+    }
+
+    /**
+     * 承認ルート関連情報の取得処理。
+     *
+     * 返却値は 'key', 'value', 'text' で１セットとする。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 承認ルート関連情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShoninRouteInfo(array $requestData): array
+    {
+        $aspitSession = $this->getAspitSession();
+        $shoninRouteCode = $requestData['shoninRouteCode'];
+
+        //・未選択は取得しない
+        if ($shoninRouteCode === '' || $shoninRouteCode === '0') {
+            return [];
+        }
+
+        if ($aspitSession->workUserType() === UserType::MAKER && $requestData['moduleKubun'] === '2') {
+            //・メーカーログインでPBモジュールの場合
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [項目リスト].[key]
+,[項目リスト].[value]
+,[項目リスト].[text]
+ FROM (
+SELECT
+ [M_仕入先].[仕入先CD]
+,'0_0_73' AS [key]
+,ISNULL([MNT_FDB委託元仕入先名称].[ﾒｰｶｰ名称], [M_仕入先].[仕入先名称]) AS [value]
+,ISNULL([MNT_FDB委託元仕入先名称].[ﾒｰｶｰ名称], [M_仕入先].[仕入先名称]) AS [text]
+ FROM [M_仕入先] WITH(NOLOCK)
+ LEFT JOIN [MNT_FDB委託元仕入先名称] WITH(NOLOCK)
+ ON [M_仕入先].[仕入先CD] = [MNT_FDB委託元仕入先名称].[仕入先CD]
+UNION
+SELECT
+ [M_仕入先].[仕入先CD]
+,'0_1_74' AS [key]
+,ISNULL([MNT_FDB委託元仕入先名称].[ﾒｰｶｰｶﾅ名称], [M_仕入先].[仕入先ｶﾅ名称]) AS [value]
+,ISNULL([MNT_FDB委託元仕入先名称].[ﾒｰｶｰｶﾅ名称], [M_仕入先].[仕入先ｶﾅ名称]) AS [text]
+ FROM [M_仕入先] WITH(NOLOCK)
+ LEFT JOIN [MNT_FDB委託元仕入先名称] WITH(NOLOCK)
+ ON [M_仕入先].[仕入先CD] = [MNT_FDB委託元仕入先名称].[仕入先CD]
+) AS [項目リスト]
+ WHERE EXISTS (
+     SELECT *
+     FROM [M_FDB承認ルート] WITH(NOLOCK)
+     WHERE [利用者区分] = :workUserType
+     AND [企業CD] = :workComCode
+     AND [承認ルートCD] = :shoninRouteCode
+     AND [承認依頼先ユーザ企業CD] = [項目リスト].[仕入先CD]
+ )
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('workUserType', UserType::MAKER);
+            $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+            $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
+            //複数項目取得
+            return $stmt->selectArrayData();
+        }
+
+        //取得条件該当無し
+        return [];
     }
 
     //endregion

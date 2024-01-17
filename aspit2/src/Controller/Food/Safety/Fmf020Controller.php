@@ -236,6 +236,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
+            $this->addJsUrlParameter('URL_GET_SHONIN_ROUTE_INFO', 'fmf020', 'getShoninRouteInfo');
             $this->addJsUrlParameter('URL_DELETE_TEMP_RECORD', 'fmf020', 'deleteTempRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
@@ -727,7 +728,6 @@ HTML;
         return '';
     }
 
-
     /**
      * FDB情報取得処理。
      *
@@ -765,13 +765,46 @@ HTML;
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-
-        //返却形式をJSON指定
-        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'dataList', 'errorList'));
     }
 
+    //endregion
+
+    //region データ取得メソッド
+
+    /**
+     * 承認ルート関連情報の取得処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/get-shonin-route-info で呼ばれる。
+     */
+    public function getShoninRouteInfo()
+    {
+        $this->logger->operation('承認ルート関連情報処理。');
+        $this->logger->debug('Fmf020Controller->getShoninRouteInfo：承認ルート関連情報処理。' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+
+        $requestData = $this->request->getData();
+        $requestData += [
+            'shoninRouteCode' => '',
+        ];
+
+        $dataList = [];
+        try {
+            //・承認ルート関連情報取得
+            $dataList = $dao->selectShoninRouteInfo($requestData);
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage($resultCode);
+        } catch (AspitDatabaseException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'dataList'));
+    }
     //endregion
 
     //region ワークテーブル操作メソッド
