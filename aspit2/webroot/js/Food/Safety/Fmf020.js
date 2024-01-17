@@ -1096,7 +1096,6 @@ function asOnChange_itfCodeList() {
         };
     })($hidItfCode);
 
-
     //・入力画面以外の場合、ITF情報取得のみ
     if ($(inputForm.viewType).val() !== VIEW_TYPE_INPUT) {
         //・ITFコードセレクト変更
