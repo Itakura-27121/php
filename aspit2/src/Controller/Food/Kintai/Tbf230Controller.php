@@ -799,7 +799,9 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , $displayData["bushoCode"]
             );
 
-            $this->logger->operation('Tbf230Controller->getTimeRecorderDisplayJsonData：$existsBusho' . print_r($existsBusho, true) . ', $request' . print_r($request, true));
+            $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, bushoCode) '
+            . $existsBusho . ', '
+            . $displayData["bushoCode"]); 
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
