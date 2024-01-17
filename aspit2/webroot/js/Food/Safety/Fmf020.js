@@ -1016,6 +1016,11 @@ function asOnClick_uncheckAllPublish() {
 function asOnClick_addItf() {
     asHideMainMessage();
 
+    //・ITFコード：入力チェック
+    if (!aspit.validateNotEmpty($("#" + af_getIdOfFdbInput("1_0_1")), "ITFコード")) {
+        return;
+    }
+
     //・入力チェック -> ITF情報ワーク更新
     dfd_validateFdbInput(MASTER_KEY_CODE_ITF).then(() => {
         isModified_inputForm = true;
@@ -1078,13 +1083,19 @@ function asOnClick_deleteItf() {
 function asOnChange_itfCodeList() {
     asHideMainMessage();
 
+    const $itfCode = $("#" + af_getIdOfFdbInput("1_0_1"));
+    const $hidItfCode = $("#hidDeleteItfCode");
+
     /**
      * ITFコードセレクトを元に戻す
      * @private
      */
-    const _undoItfCodeList = () => {
-        $("#itfCodeList").val($("#hidDeleteItfCode").val());
-    };
+    const _undoItfCodeList = (($hidItfCode) => {
+        return () => {
+            $("#itfCodeList").val($hidItfCode.val());
+        };
+    })($hidItfCode);
+
 
     //・入力画面以外の場合、ITF情報取得のみ
     if ($(inputForm.viewType).val() !== VIEW_TYPE_INPUT) {
@@ -1095,8 +1106,10 @@ function asOnChange_itfCodeList() {
         return;
     }
 
-    //・ITFコードを変更して更新していない場合アラート表示
-    if ($("#" + af_getIdOfFdbInput("1_0_1")).val() !== $("#hidDeleteItfCode").val()) {
+    //・ITFコードが変更されている場合を考慮
+    if (!aspit.notEmpty($itfCode.val())) {
+        $itfCode.val($hidItfCode.val());
+    } else if ($itfCode.val() !== $hidItfCode.val()) {
         alert("ITFコードが変更されています。\nITF追加ボタンを押して反映してください。");
         _undoItfCodeList();
         return;
@@ -1146,6 +1159,11 @@ function as_changeItfCodeList() {
  */
 function asOnClick_addUchiwake() {
     asHideMainMessage();
+
+    //・内訳商品のメーカープライベートコード：入力チェック
+    if (!aspit.validateNotEmpty($("#" + af_getIdOfFdbInput("2_0_5")), "内訳商品のメーカープライベートコード")) {
+        return;
+    }
 
     //・入力チェック -> 内訳情報ワーク更新
     dfd_validateFdbInput(MASTER_KEY_CODE_UCHIWAKE).then(() => {
@@ -1209,13 +1227,18 @@ function asOnClick_deleteUchiwake() {
 function asOnChange_uchiwakeCodeList() {
     asHideMainMessage();
 
+    const $uchiwakeCode = $("#" + af_getIdOfFdbInput("2_0_5"));
+    const $hidUchiwakeCode = $("#hidDeleteUchiwakeCode");
+
     /**
      * 内訳商品のメーカープライベートコードセレクトを元に戻す
      * @private
      */
-    const _undoUchiwakeCodeList = () => {
-        $("#uchiwakeCodeList").val($("#hidDeleteUchiwakeCode").val());
-    };
+    const _undoUchiwakeCodeList = (($hidUchiwakeCode) => {
+        return () => {
+            $("#uchiwakeCodeList").val($hidUchiwakeCode.val());
+        };
+    })($hidUchiwakeCode);
 
     //・入力画面以外の場合、内訳情報取得のみ
     if ($(inputForm.viewType).val() !== VIEW_TYPE_INPUT) {
@@ -1226,8 +1249,10 @@ function asOnChange_uchiwakeCodeList() {
         return;
     }
 
-    //・内訳商品のメーカープライベートコードを変更して更新していない場合アラート表示
-    if ($("#" + af_getIdOfFdbInput("2_0_5")).val() !== $("#hidDeleteUchiwakeCode").val()) {
+    //・内訳商品のメーカープライベートコードが変更されている場合を考慮
+    if (!aspit.notEmpty($uchiwakeCode.val())) {
+        $uchiwakeCode.val($hidUchiwakeCode.val());
+    } else if ($uchiwakeCode.val() !== $hidUchiwakeCode.val()) {
         alert("内訳商品のメーカープライベートコードが変更されています。\n内訳追加ボタンを押して反映してください。");
         _undoUchiwakeCodeList();
         return;
