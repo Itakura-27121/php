@@ -1035,7 +1035,7 @@ function asOnClick_addItf() {
             //・追加したITFコードをセレクトに追加する
             const $select = $("#itfCodeList");
             as_controlSelectbox($select, vJson.itfCodeList);
-            //・選択したITFコードを削除対象にする（次へ押下時にDel-Insされる）
+            //・選択したITFコードを削除対象にする
             $("#hidDeleteItfCode").val($select.val());
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1145,7 +1145,7 @@ function as_changeItfCodeList() {
         {"name": "itfCode", "value": $("#itfCodeList").val()},
     ];
     dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null)).then(() => {
-        //・選択したITFコードを削除対象にする（次へ押下時にDel-Insされる）
+        //・選択したITFコードを削除対象にする
         $("#hidDeleteItfCode").val($("#itfCodeList").val());
     });
 }
@@ -1179,7 +1179,7 @@ function asOnClick_addUchiwake() {
             //・追加した内訳商品のメーカープライベートコードをセレクトに追加する
             const $select = $("#uchiwakeCodeList");
             as_controlSelectbox($select, vJson.uchiwakeCodeList);
-            //・選択した内訳商品のメーカープライベートコードを削除対象にする（次へ押下時にDel-Insされる）
+            //・選択した内訳商品のメーカープライベートコードを削除対象にする
             $("#hidDeleteUchiwakeCode").val($select.val());
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1287,7 +1287,7 @@ function as_changeUchiwakeCodeList() {
         {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
     ];
     dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null)).then(() => {
-        //・選択した内訳商品のメーカープライベートコードを削除対象にする（次へ押下時にDel-Insされる）
+        //・選択した内訳商品のメーカープライベートコードを削除対象にする
         $("#hidDeleteUchiwakeCode").val($("#uchiwakeCodeList").val());
     });
 }
