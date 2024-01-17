@@ -14,6 +14,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -96,10 +97,11 @@ class Tjf050Dao extends JuchuDao
     /**
      * 設定リストの取得処理。
      *
+     * @param bool $isChoai 帳合仕入先フラグ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectSettingList(bool $isChoai): array
     {
         $this->logger->debug('Tjf050Dao->selectSettingList：設定リストの取得');
         $settingList = [];
@@ -130,7 +132,17 @@ class Tjf050Dao extends JuchuDao
         $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
         //伝票種別使用可否の取得
-        $settingList['existDenpyoType'] = $this->selectExistHacchuNoDesignation();
+        $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
+
+        //帳合仕入先フラグの取得
+        $settingList['isChoai'] = $isChoai;
+
+        //自社食材帳合先有無の取得
+        if ($isChoai) {
+            $settingList['existChoai'] = false;
+        } else {
+            $settingList['existChoai'] = $this->selectExistChoaiTenpo();
+        }
 
         return $settingList;
     }
@@ -148,6 +160,26 @@ class Tjf050Dao extends JuchuDao
 SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
  AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 自社食材帳合先有無を取得
+     *
+     * @return bool 存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectExistChoaiTenpo(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [メーカー仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -249,6 +281,11 @@ SQL;
         $result = $dao->selectData();
         $reducedTaxRateFromGetsudo = substr($result['軽減税率開始日'], 0, 7);
 
+        //伝票種別の取得
+        $const_denpyoShubetsuDirectKigyo = DenpyoShubetsu::DIRECT_KIGYO;
+        $const_denpyoShubetsuDirectShiiresaki = DenpyoShubetsu::DIRECT_SHIIRESAKI;
+        $const_denpyoShubetsuRebate = DenpyoShubetsu::REBATE;
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WTJ_出荷確定一覧]
@@ -286,6 +323,9 @@ INSERT INTO [WTJ_出荷確定一覧]
 , [発注区分対象]
 , [発注書兼納品書番号]
 , [行番号]
+, [帳合先名]
+, [伝票種別]
+, [受注営業所CD]
 )
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
@@ -360,6 +400,19 @@ SELECT TOP (1000)
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([売上伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
+, CASE WHEN :isChoai = 0 AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] IS NOT NULL
+       THEN [M_仕入先].[仕入先略称]
+       ELSE ''
+  END AS [帳合先名]
+, CASE WHEN :existDenpyoShubetsu = 1
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectKigyo}
+                   OR [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectShiiresaki} THEN '直送'
+                 WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuRebate} THEN 'リベート'
+                 ELSE '通常'
+            END
+       ELSE ''
+  END AS [伝票種別]
+, [S_売上伝票HF].[仕入先営業所CD] AS [受注営業所CD]
 FROM [S_売上伝票HF] WITH(NOLOCK)
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [S_売上伝票HF].[企業CD] = [M_企業].[企業CD]
@@ -415,6 +468,8 @@ LEFT JOIN (
 LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
   ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+LEFT JOIN [M_仕入先]
+  ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = [M_仕入先].[仕入先CD]
 
 SQL;
         //検索結果の最大件数
@@ -467,6 +522,8 @@ REPLACE;
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('kigyoCode_00', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            $parameterInfoList->addIntValue('existDenpyoShubetsu', 0);
+            $parameterInfoList->addIntValue('isChoai', 0);
         } else {
             $parameterInfoList->addIntValue('eigyoshoCode_00', $workBrcCode);
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
@@ -475,6 +532,8 @@ REPLACE;
             } else {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
             }
+            $parameterInfoList->addIntValue('existDenpyoShubetsu', $criteria['existDenpyoShubetsu'] ? 1 : 0);
+            $parameterInfoList->addIntValue('isChoai', $criteria['isChoai'] ? 1 : 0);
         }
 
         //---------------------------------------------------------
@@ -498,6 +557,11 @@ WHERE [S_売上伝票HF].[企業CD] = :kigyoCode_01
 )
 PARTS;
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
+        } else if ($criteria['isChoai']) {
+            $sql .= <<<PARTS
+WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode_01
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
         } else {
             //ログオン(選択)情報による抽出
             if ($criteria['eigyosho'] === '9999') {
@@ -600,6 +664,18 @@ PARTS;
             //店舗CDが選択無し以外の場合
             $sql .= " AND [S_売上伝票HF].[店舗CD] = :tenpoCode ";
             $parameterInfoList->addIntValue('tenpoCode', $criteria['tenpo']);
+        } else if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $sql .= <<<PARTS
+ AND NOT EXISTS
+ (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)
+  WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_02
+    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_売上伝票HF].[企業CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_売上伝票HF].[店舗CD]
+ )
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
         if ($criteria['kamoku'] !== '0') {
             //科目CDが選択無し以外の場合
@@ -771,6 +847,19 @@ PARTS;
             }
 
         }
+
+        //伝票種別
+        if ($criteria['existDenpyoShubetsu'] && $criteria['denpyoShubetsu'] !== ExistsFilter::ALL) {
+            $const_denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
+            if ($criteria['denpyoShubetsu'] === $const_denpyoShubetsuDirectKigyo) {
+                //「直送」選択時、直送（企業登録）の値で送られてくるが、直送（企業登録）と直送（仕入先登録）どちらも抽出する
+                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) IN({$const_denpyoShubetsuDirectKigyo}, {$const_denpyoShubetsuDirectShiiresaki}) ";
+            } else {
+                $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) = :denpyoShubetsu ";
+                $parameterInfoList->addIntValue('denpyoShubetsu', $criteria['denpyoShubetsu']);
+            }
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -1161,6 +1250,9 @@ SELECT
        WHEN [在庫管理制御ﾌﾗｸﾞ] = 1 THEN '在庫管理対象でない業者食材があるため'
        ELSE ''
   END AS [伝票内容]
+, [帳合先名]
+, [伝票種別]
+, [受注営業所CD]
 FROM [WTJ_出荷確定一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
@@ -1297,24 +1389,38 @@ SQL;
      * @param string $kigyoCode                  企業CD
      * @param string $denpyoNumber               伝票番号
      * @param string $denpyoKubun                伝票区分（企業・仕入先）
+     * @param string $isChoai                    帳合仕入先フラグ
      * @return string 企業伝票番号
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoDenpyoNumberForOneDenpyo(string $existAllEigyoshoControlFlg, string $kigyoCode, string $denpyoNumber, string $denpyoKubun): string
+    public function selectKigyoDenpyoNumberForOneDenpyo(string $existAllEigyoshoControlFlg, string $kigyoCode, string $denpyoNumber, string $denpyoKubun, string $isChoai): string
     {
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
 
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
-                //SQL構築
-                $sql = <<<SQL
+                if (!$isChoai) {
+                    //SQL構築
+                    $sql = <<<SQL
 SELECT [S_売上伝票HF].[企業伝票番号]
 FROM [S_売上伝票HF] WITH(NOLOCK)
 WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
 AND [S_売上伝票HF].[企業CD] = :kigyoCode
 
 SQL;
+                } else {
+                    //SQL構築
+                    $sql = <<<SQL
+SELECT [S_売上伝票HF].[企業伝票番号]
+FROM [S_売上伝票HF] WITH(NOLOCK)
+LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+  ON [S_売上伝票HF].[企業CD] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+ AND [S_売上伝票HF].[企業伝票番号] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode_01
+AND [S_売上伝票HF].[企業CD] = :kigyoCode
+SQL;
+                }
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $aspitSession->workComCode());
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
                 break;
@@ -1352,16 +1458,17 @@ SQL;
         $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
 
         if ($aspitSession->workUserType() === UserType::SHIIRE and $existAllEigyoshoControlFlg !== '1') {
-            $sql .= <<<PARTS
+            if (!$isChoai) {
+                $sql .= <<<PARTS
  AND (
       [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
    OR
       [S_売上伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
 PARTS;
-            $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
-            $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
-            if ($this->getAspitSession()->workBrcCode() !== '0') {
-                $sql .= <<<PARTS
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
+                if ($this->getAspitSession()->workBrcCode() !== '0') {
+                    $sql .= <<<PARTS
  AND EXISTS (
    SELECT *
    FROM [M_仕入先営業所設定] WITH(NOLOCK)
@@ -1373,10 +1480,10 @@ PARTS;
  )
 
 PARTS;
-                $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
-                $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
-            } else {
-                $sql .= <<<PARTS
+                    $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
+                    $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
+                } else {
+                    $sql .= <<<PARTS
  AND NOT EXISTS (
    SELECT *
    FROM [M_仕入先営業所設定] WITH(NOLOCK)
@@ -1387,9 +1494,21 @@ PARTS;
  )
 
 PARTS;
-                $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
+                    $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
+                }
+                $sql .= " ) ";
             }
-            $sql .= " ) ";
+            $sql .= <<<PARTS
+ AND NOT EXISTS
+ (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)
+  WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
+    AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_売上伝票HF].[企業CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_売上伝票HF].[店舗CD]
+ )
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_03', $aspitSession->workComCode());
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         }
 
         //プリペアドステートメント
@@ -1402,6 +1521,42 @@ PARTS;
             //伝票データ無し
             return '0';
         }
+    }
+
+    /**
+     * １伝票ボタン押下時の受注仕入先と受注営業所を取得
+     *
+     * @param array $criteria [
+     *                        'kigyoCode'      => 企業CD
+     *                        'denpyoNumber'   => 企業伝票番号
+     *                        ]
+     * @return array ['仕入先CD': 受注仕入先CD, '仕入先営業所CD': 受注営業所CD]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
+     */
+    public function selectJuchuShiiresakiJuchuEigyosho(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [仕入先CD]
+     , [仕入先営業所CD]
+FROM [S_売上伝票HF] WITH(NOLOCK)
+WHERE [S_売上伝票HF].[企業CD] = :kigyoCode
+  AND [S_売上伝票HF].[企業伝票番号] = :denpyoNumber
+  AND EXISTS
+  (SELECT * FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+   WHERE [S_売上伝票HF].[企業CD] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+     AND [S_売上伝票HF].[企業伝票番号] =[S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode
+  )
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        $stmt->bindIntValue('denpyoNumber', $criteria['denpyoNumber']);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->logonComCode());
+        //SQL実行
+        return $stmt->selectFirstRow();
     }
 
     //endregion

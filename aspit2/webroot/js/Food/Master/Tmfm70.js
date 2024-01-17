@@ -119,28 +119,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（店舗設定明細部）
                 asStartPagination_loadTenpoSettingMeisai(this, "last");
                 break;
-            case "loadTenpoSettingMeisai_allToggleOn":
-            case "loadTenpoSettingMeisai_bottom_allToggleOn":
-                //全件選択（店舗設定明細部）
-                asStartPagination_loadTenpoSettingMeisai(this, "allToggleOn");
-                break;
-            case "loadTenpoSettingMeisai_allToggleOff":
-            case "loadTenpoSettingMeisai_bottom_allToggleOff":
-                //全件選択解除（店舗設定明細部）
-                asStartPagination_loadTenpoSettingMeisai(this, "allToggleOff");
-                break;
-            case "loadTenpoSettingMeisai_toggleOn":
-            case "loadTenpoSettingMeisai_bottom_toggleOn":
-                //ページ内全選択（店舗設定明細部）
-                $(layerForm_loadTenpoSetting).find(".check").prop("checked", true);
-                $(".tenpo-color").removeClass("tenpo-color").addClass("checked-color");
-                break;
-            case "loadTenpoSettingMeisai_toggleOff":
-            case "loadTenpoSettingMeisai_bottom_toggleOff":
-                //ページ内全選択解除（店舗設定明細部）
-                $(layerForm_loadTenpoSetting).find(".check").prop("checked", false);
-                $(".checked-color").removeClass("checked-color").addClass("tenpo-color");
-                break;
             case "actionUpdate_loadTenpoSetting":
                 //更新（店舗設定明細部）
                 asOnClick_updateRecords();
@@ -161,7 +139,19 @@ function afOnloadOnce() { // jshint ignore:line
             "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
         };
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, null, null, true);
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+        value: "0", text: "全ての企業"
+    }], null, true);
+    //企業セレクト
+    const tenpoCriteriaFactory = () => {
+        const $kigyo = $("#kigyo");
+        return {
+            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
+        };
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0", text: "全ての店舗"
+    }]);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -169,11 +159,23 @@ function afOnloadOnce() { // jshint ignore:line
     //企業検索レイヤ
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 2, "#kigyo", "code", "name", kigyoCriteriaFactory);
 
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 2, "#tenpo", "code", "name", tenpoCriteriaFactory);
+
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：会員様コード・指定方法
     $(document).on("change", "#searchForm input[name=userIdMethod]", asChangeUserIdMethod);
+
+    //企業セレクト変更時処理
+    $(document).on("change", "#kigyo", function () {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        dfd_tenpo()
+            .fail(() => asShowMainMessage(CODE_DB_ERROR))
+            .always(aspit.closeLoadingWait);
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -229,11 +231,16 @@ function afOnloadOnce() { // jshint ignore:line
     //チェックボックスによる背景色変更
     $(document).on("change", "#layerForm_loadTenpoSetting .check", function () {
         const rowId = $(this).data("rowId");
-        // チェックされている場合
-        if (this.checked) {
-            $("#" + rowId).removeClass("tenpo-color").addClass("checked-color");
+        if (rowId === "row_0") {
+            //企業行の場合
+            asKigyoCheck_loadTenpoSettingMeisai(this, this.checked, $(this).data("kigyoCode"));
         } else {
-            $("#" + rowId).removeClass("checked-color").addClass("tenpo-color");
+            // チェックされている場合
+            if (this.checked) {
+                $("#" + rowId).removeClass("tenpo-color").addClass("checked-color");
+            } else {
+                $("#" + rowId).removeClass("checked-color").addClass("tenpo-color");
+            }
         }
     });
 
@@ -572,7 +579,7 @@ function as_loadLayerTenpoSetting(vData) {
                 //企業・店舗セレクトボックス初期化
                 asInitialize_loadLayerTenpoSetting(false);
                 //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
+                aspit.openLayer(xLayerLevel, 150);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
                 //処理待ち画像非表示化
@@ -642,22 +649,27 @@ function asOnClick_loadTenpoSettingMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadTenpoSettingMeisai(vObj, vPaginatorName) {
-    let xMergeData = null;
-    let xPaginatorName = vPaginatorName;
-    switch (vPaginatorName) {
-        case "allToggleOn":
-            //全件選択は「allToggle=on」を渡す指定ページ遷移扱い
-            xMergeData = [{"name": "allToggle", "value": "on"}];
-            xPaginatorName = "page";
-            break;
-        case "allToggleOff":
-            //全件選択解除は「allToggle=off」を渡す指定ページ遷移扱い
-            xMergeData = [{"name": "allToggle", "value": "off"}];
-            xPaginatorName = "page";
-            break;
-    }
+
+    const xMergeData = [{"name": "updateFlg", "value": 1},];
     //検索実行
     as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, vPaginatorName));
+}
+
+/**
+ * loadTenpoSettingMeisai用の企業行チェック処理開始。
+ *
+ * @param vObj           押下ボタン<img> or 選択変更<select>
+ * @param vChecked       チェックの有無
+ * @param vKigyoCode     企業CD
+ */
+function asKigyoCheck_loadTenpoSettingMeisai(vObj, vChecked, vKigyoCode) {
+    const xMergeData = [
+        {"name": "checkKigyo", "value": vChecked ? 1 : 0},
+        {"name": "kigyoCode", "value": vKigyoCode},
+        {"name": "updateFlg", "value": 0},
+    ];
+    //検索実行
+    as_loadTenpoSettingMeisai(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, null));
 }
 
 /**
@@ -691,12 +703,15 @@ function as_loadTenpoSettingMeisai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
+    const xLayerLevel = 1;
     //縦位置調整
     aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
     switch ($("#resultCode_loadTenpoSettingMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#meisaiContainer_loadLayerTenpoSetting").show();
+            //ページ推移でレイヤ位置がずれないように、レイヤ再表示
+            aspit.openLayer(xLayerLevel, 150);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_NO_RECORD));
@@ -753,8 +768,9 @@ function asOnClick_updateRecords() {
     }
     isModified_meisaiForm = false;
 
+    const xMergeData = [{"name": "updateFlg", "value": 1},];
     //更新実行
-    as_updateRecords(aspit.getFormData(layerForm_loadTenpoSetting, null, null));
+    as_updateRecords(aspit.getFormData(layerForm_loadTenpoSetting, xMergeData, null));
 }
 
 /**

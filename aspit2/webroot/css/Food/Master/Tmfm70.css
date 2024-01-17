@@ -105,20 +105,6 @@
     margin: 15px;
 }
 
-#detailTable_loadTenpoSettingMeisai td.check {
-    width: 7%;
-}
-
-#detailTable_loadTenpoSettingMeisai td.tenpo-code {
-    width: 13%;
-    text-align: right;
-}
-
-#detailTable_loadTenpoSettingMeisai td.tenpo-name {
-    width: 80%;
-    text-align: left;
-}
-
 /*endregion*/
 
 /*region loadTenpoSettingMeisai用 */
@@ -130,7 +116,8 @@
 
 #headerArea_loadTenpoSettingMeisai div.color,
 #footer_loadTenpoSettingMeisai div.color {
-    width: 200px;
+    width: auto;
+    margin: inherit;
 }
 
 #detailTable_loadTenpoSettingMeisai tbody td {
@@ -138,26 +125,27 @@
 }
 
 #detailTable_loadTenpoSettingMeisai tbody tr td.check {
-    width: 54px;
+    width: auto;
 }
 
 #detailTable_loadTenpoSettingMeisai tbody tr td.kigyo-code {
+    width: auto;
     text-align: right;
 }
 
 
 #detailTable_loadTenpoSettingMeisai tbody tr td.kigyo-name {
-    width: 180px;
+    width: auto;
     text-align: left;
 }
 
 #detailTable_loadTenpoSettingMeisai tbody tr td.tenpo-code {
-    width: 70px;
+    width: auto;
     text-align: right;
 }
 
 #detailTable_loadTenpoSettingMeisai tbody tr td.tenpo-name {
-    width: 70px;
+    width: auto;
     text-align: left;
 }
 
@@ -174,6 +162,11 @@ div.color-sample {
     width: 40px;
     height: 14px;
     border: 1px solid #cacaca;
+}
+
+div.color-sample.kigyo-color-sample,
+#detailTable_loadTenpoSettingMeisai tr.kigyo-color td {
+    background-color: #FFC0CB;
 }
 
 div.color-sample.checked-color-sample,

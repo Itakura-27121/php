@@ -27,6 +27,7 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var bool          $isChoai
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $settingList
@@ -281,7 +282,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php endif; ?>
-        <?php if ($settingList['existDenpyoType']): ?>
+        <?php if ($settingList['existDenpyoShubetsu']): ?>
             <tr>
                 <td class="criteria-cell-label">
                     伝票種別
@@ -437,6 +438,9 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="denpyoKubun" value="0">
 <input type="hidden" name="motoDenpyoNumber" value="">
 <input type="hidden" name="popup" value="1">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
+<input type="hidden" name="juchuShiiresakiCode" value="">
+<input type="hidden" name="juchuEigyoshoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060ポップアップ画面用フォーム ▲▲▲*/ ?>
 
@@ -453,6 +457,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="kamokuCode" value="">
 <input type="hidden" name="shiiresakiDeliveryPatternCode" value="">
 <input type="hidden" name="targetDate" value="">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 
