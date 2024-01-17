@@ -103,6 +103,8 @@ use App\View\AspitFoodView;
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
+<?php /* Jsで利用する */ ?>
+<input type="hidden" id="workUserType" value="<?= h($this->getAspitSession()->workUserType()) ?>"/>
 <?php foreach ($settingList as $name => $value): ?>
     <input type="hidden" id="setting_<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>

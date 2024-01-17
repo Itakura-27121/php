@@ -18,6 +18,7 @@
 
 /*global URL_LOAD_DATA: false */
 /*global URL_GET_FDB_INFO: false */
+/*global URL_GET_SHONIN_ROUTE_INFO: false */
 /*global URL_DELETE_TEMP_RECORD: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
@@ -375,6 +376,10 @@ function afOnloadOnce() { // jshint ignore:line
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);
+    });
+    //承認ルートセレクト
+    $(document).on("change", "#shoninRouteCode", function () {
+        asOnChange_shoninRouteCodeList();
     });
     //ITFコードセレクト
     $(document).on("change", "#itfCodeList", function () {
@@ -1004,6 +1009,58 @@ function asOnClick_checkAllPublish() {
  */
 function asOnClick_uncheckAllPublish() {
     $("#publishTable_loadPublishData input").prop("checked", false);
+}
+
+//endregion
+
+//region 承認ルート用の関数
+
+/**
+ * 承認ルート変更時処理。
+ */
+function asOnChange_shoninRouteCodeList() {
+    //・メーカーログインかつPBモジュールのみ許容
+    if ($("#workUserType").val() !== "6" || $(requestForm.moduleKubun).val() !== "2") {
+        return;
+    }
+
+    //承認ルート関連情報取得
+    as_getShoninRouteInfo(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 承認ルート関連情報取得実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise}
+ */
+function as_getShoninRouteInfo(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getShoninRouteInfo"
+        , url: URL_GET_SHONIN_ROUTE_INFO
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             * @property {Object} dataList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //描画更新
+                as_changeFdbData(json.dataList);
+            } else {
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: () => { //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
+    });
 }
 
 //endregion
@@ -4240,10 +4297,10 @@ function asOnClick_openWindowTmf210() {
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
 
     //0_0_73：メーカー名（正式メーカー名）
-    //0_0_78：メーカー正式商品名（カナ）
+    //0_1_78：メーカー正式商品名（カナ）
     //0_0_80：商品名・長
     const xMakerName = $("#" + af_getIdOfFdbSpan("0_0_73")).text();
-    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_0_78")).text();
+    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_1_78")).text();
     const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
     openWindowTmf210Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
     openWindowTmf210Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
@@ -4291,10 +4348,10 @@ function asOnClick_openWindowTmf430() {
     windowTmf430 = aspit.openWindow("", "windowTmf430", 1100, 600);
 
     //0_0_73：メーカー名（正式メーカー名）
-    //0_0_78：メーカー正式商品名（カナ）
+    //0_1_78：メーカー正式商品名（カナ）
     //0_0_80：商品名・長
     const xMakerName = $("#" + af_getIdOfFdbSpan("0_0_73")).text();
-    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_0_78")).text();
+    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_1_78")).text();
     const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
     openWindowTmf430Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
     openWindowTmf430Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
