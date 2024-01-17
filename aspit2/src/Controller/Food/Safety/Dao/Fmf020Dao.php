@@ -4964,7 +4964,7 @@ SQL;
         //・一時保存情報を削除
         $this->deleteTMPFdbInfo($createDateTime);
 
-        //・Aspitメーカーコードを更新（メーカーログイン時のみ）
+        //・ASPITメーカーCDを更新（メーカーログイン時のみ）
         if ($aspitSession->workUserType() === UserType::MAKER) {
             $this->updateAspitMakerCode($toTableType, $toCriteria);
         }
