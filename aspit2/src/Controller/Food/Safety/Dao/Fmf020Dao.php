@@ -4942,11 +4942,8 @@ SQL;
             'createDateTime'    => $updateDateTime,
         ];
 
-        //・マスタに登録する前に履歴を登録する
-        if ($toTableType === self::FDB_TABLE_TYPE_MAIN || $toTableType === self::FDB_TABLE_TYPE_KIGYO) {
-            //履歴テーブル登録
-            $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-        }
+        //履歴テーブル登録
+        $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
         //・FDB情報を複写
         $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
@@ -4972,11 +4969,8 @@ SQL;
             $toCriteria['shiiresakiCode'] = $shiiresakiCode;
             $toCriteria['aspitMakerCode'] = $aspitMakerCode;
 
-            //・マスタに登録する前に履歴を登録する
-            if ($toTableType === self::FDB_TABLE_TYPE_MAIN) {
-                //履歴テーブル登録
-                $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-            }
+            //・公開設定の履歴テーブル登録
+            $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
             //・公開設定を複写
             $count += $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
@@ -5529,6 +5523,11 @@ SQL;
      */
     private function insertFdbDataHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria)
     {
+        //・登録先がマスタでない場合、履歴は登録しない
+        if ($mainTableType !== self::FDB_TABLE_TYPE_MAIN && $mainTableType !== self::FDB_TABLE_TYPE_KIGYO) {
+            return;
+        }
+
         //・履歴保持件数を取得
         //SQL構築
         $sql = <<<SQL
@@ -5811,6 +5810,11 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
 
+        //・登録先がマスタでない場合、履歴は登録しない
+        if ($mainTableType !== self::FDB_TABLE_TYPE_MAIN) {
+            return;
+        }
+
         //・履歴保持件数を取得
         //SQL構築
         $sql = <<<SQL
@@ -5981,10 +5985,6 @@ SQL;
                 if (!$isMakerLogin) {
                     $sql = str_replace('AND [企業CD] = 0', '', $sql);
                 }
-                if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                    $sql = str_replace('[M_履歴_FDB商品情報_商品基本他]', '[M_履歴_FDB商品情報_商品基本他_企業]', $sql);
-                    $sql = str_replace('WHERE [業者CD]', 'WHERE [企業CD]', $sql);
-                }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindIntValue('keepCount', $keepCount - 1);
@@ -5994,7 +5994,7 @@ SQL;
                 $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
                 $stmt->bindStrValue('updateDateTime_1', $mainCriteria['createDateTime']);
-                $stmt->bindIntValue('comCode_2', $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? $mainCriteria['kigyoCode'] : $mainCriteria['gyoshaCode']);
+                $stmt->bindIntValue('comCode_2', $mainCriteria['gyoshaCode']);
                 $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
@@ -6138,10 +6138,6 @@ DELETE FROM [M_履歴_FDBﾒｰｶｰ登録商品]
   ORDER BY [変更日付] DESC
  )
 SQL;
-                if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                    $sql = str_replace('[M_履歴_FDB商品情報_商品基本他]', '[M_履歴_FDB商品情報_商品基本他_企業]', $sql);
-                    $sql = str_replace('WHERE [業者CD]', 'WHERE [企業CD]', $sql);
-                }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindIntValue('keepCount', $keepCount - 1);
@@ -6150,7 +6146,7 @@ SQL;
                 $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
                 $stmt->bindStrValue('updateDateTime_1', $mainCriteria['createDateTime']);
-                $stmt->bindIntValue('comCode_2', $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? $mainCriteria['kigyoCode'] : $mainCriteria['gyoshaCode']);
+                $stmt->bindIntValue('comCode_2', $mainCriteria['gyoshaCode']);
                 $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
@@ -7294,7 +7290,7 @@ SQL;
             $toCriteria['shiiresakiCode'] = $shiiresakiCode;
             $toCriteria['aspitMakerCode'] = $aspitMakerCode;
 
-            //公開設定の履歴テーブル登録
+            //・公開設定の履歴テーブル登録
             $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
             //・公開設定を複写
