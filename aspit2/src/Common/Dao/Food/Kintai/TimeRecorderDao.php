@@ -736,7 +736,10 @@ SQL;
         //SQL実行
         $timeRecorderDataList = $stmt->selectArrayData();
 
-        $this->logger->operation('TimeRecorderDao->selectTimeRecorderDisplayData：$timeRecorderDataList[0]' . print_r($timeRecorderDataList[0], true));
+        $this->logger->info('TimeRecorderDao->selectTimeRecorderDisplayData：help10715：部署CD(BﾀｲﾑﾚｺｰﾀﾞｰF2018, M_部署, M_社員) '
+        . $timeRecorderDataList[0]["部署CD_TRF"] . ', '
+        . $timeRecorderDataList[0]["部署CD_部署"] . ', '
+        . $timeRecorderDataList[0]["部署CD_社員"]);
 
         // 部署情報
         $returnData["bushoCode"] = $timeRecorderDataList[0]["入力部署CD"];
@@ -1670,7 +1673,9 @@ SQL;
             // 部署移動レコードを先に登録するため、順序を逆にする
             $dakokuArray = array_reverse($dakokuArray);
             $bushoCode = $requestData["hidChangeBushoCode"];
-            $this->logger->operation('TimeRecorderDao->insertB_TimeRecorder_F：$requestData' . print_r($requestData, true));
+            $this->logger->info('TimeRecorderDao->insertB_TimeRecorder_F：help10715：(hidBushoCode, hidChangeBushoCode) '
+            . $requestData["hidBushoCode"] . ', '
+            . $requestData["hidChangeBushoCode"]); 
         }
         // カウント１有り
         if ($requestData["hidCount1"] - 0 > 0) {
