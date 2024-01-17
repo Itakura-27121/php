@@ -1016,7 +1016,7 @@ function asOnClick_uncheckAllPublish() {
 //region 承認ルート用の関数
 
 /**
- * 承認ルート変更時処理。
+ * 承認ルートセレクト変更時処理。
  */
 function asOnChange_shoninRouteCodeList() {
     //・メーカーログインかつPBモジュールのみ許容
@@ -1032,7 +1032,6 @@ function asOnChange_shoninRouteCodeList() {
  * 承認ルート関連情報取得実行処理。
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @return {Promise}
  */
 function as_getShoninRouteInfo(vData) {
     //処理待ち画像表示
