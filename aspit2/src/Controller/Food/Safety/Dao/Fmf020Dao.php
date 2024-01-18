@@ -4402,7 +4402,7 @@ SQL;
 
         //・添付ファイルの削除
         if ($requestData['masterKeyCode'] === MasterKeyCode::IMAGE) {
-            $this->deleteWorkFdbFile($criteria['imageKubun'], $criteria['createDateTime']);
+            $this->deleteWorkFdbFile($criteria['createDateTime'], $criteria['imageKubun']);
         }
 
         //・削除処理
@@ -4503,11 +4503,12 @@ SQL;
     /**
      * FDB情報ワークの画像情報の削除処理。
      *
-     * @param string $imageKubun     画像区分
      * @param string $createDateTime ワーク作成日時
+     * @param string $imageKubun     画像区分
+     * @param string $fileCode       添付ファイルCD（指定時、ファイル項目のみ削除）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkFdbFile(string $imageKubun, string $createDateTime)
+    private function deleteWorkFdbFile(string $createDateTime, string $imageKubun, string $fileCode = '')
     {
         //SQL構築
         switch ($imageKubun) {
@@ -4516,7 +4517,7 @@ SQL;
                 $sql = <<<SQL
 UPDATE [WM_FDB商品情報_品質詳細] SET
  [製造工程図] = NULL
-,[製造工程図_拡張子] = NULL
+,[製造工程図_拡張子] = ''
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -4524,15 +4525,13 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                //削除実行
-                $stmt->executeSql();
                 break;
             case 'G10':
                 //SQL構築
                 $sql = <<<SQL
 UPDATE [WM_FDB商品情報_品質詳細] SET
  [品質規格と管理基準] = NULL
-,[品質規格と管理基準_拡張子] = NULL
+,[品質規格と管理基準_拡張子] = ''
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -4540,26 +4539,52 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                //削除実行
-                $stmt->executeSql();
                 break;
             case 'G99':
                 //SQL構築
-                $sql = <<<SQL
+                if ($fileCode > '') {
+                    $sql = <<<SQL
+UPDATE [WM_FDBASPIT添付ファイル] SET
+ [添付ファイル] = NULL
+,[添付ファイル_拡張子] = ''
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [添付ファイルCD] = :fileCode
+SQL;
+                } else {
+                    $sql = <<<SQL
 DELETE FROM [WM_FDBASPIT添付ファイル]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
+                }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                //削除実行
-                $stmt->executeSql();
+                if ($fileCode > '') {
+                    $stmt->bindIntValue('fileCode', $fileCode);
+                }
                 break;
             default:
+                $sql = <<<SQL
+UPDATE [WM_FDB画像情報] SET
+ [画像ファイル] = NULL
+,[拡張子] = ''
+,[画像登録更新日] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [画像区分] = :imageKubun
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindStrValue('imageKubun', $imageKubun);
                 break;
         }
+        //削除実行
+        $stmt->executeSql();
     }
 
     /**
@@ -8510,6 +8535,12 @@ SQL;
      */
     public function updateFdbFile(string $serverName, array $connectionInfo, array $requestData, array $primaryKeys)
     {
+        //ファイルが空のままアップロードした場合、画像のみ削除
+        if (!array_key_exists('file', $requestData)) {
+            $this->deleteWorkFdbFile($requestData['createDateTime'], $requestData['imageKubun'], $requestData['fileCode']);
+            return;
+        }
+
         //SQLSrvドライバーでのDB接続
         $conn = sqlsrv_connect($serverName, $connectionInfo);
         if ($conn === false) {

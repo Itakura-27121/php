@@ -3709,6 +3709,11 @@ function asInitialize_loadImageLayer() {
      * @private
      */
     const _uploadFile = function (vData) {
+        //編集していない場合、レイヤ閉じるだけ。
+        if (!xModifyFlag) {
+            aspit.closeLayer(xLayerLevel);
+            return;
+        }
         const xFormData = new FormData();
         for (let i = 0; i < vData.length; i++) {
             let xNameValue = vData[i];
@@ -3716,9 +3721,6 @@ function asInitialize_loadImageLayer() {
         }
         if (xSelectedFile) {
             xFormData.append("file", xSelectedFile);
-        } else {
-            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ファイル"));
-            return;
         }
         //処理待ち画像表示
         aspit.openLoadingWait();
@@ -3737,7 +3739,7 @@ function asInitialize_loadImageLayer() {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     //・画像を更新
-                    as_showFdbImage(xNumberKey, true, json.primaryKeys);
+                    as_showFdbImage(xNumberKey, !!xSelectedFile, json.primaryKeys);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
