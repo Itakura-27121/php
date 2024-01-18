@@ -1675,10 +1675,11 @@ PARTS;
      * @param array              $otherMaster          その他マスタ
      * @param ShokuzaiRuleMaster $shokuzaiRule         食材登録ルール設定データ
      * @param string             $kigyoDataUpdateKubun 企業データ更新区分
+     * @param string             $useFDBKubun          FDB使用区分
      * @return bool
      * @throws AspitDatabaseException
      */
-    public function selectExistUpdateShoninRequiredItem(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, ShokuzaiRuleMaster $shokuzaiRule, string $kigyoDataUpdateKubun): bool
+    public function selectExistUpdateShoninRequiredItem(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, ShokuzaiRuleMaster $shokuzaiRule, string $kigyoDataUpdateKubun, string $useFDBKubun): bool
     {
         $AddedOptionalDeliveryPatternCodeArray = $shokuzaiData->getOptionalDeliveryPatternCodeArrayAdded();
         if ($shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
@@ -1882,6 +1883,12 @@ PARTS;
     OR M_業者企業食材.業者取扱終了日 <> :handlingDateEnd
     OR M_業者企業食材.食材承認ルートCD <> :shokuzaiShoninRouteCode
 PARTS;
+        if ($useFDBKubun === '1') {
+            $replace .= ($replace !== '' ? ' OR ' : '');
+            $replace .= <<<PARTS
+        M_業者企業食材.業者JANCD <> :JANCode
+PARTS;
+        }
 
 //業者委任項目のチェック
         if ($otherMaster['業者委任ﾌﾗｸﾞ'] === '1') {
@@ -1977,6 +1984,9 @@ PARTS;
             $stmt->bindStrValue('handlingDateStart', $shokuzaiData->getValue('handlingDateStart'));
             $stmt->bindStrValue('handlingDateEnd', $shokuzaiData->getValue('handlingDateEnd'));
             $stmt->bindIntValue('shokuzaiShoninRouteCode', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
+            if ($useFDBKubun === '1') {
+                $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
+            }
         }
         if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分']) && $otherMaster['業者委任ﾌﾗｸﾞ'] === '1') {
             $stmt->bindStrValue('kigyoShokuzaiName', $shokuzaiData->getValue('kigyoShokuzaiName'));
