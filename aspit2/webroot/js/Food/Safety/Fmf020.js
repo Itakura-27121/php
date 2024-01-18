@@ -860,14 +860,31 @@ function asOnClick_disableImage(vObj) {
         return (vJson) => {
             asToggle_categoryToggleIcon(vCategory);
             asToggle_categoryGroup(vCategory, false);
-            //・画像を更新
+            //・画像を非表示
             as_showFdbImage((vCategory + "_1"), false); //添付ファイル１（画像ファイル）
             as_showFdbImage((vCategory + "_2"), false); //添付ファイル２
             as_showFdbImage((vCategory + "_3"), false); //添付ファイル３
+            //・入力値を破棄
+            asResetImageKubun(vCategory);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         };
     })(xCategory));
+}
+
+/**
+ * 画像情報：画像区分毎の初期化処理
+ *
+ * @param {string} vCategory 対象カテゴリキー
+ */
+function asResetImageKubun(vCategory) {
+    $(".category-group-" + vCategory).find("input, select, textarea").each((index, elem) => {
+        const $obj = $(elem);
+        const xId = $obj.attr("id");
+        if (xId !== undefined && !xId.indexOf("fdbInput_")) {
+            $obj.val("");
+        }
+    });
 }
 
 /**
@@ -2555,11 +2572,15 @@ function dfd_updateWorkRecord(vData) {
             } else {
                 asShowMainMessage(json.resultMessage);
                 dfd.reject();
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
         }
         , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             dfd.reject();
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
         , complete: () => {
             //コマンドリストの初期化
