@@ -400,7 +400,7 @@ SELECT TOP (1000)
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([売上伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
-, CASE WHEN :isChoai = 0 AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] IS NOT NULL
+, CASE WHEN :isChoai = 0 AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] > 0
        THEN [M_仕入先].[仕入先略称]
        ELSE ''
   END AS [帳合先名]
