@@ -477,7 +477,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $employeeCode = $timeRecorderDao->selectRealEmployeeCode($request["KigyoCode"], $request["DisplayEmployeeCode"]);
             $beforeInfo = $this->_getBeforeInfoOfSelectEmployeeData($request, $employeeCode, $request["Today"], $request["Yesterday"]);
             $data = [];
-            $currentDateTime = date_create('now')->format('Y/m/d H:i:s');
+            $currentDateTime = date_create()->format('Y/m/d H:i:s');
             //選択した従業員情報の登録
             $tbf230Dao->insertEmployeeTimeRecorder($request["KigyoCode"], $employeeCode, $currentDateTime);
             try {
