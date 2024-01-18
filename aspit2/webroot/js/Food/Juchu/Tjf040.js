@@ -245,7 +245,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO, "eigyoshoCode": $eigyosho.val(), "fixOnly": ($eigyosho.val() === "9999")
+                "kigyoTenpo": KIGYO_TENPO, "eigyoshoCode": $eigyosho.val(), "fixOnly": ($eigyosho.val() === "9999"), "excludeUnavailable": "1"
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -258,7 +258,11 @@ function afOnloadOnce() { // jshint ignore:line
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val()
+                "kigyoTenpo": KIGYO_TENPO,
+                "kigyoCode": $kigyo.val(),
+                "fixOnly": ($kigyo.val() === "0"),
+                "eigyoshoCode": $eigyosho.val(),
+                "excludeUnavailable": "1"
             };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
