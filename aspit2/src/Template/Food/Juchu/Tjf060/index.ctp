@@ -61,11 +61,11 @@ const IS_PENDING = true;
  *
  * ・違算表示で利用。差異がある場合、クラスを返却する。
  *
- * @param string $value1 指定値1
- * @param string $value2 指定値2
+ * @param string|null $value1 指定値1
+ * @param string|null $value2 指定値2
  * @return string 差異がある場合、色変更クラス
  */
-$getIsanInfoClass = function (string $value1, string $value2) {
+$getIsanInfoClass = function (?string $value1, ?string $value2) {
     return ($value1 !== $value2 ? 'isan-info-difference' : '');
 };
 ?>
