@@ -326,6 +326,7 @@ function afOnloadOnce() { // jshint ignore:line
             kigyoCriteriaFactory = function () {
                 return {
                     "isChoai": isChoai ? 1 : 0,
+                    "excludeUnavailable": 1,
                     "eigyoshoCode": $("#eigyosho").val()
                 };
             };
@@ -443,6 +444,7 @@ function afOnloadOnce() { // jshint ignore:line
                 const xShiiresakiCode = $shiiresaki.val();
                 return {
                     "isChoai": isChoai ? 1 : 0,
+                    "excludeUnavailable": 1,
                     "shiiresakiFilter": 1,
                     "shiiresakiCode": xShiiresakiCode,
                     "fixOnly": (xShiiresakiCode === "0"),

@@ -109,14 +109,15 @@ class Tjf060Controller extends BaseAspitJuchuController
 
             //・必須マスタ存在チェック
             $criteria = [
-                'fcmode'            => $this->getFCMode(),
-                'kigyoTenpo'        => $this->getKigyoTenpo(),
-                'tenpoKubun'        => $this->getTenpoKubun(),
-                'baseDate'          => $this->getBaseDate(),
-                'isChoai'           => $this->isChoai(),
-                'summaryKubun'      => '0', //集計区分：0:集計科目以外
-                'displayGyomuKubun' => '0', //表示業務区分：0:全てで使用
-                'hasShokuzaiZaiko'  => '1', //[M_食材在庫情報_卸]あり仕入先に絞り込む
+                'fcmode'             => $this->getFCMode(),
+                'kigyoTenpo'         => $this->getKigyoTenpo(),
+                'tenpoKubun'         => $this->getTenpoKubun(),
+                'baseDate'           => $this->getBaseDate(),
+                'isChoai'            => $this->isChoai(),
+                'excludeUnavailable' => '1', //参照不可店舗を省く
+                'summaryKubun'       => '0', //集計区分：0:集計科目以外
+                'displayGyomuKubun'  => '0', //表示業務区分：0:全てで使用
+                'hasShokuzaiZaiko'   => '1', //[M_食材在庫情報_卸]あり仕入先に絞り込む
             ];
             $name = $dao->selectExistMasterList($criteria);
             if ($name !== '') {
