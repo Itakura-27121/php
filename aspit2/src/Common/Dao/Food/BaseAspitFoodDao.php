@@ -274,7 +274,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                           [
      *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）
-     *                           'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
@@ -284,7 +284,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $option += [
             'maintenanceOnly'  => 0,
             'eigyoshoCode'     => '',
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
             $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
@@ -421,7 +421,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= ")";
         }
         //・参照不可店舗
-        if ($option['checkUnavailable']) {
+        if ($option['excludeUnavailable']) {
             $sql .= " AND NOT EXISTS";
             $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
             $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
@@ -443,7 +443,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
      *                           [
-     *                           'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
@@ -451,7 +451,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
 
         //・SQL構築
@@ -503,7 +503,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= ")";
         }
         //・参照不可店舗
-        if ($option['CheckUnavailable']) {
+        if ($option['excludeUnavailable']) {
             $sql .= " AND NOT EXISTS";
             $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
             $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
@@ -529,7 +529,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                                   [
      *                                   'includeOwner'     => 0 or 1（FCザー時のみ有効・[FCｵｰﾅｰ企業CD]を含めるかどうか。0:含めない、1:含める）
      *                                   'isChoai'          =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
-     *                                   'checkUnavailable' =>'0 or 1（参照不可店舗を省く場合1）',
+     *                                   'excludeUnavailable' =>'0 or 1（参照不可店舗を省く場合1）',
      *                                   ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      * @noinspection PhpSwitchWithCommonPartsInspection
@@ -541,7 +541,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $option += [
             'includeOwner'     => 0,
             'isChoai'          => 0,
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
@@ -616,7 +616,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $workBrcCode 営業所CD（0:営業所未設定、9999:全ての営業所）
      * @param array          $option      追加オプション。現在有効なのは、以下の通り。
      *                                    [
-     *                                    'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
@@ -624,7 +624,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
 
         try {
@@ -646,7 +646,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             if ($baseDate) {
                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
             }
-            if ($option['checkUnavailable']) {
+            if ($option['excludeUnavailable']) {
                 $aspitSession = $this->info->getAspitSession();
                 $logonUserId = $aspitSession->logonUserId();
                 $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
@@ -666,7 +666,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $workComCode 仕入先CD
      * @param array          $option      追加オプション。現在有効なのは、以下の通り。
      *                                    [
-     *                                    'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
@@ -674,7 +674,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
 
         try {
@@ -682,7 +682,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             if ($baseDate) {
                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
             }
-            if ($option['checkUnavailable']) {
+            if ($option['excludeUnavailable']) {
                 $aspitSession = $this->info->getAspitSession();
                 $logonUserId = $aspitSession->logonUserId();
                 $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
@@ -929,7 +929,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                           [
      *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
-     *                           'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
      */
@@ -939,7 +939,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         $option += [
             'maintenanceOnly'  => 0,
             'eigyoshoCode'     => '',
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
             $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
@@ -1065,7 +1065,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= ")";
         }
         //・参照不可店舗
-        if ($option['checkUnavailable']) {
+        if ($option['excludeUnavailable']) {
             $sql .= " AND NOT EXISTS";
             $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
             $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
@@ -1087,7 +1087,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
      *                           [
-     *                           'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
      */
@@ -1095,7 +1095,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'checkUnavailable' => 0,
+            'excludeUnavailable' => 0,
         ];
 
         //・SQL構築
@@ -1146,7 +1146,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= ")";
         }
         //・参照不可店舗
-        if ($option['checkUnavailable']) {
+        if ($option['excludeUnavailable']) {
             $sql .= " AND NOT EXISTS";
             $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
             $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
@@ -1170,7 +1170,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $prefix     パラメータプレフィックス。getSelectedTenpoSubQuery()と同じ値を設定する事。
      * @param array          $option     追加オプション。現在有効なのは、以下の通り。
      *                                   [
-     *                                   'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                                   'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                                   ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      * @noinspection PhpSwitchWithCommonPartsInspection
@@ -1241,7 +1241,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $workBrcCode 営業所CD
      * @param array          $option      追加オプション。現在有効なのは、以下の通り。
      *                                    [
-     *                                    'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
@@ -1260,7 +1260,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $workComCode 仕入先CD
      * @param array          $option      追加オプション。現在有効なのは、以下の通り。
      *                                    [
-     *                                    'checkUnavailable' => 0 or 1（参照不可店舗考慮フラグ 参照不可店舗を省く場合1）
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */

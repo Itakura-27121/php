@@ -37,20 +37,20 @@ Rev 19.6.3現在、以下の条件は未サポートです。
 ### ・仕入先ユーザ
 
     [
-    'fixOnly'          => 'true時、サーバ問い合わせせずに固定項目のみ表示',
-    'kigyoTenpo'       =>'企業店舗選択',
-    'tenpoKubun'       =>'抽出店舗区分',
-    'baseDate'         =>'閉店基点日(yyyy/MM/dd)',
-    'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-    'eigyoshoCode'     =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
-    'codeFrom'         =>'店舗CD(From)',
-    'codeTo'           =>'店舗CD(To)',
-    'name'             =>'店舗名称',
-    'kigyoCode'        =>'企業CD',
-    'gyotaiCode'       =>'業態CD',
-    'chikuCode'        =>'地区CD',
-    'isChoai'          =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
-    'checkUnavailable' =>'0 or 1（参照不可店舗を省く場合1）',
+    'fixOnly'            => 'true時、サーバ問い合わせせずに固定項目のみ表示',
+    'kigyoTenpo'         =>'企業店舗選択',
+    'tenpoKubun'         =>'抽出店舗区分',
+    'baseDate'           =>'閉店基点日(yyyy/MM/dd)',
+    'maintenanceOnly'    => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+    'eigyoshoCode'       =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+    'codeFrom'           =>'店舗CD(From)',
+    'codeTo'             =>'店舗CD(To)',
+    'name'               =>'店舗名称',
+    'kigyoCode'          =>'企業CD',
+    'gyotaiCode'         =>'業態CD',
+    'chikuCode'          =>'地区CD',
+    'isChoai'            =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
+    'excludeUnavailable' =>'0 or 1（参照不可店舗を省く場合1）',
     ]
 
 ### ・管理者ユーザ
