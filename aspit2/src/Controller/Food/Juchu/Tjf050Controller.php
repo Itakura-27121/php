@@ -118,6 +118,7 @@ class Tjf050Controller extends BaseAspitJuchuController
                 'summary'            => '0',      //集計区分 0:集計科目以外
                 'displayGyomuKubun'  => '0',      //表示業務区分 0:全てで使用
                 'hasShokuzaiZaiko'   => '1',      //[M_食材在庫情報_卸]あり仕入先に絞り込む
+                'isChoai'            => $this->isChoai(),
                 'excludeUnavailable' => '1',      //参照不可の店舗を除外
             ];
             $name = $dao->selectExistMasterList($criteria);
