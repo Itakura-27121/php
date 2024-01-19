@@ -925,7 +925,7 @@ class Tmf210Controller extends BaseAspitMasterController
 
         if ($dao->selectExistChangedColumn($shokuzaiData, $otherMaster, $shiiresakiMaster['FDB使用区分'], $createDateTime, $kigyoDataUpdateKubun)) {
             //更新項目が承認が必要な項目かどうかを判断する
-            if ($dao->selectExistUpdateShoninRequiredItem($shokuzaiData, $otherMaster, $shokuzaiRuleMaster, $kigyoDataUpdateKubun)) {
+            if ($dao->selectExistUpdateShoninRequiredItem($shokuzaiData, $otherMaster, $shokuzaiRuleMaster, $kigyoDataUpdateKubun, $shiiresakiMaster['FDB使用区分'])) {
                 $shokuzaiData->setValue('differenceType', '1'); //NEED_APPROVAL
             } else {
                 $shokuzaiData->setValue('differenceType', '2'); //NOT_NEED_APPROVAL

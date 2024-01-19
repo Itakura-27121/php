@@ -2046,6 +2046,35 @@ SQL;
 
     //region [WM_FDB商品情報]取得メソッド
     /**
+     * [WM_FDB商品情報]商品情報データ重複の削除処理。
+     * 業者食材CDに紐づく数だけ同一商品情報のワークデータが作成されるため重複を削除する。
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteFmp080WorkDupData(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+WITH CTE AS (
+    SELECT *,
+    ROW_NUMBER() OVER(PARTITION BY [商品情報業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード] ORDER BY (SELECT NULL)) AS RN
+    FROM [WM_FDB商品情報]
+    WHERE [WM_FDB商品情報].[作成日時] = :createDateTime
+    AND [WM_FDB商品情報].[AspitID] = :aspitId
+)
+DELETE FROM CTE WHERE RN > 1;
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //削除処理
+        $stmt->executeSql();
+    }
+
+    /**
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]

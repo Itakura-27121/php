@@ -272,8 +272,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
      *                           [
-     *                           'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                           ’eigyoshoCode’    => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）
+     *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
@@ -281,8 +282,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'maintenanceOnly' => 0,
-            'eigyoshoCode'    => '',
+            'maintenanceOnly'  => 0,
+            'eigyoshoCode'     => '',
+            'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
             $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
@@ -418,13 +420,16 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
             $sql .= ")";
         }
-        $sql .= " AND NOT EXISTS";
-        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
-        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
-        $sql .= " )";
+        //・参照不可店舗
+        if ($option['excludeUnavailable']) {
+            $sql .= " AND NOT EXISTS";
+            $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+            $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+            $sql .= " )";
+        }
         $sql .= ")";
 
         return $sql;
@@ -436,10 +441,19 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $tenpoKubun 抽出店舗区分。
      * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
+     * @param array  $option     追加オプション。現在有効なのは、以下の通り。
+     *                           [
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
-    protected function getSelectedKigyoSubQuery_choai(string $tenpoKubun, string $baseDate, string $prefix): string
+    protected function getSelectedKigyoSubQuery_choai(string $tenpoKubun, string $baseDate, string $prefix, array $option = []): string
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'excludeUnavailable' => 0,
+        ];
+
         //・SQL構築
         $sql = "SELECT";
         $sql .= " [M_企業].[企業CD]";
@@ -488,13 +502,16 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
             $sql .= ")";
         }
-        $sql .= " AND NOT EXISTS";
-        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
-        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
-        $sql .= " )";
+        //・参照不可店舗
+        if ($option['excludeUnavailable']) {
+            $sql .= " AND NOT EXISTS";
+            $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+            $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+            $sql .= " )";
+        }
         $sql .= ")";
 
         return $sql;
@@ -510,7 +527,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $prefix     パラメータプレフィックス。getSelectedKigyoSubQuery()と同じ値を設定する事。
      * @param array          $option     追加オプション。現在有効なのは、以下の通り。
      *                                   [
-     *                                   'includeOwner' => 0 or 1（FCザー時のみ有効・[FCｵｰﾅｰ企業CD]を含めるかどうか。0:含めない、1:含める）
+     *                                   'includeOwner'     => 0 or 1（FCザー時のみ有効・[FCｵｰﾅｰ企業CD]を含めるかどうか。0:含めない、1:含める）
+     *                                   'isChoai'          =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
+     *                                   'excludeUnavailable' =>'0 or 1（参照不可店舗を省く場合1）',
      *                                   ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      * @noinspection PhpSwitchWithCommonPartsInspection
@@ -520,8 +539,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'includeOwner' => 0,
-            'isChoai'      => 0,
+            'includeOwner'     => 0,
+            'isChoai'          => 0,
+            'excludeUnavailable' => 0,
         ];
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
@@ -571,9 +591,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 case UserType::SHIIRE:
                     $kigyoTenpo = $fcmode;
                     if ($option['isChoai']) {
-                        $this->bindSelectedKigyoValue_choai($stmt, $baseDate, $prefix, $workComCode);
+                        $this->bindSelectedKigyoValue_choai($stmt, $baseDate, $prefix, $workComCode, $option);
                     } else {
-                        $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
+                        $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode, $option);
                     }
                     break;
                 default:
@@ -594,10 +614,19 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $prefix      パラメータプレフィックス。getSelectedKigyoSubQuery_shiiresaki()と同じ値を設定する事。
      * @param string         $workComCode 仕入先CD
      * @param string         $workBrcCode 営業所CD（0:営業所未設定、9999:全ての営業所）
+     * @param array          $option      追加オプション。現在有効なのは、以下の通り。
+     *                                    [
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
-    protected function bindSelectedKigyoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $workBrcCode): void
+    protected function bindSelectedKigyoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $workBrcCode, array $option = []): void
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'excludeUnavailable' => 0,
+        ];
+
         try {
             switch ($kigyoTenpo) {
                 case KigyoTenpoSelection::KIGYO_SELECTION:
@@ -617,10 +646,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             if ($baseDate) {
                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
             }
-            $aspitSession = $this->info->getAspitSession();
-            $logonUserId = $aspitSession->logonUserId();
-            $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
-            $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
+            if ($option['excludeUnavailable']) {
+                $aspitSession = $this->info->getAspitSession();
+                $logonUserId = $aspitSession->logonUserId();
+                $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
+                $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
+            }
         } catch (AspitDatabaseArgumentException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -633,19 +664,30 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $baseDate    閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix      パラメータプレフィックス。getSelectedKigyoSubQuery_shiiresaki()と同じ値を設定する事。
      * @param string         $workComCode 仕入先CD
+     * @param array          $option      追加オプション。現在有効なのは、以下の通り。
+     *                                    [
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
-    protected function bindSelectedKigyoValue_choai(AspitStatement $stmt, string $baseDate, string $prefix, string $workComCode): void
+    protected function bindSelectedKigyoValue_choai(AspitStatement $stmt, string $baseDate, string $prefix, string $workComCode, array $option = []): void
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'excludeUnavailable' => 0,
+        ];
+
         try {
             $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
             if ($baseDate) {
                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
             }
-            $aspitSession = $this->info->getAspitSession();
-            $logonUserId = $aspitSession->logonUserId();
-            $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
-            $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
+            if ($option['excludeUnavailable']) {
+                $aspitSession = $this->info->getAspitSession();
+                $logonUserId = $aspitSession->logonUserId();
+                $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
+                $stmt->bindStrValue("${prefix}logonUserId", $logonUserId);
+            }
         } catch (AspitDatabaseArgumentException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -885,8 +927,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
      *                           [
-     *                           'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                           ’eigyoshoCode’    => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
+     *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
      */
@@ -894,8 +937,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'maintenanceOnly' => 0,
-            'eigyoshoCode'    => '',
+            'maintenanceOnly'  => 0,
+            'eigyoshoCode'     => '',
+            'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
             $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
@@ -1020,13 +1064,16 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
             $sql .= ")";
         }
-        $sql .= " AND NOT EXISTS";
-        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
-        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
-        $sql .= " )";
+        //・参照不可店舗
+        if ($option['excludeUnavailable']) {
+            $sql .= " AND NOT EXISTS";
+            $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+            $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+            $sql .= " )";
+        }
         $sql .= ")";
 
         return $sql;
@@ -1038,10 +1085,19 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $tenpoKubun 抽出店舗区分。
      * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
+     * @param array  $option     追加オプション。現在有効なのは、以下の通り。
+     *                           [
+     *                           'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
      */
-    protected function getSelectedTenpoSubQuery_choai(string $tenpoKubun, string $baseDate, string $prefix): string
+    protected function getSelectedTenpoSubQuery_choai(string $tenpoKubun, string $baseDate, string $prefix, array $option = []): string
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'excludeUnavailable' => 0,
+        ];
+
         //・SQL構築
         $sql = "SELECT";
         $sql .= " [M_店舗].[企業CD]";
@@ -1089,13 +1145,16 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate, 111)";
             $sql .= ")";
         }
-        $sql .= " AND NOT EXISTS";
-        $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
-        $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
-        $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
-        $sql .= " )";
+        //・参照不可店舗
+        if ($option['excludeUnavailable']) {
+            $sql .= " AND NOT EXISTS";
+            $sql .= " (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)";
+            $sql .= " WHERE [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [M_店舗].[企業CD]";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [M_店舗].[店舗CD])";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[企業CD] = :${prefix}workComCode_2";
+            $sql .= " AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :${prefix}logonUserId";
+            $sql .= " )";
+        }
         $sql .= ")";
 
         return $sql;
@@ -1109,11 +1168,15 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $tenpoKubun 抽出店舗区分。
      * @param string         $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix     パラメータプレフィックス。getSelectedTenpoSubQuery()と同じ値を設定する事。
+     * @param array          $option     追加オプション。現在有効なのは、以下の通り。
+     *                                   [
+     *                                   'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                                   ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      * @noinspection PhpSwitchWithCommonPartsInspection
      */
     protected function bindSelectedTenpoValue(AspitStatement $stmt, string $fcmode, /** @noinspection PhpUnusedParameterInspection パターン化の為 */
-                                              string         $tenpoKubun, string $baseDate, string $prefix)
+                                              string         $tenpoKubun, string $baseDate, string $prefix, array $option = [])
     {
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
@@ -1156,7 +1219,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     break;
                 case UserType::SHIIRE:
                     $kigyoTenpo = $fcmode;
-                    $this->bindSelectedTenpoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
+                    $this->bindSelectedTenpoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode, $option);
                     break;
                 default:
                     //管理者・メーカーは対象外
@@ -1176,12 +1239,16 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $prefix      パラメータプレフィックス。getSelectedTenpoSubQuery_shiiresaki()と同じ値を設定する事。
      * @param string         $workComCode 仕入先CD
      * @param string         $workBrcCode 営業所CD
+     * @param array          $option      追加オプション。現在有効なのは、以下の通り。
+     *                                    [
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
-    protected function bindSelectedTenpoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $workBrcCode): void
+    protected function bindSelectedTenpoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $workBrcCode, array $option = []): void
     {
         //内部処理は同じ
-        $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
+        $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode, $option);
     }
 
     /**
@@ -1191,12 +1258,16 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $baseDate    閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix      パラメータプレフィックス。getSelectedTenpoSubQuery_shiiresaki()と同じ値を設定する事。
      * @param string         $workComCode 仕入先CD
+     * @param array          $option      追加オプション。現在有効なのは、以下の通り。
+     *                                    [
+     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
-    protected function bindSelectedTenpoValue_choai(AspitStatement $stmt, string $baseDate, string $prefix, string $workComCode): void
+    protected function bindSelectedTenpoValue_choai(AspitStatement $stmt, string $baseDate, string $prefix, string $workComCode, array $option = []): void
     {
         //内部処理は同じ
-        $this->bindSelectedKigyoValue_choai($stmt, $baseDate, $prefix, $workComCode);
+        $this->bindSelectedKigyoValue_choai($stmt, $baseDate, $prefix, $workComCode, $option);
     }
 
     //endregion
