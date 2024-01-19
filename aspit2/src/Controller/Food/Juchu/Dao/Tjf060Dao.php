@@ -4221,15 +4221,24 @@ MERGE INTO [S_ﾄｰﾎｰ発注伝票付加情報HF] USING
 ,TMP.[更新日付]
 );
 SQL;
+        if ($requestData->denpyoType() !== DenpyoShubetsu::DIRECT_SHIIRESAKI) {
+            $sql = str_replace(':directDeliveryName', 'NULL', $sql);
+        }
+        if (!$requestData->choaiSakiCode()) {
+            $sql = str_replace(':choaiSakiCode', 'NULL', $sql);
+        }
 
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $requestData->kigyoCode());
         $stmt->bindIntValue('denpyoNumber', $requestData->denpyoNumber());
         $stmt->bindIntValue('denpyoType', $requestData->denpyoType());
-        $stmt->bindStrValue('directDeliveryName', $requestData->directDelivery());
-        $stmt->bindIntValue('choaiSakiCode', $requestData->choaiSakiCode());
-        $stmt->bindIntValue('denpyoNumber', $requestData->denpyoNumber());
+        if ($requestData->denpyoType() == DenpyoShubetsu::DIRECT_SHIIRESAKI) {
+            $stmt->bindStrValue('directDeliveryName', $requestData->directDelivery());
+        }
+        if ($requestData->choaiSakiCode()) {
+            $stmt->bindIntValue('choaiSakiCode', $requestData->choaiSakiCode());
+        }
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $requestData->nowDateTime());
         return $stmt->executeSql();
