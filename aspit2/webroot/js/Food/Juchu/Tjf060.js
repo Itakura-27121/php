@@ -2100,7 +2100,7 @@ function af_addMeisaiRow(vSelectedData, vObj) {
 
     if (showChoaiSaki && "choaiSakiCode" in vSelectedData && "choaiSakiName" in vSelectedData) {
         $("#choaiSakiCode").val(vSelectedData["choaiSakiCode"]);
-        $("#choaiSakiName").text(vSelectedData["choaiSakiName"]);
+        $("#choaiSakiName").text(vSelectedData["choaiSakiName"] || "帳合先無し");
     }
 
     //科目違い伝票登録否認区分 = 1 (認めない）のとき・・・科目CDのチェックを行う
