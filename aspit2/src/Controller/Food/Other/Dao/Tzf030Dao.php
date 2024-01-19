@@ -1033,10 +1033,12 @@ SQL;
             $parameterInfoList->addStrValue('insertKey_' . $index, $targetDataKey);
             return ':insertKey_' . $index;
         }, $targetDataKeyList, range(0, count($targetDataKeyList) - 1));
-        $valuesList = array_merge($valuesList, array_map(function ($targetUpdate, $index) use ($parameterInfoList) {
-            $parameterInfoList->addStrValue('insertDataKey_' . $index, $targetUpdate['更新する値']);
-            return ':insertDataKey_' . $index;
-        }, $targetUpdateList, range(0, count($targetUpdateList) - 1)));
+        if (!empty($targetUpdateList)) {
+            $valuesList = array_merge($valuesList, array_map(function ($targetUpdate, $index) use ($parameterInfoList) {
+                $parameterInfoList->addStrValue('insertDataKey_' . $index, $targetUpdate['更新する値']);
+                return ':insertDataKey_' . $index;
+            }, $targetUpdateList, range(0, count($targetUpdateList) - 1)));
+        }
 
         if (!empty($searchConditionData['更新者設定'])) {
             $insertList[] = $searchConditionData['更新者設定'];
