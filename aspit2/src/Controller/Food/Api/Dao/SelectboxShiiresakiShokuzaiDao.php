@@ -751,9 +751,11 @@ SQL_PARTS;
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
 )
 SQL_PARTS;
             $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaisaki']);
+            $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
         } else {
             switch ($criteria['searchShiiresakiShokuzai_choaisaki']) {
                 case 0: //全ての帳合先
@@ -764,8 +766,10 @@ SQL_PARTS;
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > :nouhinDate_choai
 )
 SQL_PARTS;
+                    $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
                     break;
                 default: //帳合先指定あり
                     $sql .= <<<SQL_PARTS
@@ -774,9 +778,11 @@ SQL_PARTS;
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > :nouhinDate_choai
 )
 SQL_PARTS;
                     $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaisaki']);
+                    $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
                     break;
             }
         }

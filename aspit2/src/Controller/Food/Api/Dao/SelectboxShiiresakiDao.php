@@ -264,148 +264,135 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
         $criteria['showNotTraded'] = ($criteria['showNotTraded'] === "1");
 
         //SQL構築
-        $sql = <<<SQL
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $sql = <<<SQL
 SELECT DISTINCT
- M_企業仕入先.[仕入先CD]
-,M_企業仕入先.[仕入先略称]
-FROM M_企業仕入先 WITH(NOLOCK)
- WHERE [M_企業仕入先].[仕入先CD] BETWEEN :codeFrom AND :codeTo
+ [M_仕入先].[仕入先CD]
+,[M_仕入先].[仕入先略称]
+FROM [M_仕入先] WITH(NOLOCK)
 SQL;
-
-        if ($criteria['kigyoCode'] > 0) {
-            $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
-        }
-        if ($criteria['isSelectboxChoai']) {
-            $sql .= " AND EXISTS "
-                . "   ( SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK) "
-                . "      WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD] "
-                . "        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode "
-                . "        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = :shiiresakiCode "
-                . " ) ";
-        } else if ($criteria['flagRefineOnlyKigyo']) {
             if ($criteria['isChoai']) {
-                $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+                $sql .= <<<PARTS
+ INNER JOIN [M_ﾄｰﾎｰ取引帳合先店舗関連]
+ON [M_仕入先].[仕入先CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD]
+WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode
+  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode
+  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :shiiresakiCode
+ORDER BY [M_仕入先].[仕入先CD]
+PARTS;
             } else {
-                $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+                $sql .= <<<PARTS
+ INNER JOIN [M_ﾄｰﾎｰ取引帳合先店舗関連]
+ON [M_仕入先].[仕入先CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD]
+WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode
+  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode
+  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = :shiiresakiCode
+ORDER BY [M_仕入先].[仕入先CD]
+PARTS;
             }
-            $sql .= " AND EXISTS "
-                . "   (SELECT * FROM ($selectedKigyoSubQuery) AS 抽出企業"
-                . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
-                . "   ) ";
-            if (!$criteria['showNotTraded']) {
-            $sql .= " AND EXISTS "
-                . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
-                . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
-                . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "        AND [M_店舗仕入先選択].[取引終了日] >= :baseDate "
-                . " ) ";
-            }
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+            $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
         } else {
-            if ($criteria['isChoai']) {
-                $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            $sql = <<<SQL
+    SELECT DISTINCT
+    M_企業仕入先.[仕入先CD]
+    ,M_企業仕入先.[仕入先略称]
+    FROM M_企業仕入先 WITH(NOLOCK)
+    WHERE [M_企業仕入先].[仕入先CD] BETWEEN :codeFrom AND :codeTo
+    SQL;
+
+            if ($criteria['kigyoCode'] > 0) {
+                $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
+            }
+            if ($criteria['flagRefineOnlyKigyo']) {
+                $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+                $sql .= " AND EXISTS "
+                    . "   (SELECT * FROM ($selectedKigyoSubQuery) AS 抽出企業"
+                    . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
+                    . "   ) ";
+                if (!$criteria['showNotTraded']) {
+                $sql .= " AND EXISTS "
+                    . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
+                    . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
+                    . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                    . "        AND [M_店舗仕入先選択].[取引終了日] >= :baseDate "
+                    . " ) ";
+                }
             } else {
                 $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
+                $sql .= " AND EXISTS "
+                    . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
+                    . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
+                    . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                    . "        AND EXISTS "
+                    . "           (SELECT * FROM ($selectedTenpoSubQuery) AS 抽出店舗"
+                    . "             WHERE 抽出店舗.企業CD = [M_店舗仕入先選択].[企業CD] "
+                    . "               AND 抽出店舗.店舗CD = [M_店舗仕入先選択].[店舗CD] "
+                    . "           ) ";
+                if ($criteria['tenpoCode'] > 0) {
+                    $sql .= ' AND [M_店舗仕入先選択].[店舗CD] = :tenpoCode';
+                }
+                if ($criteria['excludeKenpinTrust']) {
+                    //「自動検品区分＝1:委任」の仕入先を除外する
+                    $sql .= ' AND [M_店舗仕入先選択].[自動検品区分] <> 1 ';
+                }
+                if (!$criteria['showNotTraded']) {
+                    $sql .= ' AND [M_店舗仕入先選択].[取引終了日] >= :baseDate ';
+                }
+                $sql .= " ) ";
             }
-            $sql .= " AND EXISTS "
-                . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
-                . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
-                . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "        AND EXISTS "
-                . "           (SELECT * FROM ($selectedTenpoSubQuery) AS 抽出店舗"
-                . "             WHERE 抽出店舗.企業CD = [M_店舗仕入先選択].[企業CD] "
-                . "               AND 抽出店舗.店舗CD = [M_店舗仕入先選択].[店舗CD] "
-                . "           ) ";
-            if ($criteria['tenpoCode'] > 0) {
-                $sql .= ' AND [M_店舗仕入先選択].[店舗CD] = :tenpoCode';
+            if ($criteria['hasAuthorityInsertShokuzai']) {
+                //企業が食材登録権限を有している仕入先のみに絞り込む
+                $sql .= " AND NOT EXISTS ( "
+                    . "      ( SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK) "
+                    . "         WHERE [M_食材登録ﾙｰﾙ].[企業CD]   = [M_企業仕入先].[企業CD] "
+                    . "           AND [M_食材登録ﾙｰﾙ].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                    . "           AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 2 "
+                    . "      ) "
+                    . "      UNION ALL "
+                    . "      ( SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK) "
+                    . "         WHERE [M_食材登録ﾙｰﾙ].[企業CD]   = [M_企業仕入先].[企業CD] "
+                    . "           AND [M_食材登録ﾙｰﾙ].[仕入先CD] = 0 "
+                    . "           AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 2 "
+                    . "           AND NOT EXISTS "
+                    . "           ( SELECT * FROM [M_食材登録ﾙｰﾙ] AS 特定ﾙｰﾙ WITH(NOLOCK) "
+                    . "              WHERE 特定ﾙｰﾙ.[企業CD]   = [M_企業仕入先].[企業CD] "
+                    . "                AND 特定ﾙｰﾙ.[仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                    . "           ) "
+                    . "      ) "
+                    . " )";
             }
-            if ($criteria['excludeKenpinTrust']) {
-                //「自動検品区分＝1:委任」の仕入先を除外する
-                $sql .= ' AND [M_店舗仕入先選択].[自動検品区分] <> 1 ';
+            if ($criteria['hasAuthorityInsertDenpyo']) {
+                if ($aspitSession->workUserType() === UserType::TENPO) {
+                    //店舗ユーザが新規伝票登録可
+                    $sql .= ' AND [M_企業仕入先].[新規伝票登録制御区分] = 0';
+                } else {
+                    //本部ユーザが新規伝票登録可
+                    $sql .= ' AND [M_企業仕入先].[新規伝票登録制御区分] IN (0, 1)';
+                }
             }
-            if (!$criteria['showNotTraded']) {
-                $sql .= ' AND [M_店舗仕入先選択].[取引終了日] >= :baseDate ';
-            }
-            $sql .= " ) ";
-        }
-        if ($criteria['hasAuthorityInsertShokuzai']) {
-            //企業が食材登録権限を有している仕入先のみに絞り込む
-            $sql .= " AND NOT EXISTS ( "
-                . "      ( SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK) "
-                . "         WHERE [M_食材登録ﾙｰﾙ].[企業CD]   = [M_企業仕入先].[企業CD] "
-                . "           AND [M_食材登録ﾙｰﾙ].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "           AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 2 "
-                . "      ) "
-                . "      UNION ALL "
-                . "      ( SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK) "
-                . "         WHERE [M_食材登録ﾙｰﾙ].[企業CD]   = [M_企業仕入先].[企業CD] "
-                . "           AND [M_食材登録ﾙｰﾙ].[仕入先CD] = 0 "
-                . "           AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 2 "
-                . "           AND NOT EXISTS "
-                . "           ( SELECT * FROM [M_食材登録ﾙｰﾙ] AS 特定ﾙｰﾙ WITH(NOLOCK) "
-                . "              WHERE 特定ﾙｰﾙ.[企業CD]   = [M_企業仕入先].[企業CD] "
-                . "                AND 特定ﾙｰﾙ.[仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "           ) "
-                . "      ) "
-                . " )";
-        }
-        if ($criteria['hasAuthorityInsertDenpyo']) {
-            if ($aspitSession->workUserType() === UserType::TENPO) {
-                //店舗ユーザが新規伝票登録可
-                $sql .= ' AND [M_企業仕入先].[新規伝票登録制御区分] = 0';
-            } else {
-                //本部ユーザが新規伝票登録可
-                $sql .= ' AND [M_企業仕入先].[新規伝票登録制御区分] IN (0, 1)';
-            }
-        }
 
-        if ($criteria['hasShokuzaiZaiko']) {
-            //[M_食材在庫情報_卸]あり仕入先に絞り込む
-            $sql .= <<<PARTS
+            if ($criteria['hasShokuzaiZaiko']) {
+                //[M_食材在庫情報_卸]あり仕入先に絞り込む
+                $sql .= <<<PARTS
  AND EXISTS
 (SELECT * FROM [M_食材在庫情報_卸] WITH(NOLOCK)
  WHERE [M_食材在庫情報_卸].[業者CD] = [M_企業仕入先].[仕入先CD]
  AND [M_食材在庫情報_卸].[企業CD] = [M_企業仕入先].[企業CD]
 )
 PARTS;
-        }
-
-        if ($criteria['name'] !== '') {
-            $sql .= ' AND [M_企業仕入先].[仕入先略称] LIKE :nameLike';
-        }
-
-        if ($criteria['isChoai']) {
-            //[M_ﾄｰﾎｰ取引帳合先店舗関連]あり仕入先に絞り込む
-            $sql .= <<<PARTS
- AND EXISTS
-(SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
- WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD]
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
-)
-PARTS;
-        }
-
-        $sql .= " ORDER BY ";
-        $sql .= "  M_企業仕入先.[仕入先CD]  ";
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        if ($criteria['isSelectboxChoai']) {
-            $workComCode = $aspitSession->workComCode();
-            $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
-            $stmt->bindIntValue('shiiresakiCode', $workComCode);
-        } else if ($criteria['isChoai']) {
-            $workComCode = $aspitSession->workComCode();
-            if ($criteria['flagRefineOnlyKigyo']) {
-                $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
-            } else {
-                $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
             }
-            $stmt->bindIntValue('choaiShiiresakiCode', $workComCode);
-            if (!$criteria['showNotTraded']) {
-                $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+
+            if ($criteria['name'] !== '') {
+                $sql .= ' AND [M_企業仕入先].[仕入先略称] LIKE :nameLike';
             }
-        } else {
+
+            $sql .= " ORDER BY ";
+            $sql .= "  M_企業仕入先.[仕入先CD]  ";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
             if ($criteria['flagRefineOnlyKigyo']) {
                 $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
             } else {
@@ -414,20 +401,20 @@ PARTS;
             if (!$criteria['showNotTraded']) {
                 $stmt->bindStrValue('baseDate', $criteria['baseDate']);
             }
-        }
-        $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
-        $stmt->bindIntValue('codeTo', $criteria['codeTo']);
-        if ($criteria['kigyoCode'] > 0) {
-            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
-        }
-        if (!$criteria['flagRefineOnlyKigyo']) {
-            if ($criteria['tenpoCode'] > 0) {
-                $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+            $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+            $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+            if ($criteria['kigyoCode'] > 0) {
+                $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
             }
-        }
-        if ($criteria['name'] !== '') {
-            $nameLike = $this->formatToFuzzySearch($criteria['name']);
-            $stmt->bindStrValue('nameLike', $nameLike);
+            if (!$criteria['flagRefineOnlyKigyo']) {
+                if ($criteria['tenpoCode'] > 0) {
+                    $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+                }
+            }
+            if ($criteria['name'] !== '') {
+                $nameLike = $this->formatToFuzzySearch($criteria['name']);
+                $stmt->bindStrValue('nameLike', $nameLike);
+            }
         }
         return $stmt;
     }
