@@ -659,7 +659,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "showChoaiSaki": showChoaiSaki ? 1 : 0,
                 "choaiSakiCode": showChoaiSaki ? $("#choaiSakiCode").val() : -1,
                 "choaiSakiName": showChoaiSaki ? $("#choaiSakiName").text() : "",
-                "isRebate": $("#denpyoTypeRow input[name=denpyoType]:checked").val() === "2" ? 1 : 0,
+                "isRebate": $("#denpyoTypeRow input[name=denpyoType]:checked").val() === "3" ? 1 : 0,
                 "kigyoCode": kigyoCode,
                 "shiiresakiCode": shiiresakiCode,
                 "tenpoCode": tenpoCode,
