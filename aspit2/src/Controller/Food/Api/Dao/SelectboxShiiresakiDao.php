@@ -380,7 +380,8 @@ PARTS;
  AND EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
  WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode_choai
+ AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode_choai
  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
 )
 PARTS;
@@ -402,6 +403,8 @@ PARTS;
                 $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
             }
             $stmt->bindIntValue('choaiShiiresakiCode', $workComCode);
+            $stmt->bindIntValue('kigyoCode_choai', $criteria['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode_choai', $criteria['tenpoCode']);
             if (!$criteria['showNotTraded']) {
                 $stmt->bindStrValue('baseDate', $criteria['baseDate']);
             }
