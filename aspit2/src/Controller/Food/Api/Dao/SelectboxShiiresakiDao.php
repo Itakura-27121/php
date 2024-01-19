@@ -307,11 +307,7 @@ PARTS;
                 $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
             }
             if ($criteria['flagRefineOnlyKigyo']) {
-                if ($criteria['isChoai']) {
-                    $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
-                } else {
-                    $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
-                }
+                $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
                 $sql .= " AND EXISTS "
                     . "   (SELECT * FROM ($selectedKigyoSubQuery) AS 抽出企業"
                     . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
@@ -325,11 +321,7 @@ PARTS;
                     . " ) ";
                 }
             } else {
-                if ($criteria['isChoai']) {
-                    $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
-                } else {
-                    $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
-                }
+                $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
                 $sql .= " AND EXISTS "
                     . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
                     . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
@@ -397,42 +389,17 @@ PARTS;
                 $sql .= ' AND [M_企業仕入先].[仕入先略称] LIKE :nameLike';
             }
 
-            if ($criteria['isChoai']) {
-                //[M_ﾄｰﾎｰ取引帳合先店舗関連]あり仕入先に絞り込む
-                $sql .= <<<PARTS
- AND EXISTS
-(SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
- WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD]
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
-)
-PARTS;
-            }
-
             $sql .= " ORDER BY ";
             $sql .= "  M_企業仕入先.[仕入先CD]  ";
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            if ($criteria['isChoai']) {
-                $workComCode = $aspitSession->workComCode();
-                if ($criteria['flagRefineOnlyKigyo']) {
-                    $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
-                } else {
-                    $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
-                }
-                $stmt->bindIntValue('choaiShiiresakiCode', $workComCode);
-                if (!$criteria['showNotTraded']) {
-                    $stmt->bindStrValue('baseDate', $criteria['baseDate']);
-                }
+            if ($criteria['flagRefineOnlyKigyo']) {
+                $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
             } else {
-                if ($criteria['flagRefineOnlyKigyo']) {
-                    $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
-                } else {
-                    $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
-                }
-                if (!$criteria['showNotTraded']) {
-                    $stmt->bindStrValue('baseDate', $criteria['baseDate']);
-                }
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            }
+            if (!$criteria['showNotTraded']) {
+                $stmt->bindStrValue('baseDate', $criteria['baseDate']);
             }
             $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
             $stmt->bindIntValue('codeTo', $criteria['codeTo']);
