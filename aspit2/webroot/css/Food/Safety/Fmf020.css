@@ -70,7 +70,7 @@
 
 /* 凡例 */
 .usage-guide-area {
-    margin: 20px 0;
+    margin: 8px 0;
 }
 
 .usage-guide-area > label {
@@ -139,6 +139,11 @@
 
 .category-group-header:has(.category-toggle-button:not(.display-none)) {
     cursor: pointer;
+}
+
+/* 表示対象の項目が存在しません */
+.all-hide-message {
+    padding: 24px 0;
 }
 
 /* PITS標準項目 */
