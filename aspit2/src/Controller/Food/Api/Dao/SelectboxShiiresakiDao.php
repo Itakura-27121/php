@@ -264,19 +264,32 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
         $criteria['showNotTraded'] = ($criteria['showNotTraded'] === "1");
 
         //SQL構築
-        if ($criteria['isSelectboxChoai']) {
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
             $sql = <<<SQL
 SELECT DISTINCT
  [M_仕入先].[仕入先CD]
 ,[M_仕入先].[仕入先略称]
 FROM [M_仕入先] WITH(NOLOCK)
-INNER JOIN [M_ﾄｰﾎｰ取引帳合先店舗関連]
+SQL;
+            if ($criteria['isChoai']) {
+                $sql .= <<<PARTS
+ INNER JOIN [M_ﾄｰﾎｰ取引帳合先店舗関連]
+ON [M_仕入先].[仕入先CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD]
+WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode
+  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode
+  AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :shiiresakiCode
+ORDER BY [M_仕入先].[仕入先CD]
+PARTS;
+            } else {
+                $sql .= <<<PARTS
+ INNER JOIN [M_ﾄｰﾎｰ取引帳合先店舗関連]
 ON [M_仕入先].[仕入先CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD]
 WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode
   AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode
   AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = :shiiresakiCode
 ORDER BY [M_仕入先].[仕入先CD]
-SQL;
+PARTS;
+            }
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
             $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
@@ -372,12 +385,12 @@ SQL;
             if ($criteria['hasShokuzaiZaiko']) {
                 //[M_食材在庫情報_卸]あり仕入先に絞り込む
                 $sql .= <<<PARTS
-    AND EXISTS
-    (SELECT * FROM [M_食材在庫情報_卸] WITH(NOLOCK)
-    WHERE [M_食材在庫情報_卸].[業者CD] = [M_企業仕入先].[仕入先CD]
-    AND [M_食材在庫情報_卸].[企業CD] = [M_企業仕入先].[企業CD]
-    )
-    PARTS;
+ AND EXISTS
+(SELECT * FROM [M_食材在庫情報_卸] WITH(NOLOCK)
+ WHERE [M_食材在庫情報_卸].[業者CD] = [M_企業仕入先].[仕入先CD]
+ AND [M_食材在庫情報_卸].[企業CD] = [M_企業仕入先].[企業CD]
+)
+PARTS;
             }
 
             if ($criteria['name'] !== '') {
@@ -387,13 +400,13 @@ SQL;
             if ($criteria['isChoai']) {
                 //[M_ﾄｰﾎｰ取引帳合先店舗関連]あり仕入先に絞り込む
                 $sql .= <<<PARTS
-    AND EXISTS
-    (SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
-    WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
-    AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD]
-    AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
-    )
-    PARTS;
+ AND EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+ WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
+ AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
+)
+PARTS;
             }
 
             $sql .= " ORDER BY ";
