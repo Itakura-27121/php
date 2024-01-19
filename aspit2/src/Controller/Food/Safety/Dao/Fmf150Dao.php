@@ -644,10 +644,9 @@ SQLPARTS;
     AND [M_FDB商品関連].[企業CD] = WK_TBL.[企業CD]
     AND [M_FDB商品関連].[業者食材CD] = WK_TBL.[業者食材CD]
    ) M_FDB商品関連
-   ON M_FDB商品関連_企業.[変換業者CD] = M_FDB商品関連.[変換業者CD]
-   AND M_FDB商品関連_企業.[メーカーコード] = M_FDB商品関連.[メーカーコード]
-   AND M_FDB商品関連_企業.[メーカープライベートコード] = M_FDB商品関連.[メーカープライベートコード]
-   AND M_FDB商品関連_企業.[共通商品コード] = M_FDB商品関連.[共通商品コード]
+   ON M_FDB商品関連_企業.[企業CD] = M_FDB商品関連.[企業CD]
+   AND M_FDB商品関連_企業.[業者CD] = M_FDB商品関連.[業者CD]
+   AND M_FDB商品関連_企業.[業者食材CD] = M_FDB商品関連.[業者食材CD]
 
 SQL;
 
