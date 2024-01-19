@@ -1222,6 +1222,9 @@ function as_loadLayerShohinInfoSelect(vData) {
                 aspit.openLayer(xLayerLevel);
                 //クッキー値の適用
                 $(layerForm_loadLayerShohinInfoSelect.pageLimit_loadLayerShohinInfoSelect).val(aspit.loadCookie("pageLimit_loadLayerShohinInfoSelect", 10));
+                if ($("#fromTransName").val() !== "0") {
+                    $("#actionCloseLayer_loadLayerShohinInfoSelect").attr("id", "commandWindowClose");
+                }
             } else {
                 asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
             }
