@@ -130,7 +130,7 @@ HTML;
 </div>
 
 <?php if ($fdbShohin->isExistMaster()): ?>
-    <div id="usageGuideArea_loadData">
+    <div class="usage-guide-area">
         <label class="fdb-cell-different"></label>
         <span>：&nbsp;&nbsp; 承認待ちの変更内容</span>
         <label class="fdb-cell-master"></label>
@@ -408,6 +408,9 @@ HTML;
 
 <?php /* ▼▼▼ タブ項目 ▼▼▼ */ ?>
 <div id="tabArea_loadData" class="criteria-tab-area flexbox-flex-start">
+    <div id="criteriaTab_pits" class="criteria-tab-item criteria-tab-item-off" data-tab-type="pits">
+        PITS標準項目
+    </div>
     <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off" data-tab-type="shohin">
         <?= h($fdbShohin->getFixedHeaderTitle()) ?>
     </div>
@@ -423,9 +426,29 @@ HTML;
     <div class="criteria-tab-after"></div>
 </div>
 <div id="criteriaTabArea_loadData">
+    <?php /* ★PITS標準項目の領域・ココカラ */ ?>
+    <div id="criteriaTabContent_pits" class="criteria-tab-content">
+        <div class="criteria-tab-content-header flexbox-space-between">
+            <div class="usage-guide-area">
+                <label class="fdb-cell-pits"></label>
+                <span>：&nbsp;&nbsp; PITS標準項目</span>
+            </div>
+            <div id="actionResetCriteria_pits" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
+        </div>
+        <table id="criteriaTabTable_pits" class="criteria-table">
+        </table>
+    </div>
+    <?php /* ★PITS標準項目の領域・ココマデ */ ?>
+
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_shohin" class="criteria-tab-content">
-        <div class="criteria-tab-content-header">
+        <div class="criteria-tab-content-header flexbox-space-between">
+            <div class="usage-guide-area">
+                <label class="fdb-cell-pits"></label>
+                <span>：&nbsp;&nbsp; PITS標準項目</span>
+            </div>
             <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
@@ -452,7 +475,7 @@ HTML;
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                        <td class="<?= h($item['PITS標準項目'] ? 'criteria-cell-label-pits' : 'criteria-cell-label') ?> <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="">
@@ -510,7 +533,11 @@ HTML;
 
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
-        <div class="criteria-tab-content-header">
+        <div class="criteria-tab-content-header flexbox-space-between">
+            <div class="usage-guide-area">
+                <label class="fdb-cell-pits"></label>
+                <span>：&nbsp;&nbsp; PITS標準項目</span>
+            </div>
             <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
@@ -537,7 +564,7 @@ HTML;
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                        <td class="<?= h($item['PITS標準項目'] ? 'criteria-cell-label-pits' : 'criteria-cell-label') ?> <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="">

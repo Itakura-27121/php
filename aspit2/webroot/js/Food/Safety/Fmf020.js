@@ -936,41 +936,41 @@ function asOnClick_loadData_tab(obj) {
  * タブ切り替え処理。
  * ・タブの表示切替に加えて固定項目の表示切り替えも行う。
  *
- * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
+ * @param {string} open "pits" or "shohin" or "itf" or "uchiwake" or "image"
  */
 function asSwitch_loadData_tab(open) {
+    const $criteriaFixedTable_shohin = $("#criteriaFixedTable_shohin");
+
+    //一旦全部非表示
+    $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
+    $("#criteriaTab_pits, #criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+    $("#criteriaTabContent_pits, #criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
+
     switch (open) {
+        case "pits": //PITS標準項目
+            $criteriaFixedTable_shohin.removeClass("display-none");
+            $("#criteriaTab_pits").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $("#criteriaTabContent_pits").removeClass("display-none");
+            break;
         case "shohin": //商品情報
-            $("#criteriaFixedTable_shohin").removeClass("display-none");
-            $("#criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
+            $criteriaFixedTable_shohin.removeClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_shohin").removeClass("display-none");
-            $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
         case "itf": //ITF情報
             $("#criteriaFixedTable_itf").removeClass("display-none");
-            $("#criteriaFixedTable_shohin, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_itf").removeClass("display-none");
-            $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
         case "uchiwake": //内訳情報
             $("#criteriaFixedTable_uchiwake").removeClass("display-none");
-            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_uchiwake").removeClass("display-none");
-            $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
             break;
         case "image": //画像・添付ファイル情報
             $("#criteriaFixedTable_image").removeClass("display-none");
-            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_uchiwake").addClass("display-none");
             $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_image").removeClass("display-none");
-            $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_uchiwake").addClass("display-none");
             break;
     }
 }

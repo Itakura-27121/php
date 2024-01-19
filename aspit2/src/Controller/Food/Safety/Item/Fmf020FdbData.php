@@ -335,12 +335,20 @@ class Fmf020FdbData
      * [M_FDBﾏｽﾀ項目名管理]リストを取得
      *
      * @param string $category 指定カテゴリCD
+     * @param bool   $pitsOnly PITS標準項目のみ取得
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      */
-    public function getTabColumnListByCategory(string $category): array
+    public function getTabColumnListByCategory(string $category, bool $pitsOnly = false): array
     {
-        return array_filter($this->fdbTabList, function ($item) use ($category) {
-            return $item['ｶﾃｺﾞﾘｰCD'] === $category;
+        return array_filter($this->fdbTabList, function ($item) use ($category, $pitsOnly) {
+            if ($item['ｶﾃｺﾞﾘｰCD'] !== $category) {
+                return false;
+            }
+            if ($pitsOnly && !$item['PITS標準項目']) {
+                return false;
+            }
+            //表示対象
+            return true;
         });
     }
 
