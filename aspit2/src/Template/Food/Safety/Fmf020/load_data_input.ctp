@@ -102,25 +102,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
     }
 };
 
-/**
- * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
- *
- * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
- * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
- * @return string span要素(HTML)
- */
-$getSpanOfMaster = function (Fmf020FdbData $fdbData, array $column): string {
-
-    //・要素ID
-    $fieldName = "fdbSpanMaster_{$column['numberKey']}";
-
-    $label = lfToBr(h($fdbData->getDataLabel($column, true)));
-
-    return <<<HTML
-<span id="$fieldName">$label</span>
-HTML;
-};
-
 ?>
 
 <div id="messageContainer_loadData">
@@ -167,7 +148,7 @@ HTML;
                 </td>
                 <?php if ($fdbShohin->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbShohin, $item); ?></div>
+                        <div><?= $fdbShohin->getSpan($item, true) ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -221,7 +202,7 @@ HTML;
                 </td>
                 <?php if ($fdbItf->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbItf, $item); ?></div>
+                        <div><?= $fdbItf->getSpan($item, true) ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -275,7 +256,7 @@ HTML;
                 </td>
                 <?php if ($fdbUchiwake->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbUchiwake, $item); ?></div>
+                        <div><?= $fdbUchiwake->getSpan($item, true) ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -309,7 +290,7 @@ HTML;
                 </td>
                 <?php if ($fdbImage->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbImage, $item); ?></div>
+                        <div><?= $fdbImage->getSpan($item, true) ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -515,7 +496,7 @@ HTML;
                         </td>
                         <?php if ($fdbShohin->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbShohin, $item); ?></div>
+                                <div><?= $fdbShohin->getSpan($item, true) ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -581,7 +562,7 @@ HTML;
                         </td>
                         <?php if ($fdbItf->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbItf, $item); ?></div>
+                                <div><?= $fdbItf->getSpan($item, true) ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -643,7 +624,7 @@ HTML;
                         </td>
                         <?php if ($fdbUchiwake->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbUchiwake, $item); ?></div>
+                                <div><?= $fdbUchiwake->getSpan($item, true) ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -777,7 +758,7 @@ HTML;
                             </td>
                             <?php if ($fdbImage->isExistMaster()): ?>
                                 <td class="fdb-cell-master">
-                                    <div><?= $getSpanOfMaster($fdbImage, $item); ?></div>
+                                    <div><?= $fdbImage->getSpan($item, true) ?></div>
                                 </td>
                             <?php endif; ?>
                         <?php endif; ?>

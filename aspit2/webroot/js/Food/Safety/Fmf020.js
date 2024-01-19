@@ -2415,6 +2415,9 @@ function asInitialize_categoryGroup() {
     //・先に表示項目絞り込みによる表示制御
     asControl_filterColumns();
     //・カテゴリ開閉による表示制御
+    af_categoryUniqueKeys($("#criteriaTabTable_pits")).forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
     af_categoryUniqueKeys($("#criteriaTabTable_shohin")).forEach((xKey) => {
         asToggle_categoryGroup(xKey, true);
     });
