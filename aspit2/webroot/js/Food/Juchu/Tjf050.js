@@ -243,7 +243,7 @@ function afOnloadOnce() { // jshint ignore:line
     var $eigyosho = $("#eigyosho");
     if ($eigyosho.length) {
         const eigyoshoCriteriaFactory = () => {
-            return {"appendZeroValue": "1", "append9999All": "1", "isChoai": isChoai ? 0 : 1};
+            return {"appendZeroValue": "1", "append9999All": "1", "isChoai": isChoai ? 1 : 0};
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
     }
@@ -256,7 +256,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "kigyoTenpo": KIGYO_TENPO,
                 "eigyoshoCode": $eigyosho.val(),
                 "fixOnly": ($eigyosho.val() === "9999"),
-                "isChoai": isChoai ? 0 : 1,
+                "isChoai": isChoai ? 1 : 0,
                 "excludeUnavailable": "1"
             };
         };
@@ -274,7 +274,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "kigyoCode": $kigyo.val(),
                 "fixOnly": ($kigyo.val() === "0"),
                 "eigyoshoCode": $eigyosho.val(),
-                "isChoai": isChoai ? 0 : 1,
+                "isChoai": isChoai ? 1 : 0,
                 "excludeUnavailable": "1"
             };
         };
@@ -291,7 +291,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "displayGyomuKubun": "0",  //表示業務区分 0:全てで使用
                 "fixOnly": ($kigyo.val() === "0"),
                 "eigyoshoCode": $eigyosho.val(),
-                "isChoai": isChoai ? 0 : 1
+                "isChoai": isChoai ? 1 : 0
             };
         };
         dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "code", "name", kamokuCriteriaFactory, "0", false, [{
@@ -307,7 +307,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "fixOnly": ($kigyo.val() === "0"),
                 "requireHacchuControl": 1,
                 "eigyoshoCode": $eigyosho.val(),
-                "isChoai": isChoai ? 0 : 1
+                "isChoai": isChoai ? 1 : 0
             };
         };
         dfd_shiiresakiDeliveryPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#shiiresakiDeliveryPattern", "code", "name", shiiresakiDeliveryPatternCriteriaFactory, "", false, [{
@@ -331,7 +331,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     if ($eigyosho.length) {
         const eigyoshoCriteriaFactory = () => {
-            return {"appendZeroValue": "0", "append9999All": "1", "isChoai": isChoai ? 0 : 1};
+            return {"appendZeroValue": "0", "append9999All": "1", "isChoai": isChoai ? 1 : 0};
         };
         //営業所検索レイヤ
         aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
