@@ -335,16 +335,50 @@ class Fmf020FdbData
      * [M_FDBﾏｽﾀ項目名管理]リストを取得
      *
      * @param string $category 指定カテゴリCD
-     * @param bool   $pitsOnly PITS標準項目のみ取得
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      */
-    public function getTabColumnListByCategory(string $category, bool $pitsOnly = false): array
+    public function getTabColumnListByCategory(string $category): array
     {
-        return array_filter($this->fdbTabList, function ($item) use ($category, $pitsOnly) {
+        return array_filter($this->fdbTabList, function ($item) use ($category) {
+            return $item['ｶﾃｺﾞﾘｰCD'] === $category;
+        });
+    }
+
+    /**
+     * PITS標準項目タブ用の[M_FDBﾏｽﾀ項目名管理]リストを取得
+     *
+     * - PITS標準項目に加えて、特定の項目も対象。
+     *
+     * @param string $category 指定カテゴリCD
+     * @return array [M_FDBﾏｽﾀ項目名管理]リスト
+     */
+    public function getTabColumnListByPits(string $category): array
+    {
+        //・PITS標準項目以外の特定項目を指定（カテゴリCD => [項目連番]）
+        switch ($this->masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $list = ['1' => [16, 18, 26, 55, 56], '11' => [90, 95], '15' => [500, 501]];
+                break;
+            case MasterKeyCode::IMAGE:
+                $list = ['G01' => [1], 'G12' => [1]];
+                break;
+            case MasterKeyCode::ITF:
+            case MasterKeyCode::UCHIWAKE:
+            default:
+                $list = [];
+                break;
+        }
+        return array_filter($this->fdbTabList, function ($item) use ($category, $list) {
             if ($item['ｶﾃｺﾞﾘｰCD'] !== $category) {
                 return false;
             }
-            if ($pitsOnly && !$item['PITS標準項目']) {
+            if ($item['PITS標準項目']) {
+                return true;
+            }
+            if (!array_key_exists($category, $list)) {
+                return false;
+            }
+            if (!in_array($item['項目連番'], array_values($list[$category]))) {
                 return false;
             }
             //表示対象
@@ -785,6 +819,25 @@ class Fmf020FdbData
             }
         }
         return $data;
+    }
+
+    /**
+     * FDB情報（表示用）のspan要素を返却する
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string <span>タグ
+     */
+    public function getSpan(array $column, bool $isMaster = false): string
+    {
+        if ($isMaster) {
+            $fieldName = "fdbSpanMaster_{$column['numberKey']}";
+        } else {
+            $fieldName = "fdbSpan_{$column['numberKey']}";
+        }
+        $label = lfToBr(h($this->getDataLabel($column, $isMaster)));
+        return <<<HTML
+<span id="$fieldName">$label</span>
+HTML;
     }
 
     //endregion
