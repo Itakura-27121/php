@@ -826,6 +826,7 @@ class Fmf020FdbData
      *
      * @param array  $column   [M_FDBﾏｽﾀ項目名管理]
      * @param string $idPrefix IDプレフィックス
+     * @param bool   $isMaster FDB情報（右側）を取得
      * @return string <span>タグ
      */
     public function getSpan(array $column, string $idPrefix = '', bool $isMaster = false): string
