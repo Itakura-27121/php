@@ -73,7 +73,7 @@ Cookie保存対象は以下の２つ
 
 'cookiePrefix'未指定の場合はCookie保存なし
 
-#### 'searchShiiresakiShokuzai_choaisaki'について
+#### 'searchShiiresakiShokuzai_choaiSaki'について
 
 メーカー仕入先の場合（'isChoai'で判定）
     検索部の帳合先セレクトボックスから引継
@@ -82,4 +82,4 @@ Cookie保存対象は以下の２つ
     上記以外：指定した帳合先CDで絞り込む
 
 帳合仕入先の場合
-    ログイン仕入先CDを帳合先CDとして絞り込むので'searchShiiresakiShokuzai_choaisaki'は使用しない
+    ログイン仕入先CDを帳合先CDとして絞り込むので'searchShiiresakiShokuzai_choaiSaki'は使用しない

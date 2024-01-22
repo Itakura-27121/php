@@ -130,7 +130,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                               'searchShiiresakiShokuzai_futeikan'                        => '不定貫',
      *                               'searchShiiresakiShokuzai_denpyoMeisaiInputTargetRequired' => '伝票明細入力対象(必須)',
      *                               'searchShiiresakiShokuzai_denpyoMeisaiInputTargetOptional' => '伝票明細入力対象(任意)',
-     *                               'searchShiiresakiShokuzai_choaisaki'                       => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
+     *                               'searchShiiresakiShokuzai_choaiSaki'                       => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
      *                               'search'       => '0:検索、1:ページ遷移',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
@@ -215,7 +215,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                         'searchShiiresakiShokuzai_futeikan'                        => '不定貫',
      *                         'searchShiiresakiShokuzai_denpyoMeisaiInputTargetRequired' => '伝票明細入力対象(必須)',
      *                         'searchShiiresakiShokuzai_denpyoMeisaiInputTargetOptional' => '伝票明細入力対象(任意)',
-     *                         'searchShiiresakiShokuzai_choaisaki'                       => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
+     *                         'searchShiiresakiShokuzai_choaiSaki'                       => '帳合仕入先CD（メーカー仕入先で帳合先を指定する場合）',
      *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -252,7 +252,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
             'searchShiiresakiShokuzai_futeikan'                        => '',
             'searchShiiresakiShokuzai_denpyoMeisaiInputTargetRequired' => '',
             'searchShiiresakiShokuzai_denpyoMeisaiInputTargetOptional' => '',
-            'searchShiiresakiShokuzai_choaisaki'                       => '0',
+            'searchShiiresakiShokuzai_choaiSaki'                       => '0',
         ];
 
         if (array_key_exists('callback', $criteria)) {
@@ -264,7 +264,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 
                 case UserType::SHIIRE:
                     if ($criteria['isChoai']) {
-                        $criteria['searchShiiresakiShokuzai_choaisaki'] = $aspitSession->workComCode();
+                        $criteria['searchShiiresakiShokuzai_choaiSaki'] = $aspitSession->workComCode();
                     } else {
                         $criteria['shiiresakiCode'] = $aspitSession->workComCode();
                     }
@@ -754,10 +754,10 @@ SQL_PARTS;
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
 )
 SQL_PARTS;
-            $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaisaki']);
+            $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
             $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
         } else {
-            switch ($criteria['searchShiiresakiShokuzai_choaisaki']) {
+            switch ($criteria['searchShiiresakiShokuzai_choaiSaki']) {
                 case 0: //全ての帳合先
                     break;
                 case -1: //帳合先なし
@@ -781,7 +781,7 @@ SQL_PARTS;
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > :nouhinDate_choai
 )
 SQL_PARTS;
-                    $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaisaki']);
+                    $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
                     $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
                     break;
             }
