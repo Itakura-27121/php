@@ -255,7 +255,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
             'maintenanceOnly'    => $criteria['maintenanceOnly'],
             'eigyoshoCode'       => '',
-            'excludeUnavailable' => 0,
+            'excludeUnavailable' => $criteria['excludeUnavailable'],
         ];
 
         //利用可否確認
