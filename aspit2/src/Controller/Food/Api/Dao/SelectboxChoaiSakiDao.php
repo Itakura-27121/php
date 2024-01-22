@@ -19,12 +19,12 @@ use App\Common\Item\PagingItem;
  * 「帳合先」セレクトボックス用のDAOクラス。
  *
  * このクラスの修正時は以下ファイルも更新すること！！
- * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\choaisaki.md
+ * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\choaiSaki.md
  *
  * @category DataAccessObject
  * @version  Rev 24.1.22  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 廣瀬
  */
-class SelectboxChoaisakiDao extends BaseSelectboxDao
+class SelectboxChoaiSakiDao extends BaseSelectboxDao
 {
     /**
      * コンストラクタ。

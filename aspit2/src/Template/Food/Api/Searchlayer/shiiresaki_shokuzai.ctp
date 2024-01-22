@@ -206,7 +206,7 @@ if ($requestData['deliveryPatternFixed']) {
                     帳合先
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->select('searchShiiresakiShokuzai_choaisaki', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->select('searchShiiresakiShokuzai_choaiSaki', [], ['class' => 'width-full']) ?>
                 </td>
             </tr>
         <?php endif; ?>
