@@ -824,15 +824,18 @@ class Fmf020FdbData
     /**
      * FDB情報（表示用）のspan要素を返却する
      *
-     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @param array  $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param string $idPrefix IDプレフィックス
      * @return string <span>タグ
      */
-    public function getSpan(array $column, bool $isMaster = false): string
+    public function getSpan(array $column, string $idPrefix = '', bool $isMaster = false): string
     {
+        $fieldName = $idPrefix;
+
         if ($isMaster) {
-            $fieldName = "fdbSpanMaster_{$column['numberKey']}";
+            $fieldName .= "fdbSpanMaster_{$column['numberKey']}";
         } else {
-            $fieldName = "fdbSpan_{$column['numberKey']}";
+            $fieldName .= "fdbSpan_{$column['numberKey']}";
         }
         $label = lfToBr(h($this->getDataLabel($column, $isMaster)));
         return <<<HTML

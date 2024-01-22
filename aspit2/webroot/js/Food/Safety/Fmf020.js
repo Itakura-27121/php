@@ -411,8 +411,9 @@ function afOnloadOnce() { // jshint ignore:line
      * ・画像情報のｶﾃｺﾞﾘｰCDは、"0"と画像区分(G01,G02,...）からなる。
      */
     //ＪＩＣＦＳコード（標準分類）
-    $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
+    $(document).on("click", ".jicfs-search-single", (event) => {
+        const xId = $(event.target).closest("td").find("input").attr("id");
+        aspit.openSfJicfsSingleSearchLayer(xId, "");
     });
     //メーカーコード区分
     $(document).on("change", "#fdbInput_0_0_1, #fdbInput_1_0_2, #fdbInput_2_0_1, #fdbInput_3_0_1", function () {
@@ -2416,7 +2417,11 @@ function asInitialize_categoryGroup() {
     asControl_filterColumns();
     //・カテゴリ開閉による表示制御
     af_categoryUniqueKeys($("#criteriaTabTable_pits")).forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
+        if (!xKey.indexOf("PITS_" + MASTER_KEY_CODE_IMAGE)) {
+            asToggle_categoryGroup(xKey, false);
+        } else {
+            asToggle_categoryGroup(xKey, true);
+        }
     });
     af_categoryUniqueKeys($("#criteriaTabTable_shohin")).forEach((xKey) => {
         asToggle_categoryGroup(xKey, true);
@@ -3879,8 +3884,8 @@ function asInitialize_loadImageLayer() {
  * @param {Object} vPrimaryKeys キー項目リスト
  */
 function as_showFdbImage(vNumberKey, vShow, vPrimaryKeys) {
-    const $image = $("#fdbImage_" + vNumberKey);
-    const $content = $("#fdbImageContent_" + vNumberKey);
+    const $image = $(".fdb-image-" + vNumberKey);
+    const $content = $(".fdb-image-content-" + vNumberKey);
     let xUrl;
 
     if (vShow) {

@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
                     </td>
                     <?php if ($fdbShohin->isExistMaster()): ?>
                         <td class="fdb-cell-master">
-                            <div><?= $fdbShohin->getSpan($item, true) ?></div>
+                            <div><?= $fdbShohin->getSpan($item, '', true) ?></div>
                         </td>
                     <?php endif; ?>
                 </tr>
@@ -135,7 +135,7 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($fdbItf->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $fdbItf->getSpan($item, true) ?></div>
+                                <div><?= $fdbItf->getSpan($item, '', true) ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -180,7 +180,7 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($fdbUchiwake->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $fdbUchiwake->getSpan($item, true) ?></div>
+                                <div><?= $fdbUchiwake->getSpan($item, '', true) ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -213,7 +213,7 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($fdbImage->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $fdbImage->getSpan($item, true) ?></div>
+                                <div><?= $fdbImage->getSpan($item, '', true) ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -349,6 +349,7 @@ use App\View\AspitFoodView;
             <table id="criteriaTabTable_pits" class="criteria-table">
                 <?php /* ※ 実装は商品情報タブ（ITF、画像）と同様 + 各要素のIDに 'pits_' を付与する。 */ ?>
                 <?php
+                $idPrefix = 'PITS_';
                 //・商品情報を基準にする
                 $colspan = $fdbShohin->getColspanOfCategory();
                 $isExistMaster = $fdbShohin->isExistMaster();
@@ -356,7 +357,7 @@ use App\View\AspitFoodView;
                 <?php /* ■ 商品情報のPITS標準項目・ココカラ */ ?>
                 <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
                     <?php
-                    $categoryKey = 'pits_' . $category['categoryKey'];
+                    $categoryKey = $idPrefix . $category['categoryKey'];
                     // グループヘッダタイトル
                     $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                     ?>
@@ -385,11 +386,11 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
                                 <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $fdbShohin->getSpan($item) ?></div>
+                                <div><?= $fdbShohin->getSpan($item, $idPrefix) ?></div>
                             </td>
                             <?php if ($isExistMaster): ?>
                                 <td class="fdb-cell-master">
-                                    <div><?= $fdbShohin->getSpan($item, true) ?></div>
+                                    <div><?= $fdbShohin->getSpan($item, $idPrefix, true) ?></div>
                                 </td>
                             <?php endif; ?>
                         </tr>
@@ -405,7 +406,7 @@ use App\View\AspitFoodView;
                 <?php /* ■ ITF情報のPITS標準項目・ココカラ */ ?>
                 <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                     <?php
-                    $categoryKey = 'pits_' . $category['categoryKey'];
+                    $categoryKey = $idPrefix . $category['categoryKey'];
                     // グループヘッダタイトル
                     $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                     ?>
@@ -434,11 +435,11 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
                                 <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $fdbItf->getSpan($item) ?></div>
+                                <div><?= $fdbItf->getSpan($item, $idPrefix) ?></div>
                             </td>
                             <?php if ($isExistMaster): ?>
                                 <td class="fdb-cell-master">
-                                    <div><?= $fdbItf->getSpan($item, true) ?></div>
+                                    <div><?= $fdbItf->getSpan($item, $idPrefix, true) ?></div>
                                 </td>
                             <?php endif; ?>
                         </tr>
@@ -454,7 +455,7 @@ use App\View\AspitFoodView;
                 <?php /* ■ 画像情報のPITS標準項目・ココカラ */ ?>
                 <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                     <?php
-                    $categoryKey = 'pits_' . $category['categoryKey'];
+                    $categoryKey = $idPrefix . $category['categoryKey'];
                     // グループヘッダタイトル
                     $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                     ?>
@@ -546,11 +547,11 @@ use App\View\AspitFoodView;
                                 <?php /* FDB画像情報の表示 */ ?>
                                 <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                                     <?php /* 通常：単一ラベル表示 */ ?>
-                                    <div><?= $fdbImage->getSpan($item) ?></div>
+                                    <div><?= $fdbImage->getSpan($item, $idPrefix) ?></div>
                                 </td>
                                 <?php if ($isExistMaster): ?>
                                     <td class="fdb-cell-master">
-                                        <div><?= $fdbImage->getSpan($item, true) ?></div>
+                                        <div><?= $fdbImage->getSpan($item, $idPrefix, true) ?></div>
                                     </td>
                                 <?php endif; ?>
                             <?php endif; ?>
@@ -613,7 +614,7 @@ use App\View\AspitFoodView;
                             </td>
                             <?php if ($fdbShohin->isExistMaster()): ?>
                                 <td class="fdb-cell-master">
-                                    <div><?= $fdbShohin->getSpan($item, true) ?></div>
+                                    <div><?= $fdbShohin->getSpan($item, '', true) ?></div>
                                 </td>
                             <?php endif; ?>
                         </tr>
@@ -675,7 +676,7 @@ use App\View\AspitFoodView;
                                 </td>
                                 <?php if ($fdbItf->isExistMaster()): ?>
                                     <td class="fdb-cell-master">
-                                        <div><?= $fdbItf->getSpan($item, true) ?></div>
+                                        <div><?= $fdbItf->getSpan($item, '', true) ?></div>
                                     </td>
                                 <?php endif; ?>
                             </tr>
@@ -731,7 +732,7 @@ use App\View\AspitFoodView;
                                 </td>
                                 <?php if ($fdbUchiwake->isExistMaster()): ?>
                                     <td class="fdb-cell-master">
-                                        <div><?= $fdbUchiwake->getSpan($item, true) ?></div>
+                                        <div><?= $fdbUchiwake->getSpan($item, '', true) ?></div>
                                     </td>
                                 <?php endif; ?>
                             </tr>
@@ -851,7 +852,7 @@ use App\View\AspitFoodView;
                                     </td>
                                     <?php if ($fdbImage->isExistMaster()): ?>
                                         <td class="fdb-cell-master">
-                                            <div><?= $fdbImage->getSpan($item, true) ?></div>
+                                            <div><?= $fdbImage->getSpan($item, '', true) ?></div>
                                         </td>
                                     <?php endif; ?>
                                 <?php endif; ?>
