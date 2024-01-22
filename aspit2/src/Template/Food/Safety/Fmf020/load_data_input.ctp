@@ -51,7 +51,11 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
     $key = $column['numberKey'];
 
     //・要素ID：input要素 or hidden要素
-    $inputName = $idPrefix . "fdbInput_$key";
+    if ($idPrefix) {
+        $inputName = $idPrefix . $key;
+    } else {
+        $inputName = 'fdbInput_' . $key;
+    }
 
     //・非活性の項目： span + hidden
     if ($fdbData->isDisabled($column)) {
@@ -417,9 +421,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
             </div>
         </div>
         <table id="criteriaTabTable_pits" class="criteria-table">
-            <?php /* ※ 実装は商品情報タブ（ITF、画像）と同様 + 各要素のIDに 'PITS_' を付与する。 */ ?>
+            <?php /* ※ 実装は商品情報タブ（ITF、画像）と同様 + 各要素のIDに 'fdbPits_' を付与する。 */ ?>
             <?php
-            $idPrefix = 'PITS_';
+            $idPrefix = 'fdbPits_';
             //・商品情報を基準にする
             $colspan = $fdbShohin->getColspanOfCategory();
             $isExistMaster = $fdbShohin->isExistMaster();
