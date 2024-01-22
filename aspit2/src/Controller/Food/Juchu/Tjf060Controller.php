@@ -548,7 +548,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 } else {
                     $eigyoshoCode = $aspitSession->workBrcCode();
                 }
-                if ($tjf060RequestData->eigyoshoCode() !== '-1') {
+                if ($tjf060RequestData->eigyoshoCode() > -1 && $tjf060RequestData->eigyoshoCode() < 9999) {
                     $eigyoshoCode = $tjf060RequestData->eigyoshoCode();
                 }
 
