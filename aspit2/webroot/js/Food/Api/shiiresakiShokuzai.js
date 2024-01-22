@@ -186,14 +186,14 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
         //帳合先セレクト用
         if ($("#searchShiiresakiShokuzai_choaisaki").is("select")) {
             var shiiresakiChoaisakiCriteriaFactory = function () {
-                var xData = {"kigyoCode": 0, "tenpoCode": 0, "isSelectboxChoai": 1};
+                var xData = {"kigyoCode": 0, "tenpoCode": 0};
                 if (searchShiiresakiShokuzai_criteriaForm) {
                     xData["kigyoCode"] = searchShiiresakiShokuzai_criteriaForm.kigyoCode.value;
                     xData["tenpoCode"] = searchShiiresakiShokuzai_criteriaForm.tenpoCode.value;
                 }
                 return xData;
             };
-            _dfd_choaisaki = aspit.createSelectboxDeferred("shiiresaki", "#searchShiiresakiShokuzai_choaisaki", "code", "name", shiiresakiChoaisakiCriteriaFactory, "0", false, [
+            _dfd_choaisaki = aspit.createSelectboxDeferred("choaisaki", "#searchShiiresakiShokuzai_choaisaki", "code", "name", shiiresakiChoaisakiCriteriaFactory, "0", false, [
                 {value: "0", text: "選択無し"}
                 , {value: "-1", text: "帳合先無し"}
             ]);
