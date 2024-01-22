@@ -417,7 +417,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
             </div>
         </div>
         <table id="criteriaTabTable_pits" class="criteria-table">
-            <?php /* ※ 実装は商品情報タブ（ITF、画像）と同様 + 各要素のIDに 'pits_' を付与する。 */ ?>
+            <?php /* ※ 実装は商品情報タブ（ITF、画像）と同様 + 各要素のIDに 'PITS_' を付与する。 */ ?>
             <?php
             $idPrefix = 'PITS_';
             //・商品情報を基準にする
