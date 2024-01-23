@@ -846,6 +846,7 @@ function asOnClick_enableImage(vObj) {
         return (vJson) => {
             asToggle_categoryToggleIcon(vCategory);
             asToggle_categoryGroup(vCategory, true);
+            asToggle_categoryImageAsLinkPits(vCategory, true);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         };
@@ -874,6 +875,7 @@ function asOnClick_disableImage(vObj) {
         return (vJson) => {
             asToggle_categoryToggleIcon(vCategory);
             asToggle_categoryGroup(vCategory, false);
+            asToggle_categoryImageAsLinkPits(vCategory, false);
             //・画像を非表示
             as_showFdbImage((vCategory + "_1"), false); //添付ファイル１（画像ファイル）
             as_showFdbImage((vCategory + "_2"), false); //添付ファイル２
@@ -905,20 +907,13 @@ function asResetImageKubun(vCategory) {
  * 画像情報：カテゴリ開閉ボタン表示切替処理。
  *
  * @param {string} vCategory 対象カテゴリキー
- * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
-function asToggle_categoryToggleIcon(vCategory, vFlg) {
+function asToggle_categoryToggleIcon(vCategory) {
     const $enableButton = $("#actionEnableImage_" + vCategory);
     const $disableButton = $("#actionDisableImage_" + vCategory);
     const $toggleIcon = $enableButton.closest("tr").find(".category-toggle-button");
-    const $exist = $("#hidExistImage_" + vCategory);
-    let xSwitch;
-    if (typeof vFlg === "boolean") {
-        xSwitch = vFlg;
-    } else {
-        xSwitch = $enableButton.hasClass("display-none");
-    }
-    if (xSwitch) {
+    const $exist = $("#hidExistImage_" + vCategory.replace(/^fdbPits_/, ""));
+    if ($enableButton.hasClass("display-none")) {
         //登録ボタンを表示し、更新対象から外す
         $enableButton.removeClass("display-none");
         $disableButton.addClass("display-none");
@@ -931,6 +926,42 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
         $toggleIcon.removeClass("display-none");
         $exist.val("1");
     }
+}
+
+/**
+ * 画像情報：PITS標準項目タブ連動処理。
+ *
+ * @param {string} vCategory 対象カテゴリキー
+ * @param {boolean} vFlg カテゴリ開閉　true:開く、false:閉じる
+ */
+function asToggle_categoryImageAsLinkPits(vCategory, vFlg) {
+    //・登録ボタン、削除ボタン、カテゴリ開閉ボタンの表示制御
+    let xTarget;
+    let $enableButton;
+    let $disableButton;
+    let $toggleIcon;
+
+    //表示制御の対象はもう片方の画像情報
+    if (!vCategory.indexOf("fdbPits_")) {
+        xTarget = vCategory.replace(/^fdbPits_/, "");
+    } else {
+        xTarget = "fdbPits_" + vCategory;
+    }
+    $enableButton = $("#actionEnableImage_" + xTarget);
+    $disableButton = $("#actionDisableImage_" + xTarget);
+    $toggleIcon = $enableButton.closest("tr").find(".category-toggle-button");
+    if ($enableButton.hasClass("display-none")) {
+        $enableButton.removeClass("display-none");
+        $disableButton.addClass("display-none");
+        $toggleIcon.addClass("display-none");
+    } else {
+        $enableButton.addClass("display-none");
+        $disableButton.removeClass("display-none");
+        $toggleIcon.removeClass("display-none");
+    }
+
+    //・カテゴリ開閉処理
+    asToggle_categoryGroup(xTarget, vFlg);
 }
 
 //endregion
