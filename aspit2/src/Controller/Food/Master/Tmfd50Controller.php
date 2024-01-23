@@ -27,6 +27,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
+ * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264） by 阿部
  */
 class Tmfd50Controller extends BaseAspitMasterController
 {
@@ -80,6 +81,8 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfd50', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_TENPO', 'tmfd50', 'loadLayerChoiceTenpo');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER_TENPO', 'tmfd50', 'loadLayerFcKanriMasterTenpo');
             $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_SHIIRESAKI', 'tmfd50', 'loadLayerChoiceShiiresaki');
             $this->addJsUrlParameter('URL_GET_SETTING_LIST', 'tmfd50', 'getSettingList');
 
@@ -164,26 +167,26 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
-                'seikyuMotoInfoCheckbox1' => '0',
-                'seikyuMotoInfoCheckbox2' => '0',
-                'seikyuMotoInfoCheckbox3' => '0',
-                'paymentDayRadio'         => '0',
-                'outputType'              => '1',
-                'taxCalculateMethod'      => '1',
-                'hasuShori'               => '1',
-                'taxCalculateUnit'        => '1',
-                'sumHasuDigit'            => '1',
-                'sumHasuShori'            => '1',
-                'sumOutputUnit_date'            => '0',
-                'sumOutputUnit_shiiresaki'            => '0',
-                'sumOutputUnit_tenpo'            => '0',
-                'pageBreak_shiiresaki'            => '0',
-                'pageBreak_tenpo'            => '0',
-                'pageBreak_total'            => '0',
+                'seikyuMotoInfoCheckbox1'  => '0',
+                'seikyuMotoInfoCheckbox2'  => '0',
+                'seikyuMotoInfoCheckbox3'  => '0',
+                'paymentDayRadio'          => '0',
+                'outputType'               => '1',
+                'taxCalculateMethod'       => '1',
+                'hasuShori'                => '1',
+                'taxCalculateUnit'         => '1',
+                'sumHasuDigit'             => '1',
+                'sumHasuShori'             => '1',
+                'sumOutputUnit_date'       => '0',
+                'sumOutputUnit_shiiresaki' => '0',
+                'sumOutputUnit_tenpo'      => '0',
+                'pageBreak_shiiresaki'     => '0',
+                'pageBreak_tenpo'          => '0',
+                'pageBreak_total'          => '0',
                 'headerDisplay'            => '1',
-                'royaltyUriage'           => '0',
-                'royaltyHasuDigit'        => '1',
-                'royaltyHasuShori'        => '1',
+                'royaltyUriage'            => '0',
+                'royaltyHasuDigit'         => '1',
+                'royaltyHasuShori'         => '1',
             ];
         $dao = new Tmfd50Dao($this);
 
@@ -273,6 +276,52 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'fcSeeKigyoName', 'fcKanriList', 'fcSeikyuSettingList', 'shiiresakiOptions', 'selectedOptions'));
+    }
+
+    /**
+     * 店舗一覧レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerChoiceTenpo で呼ばれる。
+     */
+    public function loadLayerChoiceTenpo()
+    {
+        $this->logger->operation('店舗一覧レイヤHTML読み込み処理');
+        $this->logger->debug('Tmfd50Controller->loadLayerChoiceTenpo：店舗一覧レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + [
+                'page'           => '1',
+                'limit'          => '',
+                'fcSeeKigyoCode' => '0',
+            ];
+        $dao = new Tmfd50Dao($this);
+        $pagingData = new PagingItem();
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+
+        try {
+            $this->logger->debug('Tmfd50Controller->loadMeisai：[M_店舗]のレコードを取得');
+            $pagingData = $dao->selectTenpoList($fcSeeKigyoCode, $pagingData);
+
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+
+            //TODO-------
+            //・初回は１ページ目を表示
+            //更新処理後の再表示の場合、ページを維持する。
+            $pagingData->limit = ($requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit']);
+            $pagingData->page = (int)$requestData['page'];
+            //TODO-------
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfd50Controller->loadLayerChoiceShiiresaki：店舗一覧レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'pagingData'));
     }
 
     /**
