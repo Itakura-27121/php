@@ -12,6 +12,7 @@
 /*global isKigyo: false */
 /*global isChoai: false */
 /*global URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO: false */
+/*global userEigyosho: false */
 
 /**
  * 「出荷確定一覧」画面用JavaScriptファイル
@@ -243,7 +244,7 @@ function afOnloadOnce() { // jshint ignore:line
     var $eigyosho = $("#eigyosho");
     if ($eigyosho.length) {
         const eigyoshoCriteriaFactory = () => {
-            return {"appendZeroValue": "1", "append9999All": "1", "isChoai": isChoai ? 1 : 0};
+            return {"appendZeroValue": "1", "append9999All": "1", "isChoai": isChoai ? 1 : 0, "defaultValue": userEigyosho};
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
     }

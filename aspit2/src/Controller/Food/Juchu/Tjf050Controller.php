@@ -141,6 +141,7 @@ class Tjf050Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
             $this->addJsBoolParameter('isKigyo', $settingList['isKigyo']);
             $this->addJsUrlParameter('URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO', 'tjf050', 'getJuchuShiiresakiJuchuEigyosho');
+            $this->addJsStringParameter('userEigyosho', $settingList['existHacchuGroup'] ? $this->getAspitSession()->logonBrcCode() : '');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear'));
