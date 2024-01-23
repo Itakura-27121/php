@@ -357,7 +357,7 @@ class Fmf020FdbData
         //・PITS標準項目以外の特定項目を指定（カテゴリCD => [項目連番]）
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                $list = ['1' => [16, 18, 26, 55, 56], '11' => [90, 95], '15' => [500, 501]];
+                $list = ['1' => [16, 18, 26, 55, 56, 70, 593], '11' => [90, 95], '15' => [500, 501]];
                 break;
             case MasterKeyCode::IMAGE:
                 $list = ['G01' => [1], 'G12' => [1]];
@@ -511,7 +511,7 @@ class Fmf020FdbData
         //・必ず非活性になる項目
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 66, 69, 70, 91, 92, 93, 109, 133, 340, 354]);
+                $disabled = in_array($number, [15, 54, 66, 69, 70, 91, 92, 93, 109, 133, 340, 354, 593]);
                 break;
             case MasterKeyCode::ITF:
                 $disabled = in_array($number, [8, 86, 87, 92]);

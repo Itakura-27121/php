@@ -2056,7 +2056,6 @@ SQL;
             case 'M_FDB商品情報_商品基本他':
                 $columns = array_merge($columns, [
                     '[確認ﾕｰｻﾞID]',
-                    '[最新確認日付]',
                 ]);
                 //-- 承認前 → 通常 の場合、特定の項目追加
                 if (!$isHistory && $fromTableType === self::FDB_TABLE_TYPE_SHONIN && $toTableType === self::FDB_TABLE_TYPE_MAIN) {
