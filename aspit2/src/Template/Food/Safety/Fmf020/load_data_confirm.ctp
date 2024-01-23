@@ -342,9 +342,7 @@ use App\View\AspitFoodView;
                     <label class="fdb-cell-pits"></label>
                     <span>：&nbsp;&nbsp; PITS標準項目</span>
                 </div>
-                <div id="actionResetCriteria_pits" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
+                <div></div>
             </div>
             <table id="criteriaTabTable_pits" class="criteria-table">
                 <?php /* ※ 実装は商品情報タブ（ITF、画像）と同様 + 各要素のIDに 'fdbPits_' を付与する。 */ ?>
@@ -404,133 +402,146 @@ use App\View\AspitFoodView;
                 <?php endforeach; ?>
                 <?php /* ■ 商品情報のPITS標準項目・ココマデ */ ?>
                 <?php /* ■ ITF情報のPITS標準項目・ココカラ */ ?>
-                <?php foreach ($fdbItf->getCategoryList() as $category): ?>
-                    <?php
-                    $categoryKey = $idPrefix . $category['categoryKey'];
-                    // グループヘッダタイトル
-                    $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                    ?>
-                    <?php foreach ($fdbItf->getTabColumnListByPits($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                        <?php if ($groupContents > ''): ?>
-                            <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                                <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
-                                    <?= h($groupContents) ?>
-                                    <div class="header-sticky-area">
-                                        <div class="category-toggle-button image-button">
-                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
-                                        </div>
-                                    </div>
-                                    <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                <?php if ($fdbItf->isShowFdbData()): ?>
+                    <tr class="category-group-header">
+                        <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
+                            <?= h($fdbItf->getFixedHeaderTitle()) ?>
+                        </td>
+                    </tr>
+                    <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
+                        <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                            <tr class="category-group-column">
+                                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                                    <?= h($item['表示用項目名']); ?>
+                                    <input type="hidden" class="id" value="">
+                                    <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
+                                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?php //表示項目絞り込み用のhidden ?>
+                                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                                 </td>
+                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
+                                    <?php if (count($itfCodeList) > 1): ?>
+                                        <?php /* ITFコード：セレクト表示 */ ?>
+                                        <div>
+                                            <?= $this->AspitFood->select($idPrefix . 'itfCodeList', $itfCodeList); ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <?php /* ITFコード：単一ラベル表示 */ ?>
+                                        <div><?= $fdbItf->getSpan($item, $idPrefix) ?></div>
+                                    <?php endif; ?>
+                                </td>
+                                <?php if ($isExistMaster): ?>
+                                    <td class="fdb-cell-master">
+                                        <div><?= $fdbItf->getSpan($item, $idPrefix, true) ?></div>
+                                    </td>
+                                <?php endif; ?>
                             </tr>
                         <?php endif; ?>
-                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                            <td class="<?= h($item['PITS標準項目'] ? 'criteria-cell-label-pits' : 'criteria-cell-label') ?> <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                                <?= h($item['表示用項目名']); ?>
-                                <input type="hidden" class="id" value="">
-                                <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
-                                <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                <?php //表示項目絞り込み用のhidden ?>
-                                <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
-                            </td>
-                            <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
-                                <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $fdbItf->getSpan($item, $idPrefix) ?></div>
-                            </td>
-                            <?php if ($isExistMaster): ?>
-                                <td class="fdb-cell-master">
-                                    <div><?= $fdbItf->getSpan($item, $idPrefix, true) ?></div>
-                                </td>
+                    <?php endforeach; ?>
+                    <?php foreach ($fdbItf->getCategoryList() as $category): ?>
+                        <?php
+                        $categoryKey = $idPrefix . $category['categoryKey'];
+                        // グループヘッダタイトル
+                        $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
+                        ?>
+                        <?php foreach ($fdbItf->getTabColumnListByPits($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                            <?php if ($groupContents > ''): ?>
+                                <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
+                                    <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
+                                        <?= h($groupContents) ?>
+                                        <div class="header-sticky-area">
+                                            <div class="category-toggle-button image-button">
+                                                <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                    </td>
+                                </tr>
                             <?php endif; ?>
-                        </tr>
+                            <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                                <td class="<?= h($item['PITS標準項目'] ? 'criteria-cell-label-pits' : 'criteria-cell-label') ?> <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                                    <?= h($item['表示用項目名']); ?>
+                                    <input type="hidden" class="id" value="">
+                                    <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
+                                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?php //表示項目絞り込み用のhidden ?>
+                                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                                </td>
+                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
+                                    <?php /* 通常：単一ラベル表示 */ ?>
+                                    <div><?= $fdbItf->getSpan($item, $idPrefix) ?></div>
+                                </td>
+                                <?php if ($isExistMaster): ?>
+                                    <td class="fdb-cell-master">
+                                        <div><?= $fdbItf->getSpan($item, $idPrefix, true) ?></div>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                            <?php
+                            $groupContents = '';
+                            ?>
+                        <?php endforeach; ?>
                         <?php
                         $groupContents = '';
                         ?>
                     <?php endforeach; ?>
-                    <?php
-                    $groupContents = '';
-                    ?>
-                <?php endforeach; ?>
+                <?php endif; ?>
                 <?php /* ■ ITF情報のPITS標準項目・ココマデ */ ?>
                 <?php /* ■ 画像情報のPITS標準項目・ココカラ */ ?>
-                <?php foreach ($fdbImage->getCategoryList() as $category): ?>
-                    <?php
-                    $categoryKey = $idPrefix . $category['categoryKey'];
-                    // グループヘッダタイトル
-                    $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                    ?>
-                    <?php foreach ($fdbImage->getTabColumnListByPits($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                        <?php if ($groupContents > ''): ?>
-                            <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                                <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
-                                    <?= h($groupContents) ?>
-                                    <div class="header-sticky-area">
-                                        <div class="category-toggle-button image-button">
-                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                <?php if ($fdbImage->isShowFdbData()): ?>
+                    <?php foreach ($fdbImage->getCategoryList() as $category): ?>
+                        <?php
+                        $categoryKey = $idPrefix . $category['categoryKey'];
+                        // グループヘッダタイトル
+                        $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
+                        ?>
+                        <?php foreach ($fdbImage->getTabColumnListByPits($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                            <?php if ($groupContents > ''): ?>
+                                <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
+                                    <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
+                                        <?= h($groupContents) ?>
+                                        <div class="header-sticky-area">
+                                            <div class="category-toggle-button image-button">
+                                                <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                        <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                            <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                                    <?= h($item['表示用項目名']); ?>
+                                    <input type="hidden" class="id" value="">
+                                    <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
+                                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?php //表示項目絞り込み用のhidden ?>
+                                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                                 </td>
-                            </tr>
-                        <?php endif; ?>
-                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                                <?= h($item['表示用項目名']); ?>
-                                <input type="hidden" class="id" value="">
-                                <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
-                                <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                <?php //表示項目絞り込み用のhidden ?>
-                                <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                            </td>
 
-                            <?php
-                            //画像取得用
-                            $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey']);
-                            ?>
-                            <?php if (!empty($imageInfo)): ?>
-                                <?php /* ファイルの表示 */ ?>
-                                <td>
-                                    <?php if ($imageInfo['exist']): ?>
-                                        <div class="fdb-image-area flexbox-flex-start">
-                                            <?php if ($imageInfo['tableType'] === '3'): ?>
-                                                <?= $this->AspitFood->fdbImageWork($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                            <?php elseif ($imageInfo['tableType'] === '4'): ?>
-                                                <?= $this->AspitFood->fdbImageTemp($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                            <?php elseif ($imageInfo['tableType'] === '5'): ?>
-                                                <?= $this->AspitFood->fdbImageUnapproved($imageInfo['approvedRequestId'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                            <?php elseif ($imageInfo['tableType'] === '2'): ?>
-                                                <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                            <?php else: ?>
-                                                <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                            <?php endif; ?>
-                                            <span class="link-text download-fdb-file"
-                                                  data-create-date-time="<?= h($imageInfo['createDateTime']) ?>"
-                                                  data-approved-request-id="<?= h($imageInfo['approvedRequestId']) ?>"
-                                                  data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
-                                                  data-kigyo-code="<?= h($imageInfo['kigyoCode']) ?>"
-                                                  data-maker-code="<?= h($imageInfo['makerCode']) ?>"
-                                                  data-maker-private-code="<?= h($imageInfo['makerPrivateCode']) ?>"
-                                                  data-common-shohin-code="<?= h($imageInfo['commonShohinCode']) ?>"
-                                                  data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
-                                                  data-file-code="<?= h($imageInfo['fileCode']) ?>"
-                                                  data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-                                <?php if ($isExistMaster): ?>
-                                    <?php
-                                    //画像取得用（マスタ）
-                                    $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey'], true);
-                                    ?>
-                                    <td class="fdb-cell-master">
+                                <?php
+                                //画像取得用
+                                $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey']);
+                                ?>
+                                <?php if (!empty($imageInfo)): ?>
+                                    <?php /* ファイルの表示 */ ?>
+                                    <td>
                                         <?php if ($imageInfo['exist']): ?>
                                             <div class="fdb-image-area flexbox-flex-start">
-                                                <?php if ($imageInfo['tableType'] === '2'): ?>
+                                                <?php if ($imageInfo['tableType'] === '3'): ?>
+                                                    <?= $this->AspitFood->fdbImageWork($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                <?php elseif ($imageInfo['tableType'] === '4'): ?>
+                                                    <?= $this->AspitFood->fdbImageTemp($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                <?php elseif ($imageInfo['tableType'] === '5'): ?>
+                                                    <?= $this->AspitFood->fdbImageUnapproved($imageInfo['approvedRequestId'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                <?php elseif ($imageInfo['tableType'] === '2'): ?>
                                                     <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
                                                 <?php else: ?>
                                                     <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
                                                 <?php endif; ?>
                                                 <span class="link-text download-fdb-file"
+                                                      data-create-date-time="<?= h($imageInfo['createDateTime']) ?>"
+                                                      data-approved-request-id="<?= h($imageInfo['approvedRequestId']) ?>"
                                                       data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
                                                       data-kigyo-code="<?= h($imageInfo['kigyoCode']) ?>"
                                                       data-maker-code="<?= h($imageInfo['makerCode']) ?>"
@@ -542,28 +553,54 @@ use App\View\AspitFoodView;
                                             </div>
                                         <?php endif; ?>
                                     </td>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <?php /* FDB画像情報の表示 */ ?>
-                                <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
-                                    <?php /* 通常：単一ラベル表示 */ ?>
-                                    <div><?= $fdbImage->getSpan($item, $idPrefix) ?></div>
-                                </td>
-                                <?php if ($isExistMaster): ?>
-                                    <td class="fdb-cell-master">
-                                        <div><?= $fdbImage->getSpan($item, $idPrefix, true) ?></div>
+                                    <?php if ($isExistMaster): ?>
+                                        <?php
+                                        //画像取得用（マスタ）
+                                        $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey'], true);
+                                        ?>
+                                        <td class="fdb-cell-master">
+                                            <?php if ($imageInfo['exist']): ?>
+                                                <div class="fdb-image-area flexbox-flex-start">
+                                                    <?php if ($imageInfo['tableType'] === '2'): ?>
+                                                        <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                    <?php else: ?>
+                                                        <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                    <?php endif; ?>
+                                                    <span class="link-text download-fdb-file"
+                                                          data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
+                                                          data-kigyo-code="<?= h($imageInfo['kigyoCode']) ?>"
+                                                          data-maker-code="<?= h($imageInfo['makerCode']) ?>"
+                                                          data-maker-private-code="<?= h($imageInfo['makerPrivateCode']) ?>"
+                                                          data-common-shohin-code="<?= h($imageInfo['commonShohinCode']) ?>"
+                                                          data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
+                                                          data-file-code="<?= h($imageInfo['fileCode']) ?>"
+                                                          data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
+                                                </div>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <?php /* FDB画像情報の表示 */ ?>
+                                    <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
+                                        <?php /* 通常：単一ラベル表示 */ ?>
+                                        <div><?= $fdbImage->getSpan($item, $idPrefix) ?></div>
                                     </td>
+                                    <?php if ($isExistMaster): ?>
+                                        <td class="fdb-cell-master">
+                                            <div><?= $fdbImage->getSpan($item, $idPrefix, true) ?></div>
+                                        </td>
+                                    <?php endif; ?>
                                 <?php endif; ?>
-                            <?php endif; ?>
-                        </tr>
+                            </tr>
+                            <?php
+                            $groupContents = '';
+                            ?>
+                        <?php endforeach; ?>
                         <?php
                         $groupContents = '';
                         ?>
                     <?php endforeach; ?>
-                    <?php
-                    $groupContents = '';
-                    ?>
-                <?php endforeach; ?>
+                <?php endif; ?>
                 <?php /* ■ 画像情報のPITS標準項目・ココマデ */ ?>
             </table>
         </div>

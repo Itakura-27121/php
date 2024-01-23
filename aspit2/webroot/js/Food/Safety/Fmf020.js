@@ -279,14 +279,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //表示項目の絞り込み：選択した内容で表示項目を絞り込む
                 asOnClick_filterColumns();
                 break;
-            case "actionAddItf":
-                //ITF･新規追加
-                asOnClick_addItf();
-                break;
-            case "actionDeleteItf":
-                //表示ITF削除
-                asOnClick_deleteItf();
-                break;
             case "actionAddUchiwake":
                 //内訳･新規追加
                 asOnClick_addUchiwake();
@@ -364,10 +356,17 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             $obj = $("#" + this.id.replace(/^fdbInput_/, "fdbPits_"));
         }
-        if ($obj.length) {
+        if ($obj.length && !$(this).is($obj)) {
             $obj.val(this.value);
             asOnChange_nengappi($obj[0]);
         }
+    });
+    //PITS標準項目：ITFコードセレクト
+    $(document).on("change", "#fdbPits_itfCodeList", function () {
+        //ITF情報のITFコードセレクトに複写し発火。
+        const $obj = $("#itfCodeList");
+        $obj.val(this.value);
+        $obj.change();
     });
     //カテゴリ開閉
     $(document).on("click", "#criteriaTabArea_loadData .category-group-header", function () {
@@ -394,7 +393,15 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#shoninRouteCode", function () {
         asOnChange_shoninRouteCodeList();
     });
-    //ITFコードセレクト
+    //ITF情報：ITF追加
+    $(document).on("click", ".action-add-itf", function () {
+        asOnClick_addItf();
+    });
+    //ITF情報：ITF削除
+    $(document).on("click", ".action-delete-itf", function () {
+        asOnClick_deleteItf();
+    });
+    //ITF情報：ITFコードセレクト
     $(document).on("change", "#itfCodeList", function () {
         asOnChange_itfCodeList();
     });
@@ -846,6 +853,7 @@ function asOnClick_enableImage(vObj) {
         return (vJson) => {
             asToggle_categoryToggleIcon(vCategory);
             asToggle_categoryGroup(vCategory, true);
+            asToggle_categoryImageAsLinkPits(vCategory, true);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         };
@@ -874,6 +882,7 @@ function asOnClick_disableImage(vObj) {
         return (vJson) => {
             asToggle_categoryToggleIcon(vCategory);
             asToggle_categoryGroup(vCategory, false);
+            asToggle_categoryImageAsLinkPits(vCategory, false);
             //・画像を非表示
             as_showFdbImage((vCategory + "_1"), false); //添付ファイル１（画像ファイル）
             as_showFdbImage((vCategory + "_2"), false); //添付ファイル２
@@ -905,20 +914,13 @@ function asResetImageKubun(vCategory) {
  * 画像情報：カテゴリ開閉ボタン表示切替処理。
  *
  * @param {string} vCategory 対象カテゴリキー
- * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
-function asToggle_categoryToggleIcon(vCategory, vFlg) {
+function asToggle_categoryToggleIcon(vCategory) {
     const $enableButton = $("#actionEnableImage_" + vCategory);
     const $disableButton = $("#actionDisableImage_" + vCategory);
     const $toggleIcon = $enableButton.closest("tr").find(".category-toggle-button");
-    const $exist = $("#hidExistImage_" + vCategory);
-    let xSwitch;
-    if (typeof vFlg === "boolean") {
-        xSwitch = vFlg;
-    } else {
-        xSwitch = $enableButton.hasClass("display-none");
-    }
-    if (xSwitch) {
+    const $exist = $("#hidExistImage_" + vCategory.replace(/^fdbPits_/, ""));
+    if ($enableButton.hasClass("display-none")) {
         //登録ボタンを表示し、更新対象から外す
         $enableButton.removeClass("display-none");
         $disableButton.addClass("display-none");
@@ -931,6 +933,42 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
         $toggleIcon.removeClass("display-none");
         $exist.val("1");
     }
+}
+
+/**
+ * 画像情報：PITS標準項目タブ連動処理。
+ *
+ * @param {string} vCategory 対象カテゴリキー
+ * @param {boolean} vFlg カテゴリ開閉　true:開く、false:閉じる
+ */
+function asToggle_categoryImageAsLinkPits(vCategory, vFlg) {
+    //・登録ボタン、削除ボタン、カテゴリ開閉ボタンの表示制御
+    let xTarget;
+    let $enableButton;
+    let $disableButton;
+    let $toggleIcon;
+
+    //表示制御の対象はもう片方の画像情報
+    if (!vCategory.indexOf("fdbPits_")) {
+        xTarget = vCategory.replace(/^fdbPits_/, "");
+    } else {
+        xTarget = "fdbPits_" + vCategory;
+    }
+    $enableButton = $("#actionEnableImage_" + xTarget);
+    $disableButton = $("#actionDisableImage_" + xTarget);
+    $toggleIcon = $enableButton.closest("tr").find(".category-toggle-button");
+    if ($enableButton.hasClass("display-none")) {
+        $enableButton.removeClass("display-none");
+        $disableButton.addClass("display-none");
+        $toggleIcon.addClass("display-none");
+    } else {
+        $enableButton.addClass("display-none");
+        $disableButton.removeClass("display-none");
+        $toggleIcon.removeClass("display-none");
+    }
+
+    //・カテゴリ開閉処理
+    asToggle_categoryGroup(xTarget, vFlg);
 }
 
 //endregion
@@ -1124,6 +1162,9 @@ function asOnClick_addItf() {
             as_controlSelectbox($select, vJson.itfCodeList);
             //・選択したITFコードを削除対象にする
             $("#hidDeleteItfCode").val($select.val());
+            //PTIS標準項目タブ内も連動
+            as_controlSelectbox($("#fdbPits_itfCodeList"), vJson.itfCodeList);
+
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         };
@@ -1151,6 +1192,8 @@ function asOnClick_deleteItf() {
             //・追加したITFコードをセレクトから削除する
             const $select = $("#itfCodeList");
             as_controlSelectbox($select, vJson.itfCodeList);
+            //PTIS標準項目タブ内も連動
+            as_controlSelectbox($("#fdbPits_itfCodeList"), vJson.itfCodeList);
 
             if ($select.children().length > 0) {
                 //・ITFコードセレクト変更
@@ -1180,6 +1223,7 @@ function asOnChange_itfCodeList() {
     const _undoItfCodeList = (($hidItfCode) => {
         return () => {
             $("#itfCodeList").val($hidItfCode.val());
+            $("#fdbPits_itfCodeList").val($hidItfCode.val());
         };
     })($hidItfCode);
 
@@ -1226,14 +1270,37 @@ function as_changeItfCodeList() {
     //・ITF情報のエラークラスを削除
     $("#criteriaFixedTable_itf td, #criteriaTabTable_itf td").removeClass("fdb-cell-error");
 
+    const $itfCodeList = $("#itfCodeList");
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
-        {"name": "itfCode", "value": $("#itfCodeList").val()},
+        {"name": "itfCode", "value": $itfCodeList.val()},
     ];
-    dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null)).then(() => {
-        //・選択したITFコードを削除対象にする
-        $("#hidDeleteItfCode").val($("#itfCodeList").val());
-    });
+
+    dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null)).then((($itfCodeList) => {
+        return () => {
+            //・選択したITFコードを削除対象にする
+            $("#hidDeleteItfCode").val($itfCodeList.val());
+            //・ITF情報全てに変更イベントを発火（PITS標準項目タブ連動）
+            $("#fdbPits_1_0_1").val($itfCodeList.val());
+            $("#fdbPits_itfCodeList").val($itfCodeList.val());
+            $("#criteriaTabTable_itf").find("input, select, textarea, span").each((index, elem) => {
+                const $elem = $(elem);
+                let $obj;
+                if ($elem.is("span")) {
+                    if (!elem.id.indexOf("fdbPits_")) {
+                        $obj = $("#" + elem.id.replace(/^fdbPits_/, "fdbSpan_"));
+                    } else {
+                        $obj = $("#" + elem.id.replace(/^fdbSpan_/, "fdbPits_"));
+                    }
+                    if ($obj.length && !$elem.is($obj)) {
+                        $obj.text($elem.text());
+                    }
+                } else {
+                    $elem.change();
+                }
+            });
+        };
+    })($itfCodeList));
 }
 
 //endregion
@@ -2286,7 +2353,7 @@ function asInitialize_loadData_success() {
     //・ステップ領域の初期化
     asInitialize_stepContainer();
     //・タブの指定：商品情報
-    asSwitch_loadData_tab("shohin");
+    asSwitch_loadData_tab("pits");
     //・カテゴリ折り畳みの初期化
     asInitialize_categoryGroup();
     //・カレンダーオブジェクトの初期化
