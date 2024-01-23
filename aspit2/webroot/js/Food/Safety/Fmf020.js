@@ -356,6 +356,19 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
+    //PITS標準項目タブの連動
+    $(document).on("change", "#inputForm input, #inputForm select, #inputForm textarea", function () {
+        let $obj;
+        if (!this.id.indexOf("fdbPits_")) {
+            $obj = $("#" + this.id.replace(/^fdbPits_/, "fdbInput_"));
+        } else {
+            $obj = $("#" + this.id.replace(/^fdbInput_/, "fdbPits_"));
+        }
+        if ($obj.length) {
+            $obj.val(this.value);
+            asOnChange_nengappi($obj[0]);
+        }
+    });
     //カテゴリ開閉
     $(document).on("click", "#criteriaTabArea_loadData .category-group-header", function () {
         const xCategory = $(this).find(".category-unique-key").val();
@@ -2417,7 +2430,7 @@ function asInitialize_categoryGroup() {
     asControl_filterColumns();
     //・カテゴリ開閉による表示制御
     af_categoryUniqueKeys($("#criteriaTabTable_pits")).forEach((xKey) => {
-        if (!xKey.indexOf("PITS_" + MASTER_KEY_CODE_IMAGE)) {
+        if (!xKey.indexOf("fdbPits_" + MASTER_KEY_CODE_IMAGE)) {
             asToggle_categoryGroup(xKey, false);
         } else {
             asToggle_categoryGroup(xKey, true);
@@ -2455,7 +2468,13 @@ function asInitialize_calender() {
             $("#img_" + xIdPrefix + "_calender").toggleClass("display-none");
             $("#img_" + xIdPrefix + "_calender_off").toggleClass("display-none");
         }
-        const xDateObj = aspit.getDateObj(xIdPrefix, $elem.data("name"));
+        const xChoiceCallback = function (vFieldPrefix, vDate) {
+            //・PITS標準項目タブ内にも反映させるため、年月日それぞれイベント発火。
+            $("#" + vFieldPrefix + "_Y").change();
+            $("#" + vFieldPrefix + "_M").change();
+            $("#" + vFieldPrefix + "_D").change();
+        };
+        const xDateObj = aspit.getDateObj(xIdPrefix, $elem.data("name"), null, null, null, null, null, null, xChoiceCallback);
         xDateObj.setWeekName();
         dateObjList.push(xDateObj);
     });

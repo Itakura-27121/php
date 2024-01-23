@@ -123,11 +123,12 @@ HTML;
     /**
      * inputFormに含まれる名称かどうか判定
      *
-     *・checkFilter_  ：絞り込み表示項目のチェック
-     *・fdbInput_     ：入力画面のinput要素
-     *・fdbSelect_    ：確認画面のselect要素
-     *・tempLoad_     ：一時保存データ読込画面で読込ボタン押下時のパラメータ
-     *・hidExistImage_：登録済みの画像区分を更新対象に含める
+     *・checkFilter_   ：絞り込み表示項目のチェック
+     *・fdbInput_      ：入力画面のinput要素
+     *・fdbSelect_     ：確認画面のselect要素
+     *・fdbPits_       ：PITS標準項目タブ内要素
+     *・tempLoad_      ：一時保存データ読込画面で読込ボタン押下時のパラメータ
+     *・hidExistImage_ ：登録済みの画像区分を更新対象に含める
      *
      * @param string $name パラメータ名
      * @return bool true:inputFormに含まれる／false:含まれない
@@ -138,7 +139,7 @@ HTML;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['checkFilter_', 'fdbInput_', 'fdbSelect_', 'tempLoad_', 'hidExistImage_'];
+        $prefixList = ['checkFilter_', 'fdbInput_', 'fdbSelect_', 'fdbPits_', 'tempLoad_', 'hidExistImage_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

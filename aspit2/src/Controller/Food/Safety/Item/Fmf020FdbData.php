@@ -831,12 +831,12 @@ class Fmf020FdbData
      */
     public function getSpan(array $column, string $idPrefix = '', bool $isMaster = false): string
     {
-        $fieldName = $idPrefix;
-
-        if ($isMaster) {
-            $fieldName .= "fdbSpanMaster_{$column['numberKey']}";
+        $key = $column['numberKey'];
+        //・要素ID：span要素
+        if ($idPrefix) {
+            $fieldName = $idPrefix . ($isMaster ? 'master_' : '') . $key;
         } else {
-            $fieldName .= "fdbSpan_{$column['numberKey']}";
+            $fieldName = 'fdbSpan_' . ($isMaster ? 'master_' : '') . $key;
         }
         $label = lfToBr(h($this->getDataLabel($column, $isMaster)));
         return <<<HTML
