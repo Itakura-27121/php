@@ -8,6 +8,7 @@ use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Enum\UserType;
+use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
@@ -31,7 +32,6 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $settingList
- * @var string        $userEigyosho
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
@@ -403,7 +403,8 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?php if ($settingList['existHacchuGroup']): ?>
-    <input type="hidden" name="userEigyosho" value="<?= h($userEigyosho) ?>"/>
+    <?php $aspitSession = new AspitSession($this->request->session()); ?>
+    <input type="hidden" name="userEigyosho" value="<?= $aspitSession->workBrcCode() ?>"/>
 <?php endif; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
