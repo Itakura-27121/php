@@ -42,7 +42,7 @@ use Cake\Http\Response;
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '23.12.1';
+    const REVISION = '23.12.1.a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -548,7 +548,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 } else {
                     $eigyoshoCode = $aspitSession->workBrcCode();
                 }
-                if ($tjf060RequestData->eigyoshoCode() !== '-1') {
+                if ($tjf060RequestData->eigyoshoCode() > -1 && $tjf060RequestData->eigyoshoCode() < 9999) {
                     $eigyoshoCode = $tjf060RequestData->eigyoshoCode();
                 }
 

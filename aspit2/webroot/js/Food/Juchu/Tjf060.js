@@ -3763,6 +3763,24 @@ function gotoTjf060(vDenpyoKubun) {
         if (REQUEST_DATA_IS_MODIFY) {
             //●訂正モード
             gotoTjf060Form.motoDenpyoNumber.value = REQUEST_DATA_DENPYO_NUMBER;
+            const $eigyosho = $("#eigyosho");
+            if ($eigyosho.length) {
+                gotoTjf060Form.eigyoshoCode.value = $eigyosho.val();
+            } else {
+                gotoTjf060Form.eigyoshoCode.value = "-1";
+            }
+            const $juchuShiiresaki = $("#juchuShiiresaki");
+            if ($juchuShiiresaki.length) {
+                gotoTjf060Form.juchuShiiresakiCode.value = $juchuShiiresaki.val();
+            } else {
+                gotoTjf060Form.juchuShiiresakiCode.value = "0";
+            }
+            const $juchuEigyosho = $("#juchuEigyosho");
+            if ($juchuEigyosho.length) {
+                gotoTjf060Form.juchuEigyoshoCode.value = $juchuEigyosho.val();
+            } else {
+                gotoTjf060Form.juchuEigyoshoCode.value = "-1";
+            }
         } else {
             //●登録モード
             //・セレクトボックス：納品日、売上日、ﾋﾟｯｷﾝｸﾞ日、使用日、企業名、店舗名、部門名、科目名、配送ﾊﾟﾀｰﾝ
