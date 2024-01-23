@@ -1264,6 +1264,10 @@ function as_changeItfCodeList() {
     dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null)).then(() => {
         //・選択したITFコードを削除対象にする
         $("#hidDeleteItfCode").val($("#itfCodeList").val());
+        //・ITF情報全てに変更イベントを発火（PITS標準項目タブ連動）
+        $("#criteriaTabTable_itf").find("input, select, textarea").each((index, elem) => {
+            $(elem).change();
+        });
     });
 }
 
