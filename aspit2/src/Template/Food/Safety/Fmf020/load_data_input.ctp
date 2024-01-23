@@ -184,18 +184,14 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                             //・ITFコード
                             $displayNone = count($itfCodeList) > 0 ? '' : 'display-none';
                             ?>
-                            <div id="actionAddItf"
-                                 class="input-additional-button text-button base-color-button">ITF追加
-                            </div>
+                            <div class="action-add-itf input-additional-button text-button base-color-button">ITF追加</div>
                             <div class="code-list-content <?= h($displayNone) ?>">
                                 <?= $this->AspitFood->select('itfCodeList', $itfCodeList, [
                                     'value' => $fdbItf->getData($item['numberKey']),
                                 ]); ?>
                             </div>
                             <div class="code-list-content <?= h($displayNone) ?>">
-                                <div id="actionDeleteItf"
-                                     class="input-additional-button text-button base-color-button">ITF削除
-                                </div>
+                                <div class="action-delete-itf input-additional-button text-button base-color-button">ITF削除</div>
                             </div>
                             <?= $this->AspitFood->hidden("hidDeleteItfCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
@@ -504,6 +500,50 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
             <?php endforeach; ?>
             <?php /* ■ 商品情報のPITS標準項目・ココマデ */ ?>
             <?php /* ■ ITF情報のPITS標準項目・ココカラ */ ?>
+            <tr class="category-group-header">
+                <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
+                    <?= h($fdbItf->getFixedHeaderTitle()) ?>
+                </td>
+            </tr>
+            <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
+                <?php if ($item['項目連番'] === '1'): ?>
+                    <?php
+                    //・ITFコード
+                    $displayNone = count($itfCodeList) > 0 ? '' : 'display-none';
+                    ?>
+                    <tr class="category-group-column">
+                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                            <div><?= h($item['表示用項目名']); ?></div>
+                            <?= $getRequiredIcon($item); ?>
+                            <input type="hidden" class="id" value="">
+                            <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
+                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                            <?php //表示項目絞り込み用のhidden ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                        </td>
+                        <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
+                            <div class="input-fdb-column flexbox-flex-start">
+                                <div><?= $getInput($fdbItf, $item, $idPrefix); ?></div>
+                                <div class="action-add-itf input-additional-button text-button base-color-button">ITF追加</div>
+                                <div class="code-list-content <?= h($displayNone) ?>">
+                                    <?= $this->AspitFood->select($idPrefix . 'itfCodeList', $itfCodeList, [
+                                        'value' => $fdbItf->getData($item['numberKey']),
+                                    ]); ?>
+                                </div>
+                                <div class="code-list-content <?= h($displayNone) ?>">
+                                    <div class="action-delete-itf input-additional-button text-button base-color-button">ITF削除</div>
+                                </div>
+                                <span><?= h($item['注釈']); ?></span>
+                            </div>
+                        </td>
+                        <?php if ($isExistMaster): ?>
+                            <td class="fdb-cell-master">
+                                <div><?= $fdbItf->getSpan($item, $idPrefix, true) ?></div>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endif; ?>
+            <?php endforeach; ?>
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
                 $categoryKey = $idPrefix . $category['categoryKey'];
