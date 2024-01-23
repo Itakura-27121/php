@@ -8,7 +8,6 @@ use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Enum\UserType;
-use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
@@ -402,10 +401,6 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php foreach ($settingList as $name => $value): ?>
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
-<?php if ($settingList['existHacchuGroup']): ?>
-    <?php $aspitSession = new AspitSession($this->request->session()); ?>
-    <input type="hidden" name="userEigyosho" value="<?= $aspitSession->workBrcCode() ?>"/>
-<?php endif; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
