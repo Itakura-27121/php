@@ -455,6 +455,7 @@ function afOnloadOnce() { // jshint ignore:line
                 const xKigyoCode = $kigyo.val();
                 return {
                     "isChoai": isChoai ? 1 : 0,
+                    "excludeUnavailable": 1,
                     "kigyoCode": xKigyoCode, "fixOnly": (xKigyoCode === "0"), "eigyoshoCode": $("#eigyosho").val()
                 };
             };
