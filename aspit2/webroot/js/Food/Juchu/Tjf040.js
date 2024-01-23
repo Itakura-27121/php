@@ -231,10 +231,11 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //営業所セレクト用
     var $eigyosho = $("#eigyosho");
+    const $userEigyosho = $("input[name='userEigyosho']").val();
     if ($eigyosho.length) {
         const eigyoshoCriteriaFactory = () => {
             return {
-                "appendZeroValue": "1", "append9999All": "1", "isChoai": isChoai ? 1 : 0
+                "appendZeroValue": "1", "append9999All": "1", "isChoai": isChoai ? 1 : 0, "defaultValue": $userEigyosho
             };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");

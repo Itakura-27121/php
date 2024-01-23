@@ -132,6 +132,9 @@ class Tjf040Dao extends JuchuDao
         //発注NO指定使用可否の取得
         $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
 
+        //発注グループ利用有無の取得
+        $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
+
         //営業所名セレクトボックス使用可否の取得
         $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 

@@ -32,6 +32,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @var string        $minYear
  * @var string        $maxYear
+ * @var string        $userEigyosho
  * @version Rev 19.3.25  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
@@ -392,6 +393,9 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php foreach ($settingList as $name => $value): ?>
     <input type="hidden" name="<?= h($name); ?>" value="<?= h($value); ?>"/>
 <?php endforeach; ?>
+<?php if ($settingList['existHacchuGroup']): ?>
+    <input type="hidden" name="userEigyosho" value="<?= h($userEigyosho) ?>"/>
+<?php endif; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
