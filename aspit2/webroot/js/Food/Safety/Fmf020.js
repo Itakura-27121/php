@@ -295,6 +295,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //公開設定：選択解除
                 asOnClick_uncheckAllPublish();
                 break;
+            case "actionResetCriteria_pits":
+                //PITS標準項目タブ入力リセット
+                asResetCriteriaAsPits();
+                break;
             case "actionResetCriteria_shohin":
                 //商品情報入力リセット
                 asResetCriteria(MASTER_KEY_CODE_SHOHIN);
@@ -632,36 +636,6 @@ function asHideCommandList() {
  * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
  */
 function asResetCriteria(vMasterKeyCode) {
-
-    /**
-     * デフォルト値を設定
-     * @param {string} vKey input要素キー
-     * @param {string} vType input要素タイプ
-     * @param {string} vValue デフォルト値
-     * @return {function}
-     * @private
-     */
-    const _resetFdbInput = (vKey, vType, vValue) => {
-        return () => {
-            const d = $.Deferred();
-            setTimeout(() => {
-                switch (vType) {
-                    case "date":
-                        as_setFdbInputAsDate(vKey, vValue);
-                        break;
-                    case "select":
-                        as_setFdbInputAsSelect(vKey, vValue);
-                        break;
-                    default:
-                        as_setFdbInput(vKey, vValue);
-                        break;
-                }
-                d.resolve();
-            });
-            return d.promise();
-        };
-    };
-
     const $params = $(".fdb-input-optional-param");
     let xPromise = $.Deferred().resolve().promise();
     let $param;
@@ -692,10 +666,89 @@ function asResetCriteria(vMasterKeyCode) {
             continue;
         }
         //・処理対象に追加
-        xPromise = xPromise.then(_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
+        xPromise = xPromise.then(af_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
     }
     //全て終了後、処理待ち画像非表示化
     xPromise.then(aspit.closeLoadingWait);
+}
+
+/**
+ * PITS標準項目タブ用の入力リセット処理。
+ *
+ * ・処理が重たいので処理待ち画像を表示する。
+ */
+function asResetCriteriaAsPits() {
+    const $params = $(".fdb-input-optional-param");
+    let xPromise = $.Deferred().resolve().promise();
+    let $param;
+    let xKey;
+
+    //・リセット確認メッセージ
+    if (!confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+        return;
+    }
+
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //・FDB項目を１つずつ設定
+    for (let xIdx = 0; xIdx < $params.length; xIdx++) {
+        $param = $params.eq(xIdx);
+        xKey = $param.val();
+        //・非活性項目はスキップ
+        if (af_isDisabledFdbInput(xKey)) {
+            continue;
+        }
+        //・PITS標準項目タブに含まれない場合スキップ
+        if (!$("#fdbPits_" + xKey).length) {
+            continue;
+        }
+        //・固定項目はスキップ
+        if (xKey.split("_")[1] === "0") {
+            continue;
+        }
+        //・処理対象に追加
+        xPromise = xPromise.then(af_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
+    }
+    //全て終了後、処理待ち画像非表示化
+    xPromise.then(aspit.closeLoadingWait);
+}
+
+/**
+ * 入力リセット用デフォルト値セット処理。
+ *
+ * @param {string} vKey input要素キー
+ * @param {string} vType input要素タイプ
+ * @param {string} vValue デフォルト値
+ * @return {Function}
+ */
+function af_resetFdbInput(vKey, vType, vValue) {
+    return () => {
+        const d = $.Deferred();
+        setTimeout(() => {
+            switch (vType) {
+                case "date":
+                    as_setFdbInputAsDate(vKey, vValue);
+                    break;
+                case "select":
+                    as_setFdbInputAsSelect(vKey, vValue);
+                    break;
+                default:
+                    as_setFdbInput(vKey, vValue);
+                    break;
+            }
+            //PITS標準項目タブ連動対応
+            if (vType === "date") {
+                $("#" + af_getIdOfFdbInput(vKey) + "_Y").change();
+                $("#" + af_getIdOfFdbInput(vKey) + "_M").change();
+                $("#" + af_getIdOfFdbInput(vKey) + "_D").change();
+            } else {
+                $("#" + af_getIdOfFdbInput(vKey)).change();
+            }
+            d.resolve();
+        });
+        return d.promise();
+    };
 }
 
 //endregion
