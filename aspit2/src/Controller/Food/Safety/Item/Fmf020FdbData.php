@@ -357,7 +357,7 @@ class Fmf020FdbData
         //・PITS標準項目以外の特定項目を指定（カテゴリCD => [項目連番]）
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                $list = ['1' => [16, 18, 26, 55, 56, 70, 593], '11' => [90, 95], '15' => [500, 501]];
+                $list = ['1' => [16, 18, 26, 55, 56, 70], '11' => [90, 95], '12' => [594], '15' => [500, 501, 593]];
                 break;
             case MasterKeyCode::IMAGE:
                 $list = ['G01' => [1], 'G12' => [1]];
