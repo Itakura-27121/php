@@ -132,9 +132,6 @@ class Tjf040Controller extends BaseAspitJuchuController
             //画面表示に必要な情報の取得
             $settingList = $dao->selectSettingList($this->isChoai());
 
-            //発注グループ利用の場合、営業所セレクトボックスの初期値のためにログオン営業所CDを取得
-            $userEigyosho = $settingList['existHacchuGroup'] ? $this->getAspitSession()->logonBrcCode() : '';
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tjf040', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tjf040', 'loadMeisaiForAppend');
@@ -146,9 +143,10 @@ class Tjf040Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsBoolParameter('isKigyo', $settingList['isKigyo']);
             $this->addJsUrlParameter('URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO', 'tjf040', 'getJuchuShiiresakiJuchuEigyosho');
+            $this->addJsStringParameter('userEigyosho', $settingList['existHacchuGroup'] ? $this->getAspitSession()->logonBrcCode() : '');
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear', 'userEigyosho'));
+            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear'));
         } catch (AspitException $e) {
             $this->logger->error('Tjf040Controller->index：初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
