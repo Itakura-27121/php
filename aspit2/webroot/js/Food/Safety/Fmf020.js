@@ -425,6 +425,13 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".download-fdb-file", function () {
         as_downloadFdbFile(this);
     });
+    //動画URL
+    $(document).on("click", ".open-url", (event) => {
+        const $obj = $(event.target);
+        if ($obj.length) {
+            window.open($obj.text());
+        }
+    });
     //inputForm：編集フラグの有効可
     $(document).on("change", "#inputForm input, #inputForm select, #inputForm textarea", function () {
         isModified_inputForm = true;

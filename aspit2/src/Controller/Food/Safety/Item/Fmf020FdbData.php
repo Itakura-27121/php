@@ -838,9 +838,19 @@ class Fmf020FdbData
         } else {
             $fieldName = 'fdbSpan_' . ($isMaster ? 'master_' : '') . $key;
         }
-        $label = lfToBr(h($this->getDataLabel($column, $isMaster)));
+        //・登録値
+        $data = $this->getDataLabel($column, $isMaster);
+        $label = lfToBr(h($data));
+        //・クラス
+        $class = '';
+        if ($this->masterKeyCode === MasterKeyCode::SHOHIN && $column['項目連番'] == 594) {
+            //動画URL
+            if (preg_match('/^https:\/\/(www\.youtube\.com|youtu\.be|www\.instagram\.com)/i', $data)) {
+                $class = 'link-text open-url';
+            }
+        }
         return <<<HTML
-<span id="$fieldName">$label</span>
+<span id="$fieldName" class="$class">$label</span>
 HTML;
     }
 

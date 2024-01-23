@@ -403,15 +403,24 @@ use App\View\AspitFoodView;
                 <?php /* ■ 商品情報のPITS標準項目・ココマデ */ ?>
                 <?php /* ■ ITF情報のPITS標準項目・ココカラ */ ?>
                 <?php if ($fdbItf->isShowFdbData()): ?>
-                    <tr class="category-group-header">
+                    <?php
+                    $categoryKey = $idPrefix . '1_0';
+                    ?>
+                    <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
                             <?= h($fdbItf->getFixedHeaderTitle()) ?>
+                            <div class="header-sticky-area">
+                                <div class="category-toggle-button image-button">
+                                    <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                                </div>
+                            </div>
+                            <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                         </td>
                     </tr>
                     <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
-                            <tr class="category-group-column">
-                                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                            <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                                <td class="criteria-cell-label-pits <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                                     <?= h($item['表示用項目名']); ?>
                                     <input type="hidden" class="id" value="">
                                     <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">

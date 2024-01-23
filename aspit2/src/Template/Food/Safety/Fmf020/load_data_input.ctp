@@ -500,9 +500,18 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
             <?php endforeach; ?>
             <?php /* ■ 商品情報のPITS標準項目・ココマデ */ ?>
             <?php /* ■ ITF情報のPITS標準項目・ココカラ */ ?>
-            <tr class="category-group-header">
+            <?php
+            $categoryKey = $idPrefix . '1_0';
+            ?>
+            <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                 <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
                     <?= h($fdbItf->getFixedHeaderTitle()) ?>
+                    <div class="header-sticky-area">
+                        <div class="category-toggle-button image-button">
+                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                        </div>
+                    </div>
+                    <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                 </td>
             </tr>
             <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
@@ -511,8 +520,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                     //・ITFコード
                     $displayNone = count($itfCodeList) > 0 ? '' : 'display-none';
                     ?>
-                    <tr class="category-group-column">
-                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                        <td class="criteria-cell-label-pits <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <div><?= h($item['表示用項目名']); ?></div>
                             <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="">
