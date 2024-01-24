@@ -7371,9 +7371,8 @@ SQL;
 
             //・PB商品登録用モジュール用でない場合、承認前から取得
             if (!$this->notEmpty($aspitMakerCode) && !$this->notEmpty($shiiresakiCode)) {
-                //承認依頼時の仕入先CDとASPITメーカーCDを取得
-                $shiiresakiCode = $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
-                $aspitMakerCode = $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
+                //承認依頼時のASPITメーカーCDと仕入先CDを取得
+                [$aspitMakerCode, $shiiresakiCode] = $this->selectAspitMakerCodeAndShiiresakiCodeByUnapproved($approvedRequestId);
             }
 
             //参照元：承認前
@@ -7783,66 +7782,35 @@ SQL;
     }
 
     /**
-     * [M_FDB公開商品設定_承認前]の[仕入先CD]取得処理。
+     * [M_FDB商品情報_承認依頼]を元にASPITﾒｰｶｰCDと仕入先CD取得処理。
      *
      * @param int $requestId 承認依頼ID
-     * @return string 仕入先CD
+     * @return array [ASPITﾒｰｶｰCD, 仕入先CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectShiiresakiCodeByUnapproved(int $requestId): string
+    private function selectAspitMakerCodeAndShiiresakiCodeByUnapproved(int $requestId): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [M_FDB公開商品設定_承認前].[仕入先CD]
- FROM [M_FDB公開商品設定_承認前] WITH(NOLOCK)
- WHERE EXISTS (
-     SELECT *
-     FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
-     WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB公開商品設定_承認前].[承認依頼ID]
-     AND [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
- )
+SELECT
+ CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD] ELSE 0 END AS [メーカーCD]
+,CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN 0 ELSE [M_FDB商品情報_承認依頼].[仕入先CD] END AS [仕入先CD]
+ FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+ INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+ WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :requestId
+ AND [M_FDB商品情報_承認履歴].[承認段階] = 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('requestId', $requestId);
-        //単一項目取得
+        //１行の全項目取得
         try {
-            return $stmt->selectFirstData();
+            $data = $stmt->selectFirstRow();
+            return [$data['メーカーCD'], $data['仕入先CD']];
         } catch (AspitNoRecordException $e) {
-            //承認前の登録なし
-            return '';
-        }
-    }
-
-    /**
-     * [M_FDBﾒｰｶｰ登録商品_IN_承認前]の[ASPITﾒｰｶｰCD]取得処理。
-     *
-     * @param int $requestId 承認依頼ID
-     * @return string ASPITﾒｰｶｰCD
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectAspitMakerCodeByUnapproved(int $requestId): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT [M_FDBﾒｰｶｰ登録商品_IN_承認前].[ASPITﾒｰｶｰCD]
- FROM [M_FDBﾒｰｶｰ登録商品_IN_承認前] WITH(NOLOCK)
- WHERE EXISTS (
-     SELECT *
-     FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
-     WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDBﾒｰｶｰ登録商品_IN_承認前].[承認依頼ID]
-     AND [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
- )
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('requestId', $requestId);
-        //単一項目取得
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //承認前の登録なし
-            return '';
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
         }
     }
 
