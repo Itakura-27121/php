@@ -7793,8 +7793,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [メーカーCD] ELSE 0 END AS [メーカーCD]
-,CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN 0 ELSE [仕入先CD] END AS [仕入先CD]
+ CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD] ELSE 0 END AS [メーカーCD]
+,CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN 0 ELSE [M_FDB商品情報_承認依頼].[仕入先CD] END AS [仕入先CD]
  FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
  INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
  ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
