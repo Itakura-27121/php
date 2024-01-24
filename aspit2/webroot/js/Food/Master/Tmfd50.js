@@ -6,6 +6,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
+/*global URL_LOAD_LAYER_CHOICE_TENPO: false */
 /*global URL_LOAD_LAYER_CHOICE_SHIIRESAKI: false */
 /*global URL_GET_SETTING_LIST: false */
 
@@ -14,6 +15,7 @@
  * 「FC管理マスタ」画面用JavaScriptファイル
  *
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
+ * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 阿部
  */
 
 let isModified_layerForm;
@@ -110,7 +112,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //銀行検索ボタン
                 asOnClick_actionSearchBank(this);
                 break;
-
+            case "actionOpenLayerChoiceTenpo":
+                //店舗一覧レイヤ表示
+                asOnClick_actionOpenLayerChoiceTenpo(this);
+                break;
             /*--------------------
              * loadLayerChoiceShiiresaki用アクション呼び出し
              */
@@ -907,7 +912,7 @@ function asOnClick_actionSearchBank(vObj) {
     }
     //テキスト：数値チェック
     $input.val(aspit.zenkakuToHankaku($input.val()));
-    if (!aspit.validateNumeric($input, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4,0,0)) {
+    if (!aspit.validateNumeric($input, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4, 0, 0)) {
         return false;
     }
     $select.val($input.val());
@@ -920,6 +925,48 @@ function asOnClick_actionSearchBank(vObj) {
         }
     }
 
+}
+
+/**
+ * 店舗設定ボタン押下時処理。
+ */
+function asOnClick_actionOpenLayerChoiceTenpo() {
+    let xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+    ];
+    //店舗一覧レイヤ表示
+    as_actionOpenLayerChoiceTenpo(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * 店舗一覧レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_actionOpenLayerChoiceTenpo(vData) {
+    let xLayerLevel = 2;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    $("#layerLevel2Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel2Container"
+        , name: "as_actionOpenLayerChoiceTenpo"
+        , url: URL_LOAD_LAYER_CHOICE_TENPO
+        , data: vData
+        , success: function () {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 /**
@@ -1128,7 +1175,7 @@ function afValidate_updateFcKanriMaster() {
         //・取引先銀行が「選択なし」
         if ($obj1.val() !== "0" || $obj2.val() !== "9" || $obj3.val() !== "") {
             //・取引先銀行（支店）、口座情報のいずれかが設定済
-            if(!aspit.validateSelected($obj, "取引先銀行")){
+            if (!aspit.validateSelected($obj, "取引先銀行")) {
                 return false;
             }
         }
@@ -1169,7 +1216,7 @@ function afValidate_updateFcKanriMaster() {
         return false;
     }
     //大小比較
-    if (!aspit.validateCompareNumeric($obj1 , $obj, "ロイヤリティ下限金額")) {
+    if (!aspit.validateCompareNumeric($obj1, $obj, "ロイヤリティ下限金額")) {
         return false;
     }
     $obj1.val(xValue);

@@ -22,6 +22,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
+ * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 阿部
  */
 class Tmfd50Dao extends BaseAspitFoodDao
 {
@@ -267,52 +268,52 @@ SQL;
     public function selectFCKanriData(string $fcSeeKigyoCode): array
     {
         $default = [
-            '企業CD'         => $this->getAspitSession()->workComCode(),
-            'FCｵｰﾅｰ企業CD'   => $fcSeeKigyoCode,
-            '請求書名称'        => '',
-            '請求先郵便番号'      => '',
-            '請求先住所１'       => '',
-            '請求先住所２'       => '',
-            '請求先担当者'       => '',
-            '請求先電話番号'      => '',
-            '請求先FAX番号'     => '',
-            '請求元情報１'       => '',
-            '請求元情報２'       => '',
-            '請求元情報３'       => '',
-            '項目太字ﾌﾗｸﾞ1'    => '0',
-            '項目太字ﾌﾗｸﾞ2'    => '0',
-            '項目太字ﾌﾗｸﾞ3'    => '0',
-            '残高管理区分'       => ExistsFilter::EXISTS,
-            '締日'           => '99',
-            '請求ｻｲﾄ'        => '0',
-            '入金予定日'        => '99',
-            '支払区分'         => '0',
-            '振込先銀行CD'      => '0',
-            '振込先銀行支店CD'    => '0',
-            '預金種別'         => ExistsFilter::ALL,
-            '口座番号'         => '',
-            '請求書出力方法'      => '1',
+            '企業CD'                => $this->getAspitSession()->workComCode(),
+            'FCｵｰﾅｰ企業CD'          => $fcSeeKigyoCode,
+            '請求書名称'            => '',
+            '請求先郵便番号'        => '',
+            '請求先住所１'           => '',
+            '請求先住所２'           => '',
+            '請求先担当者'          => '',
+            '請求先電話番号'        => '',
+            '請求先FAX番号'         => '',
+            '請求元情報１'           => '',
+            '請求元情報２'           => '',
+            '請求元情報３'           => '',
+            '項目太字ﾌﾗｸﾞ1'         => '0',
+            '項目太字ﾌﾗｸﾞ2'         => '0',
+            '項目太字ﾌﾗｸﾞ3'         => '0',
+            '残高管理区分'          => ExistsFilter::EXISTS,
+            '締日'                  => '99',
+            '請求ｻｲﾄ'               => '0',
+            '入金予定日'            => '99',
+            '支払区分'              => '0',
+            '振込先銀行CD'          => '0',
+            '振込先銀行支店CD'      => '0',
+            '預金種別'              => ExistsFilter::ALL,
+            '口座番号'              => '',
+            '請求書出力方法'        => '1',
             '請求消費税計算方法'    => '1',
             '請求消費税端数処理'    => '1',
-            '仕入分消費税計算単位'   => '1',
-            '合計端数桁'     => '1',
-            '合計端数処理'    => '1',
-            '伝票単位'    => '0',
-            '合計出力単位_日付'    => '1',
-            '合計出力単位_仕入先'    => '2',
-            '合計出力単位_店舗'    => '4',
-            '改頁条件_仕入先'    => '0',
-            '改頁条件_店舗'    => '0',
-            '改頁条件_最終計'    => '0',
-            '2行目以降のヘッダ表示'    => ExistsFilter::EXISTS,
-            'ﾛｲﾔﾘﾃｨ掛率'     => '0',
-            'ﾛｲﾔﾘﾃｨ上限金額'   => '',
-            'ﾛｲﾔﾘﾃｨ下限金額'   => '',
-            'ﾛｲﾔﾘﾃｨ対象月度'   => '0',
-            'ﾛｲﾔﾘﾃｨ対象売上'   => '0',
-            'ﾛｲﾔﾘﾃｨ端数桁数'   => '1',
-            'ﾛｲﾔﾘﾃｨ端数処理区分' => '1',
-            'FC管理2023利用フラグ' => '1',
+            '仕入分消費税計算単位'  => '1',
+            '合計端数桁'            => '1',
+            '合計端数処理'          => '1',
+            '伝票単位'              => '0',
+            '合計出力単位_日付'     => '1',
+            '合計出力単位_仕入先'   => '2',
+            '合計出力単位_店舗'     => '4',
+            '改頁条件_仕入先'       => '0',
+            '改頁条件_店舗'         => '0',
+            '改頁条件_最終計'       => '0',
+            '2行目以降のヘッダ表示' => ExistsFilter::EXISTS,
+            'ﾛｲﾔﾘﾃｨ掛率'            => '0',
+            'ﾛｲﾔﾘﾃｨ上限金額'        => '',
+            'ﾛｲﾔﾘﾃｨ下限金額'        => '',
+            'ﾛｲﾔﾘﾃｨ対象月度'        => '0',
+            'ﾛｲﾔﾘﾃｨ対象売上'        => '0',
+            'ﾛｲﾔﾘﾃｨ端数桁数'        => '1',
+            'ﾛｲﾔﾘﾃｨ端数処理区分'    => '1',
+            'FC管理2023利用フラグ'  => '1',
         ];
 
         $result = $this->selectFCKanri($fcSeeKigyoCode, true);
@@ -440,7 +441,7 @@ SQL;
      * @return array FC個別請求設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCSeikyuSettingData(string $fcSeeKigyoCode, String $existFC2023): array
+    public function selectFCSeikyuSettingData(string $fcSeeKigyoCode, string $existFC2023): array
     {
         $default = [];
         for ($idx = 1; $idx <= 10; $idx++) {
@@ -532,7 +533,7 @@ SQL;
      * @return array FC課金対象外仕入先リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCNotTargetShiiresakiData(string $fcSeeKigyoCode, String $existFC2023): array
+    public function selectFCNotTargetShiiresakiData(string $fcSeeKigyoCode, string $existFC2023): array
     {
         if ($existFC2023 == '1') {
             $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, true);
@@ -581,6 +582,69 @@ SQL;
         //１項目の全行取得
         return $stmt->selectFirstCol();
     }
+
+    /**
+     * [M_店舗]、[M_FC管理2023_店舗単位]レコード取得処理（ページネーションあり）。
+     * @param string     $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @param PagingItem $pagingData     ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoList(string $fcSeeKigyoCode, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [M_店舗] WITH(NOLOCK)
+ WHERE ([企業CD] = :workComCode_1
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1)
+ OR ([FCｻﾞｰ企業CD] = :workComCode_2
+ AND [企業CD] = :fcSeeKigyoCode_2)
+SQL;
+        $workComCode = $this->getAspitSession()->workComCode();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode_1', $workComCode);
+        $stmt->bindIntValue('workComCode_2', $workComCode);
+        $stmt->bindIntValue('fcSeeKigyoCode_1', $fcSeeKigyoCode);
+        $stmt->bindIntValue('fcSeeKigyoCode_2', $fcSeeKigyoCode);
+        try {
+            //集約結果取得
+            $pagingData->total = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        }
+
+        //TODO M_FC管理2023_店舗単位にレコードが存在するかの取得必要（「設定」項目）、未実装
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [店舗CD]
+,[店舗名称]
+ FROM [M_店舗] WITH(NOLOCK)
+ WHERE ([企業CD] = :workComCode_1
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1)
+ OR ([FCｻﾞｰ企業CD] = :workComCode_2
+ AND [企業CD] = :fcSeeKigyoCode_2)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode_1', $workComCode);
+        $stmt->bindIntValue('workComCode_2', $workComCode);
+        $stmt->bindIntValue('fcSeeKigyoCode_1', $fcSeeKigyoCode);
+        $stmt->bindIntValue('fcSeeKigyoCode_2', $fcSeeKigyoCode);
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        $pagingData->data = $data;
+        return $pagingData;
+    }
+
 
     /**
      * 対象仕入先リストの取得処理。
@@ -960,7 +1024,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFCSeikyuSetting(array $requestData, string $updateDateTime):int
+    public function updateFCSeikyuSetting(array $requestData, string $updateDateTime): int
     {
         //削除
         $this->deleteFCSeikyuSetting($requestData);
@@ -998,7 +1062,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFCSeikyuSetting(array $requestData, string $updateDateTime):int
+    private function insertFCSeikyuSetting(array $requestData, string $updateDateTime): int
     {
         $userId = $this->getAspitSession()->logonUserId();
         $workComCode = $this->getAspitSession()->workComCode();
@@ -1080,7 +1144,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFCNotTargetShiiresaki(array $requestData, string $updateDateTime):int
+    public function updateFCNotTargetShiiresaki(array $requestData, string $updateDateTime): int
     {
         //削除
         $this->deleteFCNotTargetShiiresaki($requestData);
@@ -1118,7 +1182,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFCNotTargetShiiresaki(array $requestData, string $updateDateTime):int
+    private function insertFCNotTargetShiiresaki(array $requestData, string $updateDateTime): int
     {
         if (!$this->notEmpty($requestData['currentNotSelected'])) {
             //対象仕入先無しの場合、登録しない
