@@ -43,6 +43,7 @@
 /*global isChoai: false */
 /*global existHacchuGroup: false */
 /*global showChoaiSaki: false */
+/*global existAllEigyoshoControlFlg: false */
 /*global URL_BLANK: false */
 /*global gotoTjf040Form: false */
 /*global gotoTjf050Form: false */
@@ -327,7 +328,7 @@ function afOnloadOnce() { // jshint ignore:line
                 return {
                     "isChoai": isChoai ? 1 : 0,
                     "excludeUnavailable": 1,
-                    "eigyoshoCode": $("#eigyosho").val()
+                    "eigyoshoCode": existAllEigyoshoControlFlg ? "9999" : ""
                 };
             };
             dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, DEFAULT_KIGYO_CODE, false, [{
@@ -456,7 +457,9 @@ function afOnloadOnce() { // jshint ignore:line
                 return {
                     "isChoai": isChoai ? 1 : 0,
                     "excludeUnavailable": 1,
-                    "kigyoCode": xKigyoCode, "fixOnly": (xKigyoCode === "0"), "eigyoshoCode": $("#eigyosho").val()
+                    "kigyoCode": xKigyoCode,
+                    "fixOnly": (xKigyoCode === "0"),
+                    "eigyoshoCode": existAllEigyoshoControlFlg ? "9999" : ""
                 };
             };
         }
@@ -485,7 +488,7 @@ function afOnloadOnce() { // jshint ignore:line
                     "kigyoCode": xKigyoCode,
                     "tenpoCode": xTenpoCode,
                     "fixOnly": (xKigyoCode === "0" || xTenpoCode === "0"),
-                    "eigyoshoCode": $("#eigyosho").val()
+                    "eigyoshoCode": existAllEigyoshoControlFlg ? "9999" : ""
                 };
             };
         }
@@ -513,7 +516,7 @@ function afOnloadOnce() { // jshint ignore:line
                     "kigyoCode": xKigyoCode, "summaryKubun": "0",    //集計区分：  0:集計科目以外
                     "displayGyomuKubun": "0",   //表示業務区分：  0:全てで使用
                     "fixOnly": (xKigyoCode === "0"),
-                    "eigyoshoCode": $("#eigyosho").val()
+                    "eigyoshoCode": existAllEigyoshoControlFlg ? "9999" : ""
                 };
             };
         }
@@ -546,7 +549,9 @@ function afOnloadOnce() { // jshint ignore:line
                 const xFixOnly = xKigyoCode === "0";
                 const xCriteria = {
                     "isChoai": isChoai ? 1 : 0,
-                    "kigyoCode": xKigyoCode, "fixOnly": xFixOnly, "eigyoshoCode": $("#eigyosho").val()
+                    "kigyoCode": xKigyoCode,
+                    "fixOnly": xFixOnly,
+                    "eigyoshoCode": existAllEigyoshoControlFlg ? "9999" : ""
                 };
                 if (xFixOnly) {
                     xCriteria["preDataValue"] = [{

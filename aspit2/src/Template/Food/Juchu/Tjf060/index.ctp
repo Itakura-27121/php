@@ -273,9 +273,6 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     </td>
                 <?php endif; ?>
             <?php else: ?>
-                <?php if ($fixedSettingList['existAllEigyoshoControlFlg']): ?>
-                    <input type="hidden" name="eigyosho" id="eigyosho" value="9999">
-                <?php endif; ?>
                 <?php if ($requestMode->isModify()): ?>
                     <?php //訂正モード：ラベル表示 ?>
                     <td class="criteria-cell-label">
