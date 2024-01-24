@@ -574,7 +574,7 @@ PARTS;
 WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
 PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
-            } else if ((!$criteria['eigyosho'] and $workBrcCode !== '0') or ($criteria['eigyosho'] and $criteria['eigyosho'] !== '0')) {
+            } else if ((!isset($criteria['eigyosho']) and $workBrcCode !== '0') or ($criteria['eigyosho'] and $criteria['eigyosho'] !== '0')) {
                 //◆ログオン(選択)営業所が設定されている場合
                 $sql .= /** @lang text */
                     <<<PARTS
