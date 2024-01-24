@@ -612,7 +612,7 @@ WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            if ($criteria['eigyosho']) {
+            if (isset($criteria['eigyosho'])) {
                 $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
                 $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
             } else {
