@@ -450,7 +450,7 @@ use App\View\AspitFoodView;
                                         <?= $this->AspitFood->select('directDeliveryList', $directDeliveryOptions, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryListValue]); ?>
                                     </div>
                                     <div>
-                                        <?= $this->AspitFood->text('directDelivery', 50, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryValue]); ?>
+                                        <?= $this->AspitFood->text('directDelivery', 54, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryValue]); ?>
                                     </div>
                                 </div>
                             <?php endif; ?>

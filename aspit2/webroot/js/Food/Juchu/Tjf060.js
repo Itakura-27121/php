@@ -3330,13 +3330,16 @@ function afValidate_update() {
             }
         }
 
-        //【直送先名】：必須チェック
+        //【直送先名】：必須チェック、最大長チェック（54）
         const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
         if (afGetDenpyoType() === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
             $obj = $("#directDeliveryList");
             if (!aspit.isSelected($obj, [""])) {
                 $obj = $("#directDelivery");
                 if (!aspit.validateNotEmpty($obj, "直送先名")) {
+                    return false;
+                }
+                if (!aspit.validateMaxLength($obj, "直送先名", 54)) {
                     return false;
                 }
             }
