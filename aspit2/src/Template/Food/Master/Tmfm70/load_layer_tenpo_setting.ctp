@@ -126,10 +126,12 @@ use App\View\AspitFoodView;
                     </div>
                 </div>
                 <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
-                <div class="flexbox-flex-end">
-                    <div class="text-button command-important command-button" id="actionSearch_loadLayerTenpoSetting">
+                <div id="loadLayerTenpoSetting_requestAdditionFlexContainer" class="flexbox-space-between">
+                    <div id="requestAdditionFlexLeft"></div>
+                    <div class="request-action-button text-button" id="actionSearch_loadLayerTenpoSetting">
                         検索
                     </div>
+                    <div id="requestAdditionFlexRight"></div>
                 </div>
             </div>
         </div>
