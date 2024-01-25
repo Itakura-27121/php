@@ -5338,7 +5338,7 @@ SQL;
             case self::FDB_TABLE_TYPE_TEMP:
                 $sql .= ' WHERE [作成日時] = :__createDateTime__';
                 $sql .= ' AND [仕入先CD] = :__shiiresakiCode__';
-                if (!$isMakerLogin) {
+                if ($isMakerLogin) {
                     $sql .= ' AND [企業CD] = 0';
                 }
                 $sql .= ' AND [業者CD] = :__gyoshaCode__';
@@ -5358,7 +5358,7 @@ SQL;
                 break;
             default:
                 $sql .= ' WHERE [仕入先CD] = :__shiiresakiCode__';
-                if (!$isMakerLogin) {
+                if ($isMakerLogin) {
                     $sql .= ' AND [企業CD] = 0';
                 }
                 $sql .= ' AND [業者CD] = :__gyoshaCode__';
