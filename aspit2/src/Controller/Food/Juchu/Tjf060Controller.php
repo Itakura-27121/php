@@ -381,6 +381,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsBoolParameter('isKigyo', $fixedSettingList['isKigyo']);
             $this->addJsBoolParameter('existHacchuGroup', $existHacchuGroup);
             $this->addJsBoolParameter('showChoaiSaki', $showChoaiSaki);
+            $this->addJsBoolParameter('existAllEigyoshoControlFlg', $fixedSettingList['existAllEigyoshoControlFlg']);
 
             //・画面固有View変数の初期化
             $this->set(compact('requestMode', 'headerData',
