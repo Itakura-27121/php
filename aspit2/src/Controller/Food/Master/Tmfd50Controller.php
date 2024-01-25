@@ -81,8 +81,8 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfd50', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_TENPO', 'tmfd50', 'loadLayerChoiceTenpo');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER_TENPO', 'tmfd50', 'loadLayerFcKanriMasterTenpo');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_FC_TENPO_LIST', 'tmfd50', 'loadLayerFcTenpoList');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER_TENPO', 'tmfd50', 'loadLayerFcKanriMasterFcTenpoConfig');
             $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_SHIIRESAKI', 'tmfd50', 'loadLayerChoiceShiiresaki');
             $this->addJsUrlParameter('URL_GET_SETTING_LIST', 'tmfd50', 'getSettingList');
 
@@ -281,12 +281,12 @@ class Tmfd50Controller extends BaseAspitMasterController
     /**
      * 店舗一覧レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerChoiceTenpo で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerFcTenpoList で呼ばれる。
      */
-    public function loadLayerChoiceTenpo()
+    public function loadLayerFcTenpoList()
     {
         $this->logger->operation('店舗一覧レイヤHTML読み込み処理');
-        $this->logger->debug('Tmfd50Controller->loadLayerChoiceTenpo：店舗一覧レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfd50Controller->loadLayerFcTenpoList：店舗一覧レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
@@ -322,6 +322,51 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'pagingData'));
+    }
+
+    /**
+     * FC管理マスタ個別請求_店舗設定レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerFcKanriMasterFcTenpoConfigで呼ばれる。
+     */
+    public function loadLayerFcKanriMasterFcTenpoConfig()
+    {
+        $this->logger->operation('FC管理マスタ個別請求_店舗設定レイヤHTML読み込み処理');
+        $this->logger->debug('Tmfd50Controller->loadLayerFcKanriMasterFcTenpoConfig：FC管理マスタ個別請求_店舗設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + [
+                'fcSeeKigyoCode' => '0',
+                'fcSeeKigyoName' => '',
+                'tenpoCode'      => '0',
+                'tenpoName'      => '',
+            ];
+        $dao = new Tmfd50Dao($this);
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
+        $tenpoCode = $requestData['tenpoCode'];
+        $tenpoName = $requestData['tenpoName'];
+        $fcKanriList = '';
+        $fcSeikyuSettingList = '';
+
+        try {
+            //・マスタ情報の取得
+            //M_FC管理2023_店舗単位の取得
+            //TODO 新規登録時 or 使用区分＝企業設定を使用するのとき、FC管理マスタメンテレイヤの値をセット、の部分
+            $fcKanriList = $dao->selectFCKanri2023TenpoData($fcSeeKigyoCode, $tenpoCode);
+
+            //M_FC個別請求設定2023_店舗単位 の取得
+            //TODO 新規登録時 or 使用区分＝企業設定を使用するのとき、FC管理マスタメンテレイヤの値をセット、の部分
+            $fcSeikyuSettingList = $dao->selectFCSeikyuSetting2023TenpoData($fcSeeKigyoCode, $tenpoCode);
+            $resultCode = CODE_SUCCESSFUL;
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfd50Controller->loadLayerFcKanriMaster：FC管理マスタメンテレイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'tenpoCode', 'tenpoName', 'fcSeeKigyoName', 'fcKanriList', 'fcSeikyuSettingList'));
     }
 
     /**

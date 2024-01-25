@@ -270,6 +270,7 @@ SQL;
         $default = [
             '企業CD'                => $this->getAspitSession()->workComCode(),
             'FCｵｰﾅｰ企業CD'          => $fcSeeKigyoCode,
+            '請求書出力単位'        => '0',
             '請求書名称'            => '',
             '請求先郵便番号'        => '',
             '請求先住所１'           => '',
@@ -346,6 +347,7 @@ SQL;
 SELECT
  [企業CD]
 ,[FCｵｰﾅｰ企業CD]
+,[請求書出力単位]
 ,[請求書名称]
 ,[請求先郵便番号]
 ,[請求先住所１]
@@ -396,6 +398,7 @@ SELECT
 SQL;
         if (!$is2023) {
             //・旧テーブルに無い項目は取得しない。
+            $sql = str_replace(',[請求書出力単位]', '', $sql);
             $sql = str_replace(',[請求書出力方法]', '', $sql);
             $sql = str_replace(',[請求消費税計算方法]', '', $sql);
             $sql = str_replace(',[伝票単位]', '', $sql);
@@ -592,15 +595,33 @@ SQL;
      */
     public function selectTenpoList(string $fcSeeKigyoCode, PagingItem $pagingData): PagingItem
     {
-        //SQL構築(件数取得)
+        //SQL構築
         $sql = <<<SQL
 SELECT
- COUNT(*) AS 件数
- FROM [M_店舗] WITH(NOLOCK)
- WHERE ([企業CD] = :workComCode_1
- AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1)
- OR ([FCｻﾞｰ企業CD] = :workComCode_2
- AND [企業CD] = :fcSeeKigyoCode_2)
+ [店舗CD]
+,[店舗名称]
+,対象店舗.設定
+  FROM (
+   SELECT
+    [M_店舗].[店舗CD] AS [店舗CD]
+    ,[M_店舗].[店舗名称] AS [店舗名称]
+   ,CASE WHEN EXISTS
+     (SELECT * FROM [M_FC管理2023_店舗単位] WITH(NOLOCK)
+      WHERE [M_FC管理2023_店舗単位].[企業CD] = [M_店舗].[企業CD] AND [M_FC管理2023_店舗単位].[FCｵｰﾅｰ企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD] AND [M_FC管理2023_店舗単位].[店舗CD] = [M_店舗].[店舗CD]) THEN N'有' ELSE '' END AS 設定
+     FROM [M_店舗] WITH(NOLOCK)
+    WHERE [M_店舗].[企業CD] = :workComCode_1
+      AND [M_店舗].[FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1
+   UNION
+   SELECT
+    [M_店舗].[店舗CD]
+    ,[M_店舗].[店舗名称] AS [店舗名称]
+   ,CASE WHEN EXISTS
+     (SELECT * FROM [M_FC管理2023_店舗単位] WITH(NOLOCK)
+      WHERE [M_FC管理2023_店舗単位].[企業CD] = [M_店舗].[FCｻﾞｰ企業CD] AND [M_FC管理2023_店舗単位].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD] AND [M_FC管理2023_店舗単位].[店舗CD] = [M_店舗].[店舗CD]) THEN N'有' ELSE '' END AS 設定
+     FROM [M_店舗] WITH(NOLOCK)
+    WHERE [M_店舗].[FCｻﾞｰ企業CD] = :workComCode_2
+      AND [M_店舗].[企業CD] = :fcSeeKigyoCode_2
+ ) AS 対象店舗
 SQL;
         $workComCode = $this->getAspitSession()->workComCode();
         //プリペアドステートメント
@@ -609,42 +630,184 @@ SQL;
         $stmt->bindIntValue('workComCode_2', $workComCode);
         $stmt->bindIntValue('fcSeeKigyoCode_1', $fcSeeKigyoCode);
         $stmt->bindIntValue('fcSeeKigyoCode_2', $fcSeeKigyoCode);
-        try {
-            //集約結果取得
-            $pagingData->total = $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-        if ($pagingData->total === 0) {
-            return $pagingData;
+        //複数項目取得
+        return $stmt->selectPageData($pagingData);
+    }
+
+    /**
+     * [M_FC管理2023_店舗単位]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @param string $tenpoCode      選択店舗CD
+     * @return array FC管理リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFCKanri2023TenpoData(string $fcSeeKigyoCode, string $tenpoCode): array
+    {
+        $default = [
+            '企業CD'                 => $this->getAspitSession()->workComCode(),
+            'FCｵｰﾅｰ企業CD'           => $fcSeeKigyoCode,
+            '店舗CD'                 => $tenpoCode,
+            '請求書情報設定使用区分' => '0',
+            '請求書出力単位'         => '0',
+            '請求書名称'             => '',
+            '請求先郵便番号'         => '',
+            '請求先住所１'            => '',
+            '請求先住所２'            => '',
+            '請求先担当者'           => '',
+            '請求先電話番号'         => '',
+            '請求先FAX番号'          => '',
+            'ﾛｲﾔﾘﾃｨ設定使用区分'     => '0',
+            'ﾛｲﾔﾘﾃｨ掛率'             => '0',
+            'ﾛｲﾔﾘﾃｨ上限金額'         => '',
+            'ﾛｲﾔﾘﾃｨ下限金額'         => '',
+            'ﾛｲﾔﾘﾃｨ対象月度'         => '0',
+            'ﾛｲﾔﾘﾃｨ対象売上'         => '0',
+            'ﾛｲﾔﾘﾃｨ端数桁数'         => '1',
+            'ﾛｲﾔﾘﾃｨ端数処理区分'     => '1',
+        ];
+
+        $result = $this->selectFCKanriFcTenpoConfig($fcSeeKigyoCode, $tenpoCode);
+        if ($result) {
+            return $result + $default;
         }
 
-        //TODO M_FC管理2023_店舗単位にレコードが存在するかの取得必要（「設定」項目）、未実装
-        //SQL構築
+        //データなしの場合初期値を返却
+        return $default;
+    }
+
+    /**
+     * [M_FC管理2023_店舗単位]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @param string $tenpoCode      選択店舗CD
+     * @return array FC管理リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFCKanriFcTenpoConfig(string $fcSeeKigyoCode, string $tenpoCode): array
+    {
         $sql = <<<SQL
 SELECT
- [店舗CD]
-,[店舗名称]
- FROM [M_店舗] WITH(NOLOCK)
- WHERE ([企業CD] = :workComCode_1
- AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1)
- OR ([FCｻﾞｰ企業CD] = :workComCode_2
- AND [企業CD] = :fcSeeKigyoCode_2)
+ [企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[店舗CD]
+,[請求書情報設定使用区分]
+,[請求書名称]
+,[請求先郵便番号]
+,[請求先住所１]
+,[請求先住所２]
+,[担当者] AS 請求先担当者
+,[請求先電話番号]
+,[請求先FAX番号]
+,[ﾛｲﾔﾘﾃｨ設定使用区分]
+,[ﾛｲﾔﾘﾃｨ掛率]
+,[ﾛｲﾔﾘﾃｨ上限金額]
+,[ﾛｲﾔﾘﾃｨ下限金額]
+,[ﾛｲﾔﾘﾃｨ対象月度]
+,[ﾛｲﾔﾘﾃｨ対象売上]
+,[ﾛｲﾔﾘﾃｨ端数桁数]
+,[ﾛｲﾔﾘﾃｨ端数処理区分]
+ FROM [M_FC管理2023_店舗単位] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+ AND [店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        try {
+            //１行を[項目名 => 値]形式の１次元配列で読み込む
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //空配列を返却
+            return [];
+        }
+    }
+
+    /**
+     * [M_FC個別請求設定2023_店舗単位]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @param string $tenpoCode      選択店舗CD
+     * @return array FC個別請求設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFCSeikyuSetting2023TenpoData(string $fcSeeKigyoCode, string $tenpoCode): array
+    {
+        $default = [];
+        for ($idx = 1; $idx <= 10; $idx++) {
+            $default[$idx] = [
+                '個別請求設定使用区分' => '0',
+                '請求内容'             => '',
+                '請求金額'             => '',
+                '請求区分'             => '0',
+                '発生区分'             => '0',
+                '明細区分'             => '0',
+                '税率区分'             => '0',
+            ];
+        }
+
+        $result = $this->selectFCSeikyuSettingFcTenpoConfig($fcSeeKigyoCode, $tenpoCode);
+        if ($result) {
+            return $result + $default;
+        }
+
+        //初期値を返却
+        return $default;
+    }
+
+    /**
+     * [M_FC個別請求設定2023]、[M_FC個別請求設定]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @param string $tenpoCode      選択店舗CD
+     * @return array FC個別請求設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFCSeikyuSettingFcTenpoConfig(string $fcSeeKigyoCode, string $tenpoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+ [行番号]
+,[個別請求設定使用区分]
+,[請求内容]
+,[請求金額]
+,[請求区分]
+,[発生区分]
+,[明細区分]
+,[税率区分]
+ FROM [M_FC個別請求設定2023_店舗単位] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+ AND [店舗CD] = :tenpoCode
+ ORDER BY [行番号]
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode_1', $workComCode);
-        $stmt->bindIntValue('workComCode_2', $workComCode);
-        $stmt->bindIntValue('fcSeeKigyoCode_1', $fcSeeKigyoCode);
-        $stmt->bindIntValue('fcSeeKigyoCode_2', $fcSeeKigyoCode);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
         //複数項目取得
-        $data = $stmt->selectArrayData();
+        $result = $stmt->selectArrayData();
 
-        $pagingData->data = $data;
-        return $pagingData;
+        //行番号 => 他項目に置き換え
+        $list = [];
+        foreach ($result as $row) {
+            $list[$row['行番号']] = [
+                '個別請求設定使用区分' => $row['個別請求設定使用区分'],
+                '請求内容'             => $row['請求内容'],
+                '請求金額'             => $row['請求金額'],
+                '請求区分'             => $row['請求区分'],
+                '発生区分'             => $row['発生区分'],
+                '明細区分'             => $row['明細区分'],
+                '税率区分'             => $row['税率区分'],
+            ];
+        }
+        return $list;
     }
-
 
     /**
      * 対象仕入先リストの取得処理。
@@ -739,6 +902,7 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
+
     //endregion
 
     //region updateメソッドでの利用を想定したサンプルメソッド
