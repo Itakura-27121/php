@@ -498,7 +498,7 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_0_3_314").val($(this).children(":selected").text());
     });
     //消費税区分
-    $(document).on("change", "#fdbInput_0_11_90", function () {
+    $(document).on("change", "#fdbInput_0_11_90, #fdbPits_0_11_90", function () {
         const $input = $("#" + af_getIdOfFdbInput("0_11_91"));
         const $span = $("#" + af_getIdOfFdbSpan("0_11_91"));
         let xTaxRate;
