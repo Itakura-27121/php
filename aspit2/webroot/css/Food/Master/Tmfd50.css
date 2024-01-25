@@ -3,6 +3,7 @@
  * 「FC管理マスタ」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
+ * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 阿部
  */
 
 /*region index用 */
@@ -69,15 +70,17 @@
 
 /*endregion*/
 
-/*region loadLayerFcKanriMaster用 */
-#layerContainer_loadLayerFcKanriMaster {
+/*region loadLayerFcKanriMaster、loadLayerFcKanriMasterFcTenpoConfig用 */
+#layerContainer_loadLayerFcKanriMaster,
+#layerContainer_loadLayerFcKanriMasterFcTenpoConfig {
     width: 750px;
     height: auto;
     padding: 10px;
 }
 
 /*メッセージ表示ブロック*/
-#messageContainer_loadLayerFcKanriMaster {
+#messageContainer_loadLayerFcKanriMaster,
+#messageContainer_loadLayerFcKanriMasterFcTenpoConfig {
     width: 97%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
     width: calc(100% - 20px);
@@ -86,19 +89,22 @@
 }
 
 /*入力リセットボタン*/
-#actionResetCriteria_loadLayerFcKanriMaster {
+#actionResetCriteria_loadLayerFcKanriMaster,
+#actionResetCriteria_loadLayerFcKanriMasterFcTenpoConfig {
     margin-bottom: 5px;
 }
 
 /*更新ボタン*/
-#actionUpdate_loadLayerFcKanriMaster {
+#actionUpdate_loadLayerFcKanriMaster,
+#actionUpdate_loadLayerFcKanriMasterFcTenpoConfig {
     width: 80px;
     height: 25px;
     margin: 15px;
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable_loadLayerFcKanriMaster tr td:nth-child(1) {
+#criteriaTable_loadLayerFcKanriMaster tr td:nth-child(1),
+#criteriaTable_loadLayerFcKanriMasterFcTenpoConfig tr td:nth-child(1) {
     width: 140px;
 }
 
@@ -134,6 +140,28 @@ span.attention-label {
 
 /*個別請求ヘッダ部*/
 #theadEachSeikyuSetting td:not(:nth-child(1)) {
+    text-align: center;
+}
+
+/*FC管理マスタ 個別請求_店舗設定レイヤ　ヘッダ行*/
+.center-text {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadLayerFcTenpoList用 */
+#criteriaTable_loadLayerFcTenpoList tbody tr td.td-code {
+    width: 110px;
+    text-align: right;
+}
+
+#criteriaTable_loadLayerFcTenpoList tbody tr td.td-name {
+    text-align: left;
+}
+
+#criteriaTable_loadLayerFcTenpoList tbody tr td.td-setting {
+    width: 45px;
     text-align: center;
 }
 

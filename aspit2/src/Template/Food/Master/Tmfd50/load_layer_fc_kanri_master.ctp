@@ -77,6 +77,7 @@ $kingakuFormat = function ($string): string {
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcKanriMaster', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerFcKanriMaster">
             <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
+                <!--TODO js-->
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
             <table id="criteriaTable_loadLayerFcKanriMaster" class="criteria-table">
@@ -94,13 +95,13 @@ $kingakuFormat = function ($string): string {
                         <!-- TODO ラジオボタンの制御、ボタン表示制御、ボタン押下時の判定未実装-->
                         <div class="flexbox-flex-start">
                             <?php
-                            $seikyuOutputUnit = [
+                            $seikyuOutputUnitOptions = [
                                 '0' => '企業単位',
                                 '1' => '店舗単位',
                             ];
                             ?>
-                            <?= $this->AspitFood->radio('paymentDayRadio', $seikyuOutputUnit, ['val' => $fcKanriList['請求書出力単位']]); ?>
-                            <div id="actionOpenLayerChoiceTenpo" class="normal-button text-button">
+                            <?= $this->AspitFood->radio('seikyuOutputUnit', $seikyuOutputUnitOptions, ['val' => $fcKanriList['請求書出力単位']]); ?>
+                            <div id="actionOpenLayerFcTenpoList" class="normal-button text-button">
                                 店舗設定
                             </div>
                         </div>
