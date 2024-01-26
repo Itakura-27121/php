@@ -31,6 +31,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
+ * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -118,6 +119,7 @@ SELECT
 , ISNULL(M_勤怠基本.時間表示方法 ,1) AS 時間表示方法
 , ISNULL(M_勤怠基本.応援時間まるめ適用区分 ,1) AS 応援時端数処理
 , ISNULL(M_勤怠基本.有休管理設定ﾌﾗｸﾞ ,0) AS 年次有給休暇管理
+, ISNULL(M_勤怠基本.有休取得目標警告月数,3) AS 有休取得状況検索条件
 , ISNULL(M_勤怠基本.単価時間帯使用数 ,4) AS 単価時間帯使用数
 , ISNULL(M_勤怠基本.単価時間帯1名称 ,'') AS 単価時間帯1名称
 , ISNULL(M_勤怠基本.単価時間帯2名称 ,'') AS 単価時間帯2名称
