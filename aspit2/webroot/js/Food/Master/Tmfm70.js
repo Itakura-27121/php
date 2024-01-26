@@ -26,6 +26,7 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+let isModified_layerHenkanHyoForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
 let dfd_tenpo;
@@ -244,6 +245,11 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    //レイヤ明細画面の編集フラグ有効(「入力内容が破棄されますがよろしいですか？」)
+    $(document).on("change", "#layerForm_loadTenpoSetting input", function () {
+        isModified_layerHenkanHyoForm = true;
+    });
+
     return true;
 }
 
@@ -268,6 +274,9 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
     asChangeUserIdMethod();
+
+    //編集フラグの初期化
+    isModified_layerHenkanHyoForm = false;
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -302,6 +311,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_layerHenkanHyoForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+    }
+    isModified_layerHenkanHyoForm = false;
     return true;
 }
 
@@ -544,6 +559,9 @@ function asInitialize_loadLayerTenpoSetting(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
+
+    //編集フラグの初期化
+    isModified_layerHenkanHyoForm = false;
 }
 
 /**
@@ -553,6 +571,9 @@ function asOnClick_loadLayerTenpoSetting(userId) {
     asHideMainMessage_loadLayerTenpoSetting();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    //レイヤ編集フラグ初期化
+    isModified_layerHenkanHyoForm = false;
 
     //レイヤ表示
     const xMergeData = [{"name": "userId", "value": userId}];
@@ -579,7 +600,7 @@ function as_loadLayerTenpoSetting(vData) {
                 //企業・店舗セレクトボックス初期化
                 asInitialize_loadLayerTenpoSetting(false);
                 //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel, 150);
+                aspit.openLayer(xLayerLevel, 50);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
                 //処理待ち画像非表示化
@@ -711,7 +732,7 @@ function as_loadTenpoSettingMeisai_success(responseText, textStatus, jqXHR) {
             //明細Divを表示
             $("#meisaiContainer_loadLayerTenpoSetting").show();
             //ページ推移でレイヤ位置がずれないように、レイヤ再表示
-            aspit.openLayer(xLayerLevel, 150);
+            aspit.openLayer(xLayerLevel, 50);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage_loadLayerTenpoSetting(getAspitMessage(CODE_NO_RECORD));
