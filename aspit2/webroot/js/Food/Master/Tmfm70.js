@@ -26,7 +26,7 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
-var isModified_layerHenkanHyoForm;
+let isModified_layerHenkanHyoForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
 let dfd_tenpo;
