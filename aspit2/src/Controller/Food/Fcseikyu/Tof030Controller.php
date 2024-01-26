@@ -28,12 +28,13 @@ use App\Controller\Food\Fcseikyu\Dao\Tof030Dao;
  *
  * @category Controller
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 class Tof030Controller extends BaseAspitFcseikyuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.6.26';
+    const REVISION = '24.1.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -92,6 +93,13 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 return;
             }
 
+            $kigyoList = $dao->selectFcSeeKigyoList($criteria);
+            $tenpoList = array(0 => '全ての店舗');
+            foreach ($kigyoList as $value) {
+                //店舗データの抽出
+                $tenpoList += $dao->selectTenpoDataList($value[code], $this->getBaseDate());
+            }
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tof030', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tof030', 'loadMeisaiForAppend');
@@ -103,11 +111,12 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $this->addJsUrlParameter('URL_UPDATE_SEIKYU_DETAIL', 'tof030', 'updateSeikyuDetail');
             $this->addJsUrlParameter('URL_UPDATE_SEIKYU_HEADER', 'tof030', 'updateSeikyuHeader');
             $this->addJsUrlParameter('URL_UPDATE_TO_CONFIRMED', 'tof030', 'updateToConfirmed');
+            $this->addJsUrlParameter('URL_INDEX_REDISPLAY', 'tof030', 'loadMeisai');
             $this->addJsNumberParameter('MIN_YEAR', $nengetsu['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $nengetsu['maxYear']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('nengetsu', 'pageLimit'));
+            $this->set(compact('nengetsu', 'pageLimit', 'tenpoList'));
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -604,6 +613,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
+
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
 

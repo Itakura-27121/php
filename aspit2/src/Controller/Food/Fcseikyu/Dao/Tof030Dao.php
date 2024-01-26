@@ -27,6 +27,7 @@ use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 class Tof030Dao extends BaseAspitFoodDao
 {
@@ -53,6 +54,19 @@ class Tof030Dao extends BaseAspitFoodDao
     {
         $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * FCジー企業リストの取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectFcSeeKigyoList(array $criteria): array
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectList($criteria);
     }
     //endregion
 
@@ -2356,4 +2370,68 @@ SQL;
         $stmt->executeSql();
     }
     //endregion
+
+    //region 店舗リスト取得処理の利用メソッド群
+
+    /**
+     * 店舗リストボックスの要素を抽出する。
+     * @param string $kigyoCode 企業CD
+     * @param string $baseDate  閉店基点日(yyyy/MM/dd)
+     * @return array 抽出データリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoDataList(string $kigyoCode, string $baseDate): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+     [M_店舗].[店舗CD]
+    , [M_店舗].[店舗名称]
+FROM
+    [M_店舗] WITH (NOLOCK)
+    INNER JOIN [M_FC管理2023] WITH (NOLOCK)
+        ON [M_店舗].[企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
+WHERE
+    [M_店舗].[企業CD] = :kigyoCode
+    AND [M_FC管理2023].[企業CD] = :workKigyoCode
+    AND [M_FC管理2023].[請求書出力単位] = 1
+    AND NOT EXISTS (
+        SELECT
+            *
+        FROM
+            [M_店舗詳細] WITH (NOLOCK)
+            LEFT JOIN [M_企業修正] WITH (NOLOCK)
+                ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+        WHERE
+            [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+            AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+            AND CASE
+                WHEN [M_店舗詳細].[aspitデータ終了日付] < '9999/99/99'
+                    THEN CONVERT(
+                    VARCHAR
+                    , DATEADD(
+                        MONTH
+                        , ISNULL([M_企業修正].[終了店舗表示期間], 0)
+                        , [M_店舗詳細].[aspitデータ終了日付]
+                    )
+                    , 111
+                )
+                ELSE '9999/99/99'
+                END < CONVERT(VARCHAR, :baseDate, 111)
+    )
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('baseDate', $baseDate);
+        $stmt->bindStrValue('workKigyoCode', $this->getAspitSession()->workComCode());
+
+        //データ抽出
+        return $stmt->selectKeyValueData();
+
+    }
+
+    //endregion
+
 }

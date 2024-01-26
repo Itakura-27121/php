@@ -12,6 +12,8 @@
 /*global URL_UPDATE_SEIKYU_DETAIL: false */
 /*global URL_UPDATE_SEIKYU_HEADER: false */
 /*global URL_UPDATE_TO_CONFIRMED: false */
+/*global URL_INDEX_REDISPLAY: false */
+
 
 /**
  * 「FC請求処理」画面用JavaScriptファイル
@@ -161,6 +163,13 @@ function afOnloadOnce() { // jshint ignore:line
     //企業検索レイヤ
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
 
+    /*--------------------
+     * 企業検索レイヤイベント割り当て
+     */
+    //企業セレクトの変更イベント
+    $(document).on("change", "#kigyo", function () {
+        asChangeTenpo(aspit.getFormData(searchForm, null));
+    });
     /*--------------------
      * 明細部イベント割り当て
      */
@@ -1046,6 +1055,34 @@ function as_updateSeikyuHeader(vData) {
             asShowMainMessage(json.resultMessage);
         }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
+    });
+}
+
+//endregion
+
+//region changeTenpo用の関数（店舗リスト取得処理）
+/**
+ * FCジー企業変更時、店舗リスト再表示。
+ */
+function asChangeTenpo(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asChangeTenpo"
+        , url: URL_INDEX_REDISPLAY
+        , data: vData
+        , success: function (json) { // 正常系処理
+
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            aspit.closeLoadingWait();
+        }
     });
 }
 
