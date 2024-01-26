@@ -324,7 +324,13 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">受注営業所名</td>
                     <td class="cell-criteria-field">
-                        <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                        <?php if ($requestMode->isModify() && !$headerData['ﾄｰﾎｰ発注グループ利用フラグ']): ?>
+                            <?= h($headerData['営業所名称']) ?>
+                            <?= $this->AspitFood->hidden('juchuEigyosho', ['val' => $headerData['仕入先営業所CD']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                            <span id="juchuEigyoshoName"></span>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endif; ?>
