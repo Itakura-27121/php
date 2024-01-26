@@ -135,11 +135,10 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $showChoaiSaki = false;
                 $showDenpyoType = false;
             } else {
+                $existHacchuGroup = $dao->selectExistHacchuGroup($this->isChoai());
                 if ($this->isChoai()) {
-                    $existHacchuGroup = false;
                     $showChoaiSaki = false;
                 } else {
-                    $existHacchuGroup = $dao->selectExistHacchuGroup();
                     //帳合仕入先と取引がある場合、帳合先名表示要
                     $showChoaiSaki = $dao->selectExistChoaiShokuzai();
                 }
@@ -450,6 +449,9 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $variableSettingList['isTohoTradeKigyo'] = false;
                 $variableSettingList['directDeliveryList'] = [];
             }
+            if ($requestData['isChoai']) {
+                $variableSettingList += $dao->selectJuchuEigyosho($requestData['kigyoCode'], $requestData['tenpoCode'], $requestData['shiiresakiCode']);
+            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -478,12 +480,13 @@ class Tjf060Controller extends BaseAspitJuchuController
         //変数の初期化
         $dao = new Tjf060Dao($this);
         $kigyoCode = $this->request->getData('kigyoCode');
+        $shiiresakiCode = $this->request->getData('shiiresakiCode', $this->getAspitSession()->workComCode());
         $resultCode = CODE_SUCCESSFUL;
         $useHacchuGroup = false;
 
         try {
             //[M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]の判定処理
-            $useHacchuGroup = $dao->selectUseHacchuGroup($kigyoCode);
+            $useHacchuGroup = $dao->selectUseHacchuGroup($kigyoCode, $shiiresakiCode);
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $this->logger->error('Tjf060Controller->getUseHacchuGroup：発注グループ利用判定処理失敗', $e);

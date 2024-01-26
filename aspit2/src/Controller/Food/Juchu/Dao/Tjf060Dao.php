@@ -101,17 +101,31 @@ class Tjf060Dao extends JuchuDao
     /**
      * [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ]=1のレコード有無
      *
+     * @param bool $isChoai 帳合先の場合true
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistHacchuGroup(): bool
+    public function selectExistHacchuGroup(bool $isChoai): bool
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($isChoai) {
+            $sql = <<<SQL
+SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE EXISTS
+ (SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+   WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :shiiresakiCode
+     AND [M_企業仕入先].[企業CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD]
+     AND [M_企業仕入先].[仕入先CD] = [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD]
+ )
+ AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
+SQL;
+        } else {
+            $sql = <<<SQL
 SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
  AND [ﾄｰﾎｰ発注グループ利用フラグ] = 1
 SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
@@ -122,11 +136,12 @@ SQL;
     /**
      * 発注グループ利用判定処理
      *
-     * @param string $kigyoCode 企業CD
+     * @param string $kigyoCode      企業CD
+     * @param string $shiiresakiCode 仕入先CD
      * @return bool 発注グループ利用の場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUseHacchuGroup(string $kigyoCode): bool
+    public function selectUseHacchuGroup(string $kigyoCode, string $shiiresakiCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -138,7 +153,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         //存在チェック
         return $stmt->selectExistData();
     }
@@ -2362,6 +2377,48 @@ SQL;
         } catch (AspitNoRecordException $e) {
             return '0';
         }
+    }
+
+    /**
+     * 受注営業所の取得処理。
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $tenpoCode      店舗CD
+     * @param string $shiiresakiCode 仕入先CD
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectJuchuEigyosho(string $kigyoCode, string $tenpoCode, string $shiiresakiCode): array
+    {
+        if ($kigyoCode && $tenpoCode && $shiiresakiCode) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [営業所CD] AS juchuEigyoshoCode
+,[営業所略称] AS juchuEigyoshoName
+ FROM [M_仕入先営業所] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM [M_仕入先営業所設定] WITH(NOLOCK)
+  WHERE [M_仕入先営業所設定].[企業CD] = :kigyoCode
+    AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode
+    AND [M_仕入先営業所設定].[店舗CD] = :tenpoCode
+    AND [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
+    AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
+)
+SQL;
+            //SQL実行
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+            try {
+                return $stmt->selectFirstRow();
+            } catch (AspitNoRecordException $e) {
+                //見つからない時は-1を返却
+            }
+        }
+        return ['juchuEigyoshoCode' => '-1', 'juchuEigyoshoName' => ''];
     }
 
     /**
