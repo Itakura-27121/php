@@ -310,7 +310,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 企業セレクト->仕入先セレクト
      */
     $(document).on("change", "#kigyo", function () {
-        jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_shiiresaki(), dfd_haisouPattern());
+        jQuery.when(dfd_daibunrui().done(dfd_chubunrui), dfd_haisouPattern());
     });
 
     //大分類セレクトの変更イベント
