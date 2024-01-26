@@ -4,6 +4,7 @@
  *
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 白水
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 
 /*region index用 */
@@ -54,7 +55,8 @@
 #dateSelectMethodArea label,
 #dateMethodArea label,
 #masterTankaDifferenceMethodArea label,
-#hacchuKubunMethodArea label {
+#hacchuKubunMethodArea label,
+#denpyoShubetsuMethodArea label {
     display: block;
     max-width: 200px;
 }
