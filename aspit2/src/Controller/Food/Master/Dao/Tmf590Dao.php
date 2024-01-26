@@ -2338,11 +2338,11 @@ SQL;
      * @param bool   $isShain                 true:社員 false:PA
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculatePersonalCost_Work(array $baseInformationDataList,
-                                                             array $kintaiMasterDataList,
+    public function insertKintaiReCalculatePersonalCost_Work(array  $baseInformationDataList,
+                                                             array  $kintaiMasterDataList,
                                                              string $getsudo,
-                                                             array $getsudoDate,
-                                                             bool $isShain)
+                                                             array  $getsudoDate,
+                                                             bool   $isShain)
     {
 
         if ($kintaiMasterDataList['ＦＣ店舗設定'] !== $baseInformationDataList['fcTenpoSetting']) {
@@ -2866,11 +2866,11 @@ SQL;
      * @param bool   $isShain                 true:社員 false:PA
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculateTrafficCost_Work(array $baseInformationDataList,
-                                                            array $kintaiMasterDataList,
+    public function insertKintaiReCalculateTrafficCost_Work(array  $baseInformationDataList,
+                                                            array  $kintaiMasterDataList,
                                                             string $getsudo,
-                                                            array $getsudoDate,
-                                                            bool $isShain)
+                                                            array  $getsudoDate,
+                                                            bool   $isShain)
     {
 
         if ($kintaiMasterDataList['ＦＣ店舗設定'] !== $baseInformationDataList['fcTenpoSetting']) {
@@ -3068,10 +3068,10 @@ SQL;
      * @param bool   $isShain     true:社員 false:PA
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculatePersonalCost_WorkByTenpo(array $dataList,
+    public function insertKintaiReCalculatePersonalCost_WorkByTenpo(array  $dataList,
                                                                     string $getsudo,
-                                                                    array $getsudoDate,
-                                                                    bool $isShain)
+                                                                    array  $getsudoDate,
+                                                                    bool   $isShain)
     {
         if ($isShain) {
             $sqlShainKubun = ' AND [TMP_社員].[社員区分] = 0';
@@ -3224,10 +3224,10 @@ SQL;
      * @param bool   $isShain     true:社員 false:PA
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculateTrafficCost_WorkByTenpo(array $dataList,
+    public function insertKintaiReCalculateTrafficCost_WorkByTenpo(array  $dataList,
                                                                    string $getsudo,
-                                                                   array $getsudoDate,
-                                                                   bool $isShain)
+                                                                   array  $getsudoDate,
+                                                                   bool   $isShain)
     {
 
         if ($isShain) {
@@ -3398,8 +3398,8 @@ SQL;
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculatePersonalCost(array $baseInformationDataList,
-                                                        array $kintaiMasterDataList,
+    public function insertKintaiReCalculatePersonalCost(array  $baseInformationDataList,
+                                                        array  $kintaiMasterDataList,
                                                         string $kigyoCode)
     {
         /** @noinspection SqlResolve */
@@ -3547,7 +3547,7 @@ SQL;
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function updateKintaiReCalculatePersonalCost(array $baseInformationDataList,
+    public function updateKintaiReCalculatePersonalCost(array  $baseInformationDataList,
                                                         string $kigyoCode)
     {
         /** @noinspection SqlResolve */
