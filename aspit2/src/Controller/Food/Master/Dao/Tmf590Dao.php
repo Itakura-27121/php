@@ -905,7 +905,7 @@ SQL;
         $stmt->bindDecValue('timeDisplayMethod', $dataList['timeDisplayMethod']);
         $stmt->bindDecValue('ouenRoundKubun', $dataList['ouenRoundKubun']);
         $stmt->bindDecValue('gainfulControlSettingFlag', $dataList['gainfulControlSettingFlag']);
-        $stmt->bindDecValue('monthsForFilterUnused', $dataList['monthsForFilterUnused']);
+        $stmt->bindDecValue('monthsForFilterUnused', $dataList['gainfulControlSettingFlag'] ? $dataList['monthsForFilterUnused'] : '3');
         $stmt->bindDecValue('tankaTimeRangeUsingCount', $dataList['tankaTimeRangeUsingCount']);
         $stmt->bindStrValue('tankaTimeRangeName1', $dataList['tankaTimeRangeName1']);
         $stmt->bindStrValue('tankaTimeRangeName2', $dataList['tankaTimeRangeName2']);

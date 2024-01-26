@@ -57,6 +57,7 @@
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
+ * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 
 var urlString = "";
@@ -435,6 +436,10 @@ function afOnloadOnce() { // jshint ignore:line
 
     $(document).on("change", "[name=calculateTargetHolidayShift]", function () {
         asChangeCalculateTargetHolidayShift();
+    });
+
+    $(document).on("change", "[name=gainfulControlSettingFlag]", function () {
+        asChangeGainfulControlSettingFlag();
     });
 
     //----------------
@@ -1081,6 +1086,7 @@ function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
             asChangeTrainTermValue();
             asChangeTankaChangeDate();
             asChangeCalculateTargetHolidayShift();
+            asChangeGainfulControlSettingFlag();
             $("#resultContainer").show();
             $("#commandUpdate").removeClass("display-none");
 
@@ -3249,6 +3255,19 @@ function asChangeCalculateTargetHolidayShift() {
         $holidayShiftIn40Hour.prop("disabled", false);
     } else {
         $holidayShiftIn40Hour.prop("disabled", true);
+    }
+}
+
+/**
+ * 年次有給休暇管理変更時処理
+ *
+ */
+function asChangeGainfulControlSettingFlag() {
+    const $monthsForFilterUnused = $("#monthsForFilterUnused");
+    if ($("[name=gainfulControlSettingFlag]:checked").val() !== "0") {
+        $monthsForFilterUnused.prop("disabled", false);
+    } else {
+        $monthsForFilterUnused.prop("disabled", true);
     }
 }
 
