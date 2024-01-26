@@ -264,9 +264,14 @@ SELECT DISTINCT
  M_企業仕入先.[仕入先CD]
 ,M_企業仕入先.[仕入先略称]
 FROM M_企業仕入先 WITH(NOLOCK)
+INNER JOIN M_仕入先 WITH(NOLOCK)
+ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
  WHERE [M_企業仕入先].[仕入先CD] BETWEEN :codeFrom AND :codeTo
 SQL;
 
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $sql = str_replace("M_企業仕入先.[仕入先略称]", "M_仕入先.[仕入先略称]", $sql);
+        }
         if ($criteria['kigyoCode'] > 0) {
             $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
         }
@@ -367,11 +372,15 @@ PARTS;
  AND EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
  WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :choaiShiiresakiCode
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode_choai
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode_choai
- AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]
-)
 PARTS;
+            if ($criteria['kigyoCode'] > 0) {
+                $sql .= ' AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = :kigyoCode_choai';
+            }
+            if ($criteria['tenpoCode'] > 0) {
+                $sql .= ' AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[店舗CD] = :tenpoCode_choai';
+            }
+            $sql .= ' AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_企業仕入先].[仕入先CD]';
+            $sql .= ' )';
         }
 
         $sql .= " ORDER BY ";
@@ -386,10 +395,11 @@ PARTS;
                 $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $workComCode);
             }
             $stmt->bindIntValue('choaiShiiresakiCode', $workComCode);
-            $stmt->bindIntValue('kigyoCode_choai', $criteria['kigyoCode']);
-            $stmt->bindIntValue('tenpoCode_choai', $criteria['tenpoCode']);
-            if (!$criteria['showNotTraded']) {
-                $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+            if ($criteria['kigyoCode'] > 0) {
+                $stmt->bindIntValue('kigyoCode_choai', $criteria['kigyoCode']);
+            }
+            if ($criteria['tenpoCode'] > 0) {
+                $stmt->bindIntValue('tenpoCode_choai', $criteria['tenpoCode']);
             }
         } else {
             if ($criteria['flagRefineOnlyKigyo']) {
@@ -397,12 +407,12 @@ PARTS;
             } else {
                 $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
             }
-            if (!$criteria['showNotTraded']) {
-                $stmt->bindStrValue('baseDate', $criteria['baseDate']);
-            }
         }
         $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
         $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+        if (!$criteria['showNotTraded']) {
+            $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+        }
         if ($criteria['kigyoCode'] > 0) {
             $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         }
