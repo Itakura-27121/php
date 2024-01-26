@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $row
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version Rev 23.5.12 V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 ?>
 <table id="denpyoMeisaiTable_<?= h($key); ?>" class="denpyo-meisai-table criteria-table">
@@ -30,7 +31,9 @@ use App\View\AspitFoodView;
                 </div>
                 <div class="text-button denpyo-display-button">
                             <span class="link-tjf060" data-kigyo-code="<?= h($row['企業CD']); ?>"
-                                  data-denpyo-no="<?= h($row['伝票番号']); ?>">伝票表示</span>
+                                  data-denpyo-no="<?= h($row['伝票番号']); ?>"
+                                  data-juchu-shiiresaki-code="<?= h($row['業者CD']); ?>"
+                                  data-juchu-eigyosho-code="<?= h($row['受注営業所CD']); ?>">伝票表示</span>
                 </div>
             </div>
         </td>
@@ -151,6 +154,14 @@ use App\View\AspitFoodView;
             </td>
         </tr>
     <?php endif; ?>
+    <?php if ($requestData['isChoai']): ?>
+        <tr class="display-none">
+            <td class="criteria-cell-label-search">受注仕入先名</td>
+            <td class="table-cell-left">
+                <?= h($row['仕入先名']); ?>
+            </td>
+        </tr>
+    <?php endif; ?>
     <?php if ($requestData['existExpectEigyosho']): ?>
         <tr class="display-none">
             <td class="criteria-cell-label-search">営業所名</td>
@@ -201,6 +212,22 @@ use App\View\AspitFoodView;
             <?= h($row['伝票起票']); ?>
         </td>
     </tr>
+    <?php if ($requestData['existChoai']): ?>
+        <tr class="display-none">
+            <td class="criteria-cell-label-search">帳合先名</td>
+            <td class="table-cell-left">
+                <?= h($row['帳合先名']); ?>
+            </td>
+        </tr>
+    <?php endif; ?>
+    <?php if ($requestData['existDenpyoShubetsu']): ?>
+        <tr class="display-none">
+            <td class="criteria-cell-label-search">伝票種別</td>
+            <td class="table-cell-left">
+                <?= h($row['伝票種別']); ?>
+            </td>
+        </tr>
+    <?php endif; ?>
     <?php if ($requestData['existRemarksKubun']): ?>
         <tr class="display-none">
             <td class="criteria-cell-label-search">備考</td>
