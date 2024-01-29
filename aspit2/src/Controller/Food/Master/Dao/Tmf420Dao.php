@@ -36,6 +36,7 @@ use App\Controller\Food\Master\Tmf420Controller;
  * @category DataAccessObject
  * @version  Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザの承認ファイルをＤＬ可能だった問題に対応 by 吉村
+ * @version  Rev 24.1.29  （help-10920）チェックをしていない商品が承認されてしまう対応 by 山下
  */
 class Tmf420Dao extends BaseAspitFoodDao
 {
