@@ -7,8 +7,8 @@ declare(strict_types=1);
 (function () {
     $revisionList = [
         'Food/aspit_Food.css'              => '23.12.1',
-        'Food/aspit_Food_tablet.css'       => '20.1.20',
-        'Food/aspit_Food_Smartphone.css'   => '23.12.1',
+        'Food/aspit_Food_tablet.css'       => '23.12.1', //形式上用意してあるが、aspit_Food_tablet.cssの更新時はaspit_Food.cssのリビジョンを更新する事
+        'Food/aspit_Food_Smartphone.css'   => '23.12.1', //形式上用意してあるが、aspit_Food_Smartphone.cssの更新時はaspit_Food.cssのリビジョンを更新する事
         'Food/Fcseikyu.css'                => '23.4.25',
         'Food/Hacchu.css'                  => '19.6.24',
         'Food/Juchu.css'                   => '19.6.24',
