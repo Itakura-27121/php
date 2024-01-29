@@ -27,8 +27,8 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcTenpoList', 'type' => 'post']); ?>
 
-        <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+        <div id="paginationArea_loadMeisaiFcTenpoList" class="flexbox-space-between">
+            <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiFcTenpoList_'); ?>
         </div>
         <div id="detailArea_loadLayerFcTenpoList">
             <table id="criteriaTable_loadLayerFcTenpoList" class="criteria-table">
