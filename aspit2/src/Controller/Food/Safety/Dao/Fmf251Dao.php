@@ -18,6 +18,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.1.29  V2A9-98食の安心情報サービス　リニューアル 改修 by 村山
  */
 class Fmf251Dao extends BaseAspitFoodDao
 {
@@ -48,14 +49,18 @@ SELECT
 [M_FDB承認ルート].[承認ルートCD]
 ,承認担当.[承認段階]
 ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名称
-,CONCAT('[',承認担当.[承認ユーザID],']',承認担当.所属名称,'（',承認担当.[ﾕｰｻﾞ名],'）') AS 承認担当ユーザ情報
+,CONCAT('[',承認担当.[承認ユーザID],']',承認担当.所属名称
+    ,CASE WHEN 承認担当.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（',承認担当.[ﾕｰｻﾞ名],'）') ELSE '' END
+    ) AS 承認担当ユーザ情報
 ,承認担当.[承認ユーザID] AS 承認ユーザID
 ,1 AS 承認ユーザ変更
 ,CASE WHEN 承認担当.[承認段階] <> 1 THEN 1 ELSE 0 END AS 承認ユーザ削除
 ,0 AS 承認ユーザ追加
 ,承認依頼先.[承認依頼先ユーザID] AS 承認依頼先ユーザID
 ,承認依頼先.[承認依頼先ユーザ企業CD] AS 承認依頼先ユーザ企業CD
-,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+    ) ELSE '' END AS 承認依頼先ユーザ情報
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ変更
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ削除
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 0 ELSE 1 END AS 承認依頼先ユーザ追加
@@ -95,6 +100,7 @@ LEFT JOIN (
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
     AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]
+    AND 依頼先ユーザ.[利用者区分] IN (3, 4)
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -135,10 +141,11 @@ SQL;
                 $sql = str_replace(',依頼先所属.[店舗名称] AS 所属名称', ',依頼先所属.[営業所名称] AS 所属名称', $sql);
                 $sql = str_replace('INNER JOIN [M_企業] AS 依頼先企業', 'INNER JOIN [M_仕入先] AS 依頼先企業', $sql);
                 $sql = str_replace('ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
-                $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'INNER JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
+                $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'LEFT JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
                 $sql = str_replace('ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
                 $sql = str_replace('AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]', 'AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]', $sql);
-                $sql = str_replace('AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]', 'AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]', $sql);
+                $sql = str_replace('AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]', '', $sql);
+                $sql = str_replace('AND 依頼先ユーザ.[利用者区分] IN (3, 4)', 'AND 依頼先ユーザ.[利用者区分] = 2', $sql);
                 break;
         }
 
