@@ -81,6 +81,6 @@
  *              : Rev 23.9.11  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 「Safety.css」にメーカー検索レイヤとJICFSカテゴリ選択レイヤ用のCSSを追加 by 吉村
  *              : Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230）「Other.css」を追加 by 吉村
  *              : Rev 23.12.26 V2A9-98 食の安心情報サービス　リニューアル（s-1162） 「Safety.css」にプレースホルダーの文字色指定を追加 by 川村
- *              : Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）「aspit_Food_tablet.css」「aspit_Food_smartphone.css」に「input[type='text'].width-full」を追加 by 吉村
+ *              : Rev 24.1.29  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）「input[type='text'].width-full」に「box-sizing: border-box;」を追加 by 吉村
  *              :
  ************************************************************************/
