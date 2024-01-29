@@ -334,7 +334,7 @@ LEFT JOIN (
   LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
   LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
@@ -355,7 +355,7 @@ LEFT JOIN (
   LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
   LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
@@ -376,7 +376,7 @@ LEFT JOIN (
   LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
   LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
@@ -397,7 +397,7 @@ LEFT JOIN (
   LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
   LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
@@ -418,7 +418,7 @@ LEFT JOIN (
   LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
   LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
@@ -446,7 +446,7 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = :shoninOrderUserType
+    AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -471,10 +471,10 @@ PARTS;
                 $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "ON 担当所属.[仕入先CD] = 担当ユーザ.[企業CD]", $sql);
                 $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "AND 担当所属.[営業所CD] = 担当ユーザ.[店舗CD]", $sql);
                 //仕入先の承認ルートの場合、承認依頼先は企業
+                $parts = str_replace("AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]", "AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]", $parts);
                 $sql = str_replace("AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
                 $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
-                $parameterInfoList->addIntValue('shoninOrderUserType', 3);
                 break;
             case UserType::MAKER:
                 //承認担当
@@ -494,7 +494,6 @@ PARTS;
 
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
                 $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
-                $parameterInfoList->addIntValue('shoninOrderUserType', 2);
                 break;
         }
 
