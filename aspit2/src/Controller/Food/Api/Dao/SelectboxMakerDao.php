@@ -23,7 +23,7 @@ use App\Common\Item\PagingItem;
  * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\maker.md
  *
  * @category DataAccessObject
- * @version  Rev 23.8.8  新規作成 by 徳永
+ * @version  Rev 23.8.8 V2A9-98 食の安心情報サービスリニューアル（ｓ-1162）新規作成 by 徳永
  */
 class SelectboxMakerDao extends BaseSelectboxDao
 {
