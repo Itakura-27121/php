@@ -438,7 +438,7 @@ function afOnloadOnce() { // jshint ignore:line
         asChangeCalculateTargetHolidayShift();
     });
 
-    $(document).on("change", "[name=gainfulControlSettingFlag]", function () {
+    $(document).on("change", "#detailTable_loadTabBaseSetting [name=gainfulControlSettingFlag]", function () {
         asChangeGainfulControlSettingFlag();
     });
 
@@ -3264,10 +3264,10 @@ function asChangeCalculateTargetHolidayShift() {
  */
 function asChangeGainfulControlSettingFlag() {
     const $monthsForEmployeeFilter = $("#monthsForEmployeeFilter");
-    if ($("[name=gainfulControlSettingFlag]:checked").val() !== "0") {
-        $monthsForEmployeeFilter.prop("disabled", false);
-    } else {
+    if ($("#detailTable_loadTabBaseSetting [name=gainfulControlSettingFlag]:checked").val() === "0") {
         $monthsForEmployeeFilter.prop("disabled", true);
+    } else {
+        $monthsForEmployeeFilter.prop("disabled", false);
     }
 }
 
