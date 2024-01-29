@@ -413,10 +413,11 @@ function afOnloadOnce() { // jshint ignore:line
         if (existHacchuGroup) {
             dfd_useHacchuGroup = () => {
                 const dfd = $.Deferred();
-                let xMergeData = [{"name": "kigyoCode", "value": $kigyo.val()}];
-                if (isChoai) {
-                    xMergeData += [{"name": "shiiresakiCode", "value": $juchuShiiresaki.val()}];
-                }
+                let xMergeData = [
+                    {"name": "kigyoCode", "value": $kigyo.val()},
+                    {"name": "shiiresakiCode", "value": $juchuShiiresaki.val()},
+                    {"name": "isChoai", "value": isChoai}
+                ];
                 const xData = aspit.getFormData(null, xMergeData);
                 aspit.log(xData, "getUseHacchuGroup");
                 aspit.ajaxJSON({

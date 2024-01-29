@@ -480,7 +480,7 @@ class Tjf060Controller extends BaseAspitJuchuController
         //変数の初期化
         $dao = new Tjf060Dao($this);
         $kigyoCode = $this->request->getData('kigyoCode');
-        $shiiresakiCode = $this->request->getData('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $shiiresakiCode = $this->isChoai() ? $this->request->getData('shiiresakiCode') : $this->getAspitSession()->workComCode();
         $resultCode = CODE_SUCCESSFUL;
         $useHacchuGroup = false;
 
