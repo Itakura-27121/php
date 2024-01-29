@@ -300,7 +300,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <?php if (!$fixedSettingList['isKigyo']): ?>
-            <?php if ($existHacchuGroup): /* 発注グループを利用する企業仕入先が存在する場合、営業所セレクトを表示する */ ?>
+            <?php if (!$isChoai && $existHacchuGroup): /* メーカー仕入先で発注グループを利用する企業仕入先が存在する場合、営業所セレクトを表示する */ ?>
                 <tr>
                     <td class="criteria-cell-label">営業所名</td>
                     <td class="cell-criteria-field">

@@ -413,10 +413,11 @@ function afOnloadOnce() { // jshint ignore:line
         if (existHacchuGroup) {
             dfd_useHacchuGroup = () => {
                 const dfd = $.Deferred();
-                let xMergeData = [{"name": "kigyoCode", "value": $kigyo.val()}];
-                if (isChoai) {
-                    xMergeData += [{"name": "shiiresakiCode", "value": $juchuShiiresaki.val()}];
-                }
+                let xMergeData = [
+                    {"name": "kigyoCode", "value": $kigyo.val()},
+                    {"name": "shiiresakiCode", "value": $juchuShiiresaki.val()},
+                    {"name": "isChoai", "value": isChoai ? 1 : 0}
+                ];
                 const xData = aspit.getFormData(null, xMergeData);
                 aspit.log(xData, "getUseHacchuGroup");
                 aspit.ajaxJSON({
@@ -457,6 +458,7 @@ function afOnloadOnce() { // jshint ignore:line
             dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, DEFAULT_EIGYOSHO_CODE, false, [{
                 value: "-1", text: "選択無し"
             }]);
+        } else {
             dfd_eigyosho = aspit.createDummyDeferred();
         }
     }
