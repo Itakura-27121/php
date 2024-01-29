@@ -370,7 +370,7 @@ SET
   , 時間表示方法 = :timeDisplayMethod
   , 応援時間まるめ適用区分 = :ouenRoundKubun
   , 有休管理設定ﾌﾗｸﾞ = :gainfulControlSettingFlag
-  , 有休取得目標警告月数 = :monthsForFilterUnused
+  , 有休取得目標警告月数 = :monthsForEmployeeFilter
   , 単価時間帯使用数 = :tankaTimeRangeUsingCount
   , 単価時間帯1名称 = :tankaTimeRangeName1
   , 単価時間帯2名称 = :tankaTimeRangeName2
@@ -736,7 +736,7 @@ VALUES(
 , :timeDisplayMethod
 , :ouenRoundKubun
 , :gainfulControlSettingFlag
-, :monthsForFilterUnused
+, :monthsForEmployeeFilter
 , :tankaTimeRangeUsingCount
 , :tankaTimeRangeName1
 , :tankaTimeRangeName2
@@ -905,7 +905,7 @@ SQL;
         $stmt->bindDecValue('timeDisplayMethod', $dataList['timeDisplayMethod']);
         $stmt->bindDecValue('ouenRoundKubun', $dataList['ouenRoundKubun']);
         $stmt->bindDecValue('gainfulControlSettingFlag', $dataList['gainfulControlSettingFlag']);
-        $stmt->bindDecValue('monthsForFilterUnused', $dataList['gainfulControlSettingFlag'] ? $dataList['monthsForFilterUnused'] : '3');
+        $stmt->bindDecValue('monthsForEmployeeFilter', $dataList['gainfulControlSettingFlag'] ? $dataList['monthsForEmployeeFilter'] : '3');
         $stmt->bindDecValue('tankaTimeRangeUsingCount', $dataList['tankaTimeRangeUsingCount']);
         $stmt->bindStrValue('tankaTimeRangeName1', $dataList['tankaTimeRangeName1']);
         $stmt->bindStrValue('tankaTimeRangeName2', $dataList['tankaTimeRangeName2']);

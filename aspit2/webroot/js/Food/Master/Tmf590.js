@@ -3263,11 +3263,11 @@ function asChangeCalculateTargetHolidayShift() {
  *
  */
 function asChangeGainfulControlSettingFlag() {
-    const $monthsForFilterUnused = $("#monthsForFilterUnused");
+    const $monthsForEmployeeFilter = $("#monthsForEmployeeFilter");
     if ($("[name=gainfulControlSettingFlag]:checked").val() !== "0") {
-        $monthsForFilterUnused.prop("disabled", false);
+        $monthsForEmployeeFilter.prop("disabled", false);
     } else {
-        $monthsForFilterUnused.prop("disabled", true);
+        $monthsForEmployeeFilter.prop("disabled", true);
     }
 }
 

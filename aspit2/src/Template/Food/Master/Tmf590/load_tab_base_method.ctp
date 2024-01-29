@@ -267,7 +267,7 @@ use App\View\AspitFoodView;
                     <td colspan="7">
                         <?= $this->AspitFood->radio('gainfulControlSettingFlag', ['0' => '管理しない', '1' => '管理する(自動付与しない)', '2' => '管理する(自動付与する)'], ['val' => $baseInformationDataList['年次有給休暇管理']]); ?>
                         <br>有休取得不足従業員抽出月数：次回付与日まで残り
-                        <?= $this->AspitFood->numberselect('monthsForFilterUnused', range(1, 6), ['val' => $baseInformationDataList['有休取得状況検索条件']]); ?>
+                        <?= $this->AspitFood->numberselect('monthsForEmployeeFilter', range(1, 6), ['val' => $baseInformationDataList['有休取得状況検索条件']]); ?>
                         カ月以内かつ有休取得日数が5日に満たない従業員を抽出
                     </td>
                 </tr>
