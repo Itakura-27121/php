@@ -90,7 +90,6 @@ select.nengappi-day {
 /*region その他の部品 ***************************************************/
 /*
   #configurePdfLayer      : 帳票設定レイヤ。
-  .width-full             : 幅指定。99%または、100%-5px（※iOS用にbox-sizingを設定）
  */
 
 #configurePdfLayer {
@@ -99,10 +98,6 @@ select.nengappi-day {
 
 #configurePdfLayer .text-button {
     margin-bottom: 0;
-}
-
-input[type='text'].width-full {
-    box-sizing: border-box;
 }
 
 /*endregion*/

@@ -492,7 +492,6 @@ table.search-layer-detail-table tbody tr td {
   .arrow-button           : 三角アイコンの枠
   .arrow-right            : 三角アイコン（右向き）
   .arrow-down             : 三角アイコン（下向き）
-  .width-full             : 幅指定。99%または、100%-5px（※iOS用にbox-sizingを設定）
 */
 .title-main {
     font-size: 15pt;
@@ -540,10 +539,6 @@ table.search-layer-detail-table tbody tr td {
     margin-top: -36%;
     -webkit-transform: rotate(135deg);
     transform: rotate(135deg);
-}
-
-input[type='text'].width-full {
-    box-sizing: border-box;
 }
 
 /*endregion*/
