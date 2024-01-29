@@ -261,10 +261,14 @@ use App\View\AspitFoodView;
                     年次有給休暇管理
                 </td>
                 <td colspan="7">
-                    <?= $this->AspitFood->radio('gainfulControlSettingFlag', ['0' => '管理しない', '1' => '管理する(自動付与しない)', '2' => '管理する(自動付与する)'], ['val' => $baseInformationDataList['年次有給休暇管理']]); ?>
-                    <br>有休取得不足従業員抽出月数：次回付与日まで残り
-                    <?= $this->AspitFood->numberselect('monthsForEmployeeFilter', range(1, 6), ['val' => $baseInformationDataList['有休取得状況検索条件']]); ?>
-                    カ月以内かつ有休取得日数が5日に満たない従業員を抽出
+                    <div>
+                        <?= $this->AspitFood->radio('gainfulControlSettingFlag', ['0' => '管理しない', '1' => '管理する(自動付与しない)', '2' => '管理する(自動付与する)'], ['val' => $baseInformationDataList['年次有給休暇管理']]); ?>
+                    </div>
+                    <div>
+                        有休取得不足従業員抽出月数：次回付与日まで残り
+                        <?= $this->AspitFood->numberselect('monthsForEmployeeFilter', range(1, 6), ['val' => $baseInformationDataList['有休取得状況検索条件']]); ?>
+                        カ月以内かつ有休取得日数が5日に満たない従業員を抽出
+                    </div>
                 </td>
             </tr>
 
@@ -1371,7 +1375,7 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?= $this->AspitFood->hidden('notInsertFlag', ['val' => $baseInformationDataList['勤怠基本初期登録ﾌﾗｸﾞ']]); ?>
-<?= $this->AspitFood->hidden('hidPaidHolidayKubun', ['val' => $baseInformationDataList['年次有給休暇管理']]); //「有休付与パターン設定(tmf598)コマンドボタン」制御用            ?>
+<?= $this->AspitFood->hidden('hidPaidHolidayKubun', ['val' => $baseInformationDataList['年次有給休暇管理']]); //「有休付与パターン設定(tmf598)コマンドボタン」制御用               ?>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->hidden('resultCode_loadTabBaseMethod', ['val' => $resultCode]); ?>
