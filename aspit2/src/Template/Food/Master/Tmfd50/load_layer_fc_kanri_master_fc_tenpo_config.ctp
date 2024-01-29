@@ -345,6 +345,10 @@ $kingakuFormat = function ($string): string {
             </tbody>
         </table>
         <div class="flexbox-flex-end">
+            <!-- TODO 出力制御-->
+            <div class="text-button command-important command-button" id="actionDelete_loadLayerFcKanriMasterFcTenpoConfig">
+                削除
+            </div>
             <div class="text-button command-important command-button" id="actionUpdate_loadLayerFcKanriMasterFcTenpoConfig">
                 更新
             </div>

@@ -958,6 +958,7 @@ MERGE INTO [M_FC管理2023] USING
 ,:royaltyHasuShori AS ﾛｲﾔﾘﾃｨ端数処理区分
 ,:userId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
+,:seikyuOutputUnit AS 請求書出力単位
 ) AS TMP
  ON TMP.[企業CD] = [M_FC管理2023].[企業CD]
  AND TMP.[FCｵｰﾅｰ企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
@@ -1008,6 +1009,7 @@ MERGE INTO [M_FC管理2023] USING
 ,[ﾛｲﾔﾘﾃｨ端数処理区分] = TMP.[ﾛｲﾔﾘﾃｨ端数処理区分]
 ,[ﾕｰｻﾞID] = TMP.[ﾕｰｻﾞID]
 ,[更新日付] = TMP.[更新日付]
+,[請求書出力単位] = TMP.[請求書出力単位]
  WHEN NOT MATCHED THEN
  INSERT
 ([企業CD]
@@ -1057,6 +1059,7 @@ MERGE INTO [M_FC管理2023] USING
 ,[ﾛｲﾔﾘﾃｨ端数処理区分]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
+,[請求書出力単位]
 )
  VALUES
 (TMP.[企業CD]
@@ -1106,6 +1109,7 @@ MERGE INTO [M_FC管理2023] USING
 ,TMP.[ﾛｲﾔﾘﾃｨ端数処理区分]
 ,TMP.[ﾕｰｻﾞID]
 ,TMP.[更新日付]
+,TMP.[請求書出力単位]
 );
 SQL;
         //金額のカンマ除去、数値チェック
@@ -1164,6 +1168,7 @@ SQL;
         $stmt->bindIntValue('royaltyHasuShori', $requestData['royaltyHasuShori']);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('seikyuOutputUnit', $requestData['seikyuOutputUnit']);
         //更新処理
         return $stmt->executeSql();
     }
@@ -1455,7 +1460,7 @@ SQL;
      * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteFCSeikyuSettingFcTenpoConfig(array $requestData)
+    public function deleteFCSeikyuSettingFcTenpoConfig(array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1554,6 +1559,32 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         //更新系SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_FC管理2023_店舗単位]のレコード削除処理
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteFCKanriFcTenpoConfig(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_FC管理2023_店舗単位]
+ WHERE [dbo].[M_FC管理2023_店舗単位].[企業CD] = :workComCode
+ AND [dbo].[M_FC管理2023_店舗単位].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+ AND [dbo].[M_FC管理2023_店舗単位].[店舗CD] = :tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerKigyoCode', $requestData['fcOwnerKigyoCode']);
+        $stmt->bindStrValue('tenpoCode', $requestData['tenpoCode']);
+        //更新処理
         return $stmt->executeSql();
     }
 

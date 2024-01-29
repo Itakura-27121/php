@@ -81,6 +81,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfd50', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER_FC_TENPO_CONFIG', 'tmfd50', 'updateFcKanriMasterFcTenpoConfig');
+            $this->addJsUrlParameter('URL_DELETE_FC_KANRI_MASTER_FC_TENPO_CONFIG', 'tmfd50', 'deleteFcKanriMasterFcTenpoConfig');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_TENPO_LIST', 'tmfd50', 'loadLayerFcTenpoList');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER_FC_TENPO_CONFIG', 'tmfd50', 'loadLayerFcKanriMasterFcTenpoConfig');
@@ -166,9 +167,9 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->operation('更新処理');
         $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：更新処理' . var_export($this->request->getData(), TRUE));
 
-        //TODO 請求書出力単位の更新
         //・変数初期化処理
         $requestData = $this->request->getData() + [
+                'seikyuOutputUnit'         => '0',
                 'seikyuMotoInfoCheckbox1'  => '0',
                 'seikyuMotoInfoCheckbox2'  => '0',
                 'seikyuMotoInfoCheckbox3'  => '0',
@@ -280,6 +281,52 @@ class Tmfd50Controller extends BaseAspitMasterController
     }
 
     /**
+     * ＦＣ管理マスタ設定（店舗設定）削除処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/deleteFcKanriMasterFcTenpoConfig で呼ばれる。
+     */
+    public function deleteFcKanriMasterFcTenpoConfig()
+    {
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Tmfd50Controller->deleteFcKanriMasterFcTenpoConfig：削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmfd50Dao($this);
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの削除
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                //M_FC管理2023_店舗単位 削除
+                $rowCount = $dao->deleteFCKanriFcTenpoConfig($requestData);
+                //M_FC個別請求設定2023_店舗単位 削除
+                $dao->deleteFCSeikyuSettingFcTenpoConfig($requestData);
+
+                return $rowCount;
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Tmfd50Controller->deleteFcKanriMasterFcTenpoConfig：削除処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Tmfd50Controller->deleteFcKanriMasterFcTenpoConfig：削除処理データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->deleteFcKanriMasterFcTenpoConfig：削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->withType('json');
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * FC管理マスタメンテレイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerFcKanriMaster で呼ばれる。
@@ -348,13 +395,19 @@ class Tmfd50Controller extends BaseAspitMasterController
                 'page'           => '1',
                 'limit'          => '',
                 'fcSeeKigyoCode' => '0',
+                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
             ];
         $dao = new Tmfd50Dao($this);
         $pagingData = new PagingItem();
         $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
 
         try {
-            $this->logger->debug('Tmfd50Controller->loadMeisai：[M_店舗]のレコードを取得');
+            //・初回は１ページ目を表示
+            //更新処理後の再表示の場合、ページを維持する。
+            $pagingData->limit = ($requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit']);
+            $pagingData->page = (int)$requestData['page'];
+
+            $this->logger->debug('Tmfd50Controller->loadLayerFcTenpoList：[M_店舗]のレコードを取得');
             $pagingData = $dao->selectTenpoList($fcSeeKigyoCode, $pagingData);
 
             if ($pagingData->total === 0) {
@@ -362,16 +415,8 @@ class Tmfd50Controller extends BaseAspitMasterController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-
-            //TODO-------
-            //・初回は１ページ目を表示
-            //更新処理後の再表示の場合、ページを維持する。
-            $pagingData->limit = ($requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit']);
-            $pagingData->page = (int)$requestData['page'];
-            //TODO-------
-
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfd50Controller->loadLayerChoiceShiiresaki：店舗一覧レイヤHTML読み込み処理エラー', $e);
+            $this->logger->error('Tmfd50Controller->loadLayerFcTenpoList：店舗一覧レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 

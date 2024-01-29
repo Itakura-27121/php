@@ -3,10 +3,12 @@
 /*global meisaiForm: false */
 /*global layerForm_loadLayerFcKanriMaster: false */
 /*global layerForm_loadLayerChoiceShiiresaki: false */
+/*global layerForm_loadLayerFcTenpoList: false */
 /*global layerForm_loadLayerFcKanriMasterFcTenpoConfig: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_UPDATE_FC_KANRI_MASTER_FC_TENPO_CONFIG: false */
+/*global URL_DELETE_FC_KANRI_MASTER_FC_TENPO_CONFIG: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_TENPO_LIST: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER_FC_TENPO_CONFIG: false */
@@ -136,15 +138,34 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除
                 $(layerForm_loadLayerChoiceShiiresaki).find("input.check").prop("checked", false);
                 break;
-            /*--------------------
-             * loadLayerFcKanriMasterFcTenpoConfig用アクション呼び出し
-             */
+
+            case "loadLayerFcTenpoList_first":
+                //ページネーション処理（明細部）
+                asStartPagination_loadLayerFcTenpoList(this, "first");
+                break;
+            case "loadLayerFcTenpoList_prev":
+                //ページネーション処理（明細部）
+                asStartPagination_loadLayerFcTenpoList(this, "prev");
+                break;
+            case "loadLayerFcTenpoList_next":
+                //ページネーション処理（明細部）
+                asStartPagination_loadLayerFcTenpoList(this, "next");
+                break;
+            case "loadLayerFcTenpoList_last":
+                //ページネーション処理（明細部）
+                asStartPagination_loadLayerFcTenpoList(this, "last");
+                break;
+
+            case "actionDelete_loadLayerFcKanriMasterFcTenpoConfig":
+                //削除（FC管理マスタ個別請求_店舗設定レイヤ）
+                asOnClick_deleteFcKanriMasterFcTenpoConfig();
+                break;
             case "actionUpdate_loadLayerFcKanriMasterFcTenpoConfig":
-                //更新
+                //更新（FC管理マスタ個別請求_店舗設定レイヤ）
                 asOnClick_updateFcKanriMasterFcTenpoConfig();
                 break;
             case "actionResetCriteria_loadLayerFcKanriMasterFcTenpoConfig":
-                //入力リセット（抽出条件コンテンツ）
+                //入力リセット（FC管理マスタ個別請求_店舗設定レイヤ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize_loadLayerFcKanriMasterFcTenpoConfig(true);
                 }
@@ -250,6 +271,14 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：リンク押下でFC管理マスタ設定レイヤを表示する
     $(document).on("click", "#layerForm_loadLayerFcTenpoList span.link-text", function () {
         asOnClick_loadLayerFcKanriMasterFcTenpoConfig(this);
+    });
+    //明細部：ページ指定・表示件数変更<select>の変更イベント
+    $(document).on("change", "#loadLayerFcTenpoList_page, #loadLayerFcTenpoList_limit", function () {
+        asStartPagination_loadLayerFcTenpoList(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+    $(document).on("focus", "#loadLayerFcTenpoList_page, #loadLayerFcTenpoList_limit", function () {
+        this.prevValue = this.value;
     });
 
     /*--------------------
@@ -992,6 +1021,21 @@ function asOnClick_actionOpenLayerFcTenpoList() {
 }
 
 /**
+ * loadLayerFcTenpoList用のページネーション開始処理。
+ *
+ * @param vObj           押下ボタン<img> or 選択変更<select>
+ * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ */
+function asStartPagination_loadLayerFcTenpoList(vObj, vPaginatorName) {
+    const xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+    ];
+
+    //検索実行
+    as_actionOpenLayerFcTenpoList(aspit.getFormData(layerForm_loadLayerFcTenpoList, xMergeData, vPaginatorName));
+}
+
+/**
  * 店舗一覧レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -1514,9 +1558,9 @@ function as_updateFcKanriMaster(vData) {
 
 //endregion
 
-//region updateFcKanriMaster用の関数（更新処理）
+//region updateFcKanriMasterFcTenpoConfig用の関数（更新処理）
 /**
- * updateFcKanriMasterボタン押下時処理。
+ * updateFcKanriMasterFcTenpoConfigボタン押下時処理。
  */
 function asOnClick_updateFcKanriMasterFcTenpoConfig() {
     asHideMainMessage_loadLayerFcKanriMasterFcTenpoConfig();
@@ -1567,9 +1611,8 @@ function as_updateFcKanriMasterFcTenpoConfig(vData) {
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //入力フォームを初期化
                 $("#detailArea_loadLayerFcKanriMasterFcTenpoConfig").empty().hide();
-                //明細再表示 TODO 店舗一覧レイヤの再表示,処理待ち画像非表示化もそこで呼び出し
-                // meisaiForm.createDateTime.value = "";
-                //asStartPagination_loadMeisai(meisaiForm.page.value, "page");
+                //店舗一覧レイヤの再表示
+                asStartPagination_loadLayerFcTenpoList(layerForm_loadLayerFcTenpoList.page.value, "page");
             } else {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -1591,9 +1634,6 @@ function as_updateFcKanriMasterFcTenpoConfig(vData) {
  */
 function afValidate_updateFcKanriMasterFcTenpoConfig() {
     let $obj;
-    let $obj1;
-    let $obj2;
-    let $obj3;
     let xValue;
     //請求書名称：最大長チェック(最大50桁)
     $obj = $("#seikyuName_loadLayerFcKanriMasterFcTenpoConfig");
@@ -1653,49 +1693,49 @@ function afValidate_updateFcKanriMasterFcTenpoConfig() {
     }
     $obj.val(xValue);
     //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0)
-    $obj1 = $("#royaltyMinKingaku_loadLayerFcKanriMasterFcTenpoConfig");
-    xValue = aspit.zenkakuToHankaku($obj1.val());
-    $obj1.val(aspit.removeComma(xValue));
-    if (!aspit.validateNumeric($obj1, "ロイヤリティ下限金額", 10, 0, 0)) {
-        $obj1.val(xValue);
+    const $royaltyMinKingaku = $("#royaltyMinKingaku_loadLayerFcKanriMasterFcTenpoConfig");
+    xValue = aspit.zenkakuToHankaku($royaltyMinKingaku.val());
+    $royaltyMinKingaku.val(aspit.removeComma(xValue));
+    if (!aspit.validateNumeric($royaltyMinKingaku, "ロイヤリティ下限金額", 10, 0, 0)) {
+        $royaltyMinKingaku.val(xValue);
         return false;
     }
     //大小比較
-    if (!aspit.validateCompareNumeric($obj1, $obj, "ロイヤリティ下限金額")) {
+    if (!aspit.validateCompareNumeric($royaltyMinKingaku, $obj, "ロイヤリティ下限金額")) {
         return false;
     }
-    $obj1.val(xValue);
+    $royaltyMinKingaku.val(xValue);
 
     //個別請求
     let xIsNotRegister = false;
     for (let xIdx = 1; xIdx <= 10; xIdx++) {
         //・個別請求．項目名が未設定、個別請求．金額が設定済
         //・個別請求．項目名が設定済、個別請求．金額が未設定
-        $obj = $("#columnName_loadLayerFcKanriMasterFcTenpoConfig_" + xIdx);
-        $obj2 = $("#kingaku_loadLayerFcKanriMasterFcTenpoConfig_" + xIdx);
-        $obj3 = $("#taxRateKubun_loadLayerFcKanriMasterFcTenpoConfig_" + xIdx);
-        $obj2.val(aspit.zenkakuToHankaku($obj2.val()));
-        if ($obj.val() !== "") {
+        const $columnName = $("#columnName_loadLayerFcKanriMasterFcTenpoConfig_" + xIdx);
+        const $kingaku = $("#kingaku_loadLayerFcKanriMasterFcTenpoConfig_" + xIdx);
+        const $taxRateKubun = $("#taxRateKubun_loadLayerFcKanriMasterFcTenpoConfig_" + xIdx);
+        $kingaku.val(aspit.zenkakuToHankaku($kingaku.val()));
+        if ($columnName.val() !== "") {
             //項目名：最大長チェック(最大50桁)
-            if (!aspit.validateMaxLength($obj, "項目名", 50)) {
+            if (!aspit.validateMaxLength($columnName, "項目名", 50)) {
                 return false;
             }
-            if (!aspit.validateNotEmpty($obj2, "金額")) {
+            if (!aspit.validateNotEmpty($kingaku, "金額")) {
                 return false;
             }
             //金額：数値チェック(整数10桁・最小値0)
-            xValue = aspit.zenkakuToHankaku($obj2.val());
-            $obj2.val(aspit.removeComma(xValue));
-            if (!aspit.validateNumeric($obj2, "金額", 10, 0, 0)) {
-                $obj2.val(xValue);
+            xValue = aspit.zenkakuToHankaku($kingaku.val());
+            $kingaku.val(aspit.removeComma(xValue));
+            if (!aspit.validateNumeric($kingaku, "金額", 10, 0, 0)) {
+                $kingaku.val(xValue);
                 return false;
             }
-            $obj2.val(xValue);
+            $kingaku.val(xValue);
             //税率区分：必須
-            if (!aspit.validateSelected($obj3, "税率区分")) {
+            if (!aspit.validateSelected($taxRateKubun, "税率区分")) {
                 return false;
             }
-        } else if ($obj2.val() !== "") {
+        } else if ($kingaku.val() !== "") {
             xIsNotRegister = true;
         }
     }
@@ -1707,6 +1747,74 @@ function afValidate_updateFcKanriMasterFcTenpoConfig() {
 
     //チェックOK
     return true;
+}
+
+//endregion
+
+//region deleteFcKanriMasterFcTenpoConfig用の関数（更新処理）
+/**
+ * deleteFcKanriMasterFcTenpoConfigボタン押下時処理。
+ */
+function asOnClick_deleteFcKanriMasterFcTenpoConfig() {
+    asHideMainMessage_loadLayerFcKanriMasterFcTenpoConfig();
+
+    //TODO「店舗設定を」削除してよろしいですか？、メッセージ定義？
+    if (!confirm("店舗設定を" + getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    isModified_layerForm = false;
+
+    const xMergeData = [
+        {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "tenpoCode", "value": fcSeeTenpoCode},
+    ];
+    //更新実行
+    as_deleteFcKanriMasterFcTenpoConfig(aspit.getFormData(layerForm_loadLayerFcKanriMasterFcTenpoConfig, xMergeData, null));
+}
+
+/**
+ * 削除実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteFcKanriMasterFcTenpoConfig(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    asHideMainMessage_loadLayerFcKanriMaster();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteFcKanriMasterFcTenpoConfig"
+        , url: URL_DELETE_FC_KANRI_MASTER_FC_TENPO_CONFIG
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {int} resultCode
+             * @property {string} resultMessage
+             */
+            //メッセージを表示
+            asShowMainMessage_loadLayerFcKanriMasterFcTenpoConfig(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //入力フォームを初期化
+                $("#detailArea_loadLayerFcKanriMasterFcTenpoConfig").empty().hide();
+                //店舗一覧レイヤの再表示
+                asStartPagination_loadLayerFcTenpoList(layerForm_loadLayerFcTenpoList.page.value, "page");
+            } else {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage_loadLayerFcKanriMasterFcTenpoConfig(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
