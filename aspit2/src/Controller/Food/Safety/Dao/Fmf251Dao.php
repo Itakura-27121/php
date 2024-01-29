@@ -94,7 +94,7 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = 3
+    AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -110,33 +110,36 @@ AND [M_FDB承認ルート].[利用者区分] = :workUserType
 ORDER BY 承認担当.[承認段階] ASC
 SQL;
 
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //仕入先ログインの場合、所属は営業所
-            $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', ',担当所属.[営業所名称] AS 所属名称', $sql);
-            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', 'LEFT JOIN [M_仕入先営業所] AS 担当所属', $sql);
-            $sql = str_replace('担当所属.[企業CD]', '担当所属.[仕入先CD]', $sql);
-            $sql = str_replace('担当所属.[店舗CD]', '担当所属.[営業所CD]', $sql);
-            //承認依頼先は企業本部
-        } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            //企業本部ログインの場合、所属は店舗
-            //承認依頼先は、表示なし
-        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-            //メーカーログインの場合、所属なし
-            $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
-            $sql = str_replace(',承認担当.所属名称', '', $sql);
-            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', '', $sql);
-            $sql = str_replace('ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]', '', $sql);
-            $sql = str_replace('AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]', '', $sql);
-
-            //承認依頼先は、仕入先
-            $sql = str_replace(',依頼先企業.[企業名称] AS 企業名称', ',依頼先企業.[仕入先名称] AS 企業名称', $sql);
-            $sql = str_replace(',依頼先所属.[店舗名称] AS 所属名称', ',依頼先所属.[営業所名称] AS 所属名称', $sql);
-            $sql = str_replace('AND 依頼先ユーザ.[利用者区分] = 3', 'AND 依頼先ユーザ.[利用者区分] = 2', $sql);
-            $sql = str_replace('INNER JOIN [M_企業] AS 依頼先企業', 'INNER JOIN [M_仕入先] AS 依頼先企業', $sql);
-            $sql = str_replace('ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
-            $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'INNER JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
-            $sql = str_replace('ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
-            $sql = str_replace('AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]', 'AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]', $sql);
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+                //企業本部ログインの場合、所属は店舗
+                //承認依頼先は、表示なし
+                break;
+            case UserType::SHIIRE:
+                //仕入先ログインの場合、所属は営業所
+                $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', ',担当所属.[営業所名称] AS 所属名称', $sql);
+                $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', 'LEFT JOIN [M_仕入先営業所] AS 担当所属', $sql);
+                $sql = str_replace('担当所属.[企業CD]', '担当所属.[仕入先CD]', $sql);
+                $sql = str_replace('担当所属.[店舗CD]', '担当所属.[営業所CD]', $sql);
+                //承認依頼先は企業本部
+                break;
+            case UserType::MAKER:
+                //メーカーログインの場合、所属なし
+                $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
+                $sql = str_replace(',承認担当.所属名称', '', $sql);
+                $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', '', $sql);
+                $sql = str_replace('ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]', '', $sql);
+                $sql = str_replace('AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]', '', $sql);
+                //承認依頼先は、仕入先
+                $sql = str_replace(',依頼先企業.[企業名称] AS 企業名称', ',依頼先企業.[仕入先名称] AS 企業名称', $sql);
+                $sql = str_replace(',依頼先所属.[店舗名称] AS 所属名称', ',依頼先所属.[営業所名称] AS 所属名称', $sql);
+                $sql = str_replace('INNER JOIN [M_企業] AS 依頼先企業', 'INNER JOIN [M_仕入先] AS 依頼先企業', $sql);
+                $sql = str_replace('ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
+                $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'INNER JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
+                $sql = str_replace('ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
+                $sql = str_replace('AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]', 'AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]', $sql);
+                $sql = str_replace('AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]', 'AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]', $sql);
+                break;
         }
 
         //プリペアドステートメント
