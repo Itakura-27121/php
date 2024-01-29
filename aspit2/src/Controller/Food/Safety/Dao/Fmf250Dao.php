@@ -423,7 +423,13 @@ PARTS;
                 $parts = str_replace("AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]", "AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]", $parts);
                 $sql = str_replace("AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
-                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", <<<PARTS
+, CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> ''
+    THEN CONCAT(
+    '[', 承認依頼先.[承認依頼先ユーザID], ']', 承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+) ELSE '' END AS 承認依頼先ユーザ情報
+PARTS, $sql);
                 break;
             case UserType::MAKER:
                 //承認担当
@@ -444,7 +450,13 @@ PARTS;
                 $sql = str_replace("[店舗名称]", "[営業所名称]", $sql);
 
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
-                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", <<<PARTS
+, CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> ''
+    THEN CONCAT(
+    '[', 承認依頼先.[承認依頼先ユーザID], ']', 承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+) ELSE '' END AS 承認依頼先ユーザ情報
+PARTS, $sql);
                 break;
         }
 
