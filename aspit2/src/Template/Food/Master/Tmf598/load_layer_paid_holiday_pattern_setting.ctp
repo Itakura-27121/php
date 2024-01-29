@@ -134,17 +134,12 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td colspan="2"></td>
-                    <?php
-                    $workDaysList = ["48", "73", "121", "169", "217"];
-                    ?>
-                    <?php for ($idx = 0; $idx < 5; $idx++) { ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td class="label-work-days">
-                            <?= $workDaysList[$idx] ?>日～
-                            <?php if ($idx + 1 < 5) { ?>
-                                <?= $workDaysList[$idx + 1] - 1 ?>日
-                            <?php } ?>
+                            <?= $this->AspitFood->text('workDaysFrom-range' . $idx, 3, ['class' => 'numeric-3', 'value' => $automaticSelectionList[$idx]['所定労働日数From']]); ?>
+                            日～<?= h($automaticSelectionList[$idx]['所定労働日数To']); ?>
                         </td>
-                    <?php } ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color" id="labelAddDayCount-1">
@@ -154,12 +149,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-1', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数1']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数1']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数1']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -169,12 +164,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-2', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数2']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数2']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数2']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -184,12 +179,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-3', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数3']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数3']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数3']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -199,12 +194,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-4', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数4']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数4']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数4']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -214,12 +209,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-5', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数5']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数5']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数5']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -229,12 +224,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-6', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数6']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数6']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数6']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -244,12 +239,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-7', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数7']]); ?>
                         　日
                     </td>
-                    <?php foreach ($workDaysList as $workDays): ?>
+                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
                         <td>
-                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数7']]); ?>
+                            <?= $this->AspitFood->text('addDayCount-range' . $idx . '-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数7']]); ?>
                             　日
                         </td>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tr>
             </table>
 
