@@ -416,7 +416,7 @@ function afOnloadOnce() { // jshint ignore:line
                 let xMergeData = [
                     {"name": "kigyoCode", "value": $kigyo.val()},
                     {"name": "shiiresakiCode", "value": $juchuShiiresaki.val()},
-                    {"name": "isChoai", "value": isChoai}
+                    {"name": "isChoai", "value": isChoai ? 1 : 0}
                 ];
                 const xData = aspit.getFormData(null, xMergeData);
                 aspit.log(xData, "getUseHacchuGroup");
@@ -458,6 +458,7 @@ function afOnloadOnce() { // jshint ignore:line
             dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, DEFAULT_EIGYOSHO_CODE, false, [{
                 value: "-1", text: "選択無し"
             }]);
+        } else {
             dfd_eigyosho = aspit.createDummyDeferred();
         }
     }
