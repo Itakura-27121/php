@@ -386,6 +386,7 @@ LEFT JOIN (
     ,依頼先.[承認ルートCD]
     ,依頼先.[承認依頼先ユーザ企業CD]
     ,依頼先.[利用者区分]
+    ,依頼先.[企業CD]
     ,依頼先ユーザ.[ﾕｰｻﾞ名]
     ,依頼先企業.[企業名称] AS 企業名称
     ,依頼先所属.[店舗名称] AS 所属名称
@@ -393,7 +394,6 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]
     AND __利用者区分__
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
@@ -403,7 +403,7 @@ LEFT JOIN (
 ) AS 承認依頼先
 ON 承認依頼先.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
 AND 承認依頼先.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認依頼先.[承認依頼先ユーザ企業CD] = [WM_FDB承認ルート].[承認依頼先ユーザ企業CD]
+AND 承認依頼先.[企業CD] = [WM_FDB承認ルート].[企業CD]
 PARTS;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
@@ -420,10 +420,15 @@ PARTS;
                 $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "AND 担当所属.[営業所CD] = 担当ユーザ.[店舗CD]", $sql);
                 //仕入先の承認ルートの場合、承認依頼先は企業
                 $parts = str_replace("__利用者区分__", "依頼先ユーザ.[利用者区分] IN (3, 4)", $parts);
-                $parts = str_replace("AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]", "AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]", $parts);
                 $sql = str_replace("AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
-                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", <<<PARTS
+, CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> ''
+    THEN CONCAT(
+    '[', 承認依頼先.[承認依頼先ユーザID], ']', 承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+) ELSE '' END AS 承認依頼先ユーザ情報
+PARTS, $sql);
                 break;
             case UserType::MAKER:
                 //承認担当
@@ -433,7 +438,6 @@ PARTS;
                 $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "", $sql);
                 //メーカーの承認ルートの場合、承認依頼先は仕入先
                 $parts = str_replace("__利用者区分__", "依頼先ユーザ.[利用者区分] = 2", $parts);
-                $parts = str_replace("AND 依頼先ユーザ.[利用者区分] = 依頼先.[利用者区分]", "", $parts);
                 $sql = str_replace("AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace("INNER JOIN [M_企業] AS 依頼先企業", "INNER JOIN [M_仕入先] AS 依頼先企業", $sql);
                 $sql = str_replace("ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]", "ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]", $sql);
@@ -444,7 +448,13 @@ PARTS;
                 $sql = str_replace("[店舗名称]", "[営業所名称]", $sql);
 
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
-                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", <<<PARTS
+, CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> ''
+    THEN CONCAT(
+    '[', 承認依頼先.[承認依頼先ユーザID], ']', 承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+) ELSE '' END AS 承認依頼先ユーザ情報
+PARTS, $sql);
                 break;
         }
 

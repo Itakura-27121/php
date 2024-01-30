@@ -92,6 +92,7 @@ LEFT JOIN (
     ,依頼先.[承認ルートCD]
     ,依頼先.[承認依頼先ユーザ企業CD]
     ,依頼先.[利用者区分]
+    ,依頼先.[企業CD]
     ,依頼先ユーザ.[ﾕｰｻﾞ名]
     ,依頼先企業.[企業名称] AS 企業名称
     ,依頼先所属.[店舗名称] AS 所属名称
@@ -99,7 +100,6 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]
     AND 依頼先ユーザ.[利用者区分] IN (3, 4)
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
@@ -108,7 +108,7 @@ LEFT JOIN (
     AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]
 ) AS 承認依頼先
 ON 承認依頼先.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-AND 承認依頼先.[承認依頼先ユーザ企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]
+AND 承認依頼先.[企業CD] = [M_FDB承認ルート].[企業CD]
 AND 承認依頼先.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
 AND [M_FDB承認ルート].[企業CD] = :kigyoCode
@@ -144,7 +144,6 @@ SQL;
                 $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'LEFT JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
                 $sql = str_replace('ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
                 $sql = str_replace('AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]', 'AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]', $sql);
-                $sql = str_replace('AND CASE WHEN 依頼先ユーザ.[利用者区分] = 4 THEN 3 ELSE 依頼先ユーザ.[利用者区分] END = 依頼先.[利用者区分]', '', $sql);
                 $sql = str_replace('AND 依頼先ユーザ.[利用者区分] IN (3, 4)', 'AND 依頼先ユーザ.[利用者区分] = 2', $sql);
                 break;
         }

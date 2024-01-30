@@ -13,10 +13,12 @@
 /*global URL_UPDATE_SEIKYU_HEADER: false */
 /*global URL_UPDATE_TO_CONFIRMED: false */
 
+
 /**
  * 「FC請求処理」画面用JavaScriptファイル
  *
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 
 //編集フラグ
@@ -25,6 +27,7 @@ let isModified_layerLevel1;
 let isModified_layerLevel2;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
+let dfd_tenpo;
 
 //region 共通定義の上書き関数
 
@@ -155,12 +158,28 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての企業"
     }]);
+    const tenpoCriteriaFactory = () => {
+        return {"fcSeikyuTenpo": 1};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0", text: "全ての店舗"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
     //企業検索レイヤ
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
 
+    /*--------------------
+    //TODO 未修正
+     * 企業検索レイヤイベント割り当て
+     */
+    //企業セレクトの変更イベント
+    // $(document).on("change", "#kigyo", function () {
+    //     asChangeTenpo(aspit.getFormData(searchForm, null));
+    // });
     /*--------------------
      * 明細部イベント割り当て
      */
@@ -241,8 +260,16 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
 
+    //セレクトボックス全部クリア
+    $("#kigyo , #tenpo").empty();
     //セレクトボックス初期化処理
+    //企業初期化
+    //->企業終了後に店舗初期化
+    //->全て終了後に処理待ち画像非表示化
     dfd_kigyo()
+        .then(function () {
+            return dfd_tenpo();
+        })
         .always(aspit.closeLoadingWait);
 }
 
@@ -1046,6 +1073,35 @@ function as_updateSeikyuHeader(vData) {
             asShowMainMessage(json.resultMessage);
         }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
+    });
+}
+
+//endregion
+
+//region changeTenpo用の関数（店舗リスト取得処理）
+//TODO 未修正
+/**
+ * FCジー企業変更時、店舗リスト再表示。
+ */
+function asChangeTenpo(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asChangeTenpo"
+        , url: URL_INDEX_REDISPLAY
+        , data: vData
+        , success: function (json) { // 正常系処理
+
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            aspit.closeLoadingWait();
+        }
     });
 }
 
