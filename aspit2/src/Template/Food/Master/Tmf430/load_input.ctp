@@ -2060,11 +2060,13 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <label>JANコード</label>
                         </td>
                         <td class="cell-criteria-field <?= h($functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag)) ?>">
-                            <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode', 'value' => $shokuzaiData['業者企業食材']['JANCode'], 'data-validate' => 'JANCode']); ?>
+                            <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode'
+                                , 'value' => $requestData['hidShoriMode'] === ShoriMode::SHONIN ? $shokuzaiData['業者企業食材']['shiiresakiJANCode'] : $shokuzaiData['業者企業食材']['JANCode']
+                                , 'data-validate' => 'JANCode']); ?>
                             <span class="form-input-validation">（半角数字13文字以内）</span>
                         </td>
                         <td class="cell-criteria-field <?= h($cellColorFlag ? 'shokuzai-cell-default' : 'display-none') ?>">
-                            <?= h($shokuzaiData['業者企業食材']['shiiresakiJANCode']) ?>
+                            <?= h($shokuzaiData['業者企業食材']['JANCode']) ?>
                             <?= $this->AspitFood->hidden('shiiresakiJANCode', ['value' => $shokuzaiData['業者企業食材']['shiiresakiJANCode']]) ?>
                         </td>
                     </tr>
