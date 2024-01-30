@@ -244,7 +244,7 @@ class Tmf598Controller extends BaseAspitMasterController
                 $requestData['出勤率加味ﾌﾗｸﾞ'] = $meisaiFormData['workRate'];
             } else {
                 $requestData = $dao->selectPaidHolidayAddPattern($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
-                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
+                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun'], $requestData['自動選択ﾌﾗｸﾞ']);
                 $requestData['モード'] = $meisaiFormData['mode'];
             }
 
