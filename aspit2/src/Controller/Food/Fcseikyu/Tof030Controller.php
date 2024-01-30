@@ -93,13 +93,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 return;
             }
 
-            $kigyoList = $dao->selectFcSeeKigyoList($criteria);
-            $tenpoList = array(0 => '全ての店舗');
-            foreach ($kigyoList as $value) {
-                //店舗データの抽出
-                $tenpoList += $dao->selectTenpoDataList($value[code], $this->getBaseDate());
-            }
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tof030', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tof030', 'loadMeisaiForAppend');
@@ -111,12 +104,11 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $this->addJsUrlParameter('URL_UPDATE_SEIKYU_DETAIL', 'tof030', 'updateSeikyuDetail');
             $this->addJsUrlParameter('URL_UPDATE_SEIKYU_HEADER', 'tof030', 'updateSeikyuHeader');
             $this->addJsUrlParameter('URL_UPDATE_TO_CONFIRMED', 'tof030', 'updateToConfirmed');
-            $this->addJsUrlParameter('URL_INDEX_REDISPLAY', 'tof030', 'loadMeisai');
             $this->addJsNumberParameter('MIN_YEAR', $nengetsu['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $nengetsu['maxYear']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('nengetsu', 'pageLimit', 'tenpoList'));
+            $this->set(compact('nengetsu', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

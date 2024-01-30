@@ -28,6 +28,7 @@ let isModified_layerLevel1;
 let isModified_layerLevel2;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
+let dfd_tenpo;
 
 //region 共通定義の上書き関数
 
@@ -158,19 +159,27 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての企業"
     }]);
+    const tenpoCriteriaFactory = () => {
+        return {"fcSeikyuTenpo": 1};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0", text: "全ての店舗"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
     //企業検索レイヤ
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
 
     /*--------------------
      * 企業検索レイヤイベント割り当て
      */
     //企業セレクトの変更イベント
-    $(document).on("change", "#kigyo", function () {
-        asChangeTenpo(aspit.getFormData(searchForm, null));
-    });
+    // $(document).on("change", "#kigyo", function () {
+    //     asChangeTenpo(aspit.getFormData(searchForm, null));
+    // });
     /*--------------------
      * 明細部イベント割り当て
      */
@@ -251,8 +260,16 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
 
+    //セレクトボックス全部クリア
+    $("#kigyo , #tenpo").empty();
     //セレクトボックス初期化処理
+    //企業初期化
+    //->企業終了後に店舗初期化
+    //->全て終了後に処理待ち画像非表示化
     dfd_kigyo()
+        .then(function () {
+            return dfd_tenpo();
+        })
         .always(aspit.closeLoadingWait);
 }
 
