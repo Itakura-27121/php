@@ -603,11 +603,12 @@ function afValidateUpdate() {
                 if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
-                if ($addDayCount.val() === "") {
-                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-                    aspit.setFocus($addDayCount);
-                    return false;
-                }
+                //TODO 登録の対応するまで一時的に空チェックなし（どうせチェック内容も変える）
+                // if ($addDayCount.val() === "") {
+                //     alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                //     aspit.setFocus($addDayCount);
+                //     return false;
+                // }
             }
         }
     }

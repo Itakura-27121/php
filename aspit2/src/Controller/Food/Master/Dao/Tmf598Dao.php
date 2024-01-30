@@ -580,6 +580,7 @@ INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] (
   企業CD
   , [有給ﾊﾟﾀｰﾝCD]
   , [企業設定区分]
+  , [所定労働日数番号]
   , [所定労働日数]
   , [付与日数1]
   , [付与日数2]
@@ -595,7 +596,8 @@ VALUES (
   :kigyoCode_1
   , :patternCode_1
   , :kigyoSettingKubun_1
-  , '48'
+  , 1
+  , :workDays_1
   , :addDay1_1
   , :addDay2_1
   , :addDay3_1
@@ -610,7 +612,8 @@ VALUES (
   :kigyoCode_2
   , :patternCode_2
   , :kigyoSettingKubun_2
-  , '73'
+  , 2
+  , :workDays_2
   , :addDay1_2
   , :addDay2_2
   , :addDay3_2
@@ -625,7 +628,8 @@ VALUES (
   :kigyoCode_3
   , :patternCode_3
   , :kigyoSettingKubun_3
-  , '121'
+  , 3
+  , :workDays_3
   , :addDay1_3
   , :addDay2_3
   , :addDay3_3
@@ -640,7 +644,8 @@ VALUES (
   :kigyoCode_4
   , :patternCode_4
   , :kigyoSettingKubun_4
-  , '169'
+  , 4
+  , :workDays_4
   , :addDay1_4
   , :addDay2_4
   , :addDay3_4
@@ -655,7 +660,8 @@ VALUES (
   :kigyoCode_5
   , :patternCode_5
   , :kigyoSettingKubun_5
-  , '217'
+  , 5
+  , :workDays_5
   , :addDay1_5
   , :addDay2_5
   , :addDay3_5
@@ -670,20 +676,20 @@ VALUES (
 SQL;
 
         $stmt = $this->prepare($sql);
-        $workDaysList = ["48", "73", "121", "169", "217"];
-        for ($rowNumber = 1; $rowNumber <= 5; $rowNumber++) {
-            $stmt->bindIntValue('kigyoCode_' . $rowNumber, $this->getAspitSession()->workComCode());
-            $stmt->bindStrValue('patternCode_' . $rowNumber, $dataList['patternCode']);
-            $stmt->bindStrValue('kigyoSettingKubun_' . $rowNumber, $dataList['kigyoSettingKubun']);
-            $stmt->bindStrValue('addDay1_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-1"]);
-            $stmt->bindStrValue('addDay2_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-2"]);
-            $stmt->bindStrValue('addDay3_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-3"]);
-            $stmt->bindStrValue('addDay4_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-4"]);
-            $stmt->bindStrValue('addDay5_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-5"]);
-            $stmt->bindStrValue('addDay6_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-6"]);
-            $stmt->bindStrValue('addDay7_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-7"]);
-            $stmt->bindStrValue('userId_' . $rowNumber, $this->getAspitSession()->logonUserId());
-            $stmt->bindStrValue('updateDatetime_' . $rowNumber, $dataList['updateDatetime']);
+        for ($idx = 1; $idx <= 5; $idx++) {
+            $stmt->bindIntValue('kigyoCode_' . $idx, $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('patternCode_' . $idx, $dataList['patternCode']);
+            $stmt->bindStrValue('kigyoSettingKubun_' . $idx, $dataList['kigyoSettingKubun']);
+            $stmt->bindStrValue('workDays_' . $idx, $dataList['workDaysFrom-range' . $idx]);
+            $stmt->bindStrValue('addDay1_' . $idx, $dataList['addDayCount-range' . $idx . '-1']);
+            $stmt->bindStrValue('addDay2_' . $idx, $dataList['addDayCount-range' . $idx . '-2']);
+            $stmt->bindStrValue('addDay3_' . $idx, $dataList['addDayCount-range' . $idx . '-3']);
+            $stmt->bindStrValue('addDay4_' . $idx, $dataList['addDayCount-range' . $idx . '-4']);
+            $stmt->bindStrValue('addDay5_' . $idx, $dataList['addDayCount-range' . $idx . '-5']);
+            $stmt->bindStrValue('addDay6_' . $idx, $dataList['addDayCount-range' . $idx . '-6']);
+            $stmt->bindStrValue('addDay7_' . $idx, $dataList['addDayCount-range' . $idx . '-7']);
+            $stmt->bindStrValue('userId_' . $idx, $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDatetime_' . $idx, $dataList['updateDatetime']);
         }
 
         //SQL実行
