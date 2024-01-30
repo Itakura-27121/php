@@ -12,7 +12,6 @@
 /*global URL_UPDATE_SEIKYU_DETAIL: false */
 /*global URL_UPDATE_SEIKYU_HEADER: false */
 /*global URL_UPDATE_TO_CONFIRMED: false */
-/*global URL_INDEX_REDISPLAY: false */
 
 
 /**
@@ -174,6 +173,7 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
 
     /*--------------------
+    //TODO 未修正
      * 企業検索レイヤイベント割り当て
      */
     //企業セレクトの変更イベント
@@ -1079,6 +1079,7 @@ function as_updateSeikyuHeader(vData) {
 //endregion
 
 //region changeTenpo用の関数（店舗リスト取得処理）
+//TODO 未修正
 /**
  * FCジー企業変更時、店舗リスト再表示。
  */

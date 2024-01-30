@@ -606,7 +606,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
-
     //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**

@@ -27,7 +27,6 @@ use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
- * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 class Tof030Dao extends BaseAspitFoodDao
 {
