@@ -640,49 +640,7 @@ SQL;
      * @return array FC管理リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCKanri2023TenpoData(string $fcSeeKigyoCode, string $tenpoCode): array
-    {
-        $default = [
-            '企業CD'                 => $this->getAspitSession()->workComCode(),
-            'FCｵｰﾅｰ企業CD'           => $fcSeeKigyoCode,
-            '店舗CD'                 => $tenpoCode,
-            '請求書情報設定使用区分' => '0',
-            '請求書出力単位'         => '0',
-            '請求書名称'             => '',
-            '請求先郵便番号'         => '',
-            '請求先住所１'            => '',
-            '請求先住所２'            => '',
-            '請求先担当者'           => '',
-            '請求先電話番号'         => '',
-            '請求先FAX番号'          => '',
-            'ﾛｲﾔﾘﾃｨ設定使用区分'     => '0',
-            'ﾛｲﾔﾘﾃｨ掛率'             => '0',
-            'ﾛｲﾔﾘﾃｨ上限金額'         => '',
-            'ﾛｲﾔﾘﾃｨ下限金額'         => '',
-            'ﾛｲﾔﾘﾃｨ対象月度'         => '0',
-            'ﾛｲﾔﾘﾃｨ対象売上'         => '0',
-            'ﾛｲﾔﾘﾃｨ端数桁数'         => '1',
-            'ﾛｲﾔﾘﾃｨ端数処理区分'     => '1',
-        ];
-
-        $result = $this->selectFCKanriFcTenpoConfig($fcSeeKigyoCode, $tenpoCode);
-        if ($result) {
-            return $result + $default;
-        }
-
-        //データなしの場合初期値を返却
-        return $default;
-    }
-
-    /**
-     * [M_FC管理2023_店舗単位]の取得処理。
-     *
-     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @param string $tenpoCode      選択店舗CD
-     * @return array FC管理リスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectFCKanriFcTenpoConfig(string $fcSeeKigyoCode, string $tenpoCode): array
+    public function selectFCKanriFcTenpoConfig(string $fcSeeKigyoCode, string $tenpoCode): array
     {
         $sql = <<<SQL
 SELECT
@@ -1168,7 +1126,7 @@ SQL;
         $stmt->bindIntValue('royaltyHasuShori', $requestData['royaltyHasuShori']);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('seikyuOutputUnit', $requestData['seikyuOutputUnit']);
+        $stmt->bindIntValue('seikyuOutputUnit', $requestData['seikyuOutputUnit']);
         //更新処理
         return $stmt->executeSql();
     }

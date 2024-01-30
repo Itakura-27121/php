@@ -1110,7 +1110,7 @@ function asOnClick_loadLayerFcKanriMasterFcTenpoConfig(vObj) {
     fcSeeTenpoCode = data.tenpoCode;
 
     //レイヤ表示
-    as_loadLayerFcKanriMasterFcTenpoConfig(aspit.getFormData(null, xMergeData, null));
+    as_loadLayerFcKanriMasterFcTenpoConfig(aspit.getFormData(layerForm_loadLayerFcKanriMaster, xMergeData, null));
 }
 
 /**
@@ -1758,7 +1758,7 @@ function afValidate_updateFcKanriMasterFcTenpoConfig() {
 function asOnClick_deleteFcKanriMasterFcTenpoConfig() {
     asHideMainMessage_loadLayerFcKanriMasterFcTenpoConfig();
 
-    //TODO「店舗設定を」削除してよろしいですか？、メッセージ定義？
+    //「店舗設定を削除してよろしいですか？」のメッセージを表示
     if (!confirm("店舗設定を" + getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
