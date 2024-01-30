@@ -94,9 +94,10 @@
     margin-bottom: 5px;
 }
 
-/*更新ボタン*/
+/*更新・削除ボタン*/
 #actionUpdate_loadLayerFcKanriMaster,
-#actionUpdate_loadLayerFcKanriMasterFcTenpoConfig {
+#actionUpdate_loadLayerFcKanriMasterFcTenpoConfig,
+#actionDelete_loadLayerFcKanriMasterFcTenpoConfig {
     width: 80px;
     height: 25px;
     margin: 15px;
