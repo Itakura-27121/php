@@ -523,7 +523,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label-pits <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <div><?= h($item['表示用項目名']); ?></div>
-                            <?= $getRequiredIcon($item); ?>
                             <input type="hidden" class="id" value="">
                             <input type="hidden" class="title" value="<?= h($item['表示用項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
