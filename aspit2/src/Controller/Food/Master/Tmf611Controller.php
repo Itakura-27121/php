@@ -13,6 +13,7 @@ use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\Food\Kintai\KintaiMaster;
@@ -49,6 +50,7 @@ use Cake\Http\Response;
  * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
+ * @version  Rev 24.1.30  V2A9-276 有休管理新機能の追加（s-1106） by 吉村
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
@@ -540,9 +542,9 @@ class Tmf611Controller extends BaseAspitMasterController
             //[B_勤怠実績締F]を取得する
             $kintaiShimeResult = $dao->selectKintaiShimeResult($shainData['企業CD'], $shainData['店舗CD']);
             if ($shainData['社員区分'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
-                    $shimeStartYMD = $kintaiShimeResult['締年月度開始日'];
+                $shimeStartYMD = $kintaiShimeResult['締年月度開始日'];
             } else {
-                    $shimeStartYMD = $kintaiShimeResult['締年月度開始日PA'];
+                $shimeStartYMD = $kintaiShimeResult['締年月度開始日PA'];
             }
         } catch (AspitNoRecordException $e) {
             $shimeStartYMD = '';
@@ -829,8 +831,6 @@ class Tmf611Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf611Controller->loadLayerPaidHolidayKanri：有休管理レイヤ表示処理');
         $requestData = $this->request->getData();
         $dao = new Tmf611Dao($this);
-        $shainKubun = ShainMaster::SHAIN_KUBUN_SHAIN;
-        $paidHolidayPatternCode = '0';
         //表示用社員CDを取得
         if ($requestData['employeeCode'] === '') {
             $requestData['employeeCode'] = $requestData['displayShainCode'];
@@ -853,12 +853,16 @@ class Tmf611Controller extends BaseAspitMasterController
                 //有休管理設定ﾌﾗｸﾞ：管理する(自動付与あり)
                 $automaticAddFlag = true;
             }
+        } catch (AspitNoRecordException $e) {
+            //本来起きない
+            throw new AspitDatabaseUnexpectedException();
+        }
+        try {
             //[B_期間別有休残F]取得処理
             $paidHolidayData = $dao->selectPaidHolidayByPeriod($requestData['argument_kigyoCode'], $requestData['argument_shainCode']);
         } catch (AspitNoRecordException $e) {
             //[B_期間別有休残F]の該当レコードがない場合（運用開始時）
             $paidHolidayData = [];
-            $automaticAddFlag = false;
         }
         //有休パターンリストを取得
         $paidHolidayPatternList = $dao->selectPaidHolidayPatternList($requestData['argument_kigyoCode'], $requestData['tenpo'], $shainKubun);
@@ -1282,9 +1286,9 @@ class Tmf611Controller extends BaseAspitMasterController
         try {
             $kintaiShimeResult = $dao->selectKintaiShimeResult($requestData['kigyo'], $requestData['tenpo']);
             if ($requestData['employeeKubun'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
-                    $shimeStartYMS = $kintaiShimeResult['締年月度開始日'];
+                $shimeStartYMS = $kintaiShimeResult['締年月度開始日'];
             } else {
-                    $shimeStartYMS = $kintaiShimeResult['締年月度開始日PA'];
+                $shimeStartYMS = $kintaiShimeResult['締年月度開始日PA'];
             }
         } catch (AspitNoRecordException $e) {
             $kintaiShimeResult = [];
