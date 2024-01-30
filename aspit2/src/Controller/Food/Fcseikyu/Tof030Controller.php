@@ -28,12 +28,13 @@ use App\Controller\Food\Fcseikyu\Dao\Tof030Dao;
  *
  * @category Controller
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 class Tof030Controller extends BaseAspitFcseikyuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.6.26';
+    const REVISION = '24.1.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion

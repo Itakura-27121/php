@@ -8,6 +8,7 @@ namespace App\Controller\Food\Api\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatement;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
@@ -17,7 +18,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Common\Dao\ParameterInfoList;
 
 /**
  * 「店舗」セレクトボックス・検索レイヤ用のDAOクラス。
@@ -35,6 +35,7 @@ use App\Common\Dao\ParameterInfoList;
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  * @version  Rev 23.10.19 V2A9-98 食の安心情報サービス リニューアル(s-1162) 「gyotaiCode、chikuCode」の複数指定に対応 by 村山
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」「excludeUnavailable」を追加 by 廣瀬
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -207,6 +208,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'shiiresakiCode'   => '仕入先CD',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
      *                        'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
+     *                        'fcSeikyuTenpo'    => '0 or 1（M_FC管理2023.請求書出力単位が店舗単位の店舗のみ表示する場合1）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -248,6 +250,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'shiiresakiFilter'   => 0,
             'eigyoshoCode'       => '',
             'checkTrueFcKubun'   => 1,
+            'fcSeikyuTenpo'      => 0,
             'isChoai'            => 0,
             'excludeUnavailable' => 0,
         ];
@@ -298,12 +301,14 @@ SELECT
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
+ INNER JOIN [M_FC管理2023] WITH (NOLOCK) ON [M_店舗].[企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE [M_店舗].[店舗CD] BETWEEN :codeFrom AND :codeTo
  AND [M_店舗].[店舗名称] LIKE :nameLike
  AND [M_店舗].[企業CD] = :kigyoCode
  AND '__gyotaiCode__'
  AND '__chikuCode__'
  AND '__shiiresakiFilter__'
+ AND [M_FC管理2023].[請求書出力単位] = 1
  ORDER BY
  抽出店舗.[ソート用企業]
 ,抽出店舗.[店舗CD]
@@ -327,6 +332,14 @@ SQL;
                 throw new AspitUnexpectedException();
         }
         $sql = str_replace($search, $replace, $sql);
+
+        if ($criteria['fcSeikyuTenpo'] == 0) {
+            $replace = '';
+            $search = 'INNER JOIN [M_FC管理2023] WITH (NOLOCK) ON [M_店舗].[企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]';
+            $sql = str_replace($search, $replace, $sql);
+            $search = 'AND [M_FC管理2023].[請求書出力単位] = 1';
+            $sql = str_replace($search, $replace, $sql);
+        }
 
         $search = "AND '__shiiresakiFilter__'";
         $replace = '';
