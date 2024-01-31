@@ -593,6 +593,18 @@ function afValidateUpdate() {
         }
     }
 
+    //所定労働日数From
+    //・連続チェック
+    for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
+        const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+        const $workDaysFromNextRange = $("#workDaysFrom-range" + (xRangeNum + 1));
+        if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
+            alert("所定労働日数を詰めて設定してください。");
+            aspit.setFocus($workDaysFrom);
+            return false;
+        }
+    }
+
     //付与日
     const xAddPattern = $("[name=addPattern]:checked").val();
     if (xAddPattern === "0") {
