@@ -1878,6 +1878,33 @@ SQL;
     //endregion
     //endregion
 
+    //region パターンの出力形式の取得処理
+    /**
+     * パターンの出力形式の取得処理。
+     *
+     * @return array 出力パターン情報
+     * @param string $patternId    パターンID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectOutputKubun(string $patternId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [出力形式], [出力時刻]
+FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+WHERE [ﾊﾟﾀｰﾝID] = :patternId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternId', $patternId);
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region [WM_商品情報出力処理対象] への登録処理
 
     /**
@@ -1915,24 +1942,19 @@ FROM
 WHERE
     [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
-
         if ($requestData['downloadPatternCondition'] === '4') {
-            $sql = <<<SQL
-            SELECT
-                :patternId AS [ﾊﾟﾀｰﾝID]
-                ,:patternName AS [ﾊﾟﾀｰﾝ名]
-                , 0 AS [ﾌｧｲﾙ形式]
-                , 0 AS [出力形式]
-                , '' AS [出力時刻]
-SQL;
+            return [
+                'ﾊﾟﾀｰﾝID' => $requestData['patternId'],
+                'ﾊﾟﾀｰﾝ名' => $requestData['patternName'],
+                'ﾌｧｲﾙ形式' => 0,
+                '出力形式' => 0,
+                '出力時刻' => ''
+            ];
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $requestData['patternId']);
-        if ($requestData['downloadPatternCondition'] === '4') {
-            $stmt->bindStrValue('patternName', $requestData['patternName']);
-        }
 
         try {
             return $stmt->selectFirstRow();

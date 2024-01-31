@@ -13,6 +13,7 @@ use App\Common\Enum\UserType;
  * @var array         $commonPattern
  * @var array         $uploadFormatPattern
  * @var array         $downloadFormatList
+ * @var array         $requestData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 ?>
@@ -25,7 +26,7 @@ use App\Common\Enum\UserType;
             閉じる
         </div>
     </div>
-
+<?php if ($requestData['displayMassageFlg'] === '0'):?>
 <table id="downloadPatternTable" class="detail-table">
     <thead>
         <tr>
@@ -80,3 +81,11 @@ use App\Common\Enum\UserType;
         </div>
     </div>
 </div>
+<?php else:?>
+<div class="notice-message">
+    <?=h($requestData['outputDateTime'])?>に自動で処理されます。
+    <br><br><br>
+    上記時間以降、ダウンロード/アップロード履歴画面よりダウンロードしてください。<br><br>
+    ※上記時間は処理開始時間です。完了時間では<br>ございませんので御注意ください。<br>
+</div>
+<?php endif;?>

@@ -2011,6 +2011,14 @@ function as_kickExeDownload(vData) {
                         as_waitDownload(json);
                     }, 10000);
                     break;
+                case CODE_INSERT_SUCCESSFUL:
+                    //メッセージ表示用にレイヤ表示(自動DLメッセージ)
+                    const xMergeData = [
+                        {"name": "displayMassageFlg", "value": "1"},
+                        {"name": "outputDateTime", "value": json.outputDateTime},
+                    ];
+                    as_loadDownloadLayer(aspit.getFormData(null, xMergeData, null));
+                    break;
                 case CODE_SQL_TIMEOUT:
                     asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
                     aspit.closeLayer(1);
