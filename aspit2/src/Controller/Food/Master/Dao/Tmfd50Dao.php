@@ -663,6 +663,7 @@ SELECT
 ,[ﾛｲﾔﾘﾃｨ対象売上]
 ,[ﾛｲﾔﾘﾃｨ端数桁数]
 ,[ﾛｲﾔﾘﾃｨ端数処理区分]
+,[個別請求設定使用区分]
  FROM [M_FC管理2023_店舗単位] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
@@ -695,13 +696,12 @@ SQL;
         $default = [];
         for ($idx = 1; $idx <= 10; $idx++) {
             $default[$idx] = [
-                '個別請求設定使用区分' => '0',
-                '請求内容'             => '',
-                '請求金額'             => '',
-                '請求区分'             => '0',
-                '発生区分'             => '0',
-                '明細区分'             => '0',
-                '税率区分'             => '0',
+                '請求内容' => '',
+                '請求金額' => '',
+                '請求区分' => '0',
+                '発生区分' => '0',
+                '明細区分' => '0',
+                '税率区分' => '0',
             ];
         }
 
@@ -727,7 +727,6 @@ SQL;
         $sql = <<<SQL
 SELECT
  [行番号]
-,[個別請求設定使用区分]
 ,[請求内容]
 ,[請求金額]
 ,[請求区分]
@@ -1165,6 +1164,7 @@ MERGE INTO [M_FC管理2023_店舗単位]
             , :royaltyUriage AS ﾛｲﾔﾘﾃｨ対象売上
             , :royaltyHasuDigit AS ﾛｲﾔﾘﾃｨ端数桁数
             , :royaltyHasuShori AS ﾛｲﾔﾘﾃｨ端数処理区分
+            , :eachSeikyuSettingUseOptions AS 個別請求設定使用区分
             , :userId AS ﾕｰｻﾞID
             , :updateDateTime AS 更新日付
     ) AS TMP
@@ -1189,6 +1189,7 @@ UPDATE SET
     , [ﾛｲﾔﾘﾃｨ対象売上] = TMP.[ﾛｲﾔﾘﾃｨ対象売上]
     , [ﾛｲﾔﾘﾃｨ端数桁数] = TMP.[ﾛｲﾔﾘﾃｨ端数桁数]
     , [ﾛｲﾔﾘﾃｨ端数処理区分] = TMP.[ﾛｲﾔﾘﾃｨ端数処理区分]
+    , [個別請求設定使用区分] = TMP.[個別請求設定使用区分]
     , [ﾕｰｻﾞID] = TMP.[ﾕｰｻﾞID]
     , [更新日付] = TMP.[更新日付]
 WHEN NOT MATCHED THEN
@@ -1212,6 +1213,7 @@ INSERT (
     , [ﾛｲﾔﾘﾃｨ対象売上]
     , [ﾛｲﾔﾘﾃｨ端数桁数]
     , [ﾛｲﾔﾘﾃｨ端数処理区分]
+    , [個別請求設定使用区分]
     , [ﾕｰｻﾞID]
     , [更新日付]
 )
@@ -1235,6 +1237,7 @@ VALUES (
     , TMP.[ﾛｲﾔﾘﾃｨ対象売上]
     , TMP.[ﾛｲﾔﾘﾃｨ端数桁数]
     , TMP.[ﾛｲﾔﾘﾃｨ端数処理区分]
+    , TMP.[個別請求設定使用区分]
     , TMP.[ﾕｰｻﾞID]
     , TMP.[更新日付]
 );
@@ -1268,6 +1271,7 @@ SQL;
         $stmt->bindIntValue('royaltyUriage', $requestData['royaltyUriage_loadLayerFcKanriMasterFcTenpoConfig']);
         $stmt->bindIntValue('royaltyHasuDigit', $requestData['royaltyHasuDigit_loadLayerFcKanriMasterFcTenpoConfig']);
         $stmt->bindIntValue('royaltyHasuShori', $requestData['royaltyHasuShori_loadLayerFcKanriMasterFcTenpoConfig']);
+        $stmt->bindIntValue('eachSeikyuSettingUseOptions', $requestData['eachSeikyuSettingUseOptions']);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //更新処理
@@ -1478,7 +1482,6 @@ INSERT INTO [M_FC個別請求設定2023_店舗単位]
 ,[FCｵｰﾅｰ企業CD]
 ,[店舗CD]
 ,[行番号]
-,[個別請求設定使用区分]
 ,[請求内容]
 ,[請求金額]
 ,[請求区分]
@@ -1489,19 +1492,18 @@ INSERT INTO [M_FC個別請求設定2023_店舗単位]
 ,[更新日付]
 )
  VALUES
-(:workComCode,:fcOwnerKigyoCode,:tenpoCode,:rowNumber,:eachSeikyuSettingUseOptions,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)
+(:workComCode,:fcOwnerKigyoCode,:tenpoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $valuesList = [];
         foreach ($recordList as $key => $record) {
             $suffix = str_pad((string)$key, 2, '0', STR_PAD_LEFT);
-            $valuesList[] = "(:workComCode_$suffix,:fcOwnerKigyoCode_$suffix,:tenpoCode_$suffix,:rowNumber_$suffix,:eachSeikyuSettingUseOptions_$suffix,:columnName_$suffix,:kingaku_$suffix,:seikyuKubun_$suffix,:occurUnit_$suffix,:meisaiKubun_$suffix,:taxRateKubun_$suffix,:userId_$suffix,:updateDateTime_$suffix)";
+            $valuesList[] = "(:workComCode_$suffix,:fcOwnerKigyoCode_$suffix,:tenpoCode_$suffix,:rowNumber_$suffix,:columnName_$suffix,:kingaku_$suffix,:seikyuKubun_$suffix,:occurUnit_$suffix,:meisaiKubun_$suffix,:taxRateKubun_$suffix,:userId_$suffix,:updateDateTime_$suffix)";
             $parameterInfoList->addIntValue("workComCode_$suffix", $workComCode);
             $parameterInfoList->addIntValue("fcOwnerKigyoCode_$suffix", $requestData['fcOwnerKigyoCode']);
             $parameterInfoList->addIntValue("tenpoCode_$suffix", $requestData['tenpoCode']);
             $parameterInfoList->addIntValue("rowNumber_$suffix", $record['rowNumber']);
-            $parameterInfoList->addIntValue("eachSeikyuSettingUseOptions_$suffix", $requestData['eachSeikyuSettingUseOptions']);
             $parameterInfoList->addStrValue("columnName_$suffix", $record['columnName']);
             $parameterInfoList->addIntValue("kingaku_$suffix", $record['kingaku']);
             $parameterInfoList->addIntValue("seikyuKubun_$suffix", $record['seikyuKubun']);
@@ -1511,7 +1513,7 @@ SQL;
             $parameterInfoList->addStrValue("userId_$suffix", $userId);
             $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
         }
-        $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:tenpoCode,:rowNumber,:eachSeikyuSettingUseOptions,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
+        $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:tenpoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

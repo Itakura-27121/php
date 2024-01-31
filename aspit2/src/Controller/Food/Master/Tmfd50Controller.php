@@ -476,20 +476,20 @@ class Tmfd50Controller extends BaseAspitMasterController
                     'ﾛｲﾔﾘﾃｨ対象売上'         => $requestData['royaltyUriage'],
                     'ﾛｲﾔﾘﾃｨ端数桁数'         => $requestData['royaltyHasuDigit'],
                     'ﾛｲﾔﾘﾃｨ端数処理区分'     => $requestData['royaltyHasuShori'],
+                    '個別請求設定使用区分'   => '0',
                 ];
                 $fcKanriList = $default;
 
                 //[M_FC個別請求設定2023_店舗単位]
                 for ($idx = 1; $idx <= 10; $idx++) {
                     $defaultFcSeikyuSettingList[$idx] = [
-                        '個別請求設定使用区分' => '0',
-                        '請求内容'             => $requestData['columnName_' . $idx],
-                        '請求金額'             => str_replace(',', '', $requestData['kingaku_' . $idx]),
-                        '請求区分'             => $requestData['seikyuKubun_' . $idx],
+                        '請求内容' => $requestData['columnName_' . $idx],
+                        '請求金額' => str_replace(',', '', $requestData['kingaku_' . $idx]),
+                        '請求区分' => $requestData['seikyuKubun_' . $idx],
                         //発生区分=2：店舗/月を1：月にする
-                        '発生区分'             => str_replace('2', '1', $requestData['occurUnit_' . $idx]),
-                        '明細区分'             => $requestData['meisaiKubun_' . $idx],
-                        '税率区分'             => $requestData['taxRateKubun_' . $idx],
+                        '発生区分' => str_replace('2', '1', $requestData['occurUnit_' . $idx]),
+                        '明細区分' => $requestData['meisaiKubun_' . $idx],
+                        '税率区分' => $requestData['taxRateKubun_' . $idx],
                     ];
                 }
                 $fcSeikyuSettingList = $defaultFcSeikyuSettingList;
@@ -520,18 +520,17 @@ class Tmfd50Controller extends BaseAspitMasterController
                     ];
                     $fcKanriList = array_merge($fcKanriList, $default);
                 }
-                if ($fcSeikyuSettingList[1]['個別請求設定使用区分'] == 0) {
-                    //[M_FC個別請求設定2023_店舗単位].[個別請求設定使用区分]が0:企業設定を使用する の場合、FC管理マスタメンテレイヤの入力値を個別請求設定の初期値としてセット
+                if ($fcKanriList['個別請求設定使用区分'] == 0) {
+                    //[M_FC管理2023_店舗単位].[個別請求設定使用区分]が0:企業設定を使用する の場合、FC管理マスタメンテレイヤの入力値を個別請求設定の初期値としてセット
                     for ($idx = 1; $idx <= 10; $idx++) {
                         $defaultFcSeikyuSettingList[$idx] = [
-                            '個別請求設定使用区分' => '0',
-                            '請求内容'             => $requestData['columnName_' . $idx],
-                            '請求金額'             => str_replace(',', '', $requestData['kingaku_' . $idx]),
-                            '請求区分'             => $requestData['seikyuKubun_' . $idx],
+                            '請求内容' => $requestData['columnName_' . $idx],
+                            '請求金額' => str_replace(',', '', $requestData['kingaku_' . $idx]),
+                            '請求区分' => $requestData['seikyuKubun_' . $idx],
                             //発生区分=2：店舗/月を1：月にする
-                            '発生区分'             => str_replace('2', '1', $requestData['occurUnit_' . $idx]),
-                            '明細区分'             => $requestData['meisaiKubun_' . $idx],
-                            '税率区分'             => $requestData['taxRateKubun_' . $idx],
+                            '発生区分' => str_replace('2', '1', $requestData['occurUnit_' . $idx]),
+                            '明細区分' => $requestData['meisaiKubun_' . $idx],
+                            '税率区分' => $requestData['taxRateKubun_' . $idx],
                         ];
                     }
                     $fcSeikyuSettingList = $defaultFcSeikyuSettingList;
