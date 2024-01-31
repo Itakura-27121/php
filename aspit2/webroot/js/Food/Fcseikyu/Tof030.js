@@ -159,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0", text: "全ての企業"
     }]);
     const tenpoCriteriaFactory = () => {
-        return {"fcSeikyuTenpo": 1};
+        return {"fcSeikyuTenpo": 1, "kigyoCode": $("#kigyo").val() == 0 ? "" : $("#kigyo").val().join()};
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての店舗"
@@ -177,19 +177,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //企業セレクトの変更イベント
     $(document).on("change", "#kigyo", function () {
-        let kigyoCode = $("#kigyo").val().join();
-        if (kigyoCode == "0"){
-            kigyoCode = "";
-        }
-        const changeTenpoCriteriaFactory = () => {
-            return {"fcSeikyuTenpo": 1, "kigyoCode": kigyoCode};
-        };
-        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", changeTenpoCriteriaFactory, "0", false, [{
-            value: "0", text: "全ての店舗"
-        }]);
         dfd_tenpo();
-        //店舗検索レイヤ
-        aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", changeTenpoCriteriaFactory);
     });
     /*--------------------
      * 明細部イベント割り当て

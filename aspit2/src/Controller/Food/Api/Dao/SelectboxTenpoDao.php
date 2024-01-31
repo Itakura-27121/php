@@ -374,6 +374,8 @@ PARTS;
 
         $parameterInfoList = new ParameterInfoList();
 
+        $search = " AND '__kigyoCodeFilter__'";
+        $replace = '';
         if ($criteria['kigyoCode'] !== '') {
             $kigyoCodeList = explode(',', $criteria['kigyoCode']);
             if ($kigyoCodeList) {
@@ -385,10 +387,8 @@ PARTS;
                 }
                 $replace = ' AND [M_店舗].[企業CD] IN (' . implode(',', $parameterList) . ')';
             }
-        } else {
-            $replace = '';
         }
-        $sql = str_replace(" AND '__kigyoCodeFilter__'", $replace, $sql);
+        $sql = str_replace($search, $replace, $sql);
 
         if ($criteria['gyotaiCode'] !== '') {
             $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
