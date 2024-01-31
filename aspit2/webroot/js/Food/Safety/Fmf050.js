@@ -2011,6 +2011,14 @@ function as_kickExeDownload(vData) {
                         as_waitDownload(json);
                     }, 10000);
                     break;
+                case CODE_INSERT_SUCCESSFUL:
+                    //メッセージ表示用にレイヤ表示(自動DLメッセージ)
+                    const xMergeData = [
+                        {"name": "displayMassageFlg", "value": "1"},
+                        {"name": "outputDateTime", "value": json.outputDateTime},
+                    ];
+                    as_loadDownloadLayer(aspit.getFormData(null, xMergeData, null));
+                    break;
                 case CODE_SQL_TIMEOUT:
                     asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
                     aspit.closeLayer(1);
@@ -2051,9 +2059,9 @@ function as_kickExeDownload(vData) {
 function as_waitDownload(jsonOfWaiting) {
     //待ち合わせ
     const xMergeData = [
-        {"name": "shoriId", "value": jsonOfWaiting.shoriId}
-        ,
-        {"name": "batchId", "value": jsonOfWaiting.batchId}
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId},
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "outputKubun", "value": jsonOfWaiting.outputKubun},
     ];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({

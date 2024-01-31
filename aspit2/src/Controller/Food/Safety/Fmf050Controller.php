@@ -237,7 +237,6 @@ class Fmf050Controller extends BaseAspitSafetyController
         $pagingData = new PagingItem();
         $checkedRecordFlg = false;
         $createDateTime = $requestData['createDateTime'];
-        $relationMakerList = [];
 
         try {
             if ($requestData['kensakuFlg'] === '0') {
@@ -503,6 +502,9 @@ class Fmf050Controller extends BaseAspitSafetyController
         $shoriId = '';
         $batchId = '';
         $aspitId = $aspitSession->aspitId();
+        $createDateTime = '';
+        $outputKubun = '';
+        $outputDateTime = '';
         //・アップロードフォーマットを使用するかのフラグ
         $downLoadPatternFlg = $requestData['downloadPatternCondition'] === '4' ? '1' : '0';
 
@@ -518,19 +520,30 @@ class Fmf050Controller extends BaseAspitSafetyController
                 return $dao->insertDownloadLogTables($createDateTime, $requestData);
             }, $dao->getConnectionNo());
 
-            //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID ｱｯﾌﾟﾛｰﾄﾞﾌｫｰﾏｯﾄを使用するかのﾌﾗｸﾞ
-            $command = AspitPath::getPathOfBatchDotNet() .DS . 'FMP080' .DS .'FMP080.exe ' .$aspitId .' ' .'"'.$createDateTime .'" '.$shoriId. ' '.$downLoadPatternFlg;
-            $this->logger->debug('Fmf050Controller->kickExeDownload：バッチ起動：' . $command);
-            $result = $this->requestBatchCommand($command);
-            $batchId = $result['batchId'];
-            if ($batchId === '') {
-                $resultCode = $result['resultCode'];
+            // DLパターンの出力形式と出力時刻を取得する
+            $patternData = $dao->selectOutputKubun($requestData['patternId']);
+            $outputKubun = $patternData['出力形式'];
+            $outputDateTime = $patternData['出力時刻'];
+
+            if ($patternData['出力形式'] === '0') {
+                //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID ｱｯﾌﾟﾛｰﾄﾞﾌｫｰﾏｯﾄを使用するかのﾌﾗｸﾞ
+                $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP080' . DS . 'FMP080.exe ' . $aspitId . ' ' . '"' . $createDateTime . '" ' . $shoriId . ' ' . $downLoadPatternFlg;
+                $this->logger->debug('Fmf050Controller->kickExeDownload：バッチ起動：' . $command);
+                $result = $this->requestBatchCommand($command);
+                $batchId = $result['batchId'];
+                if ($batchId === '') {
+                    $resultCode = $result['resultCode'];
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
+                if ($resultCode !== CODE_SUCCESSFUL) {
+                    //・バッチエラー時、ログから削除
+                    $dao->deleteDownloadLogTables($shoriId);
+                }
             } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //・バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
+                //自動DLの場合はバッチを起動しない
+                $this->logger->debug('Fmf050Controller->kickExeDownload：自動DL実行予約完了');
+                $resultCode = CODE_INSERT_SUCCESSFUL;
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf050Controller->kickExeDownload：ダウンロード開始処理エラー', $e);
@@ -538,7 +551,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData', 'createDateTime'));
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData', 'createDateTime', 'outputKubun', 'outputDateTime'));
     }
 
     /**
@@ -767,6 +780,11 @@ class Fmf050Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $dao = new Fmf050Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'displayMassageFlg' => '0',
+            'outputDateTime'    => ''
+        ];
 
         $basicPattern = [];
         $jishaRegisteredPattern = [];
@@ -798,7 +816,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('basicPattern','jishaRegisteredPattern', 'commonPattern', 'uploadFormatPattern', 'downloadFormatList'));
+        $this->set(compact('basicPattern','jishaRegisteredPattern', 'commonPattern', 'uploadFormatPattern', 'downloadFormatList', 'requestData'));
     }
 
     /**
