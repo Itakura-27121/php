@@ -222,7 +222,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        [
      *                        'tenpoKubun'       => '抽出店舗区分',
      *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'        => '企業CD',
+     *                        'kigyoCode'        => '企業CD（※カンマ区切りで複数指定可）',
      *                        'codeFrom'         => '店舗CD(From)',
      *                        'codeTo'           => '店舗CD(To)',
      *                        'name'             => '店舗名称',
@@ -243,7 +243,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'codeFrom'           => 0,
             'codeTo'             => 9999,
             'name'               => '',
-            'kigyoCode'          => 0,
+            'kigyoCode'          => '0',
             'gyotaiCode'         => '',
             'chikuCode'          => '',
             'shiiresakiCode'     => 0,
@@ -287,8 +287,6 @@ class SelectboxTenpoDao extends BaseSelectboxDao
         //・コード（From・To）
         $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
         $criteria['codeTo'] = ctype_digit($criteria['codeTo']) ? (int)$criteria['codeTo'] : 9999;
-        //・企業CD
-        $criteria['kigyoCode'] = ctype_digit($criteria['kigyoCode']) ? (int)$criteria['kigyoCode'] : 0;
 
         //SQL構築
         $sql = <<<SQL
@@ -301,14 +299,13 @@ SELECT
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
- INNER JOIN [M_FC管理2023] WITH (NOLOCK) ON [M_店舗].[企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE [M_店舗].[店舗CD] BETWEEN :codeFrom AND :codeTo
  AND [M_店舗].[店舗名称] LIKE :nameLike
- AND [M_店舗].[企業CD] = :kigyoCode
+ AND '__kigyoCodeFilter__'
  AND '__gyotaiCode__'
  AND '__chikuCode__'
  AND '__shiiresakiFilter__'
- AND [M_FC管理2023].[請求書出力単位] = 1
+ AND '__fcSeikyuTenpoFilter__'
  ORDER BY
  抽出店舗.[ソート用企業]
 ,抽出店舗.[店舗CD]
@@ -333,13 +330,19 @@ SQL;
         }
         $sql = str_replace($search, $replace, $sql);
 
-        if ($criteria['fcSeikyuTenpo'] == 0) {
+        $search = " AND '__fcSeikyuTenpoFilter__'";
+        if ($criteria['fcSeikyuTenpo'] == 1) {
+            $replace = <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_FC管理2023] WITH(NOLOCK)
+ WHERE [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD]
+ AND [M_FC管理2023].[請求書出力単位] = 1
+)
+PARTS;
+        } else {
             $replace = '';
-            $search = 'INNER JOIN [M_FC管理2023] WITH (NOLOCK) ON [M_店舗].[企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]';
-            $sql = str_replace($search, $replace, $sql);
-            $search = 'AND [M_FC管理2023].[請求書出力単位] = 1';
-            $sql = str_replace($search, $replace, $sql);
         }
+        $sql = str_replace($search, $replace, $sql);
 
         $search = "AND '__shiiresakiFilter__'";
         $replace = '';
@@ -368,10 +371,23 @@ PARTS;
         if ($criteria['name'] === '') {
             $sql = str_replace(' AND [M_店舗].[店舗名称] LIKE :nameLike', '', $sql);
         }
-        if ($criteria['kigyoCode'] === 0) {
-            $sql = str_replace(' AND [M_店舗].[企業CD] = :kigyoCode', '', $sql);
-        }
+
         $parameterInfoList = new ParameterInfoList();
+
+        $search = " AND '__kigyoCodeFilter__'";
+        $replace = '';
+        $kigyoCodeList = explode(',', $criteria['kigyoCode']);
+        if ($kigyoCodeList && !in_array('0', $kigyoCodeList)) {
+            $parameterList = [];
+            for ($idx = 0; $idx < count($kigyoCodeList); $idx++) {
+                $parameter = 'kigyoCode_' . str_pad((string)$idx, 1, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $kigyoCodeList[$idx]);
+            }
+            $replace = ' AND [M_店舗].[企業CD] IN (' . implode(',', $parameterList) . ')';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
         if ($criteria['gyotaiCode'] !== '') {
             $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
             if ($gyotaiCodeList) {
@@ -432,9 +448,6 @@ PARTS;
         if ($criteria['name'] !== '') {
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike', $nameLike);
-        }
-        if ($criteria['kigyoCode'] !== 0) {
-            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         }
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;

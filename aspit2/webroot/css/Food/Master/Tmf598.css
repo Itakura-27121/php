@@ -3,7 +3,7 @@
  * 「勤怠基本マスタ 有休パターン」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
- * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 
 .font_red {
@@ -94,12 +94,12 @@
 /*region loadLayerPaidHolidayPatternSetting用 */
 
 #detailTable_loadLayerPaidHolidayPatternSetting {
-    width: 800px;
+    width: 850px;
     /*table.detail-table 指定*/
 }
 
 #resultContainer_loadLayerPaidHolidayPatternSetting {
-    width: 800px;
+    width: 850px;
     margin-top: 20px;
 }
 
@@ -144,7 +144,7 @@
 }
 
 .label-work-days {
-    width: 85px;
+    width: 95px;
     text-align: center;
 }
 

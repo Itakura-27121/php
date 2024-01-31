@@ -159,9 +159,9 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0", text: "全ての企業"
     }]);
     const tenpoCriteriaFactory = () => {
-        return {"fcSeikyuTenpo": 1};
+        return {"fcSeikyuTenpo": 1, "kigyoCode": $("#kigyo").val().join()};
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての店舗"
     }]);
     /*--------------------
@@ -170,16 +170,15 @@ function afOnloadOnce() { // jshint ignore:line
     //企業検索レイヤ
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
     //店舗検索レイヤ
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
     /*--------------------
-    //TODO 未修正
      * 企業検索レイヤイベント割り当て
      */
     //企業セレクトの変更イベント
-    // $(document).on("change", "#kigyo", function () {
-    //     asChangeTenpo(aspit.getFormData(searchForm, null));
-    // });
+    $(document).on("change", "#kigyo", function () {
+        dfd_tenpo();
+    });
     /*--------------------
      * 明細部イベント割り当て
      */
@@ -267,9 +266,7 @@ function asInitialize(vResetFlg) {
     //->企業終了後に店舗初期化
     //->全て終了後に処理待ち画像非表示化
     dfd_kigyo()
-        .then(function () {
-            return dfd_tenpo();
-        })
+        .then(dfd_tenpo)
         .always(aspit.closeLoadingWait);
 }
 
@@ -1073,35 +1070,6 @@ function as_updateSeikyuHeader(vData) {
             asShowMainMessage(json.resultMessage);
         }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
-    });
-}
-
-//endregion
-
-//region changeTenpo用の関数（店舗リスト取得処理）
-//TODO 未修正
-/**
- * FCジー企業変更時、店舗リスト再表示。
- */
-function asChangeTenpo(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "asChangeTenpo"
-        , url: URL_INDEX_REDISPLAY
-        , data: vData
-        , success: function (json) { // 正常系処理
-
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            aspit.closeLoadingWait();
-        }
     });
 }
 

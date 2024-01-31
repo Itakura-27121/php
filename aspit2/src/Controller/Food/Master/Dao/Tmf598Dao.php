@@ -21,7 +21,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
- * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 class Tmf598Dao extends BaseAspitFoodDao
 {
@@ -178,13 +178,14 @@ SQL;
     /**
      * [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]取得
      *
-     * @param string $patternCode       取得ﾊﾟﾀｰﾝCD
-     * @param string $kigyoSettingKubun 企業設定区分
+     * @param string $patternCode           取得ﾊﾟﾀｰﾝCD
+     * @param string $kigyoSettingKubun     企業設定区分
+     * @param string $automaticSelectionFlg 自動選択ﾌﾗｸﾞ
      * @return array
      * @throws AspitDatabaseException
      * @throws AspitDatabaseArgumentException
      */
-    public function selectPaidHolidayAddPatternAutomaticSelection(string $patternCode, string $kigyoSettingKubun): array
+    public function selectPaidHolidayAddPatternAutomaticSelection(string $patternCode, string $kigyoSettingKubun, string $automaticSelectionFlg): array
     {
 
         //SQL構築
@@ -193,100 +194,109 @@ SELECT
     [M_企業].[企業CD]
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
-  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 48) AS 所定労働日数
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1]), 1) AS 付与日数1
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2]), 2) AS 付与日数2
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3]), 2) AS 付与日数3
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4]), 2) AS 付与日数4
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5]), 3) AS 付与日数5
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6]), 3) AS 付与日数6
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7]), 3) AS 付与日数7
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 1) AS 所定労働日数番号
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 48) AS 所定労働日数From
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 1) AS 付与日数1
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 2) AS 付与日数2
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 2) AS 付与日数3
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 2) AS 付与日数4
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 3) AS 付与日数5
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 3) AS 付与日数6
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 3) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_1
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分] = :kigyoSettingKubun_1
- AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数] = 48
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号] = 1
 WHERE [M_企業].[企業CD] = :kigyoCode_1
 UNION ALL
 SELECT
     [M_企業].[企業CD]
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
-  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 73) AS 所定労働日数
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1]), 3) AS 付与日数1
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2]), 4) AS 付与日数2
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3]), 4) AS 付与日数3
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4]), 5) AS 付与日数4
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5]), 6) AS 付与日数5
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6]), 6) AS 付与日数6
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7]), 7) AS 付与日数7
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 2) AS 所定労働日数番号
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 73) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 3) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 4) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 4) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 5) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 6) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 6) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 7) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_2
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分] = :kigyoSettingKubun_2
- AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数] = 73
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号] = 2
 WHERE [M_企業].[企業CD] = :kigyoCode_2
 UNION ALL
 SELECT
 [M_企業].[企業CD]
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
-  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 121) AS 所定労働日数
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1]), 5) AS 付与日数1
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2]), 6) AS 付与日数2
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3]), 6) AS 付与日数3
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4]), 8) AS 付与日数4
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5]), 9) AS 付与日数5
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6]), 10) AS 付与日数6
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7]), 11) AS 付与日数7
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 3) AS 所定労働日数番号
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 121) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 5) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 6) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 6) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 8) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 9) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 10) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 11) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_3
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分] = :kigyoSettingKubun_3
- AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数] = 121
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号] = 3
 WHERE [M_企業].[企業CD] = :kigyoCode_3
 UNION ALL
 SELECT
 [M_企業].[企業CD]
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
-  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 169) AS 所定労働日数
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1]), 7) AS 付与日数1
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2]), 8) AS 付与日数2
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3]), 9) AS 付与日数3
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4]), 10) AS 付与日数4
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5]), 12) AS 付与日数5
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6]), 13) AS 付与日数6
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7]), 15) AS 付与日数7
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 4) AS 所定労働日数番号
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 169) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 7) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 8) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 9) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 10) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 12) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 13) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 15) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_4
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分] = :kigyoSettingKubun_4
- AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数] = 169
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号] = 4
 WHERE [M_企業].[企業CD] = :kigyoCode_4
 UNION ALL
 SELECT
 [M_企業].[企業CD]
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
-  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 217) AS 所定労働日数
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1]), 10) AS 付与日数1
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2]), 11) AS 付与日数2
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3]), 12) AS 付与日数3
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4]), 14) AS 付与日数4
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5]), 16) AS 付与日数5
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6]), 18) AS 付与日数6
-  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7]), 20) AS 付与日数7
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 5) AS 所定労働日数番号
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 217) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 10) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 11) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 12) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 14) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 16) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 18) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 20) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_5
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分] = :kigyoSettingKubun_5
- AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数] = 217
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号] = 5
 WHERE [M_企業].[企業CD] = :kigyoCode_5
 
 SQL;
@@ -302,9 +312,17 @@ SQL;
         }
         //複数項目取得
         $list = $stmt->selectArrayData();
-        //所定労働日数をキーとする配列にする
+        //所定労働日数Toを追加
+        foreach ($list as $key => $data) {
+            if ($key === array_key_last($list) || $list[$key + 1]['所定労働日数From'] === '0') {
+                $list[$key]['所定労働日数To'] = '';
+            } else {
+                $list[$key]['所定労働日数To'] = $list[$key + 1]['所定労働日数From'] - 1 . '日';
+            }
+        }
+        //所定労働日数番号をキーとする配列にする
         return array_reduce($list, function (array $carry, array $item) {
-            $key = $item['所定労働日数'];
+            $key = $item['所定労働日数番号'];
             $carry[$key] = $item;
             return $carry;
         }, []);
@@ -561,11 +579,30 @@ SQL;
      */
     public function insertPaidHolidayAddPatternAutomaticSelection(array $dataList): int
     {
-        $sql = <<<SQL
+        //所定労働日数Fromと付与日数の2次元配列を取得
+        $dataListByRange = [];
+        for ($rangeNum = 1; $rangeNum <= 5; $rangeNum++) {
+            if ($dataList['workDaysFrom-range' . $rangeNum] === '') {
+                //所定労働日数Fromに入力がある行のみ登録
+                break;
+            }
+            $dataListByRange[$rangeNum]['workDaysFrom'] = $dataList['workDaysFrom-range' . $rangeNum];
+            $dataListByRange[$rangeNum]['addDayCount-1'] = $dataList['addDayCount-range' . $rangeNum . '-1'];
+            $dataListByRange[$rangeNum]['addDayCount-2'] = $dataList['addDayCount-range' . $rangeNum . '-2'];
+            $dataListByRange[$rangeNum]['addDayCount-3'] = $dataList['addDayCount-range' . $rangeNum . '-3'];
+            $dataListByRange[$rangeNum]['addDayCount-4'] = $dataList['addDayCount-range' . $rangeNum . '-4'];
+            $dataListByRange[$rangeNum]['addDayCount-5'] = $dataList['addDayCount-range' . $rangeNum . '-5'];
+            $dataListByRange[$rangeNum]['addDayCount-6'] = $dataList['addDayCount-range' . $rangeNum . '-6'];
+            $dataListByRange[$rangeNum]['addDayCount-7'] = $dataList['addDayCount-range' . $rangeNum . '-7'];
+        }
+        //SQL構築
+        $sql = /** @lang text */
+            <<<SQL_INSERT
 INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] (
   企業CD
   , [有給ﾊﾟﾀｰﾝCD]
   , [企業設定区分]
+  , [所定労働日数番号]
   , [所定労働日数]
   , [付与日数1]
   , [付与日数2]
@@ -577,99 +614,46 @@ INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] (
   , [ﾕｰｻﾞID]
   , [更新日付]
 )
-VALUES (
-  :kigyoCode_1
-  , :patternCode_1
-  , :kigyoSettingKubun_1
-  , '48'
-  , :addDay1_1
-  , :addDay2_1
-  , :addDay3_1
-  , :addDay4_1
-  , :addDay5_1
-  , :addDay6_1
-  , :addDay7_1
-  , :userId_1
-  , :updateDatetime_1
-  )
-  ,(
-  :kigyoCode_2
-  , :patternCode_2
-  , :kigyoSettingKubun_2
-  , '73'
-  , :addDay1_2
-  , :addDay2_2
-  , :addDay3_2
-  , :addDay4_2
-  , :addDay5_2
-  , :addDay6_2
-  , :addDay7_2
-  , :userId_2
-  , :updateDatetime_2
-  )
-  ,(
-  :kigyoCode_3
-  , :patternCode_3
-  , :kigyoSettingKubun_3
-  , '121'
-  , :addDay1_3
-  , :addDay2_3
-  , :addDay3_3
-  , :addDay4_3
-  , :addDay5_3
-  , :addDay6_3
-  , :addDay7_3
-  , :userId_3
-  , :updateDatetime_3
-  )
-  ,(
-  :kigyoCode_4
-  , :patternCode_4
-  , :kigyoSettingKubun_4
-  , '169'
-  , :addDay1_4
-  , :addDay2_4
-  , :addDay3_4
-  , :addDay4_4
-  , :addDay5_4
-  , :addDay6_4
-  , :addDay7_4
-  , :userId_4
-  , :updateDatetime_4
-  )
-  ,(
-  :kigyoCode_5
-  , :patternCode_5
-  , :kigyoSettingKubun_5
-  , '217'
-  , :addDay1_5
-  , :addDay2_5
-  , :addDay3_5
-  , :addDay4_5
-  , :addDay5_5
-  , :addDay6_5
-  , :addDay7_5
-  , :userId_5
-  , :updateDatetime_5
-  )
-
-SQL;
-
+VALUES
+SQL_INSERT;
+        $valuesList = [];
+        foreach ($dataListByRange as $rangeNum => $data) {
+            $valuesList[] = <<<SQL_VALUES
+ (
+  :kigyoCode_$rangeNum
+  , :patternCode_$rangeNum
+  , :kigyoSettingKubun_$rangeNum
+  , $rangeNum
+  , :workDays_$rangeNum
+  , :addDay1_$rangeNum
+  , :addDay2_$rangeNum
+  , :addDay3_$rangeNum
+  , :addDay4_$rangeNum
+  , :addDay5_$rangeNum
+  , :addDay6_$rangeNum
+  , :addDay7_$rangeNum
+  , :userId_$rangeNum
+  , :updateDatetime_$rangeNum
+ )
+SQL_VALUES;
+        }
+        $sql .= implode(',', $valuesList);
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $workDaysList = ["48", "73", "121", "169", "217"];
-        for ($rowNumber = 1; $rowNumber <= 5; $rowNumber++) {
-            $stmt->bindIntValue('kigyoCode_' . $rowNumber, $this->getAspitSession()->workComCode());
-            $stmt->bindStrValue('patternCode_' . $rowNumber, $dataList['patternCode']);
-            $stmt->bindStrValue('kigyoSettingKubun_' . $rowNumber, $dataList['kigyoSettingKubun']);
-            $stmt->bindStrValue('addDay1_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-1"]);
-            $stmt->bindStrValue('addDay2_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-2"]);
-            $stmt->bindStrValue('addDay3_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-3"]);
-            $stmt->bindStrValue('addDay4_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-4"]);
-            $stmt->bindStrValue('addDay5_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-5"]);
-            $stmt->bindStrValue('addDay6_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-6"]);
-            $stmt->bindStrValue('addDay7_' . $rowNumber, $dataList["addDayCountBy{$workDaysList[$rowNumber - 1]}Days-7"]);
-            $stmt->bindStrValue('userId_' . $rowNumber, $this->getAspitSession()->logonUserId());
-            $stmt->bindStrValue('updateDatetime_' . $rowNumber, $dataList['updateDatetime']);
+        foreach ($dataListByRange as $rangeNum => $data) {
+            $stmt->bindIntValue('kigyoCode_' . $rangeNum, $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('patternCode_' . $rangeNum, $dataList['patternCode']);
+            $stmt->bindStrValue('kigyoSettingKubun_' . $rangeNum, $dataList['kigyoSettingKubun']);
+            $stmt->bindStrValue('workDays_' . $rangeNum, $data['workDaysFrom']);
+            $stmt->bindStrValue('addDay1_' . $rangeNum, $data['addDayCount-1']);
+            $stmt->bindStrValue('addDay2_' . $rangeNum, $data['addDayCount-2']);
+            $stmt->bindStrValue('addDay3_' . $rangeNum, $data['addDayCount-3']);
+            $stmt->bindStrValue('addDay4_' . $rangeNum, $data['addDayCount-4']);
+            $stmt->bindStrValue('addDay5_' . $rangeNum, $data['addDayCount-5']);
+            $stmt->bindStrValue('addDay6_' . $rangeNum, $data['addDayCount-6']);
+            $stmt->bindStrValue('addDay7_' . $rangeNum, $data['addDayCount-7']);
+            $stmt->bindStrValue('userId_' . $rangeNum, $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDatetime_' . $rangeNum, $dataList['updateDatetime']);
         }
 
         //SQL実行
