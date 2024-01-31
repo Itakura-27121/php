@@ -137,7 +137,7 @@ use App\View\AspitFoodView;
                     <?php foreach (range(1, 5) as $idx): ?>
                         <td class="label-work-days">
                             <?= $this->AspitFood->text('workDaysFrom-range' . $idx, 3, ['class' => 'numeric-3', 'value' => ($idx === 1 || $automaticSelectionList[$idx]['所定労働日数From']) ? $automaticSelectionList[$idx]['所定労働日数From'] : '']); ?>
-                            日～<?= h($automaticSelectionList[$idx]['所定労働日数To']); ?>
+                            日～<span id="workDaysTo-range<?= $idx ?>"></span>
                         </td>
                     <?php endforeach; ?>
                 </tr>
