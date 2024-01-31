@@ -32,7 +32,7 @@
  * @property {Object} searchShiiresakiShokuzai_futeikan
  * @property {Object} searchShiiresakiShokuzai_denpyoMeisaiInputTargetRequired
  * @property {Object} searchShiiresakiShokuzai_denpyoMeisaiInputTargetOptional
- * @property {Object} searchShiiresakiShokuzai_choaisaki
+ * @property {Object} searchShiiresakiShokuzai_choaiSaki
  */
 
 /**
@@ -61,7 +61,7 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
     var _dfd_daibunrui = null;
     var _dfd_chubunrui = null;
     var _dfd_shiiresakiDeliveryPattern = null;
-    var _dfd_choaisaki = null;
+    var _dfd_choaiSaki = null;
 
     //----- グローバル変数
     /**
@@ -184,21 +184,21 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
             _dfd_shiiresakiDeliveryPattern = aspit.createDummyDeferred();
         }
         //帳合先セレクト用
-        if ($("#searchShiiresakiShokuzai_choaisaki").is("select")) {
+        if ($("#searchShiiresakiShokuzai_choaiSaki").is("select")) {
             var shiiresakiChoaisakiCriteriaFactory = function () {
-                var xData = {"kigyoCode": 0, "tenpoCode": 0, "isSelectboxChoai": 1};
+                var xData = {"kigyoCode": 0, "tenpoCode": 0};
                 if (searchShiiresakiShokuzai_criteriaForm) {
                     xData["kigyoCode"] = searchShiiresakiShokuzai_criteriaForm.kigyoCode.value;
                     xData["tenpoCode"] = searchShiiresakiShokuzai_criteriaForm.tenpoCode.value;
                 }
                 return xData;
             };
-            _dfd_choaisaki = aspit.createSelectboxDeferred("shiiresaki", "#searchShiiresakiShokuzai_choaisaki", "code", "name", shiiresakiChoaisakiCriteriaFactory, "0", false, [
+            _dfd_choaiSaki = aspit.createSelectboxDeferred("choaiSaki", "#searchShiiresakiShokuzai_choaiSaki", "code", "name", shiiresakiChoaisakiCriteriaFactory, "0", false, [
                 {value: "0", text: "選択無し"}
                 , {value: "-1", text: "帳合先無し"}
             ]);
         } else {
-            _dfd_choaisaki = aspit.createDummyDeferred();
+            _dfd_choaiSaki = aspit.createDummyDeferred();
         }
         /*--------------------
          * イベントのアクション割り当て
@@ -345,7 +345,7 @@ if (typeof (window.AspitSearchShiiresakiShokuzai) === "undefined") {
         jQuery.when(
             _dfd_daibunrui().done(_dfd_chubunrui)
             , _dfd_shiiresakiDeliveryPattern()
-            , _dfd_choaisaki()
+            , _dfd_choaiSaki()
         ).always(
             function () {
                 //処理待ち画像非表示化

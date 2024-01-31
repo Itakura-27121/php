@@ -3128,8 +3128,6 @@ PARTS;
             $sql = str_replace($search, '', $sql);
             $search = ',相場品区分 = :soubahinKubun_kigyo_update';
             $sql = str_replace($search, '', $sql);
-            $search = ',JANCD = :JANCode_kigyo_update';
-            $sql = str_replace($search, '', $sql);
         }
 
         // 承認済み情報
@@ -3146,6 +3144,11 @@ PARTS;
             $sql = str_replace($search, '', $sql);
             $search = ',JANCD = :JANCode_kigyo_update';
             $sql = str_replace($search, '', $sql);
+        } else {
+            if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+                $search = ',JANCD = :JANCode_kigyo_update';
+                $sql = str_replace($search, '', $sql);
+            }
         }
 
         // 更新対象項目変更チェック
@@ -3522,9 +3525,9 @@ PARTS;
             } else {
                 $stmt->bindIntValue('soubahinKubun_kigyo_update', (int)$shokuzaiData->getValue('soubahinKubun'));
             }
-            if ($useFDBKubun === '1') {
-                $stmt->bindStrValue('JANCode_kigyo_update', $shokuzaiData->getValue('JANCode'));
-            }
+        }
+        if ($useFDBKubun === '1' && $shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+            $stmt->bindStrValue('JANCode_kigyo_update', $shokuzaiData->getValue('JANCode'));
         }
         if (!$shoninAlertFlag) {
             $stmt->bindStrValue('kigyoReflectUserId', 'aspit');

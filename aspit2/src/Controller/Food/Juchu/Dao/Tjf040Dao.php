@@ -132,6 +132,9 @@ class Tjf040Dao extends JuchuDao
         //発注NO指定使用可否の取得
         $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
 
+        //発注グループ利用有無の取得
+        $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
+
         //営業所名セレクトボックス使用可否の取得
         $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
 
@@ -609,7 +612,7 @@ WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            if ($criteria['eigyosho']) {
+            if (isset($criteria['eigyosho'])) {
                 $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
                 $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
             } else {

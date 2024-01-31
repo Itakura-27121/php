@@ -18,6 +18,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.1.29  V2A9-98食の安心情報サービス　リニューアル 改修 by 村山
  */
 class Fmf251Dao extends BaseAspitFoodDao
 {
@@ -48,14 +49,18 @@ SELECT
 [M_FDB承認ルート].[承認ルートCD]
 ,承認担当.[承認段階]
 ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名称
-,CONCAT('[',承認担当.[承認ユーザID],']',承認担当.所属名称,'（',承認担当.[ﾕｰｻﾞ名],'）') AS 承認担当ユーザ情報
+,CONCAT('[',承認担当.[承認ユーザID],']',承認担当.所属名称
+    ,CASE WHEN 承認担当.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（',承認担当.[ﾕｰｻﾞ名],'）') ELSE '' END
+    ) AS 承認担当ユーザ情報
 ,承認担当.[承認ユーザID] AS 承認ユーザID
 ,1 AS 承認ユーザ変更
 ,CASE WHEN 承認担当.[承認段階] <> 1 THEN 1 ELSE 0 END AS 承認ユーザ削除
 ,0 AS 承認ユーザ追加
 ,承認依頼先.[承認依頼先ユーザID] AS 承認依頼先ユーザID
 ,承認依頼先.[承認依頼先ユーザ企業CD] AS 承認依頼先ユーザ企業CD
-,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+    ) ELSE '' END AS 承認依頼先ユーザ情報
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ変更
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ削除
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 0 ELSE 1 END AS 承認依頼先ユーザ追加
@@ -87,6 +92,7 @@ LEFT JOIN (
     ,依頼先.[承認ルートCD]
     ,依頼先.[承認依頼先ユーザ企業CD]
     ,依頼先.[利用者区分]
+    ,依頼先.[企業CD]
     ,依頼先ユーザ.[ﾕｰｻﾞ名]
     ,依頼先企業.[企業名称] AS 企業名称
     ,依頼先所属.[店舗名称] AS 所属名称
@@ -94,7 +100,7 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = 3
+    AND 依頼先ユーザ.[利用者区分] IN (3, 4)
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -102,7 +108,7 @@ LEFT JOIN (
     AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]
 ) AS 承認依頼先
 ON 承認依頼先.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-AND 承認依頼先.[承認依頼先ユーザ企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]
+AND 承認依頼先.[企業CD] = [M_FDB承認ルート].[企業CD]
 AND 承認依頼先.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
 AND [M_FDB承認ルート].[企業CD] = :kigyoCode
@@ -110,33 +116,36 @@ AND [M_FDB承認ルート].[利用者区分] = :workUserType
 ORDER BY 承認担当.[承認段階] ASC
 SQL;
 
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //仕入先ログインの場合、所属は営業所
-            $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', ',担当所属.[営業所名称] AS 所属名称', $sql);
-            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', 'LEFT JOIN [M_仕入先営業所] AS 担当所属', $sql);
-            $sql = str_replace('担当所属.[企業CD]', '担当所属.[仕入先CD]', $sql);
-            $sql = str_replace('担当所属.[店舗CD]', '担当所属.[営業所CD]', $sql);
-            //承認依頼先は企業本部
-        } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            //企業本部ログインの場合、所属は店舗
-            //承認依頼先は、表示なし
-        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-            //メーカーログインの場合、所属なし
-            $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
-            $sql = str_replace(',承認担当.所属名称', '', $sql);
-            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', '', $sql);
-            $sql = str_replace('ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]', '', $sql);
-            $sql = str_replace('AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]', '', $sql);
-
-            //承認依頼先は、仕入先
-            $sql = str_replace(',依頼先企業.[企業名称] AS 企業名称', ',依頼先企業.[仕入先名称] AS 企業名称', $sql);
-            $sql = str_replace(',依頼先所属.[店舗名称] AS 所属名称', ',依頼先所属.[営業所名称] AS 所属名称', $sql);
-            $sql = str_replace('AND 依頼先ユーザ.[利用者区分] = 3', 'AND 依頼先ユーザ.[利用者区分] = 2', $sql);
-            $sql = str_replace('INNER JOIN [M_企業] AS 依頼先企業', 'INNER JOIN [M_仕入先] AS 依頼先企業', $sql);
-            $sql = str_replace('ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
-            $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'INNER JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
-            $sql = str_replace('ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
-            $sql = str_replace('AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]', 'AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]', $sql);
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+                //企業本部ログインの場合、所属は店舗
+                //承認依頼先は、表示なし
+                break;
+            case UserType::SHIIRE:
+                //仕入先ログインの場合、所属は営業所
+                $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', ',担当所属.[営業所名称] AS 所属名称', $sql);
+                $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', 'LEFT JOIN [M_仕入先営業所] AS 担当所属', $sql);
+                $sql = str_replace('担当所属.[企業CD]', '担当所属.[仕入先CD]', $sql);
+                $sql = str_replace('担当所属.[店舗CD]', '担当所属.[営業所CD]', $sql);
+                //承認依頼先は企業本部
+                break;
+            case UserType::MAKER:
+                //メーカーログインの場合、所属なし
+                $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
+                $sql = str_replace(',承認担当.所属名称', '', $sql);
+                $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', '', $sql);
+                $sql = str_replace('ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]', '', $sql);
+                $sql = str_replace('AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]', '', $sql);
+                //承認依頼先は、仕入先
+                $sql = str_replace(',依頼先企業.[企業名称] AS 企業名称', ',依頼先企業.[仕入先名称] AS 企業名称', $sql);
+                $sql = str_replace(',依頼先所属.[店舗名称] AS 所属名称', ',依頼先所属.[営業所名称] AS 所属名称', $sql);
+                $sql = str_replace('INNER JOIN [M_企業] AS 依頼先企業', 'INNER JOIN [M_仕入先] AS 依頼先企業', $sql);
+                $sql = str_replace('ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
+                $sql = str_replace('INNER JOIN [M_店舗] AS 依頼先所属', 'LEFT JOIN [M_仕入先営業所] AS 依頼先所属', $sql);
+                $sql = str_replace('ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]', 'ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]', $sql);
+                $sql = str_replace('AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]', 'AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]', $sql);
+                $sql = str_replace('AND 依頼先ユーザ.[利用者区分] IN (3, 4)', 'AND 依頼先ユーザ.[利用者区分] = 2', $sql);
+                break;
         }
 
         //プリペアドステートメント

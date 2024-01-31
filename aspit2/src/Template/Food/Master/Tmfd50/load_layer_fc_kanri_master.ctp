@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @var array         $shiiresakiOptions
  * @var array         $selectedOptions
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
+ * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264） by 阿部
  */
 
 //・タブレット起動時、テキスト要素が<td>要素からはみ出さないための対応。
@@ -76,6 +77,7 @@ $kingakuFormat = function ($string): string {
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcKanriMaster', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerFcKanriMaster">
             <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
+                <!--TODO js-->
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
             <table id="criteriaTable_loadLayerFcKanriMaster" class="criteria-table">
@@ -86,6 +88,26 @@ $kingakuFormat = function ($string): string {
                         <?= h($fcSeeKigyoName); ?>
                     </td>
                 </tr>
+
+                <tr>
+                    <td class="criteria-cell-label">請求書出力単位</td>
+                    <td colspan="<?= $colspan; ?>">
+                        <!-- TODO ラジオボタンの制御、ボタン表示制御、ボタン押下時の判定未実装-->
+                        <div class="flexbox-flex-start">
+                            <?php
+                            $seikyuOutputUnitOptions = [
+                                '0' => '企業単位',
+                                '1' => '店舗単位',
+                            ];
+                            ?>
+                            <?= $this->AspitFood->radio('seikyuOutputUnit', $seikyuOutputUnitOptions, ['val' => $fcKanriList['請求書出力単位']]); ?>
+                            <div id="actionOpenLayerFcTenpoList" class="normal-button text-button">
+                                店舗設定
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+
                 <tr>
                     <td class="criteria-cell-label">請求書名称</td>
                     <td colspan="<?= $colspan; ?>">

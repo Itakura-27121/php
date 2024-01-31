@@ -26,6 +26,7 @@ use App\Controller\Food\Safety\Fmf250Controller;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.1.29  V2A9-98食の安心情報サービス　リニューアル 改修 by 村山
  */
 class Fmf250Dao extends BaseAspitFoodDao
 {
@@ -314,123 +315,69 @@ SELECT
 [WM_FDB承認ルート].[承認ルートCD]
 ,[WM_FDB承認ルート].[利用者区分] AS 利用者区分
 ,[WM_FDB承認ルート].[承認ルート名称] AS 承認ルート名称
-,CASE WHEN 承認段階_1.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_1.[承認ユーザID],']',承認段階_1.所属名称,'（',承認段階_1.[ﾕｰｻﾞ名],'）') ELSE '' END AS [1段階目]
-,CASE WHEN 承認段階_2.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_2.[承認ユーザID],']',承認段階_2.所属名称,'（',承認段階_2.[ﾕｰｻﾞ名],'）') ELSE '' END AS [2段階目]
-,CASE WHEN 承認段階_3.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_3.[承認ユーザID],']',承認段階_3.所属名称,'（',承認段階_3.[ﾕｰｻﾞ名],'）') ELSE '' END AS [3段階目]
-,CASE WHEN 承認段階_4.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_4.[承認ユーザID],']',承認段階_4.所属名称,'（',承認段階_4.[ﾕｰｻﾞ名],'）') ELSE '' END AS [4段階目]
-,CASE WHEN 承認段階_5.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_5.[承認ユーザID],']',承認段階_5.所属名称,'（',承認段階_5.[ﾕｰｻﾞ名],'）') ELSE '' END AS [5段階目]
+,[M_FDB承認ルート詳細].[承認ユーザID]
 ,'' AS 承認依頼先名称
 ,'' AS 承認依頼先ユーザ情報
 FROM [WM_FDB承認ルート] WITH(NOLOCK)
-LEFT JOIN (
-  SELECT
-    担当.[承認ユーザID]
-    ,担当.[承認ルートCD]
-    ,担当.[企業CD]
-    ,担当.[利用者区分]
-    ,担当ユーザ.[ﾕｰｻﾞ名]
-    ,担当所属.[店舗名称] AS 所属名称
-  FROM [M_FDB承認ルート詳細] AS 担当
-  LEFT JOIN [M_ユーザ] AS 担当ユーザ
-    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
-    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  LEFT JOIN [M_店舗] AS 担当所属
-    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
-    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
-  WHERE 担当.[承認段階] = 1
-) AS 承認段階_1
-ON 承認段階_1.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
-AND 承認段階_1.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認段階_1.[企業CD] = [WM_FDB承認ルート].[企業CD]
-LEFT JOIN (
-  SELECT
-    担当.[承認ユーザID]
-    ,担当.[承認ルートCD]
-    ,担当.[企業CD]
-    ,担当.[利用者区分]
-    ,担当ユーザ.[ﾕｰｻﾞ名]
-    ,担当所属.[店舗名称] AS 所属名称
-  FROM [M_FDB承認ルート詳細] AS 担当
-  LEFT JOIN [M_ユーザ] AS 担当ユーザ
-    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
-    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  LEFT JOIN [M_店舗] AS 担当所属
-    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
-    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
-  WHERE 担当.[承認段階] = 2
-) AS 承認段階_2
-ON 承認段階_2.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
-AND 承認段階_2.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認段階_2.[企業CD] = [WM_FDB承認ルート].[企業CD]
-LEFT JOIN (
-  SELECT
-    担当.[承認ユーザID]
-    ,担当.[承認ルートCD]
-    ,担当.[企業CD]
-    ,担当.[利用者区分]
-    ,担当ユーザ.[ﾕｰｻﾞ名]
-    ,担当所属.[店舗名称] AS 所属名称
-  FROM [M_FDB承認ルート詳細] AS 担当
-  LEFT JOIN [M_ユーザ] AS 担当ユーザ
-    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
-    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  LEFT JOIN [M_店舗] AS 担当所属
-    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
-    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
-  WHERE 担当.[承認段階] = 3
-) AS 承認段階_3
-ON 承認段階_3.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
-AND 承認段階_3.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認段階_3.[企業CD] = [WM_FDB承認ルート].[企業CD]
-LEFT JOIN (
-  SELECT
-    担当.[承認ユーザID]
-    ,担当.[承認ルートCD]
-    ,担当.[企業CD]
-    ,担当.[利用者区分]
-    ,担当ユーザ.[ﾕｰｻﾞ名]
-    ,担当所属.[店舗名称] AS 所属名称
-  FROM [M_FDB承認ルート詳細] AS 担当
-  LEFT JOIN [M_ユーザ] AS 担当ユーザ
-    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
-    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  LEFT JOIN [M_店舗] AS 担当所属
-    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
-    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
-  WHERE 担当.[承認段階] = 4
-) AS 承認段階_4
-ON 承認段階_4.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
-AND 承認段階_4.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]
-LEFT JOIN (
-  SELECT
-    担当.[承認ユーザID]
-    ,担当.[承認ルートCD]
-    ,担当.[企業CD]
-    ,担当.[利用者区分]
-    ,担当ユーザ.[ﾕｰｻﾞ名]
-    ,担当所属.[店舗名称] AS 所属名称
-  FROM [M_FDB承認ルート詳細] AS 担当
-  LEFT JOIN [M_ユーザ] AS 担当ユーザ
-    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
-    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  LEFT JOIN [M_店舗] AS 担当所属
-    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
-    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
-  WHERE 担当.[承認段階] = 5
-) AS 承認段階_5
-ON 承認段階_5.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
-AND 承認段階_5.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]
+LEFT JOIN [M_FDB承認ルート詳細] WITH (NOLOCK)
+ON [M_FDB承認ルート詳細].[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
+AND [M_FDB承認ルート詳細].[利用者区分] = [WM_FDB承認ルート].[利用者区分]
+AND [M_FDB承認ルート詳細].[企業CD] = [WM_FDB承認ルート].[企業CD]
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
   AND ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
 SQL;
+
+        $replaceColumn = '';
+        $replaceJoin = '';
+        // 今後、承認段階が増加する場合は5の部分を変えて対応すること
+        for ($stageNumber = 1; $stageNumber <= 5 ; $stageNumber++) {
+            // [M_ユーザ].[ﾕｰｻﾞ名]が空文字の場合は表記を変更する
+            $replaceColumn .= ','. <<< PARTS
+CASE
+  WHEN 承認段階_{$stageNumber}.[承認ユーザID] <> ''
+      THEN CONCAT(
+      '[', 承認段階_{$stageNumber}.[承認ユーザID], ']'
+      , 承認段階_{$stageNumber}.所属名称
+      , CASE WHEN 承認段階_{$stageNumber}.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認段階_{$stageNumber}.[ﾕｰｻﾞ名], '）') ELSE '' END
+  )
+  ELSE ''
+  END AS [{$stageNumber}段階目]
+PARTS;
+            // 承認段階ごとのサブクエリを作成
+            $replaceJoin .= <<< PARTS
+LEFT JOIN (
+  SELECT
+    担当.[承認ユーザID]
+    ,担当.[承認ルートCD]
+    ,担当.[企業CD]
+    ,担当.[利用者区分]
+    ,担当ユーザ.[ﾕｰｻﾞ名]
+    ,担当所属.[店舗名称] AS 所属名称
+  FROM [M_FDB承認ルート詳細] AS 担当
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
+    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
+    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
+  LEFT JOIN [M_店舗] AS 担当所属
+    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
+    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
+  WHERE 担当.[承認段階] = {$stageNumber}
+) AS 承認段階_{$stageNumber}
+ON 承認段階_{$stageNumber}.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
+AND 承認段階_{$stageNumber}.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
+AND 承認段階_{$stageNumber}.[企業CD] = [WM_FDB承認ルート].[企業CD]
+PARTS;
+            $replaceJoin .= ' ';
+        }
+        $sql = str_replace(",[M_FDB承認ルート詳細].[承認ユーザID]", $replaceColumn, $sql);
+        $search = <<< PARTS
+LEFT JOIN [M_FDB承認ルート詳細] WITH (NOLOCK)
+ON [M_FDB承認ルート詳細].[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
+AND [M_FDB承認ルート詳細].[利用者区分] = [WM_FDB承認ルート].[利用者区分]
+AND [M_FDB承認ルート詳細].[企業CD] = [WM_FDB承認ルート].[企業CD]
+PARTS;
+        $sql = str_replace($search, $replaceJoin, $sql);
 
         $parts = <<<PARTS
 LEFT JOIN (
@@ -439,6 +386,7 @@ LEFT JOIN (
     ,依頼先.[承認ルートCD]
     ,依頼先.[承認依頼先ユーザ企業CD]
     ,依頼先.[利用者区分]
+    ,依頼先.[企業CD]
     ,依頼先ユーザ.[ﾕｰｻﾞ名]
     ,依頼先企業.[企業名称] AS 企業名称
     ,依頼先所属.[店舗名称] AS 所属名称
@@ -446,7 +394,7 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = :shoninOrderUserType
+    AND __利用者区分__
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -455,7 +403,7 @@ LEFT JOIN (
 ) AS 承認依頼先
 ON 承認依頼先.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
 AND 承認依頼先.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認依頼先.[承認依頼先ユーザ企業CD] = [WM_FDB承認ルート].[承認依頼先ユーザ企業CD]
+AND 承認依頼先.[企業CD] = [WM_FDB承認ルート].[企業CD]
 PARTS;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
@@ -471,10 +419,16 @@ PARTS;
                 $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "ON 担当所属.[仕入先CD] = 担当ユーザ.[企業CD]", $sql);
                 $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "AND 担当所属.[営業所CD] = 担当ユーザ.[店舗CD]", $sql);
                 //仕入先の承認ルートの場合、承認依頼先は企業
+                $parts = str_replace("__利用者区分__", "依頼先ユーザ.[利用者区分] IN (3, 4)", $parts);
                 $sql = str_replace("AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
-                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
-                $parameterInfoList->addIntValue('shoninOrderUserType', 3);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", <<<PARTS
+, CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> ''
+    THEN CONCAT(
+    '[', 承認依頼先.[承認依頼先ユーザID], ']', 承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+) ELSE '' END AS 承認依頼先ユーザ情報
+PARTS, $sql);
                 break;
             case UserType::MAKER:
                 //承認担当
@@ -483,18 +437,24 @@ PARTS;
                 $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "", $sql);
                 $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "", $sql);
                 //メーカーの承認ルートの場合、承認依頼先は仕入先
+                $parts = str_replace("__利用者区分__", "依頼先ユーザ.[利用者区分] = 2", $parts);
                 $sql = str_replace("AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_5.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace("INNER JOIN [M_企業] AS 依頼先企業", "INNER JOIN [M_仕入先] AS 依頼先企業", $sql);
                 $sql = str_replace("ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]", "ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]", $sql);
-                $sql = str_replace("INNER JOIN [M_店舗] AS 依頼先所属", "INNER JOIN [M_仕入先営業所] AS 依頼先所属", $sql);
+                $sql = str_replace("INNER JOIN [M_店舗] AS 依頼先所属", "LEFT JOIN [M_仕入先営業所] AS 依頼先所属", $sql);
                 $sql = str_replace("ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]", "ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]", $sql);
                 $sql = str_replace("AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]", "AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]", $sql);
                 $sql = str_replace("[企業名称]", "[仕入先名称]", $sql);
                 $sql = str_replace("[店舗名称]", "[営業所名称]", $sql);
 
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
-                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
-                $parameterInfoList->addIntValue('shoninOrderUserType', 2);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", <<<PARTS
+, CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> ''
+    THEN CONCAT(
+    '[', 承認依頼先.[承認依頼先ユーザID], ']', 承認依頼先.所属名称
+    , CASE WHEN 承認依頼先.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END
+) ELSE '' END AS 承認依頼先ユーザ情報
+PARTS, $sql);
                 break;
         }
 

@@ -143,6 +143,7 @@ class Tjf040Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsBoolParameter('isKigyo', $settingList['isKigyo']);
             $this->addJsUrlParameter('URL_GET_JUCHU_SHIIRESAKI_JUCHU_EIGYOSHO', 'tjf040', 'getJuchuShiiresakiJuchuEigyosho');
+            $this->addJsStringParameter('userEigyosho', $settingList['existHacchuGroup'] ? $this->getAspitSession()->logonBrcCode() : '');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear'));

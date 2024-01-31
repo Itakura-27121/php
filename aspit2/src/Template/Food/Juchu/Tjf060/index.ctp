@@ -273,9 +273,6 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     </td>
                 <?php endif; ?>
             <?php else: ?>
-                <?php if ($fixedSettingList['existAllEigyoshoControlFlg']): ?>
-                    <input type="hidden" name="eigyosho" id="eigyosho" value="9999">
-                <?php endif; ?>
                 <?php if ($requestMode->isModify()): ?>
                     <?php //訂正モード：ラベル表示 ?>
                     <td class="criteria-cell-label">
@@ -401,7 +398,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
             </td>
         </tr>
         <?php if (!$fixedSettingList['isKigyo']): ?>
-            <?php if ($existHacchuGroup): /* 発注グループを利用する企業仕入先が存在する場合、営業所セレクトを表示する */ ?>
+            <?php if (!$isChoai && $existHacchuGroup): /* メーカー仕入先で発注グループを利用する企業仕入先が存在する場合、営業所セレクトを表示する */ ?>
                 <tr>
                     <td class="cell-criteria-field" colspan="4"></td>
                     <td class="criteria-cell-label">営業所名</td>
@@ -429,6 +426,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <?= $this->AspitFood->hidden('juchuEigyosho', ['val' => $headerData['仕入先営業所CD']]); ?>
                         <?php else: ?>
                             <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
+                            <span id="juchuEigyoshoName"></span>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -496,7 +494,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                                         <?= $this->AspitFood->select('directDeliveryList', $directDeliveryOptions, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryListValue]); ?>
                                     </div>
                                     <div>
-                                        <?= $this->AspitFood->text('directDelivery', 50, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryValue]); ?>
+                                        <?= $this->AspitFood->text('directDelivery', 54, ['class' => 'width-full', 'disabled' => true, 'value' => $directDeliveryValue]); ?>
                                     </div>
                                 </div>
                             <?php endif; ?>

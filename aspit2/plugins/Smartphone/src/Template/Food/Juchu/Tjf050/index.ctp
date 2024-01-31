@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\PageLimit;
 use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
@@ -23,11 +24,13 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var bool          $isChoai
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $settingList
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  */
 ?>
 
@@ -269,6 +272,27 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php endif; ?>
+            <?php if ($settingList['existDenpyoShubetsu']): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        伝票種別
+                    </td>
+                    <td>
+                        <?php
+                        //「直送」は直送（企業登録）と直送（仕入先登録）どちらも対象だが、ここではいったん直送（企業登録）として送信される
+                        $denpyoShubetsuList = [
+                            DenpyoShubetsu::NORMAL       => '通常',
+                            DenpyoShubetsu::DIRECT_KIGYO => '直送',
+                            DenpyoShubetsu::REBATE       => 'リベート',
+                            ExistsFilter::ALL            => '全て',
+                        ];
+                        ?>
+                        <div id="denpyoShubetsuMethodArea">
+                            <?= $this->AspitFood->radio('denpyoShubetsu', $denpyoShubetsuList, ['val' => $searchFormData['denpyoShubetsu']]); ?>
+                        </div>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">
                     マスタ<br/>単価差異
@@ -395,6 +419,9 @@ use App\View\AspitFoodView;
 <input type="hidden" name="denpyoKubun" value="0">
 <input type="hidden" name="motoDenpyoNumber" value="">
 <input type="hidden" name="popup" value="1">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
+<input type="hidden" name="juchuShiiresakiCode" value="">
+<input type="hidden" name="juchuEigyoshoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060ポップアップ画面用フォーム ▲▲▲*/ ?>
 
@@ -411,6 +438,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="kamokuCode" value="">
 <input type="hidden" name="shiiresakiDeliveryPatternCode" value="">
 <input type="hidden" name="targetDate" value="">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 

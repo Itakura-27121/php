@@ -80,6 +80,14 @@
 /*endregion*/
 
 /*region loadLayerTenpoSetting用 */
+#criteriaTable_loadLayerTenpoSetting {
+    margin-bottom: 10px;
+}
+
+#layerForm_loadLayerTenpoSetting_search div.criteria-none-tab-area {
+    margin: 10px;
+}
+
 #layerContainer_loadLayerTenpoSetting {
     width: 600px;
     height: auto;
@@ -99,10 +107,8 @@
     width: 100px;
 }
 
-#actionInsert_loadLayerTenpoSetting {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+#loadLayerTenpoSetting_requestAdditionFlexContainer {
+    margin-top: 10px;
 }
 
 /*endregion*/

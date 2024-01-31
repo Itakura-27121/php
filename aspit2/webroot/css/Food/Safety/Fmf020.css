@@ -69,21 +69,21 @@
 /*region 入力画面, 確認画面用 */
 
 /* 凡例 */
-#usageGuideArea_loadData {
-    margin: 20px 0;
+.usage-guide-area {
+    margin: 8px 0;
 }
 
-#usageGuideArea_loadData > label {
+.usage-guide-area > label {
     margin-right: 5px;
     color: black;
     border: 1px #bbbbbb solid;
 }
 
-#usageGuideArea_loadData > label:before {
+.usage-guide-area > label:before {
     content: "\003000\003000\003000";
 }
 
-#usageGuideArea_loadData > span:not(:last-child) {
+.usage-guide-area > span:not(:last-child) {
     margin-right: 30px;
 }
 
@@ -139,6 +139,17 @@
 
 .category-group-header:has(.category-toggle-button:not(.display-none)) {
     cursor: pointer;
+}
+
+/* 表示対象の項目が存在しません */
+.all-hide-message {
+    padding: 24px 0;
+}
+
+/* PITS標準項目 */
+.criteria-cell-label-pits {
+    color: #ffffff;
+    background-color: #2e7913;
 }
 
 /* 入力項目 */
@@ -313,6 +324,11 @@ td img.required-icon {
 /*endregion*/
 
 /*region 色定義 */
+
+/* PITS標準項目 */
+.fdb-cell-pits {
+    background-color: #2e7913;
+}
 
 /* マスタ情報 */
 .fdb-cell-master {

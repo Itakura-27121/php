@@ -345,6 +345,48 @@ class Fmf020FdbData
     }
 
     /**
+     * PITS標準項目タブ用の[M_FDBﾏｽﾀ項目名管理]リストを取得
+     *
+     * - PITS標準項目に加えて、特定の項目も対象。
+     *
+     * @param string $category 指定カテゴリCD
+     * @return array [M_FDBﾏｽﾀ項目名管理]リスト
+     */
+    public function getTabColumnListByPits(string $category): array
+    {
+        //・PITS標準項目以外の特定項目を指定（カテゴリCD => [項目連番]）
+        switch ($this->masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $list = ['1' => [16, 18, 26, 55, 56, 70], '11' => [90, 95], '12' => [594], '15' => [500, 501, 593]];
+                break;
+            case MasterKeyCode::IMAGE:
+                $list = ['G01' => [1], 'G12' => [1]];
+                break;
+            case MasterKeyCode::ITF:
+            case MasterKeyCode::UCHIWAKE:
+            default:
+                $list = [];
+                break;
+        }
+        return array_filter($this->fdbTabList, function ($item) use ($category, $list) {
+            if ($item['ｶﾃｺﾞﾘｰCD'] !== $category) {
+                return false;
+            }
+            if ($item['PITS標準項目']) {
+                return true;
+            }
+            if (!array_key_exists($category, $list)) {
+                return false;
+            }
+            if (!in_array($item['項目連番'], array_values($list[$category]))) {
+                return false;
+            }
+            //表示対象
+            return true;
+        });
+    }
+
+    /**
      * 項目名を取得
      *
      * @param string $numberKey 'numberKey'
@@ -469,7 +511,7 @@ class Fmf020FdbData
         //・必ず非活性になる項目
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 66, 69, 70, 91, 92, 93, 109, 133, 340, 354]);
+                $disabled = in_array($number, [15, 54, 66, 69, 70, 91, 92, 93, 109, 133, 340, 354, 593]);
                 break;
             case MasterKeyCode::ITF:
                 $disabled = in_array($number, [8, 86, 87, 92]);
@@ -777,6 +819,39 @@ class Fmf020FdbData
             }
         }
         return $data;
+    }
+
+    /**
+     * FDB情報（表示用）のspan要素を返却する
+     *
+     * @param array  $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param string $idPrefix IDプレフィックス
+     * @param bool   $isMaster FDB情報（右側）を取得
+     * @return string <span>タグ
+     */
+    public function getSpan(array $column, string $idPrefix = '', bool $isMaster = false): string
+    {
+        $key = $column['numberKey'];
+        //・要素ID：span要素
+        if ($idPrefix) {
+            $fieldName = $idPrefix . ($isMaster ? 'master_' : '') . $key;
+        } else {
+            $fieldName = 'fdbSpan_' . ($isMaster ? 'master_' : '') . $key;
+        }
+        //・登録値
+        $data = $this->getDataLabel($column, $isMaster);
+        $label = lfToBr(h($data));
+        //・クラス
+        $class = '';
+        if ($this->masterKeyCode === MasterKeyCode::SHOHIN && $column['項目連番'] == 594) {
+            //動画URL
+            if (preg_match('/^https:\/\/(www\.youtube\.com|youtu\.be|www\.instagram\.com)/i', $data)) {
+                $class = 'link-text open-url';
+            }
+        }
+        return <<<HTML
+<span id="$fieldName" class="$class">$label</span>
+HTML;
     }
 
     //endregion

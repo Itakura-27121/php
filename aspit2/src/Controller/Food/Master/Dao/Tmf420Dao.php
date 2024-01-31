@@ -36,6 +36,7 @@ use App\Controller\Food\Master\Tmf420Controller;
  * @category DataAccessObject
  * @version  Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザの承認ファイルをＤＬ可能だった問題に対応 by 吉村
+ * @version  Rev 24.1.29  （help-10920）チェックをしていない商品が承認されてしまう対応 by 山下
  */
 class Tmf420Dao extends BaseAspitFoodDao
 {
@@ -972,14 +973,14 @@ PARTS;
         switch ($criteria['shokuzaiCodeMethod']) {
             //値指定
             case CodeMethod::VALUE:
-                If ($criteria['shokuzaiCodeFrom'] <> "") {
+                if ($criteria['shokuzaiCodeFrom'] <> "") {
                     $sql .= " AND [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD] = :shokuzaiCodeFrom_01 ";
                     $param['shokuzaiCodeFrom_01'] = ['type' => 'str', 'value' => $criteria['shokuzaiCodeFrom']];
                 }
                 break;
             //複数指定
             case CodeMethod::MULTIPLE:
-                If ($criteria['shokuzaiCodeList'] <> "") {
+                if ($criteria['shokuzaiCodeList'] <> "") {
                     $shokuzaiCodeList = array_values(explode("\r\n", $criteria['shokuzaiCodeList']));
                     $paramShokuzaiCodeList = [];
                     foreach ($shokuzaiCodeList as $i => $value) {
@@ -991,18 +992,18 @@ PARTS;
                 break;
             //前方一致
             case CodeMethod::FORWARD_MATCH:
-                If ($criteria['shokuzaiCodeFrom'] <> "") {
+                if ($criteria['shokuzaiCodeFrom'] <> "") {
                     $sql .= " AND [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD] like :shokuzaiCodeFrom_02";
                     $param['shokuzaiCodeFrom_02'] = ['type' => 'str', 'value' => $criteria['shokuzaiCodeFrom'] . '%'];
                 }
                 break;
             //範囲指定
             case CodeMethod::RANGE:
-                If ($criteria['shokuzaiCodeFrom'] <> "") {
+                if ($criteria['shokuzaiCodeFrom'] <> "") {
                     $sql .= " AND [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD] >= :shokuzaiCodeFrom_03";
                     $param['shokuzaiCodeFrom_03'] = ['type' => 'str', 'value' => $criteria['shokuzaiCodeFrom']];
                 }
-                If ($criteria['shokuzaiCodeTo'] <> "") {
+                if ($criteria['shokuzaiCodeTo'] <> "") {
                     $sql .= " AND [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD] <= :shokuzaiCodeTo_01";
                     $param['shokuzaiCodeTo_01'] = ['type' => 'str', 'value' => $criteria['shokuzaiCodeTo']];
                 }
@@ -1661,32 +1662,32 @@ SQL;
 
         foreach ($data as &$row) {
             $row += [
-                '取扱開始日_class'   => '',
-                '取扱終了日_class'   => '',
-                '企業食材名_class'   => '',
-                '大分類_class'     => '',
-                '中分類_class'     => '',
-                '食材承認ルート_class' => '',
-                '単価単位_class'    => '',
-                '発注単位_class'    => '',
-                '発注入数_class'    => '',
-                '本部単価_class'    => '',
-                '店舗単価_class'    => '',
+                '取扱開始日_class'    => '',
+                '取扱終了日_class'    => '',
+                '企業食材名_class'    => '',
+                '大分類_class'        => '',
+                '中分類_class'        => '',
+                '食材承認ルート_class'   => '',
+                '単価単位_class'      => '',
+                '発注単位_class'      => '',
+                '発注入数_class'      => '',
+                '本部単価_class'      => '',
+                '店舗単価_class'      => '',
                 '新単価開始日_class'  => '',
-                '本部新単価_class'   => '',
-                '店舗新単価_class'   => '',
-                '2価単価単位_class'  => '',
-                '2価発注単位_class'  => '',
-                '2価発注入数_class'  => '',
-                '2価本部単価_class'  => '',
-                '2価店舗単価_class'  => '',
+                '本部新単価_class'    => '',
+                '店舗新単価_class'    => '',
+                '2価単価単位_class'   => '',
+                '2価発注単位_class'   => '',
+                '2価発注入数_class'   => '',
+                '2価本部単価_class'   => '',
+                '2価店舗単価_class'   => '',
                 '2価本部新単価_class' => '',
                 '2価店舗新単価_class' => '',
-                '3価単価単位_class'  => '',
-                '3価発注単位_class'  => '',
-                '3価発注入数_class'  => '',
-                '3価本部単価_class'  => '',
-                '3価店舗単価_class'  => '',
+                '3価単価単位_class'   => '',
+                '3価発注単位_class'   => '',
+                '3価発注入数_class'   => '',
+                '3価本部単価_class'   => '',
+                '3価店舗単価_class'   => '',
                 '3価本部新単価_class' => '',
                 '3価店舗新単価_class' => '',
             ];
@@ -2002,23 +2003,11 @@ SQL;
      * チェックの状態、食材名、大分類、中分類の入力を反映する
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return int 更新系SQL実行によって作用した行数
      *
      * @throws AspitDatabaseException
      */
-    public function updateWorkTable($requestData): int
+    public function updateWorkTable(array $requestData)
     {
-        // 行ごとの配列に持ち替える
-        $rowData = [];
-        for ($i = 0; $i < (int)$requestData['detailCount']; $i++) {
-            if (array_key_exists('check_' . $i, $requestData)) {
-                $rowData[$i]['check'] = ($requestData['check_' . $i] === '1') ? '1' : '0';
-                $rowData[$i]['shokuzaiCode'] = trim($requestData['shokuzaiCode_' . $i]);
-                $rowData[$i]['daibunruiCode'] = $requestData['daibunrui_' . $i];
-                $rowData[$i]['chubunruiCode'] = $requestData['chubunrui_' . $i];
-                $rowData[$i]['shokuzaiID'] = $requestData['shokuzaiID_' . $i];
-            }
-        }
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_食材承認一覧] SET
@@ -2028,28 +2017,36 @@ UPDATE [WM_食材承認一覧] SET
   ,[選択中分類CD] = :chubunruiCode
  WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitID
-  AND [企業CD] = :shokuzaiID
+  AND [食材ID] = :shokuzaiID
 SQL;
-        $count = 0;
-        foreach ($rowData as $item) {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('check', $item['check']);
-            $shokuzaiCode = ($item['check'] && $item['shokuzaiCode']) ? $item['shokuzaiCode'] : "";
-            $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
-            $daibunruiCode = ($item['check'] && $item['daibunruiCode']) ? $item['daibunruiCode'] : 0;
-            $stmt->bindIntValue('daibunruiCode', $daibunruiCode);
-            $chubunruiCode = ($item['check'] && $item['chubunruiCode']) ? $item['chubunruiCode'] : 0;
-            $stmt->bindIntValue('chubunruiCode', $chubunruiCode);
-            $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
-            $stmt->bindStrValue('aspitID', $this->getAspitID());
-            $stmt->bindIntValue('shokuzaiID', $item['shokuzaiID']);
-            //SQL実行
-            $count += $stmt->executeSql();
+        if (array_key_exists('detailCount', $requestData)) {
+            $detailCount = (int)$requestData['detailCount'];
+            for ($i = 0; $i < $detailCount; $i++) {
+                //shokuzaiIDの情報があるレコードを１行ずつ更新する
+                $requestData += [
+                    'shokuzaiID_' . $i   => 0,
+                    'shokuzaiCode_' . $i => '',
+                    'daibunrui_' . $i    => 0,
+                    'chubunrui_' . $i    => 0,
+                    'check_' . $i        => 0,
+                ];
+
+                if ($this->notEmpty($requestData['shokuzaiID_' . $i])) {
+                    $check = ($requestData['check_' . $i] === '1');
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+                    $stmt->bindStrValue('aspitID', $this->getAspitID());
+                    $stmt->bindIntValue('shokuzaiID', $requestData['shokuzaiID_' . $i]);
+                    $stmt->bindBoolValue('check', $check);
+                    $stmt->bindStrValue('shokuzaiCode', $check ? $requestData['shokuzaiCode_' . $i] : '');
+                    $stmt->bindIntValue('daibunruiCode', $check ? $requestData['daibunrui_' . $i] : 0);
+                    $stmt->bindIntValue('chubunruiCode', $check ? $requestData['chubunrui_' . $i] : 0);
+                    //更新処理
+                    $stmt->executeSql();
+                }
+            }
         }
-
-        return $count;
-
     }
 
     /**

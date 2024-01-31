@@ -272,7 +272,8 @@ SQL;
         $stmt->bindStrValue('kikaku', $requestData['kikaku']);
         $stmt->bindStrValue('kikakuKana', $requestData['kikakuKana']);
         $stmt->bindStrValue('handlingDateStart', $requestData['handlingDateStart']);
-        $stmt->bindStrValue('handlingDateEnd', $requestData['handlingDateEnd']);
+        $stmt->bindStrValue('handlingDateEnd',
+            $requestData['handlingDateEnd'] === '' ? '9999/99/99' : $requestData['handlingDateEnd']);
         $stmt->bindIntValue('temperatureZone', (int)$requestData['temperatureZone']);
         $stmt->bindIntValue('itemInfoKanriKubun', (int)$requestData['itemInfoKanriKubun']);
         $stmt->bindStrValue('JANCode', $requestData['JANCode']);
@@ -326,7 +327,8 @@ SQL;
         $stmt->bindStrValue('kikaku', $requestData['kikaku']);
         $stmt->bindStrValue('kikakuKana', $requestData['kikakuKana']);
         $stmt->bindStrValue('handlingDateStart', $requestData['handlingDateStart']);
-        $stmt->bindStrValue('handlingDateEnd', $requestData['handlingDateEnd']);
+        $stmt->bindStrValue('handlingDateEnd',
+            $requestData['handlingDateEnd'] === '' ? '9999/99/99' : $requestData['handlingDateEnd']);
         $stmt->bindIntValue('temperatureZone', (int)$requestData['temperatureZone']);
         $stmt->bindIntValue('itemInfoKanriKubun', (int)$requestData['itemInfoKanriKubun']);
         $stmt->bindStrValue('JANCode', $requestData['JANCode']);
@@ -383,7 +385,8 @@ SQL;
         $stmt->bindStrValue('kikaku', $requestData['kikaku']);
         $stmt->bindStrValue('kikakuKana', $requestData['kikakuKana']);
         $stmt->bindStrValue('handlingDateStart', $requestData['handlingDateStart']);
-        $stmt->bindStrValue('handlingDateEnd', $requestData['handlingDateEnd']);
+        $stmt->bindStrValue('handlingDateEnd',
+            $requestData['handlingDateEnd'] === '' ? '9999/99/99' : $requestData['handlingDateEnd']);
         $stmt->bindIntValue('temperatureZone', (int)$requestData['temperatureZone']);
         $stmt->bindIntValue('itemInfoKanriKubun', (int)$requestData['itemInfoKanriKubun']);
         $stmt->bindStrValue('JANCode', $requestData['JANCode']);
