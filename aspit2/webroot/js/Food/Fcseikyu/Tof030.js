@@ -159,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0", text: "全ての企業"
     }]);
     const tenpoCriteriaFactory = () => {
-        return {"fcSeikyuTenpo": 1, "kigyoCode": $("#kigyo").val() == 0 ? "" : $("#kigyo").val().join()};
+        return {"fcSeikyuTenpo": 1, "kigyoCode": $("#kigyo").val().join()};
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての店舗"

@@ -243,7 +243,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'codeFrom'           => 0,
             'codeTo'             => 9999,
             'name'               => '',
-            'kigyoCode'          => '',
+            'kigyoCode'          => '0',
             'gyotaiCode'         => '',
             'chikuCode'          => '',
             'shiiresakiCode'     => 0,
@@ -376,17 +376,15 @@ PARTS;
 
         $search = " AND '__kigyoCodeFilter__'";
         $replace = '';
-        if ($criteria['kigyoCode'] !== '') {
-            $kigyoCodeList = explode(',', $criteria['kigyoCode']);
-            if ($kigyoCodeList) {
-                $parameterList = [];
-                for ($idx = 0; $idx < count($kigyoCodeList); $idx++) {
-                    $parameter = 'kigyoCode_' . str_pad((string)$idx, 1, '0', STR_PAD_LEFT);
-                    $parameterList[] = ':' . $parameter;
-                    $parameterInfoList->addIntValue($parameter, $kigyoCodeList[$idx]);
-                }
-                $replace = ' AND [M_店舗].[企業CD] IN (' . implode(',', $parameterList) . ')';
+        $kigyoCodeList = explode(',', $criteria['kigyoCode']);
+        if ($kigyoCodeList && !in_array('0', $kigyoCodeList)) {
+            $parameterList = [];
+            for ($idx = 0; $idx < count($kigyoCodeList); $idx++) {
+                $parameter = 'kigyoCode_' . str_pad((string)$idx, 1, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $kigyoCodeList[$idx]);
             }
+            $replace = ' AND [M_店舗].[企業CD] IN (' . implode(',', $parameterList) . ')';
         }
         $sql = str_replace($search, $replace, $sql);
 
