@@ -2061,7 +2061,6 @@ function as_waitDownload(jsonOfWaiting) {
     const xMergeData = [
         {"name": "shoriId", "value": jsonOfWaiting.shoriId},
         {"name": "batchId", "value": jsonOfWaiting.batchId},
-        {"name": "outputKubun", "value": jsonOfWaiting.outputKubun},
     ];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
