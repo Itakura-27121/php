@@ -216,15 +216,16 @@ SELECT
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 2) AS 所定労働日数番号
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 73) AS 所定労働日数From
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 3) AS 付与日数1
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 4) AS 付与日数2
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 4) AS 付与日数3
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 5) AS 付与日数4
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 6) AS 付与日数5
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 6) AS 付与日数6
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 7) AS 付与日数7
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 73) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 3) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 4) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 4) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 5) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 6) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 6) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 7) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_2
@@ -237,15 +238,16 @@ SELECT
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 3) AS 所定労働日数番号
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 121) AS 所定労働日数From
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 5) AS 付与日数1
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 6) AS 付与日数2
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 6) AS 付与日数3
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 8) AS 付与日数4
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 9) AS 付与日数5
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 10) AS 付与日数6
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 11) AS 付与日数7
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 121) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 5) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 6) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 6) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 8) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 9) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 10) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 11) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_3
@@ -258,15 +260,16 @@ SELECT
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 4) AS 所定労働日数番号
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 169) AS 所定労働日数From
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 7) AS 付与日数1
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 8) AS 付与日数2
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 9) AS 付与日数3
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 10) AS 付与日数4
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 12) AS 付与日数5
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 13) AS 付与日数6
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 15) AS 付与日数7
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 169) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 7) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 8) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 9) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 10) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 12) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 13) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 15) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_4
@@ -279,15 +282,16 @@ SELECT
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業設定区分], 1) AS 企業設定区分
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数番号], 5) AS 所定労働日数番号
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 217) AS 所定労働日数From
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 10) AS 付与日数1
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 11) AS 付与日数2
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 12) AS 付与日数3
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 14) AS 付与日数4
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 16) AS 付与日数5
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 18) AS 付与日数6
-  , IIF($automaticSelectionFlg = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 20) AS 付与日数7
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[所定労働日数], 0), 217) AS 所定労働日数From
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数1], 0), 10) AS 付与日数1
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数2], 0), 11) AS 付与日数2
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数3], 0), 12) AS 付与日数3
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数4], 0), 14) AS 付与日数4
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数5], 0), 16) AS 付与日数5
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数6], 0), 18) AS 付与日数6
+  , IIF([自動選択フラグ] = 1, ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[付与日数7], 0), 20) AS 付与日数7
 FROM [M_企業] WITH(NOLOCK)
+CROSS JOIN (SELECT $automaticSelectionFlg AS [自動選択フラグ]) AS 定数値
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[企業CD] = [M_企業].[企業CD]
  AND [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数].[有給ﾊﾟﾀｰﾝCD] = :patternCode_5
