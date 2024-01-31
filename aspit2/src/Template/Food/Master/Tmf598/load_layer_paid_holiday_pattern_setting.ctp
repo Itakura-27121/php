@@ -134,12 +134,12 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td colspan="2"></td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td class="label-work-days">
                             <?= $this->AspitFood->text('workDaysFrom-range' . $idx, 3, ['class' => 'numeric-3', 'value' => ($idx === 1 || $automaticSelectionList[$idx]['所定労働日数From']) ? $automaticSelectionList[$idx]['所定労働日数From'] : '']); ?>
                             日～<?= h($automaticSelectionList[$idx]['所定労働日数To']); ?>
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color" id="labelAddDayCount-1">
@@ -149,12 +149,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-1', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数1']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数1'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -164,12 +164,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-2', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数2']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数2'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -179,12 +179,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-3', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数3']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数3'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -194,12 +194,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-4', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数4']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数4'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -209,12 +209,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-5', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数5']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数5'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -224,12 +224,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-6', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数6']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数6'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -239,12 +239,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-7', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数7']]); ?>
                         　日
                     </td>
-                    <?php for ($idx = 1; $idx <= 5; $idx++): ?>
+                    <?php foreach (range(1, 5) as $idx): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCount-range' . $idx . '-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$idx]['付与日数7'] ?: '']); ?>
                             　日
                         </td>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </tr>
             </table>
 
