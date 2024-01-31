@@ -41,7 +41,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">出力形式</td>
         <td>
             <?= $this->AspitFood->radio('outputType', ['0' => '手動', '1' => '自動（バッチ）', '2' => '定期（バッチ）'], ['value' => h($patternData['出力形式'])]) ?>
-            <?= $this->AspitFood->hidden('outputTypeBefore', ["value" => $requestData['出力形式'] !== Null ? $requestData['出力形式'] : "0"]); ?>
+            <?= $this->AspitFood->hidden('outputTypeBefore', ["value" => $patternData['出力形式'] !== Null ? $patternData['出力形式'] : "0"]); ?>
         </td>
     </tr>
     <tr>
