@@ -21,10 +21,11 @@
     'codeFrom'         =>'店舗CD(From)',
     'codeTo'           =>'店舗CD(To)',
     'name'             =>'店舗名称',
-    'kigyoCode'        =>'企業CD',
+    'kigyoCode'        =>'企業CD（※カンマ区切りで複数指定可）',
     'gyotaiCode'       =>'業態CD（※カンマ区切りで複数指定可）',
     'chikuCode'        =>'地区CD（※カンマ区切りで複数指定可）',
     'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
+    'fcSeikyuTenpo'    => '0 or 1（M_FC管理2023.請求書出力単位が店舗単位の店舗のみ表示する場合1）',
     ]
 
 Rev 19.6.3現在、以下の条件は未サポートです。
@@ -46,7 +47,7 @@ Rev 19.6.3現在、以下の条件は未サポートです。
     'codeFrom'           =>'店舗CD(From)',
     'codeTo'             =>'店舗CD(To)',
     'name'               =>'店舗名称',
-    'kigyoCode'          =>'企業CD',
+    'kigyoCode'          =>'企業CD（※カンマ区切りで複数指定可）',
     'gyotaiCode'         =>'業態CD',
     'chikuCode'          =>'地区CD',
     'isChoai'            =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
