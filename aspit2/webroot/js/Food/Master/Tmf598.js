@@ -840,7 +840,12 @@ function changeAddPattern() {
 function asChangeWorkDaysFrom(rangeNum) {
     const workDaysFrom = $("#workDaysFrom-range" + rangeNum);
     const workDaysTo = $("#workDaysTo-range" + (rangeNum - 1));
-    //TODO 入力チェック
+    //入力チェック
+    if (!aspit.validateNumericCode0(workDaysFrom, "所定労働日数", 3)) {
+        workDaysFrom.val("");
+        workDaysTo.text("");
+        return false;
+    }
     //ひとつ前の範囲の所定労働日数Toの表示値を変更
     if (workDaysFrom.val() === "") {
         workDaysTo.text("");
