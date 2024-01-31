@@ -408,6 +408,9 @@ TEMPLATE;
      */
     public function selectCurrentData(array $requestData, array $masterColumnList): array
     {
+        //マスタコードリストの取得
+        $masterCodeListList = $this->selectMasterCodeListList($requestData['masterIdCode']);
+
         //登録テーブル名のリストを取得
         $masterTableNameList = array_unique(array_map(function ($item) use ($requestData) {
             if ($requestData['dataType'] === UserType::SHIIRE) {
@@ -502,8 +505,17 @@ TEMPLATE;
         }
         try {
             //１行の全項目取得
-            return array_map(function ($value) {
-                return Fmf021Dao::zeroFormat($value);
+            return Fmf021Dao::array_map_with_key(function ($value, $key) use ($masterCodeListList) {
+                if (array_key_exists($key, $masterCodeListList)) {
+                    $masterCodeList = $masterCodeListList[$key];
+                    if (array_key_exists($value, $masterCodeList)) {
+                        return $masterCodeList[$value];
+                    } else {
+                        return '';
+                    }
+                } else {
+                    return Fmf021Dao::zeroFormat($value);
+                }
             }, $stmt->selectFirstRow());
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
@@ -522,6 +534,9 @@ TEMPLATE;
      */
     public function selectHistoryData(array $requestData, array $masterColumnList): array
     {
+        //マスタコードリストの取得
+        $masterCodeListList = $this->selectMasterCodeListList($requestData['masterIdCode']);
+
         //登録テーブル名のリストを取得
         $masterTableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
@@ -588,14 +603,58 @@ TEMPLATE;
             $stmt->bindStrValue('historyUser', $requestData['historyUser']);
             try {
                 //１行の全項目取得
-                $row = array_map(function ($value) {
-                    return Fmf021Dao::zeroFormat($value);
+                $row = Fmf021Dao::array_map_with_key(function ($value, $key) use ($masterCodeListList) {
+                    if (array_key_exists($key, $masterCodeListList)) {
+                        $masterCodeList = $masterCodeListList[$key];
+                        if (array_key_exists($value, $masterCodeList)) {
+                            return $masterCodeList[$value];
+                        } else {
+                            return '';
+                        }
+                    } else {
+                        return Fmf021Dao::zeroFormat($value);
+                    }
                 }, $stmt->selectFirstRow());
                 $data = array_merge($data, $row);
             } catch (AspitNoRecordException $ignore) {
             }
         }
         return $data;
+    }
+
+    /**
+     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]の取得処理。
+     *
+     * @param string $masterIdCode [ﾏｽﾀ識別CD]
+     * @return array [キー:"col_${項目連番}" => 値:[キー:ｺｰﾄﾞ値 => 値:ｺｰﾄﾞ名称]]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectMasterCodeListList(string $masterIdCode): array
+    {
+        $sql = <<<SQL
+SELECT
+ 'col_' + CONVERT(varchar, [項目連番]) AS ColNumber
+,[ｺｰﾄﾞ値] AS Code
+,[ｺｰﾄﾞ名称] As Name
+ FROM [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterIdCode
+ ORDER BY
+ [項目連番]
+,[ｺｰﾄﾞ値]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterIdCode', $masterIdCode);
+        //複数項目取得
+        $list = $stmt->selectArrayData();
+        //配列の再構成
+        return array_reduce($list, function (array $carry, array $item) {
+            if (!array_key_exists($item['ColNumber'], $carry)) {
+                $carry[$item['ColNumber']] = [];
+            }
+            $carry[$item['ColNumber']][$item['Code']] = $item['Name'];
+            return $carry;
+        }, []);
     }
 
     //endregion
@@ -621,5 +680,21 @@ TEMPLATE;
             return '0.0';
         }
         return $value;
+    }
+
+    /**
+     * array_map()的な処理で、callbackでキーを参照できるようにしたもの
+     *
+     * @param callable $callback コールバック処理
+     * @param array    $array    変更元の配列
+     * @return array 変更結果
+     */
+    static function array_map_with_key(callable $callback, array $array): array
+    {
+        $result = [];
+        foreach ($array as $key => $value) {
+            $result[$key] = $callback($value, $key);
+        }
+        return $result;
     }
 }
