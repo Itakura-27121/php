@@ -2059,8 +2059,9 @@ function as_kickExeDownload(vData) {
 function as_waitDownload(jsonOfWaiting) {
     //待ち合わせ
     const xMergeData = [
-        {"name": "shoriId", "value": jsonOfWaiting.shoriId},
-        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId}
+        ,
+        {"name": "batchId", "value": jsonOfWaiting.batchId}
     ];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
