@@ -280,7 +280,7 @@ $kingakuFormat = function ($string): string {
                 <td class="criteria-cell-label">個別請求設定使用区分</td>
                 <td colspan="<?= $colspan; ?>">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('eachSeikyuSettingUseOptions', $configUseOptions, ['val' => $fcSeikyuSettingList[1]['個別請求設定使用区分']]); ?>
+                        <?= $this->AspitFood->radio('eachSeikyuSettingUseOptions', $configUseOptions, ['val' => $fcKanriList['個別請求設定使用区分']]); ?>
                     </div>
                 </td>
             </tr>
