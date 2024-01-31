@@ -22,7 +22,7 @@
  * 「勤怠基本マスタ 有休パターン」画面用JavaScriptファイル
  *
  * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
- * @version Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @version Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 const CODE_ERROR_NOT_USE_AUTO_ADD = 1;
 
@@ -597,18 +597,18 @@ function afValidateUpdate() {
 
     } else {
         //所定労働日数より自動選択の方をチェックする場合
-        const workDaysList = ["48", "73", "121", "169", "217"];
-        for (let idx = 0; idx < 5; idx++) {
+        for (let rangeIdx = 1; rangeIdx <= 5; rangeIdx++) {
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
-                const $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                const $addDayCount = $("#addDayCount-range" + rangeIdx + "-" + xIdx);
                 if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
-                if ($addDayCount.val() === "") {
-                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-                    aspit.setFocus($addDayCount);
-                    return false;
-                }
+                //TODO 登録の対応するまで一時的に空チェックなし（どうせチェック内容も変える）
+                // if ($addDayCount.val() === "") {
+                //     alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                //     aspit.setFocus($addDayCount);
+                //     return false;
+                // }
             }
         }
     }
@@ -796,19 +796,20 @@ function changeKigyoSettingKubun() {
  */
 function changeAddPattern() {
     const xAddPattern = $("[name=addPattern]:checked").val();
-    const workDaysList = ["48", "73", "121", "169", "217"];
     if (xAddPattern === "0") {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
             $("#addDayCount-" + xIdx).prop("disabled", false);
-            for (let idx = 0; idx < 5; idx++) {
-                $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx).prop("disabled", true);
+            for (let rangeIdx = 1; rangeIdx <= 5; rangeIdx++) {
+                $("#workDaysFrom-range" + rangeIdx).prop("disabled", true);
+                $("#addDayCount-range" + rangeIdx + "-" + xIdx).prop("disabled", true);
             }
         }
     } else {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
             $("#addDayCount-" + xIdx).prop("disabled", true);
-            for (let idx = 0; idx < 5; idx++) {
-                $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx).prop("disabled", false);
+            for (let rangeIdx = 1; rangeIdx <= 5; rangeIdx++) {
+                $("#workDaysFrom-range" + rangeIdx).prop("disabled", false);
+                $("#addDayCount-range" + rangeIdx + "-" + xIdx).prop("disabled", false);
             }
         }
     }

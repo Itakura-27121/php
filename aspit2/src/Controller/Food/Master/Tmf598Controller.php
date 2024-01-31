@@ -27,7 +27,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
- * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 class Tmf598Controller extends BaseAspitMasterController
 {
@@ -244,7 +244,7 @@ class Tmf598Controller extends BaseAspitMasterController
                 $requestData['出勤率加味ﾌﾗｸﾞ'] = $meisaiFormData['workRate'];
             } else {
                 $requestData = $dao->selectPaidHolidayAddPattern($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
-                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
+                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun'], $requestData['自動選択ﾌﾗｸﾞ']);
                 $requestData['モード'] = $meisaiFormData['mode'];
             }
 
