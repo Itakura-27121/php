@@ -12,8 +12,8 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
- * @var bool          $isAllKigyoSeikyu
- * @var bool          $isAllTenpoSeikyu
+ * @var bool          $existsKigyoSeikyu
+ * @var bool          $existsTenpoSeikyu
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
@@ -61,10 +61,10 @@ use App\View\AspitFoodView;
                 <td class="target-flag">処理</td>
                 <td class="kigyo-code">企業コード</td>
                 <td class="kigyo-name">企業名称</td>
-                <?php if (existsKigyoSeikyu): ?>
+                <?php if ($existsKigyoSeikyu): ?>
                     <td class="tenpo-count">店舗数</td>
                 <?php endif; ?>
-                <?php if (existsTenpoSeikyu): ?>
+                <?php if ($existsTenpoSeikyu): ?>
                     <td class="tenpo-code">店舗コード</td>
                     <td class="tenpo-name">店舗名称</td>
                 <?php endif; ?>
@@ -108,12 +108,12 @@ use App\View\AspitFoodView;
                     <td class="kigyo-name" rowspan="<?= $rowspan ?>">
                         <?= h($row['請求先企業名称']); ?>
                     </td>
-                    <?php if (existsKigyoSeikyu): ?>
+                    <?php if ($existsKigyoSeikyu): ?>
                         <td class="tenpo-count" rowspan="<?= $rowspan ?>">
                             <?= h($row['店舗件数']); ?>
                         </td>
                     <?php endif; ?>
-                    <?php if (existsTenpoSeikyu): ?>
+                    <?php if ($existsTenpoSeikyu): ?>
                         <td class="tenpo-code" rowspan="<?= $rowspan ?>">
                             <?= h($row['店舗CD']); ?>
                         </td>
