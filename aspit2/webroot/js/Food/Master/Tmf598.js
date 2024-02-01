@@ -504,7 +504,13 @@ function preUpdateProcess() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    let xUpdateConfirmMessage;
+    if ($("[name=addPattern]:checked").val() === "1" && afExistEmptyWorkDaysFrom()) {
+        xUpdateConfirmMessage = "所定労働日数が未入力の場合は登録されませんがよろしいですか？";
+    } else {
+        xUpdateConfirmMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
+    }
+    if (!confirm(xUpdateConfirmMessage)) {
         return;
     }
     const xMergeData = [];
@@ -594,23 +600,25 @@ function afValidateUpdate() {
     }
 
     //所定労働日数From
-    for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
-        const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
-        const $workDaysFromNextRange = $("#workDaysFrom-range" + (xRangeNum + 1));
-        if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
-            alert("所定労働日数を詰めて設定してください。");
-            aspit.setFocus($workDaysFrom);
-            return false;
-        }
-        if ($workDaysFromNextRange.val() !== "" && $workDaysFrom.val() - 0 >= $workDaysFromNextRange.val() - 0) {
-            alert("所定労働日数を左から昇順に入力してください。");
-            aspit.setFocus($workDaysFromNextRange);
-            return false;
+    const xAddPattern = $("[name=addPattern]:checked").val();
+    if (xAddPattern === "1") {
+        for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
+            const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+            const $workDaysFromNextRange = $("#workDaysFrom-range" + (xRangeNum + 1));
+            if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
+                alert("所定労働日数を詰めて設定してください。");
+                aspit.setFocus($workDaysFrom);
+                return false;
+            }
+            if ($workDaysFromNextRange.val() !== "" && $workDaysFrom.val() - 0 >= $workDaysFromNextRange.val() - 0) {
+                alert("所定労働日数を左から昇順に入力してください。");
+                aspit.setFocus($workDaysFromNextRange);
+                return false;
+            }
         }
     }
 
     //付与日
-    const xAddPattern = $("[name=addPattern]:checked").val();
     if (xAddPattern === "0") {
         //入力値での付与の方をチェックする場合
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
@@ -630,24 +638,42 @@ function afValidateUpdate() {
 
     } else {
         //所定労働日数より自動選択の方をチェックする場合
-        for (let rangeIdx = 1; rangeIdx <= 5; rangeIdx++) {
+        for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
+            const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
-                const $addDayCount = $("#addDayCount-range" + rangeIdx + "-" + xIdx);
+                const $addDayCount = $("#addDayCount-range" + xRangeNum + "-" + xIdx);
                 if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
-                //TODO 登録の対応するまで一時的に空チェックなし（どうせチェック内容も変える）
-                // if ($addDayCount.val() === "") {
-                //     alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-                //     aspit.setFocus($addDayCount);
-                //     return false;
-                // }
+                if ($addDayCount.val() === "" && $workDaysFrom.val() !== "") {
+                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                    aspit.setFocus($addDayCount);
+                    return false;
+                }
             }
         }
     }
 
 
     return true;
+}
+
+/**
+ * 所定労働日数Fromが未入力である範囲が存在するか。
+ *
+ * @return bool 存在する場合True
+ */
+function afExistEmptyWorkDaysFrom() {
+    for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
+        const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            const $addDayCount = $("#addDayCount-range" + xRangeNum + "-" + xIdx);
+            if ($workDaysFrom.val() === "" && $addDayCount.val() !== "") {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 /**
