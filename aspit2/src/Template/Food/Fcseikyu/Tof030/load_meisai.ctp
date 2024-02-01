@@ -115,10 +115,10 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                     <?php if ($existsTenpoSeikyu): ?>
                         <td class="tenpo-code" rowspan="<?= $rowspan ?>">
-                            <?= h($row['店舗CD']); ?>
+                            <?= h($row['請求先店舗CD']); ?>
                         </td>
                         <td class="tenpo-name" rowspan="<?= $rowspan ?>">
-                            <?= h($row['店舗名称']); ?>
+                            <?= h($row['請求先店舗名称']); ?>
                         </td>
                     <?php endif; ?>
                     <td class="seikyu-sho-kubun">

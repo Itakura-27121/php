@@ -178,7 +178,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 return $item['請求書出力単位'] === '0';
             }));
             //請求書出力単位が店舗単位のものが存在するか
-            $existsKigyoSeikyu = $this->notEmpty(array_filter($pagingData->data, function (array $item) {
+            $existsTenpoSeikyu = $this->notEmpty(array_filter($pagingData->data, function (array $item) {
                 return $item['請求書出力単位'] === '1';
             }));
 
@@ -193,7 +193,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existsKigyoSeikyu', 'existsKigyoSeikyu'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existsKigyoSeikyu', 'existsTenpoSeikyu'));
     }
 
     /**
@@ -307,6 +307,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
                                 'number' => $row['請求書番号'],
                                 'kubun'  => $row['請求書区分名称'],
                                 'kigyo'  => $row['請求先企業名称'],
+                                'tenpo'  => $row['請求先店舗名称'],
                             ];
                         }, $targetList);
 
@@ -369,6 +370,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
                         'number' => $row['請求書番号'],
                         'kubun'  => $row['請求書区分名称'],
                         'kigyo'  => $row['請求先企業名称'],
+                        'tenpo'  => $row['請求先店舗名称'],
                     ];
                 }, $targetList);
             } else {

@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $headerData ヘッダ情報
  * @var array         $detailList 明細情報リスト
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税込' : '税抜';
 ?>
@@ -54,6 +55,18 @@ $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税�
                         <?= h($headerData['企業名称']) ?>
                     </td>
                 </tr>
+                <?php if ($headerData['請求書出力単位'] === '1'): ?>
+                    <tr>
+                        <td class="criteria-cell-label">請求先店舗コード</td>
+                        <td>
+                            <?= h($headerData['請求先店舗CD']) ?>
+                        </td>
+                        <td class="criteria-cell-label">請求先店舗名称</td>
+                        <td>
+                            <?= h($headerData['請求先店舗名称']) ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label">請求書区分</td>
                     <td>
@@ -93,7 +106,9 @@ $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税�
                         <td class="seikyu-item">請求項目</td>
                         <td class="seikyu-kingaku">請求<?= h($taxCalcMethodName) ?>金額</td>
                         <td class="target-date">日付</td>
-                        <td class="tenpo-name">店舗名</td>
+                        <?php if ($headerData['請求書出力単位'] === '0'): ?>
+                            <td class="tenpo-name">店舗名</td>
+                        <?php endif; ?>
                         <td class="meisai-kubun">区分</td>
                         <td class="tax-rate-kubun">税率区分</td>
                         <td class="button">&nbsp;</td>
@@ -115,9 +130,11 @@ $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税�
                             <td class="target-date">
                                 <?= h(substr($row['日付'], -2) === '99' ? substr($row['日付'], 0, 7) : $row['日付']) ?>
                             </td>
-                            <td class="tenpo-name">
-                                <?= h($row['店舗名称']) ?>
-                            </td>
+                            <?php if ($headerData['請求書出力単位'] === '0'): ?>
+                                <td class="tenpo-name">
+                                    <?= h($row['請求先店舗名称']) ?>
+                                </td>
+                            <?php endif; ?>
                             <td class="meisai-kubun">
                                 <?= h($row['明細区分名称']) ?>
                             </td>

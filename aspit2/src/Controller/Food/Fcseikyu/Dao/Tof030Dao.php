@@ -138,8 +138,8 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[請求先企業CD]
 ,[請求先企業名称]
 ,[店舗件数]
-,[店舗CD]
-,[店舗名称]
+,[請求先店舗CD]
+,[請求先店舗名称]
 ,[請求額]
 ,[買掛締ﾌﾗｸﾞ]
 ,[処理ｽﾃｰﾀｽ]
@@ -181,8 +181,8 @@ SELECT
          END < CONVERT(VARCHAR, マスタ.請求月度終了日, 111)
     )
  ) AS [店舗件数]
-,[O_FC請求書2023].[店舗CD]
-,[M_店舗].[店舗名称]
+,ISNULL([O_FC請求書2023].[店舗CD], 0) AS [請求先店舗CD]
+,ISNULL([M_店舗].[店舗名称], 0) AS [請求先店舗名称]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
 ,0 AS [買掛締ﾌﾗｸﾞ]
 ,0 AS [処理ｽﾃｰﾀｽ]
@@ -256,7 +256,22 @@ SQL;
             }
             $sql .= ' AND マスタ.[FCｵｰﾅｰ企業CD] IN (' . implode(',', $parameterList) . ')';
         }
-
+        //--------------------
+        // 店舗
+        //--------------------
+        if (array_key_exists('tenpo', $criteria)) {
+            if (in_array('0', $criteria['tenpo'])) {
+                //全ての店舗
+            } else {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $parameter = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, substr($criteria['tenpo'][$idx], 8, 4));
+                }
+                $sql .= ' AND [O_FC請求書2023].[店舗CD] IN (' . implode(',', $parameterList) . ')';
+            }
+        }
         //--------------------
         // 抽出対象
         //--------------------
@@ -527,6 +542,7 @@ UPDATE [WO_FC請求処理2023] SET
  [作成日時]
 ,[AspitID]
 ,[請求先企業CD]
+,[請求先店舗CD]
 ,[請求書区分]
 ,ROW_NUMBER() OVER (ORDER BY [請求先企業CD],[請求書区分]) AS 行番号
  FROM [WO_FC請求処理2023]
@@ -536,6 +552,7 @@ UPDATE [WO_FC請求処理2023] SET
  WHERE TMP.[作成日時] = [WO_FC請求処理2023].[作成日時]
  AND TMP.[AspitID] = [WO_FC請求処理2023].[AspitID]
  AND TMP.[請求先企業CD] = [WO_FC請求処理2023].[請求先企業CD]
+ AND TMP.[請求先店舗CD] = [WO_FC請求処理2023].[請求先店舗CD]
  AND TMP.[請求書区分] = [WO_FC請求処理2023].[請求書区分]
 SQL;
 
@@ -586,6 +603,7 @@ UPDATE [WO_FC請求処理2023] SET
  AND [WO_FC請求処理2023].[作成日時] = TMP.[作成日時]
  AND [WO_FC請求処理2023].[AspitID] = TMP.[AspitID]
  AND [WO_FC請求処理2023].[請求先企業CD] = TMP.[請求先企業CD]
+ AND [WO_FC請求処理2023].[店舗CD] = TMP.[店舗CD]
 )
 SQL;
             $rowNumberList = range($requestData['rowNumberFrom'], $requestData['rowNumberTo']);
@@ -649,8 +667,8 @@ SELECT
 ,[請求先企業CD]
 ,[請求先企業名称]
 ,[店舗件数]
-,[店舗CD]
-,[店舗名称]
+,[請求先店舗CD]
+,[請求先店舗名称]
 ,[請求額]
 ,[買掛締ﾌﾗｸﾞ]
 ,[処理ｽﾃｰﾀｽ]
@@ -723,6 +741,7 @@ UPDATE [WO_FC請求処理2023] SET
  AND [WO_FC請求処理2023].[作成日時] = TMP.[作成日時]
  AND [WO_FC請求処理2023].[AspitID] = TMP.[AspitID]
  AND [WO_FC請求処理2023].[請求先企業CD] = TMP.[請求先企業CD]
+ AND [WO_FC請求処理2023].[請求先店舗CD] = TMP.[店舗CD]
 )
 SQL;
         //プリペアドステートメント
@@ -745,6 +764,8 @@ INSERT INTO [WO_FC請求処理2023]
 ,[請求先企業CD]
 ,[請求先企業名称]
 ,[店舗件数]
+,[請求先店舗CD]
+,[請求先店舗名称]
 ,[請求額]
 ,[買掛締ﾌﾗｸﾞ]
 ,[処理ｽﾃｰﾀｽ]
@@ -755,6 +776,7 @@ INSERT INTO [WO_FC請求処理2023]
 ,[請求書発行]
 ,[請求書出力方法]
 ,[行番号]
+,[請求書出力単位]
 )
  SELECT
  [作成日時]
@@ -767,6 +789,8 @@ INSERT INTO [WO_FC請求処理2023]
 ,[請求先企業CD]
 ,[請求先企業名称]
 ,[店舗件数]
+,[請求先店舗CD]
+,[請求先店舗名称]
 ,[請求額]
 ,[買掛締ﾌﾗｸﾞ]
 ,[処理ｽﾃｰﾀｽ]
@@ -777,6 +801,7 @@ INSERT INTO [WO_FC請求処理2023]
 ,[請求書発行]
 ,[請求書出力方法]
 ,[行番号]
+,[請求書出力単位]
  FROM [WO_FC請求処理2023]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -824,6 +849,8 @@ SELECT
 ,[請求書区分]
 ,[請求先企業CD]
 ,[請求先企業名称]
+,[請求先店舗CD]
+,[請求先店舗名称]
 ,[処理ｽﾃｰﾀｽ]
 ,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
@@ -833,6 +860,7 @@ SELECT
  ORDER BY
  [請求書番号]
 ,[請求先企業CD]
+,[請求先店舗CD]
 ,[請求書区分]
 SQL;
         //プリペアドステートメント
@@ -915,6 +943,8 @@ SELECT
 ,[請求書区分]
 ,[請求先企業CD]
 ,[請求先企業名称]
+,[請求先店舗CD]
+,[請求先店舗名称]
 ,[処理ｽﾃｰﾀｽ]
 ,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
@@ -926,6 +956,7 @@ SELECT
  ORDER BY
  [請求書番号]
 ,[請求先企業CD]
+,[請求先店舗CD]
 ,[請求書区分]
 SQL;
         //プリペアドステートメント
@@ -997,6 +1028,8 @@ SELECT
 ,[O_FC請求書2023].[請求書番号]
 ,[O_FC請求書2023].[FCｵｰﾅｰ企業CD]
 ,[M_企業].[企業名称]
+,[WO_FC請求処理2023].[請求先店舗CD]
+,[WO_FC請求処理2023].[請求先店舗名称]
 ,[O_FC請求書2023].[請求書区分]
 ,CASE [O_FC請求書2023].[請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
 ,[O_FC請求書2023].[今回請求金額]
@@ -1009,6 +1042,7 @@ SELECT
 ,[M_FC管理2023].[合計端数処理]
 ,[M_FC管理2023].[請求消費税端数処理]
 ,[M_FC管理2023].[仕入分消費税計算単位]
+,[M_FC管理2023].[請求書出力単位]
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  INNER JOIN [O_FC請求書2023] WITH(NOLOCK)
  ON [O_FC請求書2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
