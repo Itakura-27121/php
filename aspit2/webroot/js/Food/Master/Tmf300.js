@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global openTmf301Form: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
@@ -23,12 +24,17 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ *
+ * @typedef {Object} openTmf301Form
  */
 
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+
+// ポップアップウィンドウ
+var windowTmf301;
 
 //region 共通定義の上書き関数
 
@@ -162,6 +168,11 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        openWindowTmf301(this);
+    });
+
     /*--------------------
      * スクロールイベント割り当て
      *
@@ -283,7 +294,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -603,6 +614,21 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 新規作成ボタン・リンク押下時、メニューマスタ詳細をポップアップ起動する処理。
+ *
+ * @param obj 新規登録押下時はNULL、リンク押下時は押下リンクオブジェクト
+ */
+function openWindowTmf301(obj) {
+    if (windowTmf301 != null && !windowTmf301.closed) {
+        windowTmf301.close();
+    }
+    windowTmf301 = aspit.openWindow(URL_BLANK, "windowTmf301", 1250, 550);
+    openTmf301Form.reset();
+
+    openTmf301Form.submit();
 }
 
 //region スマートフォンの場合のみ有効な関数（ﾒﾆｭｰ明細画面）
