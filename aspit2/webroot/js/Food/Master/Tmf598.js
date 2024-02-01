@@ -213,6 +213,20 @@ function afOnloadOnce() { // jshint ignore:line
         changeAddPattern();
     });
 
+    //[所定日数From]変更時
+    $(document).on("change", "[name=workDaysFrom-range2]", function () {
+        asChangeWorkDaysFrom(2);
+    });
+    $(document).on("change", "[name=workDaysFrom-range3]", function () {
+        asChangeWorkDaysFrom(3);
+    });
+    $(document).on("change", "[name=workDaysFrom-range4]", function () {
+        asChangeWorkDaysFrom(4);
+    });
+    $(document).on("change", "[name=workDaysFrom-range5]", function () {
+        asChangeWorkDaysFrom(5);
+    });
+
 
     return true;
 }
@@ -459,6 +473,9 @@ function as_loadLayerPaidHolidayPatternSetting(vData) {
             changeOtherAddDayKubun();
             changeKigyoSettingKubun();
             changeAddPattern();
+            for (let rangeNum = 2; rangeNum <= 5; rangeNum++) {
+                asChangeWorkDaysFrom(rangeNum);
+            }
             aspit.openLayer(xLayerLevel);
         }
         , error: function () {
@@ -812,6 +829,23 @@ function changeAddPattern() {
                 $("#addDayCount-range" + rangeIdx + "-" + xIdx).prop("disabled", false);
             }
         }
+    }
+}
+
+/**
+ * [所定労働日数From]変更時処理。
+ *
+ * @param rangeNum 所定労働日数範囲の番号
+ */
+function asChangeWorkDaysFrom(rangeNum) {
+    const workDaysFrom = $("#workDaysFrom-range" + rangeNum);
+    const workDaysTo = $("#workDaysTo-range" + (rangeNum - 1));
+    //TODO 入力チェック
+    //ひとつ前の範囲の所定労働日数Toの表示値を変更
+    if (workDaysFrom.val() === "") {
+        workDaysTo.text("");
+    } else {
+        workDaysTo.text(workDaysFrom.val() - 1 + "日");
     }
 }
 
