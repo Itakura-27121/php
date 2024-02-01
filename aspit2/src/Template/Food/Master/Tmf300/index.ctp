@@ -143,7 +143,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
@@ -198,6 +198,8 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf301Form', 'type' => 'post', 'target' => 'windowTmf301', 'url' => $this->Url->build(['controller' => 'tmf301', 'prefix' => 'food/master', '_base' => false])]); ?>
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 
