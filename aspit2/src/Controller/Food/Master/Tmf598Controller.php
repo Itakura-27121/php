@@ -214,20 +214,17 @@ class Tmf598Controller extends BaseAspitMasterController
                     //複写しないほうの付与日数に初期表示の値を設定
                     $initialPatternCode = '-1';
                     $initialKigyoSettingKubun = '1';
-                    $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun);
+                    $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun, '0');
                 } else {
-                    $workDaysList = ["48", "73", "121", "169", "217"];
-                    foreach ($workDaysList as $workDays) {
-                        $automaticSelectionList[] = [
-                            '所定労働日数' => $workDays,
-                            '付与日数1'    => $meisaiFormData["addDayCountBy{$workDays}Days-1"],
-                            '付与日数2'    => $meisaiFormData["addDayCountBy{$workDays}Days-2"],
-                            '付与日数3'    => $meisaiFormData["addDayCountBy{$workDays}Days-3"],
-                            '付与日数4'    => $meisaiFormData["addDayCountBy{$workDays}Days-4"],
-                            '付与日数5'    => $meisaiFormData["addDayCountBy{$workDays}Days-5"],
-                            '付与日数6'    => $meisaiFormData["addDayCountBy{$workDays}Days-6"],
-                            '付与日数7'    => $meisaiFormData["addDayCountBy{$workDays}Days-7"],
-                        ];
+                    foreach (range(1, 5) as $rangeNum) {
+                        $automaticSelectionList[$rangeNum]['所定労働日数From'] = $meisaiFormData["workDaysFrom-range{$rangeNum}"];
+                        $automaticSelectionList[$rangeNum]['付与日数1'] = $meisaiFormData["addDayCount-range{$rangeNum}-1"];
+                        $automaticSelectionList[$rangeNum]['付与日数2'] = $meisaiFormData["addDayCount-range{$rangeNum}-2"];
+                        $automaticSelectionList[$rangeNum]['付与日数3'] = $meisaiFormData["addDayCount-range{$rangeNum}-3"];
+                        $automaticSelectionList[$rangeNum]['付与日数4'] = $meisaiFormData["addDayCount-range{$rangeNum}-4"];
+                        $automaticSelectionList[$rangeNum]['付与日数5'] = $meisaiFormData["addDayCount-range{$rangeNum}-5"];
+                        $automaticSelectionList[$rangeNum]['付与日数6'] = $meisaiFormData["addDayCount-range{$rangeNum}-6"];
+                        $automaticSelectionList[$rangeNum]['付与日数7'] = $meisaiFormData["addDayCount-range{$rangeNum}-7"];
                     }
                     //複写しないほうの付与日数に初期表示の値を設定
                     $requestData['付与日数1'] = '10';
