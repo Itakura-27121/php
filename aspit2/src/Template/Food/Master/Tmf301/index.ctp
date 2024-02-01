@@ -27,25 +27,16 @@ use App\View\AspitFoodView;
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
-<?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-<!--コマンドリスト（左側）-->
-
-<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
-
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandLoadConfirm" class="text-button command-button command-important display-none">確認</li>
+<li id="commandCopyRecord" class="text-button command-button">複写登録</li>
+<li id="commandDeleteCheck" class="text-button command-button">削除確認</li>
+<li id="commandNext" class="text-button command-button">次へ</li>
+<li id="commandBackChange" class="text-button command-button">入力内容の<br>修正</li>
 <li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
-
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
-<?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
-<?php endif; ?>
+<li id="commandBack" class="text-button command-button">戻る</li>
+<li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
+<li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
@@ -125,6 +116,11 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
+
+<?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+<div id="dataArea">
+</div>
+<?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php
