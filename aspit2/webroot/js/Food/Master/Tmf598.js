@@ -659,7 +659,7 @@ function afValidateUpdate() {
 }
 
 /**
- * 所定労働日数Fromが未入力である範囲が存在するか。
+ * 所定労働日数Fromが未入力 かつ 付与日数がひとつでも入力済 である範囲が存在するか。
  *
  * @return bool 存在する場合True
  */
