@@ -92,7 +92,6 @@ $kingakuFormat = function ($string): string {
                 <tr>
                     <td class="criteria-cell-label">請求書出力単位</td>
                     <td colspan="<?= $colspan; ?>">
-                        <!-- TODO ラジオボタンの制御、ボタン表示制御、ボタン押下時の判定未実装-->
                         <div class="flexbox-flex-start">
                             <?php
                             $seikyuOutputUnitOptions = [
@@ -626,6 +625,10 @@ $kingakuFormat = function ($string): string {
                     '2' => '店舗/月',
                     '3' => '月',
                 ];
+                $occurUnitTenpoOptions = [
+                    '0' => '店舗/日',
+                    '2' => '店舗/月',
+                ];
                 $meisaiKubunOptions = [
                     '0' => '',
                     '1' => '値引',
@@ -640,6 +643,10 @@ $kingakuFormat = function ($string): string {
                     '4' => '不課税',
                 ];
                 ?>
+                <!-- 発生単位セレクトテンプレート-->
+                <?= $this->AspitFood->select('occurUnitTemplate', $occurUnitOptions, ['class' => 'display-none']); ?>
+                <?= $this->AspitFood->select('occurUnitTenpoTemplate', $occurUnitTenpoOptions, ['class' => 'display-none']); ?>
+
                 <?php for ($idx = 1; $idx <= 10; $idx++): ?>
                     <?php $row = $fcSeikyuSettingList[$idx]; ?>
                     <tr class="each-seikyu-setting">

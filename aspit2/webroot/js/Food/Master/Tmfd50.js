@@ -23,6 +23,14 @@
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 阿部
  */
 
+/**
+ * FC管理マスタメンテレイヤの要素定義
+ *
+ * @typedef {Object} layerForm_loadLayerFcKanriMaster
+ * @property {Object} seikyuOutputUnit
+ */
+
+
 let isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_bank;
@@ -206,8 +214,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ＦＣ管理マスタ設定レイヤイベント割り当て
      */
-    //TODO ＦＣ管理マスタ設定レイヤ：請求書出力単位変更の表示制御
-    //$(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=seikyuOutputUnit]", asOnChange_seikyuOutputUnit);
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=seikyuOutputUnit]", asOnChange_seikyuOutputUnit);
     //ＦＣ管理マスタ設定レイヤ：残高管理
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=balanceKanri]", asOnChange_balanceKanri);
     //ＦＣ管理マスタ設定レイヤ：請求書出力方法
@@ -664,9 +671,10 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
 
     //表示制御
     //TODO 請求書出力単位の表示制御
-    //asOnChange_seikyuOutputUnit();
+    asOnChange_seikyuOutputUnit();
     asOnChange_balanceKanri();
     asOnChange_taxCalculateMethod();
+
     //選択仕入先の企業仕入先マスタを取得する
     let xGetCurrentSelected = function () {
         let currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
@@ -833,6 +841,127 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
             //生成関数の中でカンマが除去されてしまうため、一度更新処理を発火する
             $hidden.change();
         }
+    }
+}
+
+/**
+ * 請求書出力単位変更時処理。
+ *
+ * ・店舗設定ボタンの表示制御
+ * ・残高管理の表示制御
+ * ・合計出力単位の表示制御
+ * ・改頁条件の表示制御
+ * ・発生単位の表示制御
+ */
+function asOnChange_seikyuOutputUnit() {
+    let $actionOpenLayerFcTenpoList = $("#actionOpenLayerFcTenpoList");
+    let $balanceKanri = $("#layerForm_loadLayerFcKanriMaster input[name='balanceKanri']");
+    let $sumOutputUnitTenpo = $("#layerForm_loadLayerFcKanriMaster input[name='sumOutputUnit_tenpo']");
+    let $pageBreakTenpo = $("#layerForm_loadLayerFcKanriMaster input[name='pageBreak_tenpo']");
+    let $seikyuOutputUnit = $("#layerForm_loadLayerFcKanriMaster input[name='seikyuOutputUnit']");
+
+    switch ($($seikyuOutputUnit).filter(":checked").val()) {
+        case "0":
+            //企業単位
+            //店舗設定ボタン
+            $actionOpenLayerFcTenpoList.prop("disabled", true);
+            //残高管理
+            $balanceKanri.prop("disabled", false);
+            //合計出力単位_店舗
+            $sumOutputUnitTenpo.prop("disabled", false);
+            //改頁条件_店舗
+            $pageBreakTenpo.prop("disabled", false);
+            //発生単位
+            asSelect_OccurUnit($($seikyuOutputUnit).filter(":checked").val());
+
+            break;
+        case "1":
+            //店舗単位
+            $actionOpenLayerFcTenpoList.prop("disabled", false);
+            //残高管理
+            $balanceKanri.eq(0).prop("disabled", true);
+            $balanceKanri.eq(1).prop("checked", true);
+            //合計出力単位_店舗
+            $sumOutputUnitTenpo.prop("disabled", true);
+            $sumOutputUnitTenpo.prop("checked", false);
+            //改頁条件_店舗
+            $pageBreakTenpo.prop("disabled", true);
+            $pageBreakTenpo.prop("checked", false);
+
+            $("[id^=occurUnit_]").each(function (index, $element) {
+                if ($($element).val() === "1" || $($element).val() === "3") {
+                    if (confirm("企業単位設定で\n" +
+                        "個別請求が設定されています。\n" +
+                        "「日」「月」単位で設定された請求項目は\n" +
+                        "削除されますが、よろしいでしょうか？")) {
+
+                        //「日」「月」単位で設定された請求項目のクリア
+                        asDelete_KigyoSeikyu();
+                        //発生単位
+                        asSelect_OccurUnit($($seikyuOutputUnit).filter(":checked").val());
+
+                        return false;
+                    } else {
+                        //請求書出力単位
+                        $seikyuOutputUnit.eq(0).prop("checked", true);
+                        $seikyuOutputUnit.change();
+                        return false;
+                    }
+                }
+            });
+            //発生単位
+            asSelect_OccurUnit($($seikyuOutputUnit).filter(":checked").val());
+
+            break;
+    }
+}
+
+/**
+ * 発生単位が「日」「月」単位で設定された請求項目のクリア
+ */
+function asDelete_KigyoSeikyu() {
+    for (let i = 1; i <= 10; i++) {
+        let $occurUnit = $("#occurUnit_loadLayerFcKanriMaster_" + i).val();
+        if ($occurUnit === "1" || $occurUnit === "3") {
+            $("#columnName_loadLayerFcKanriMaster_" + i).val("");
+            $("#kingaku_loadLayerFcKanriMaster_" + i).val("");
+            $("#seikyuKubun_loadLayerFcKanriMaster_" + i).val("0");
+            $("#meisaiKubun_loadLayerFcKanriMaster_" + i).val("0");
+            $("#taxRateKubun_loadLayerFcKanriMaster_" + i).val("0");
+        }
+    }
+}
+
+/**
+ * 請求書出力単位によって発生単位セレクトボックスの値を変更する
+ *
+ * @param {string} vSeikyuOutputUnit 請求書出力単位の選択値
+ */
+function asSelect_OccurUnit(vSeikyuOutputUnit) {
+    if (vSeikyuOutputUnit === "0") {
+        //企業単位
+        //発生単位セレクトボックステンプレートから企業単位の値を取得
+        $("[id^=occurUnit_]").each(function (index, $element) {
+            let xSelectValue = $($element).val();
+            $($element).empty();
+            //セレクトボックスの値をテンプレートからコピー
+            $("#occurUnitTemplate > option").clone(false).appendTo($($element));
+            $($element).val(xSelectValue);
+        });
+    } else {
+        //店舗単位
+        //発生単位セレクトボックステンプレートから店舗用の値を取得
+        $("[id^=occurUnit_]").each(function (index, $element) {
+            let xSelectValue = $($element).val();
+            $($element).empty();
+            //セレクトボックスの値をテンプレートからコピー
+            $("#occurUnitTenpoTemplate > option").clone(false).appendTo($($element));
+            if (xSelectValue === "1" || xSelectValue === "3") {
+                $($element).val("0");
+            } else {
+                $($element).val(xSelectValue);
+            }
+        });
     }
 }
 
