@@ -312,14 +312,6 @@ SQL;
         }
         //複数項目取得
         $list = $stmt->selectArrayData();
-        //所定労働日数Toを追加
-        foreach ($list as $key => $data) {
-            if ($key === array_key_last($list) || $list[$key + 1]['所定労働日数From'] === '0') {
-                $list[$key]['所定労働日数To'] = '';
-            } else {
-                $list[$key]['所定労働日数To'] = $list[$key + 1]['所定労働日数From'] - 1 . '日';
-            }
-        }
         //所定労働日数番号をキーとする配列にする
         return array_reduce($list, function (array $carry, array $item) {
             $key = $item['所定労働日数番号'];
