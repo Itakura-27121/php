@@ -143,8 +143,8 @@ class Tof030Controller extends BaseAspitFcseikyuController
         $dao = new Tof030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
-        $isAllKigyoSeikyu = false;
-        $isAllTenpoSeikyu = false;
+        $existsKigyoSeikyu = false;
+        $existsTenpoSeikyu = false;
 
         try {
             if ($createDateTime === '') {
@@ -173,16 +173,15 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             $this->logger->debug('Tof030Controller->loadMeisai：$pagingData->data＝' . var_export($pagingData->data, true));
 
-            //請求書出力単位が企業単位の行数をカウント
-            $kigyoKeyList = array_keys(array_column($pagingData->data, '請求書出力単位'), '0');
-            //請求書出力単位が店舗単位の行数をカウント
-            $tenpoKeyList = array_keys(array_column($pagingData->data, '請求書出力単位'), '1');
+            //請求書出力単位が企業単位のものが存在するか
+            $existsKigyoSeikyu = $this->notEmpty(array_filter($pagingData->data, function (array $item) {
+                return $item['請求書出力単位'] === '0';
+            }));
+            //請求書出力単位が店舗単位のものが存在するか
+            $existsKigyoSeikyu = $this->notEmpty(array_filter($pagingData->data, function (array $item) {
+                return $item['請求書出力単位'] === '1';
+            }));
 
-            if ($pagingData->total == count($kigyoKeyList)) {
-                $isAllKigyoSeikyu = true;
-            } else if ($pagingData->total == count($tenpoKeyList)) {
-                $isAllTenpoSeikyu = true;
-            }
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -194,7 +193,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'isAllKigyoSeikyu', 'isAllTenpoSeikyu'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existsKigyoSeikyu', 'existsKigyoSeikyu'));
     }
 
     /**

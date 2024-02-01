@@ -61,10 +61,10 @@ use App\View\AspitFoodView;
                 <td class="target-flag">処理</td>
                 <td class="kigyo-code">企業コード</td>
                 <td class="kigyo-name">企業名称</td>
-                <?php if (!$isAllTenpoSeikyu): ?>
+                <?php if (existsKigyoSeikyu): ?>
                     <td class="tenpo-count">店舗数</td>
                 <?php endif; ?>
-                <?php if (!$isAllKigyoSeikyu): ?>
+                <?php if (existsTenpoSeikyu): ?>
                     <td class="tenpo-code">店舗コード</td>
                     <td class="tenpo-name">店舗名称</td>
                 <?php endif; ?>
@@ -108,12 +108,12 @@ use App\View\AspitFoodView;
                     <td class="kigyo-name" rowspan="<?= $rowspan ?>">
                         <?= h($row['請求先企業名称']); ?>
                     </td>
-                    <?php if (!$isAllTenpoSeikyu): ?>
+                    <?php if (existsKigyoSeikyu): ?>
                         <td class="tenpo-count" rowspan="<?= $rowspan ?>">
                             <?= h($row['店舗件数']); ?>
                         </td>
                     <?php endif; ?>
-                    <?php if (!$isAllKigyoSeikyu): ?>
+                    <?php if (existsTenpoSeikyu): ?>
                         <td class="tenpo-code" rowspan="<?= $rowspan ?>">
                             <?= h($row['店舗CD']); ?>
                         </td>
