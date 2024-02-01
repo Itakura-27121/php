@@ -1272,10 +1272,10 @@ function afValidate_privateSearch() {
     let $kigyoShokuzaiName = $("#kigyoShokuzaiName");
 
     //メーカーコード
-    if (!aspit.validateNumericCode1($makerCodeFrom, "メーカーコードFROM", 10)) {
+    if (!aspit.validateNumericCode0($makerCodeFrom, "メーカーコードFROM", 10)) {
         return false;
     }
-    if (!aspit.validateNumericCode1($makerCodeTo, "メーカーコードTO", 10)) {
+    if (!aspit.validateNumericCode0($makerCodeTo, "メーカーコードTO", 10)) {
         return false;
     }
     if (!aspit.validateCompareNumeric($makerCodeFrom, $makerCodeTo, "メーカーコード")) {
@@ -1298,10 +1298,10 @@ function afValidate_privateSearch() {
     }
 
     //共通商品コード
-    if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コードFROM", 13)) {
+    if (!aspit.validateNumericCode0($commonShohinCodeFrom, "共通商品コードFROM", 13)) {
         return false;
     }
-    if (!aspit.validateNumericCode1($commonShohinCodeTo, "共通商品コードTO", 13)) {
+    if (!aspit.validateNumericCode0($commonShohinCodeTo, "共通商品コードTO", 13)) {
         return false;
     }
     if (!aspit.validateCompareNumeric($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {

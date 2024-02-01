@@ -93,6 +93,10 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 return;
             }
 
+            //・店舗存在チェック（M_FC管理2023.請求書出力単位が店舗単位の店舗があるかどうか）
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'fcSeikyuTenpo' => 1];
+            $isExistTenpo = $dao->selectExistFcSeikyuTenpoList($criteria);
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tof030', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tof030', 'loadMeisaiForAppend');
@@ -108,7 +112,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $this->addJsNumberParameter('MAX_YEAR', $nengetsu['maxYear']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('nengetsu', 'pageLimit'));
+            $this->set(compact('nengetsu', 'pageLimit', 'isExistTenpo'));
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -139,6 +143,8 @@ class Tof030Controller extends BaseAspitFcseikyuController
         $dao = new Tof030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $existsKigyoSeikyu = false;
+        $existsTenpoSeikyu = false;
 
         try {
             if ($createDateTime === '') {
@@ -167,6 +173,15 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             $this->logger->debug('Tof030Controller->loadMeisai：$pagingData->data＝' . var_export($pagingData->data, true));
 
+            //請求書出力単位が企業単位のものが存在するか
+            $existsKigyoSeikyu = $this->notEmpty(array_filter($pagingData->data, function (array $item) {
+                return $item['請求書出力単位'] === '0';
+            }));
+            //請求書出力単位が店舗単位のものが存在するか
+            $existsKigyoSeikyu = $this->notEmpty(array_filter($pagingData->data, function (array $item) {
+                return $item['請求書出力単位'] === '1';
+            }));
+
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -178,7 +193,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'existsKigyoSeikyu', 'existsKigyoSeikyu'));
     }
 
     /**

@@ -104,7 +104,17 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?= h(substr($downloadLog['作成日時'], 0, 19)) ?>
                                 </td>
                                 <td class="table-cell-execute-user-id">
-                                    <?= h($downloadLog['実行ﾕｰｻﾞID']) ?>
+                                    <?php switch ($downloadLog['出力形式']):
+                                        case '1':
+                                            $executeUserId = '自動出力';
+                                            break;
+                                        case '2':
+                                            $executeUserId = '定期出力';
+                                            break;
+                                        default:
+                                            $executeUserId = $downloadLog['実行ﾕｰｻﾞID'];
+                                    endswitch; ?>
+                                    <?= h($executeUserId) ?>
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusDownload_<?= h($downloadLog['処理ID']) ?>">

@@ -213,6 +213,20 @@ function afOnloadOnce() { // jshint ignore:line
         changeAddPattern();
     });
 
+    //[所定日数From]変更時
+    $(document).on("change", "[name=workDaysFrom-range2]", function () {
+        asChangeWorkDaysFrom(2);
+    });
+    $(document).on("change", "[name=workDaysFrom-range3]", function () {
+        asChangeWorkDaysFrom(3);
+    });
+    $(document).on("change", "[name=workDaysFrom-range4]", function () {
+        asChangeWorkDaysFrom(4);
+    });
+    $(document).on("change", "[name=workDaysFrom-range5]", function () {
+        asChangeWorkDaysFrom(5);
+    });
+
 
     return true;
 }
@@ -459,6 +473,9 @@ function as_loadLayerPaidHolidayPatternSetting(vData) {
             changeOtherAddDayKubun();
             changeKigyoSettingKubun();
             changeAddPattern();
+            for (let rangeNum = 2; rangeNum <= 5; rangeNum++) {
+                asChangeWorkDaysFrom(rangeNum);
+            }
             aspit.openLayer(xLayerLevel);
         }
         , error: function () {
@@ -487,7 +504,13 @@ function preUpdateProcess() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    let xUpdateConfirmMessage;
+    if ($("[name=addPattern]:checked").val() === "1" && afExistEmptyWorkDaysFrom()) {
+        xUpdateConfirmMessage = "所定労働日数が未入力の場合は登録されませんがよろしいですか？";
+    } else {
+        xUpdateConfirmMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
+    }
+    if (!confirm(xUpdateConfirmMessage)) {
         return;
     }
     const xMergeData = [];
@@ -576,8 +599,26 @@ function afValidateUpdate() {
         }
     }
 
-    //付与日
+    //所定労働日数From
     const xAddPattern = $("[name=addPattern]:checked").val();
+    if (xAddPattern === "1") {
+        for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
+            const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+            const $workDaysFromNextRange = $("#workDaysFrom-range" + (xRangeNum + 1));
+            if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
+                alert("所定労働日数を詰めて設定してください。");
+                aspit.setFocus($workDaysFrom);
+                return false;
+            }
+            if ($workDaysFromNextRange.val() !== "" && $workDaysFrom.val() - 0 >= $workDaysFromNextRange.val() - 0) {
+                alert("所定労働日数を左から昇順に入力してください。");
+                aspit.setFocus($workDaysFromNextRange);
+                return false;
+            }
+        }
+    }
+
+    //付与日
     if (xAddPattern === "0") {
         //入力値での付与の方をチェックする場合
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
@@ -597,24 +638,42 @@ function afValidateUpdate() {
 
     } else {
         //所定労働日数より自動選択の方をチェックする場合
-        for (let rangeIdx = 1; rangeIdx <= 5; rangeIdx++) {
+        for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
+            const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
-                const $addDayCount = $("#addDayCount-range" + rangeIdx + "-" + xIdx);
+                const $addDayCount = $("#addDayCount-range" + xRangeNum + "-" + xIdx);
                 if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
-                //TODO 登録の対応するまで一時的に空チェックなし（どうせチェック内容も変える）
-                // if ($addDayCount.val() === "") {
-                //     alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-                //     aspit.setFocus($addDayCount);
-                //     return false;
-                // }
+                if ($addDayCount.val() === "" && $workDaysFrom.val() !== "") {
+                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                    aspit.setFocus($addDayCount);
+                    return false;
+                }
             }
         }
     }
 
 
     return true;
+}
+
+/**
+ * 所定労働日数Fromが未入力 かつ 付与日数がひとつでも入力済 である範囲が存在するか。
+ *
+ * @return bool 存在する場合True
+ */
+function afExistEmptyWorkDaysFrom() {
+    for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
+        const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            const $addDayCount = $("#addDayCount-range" + xRangeNum + "-" + xIdx);
+            if ($workDaysFrom.val() === "" && $addDayCount.val() !== "") {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 /**
@@ -812,6 +871,28 @@ function changeAddPattern() {
                 $("#addDayCount-range" + rangeIdx + "-" + xIdx).prop("disabled", false);
             }
         }
+    }
+}
+
+/**
+ * [所定労働日数From]変更時処理。
+ *
+ * @param rangeNum 所定労働日数範囲の番号
+ */
+function asChangeWorkDaysFrom(rangeNum) {
+    const workDaysFrom = $("#workDaysFrom-range" + rangeNum);
+    const workDaysTo = $("#workDaysTo-range" + (rangeNum - 1));
+    //入力チェック
+    if (!aspit.validateNumericCode0(workDaysFrom, "所定労働日数", 3)) {
+        workDaysFrom.val("");
+        workDaysTo.text("");
+        return false;
+    }
+    //ひとつ前の範囲の所定労働日数Toの表示値を変更
+    if (workDaysFrom.val() === "") {
+        workDaysTo.text("");
+    } else {
+        workDaysTo.text(workDaysFrom.val() - 1 + "日");
     }
 }
 

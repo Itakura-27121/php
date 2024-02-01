@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
@@ -27,6 +28,7 @@ use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
+ * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  */
 class Tof030Dao extends BaseAspitFoodDao
 {
@@ -52,6 +54,19 @@ class Tof030Dao extends BaseAspitFoodDao
     public function selectExistFcSeeKigyoList(array $criteria): bool
     {
         $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 店舗存在チェック処理（M_FC管理2023.請求書出力単位が店舗単位の店舗があるかどうか）。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistFcSeikyuTenpoList(array $criteria): bool
+    {
+        $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
     //endregion
@@ -123,6 +138,8 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[請求先企業CD]
 ,[請求先企業名称]
 ,[店舗件数]
+,[店舗CD]
+,[店舗名称]
 ,[請求額]
 ,[買掛締ﾌﾗｸﾞ]
 ,[処理ｽﾃｰﾀｽ]
@@ -135,6 +152,7 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[請求書出力方法]
 ,[仕入分消費税計算単位]
 ,[伝票単位計算]
+,[請求書出力単位]
 )
 SELECT
  :createDateTime AS [作成日時]
@@ -163,6 +181,8 @@ SELECT
          END < CONVERT(VARCHAR, マスタ.請求月度終了日, 111)
     )
  ) AS [店舗件数]
+,[O_FC請求書2023].[店舗CD]
+,[M_店舗].[店舗名称]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
 ,0 AS [買掛締ﾌﾗｸﾞ]
 ,0 AS [処理ｽﾃｰﾀｽ]
@@ -178,6 +198,7 @@ SELECT
 ,マスタ.[請求書出力方法]
 ,マスタ.[仕入分消費税計算単位]
 ,0 AS [伝票単位計算]
+,マスタ.[請求書出力単位]
  FROM (
 SELECT
  [企業CD]
@@ -190,6 +211,7 @@ SELECT
 ,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
 ,dbo.fn_Get月度終了日(:nengetsu_4, [締日], 1) AS 請求月度終了日
 ,[仕入分消費税計算単位]
+,[請求書出力単位]
  FROM [M_FC管理2023] WITH(NOLOCK)
 ) AS マスタ
  LEFT JOIN [M_企業] WITH(NOLOCK)
@@ -198,6 +220,9 @@ SELECT
  ON [O_FC請求書2023].[企業CD] = マスタ.[企業CD]
  AND [O_FC請求書2023].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
  AND [O_FC請求書2023].[請求締日] = マスタ.[請求対象年月日T]
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [O_FC請求書2023].[FCｵｰﾅｰ企業CD]
+ AND [M_店舗].[店舗CD] = [O_FC請求書2023].[店舗CD]
  WHERE マスタ.[企業CD] = :workComCode
 
 SQL;
@@ -624,6 +649,8 @@ SELECT
 ,[請求先企業CD]
 ,[請求先企業名称]
 ,[店舗件数]
+,[店舗CD]
+,[店舗名称]
 ,[請求額]
 ,[買掛締ﾌﾗｸﾞ]
 ,[処理ｽﾃｰﾀｽ]
@@ -636,6 +663,7 @@ SELECT
 ,[仕入分消費税計算単位]
 ,[伝票単位計算]
 ,[行番号]
+,[請求書出力単位]
 ,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime

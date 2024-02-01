@@ -376,7 +376,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             'actionType'     => '',
             'pageStatus'     => '0',
             'targetTenpo'    => '0',
-            'shohinType'     => '0',
+            'shohinType'     => '9',
             'createDateTime' => ''
         ];
 
