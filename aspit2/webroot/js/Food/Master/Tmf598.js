@@ -594,13 +594,17 @@ function afValidateUpdate() {
     }
 
     //所定労働日数From
-    //・連続チェック
     for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
         const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
         const $workDaysFromNextRange = $("#workDaysFrom-range" + (xRangeNum + 1));
         if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
             alert("所定労働日数を詰めて設定してください。");
             aspit.setFocus($workDaysFrom);
+            return false;
+        }
+        if ($workDaysFromNextRange.val() !== "" && $workDaysFrom.val() - 0 >= $workDaysFromNextRange.val() - 0) {
+            alert("所定労働日数を左から昇順に入力してください。");
+            aspit.setFocus($workDaysFromNextRange);
             return false;
         }
     }
