@@ -169,8 +169,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('patternCode', $patternCode);
-        $stmt->bindStrValue('kigyoSettingKubun', $kigyoSettingKubun);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindIntValue('kigyoSettingKubun', $kigyoSettingKubun);
         //複数項目取得
         return $stmt->selectFirstRow();
     }
@@ -305,8 +305,8 @@ SQL;
         $stmt = $this->prepare($sql);
         foreach (range(1, 5) as $rangeNum) {
             $stmt->bindIntValue('kigyoCode_' . $rangeNum, $this->getAspitSession()->workComCode());
-            $stmt->bindStrValue('patternCode_' . $rangeNum, $patternCode);
-            $stmt->bindStrValue('kigyoSettingKubun_' . $rangeNum, $kigyoSettingKubun);
+            $stmt->bindIntValue('patternCode_' . $rangeNum, $patternCode);
+            $stmt->bindIntValue('kigyoSettingKubun_' . $rangeNum, $kigyoSettingKubun);
         }
         //複数項目取得
         $list = $stmt->selectArrayData();
@@ -367,8 +367,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('patternCode', $patternCode);
-        $stmt->bindStrValue('kigyoSettingKubun', $kigyoSettingKubun);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindIntValue('kigyoSettingKubun', $kigyoSettingKubun);
         //複数項目取得
         return $stmt->selectExistData();
     }
@@ -488,16 +488,16 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
 
-        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
-        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindIntValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         $stmt->bindStrValue('patternName', $dataList['patternName']);
-        $stmt->bindStrValue('firstAddDayKubun', $dataList['firstAddDayKubun']);
+        $stmt->bindIntValue('firstAddDayKubun', $dataList['firstAddDayKubun']);
         if ($dataList['firstAddDayKubun'] === '1') {
-            $stmt->bindStrValue('otherAddDayKubun', $dataList['otherAddDayKubun-1']);
+            $stmt->bindIntValue('otherAddDayKubun', $dataList['otherAddDayKubun-1']);
         } elseif ($dataList['firstAddDayKubun'] === '2') {
-            $stmt->bindStrValue('otherAddDayKubun', $dataList['otherAddDayKubun-2']);
+            $stmt->bindIntValue('otherAddDayKubun', $dataList['otherAddDayKubun-2']);
         } else {
-            $stmt->bindStrValue('otherAddDayKubun', '1');
+            $stmt->bindIntValue('otherAddDayKubun', '1');
         }
 
         if ($dataList['firstAddDayKubun'] === '3') {
@@ -511,20 +511,16 @@ SQL;
         }
         if ($dataList['addPattern'] === '0') {
             foreach (range(1, 7) as $idx) {
-                $stmt->bindStrValue("addDay$idx", $dataList["addDayCount-$idx"]);
+                $stmt->bindIntValue("addDay$idx", $dataList["addDayCount-$idx"]);
             }
         } else {
             //所定労働日数より自動選択する場合、0を登録
             foreach (range(1, 7) as $idx) {
-                $stmt->bindStrValue("addDay$idx", '0');
+                $stmt->bindIntValue("addDay$idx", '0');
             }
         }
-        $stmt->bindStrValue('addPattern', $dataList['addPattern']);
-        if ($dataList['workRate'] === '1') {
-            $stmt->bindStrValue('workRate', $dataList['workRate']);
-        } else {
-            $stmt->bindStrValue('workRate', '0');
-        }
+        $stmt->bindBoolValue('addPattern', ($dataList['addPattern'] === '1'));
+        $stmt->bindBoolValue('workRate', ($dataList['workRate'] === '1'));
         return $stmt;
     }
 
@@ -546,8 +542,8 @@ SQL;
 
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
-        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindIntValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
         return $stmt->executeSql();
     }
@@ -620,11 +616,11 @@ SQL_VALUES;
         $stmt = $this->prepare($sql);
         foreach ($dataListByRange as $rangeNum => $data) {
             $stmt->bindIntValue("kigyoCode_$rangeNum", $this->getAspitSession()->workComCode());
-            $stmt->bindStrValue("patternCode_$rangeNum", $dataList['patternCode']);
-            $stmt->bindStrValue("kigyoSettingKubun_$rangeNum", $dataList['kigyoSettingKubun']);
-            $stmt->bindStrValue("workDays_$rangeNum", $data['workDaysFrom']);
+            $stmt->bindIntValue("patternCode_$rangeNum", $dataList['patternCode']);
+            $stmt->bindIntValue("kigyoSettingKubun_$rangeNum", $dataList['kigyoSettingKubun']);
+            $stmt->bindIntValue("workDays_$rangeNum", $data['workDaysFrom']);
             foreach (range(1, 7) as $idx) {
-                $stmt->bindStrValue("addDay{$idx}_$rangeNum", $data["addDayCount-$idx"]);
+                $stmt->bindIntValue("addDay{$idx}_$rangeNum", $data["addDayCount-$idx"]);
             }
             $stmt->bindStrValue("userId_$rangeNum", $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue("updateDatetime_$rangeNum", $dataList['updateDatetime']);
@@ -653,8 +649,8 @@ SQL;
 
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
-        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindIntValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
         return $stmt->executeSql();
     }
