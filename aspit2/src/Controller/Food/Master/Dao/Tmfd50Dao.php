@@ -633,6 +633,77 @@ SQL;
     }
 
     /**
+     * [M_FC管理2023_店舗単位]のデータセット処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array FC管理リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFCKanri2023TenpoData(array $requestData): array
+    {
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $tenpoCode = $requestData['tenpoCode'];
+
+        $fcKanriList = $this->selectFCKanriFcTenpoConfig($fcSeeKigyoCode, $tenpoCode);
+
+        if (!$fcKanriList) {
+            //[M_FC管理2023_店舗単位]が取得できない＝新規登録時には、FC管理マスタメンテレイヤの入力値を初期値としてセット
+            $default = [
+                '企業CD'                 => $this->getAspitSession()->workComCode(),
+                'FCｵｰﾅｰ企業CD'           => $requestData['fcSeeKigyoCode'],
+                '店舗CD'                 => $requestData['tenpoCode'],
+                '請求書情報設定使用区分' => '0',
+                '請求書名称'             => $requestData['seikyuName'],
+                '請求先郵便番号'         => $requestData['seikyuSakiPostalCode'],
+                '請求先住所１'            => $requestData['seikyuSakiAddress1'],
+                '請求先住所２'            => $requestData['seikyuSakiAddress2'],
+                '請求先担当者'           => $requestData['seikyuSakiStaff'],
+                '請求先電話番号'         => $requestData['seikyuSakiTel'],
+                '請求先FAX番号'          => $requestData['seikyuSakiFax'],
+                'ﾛｲﾔﾘﾃｨ設定使用区分'     => '0',
+                'ﾛｲﾔﾘﾃｨ掛率'             => $requestData['royaltyRate'],
+                'ﾛｲﾔﾘﾃｨ上限金額'         => $requestData['royaltyMaxKingaku'],
+                'ﾛｲﾔﾘﾃｨ下限金額'         => $requestData['royaltyMinKingaku'],
+                'ﾛｲﾔﾘﾃｨ対象月度'         => $requestData['royaltyGetsudo'],
+                'ﾛｲﾔﾘﾃｨ対象売上'         => $requestData['royaltyUriage'],
+                'ﾛｲﾔﾘﾃｨ端数桁数'         => $requestData['royaltyHasuDigit'],
+                'ﾛｲﾔﾘﾃｨ端数処理区分'     => $requestData['royaltyHasuShori'],
+                '個別請求設定使用区分'   => '0',
+            ];
+            $fcKanriList = $default;
+        } else {
+            if ($fcKanriList['請求書情報設定使用区分'] == 0) {
+                //[M_FC管理2023_店舗単位].[請求書情報設定使用区分]が0:企業設定を使用する の場合、FC管理マスタメンテレイヤの入力値を請求書情報設定の初期値としてセット
+                $default = [
+                    '請求書名称'     => $requestData['seikyuName'],
+                    '請求先郵便番号' => $requestData['seikyuSakiPostalCode'],
+                    '請求先住所１'    => $requestData['seikyuSakiAddress1'],
+                    '請求先住所２'    => $requestData['seikyuSakiAddress2'],
+                    '請求先担当者'   => $requestData['seikyuSakiStaff'],
+                    '請求先電話番号' => $requestData['seikyuSakiTel'],
+                    '請求先FAX番号'  => $requestData['seikyuSakiFax'],
+                ];
+                $fcKanriList = array_merge($fcKanriList, $default);
+            }
+            if ($fcKanriList['ﾛｲﾔﾘﾃｨ設定使用区分'] == 0) {
+                //[M_FC管理2023_店舗単位].[ﾛｲﾔﾘﾃｨ設定使用区分]が0:企業設定を使用する の場合、FC管理マスタメンテレイヤの入力値をロイヤリティ設定の初期値としてセット
+                $default = [
+                    'ﾛｲﾔﾘﾃｨ掛率'         => $requestData['royaltyRate'],
+                    'ﾛｲﾔﾘﾃｨ上限金額'     => $requestData['royaltyMaxKingaku'],
+                    'ﾛｲﾔﾘﾃｨ下限金額'     => $requestData['royaltyMinKingaku'],
+                    'ﾛｲﾔﾘﾃｨ対象月度'     => $requestData['royaltyGetsudo'],
+                    'ﾛｲﾔﾘﾃｨ対象売上'     => $requestData['royaltyUriage'],
+                    'ﾛｲﾔﾘﾃｨ端数桁数'     => $requestData['royaltyHasuDigit'],
+                    'ﾛｲﾔﾘﾃｨ端数処理区分' => $requestData['royaltyHasuShori'],
+                ];
+                $fcKanriList = array_merge($fcKanriList, $default);
+            }
+        }
+        return $fcKanriList;
+    }
+
+
+    /**
      * [M_FC管理2023_店舗単位]の取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
@@ -640,7 +711,7 @@ SQL;
      * @return array FC管理リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCKanriFcTenpoConfig(string $fcSeeKigyoCode, string $tenpoCode): array
+    private function selectFCKanriFcTenpoConfig(string $fcSeeKigyoCode, string $tenpoCode): array
     {
         $sql = <<<SQL
 SELECT
@@ -686,13 +757,16 @@ SQL;
     /**
      * [M_FC個別請求設定2023_店舗単位]の取得処理。
      *
-     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @param string $tenpoCode      選択店舗CD
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $fcKanriList FC管理リスト
      * @return array FC個別請求設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCSeikyuSetting2023TenpoData(string $fcSeeKigyoCode, string $tenpoCode): array
+    public function selectFCSeikyuSetting2023TenpoData(array $requestData, array $fcKanriList): array
     {
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $tenpoCode = $requestData['tenpoCode'];
+        $fcSeikyuSettingList = [];
         $default = [];
         for ($idx = 1; $idx <= 10; $idx++) {
             $default[$idx] = [
@@ -705,13 +779,27 @@ SQL;
             ];
         }
 
-        $result = $this->selectFCSeikyuSettingFcTenpoConfig($fcSeeKigyoCode, $tenpoCode);
-        if ($result) {
-            return $result + $default;
+        if ($fcKanriList['個別請求設定使用区分'] == 1) {
+            //[M_FC管理2023_店舗単位].[個別請求設定使用区分]が1:店舗設定を使用する の場合のみ店舗単位の個別請求データ取得の必要あり
+            $fcSeikyuSettingList = $this->selectFCSeikyuSettingFcTenpoConfig($fcSeeKigyoCode, $tenpoCode);
         }
 
-        //初期値を返却
-        return $default;
+        if ($fcKanriList['個別請求設定使用区分'] == 0 || !$fcSeikyuSettingList) {
+            //[M_FC管理2023_店舗単位].[個別請求設定使用区分]が0:企業設定を使用する の場合、FC管理マスタメンテレイヤの入力値を個別請求設定の初期値としてセット
+            for ($idx = 1; $idx <= 10; $idx++) {
+                $defaultFcSeikyuSettingList[$idx] = [
+                    '請求内容' => $requestData['columnName_' . $idx],
+                    '請求金額' => str_replace(',', '', $requestData['kingaku_' . $idx]),
+                    '請求区分' => $requestData['seikyuKubun_' . $idx],
+                    //発生区分=2：店舗/月を1：月にする
+                    '発生区分' => str_replace('2', '1', $requestData['occurUnit_' . $idx]),
+                    '明細区分' => $requestData['meisaiKubun_' . $idx],
+                    '税率区分' => $requestData['taxRateKubun_' . $idx],
+                ];
+            }
+            $fcSeikyuSettingList = $defaultFcSeikyuSettingList;
+        }
+        return $fcSeikyuSettingList + $default;
     }
 
     /**
