@@ -263,21 +263,15 @@ SQL;
             if (in_array('0', $criteria['tenpo'])) {
                 //全ての店舗
             } else {
-                $sql .= ' AND ( ';
-
+                $partsList = [];
                 for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
-                    $kigyoParameter = ':kigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                    $parameterInfoList->addIntValue($kigyoParameter, substr($criteria['tenpo'][$idx], 0, 8));
+                    $fcOwnerKigyoParameter = ':fcOwnerKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addIntValue($fcOwnerKigyoParameter, substr($criteria['tenpo'][$idx], 0, 8));
                     $tenpoParameter = ':tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                     $parameterInfoList->addIntValue($tenpoParameter, substr($criteria['tenpo'][$idx], 8, 4));
-
-                    $sql .= ' ([O_FC請求書2023].[FCｵｰﾅｰ企業CD] =' . $kigyoParameter . ' AND [O_FC請求書2023].[店舗CD] = ' . $tenpoParameter . ' ) ';
-                    if ($idx != count($criteria['tenpo']) - 1) {
-                        $sql .= ' OR ';
-                    }
+                    $partsList[] = '([O_FC請求書2023].[FCｵｰﾅｰ企業CD] = ' . $fcOwnerKigyoParameter . ' AND [O_FC請求書2023].[店舗CD] = ' . $tenpoParameter . ')';
                 }
-                $sql .= ' ) ';
-
+                $sql .= 'AND (' . implode(' OR ', $partsList) . ')';
             }
         }
         //--------------------
