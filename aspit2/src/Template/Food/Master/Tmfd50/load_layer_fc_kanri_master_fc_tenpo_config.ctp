@@ -300,7 +300,7 @@ $kingakuFormat = function ($string): string {
             ];
             $occurUnitOptions = [
                 '0' => '日',
-                '1' => '月',
+                '2' => '月',
             ];
             $meisaiKubunOptions = [
                 '0' => '',
@@ -346,9 +346,11 @@ $kingakuFormat = function ($string): string {
         </table>
         <div class="flexbox-flex-end">
             <!-- TODO 出力制御-->
-            <div class="text-button command-important command-button" id="actionDelete_loadLayerFcKanriMasterFcTenpoConfig">
-                削除
-            </div>
+            <?php if ($fcKanriList['新規登録フラグ'] !== '1') { ?>
+                <div class="text-button command-important command-button" id="actionDelete_loadLayerFcKanriMasterFcTenpoConfig">
+                    削除
+                </div>
+            <?php } ?>
             <div class="text-button command-important command-button" id="actionUpdate_loadLayerFcKanriMasterFcTenpoConfig">
                 更新
             </div>

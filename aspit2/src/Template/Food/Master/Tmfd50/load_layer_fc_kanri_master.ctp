@@ -672,7 +672,7 @@ $kingakuFormat = function ($string): string {
                             <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['請求区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => $row['発生区分']]); ?>
+                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'class' => "occur-unit", 'val' => $row['発生区分']]); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['明細区分']]); ?>

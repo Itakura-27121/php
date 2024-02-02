@@ -32,6 +32,7 @@
 
 
 let isModified_layerForm;
+let isModified_layerFormFcTenpoConfig;
 //セレクトボックス用のDeferredインタフェース
 let dfd_bank;
 let dfd_bankBranch;
@@ -291,19 +292,25 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
     * FC管理マスタ個別請求_店舗設定レイヤイベント割り当て
     */
-    //TODO FC管理マスタ設定レイヤを基にイベント割り当て
-    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ掛率
+    //ＦＣ管理マスタ設定レイヤ：請求書情報設定使用区分
+    $(document).on("change", "#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name=seikyuInfoUseOptions]", asOnChange_seikyuInfoUseOptions);
+    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ設定使用区分
+    $(document).on("change", "#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name=royaltyUseOptions]", asOnChange_royaltyUseOptions);
+    //ＦＣ管理マスタ設定レイヤ：個別請求設定使用区分
+    $(document).on("change", "#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name=eachSeikyuSettingUseOptions]", asOnChange_eachSeikyuSettingUseOptions);
+
+
+    //FC管理マスタ個別請求_店舗設定レイヤ：ロイヤリティ掛率
     $(document).on("change", "#layerForm_loadLayerFcKanriMasterFcTenpoConfig input.text-rate", function () {
         asOnChange_royaltyRate(this);
     });
-    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ上限金額、ロイヤリティ上限金額、金額
+    //FC管理マスタ個別請求_店舗設定レイヤ：ロイヤリティ上限金額、ロイヤリティ上限金額、金額
     $(document).on("change", "#layerForm_loadLayerFcKanriMasterFcTenpoConfig input.text-kingaku", function () {
         asOnChange_kingaku(this);
     });
-    //TODO ＦＣ管理マスタ設定レイヤ：編集フラグの有効可
-    // $(document).on("change", "#layerForm_loadLayerFcKanriMaster input ,#layerForm_loadLayerFcKanriMaster select", function () {
-    //     isModified_layerForm = true;
-    // });
+    $(document).on("change", "#layerForm_loadLayerFcKanriMasterFcTenpoConfig input ,#layerForm_loadLayerFcKanriMasterFcTenpoConfig select", function () {
+        isModified_layerFormFcTenpoConfig = true;
+    });
 
     return true;
 }
@@ -348,6 +355,13 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (vLayerLevel === 1) {
         if (isModified_layerForm) {
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ設定"))) {
+                return false;
+            }
+        }
+    }
+    if (vLayerLevel === 3) {
+        if (isModified_layerFormFcTenpoConfig) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ店舗設定"))) {
                 return false;
             }
         }
@@ -670,7 +684,6 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     }
 
     //表示制御
-    //TODO 請求書出力単位の表示制御
     asOnChange_seikyuOutputUnit();
     asOnChange_balanceKanri();
     asOnChange_taxCalculateMethod();
@@ -854,13 +867,13 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
  * ・発生単位の表示制御
  */
 function asOnChange_seikyuOutputUnit() {
-    let $actionOpenLayerFcTenpoList = $("#actionOpenLayerFcTenpoList");
-    let $balanceKanri = $("#layerForm_loadLayerFcKanriMaster input[name='balanceKanri']");
-    let $sumOutputUnitTenpo = $("#layerForm_loadLayerFcKanriMaster input[name='sumOutputUnit_tenpo']");
-    let $pageBreakTenpo = $("#layerForm_loadLayerFcKanriMaster input[name='pageBreak_tenpo']");
-    let $seikyuOutputUnit = $("#layerForm_loadLayerFcKanriMaster input[name='seikyuOutputUnit']");
+    const $actionOpenLayerFcTenpoList = $("#actionOpenLayerFcTenpoList");
+    const $balanceKanri = $("#layerForm_loadLayerFcKanriMaster input[name='balanceKanri']");
+    const $sumOutputUnitTenpo = $("#layerForm_loadLayerFcKanriMaster input[name='sumOutputUnit_tenpo']");
+    const $pageBreakTenpo = $("#layerForm_loadLayerFcKanriMaster input[name='pageBreak_tenpo']");
+    const $seikyuOutputUnit = $("#layerForm_loadLayerFcKanriMaster input[name='seikyuOutputUnit']");
 
-    switch ($($seikyuOutputUnit).filter(":checked").val()) {
+    switch ($seikyuOutputUnit.filter(":checked").val()) {
         case "0":
             //企業単位
             //店舗設定ボタン
@@ -888,8 +901,8 @@ function asOnChange_seikyuOutputUnit() {
             $pageBreakTenpo.prop("disabled", true);
             $pageBreakTenpo.prop("checked", false);
 
-            $("[id^=occurUnit_]").each(function (index, $element) {
-                if ($($element).val() === "1" || $($element).val() === "3") {
+            $("#criteriaTable_loadLayerFcKanriMaster .occur-unit").each(function (index, element) {
+                if ($(element).val() === "1" || $(element).val() === "3") {
                     if (confirm("企業単位設定で\n" +
                         "個別請求が設定されています。\n" +
                         "「日」「月」単位で設定された請求項目は\n" +
@@ -941,8 +954,9 @@ function asSelect_OccurUnit(vSeikyuOutputUnit) {
     if (vSeikyuOutputUnit === "0") {
         //企業単位
         //発生単位セレクトボックステンプレートから企業単位の値を取得
-        $("[id^=occurUnit_]").each(function (index, $element) {
-            let xSelectValue = $($element).val();
+        $("#criteriaTable_loadLayerFcKanriMaster .occur-unit").each(function (index, element) {
+            const $element = $(element);
+            const xSelectValue = $element.val();
             $($element).empty();
             //セレクトボックスの値をテンプレートからコピー
             $("#occurUnitTemplate > option").clone(false).appendTo($($element));
@@ -951,15 +965,16 @@ function asSelect_OccurUnit(vSeikyuOutputUnit) {
     } else {
         //店舗単位
         //発生単位セレクトボックステンプレートから店舗用の値を取得
-        $("[id^=occurUnit_]").each(function (index, $element) {
-            let xSelectValue = $($element).val();
-            $($element).empty();
+        $("#criteriaTable_loadLayerFcKanriMaster .occur-unit").each(function (index, element) {
+            const $element = $(element);
+            const xSelectValue = $element.val();
+            $element.empty();
             //セレクトボックスの値をテンプレートからコピー
-            $("#occurUnitTenpoTemplate > option").clone(false).appendTo($($element));
+            $("#occurUnitTenpoTemplate > option").clone(false).appendTo($element);
             if (xSelectValue === "1" || xSelectValue === "3") {
-                $($element).val("0");
+                $element.val("0");
             } else {
-                $($element).val(xSelectValue);
+                $element.val(xSelectValue);
             }
         });
     }
@@ -1243,7 +1258,7 @@ function asOnClick_loadLayerFcKanriMasterFcTenpoConfig(vObj) {
 }
 
 /**
- * レイヤ表示処理。
+ * FC管理マスタ 個別請求_店舗設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1254,7 +1269,6 @@ function as_loadLayerFcKanriMasterFcTenpoConfig(vData) {
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel3Container").empty();
-    //TODO レイヤの階層
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel3Container"
@@ -1277,9 +1291,6 @@ function as_loadLayerFcKanriMasterFcTenpoConfig(vData) {
                         break;
                     case CODE_DB_ERROR:
                         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                        break;
-                    case CODE_NO_RECORD:
-                        asShowMainMessage("仕入先関連マスタに必要なデータが存在しませんでした。");
                         break;
                 }
                 //処理待ち画像非表示化
@@ -1309,15 +1320,124 @@ function asInitialize_loadLayerFcKanriMasterFcTenpoConfig(vResetFlg) {
     }
 
     //表示制御
-    //TODO その他表示制御未実装
+    //TODO 削除ボタン表示制御
+    asOnChange_seikyuInfoUseOptions();
+    asOnChange_royaltyUseOptions();
+    asOnChange_eachSeikyuSettingUseOptions();
 
     if (!vResetFlg) {
         asOnChange_taxCalculateMethodFcTenpoConfig();
     }
-    isModified_layerForm = false;
+    isModified_layerFormFcTenpoConfig = false;
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 請求書情報設定使用区分変更時処理
+ */
+function asOnChange_seikyuInfoUseOptions() {
+    //請求書情報設定使用区分変更時、請求書情報設定入力部の活性/非活性を切り替える
+    const $seikyuInfoUseOptions = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='seikyuInfoUseOptions']");
+    const $seikyuName = $("#seikyuName_loadLayerFcKanriMasterFcTenpoConfig");
+    const $seikyuSakiPostalCode = $("#seikyuSakiPostalCode_loadLayerFcKanriMasterFcTenpoConfig");
+    const $seikyuSakiAddress1 = $("#seikyuSakiAddress1_loadLayerFcKanriMasterFcTenpoConfig");
+    const $seikyuSakiAddress2 = $("#seikyuSakiAddress2_loadLayerFcKanriMasterFcTenpoConfig");
+    const $seikyuSakiStaff = $("#seikyuSakiStaff_loadLayerFcKanriMasterFcTenpoConfig");
+    const $seikyuSakiTel = $("#seikyuSakiTel_loadLayerFcKanriMasterFcTenpoConfig");
+    const $seikyuSakiFax = $("#seikyuSakiFax_loadLayerFcKanriMasterFcTenpoConfig");
+
+    switch ($seikyuInfoUseOptions.filter(":checked").val()) {
+        case "0":
+            $seikyuName.prop("disabled", true);
+            $seikyuSakiPostalCode.prop("disabled", true);
+            $seikyuSakiAddress1.prop("disabled", true);
+            $seikyuSakiAddress2.prop("disabled", true);
+            $seikyuSakiStaff.prop("disabled", true);
+            $seikyuSakiTel.prop("disabled", true);
+            $seikyuSakiFax.prop("disabled", true);
+
+            break;
+        case "1":
+            $seikyuName.prop("disabled", false);
+            $seikyuSakiPostalCode.prop("disabled", false);
+            $seikyuSakiAddress1.prop("disabled", false);
+            $seikyuSakiAddress2.prop("disabled", false);
+            $seikyuSakiStaff.prop("disabled", false);
+            $seikyuSakiTel.prop("disabled", false);
+            $seikyuSakiFax.prop("disabled", false);
+            break;
+    }
+}
+
+/**
+ * ロイヤリティ設定使用区分変更時処理
+ */
+function asOnChange_royaltyUseOptions() {
+    //ロイヤリティ設定使用区分変更時、ロイヤリティ設定入力部の活性/非活性を切り替える
+    const $royaltyUseOptions = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='royaltyUseOptions']");
+    const $royaltyRate = $("#royaltyRate_loadLayerFcKanriMasterFcTenpoConfig");
+    const $royaltyMaxKingaku = $("#royaltyMaxKingaku_loadLayerFcKanriMasterFcTenpoConfig");
+    const $royaltyMinKingaku = $("#royaltyMinKingaku_loadLayerFcKanriMasterFcTenpoConfig");
+    const $royaltyGetsudo = $("#royaltyGetsudo_loadLayerFcKanriMasterFcTenpoConfig");
+    const $royaltyUriage = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='royaltyUriage_loadLayerFcKanriMasterFcTenpoConfig']");
+    const $royaltyHasuDigit = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='royaltyHasuDigit_loadLayerFcKanriMasterFcTenpoConfig']");
+    const $royaltyHasuShori = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='royaltyHasuShori_loadLayerFcKanriMasterFcTenpoConfig']");
+
+    switch ($royaltyUseOptions.filter(":checked").val()) {
+        case "0":
+            $royaltyRate.prop("disabled", true);
+            $royaltyMaxKingaku.prop("disabled", true);
+            $royaltyMinKingaku.prop("disabled", true);
+            $royaltyGetsudo.prop("disabled", true);
+            $royaltyUriage.prop("disabled", true);
+            $royaltyHasuDigit.prop("disabled", true);
+            $royaltyHasuShori.prop("disabled", true);
+
+            break;
+        case "1":
+            $royaltyRate.prop("disabled", false);
+            $royaltyMaxKingaku.prop("disabled", false);
+            $royaltyMinKingaku.prop("disabled", false);
+            $royaltyGetsudo.prop("disabled", false);
+            $royaltyUriage.prop("disabled", false);
+            $royaltyHasuDigit.prop("disabled", false);
+            $royaltyHasuShori.prop("disabled", false);
+            break;
+    }
+}
+
+/**
+ * 個別請求設定使用区分変更時処理
+ */
+function asOnChange_eachSeikyuSettingUseOptions() {
+    //個別請求設定使用区分変更時、個別請求設定入力部の活性/非活性を切り替える
+    const $eachSeikyuSettingUseOptions = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='eachSeikyuSettingUseOptions']");
+
+    switch ($eachSeikyuSettingUseOptions.filter(":checked").val()) {
+        case "0":
+            for (let i = 1; i <= 10; i++) {
+                $("#occurUnit_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", true);
+                $("#columnName_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", true);
+                $("#kingaku_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", true);
+                $("#seikyuKubun_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", true);
+                $("#meisaiKubun_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", true);
+                $("#taxRateKubun_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", true);
+            }
+
+            break;
+        case "1":
+            for (let i = 1; i <= 10; i++) {
+                $("#occurUnit_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", false);
+                $("#columnName_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", false);
+                $("#kingaku_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", false);
+                $("#seikyuKubun_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", false);
+                $("#meisaiKubun_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", false);
+                $("#taxRateKubun_loadLayerFcKanriMasterFcTenpoConfig_" + i).prop("disabled", false);
+            }
+            break;
+    }
 }
 
 /**
@@ -1705,7 +1825,7 @@ function asOnClick_updateFcKanriMasterFcTenpoConfig() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    isModified_layerForm = false;
+    isModified_layerFormFcTenpoConfig = false;
 
     const xMergeData = [
         {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode},
@@ -1764,6 +1884,18 @@ function as_updateFcKanriMasterFcTenpoConfig(vData) {
 function afValidate_updateFcKanriMasterFcTenpoConfig() {
     let $obj;
     let xValue;
+
+    const $seikyuInfoUseOptions = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='seikyuInfoUseOptions']");
+    const $royaltyUseOptions = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='royaltyUseOptions']");
+    const $eachSeikyuSettingUseOptions = $("#layerForm_loadLayerFcKanriMasterFcTenpoConfig input[name='eachSeikyuSettingUseOptions']");
+    //請求書情報設定・ロイヤリティ設定・個別請求設定 全てが企業設定使用の場合更新させない
+    if ($seikyuInfoUseOptions.filter(":checked").val() === "0" &&
+        $royaltyUseOptions.filter(":checked").val() === "0" &&
+        $eachSeikyuSettingUseOptions.filter(":checked").val() === "0") {
+        alert("設定使用区分に店舗単位のデータが存在しないため、更新できません。");
+        return false;
+    }
+
     //請求書名称：最大長チェック(最大50桁)
     $obj = $("#seikyuName_loadLayerFcKanriMasterFcTenpoConfig");
     if (!aspit.validateMaxLength($obj, "請求書名称", 50)) {
@@ -1895,7 +2027,7 @@ function asOnClick_deleteFcKanriMasterFcTenpoConfig() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    isModified_layerForm = false;
+    isModified_layerFormFcTenpoConfig = false;
 
     const xMergeData = [
         {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode},
