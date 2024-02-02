@@ -150,7 +150,7 @@
     width: 100px;
 }
 
-#detailTable_loadLayerSeikyuHeader td.seikyu-kingaku {
+#detailTable_loadLayerSeikyuHeader tbody tr td.seikyu-kingaku {
     width: 95px;
     text-align: right;
 }
