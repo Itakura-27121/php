@@ -182,7 +182,7 @@ SELECT
     )
  ) AS [店舗件数]
 ,ISNULL([O_FC請求書2023].[店舗CD], 0) AS [請求先店舗CD]
-,ISNULL([M_店舗].[店舗名称], 0) AS [請求先店舗名称]
+,ISNULL([M_店舗].[店舗名称], '') AS [請求先店舗名称]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
 ,0 AS [買掛締ﾌﾗｸﾞ]
 ,0 AS [処理ｽﾃｰﾀｽ]
@@ -263,13 +263,21 @@ SQL;
             if (in_array('0', $criteria['tenpo'])) {
                 //全ての店舗
             } else {
-                $parameterList = [];
+                $sql .= ' AND ( ';
+
                 for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
-                    $parameter = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                    $parameterList[] = ':' . $parameter;
-                    $parameterInfoList->addIntValue($parameter, substr($criteria['tenpo'][$idx], 8, 4));
+                    $kigyoParameter = ':kigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addIntValue($kigyoParameter, substr($criteria['tenpo'][$idx], 0, 8));
+                    $tenpoParameter = ':tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addIntValue($tenpoParameter, substr($criteria['tenpo'][$idx], 8, 4));
+
+                    $sql .= ' ([O_FC請求書2023].[FCｵｰﾅｰ企業CD] =' . $kigyoParameter . ' AND [O_FC請求書2023].[店舗CD] = ' . $tenpoParameter . ' ) ';
+                    if ($idx != count($criteria['tenpo']) - 1) {
+                        $sql .= ' OR ';
+                    }
                 }
-                $sql .= ' AND [O_FC請求書2023].[店舗CD] IN (' . implode(',', $parameterList) . ')';
+                $sql .= ' ) ';
+
             }
         }
         //--------------------
