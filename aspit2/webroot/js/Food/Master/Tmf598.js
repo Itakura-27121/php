@@ -603,8 +603,8 @@ function afValidateUpdate() {
     const xAddPattern = $("[name=addPattern]:checked").val();
     if (xAddPattern === "1") {
         for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
-            const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
-            const $workDaysFromNextRange = $("#workDaysFrom-range" + (xRangeNum + 1));
+            const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
+            const $workDaysFromNextRange = $(`#workDaysFrom-range${xRangeNum + 1}`);
             if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
                 alert("所定労働日数を詰めて設定してください。");
                 aspit.setFocus($workDaysFrom);
@@ -622,7 +622,7 @@ function afValidateUpdate() {
     if (xAddPattern === "0") {
         //入力値での付与の方をチェックする場合
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            const $addDayCount = $("#addDayCount-" + xIdx);
+            const $addDayCount = $(`#addDayCount-${xIdx}`);
 
             if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                 return false;
@@ -639,9 +639,9 @@ function afValidateUpdate() {
     } else {
         //所定労働日数より自動選択の方をチェックする場合
         for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
-            const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+            const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
-                const $addDayCount = $("#addDayCount-range" + xRangeNum + "-" + xIdx);
+                const $addDayCount = $(`#addDayCount-range${xRangeNum}-${xIdx}`);
                 if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
@@ -665,9 +665,9 @@ function afValidateUpdate() {
  */
 function afExistEmptyWorkDaysFrom() {
     for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
-        const $workDaysFrom = $("#workDaysFrom-range" + xRangeNum);
+        const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            const $addDayCount = $("#addDayCount-range" + xRangeNum + "-" + xIdx);
+            const $addDayCount = $(`#addDayCount-range${xRangeNum}-${xIdx}`);
             if ($workDaysFrom.val() === "" && $addDayCount.val() !== "") {
                 return true;
             }
@@ -857,18 +857,18 @@ function changeAddPattern() {
     const xAddPattern = $("[name=addPattern]:checked").val();
     if (xAddPattern === "0") {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            $("#addDayCount-" + xIdx).prop("disabled", false);
+            $(`#addDayCount-${xIdx}`).prop("disabled", false);
             for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
-                $("#workDaysFrom-range" + xRangeNum).prop("disabled", true);
-                $("#addDayCount-range" + xRangeNum + "-" + xIdx).prop("disabled", true);
+                $(`#workDaysFrom-range${xRangeNum}`).prop("disabled", true);
+                $(`#addDayCount-range${xRangeNum}-${xIdx}`).prop("disabled", true);
             }
         }
     } else {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            $("#addDayCount-" + xIdx).prop("disabled", true);
+            $(`#addDayCount-${xIdx}`).prop("disabled", true);
             for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
-                $("#workDaysFrom-range" + xRangeNum).prop("disabled", false);
-                $("#addDayCount-range" + xRangeNum + "-" + xIdx).prop("disabled", false);
+                $(`#workDaysFrom-range${xRangeNum}`).prop("disabled", false);
+                $(`#addDayCount-range${xRangeNum}-${xIdx}`).prop("disabled", false);
             }
         }
     }
@@ -880,8 +880,8 @@ function changeAddPattern() {
  * @param vRangeNum 所定労働日数範囲の番号
  */
 function asChangeWorkDaysFrom(vRangeNum) {
-    const $workDaysFrom = $("#workDaysFrom-range" + vRangeNum);
-    const $workDaysTo = $("#workDaysTo-range" + (vRangeNum - 1));
+    const $workDaysFrom = $(`#workDaysFrom-range${vRangeNum}`);
+    const $workDaysTo = $(`#workDaysTo-range${vRangeNum - 1}`);
     //入力チェック
     if (!aspit.validateNumericCode0($workDaysFrom, "所定労働日数", 3)) {
         $workDaysFrom.val("");
@@ -892,7 +892,7 @@ function asChangeWorkDaysFrom(vRangeNum) {
     if ($workDaysFrom.val() === "") {
         $workDaysTo.text("");
     } else {
-        $workDaysTo.text($workDaysFrom.val() - 1 + "日");
+        $workDaysTo.text(`${$workDaysFrom.val() - 1}日`);
     }
 }
 
