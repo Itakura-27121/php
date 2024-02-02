@@ -58,7 +58,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //複数項目取得
         return $stmt->selectFirstRow();
     }
@@ -105,7 +105,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -168,9 +168,9 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $patternCode);
-        $stmt->bindDecValue('kigyoSettingKubun', $kigyoSettingKubun);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('patternCode', $patternCode);
+        $stmt->bindStrValue('kigyoSettingKubun', $kigyoSettingKubun);
         //複数項目取得
         return $stmt->selectFirstRow();
     }
@@ -304,9 +304,9 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         foreach (range(1, 5) as $rangeNum) {
-            $stmt->bindDecValue('kigyoCode_' . $rangeNum, $this->getAspitSession()->workComCode());
-            $stmt->bindDecValue('patternCode_' . $rangeNum, $patternCode);
-            $stmt->bindDecValue('kigyoSettingKubun_' . $rangeNum, $kigyoSettingKubun);
+            $stmt->bindIntValue('kigyoCode_' . $rangeNum, $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('patternCode_' . $rangeNum, $patternCode);
+            $stmt->bindStrValue('kigyoSettingKubun_' . $rangeNum, $kigyoSettingKubun);
         }
         //複数項目取得
         $list = $stmt->selectArrayData();
@@ -338,7 +338,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //複数項目取得
         return $stmt->selectFirstCol();
     }
@@ -366,9 +366,9 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $patternCode);
-        $stmt->bindDecValue('kigyoSettingKubun', $kigyoSettingKubun);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('patternCode', $patternCode);
+        $stmt->bindStrValue('kigyoSettingKubun', $kigyoSettingKubun);
         //複数項目取得
         return $stmt->selectExistData();
     }
@@ -545,9 +545,9 @@ WHERE [dbo].M_有休管理ﾊﾟﾀｰﾝ設定.企業CD = :kigyoCode
 SQL;
 
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $dataList['patternCode']);
-        $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
+        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
         return $stmt->executeSql();
     }
@@ -652,9 +652,9 @@ WHERE [dbo].M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数.企業C
 SQL;
 
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $dataList['patternCode']);
-        $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
+        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
         return $stmt->executeSql();
     }
