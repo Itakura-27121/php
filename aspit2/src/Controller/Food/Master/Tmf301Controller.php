@@ -126,9 +126,9 @@ class Tmf301Controller extends BaseAspitMasterController
         ];
 
         if (!$requestData['mode']) {
-            $this->logger->error('Tmf301Controller->index：メニュー詳細初期表示画面初期表示エラー');
+            $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
             $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_SQL_DUPLICATE_KEY));
+            $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
         }
 
         try {
@@ -164,7 +164,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
-            $this->addJsStringParameter('mode', $requestData['mode']);
+            $this->addJsStringParameter('INIRIAL_MODE', $requestData['mode']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug

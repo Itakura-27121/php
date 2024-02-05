@@ -17,29 +17,22 @@
 
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
-    width: 100px;
+    width: 200px;
 }
 
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
-    width: 750px;
+    width: 650px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(3) {
+    width: 200px;
 }
 
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(4) {
+    width: 650px;
 }
 
 #requestAdditionFlexContainer {
