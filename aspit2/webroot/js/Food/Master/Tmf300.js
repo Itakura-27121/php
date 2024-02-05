@@ -34,7 +34,7 @@ let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 
 // ポップアップウィンドウ
-var windowTmf301;
+let windowTmf301;
 
 //region 共通定義の上書き関数
 
@@ -622,6 +622,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * @param obj 新規登録押下時はNULL、リンク押下時は押下リンクオブジェクト
  */
 function openWindowTmf301(obj) {
+    //TODO: 新規登録・リンク押下時それぞれの場合に必要なパラメータを設定
     if (windowTmf301 != null && !windowTmf301.closed) {
         windowTmf301.close();
     }

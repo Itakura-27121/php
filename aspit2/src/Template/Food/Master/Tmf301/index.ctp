@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -29,12 +28,13 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandCopyRecord" class="text-button command-button">複写登録</li>
-<li id="commandDeleteCheck" class="text-button command-button">削除確認</li>
-<li id="commandNext" class="text-button command-button">次へ</li>
-<li id="commandBackChange" class="text-button command-button">入力内容の<br>修正</li>
+<!-- TODO 処理に応じて.removeClass("display-none")する　-->
+<li id="commandCopyRecord" class="text-button command-button display-none">複写登録</li>
+<li id="commandDeleteCheck" class="text-button command-button display-none">削除確認</li>
+<li id="commandNext" class="text-button command-button display-none">次へ</li>
+<li id="commandBackChange" class="text-button command-button display-none">入力内容の<br>修正</li>
 <li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
-<li id="commandBack" class="text-button command-button">戻る</li>
+<li id="commandBack" class="text-button command-button display-none">戻る</li>
 <li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
 <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
@@ -65,44 +65,10 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-            </td>
-        </tr>
-    </table>
+    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+    <div id="dataArea">
+    </div>
+    <?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
@@ -116,11 +82,6 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
-<?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
-<div id="dataArea">
-</div>
-<?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php

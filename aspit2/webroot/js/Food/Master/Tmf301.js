@@ -50,13 +50,33 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadConfirm":
-                //確認（コマンドリスト）
+            case "commandCopyRecord":
+                //複写登録（コマンドリスト）
+                asOnClick_loadEditable();
+                break;
+            case "commandDeleteCheck":
+                //削除確認（コマンドリスト）
                 asOnClick_loadConfirm();
+                break;
+            case "commandNext":
+                //次へ（コマンドリスト）
+                asOnClick_loadConfirm();
+                break;
+            case "commandBackChange":
+                //入力内容の修正（コマンドリスト）
+                asOnClick_loadEditable();
                 break;
             case "commandUpdate":
                 //更新（コマンドリスト）
                 asOnClick_update();
+                break;
+            case "commandBack":
+                //戻る（コマンドリスト）
+                asOnClick_loadConfirm();
+                break;
+            case "commandDelete":
+                //削除（コマンドリスト）
+                asOnClick_delete();
                 break;
 
             case "actionResetCriteria":
@@ -257,6 +277,7 @@ function as_loadEditable(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandUpdate").addClass("display-none");
+    $("#commandLoadConfirm, #commandDelete").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -364,6 +385,7 @@ function as_loadConfirm(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandUpdate").addClass("display-none");
+    $("#commandLoadConfirm, #commandDelete").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
@@ -397,6 +419,7 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //コマンドボタンを表示
             $("#commandUpdate").removeClass("display-none");
+            $("#commandDelete").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -456,6 +479,7 @@ function as_update(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandUpdate").addClass("display-none");
+    $("#commandDelete").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();

@@ -200,6 +200,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf301Form', 'type' => 'post', 'target' => 'windowTmf301', 'url' => $this->Url->build(['controller' => 'tmf301', 'prefix' => 'food/master', '_base' => false])]); ?>
+<?= $this->AspitFood->formEnd(); ?>
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 
