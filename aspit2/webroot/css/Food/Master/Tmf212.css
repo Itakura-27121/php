@@ -154,8 +154,13 @@
 }
 
 #detailTable_loadMeisai tbody tr td.td-tenpo-name {
-    width: 340px;
-    min-width: 340px;
+    width: 200px;
+    min-width: 200px;
+}
+
+#detailTable_loadMeisai tbody tr td.td-choai-name {
+    width: 200px;
+    min-width: 200px;
 }
 
 /* 明細テーブル - 編集項目 */

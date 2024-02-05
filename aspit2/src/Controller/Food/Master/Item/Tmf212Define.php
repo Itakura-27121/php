@@ -25,10 +25,14 @@ class Tmf212Define
     const SETTING_ADD = '10';
     /** キャンセル */
     const SETTING_CANCEL = '11';
+    /** 追加不可 */
+    const SETTING_UNABLE_ADD = '19';
     /** 削除 */
     const SETTING_DELETE = '20';
     /** 削除可能 */
     const SETTING_DELETABLE = '21';
+    /** 編集不可 */
+    const SETTING_UNABLE_EDIT = '29';
     //endregion
 
     /**
@@ -43,6 +47,7 @@ class Tmf212Define
             case Tmf212Define::SETTING_EXISTS:
             case Tmf212Define::SETTING_CANCEL:
             case Tmf212Define::SETTING_DELETABLE:
+            case Tmf212Define::SETTING_UNABLE_EDIT:
                 return true;
             default:
                 return false;

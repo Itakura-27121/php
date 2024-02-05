@@ -34,7 +34,7 @@ class Tmf212Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.6.20';
+    const REVISION = '23.12.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -95,6 +95,7 @@ class Tmf212Controller extends BaseAspitMasterController
                 'kigyoCode'              => '0',
                 'applyStartDate'         => date_create_immutable()->format(DateTimeUtility::DATE),
                 'applyEndDate'           => '',
+                'isChoai'                => '0',
             ];
             // Tmf210の処理フェーズを引き回す
             $isUpdateMode = $this->isUpdateMode($requestData);
