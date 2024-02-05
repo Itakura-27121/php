@@ -610,10 +610,10 @@ function afValidateUpdate() {
                 aspit.setFocus($workDaysFrom);
                 return false;
             }
-            if (xRangeNum === 1 && $workDaysFrom.val() === "") {
-                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "所定労働日数"));
-                aspit.setFocus($workDaysFrom);
-                return false;
+            if (xRangeNum === 1) {
+                if (!aspit.validateNotEmpty($workDaysFrom, "所定労働日数")) {
+                    return false;
+                }
             }
             if ($workDaysFromNextRange.val() !== "" && $workDaysFrom.val() - 0 >= $workDaysFromNextRange.val() - 0) {
                 alert("所定労働日数を左から昇順に入力してください。");
