@@ -34,20 +34,15 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 
+<li id="commandShowInsert" class="text-button command-button">新規登録</li>
+
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
-<?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
-<?php endif; ?>
+<li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
@@ -200,6 +195,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf301Form', 'type' => 'post', 'target' => 'windowTmf301', 'url' => $this->Url->build(['controller' => 'tmf301', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="mode">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>

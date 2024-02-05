@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var string        $mode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -29,11 +30,12 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <!-- TODO 処理に応じて.removeClass("display-none")する　-->
-<li id="commandCopyRecord" class="text-button command-button display-none">複写登録</li>
-<li id="commandDeleteCheck" class="text-button command-button display-none">削除確認</li>
-<li id="commandNext" class="text-button command-button display-none">次へ</li>
+<li id="commandShowCopy" class="text-button command-button display-none">複写登録</li>
+<li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
+<li id="commandLoadConfirm" class="text-button command-button display-none">次へ</li>
 <li id="commandBackChange" class="text-button command-button display-none">入力内容の<br>修正</li>
 <li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
+<li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
 <li id="commandBack" class="text-button command-button display-none">戻る</li>
 <li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
 <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -65,10 +67,9 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
-    <div id="dataArea">
-    </div>
-    <?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
+    <table id="criteriaTable" class="criteria-table">
+
+    </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
@@ -82,6 +83,11 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
+
+<?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+<div id="dataArea">
+</div>
+<?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php
@@ -134,6 +140,3 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-
-
-

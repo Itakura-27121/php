@@ -26,6 +26,7 @@
  * @property {Object} pageLimit
  *
  * @typedef {Object} openTmf301Form
+ * @property {Object} mode
  */
 
 //DateObj
@@ -59,17 +60,9 @@ function afOnloadOnce() { // jshint ignore:line
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
 
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
+            case "commandShowInsert":
+                //新規登録
+                openWindowTmf301();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -628,7 +621,13 @@ function openWindowTmf301(obj) {
     }
     windowTmf301 = aspit.openWindow(URL_BLANK, "windowTmf301", 1250, 550);
     openTmf301Form.reset();
-
+    if (obj) {
+        //参照画面：処理モード＝showRefer
+        openTmf301Form.mode.value = "showRefer";
+    } else {
+        //新規登録：処理モード＝showInsert
+        openTmf301Form.mode.value = "showInsert";
+    }
     openTmf301Form.submit();
 }
 

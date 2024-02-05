@@ -50,28 +50,60 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandCopyRecord":
+            case "commandShowCopy":
+                mode = "showCopy";
                 //複写登録（コマンドリスト）
                 asOnClick_loadEditable();
                 break;
-            case "commandDeleteCheck":
+            case "commandConfirmDelete":
+                mode = "confirmDelete";
                 //削除確認（コマンドリスト）
                 asOnClick_loadConfirm();
                 break;
-            case "commandNext":
+            case "commandLoadConfirm":
                 //次へ（コマンドリスト）
+                switch (mode) {
+                    case "showUpdate":
+                        mode = "confirmUpdate";
+                        break;
+                    case "showCopy":
+                        mode = "confirmCopy";
+                        break;
+                    case "showInsert":
+                        mode = "confirmInsert";
+                        break;
+                }
                 asOnClick_loadConfirm();
                 break;
             case "commandBackChange":
                 //入力内容の修正（コマンドリスト）
+                switch (mode) {
+                    case "confirmUpdate":
+                        mode = "showUpdate";
+                        break;
+                    case "confirmCopy":
+                        mode = "showCopy";
+                        break;
+                    case "confirmInsert":
+                        mode = "showInsert";
+                        break;
+                }
                 asOnClick_loadEditable();
                 break;
             case "commandUpdate":
                 //更新（コマンドリスト）
+                mode = "update";
+                asOnClick_update();
+                break;
+            case "commandInsert":
+            case "confirmCopy":
+                //登録（コマンドリスト）
+                mode = "insert";
                 asOnClick_update();
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）
+                mode = "showRefer";
                 asOnClick_loadConfirm();
                 break;
             case "commandDelete":
@@ -141,9 +173,17 @@ function asInitialize(vResetFlg) {
     }
     //表示制御
 
+    if (mode === "showRefer") {
+        asOnClick_loadConfirm();
+    } else if (mode === "showInsert") {
+        asOnClick_loadEditable();
+    } else {
+        return false;
+    }
+
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadConfirm,#commandDummy").removeClass("display-none");
+        $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
@@ -276,8 +316,7 @@ function as_loadEditable(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdate").addClass("display-none");
-    $("#commandLoadConfirm, #commandDelete").addClass("display-none");
+    $("#commandShowCopy, #commandConfirmDelete, #commandBackChange, #commandUpdate, #commandInsert, #commandBack, #commandDelete").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -337,9 +376,9 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadConfirm()) {
-        return;
-    }
+    // if (!afValidate_loadConfirm()) {
+    //     return;
+    // }
 
     //検索実行
     as_loadConfirm(aspit.getFormData(dataForm, null, null));
@@ -384,8 +423,7 @@ function as_loadConfirm(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdate").addClass("display-none");
-    $("#commandLoadConfirm, #commandDelete").addClass("display-none");
+    $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
@@ -418,8 +456,25 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             //コマンドボタンを表示
-            $("#commandUpdate").removeClass("display-none");
-            $("#commandDelete").removeClass("display-none");
+            switch (mode) {
+                case "showRefer":
+                    //TMF300→TMF301（参照画面）
+                    $("#commandShowCopy, #commandConfirmDelete").removeClass("display-none");
+                    break;
+                case "confirmUpdate":
+                    //更新画面→確認画面(更新)
+                    $("#commandBackChange, #commandUpdate").removeClass("display-none");
+                    break;
+                case "confirmInsert":
+                case "confirmCopy":
+                    //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
+                    $("#commandBackChange, #commandInsert").removeClass("display-none");
+                    break;
+                case "confirmDelete":
+                    //参照画面→確認画面(削除)
+                    $("#commandBack, #commandDelete").removeClass("display-none");
+                    break;
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -478,8 +533,7 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate").addClass("display-none");
-    $("#commandDelete").addClass("display-none");
+    $("#commandUpdate, #commandDelete").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
