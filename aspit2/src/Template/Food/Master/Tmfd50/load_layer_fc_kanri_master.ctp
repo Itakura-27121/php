@@ -76,8 +76,8 @@ $kingakuFormat = function ($string): string {
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcKanriMaster', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerFcKanriMaster">
+            <?= $this->AspitFood->hidden('fcKanri2023RegisterFlg', ['val' => $fcKanriList['FC管理2023登録済フラグ']]); ?>
             <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
-                <!--TODO js-->
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
             <table id="criteriaTable_loadLayerFcKanriMaster" class="criteria-table">

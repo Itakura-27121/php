@@ -59,7 +59,6 @@ $kingakuFormat = function ($string): string {
     <div class="flexbox-space-between">
         <div class="title-main">ＦＣ管理マスタ設定（店舗設定）</div>
         <div>
-            <!-- TODO レイヤの階層-->
             <div id="actionCloseLayer_loadLayerFcKanriMasterFcTenpoConfig" class="layer-closer-3 layer-close-button text-button">
                 閉じる
             </div>
@@ -105,7 +104,6 @@ $kingakuFormat = function ($string): string {
                 </td>
             </tr>
             <tr>
-                <!-- TODO 表示制御-->
                 <td class="criteria-cell-label">請求書情報設定使用区分</td>
                 <td colspan="<?= $colspan; ?>">
                     <div class="flexbox-flex-start">
@@ -345,7 +343,6 @@ $kingakuFormat = function ($string): string {
             </tbody>
         </table>
         <div class="flexbox-flex-end">
-            <!-- TODO 出力制御-->
             <?php if ($fcKanriList['新規登録フラグ'] !== '1') { ?>
                 <div class="text-button command-important command-button" id="actionDelete_loadLayerFcKanriMasterFcTenpoConfig">
                     削除

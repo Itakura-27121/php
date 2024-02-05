@@ -1157,6 +1157,13 @@ function asOnClick_actionSearchBank(vObj) {
  * 店舗設定ボタン押下時処理。
  */
 function asOnClick_actionOpenLayerFcTenpoList() {
+
+    const $fcKanri2023RegisterFlg = $("#fcKanri2023RegisterFlg").val();
+    if ($fcKanri2023RegisterFlg === "0") {
+        alert("先に企業設定を登録してください");
+        return;
+    }
+
     const xMergeData = [
         {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
     ];
@@ -1320,7 +1327,6 @@ function asInitialize_loadLayerFcKanriMasterFcTenpoConfig(vResetFlg) {
     }
 
     //表示制御
-    //TODO 削除ボタン表示制御
     asOnChange_seikyuInfoUseOptions();
     asOnChange_royaltyUseOptions();
     asOnChange_eachSeikyuSettingUseOptions();
