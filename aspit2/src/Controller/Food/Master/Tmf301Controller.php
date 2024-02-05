@@ -122,8 +122,14 @@ class Tmf301Controller extends BaseAspitMasterController
          *--------------------------------------------------------------------------------*/
         $requestData = $this->request->getData();
         $requestData += [
-            'mode' => 'showInsert',
+            'mode' => '',
         ];
+
+        if (!$requestData['mode']) {
+            $this->logger->error('Tmf301Controller->index：メニュー詳細初期表示画面初期表示エラー');
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage(CODE_SQL_DUPLICATE_KEY));
+        }
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
