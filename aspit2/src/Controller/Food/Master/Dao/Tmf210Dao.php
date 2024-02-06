@@ -36,6 +36,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version  Rev 23.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -50,6 +51,36 @@ class Tmf210Dao extends BaseAspitFoodDao
     }
 
 #region "起動時食材情報取得系"
+
+    /**
+     * 食材の仕入先CD取得処理
+     *
+     * - 新規登録時：作業ユーザ企業CD
+     * - 更新時：[M_業者企業食材].[業者CD]
+     *
+     * @param array $requestData リクエストデータ
+     * @return string 該当食材の企業CD
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectShiiresakiCodeByShokuzaiId(array $requestData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [業者CD]
+FROM [M_業者企業食材] WITH(NOLOCK)
+WHERE [食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //存在しない場合は新規登録とみなし、作業ユーザ企業CDを採用
+            return $this->getAspitSession()->workComCode();
+        }
+    }
 
     /**
      * 初期表示時の企業CD取得処理（事前のマスタ取得のため、引継食材IDから企業CDのみ取得。）
