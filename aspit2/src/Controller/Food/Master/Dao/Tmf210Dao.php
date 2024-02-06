@@ -36,7 +36,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
- * @version  Rev 23.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
