@@ -1180,7 +1180,8 @@ function asKickExeDownload(vData) {
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //レイヤ表示
-                as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "download", true);
+                const xMergeData = [{"name": "isChoai", "value": isChoai}];
+                as_loadLayerDlUlHistory(aspit.getFormData(null, xMergeData, null), "download", true);
                 // 待ち合わせ（初回は10秒）
                 setTimeout(function () {
                     as_waitDownload(json);
@@ -1234,7 +1235,8 @@ function as_waitDownload(jsonOfWaiting) {
                 } else {
                     //レイヤ再表示
                     var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
-                    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, false);
+                    const xMergeData = [{"name": "isChoai", "value": isChoai}];
+                    as_loadLayerDlUlHistory(aspit.getFormData(null, xMergeData, null), open, false);
                 }
             }
         }
@@ -1370,7 +1372,8 @@ function asInitialize_iFrameUpload(iFrame) {
                 if ($iFrameContents.find("#resultCode").val() - 0 === CODE_SUCCESSFUL) {
                     //アップロード成功＝＞このレイヤを閉じて、履歴レイヤを表示する。
                     aspit.closeLayer(xLayerLevel);
-                    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "upload", true);
+                    const xMergeData = [{"name": "isChoai", "value": isChoai}];
+                    as_loadLayerDlUlHistory(aspit.getFormData(null, xMergeData, null), "upload", true);
                     var uploadBatchId = $iFrameContents.find("#uploadBatchId").val();
                     var uploadShoriId = $iFrameContents.find("#uploadShoriId").val();
                     var jsonOfWaiting = {
@@ -1513,7 +1516,8 @@ function as_waitUpload(jsonOfWaiting) {
                 } else {
                     //レイヤ再表示
                     var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
-                    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, false);
+                    const xMergeData = [{"name": "isChoai", "value": isChoai}];
+                    as_loadLayerDlUlHistory(aspit.getFormData(null, xMergeData, null), open, false);
                 }
             }
         }
@@ -1540,7 +1544,8 @@ function asOnClick_loadLayerDlUlHistory() {
     aspit.scrollTop();
 
     //レイヤ表示
-    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "download", false);
+    const xMergeData = [{"name": "isChoai", "value": isChoai}];
+    as_loadLayerDlUlHistory(aspit.getFormData(null, xMergeData, null), "download", false);
 }
 
 /**
@@ -1616,7 +1621,8 @@ function initializeDlUlHistoryLayer(resultCode, open, isProcessing) {
                     if ($("#layerLevel1Container").css("display") === "block" && openTimestamp === xOpenTimestamp) {
                         var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
                         var progress = !$progressMessage.hasClass("display-none");
-                        as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, progress);
+                        const xMergeData = [{"name": "isChoai", "value": isChoai}];
+                        as_loadLayerDlUlHistory(aspit.getFormData(null, xMergeData, null), open, progress);
                     }
                 }, 60000);
             }
