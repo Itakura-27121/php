@@ -214,20 +214,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //[所定日数From]変更時
-    $(document).on("change", "[name=workDaysFrom-range1]", function () {
-        asChangeWorkDaysFrom(1);
-    });
-    $(document).on("change", "[name=workDaysFrom-range2]", function () {
-        asChangeWorkDaysFrom(2);
-    });
-    $(document).on("change", "[name=workDaysFrom-range3]", function () {
-        asChangeWorkDaysFrom(3);
-    });
-    $(document).on("change", "[name=workDaysFrom-range4]", function () {
-        asChangeWorkDaysFrom(4);
-    });
-    $(document).on("change", "[name=workDaysFrom-range5]", function () {
-        asChangeWorkDaysFrom(5);
+    $(document).on("change", "#detailTable_loadLayerPaidHolidayPatternSetting .work-days-from", function () {
+        asChangeWorkDaysFrom($(this).data("rangeNum"));
     });
 
 
