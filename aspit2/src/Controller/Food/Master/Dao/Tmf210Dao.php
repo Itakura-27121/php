@@ -64,22 +64,25 @@ class Tmf210Dao extends BaseAspitFoodDao
      */
     public function selectShiiresakiCodeByShokuzaiId(array $requestData): string
     {
-        //SQL構築
-        $sql = <<<SQL
+        if ($this->notEmpty($requestData['shokuzaiId'])) {
+            //SQL構築
+            $sql = <<<SQL
 SELECT [業者CD]
 FROM [M_業者企業食材] WITH(NOLOCK)
 WHERE [食材ID] = :shokuzaiId
 SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
-        //単一項目取得
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //存在しない場合は新規登録とみなし、作業ユーザ企業CDを採用
-            return $this->getAspitSession()->workComCode();
+            //SQL実行
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+            //単一項目取得
+            try {
+                return $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //何もしない
+            }
         }
+        //存在しない場合は新規登録とみなし、作業ユーザ企業CDを返却
+        return $this->getAspitSession()->workComCode();
     }
 
     /**
