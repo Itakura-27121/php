@@ -63,10 +63,10 @@ $fixedHead = 'rows: 2; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="menu-code">
-                        <span class="link-text" data-menu-cd="<?= h($row['メニューコード']); ?>">メニューコード</span>
+                        <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニューコード</span>
                     </td>
                     <td class="menu-name">
-                        <span class="link-text" data-menu-cd="<?= h($row['メニューコード']); ?>">メニュー名称</span>
+                        <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニュー名称</span>
                     </td>
                     <td class="hanbai-channel">
                         <?= h($row['販売チャネルCD']) ?>

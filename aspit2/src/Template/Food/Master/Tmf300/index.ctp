@@ -91,13 +91,14 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </td>
             <td class="cell-criteria-field">
                 <!-- TODO $minYear・$maxYear作成後に変換-->
-                <?= $this->AspitFood->nengappi('ageBaseDate', 0, 5000, '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <?= $this->AspitFood->nengappi('baseDate', 0, 5000, '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label link-text">
+            <td id="gyotaiLabel" class="criteria-cell-label link-text">
                 業態名称
                 <?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('gyotai'); ?>
             </td>
             <td colspan="3">
                 <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-full', 'multiple' => false]) ?>
@@ -129,10 +130,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                         ～
                         <?= $this->AspitFood->text('menuCodeTo', 14, ['class' => 'alphabet']); ?>
                     </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('menuCodeList', 70, ['class' => 'alphabet']); ?>
+                    <div id="menuCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('menuCodeList', 5, ['class' => 'alphabet']); ?>
                     </div>
-                    <div id="protoCodeMethodArea">
+                    <div id="menuCodeMethodArea">
                         <?= $this->AspitFood->radio('menuCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
