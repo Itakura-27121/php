@@ -605,7 +605,7 @@ UPDATE [WO_FC請求処理2023] SET
  AND [WO_FC請求処理2023].[作成日時] = TMP.[作成日時]
  AND [WO_FC請求処理2023].[AspitID] = TMP.[AspitID]
  AND [WO_FC請求処理2023].[請求先企業CD] = TMP.[請求先企業CD]
- AND [WO_FC請求処理2023].[店舗CD] = TMP.[店舗CD]
+ AND [WO_FC請求処理2023].[請求先店舗CD] = TMP.[請求先店舗CD]
 )
 SQL;
             $rowNumberList = range($requestData['rowNumberFrom'], $requestData['rowNumberTo']);
@@ -719,7 +719,7 @@ SQL;
      * 請求処理実行前に、ワークを更新する処理
      *
      * ○請求処理済みレコードの場合
-     * ・[請求書区分]=2(仕入分)の場合、同一の[請求先企業CD]について、[処理対象ﾌﾗｸﾞ]を立てる
+     * ・[請求書区分]=2(仕入分)の場合、同一の[請求先企業CD][請求先店舗CD]について、[処理対象ﾌﾗｸﾞ]を立てる
      *
      * ○新規請求処理レコードの場合
      * ・[請求書出力方法]=2(仕入分とその他を分割して出力)の場合、[請求書区分]=3(その他)のレコードを複写登録
@@ -730,7 +730,7 @@ SQL;
      */
     public function updateWork_ForKickExeTop030(string $createDateTime)
     {
-        //SQL構築([請求書区分]=2(仕入分)の場合、同一の[請求先企業CD]について、[処理対象ﾌﾗｸﾞ]を立てる)
+        //SQL構築([請求書区分]=2(仕入分)の場合、同一の[請求先企業CD][請求先店舗CD]について、[処理対象ﾌﾗｸﾞ]を立てる)
         $sql = <<<SQL
 UPDATE [WO_FC請求処理2023] SET
  [処理対象ﾌﾗｸﾞ] = 1
@@ -743,7 +743,7 @@ UPDATE [WO_FC請求処理2023] SET
  AND [WO_FC請求処理2023].[作成日時] = TMP.[作成日時]
  AND [WO_FC請求処理2023].[AspitID] = TMP.[AspitID]
  AND [WO_FC請求処理2023].[請求先企業CD] = TMP.[請求先企業CD]
- AND [WO_FC請求処理2023].[請求先店舗CD] = TMP.[店舗CD]
+ AND [WO_FC請求処理2023].[請求先店舗CD] = TMP.[請求先店舗CD]
 )
 SQL;
         //プリペアドステートメント

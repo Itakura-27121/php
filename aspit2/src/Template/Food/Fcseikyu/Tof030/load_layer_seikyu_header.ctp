@@ -161,6 +161,7 @@ $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税�
         </div>
         <input type="hidden" name="createDateTime" value="<?= h($headerData['作成日時']) ?>"/>
         <input type="hidden" name="headerRowNumber" value="<?= h($headerData['行番号']) ?>"/>
+        <input type="hidden" id="seikyuUnit" value="<?= $headerData['請求書出力単位'] ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

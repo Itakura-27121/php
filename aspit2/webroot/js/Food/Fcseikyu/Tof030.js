@@ -597,13 +597,14 @@ function as_wait_kickExeTop030(json) {
                      * @property {string} row.kigyo
                      */
                     const $table = $("<table id='resultTable' class='detail-table'>");
-                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
                     const $tbody = $("<tbody>");
                     json.resultList.forEach((row) => {
                         const $tr = $("<tr>");
                         $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
                         $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
                         $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
+                        $tr.append($("<td class='tenpo-name'>").text(row.kigyo));
                         $tbody.append($tr);
                     });
                     $table.append($tbody);
@@ -684,13 +685,14 @@ function as_updateToConfirmed(vData) {
                      * @property {string} row.kigyo
                      */
                     const $table = $("<table id='resultTable' class='detail-table'>");
-                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
                     const $tbody = $("<tbody>");
                     json.resultList.forEach((row) => {
                         const $tr = $("<tr>");
                         $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
                         $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
                         $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
+                        $tr.append($("<td class='tenpo-name'>").text(row.tenpo));
                         $tbody.append($tr);
                     });
                     $table.append($tbody);
@@ -986,7 +988,10 @@ function as_updateSeikyuDetail(vData) {
                     //請求金額・日付・店舗名称・明細区分名称を更新
                     $tr.find("td.seikyu-kingaku > span.link-text").text(aspit.numberFormat(json.kingaku));
                     $tr.find("td.target-date").text(json.targetDate);
-                    $tr.find("td.tenpo-name").text(json.tenpoName);
+                    //請求書出力単位が企業単位の場合のみ
+                    if ($("#seikyuUnit").val() == 0) {
+                        $tr.find("td.tenpo-name").text(json.tenpoName);
+                    }
                     $tr.find("td.meisai-kubun").text(json.meisaiKubunName);
                 } else {
                     //行追加
@@ -997,8 +1002,10 @@ function as_updateSeikyuDetail(vData) {
                     $tr.append($("<td class='seikyu-kingaku'>").append($("<span class='link-text' data-row-number='" + json.rowNumber + "'>").text(aspit.numberFormat(json.kingaku))));
                     //日付
                     $tr.append($("<td class='target-date'>").text(json.targetDate));
-                    //店舗名称
-                    $tr.append($("<td class='tenpo-name'>").text(json.tenpoName));
+                    //請求書出力単位が企業単位の場合のみ
+                    if ($("#seikyuUnit").val() == 0) {
+                        $tr.append($("<td class='tenpo-name'>").text(json.tenpoName));
+                    }
                     //明細区分名称
                     $tr.append($("<td class='meisai-kubun'>").text(json.meisaiKubunName));
                     //税率区分名称
