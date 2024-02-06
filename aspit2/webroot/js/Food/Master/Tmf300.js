@@ -288,6 +288,9 @@ function asToggleSearchBlock(vFlg) {
 //        }
 //    } else {
     aspit.toggleSearchBlock(vFlg);
+    if ($("#detailTable_loadMeisai").length) {
+        FixedMidashi.create();
+    }
 //    }
 }
 
@@ -566,6 +569,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            FixedMidashi.create();
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //TODO: 必要ならば、コマンドボタンを表示

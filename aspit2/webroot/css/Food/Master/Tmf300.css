@@ -48,6 +48,23 @@
     width: 400px;
 }
 
+#menuCodeRangeArea input {
+    width: 140px;
+}
+
+#menuCodeList {
+    width: 140px;
+    height: 75px;
+}
+
+#menuName {
+    width: 450px;
+}
+
+#menuNameNew {
+    width: 450px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
@@ -57,40 +74,117 @@
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    /*width: 850px;*/
     /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai td {
+    white-space: nowrap;
 }
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+#detailTable_loadMeisai tbody tr td.gyotai-name {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.menu-code {
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.menu-name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.hanbai-channel {
+    text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.houzaidai {
+    text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.end-day {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.start-day {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.menu-bumon-name {
+    text-align: left;
 }
+
+#detailTable_loadMeisai tbody tr td.hacchu-read-time {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.baika {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.genka {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.genka-rate {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.abc-kubun {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.tax-kubun {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.tax-rate-kubun {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.start-day-new {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.menu-name-new {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.menu-bumon-name-new {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.hacchu-read-time-new {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.baika-new {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.genka-new {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.genka-rate-new {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.abc-kubun-new {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.tax-kubun-new {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.tax-rate-kubun-new {
+    text-align: left;
+}
+
 
 /*endregion*/

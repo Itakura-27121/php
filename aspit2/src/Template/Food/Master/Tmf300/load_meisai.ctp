@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -16,49 +15,124 @@ use App\View\AspitFoodView;
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+$fixedHead = 'rows: 2; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
-        <table id="detailTable_loadMeisai" class="detail-table">
+        <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
+        <table id="detailTable_loadMeisai" class="detail-table" _fixedhead="<?= $fixedHead; ?>">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="menu-code">メニューコード</td>
+                <td class="menu-name">メニュー名称</td>
+                <td class="hanbai-channel">販売チャネル</td>
+                <td class="houzaidai">包材代</td>
+                <td class="end-day">終了日</td>
+                <td class="start-day">開始日</td>
+                <td class="menu-bumon-name">メニュー部門名称</td>
+                <td class="hacchu-read-time">発注リードタイム</td>
+                <td class="baika">売価</td>
+                <td class="genka">原価</td>
+                <td class="genka-rate">原価率</td>
+                <td class="abc-kubun">ABC区分</td>
+                <td class="tax-kubun">消費税区分</td>
+                <td class="tax-rate-kubun">消費税率区分</td>
+                <td class="start-day-new">新開始日</td>
+                <td class="menu-name-new">新メニュー名称</td>
+                <td class="menu-bumon-name-new">新メニュー部門名称</td>
+                <td class="hacchu-read-time-new">新発注リードタイム</td>
+                <td class="baika-new">新売価</td>
+                <td class="genka-new">新原価</td>
+                <td class="genka-rate-new">新原価率</td>
+                <td class="abc-kubun-new">新ABC区分</td>
+                <td class="tax-kubun-new">新消費税区分</td>
+                <td class="tax-rate-kubun-new">新消費税率区分</td>
             </tr>
             </thead>
             <tbody>
+            <tr>
+                <td class="gyotai-name" colspan="2">業態名称</td>
+                <td class="blank" colspan="22"></td>
+            </tr>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span class="link-text">メニューコード</span>
+                    <td class="menu-code">
+                        <span class="link-text" data-menu-cd="<?= h($row['メニューコード']); ?>">メニューコード</span>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="menu-name">
+                        <span class="link-text" data-menu-cd="<?= h($row['メニューコード']); ?>">メニュー名称</span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="hanbai-channel">
+                        <?= h($row['販売チャネルCD']) ?>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="houzaidai">
+                        <?= h($row['包材代']) ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="end-day">
+                        <?= h($row['終了日']) ?>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
+                    <td class="start-day">
+                        <?= h($row['開始日']) ?>
                     </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="menu-bumon-name">
+                        <?= h($row['メニュー部門名称']) ?>
+                    </td>
+                    <td class="hacchu-read-time">
+                        <?= h($row['発注リードタイム']) ?>
+                    </td>
+                    <td class="baika">
+                        <?= h($row['売価']) ?>
+                    </td>
+                    <td class="genka">
+                        <?= h($row['原価']) ?>
+                    </td>
+                    <td class="genka-rate">
+                        <?= h($row['原価率']) ?>
+                    </td>
+                    <td class="abc-kubun">
+                        <?= h($row['ABC区分']) ?>
+                    </td>
+                    <td class="tax-kubun">
+                        <?= h($row['消費税区分']) ?>
+                    </td>
+                    <td class="tax-rate-kubun">
+                        <?= h($row['消費税率区分']) ?>
+                    </td>
+                    <td class="start-day-new">
+                        <?= h($row['新開始日']) ?>
+                    </td>
+                    <td class="menu-name-new">
+                        <?= h($row['新メニュー名称']) ?>
+                    </td>
+                    <td class="menu-bumon-name-new">
+                        <?= h($row['新メニュー部門名称']) ?>
+                    </td>
+                    <td class="hacchu-read-time-new">
+                        <?= h($row['新発注リードタイム']) ?>
+                    </td>
+                    <td class="baika-new">
+                        <?= h($row['新売価']) ?>
+                    </td>
+                    <td class="genka-new">
+                        <?= h($row['新原価']) ?>
+                    </td>
+                    <td class="genka-rate-new">
+                        <?= h($row['新原価率']) ?>
+                    </td>
+                    <td class="abc-kubun-new">
+                        <?= h($row['新ABC区分']) ?>
+                    </td>
+                    <td class="tax-kubun-new">
+                        <?= h($row['新消費税区分']) ?>
+                    </td>
+                    <td class="tax-rate-kubun-new">
+                        <?= h($row['新消費税率区分']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
