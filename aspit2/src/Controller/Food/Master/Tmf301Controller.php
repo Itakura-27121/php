@@ -106,6 +106,8 @@ class Tmf301Controller extends BaseAspitMasterController
 
     /**
      * メニュー詳細初期表示画面初期表示。
+     * 他画面からの遷移時に受け取るパラメータは以下の通り。
+     * ・mode                         ：処理モード
      *
      * URL:/ASPIT_BASE/food/master/tmf301/index で呼ばれる。
      */
@@ -114,6 +116,20 @@ class Tmf301Controller extends BaseAspitMasterController
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('メニュー詳細初期表示画面初期表示');
         $this->logger->debug('Tmf301Controller->index：メニュー詳細初期表示画面初期表示');
+
+        /*--------------------------------------------------------------------------------
+         * ■ 引継値の取得
+         *--------------------------------------------------------------------------------*/
+        $requestData = $this->request->getData();
+        $requestData += [
+            'mode' => '',
+        ];
+
+        if (!$requestData['mode']) {
+            $this->logger->error('Tmf301Controller->index：メニュー詳細初期表示画面初期表示エラー');
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage(CODE_SQL_DUPLICATE_KEY));
+        }
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -148,6 +164,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
+            $this->addJsStringParameter('mode', $requestData['mode']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug

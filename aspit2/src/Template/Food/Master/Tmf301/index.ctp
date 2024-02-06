@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -22,6 +21,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var string        $mode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -29,12 +29,14 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandCopyRecord" class="text-button command-button">複写登録</li>
-<li id="commandDeleteCheck" class="text-button command-button">削除確認</li>
-<li id="commandNext" class="text-button command-button">次へ</li>
-<li id="commandBackChange" class="text-button command-button">入力内容の<br>修正</li>
+<!-- TODO 処理に応じて.removeClass("display-none")する　-->
+<li id="commandShowCopy" class="text-button command-button display-none">複写登録</li>
+<li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
+<li id="commandLoadConfirm" class="text-button command-button display-none">次へ</li>
+<li id="commandBackChange" class="text-button command-button display-none">入力内容の<br>修正</li>
 <li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
-<li id="commandBack" class="text-button command-button">戻る</li>
+<li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
+<li id="commandBack" class="text-button command-button display-none">戻る</li>
 <li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
 <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
@@ -66,42 +68,7 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-            </td>
-        </tr>
+
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
@@ -173,6 +140,3 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-
-
-

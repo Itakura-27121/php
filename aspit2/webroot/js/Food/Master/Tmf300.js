@@ -26,6 +26,7 @@
  * @property {Object} pageLimit
  *
  * @typedef {Object} openTmf301Form
+ * @property {Object} mode
  */
 
 //DateObj
@@ -34,7 +35,7 @@ let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 
 // ポップアップウィンドウ
-var windowTmf301;
+let windowTmf301;
 
 //region 共通定義の上書き関数
 
@@ -59,17 +60,9 @@ function afOnloadOnce() { // jshint ignore:line
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
 
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
+            case "commandShowInsert":
+                //新規登録
+                openWindowTmf301();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -622,12 +615,19 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * @param obj 新規登録押下時はNULL、リンク押下時は押下リンクオブジェクト
  */
 function openWindowTmf301(obj) {
+    //TODO: 新規登録・リンク押下時それぞれの場合に必要なパラメータを設定
     if (windowTmf301 != null && !windowTmf301.closed) {
         windowTmf301.close();
     }
     windowTmf301 = aspit.openWindow(URL_BLANK, "windowTmf301", 1250, 550);
     openTmf301Form.reset();
-
+    if (obj) {
+        //参照画面：処理モード＝showRefer
+        openTmf301Form.mode.value = "showRefer";
+    } else {
+        //新規登録：処理モード＝showInsert
+        openTmf301Form.mode.value = "showInsert";
+    }
     openTmf301Form.submit();
 }
 
