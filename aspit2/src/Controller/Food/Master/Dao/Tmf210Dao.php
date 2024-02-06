@@ -59,7 +59,7 @@ class Tmf210Dao extends BaseAspitFoodDao
      * - 更新時：[M_業者企業食材].[業者CD]
      *
      * @param array $requestData リクエストデータ
-     * @return string 該当食材の企業CD
+     * @return string 食材の仕入先CD
      * @throws AspitDatabaseException DBエラー発生時。
      */
     public function selectShiiresakiCodeByShokuzaiId(array $requestData): string
