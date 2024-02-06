@@ -102,7 +102,7 @@
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.houzaidai {
+#detailTable_loadMeisai tbody tr td.packing-material-fee {
     text-align: right;
 }
 
@@ -118,7 +118,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.hacchu-read-time {
+#detailTable_loadMeisai tbody tr td.hacchu-lead-time {
     text-align: right;
 }
 
@@ -158,7 +158,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.hacchu-read-time-new {
+#detailTable_loadMeisai tbody tr td.hacchu-lead-time-new {
     text-align: right;
 }
 

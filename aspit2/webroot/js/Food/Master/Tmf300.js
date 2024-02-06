@@ -274,7 +274,7 @@ function asToggleSearchBlock(vFlg) {
  * コード・指定方法の変更時処理。
  */
 function asChangeMenuCodeMethod() {
-    const $menyuCodeRangeArea = $("#menyuCodeRangeArea");
+    const $menuCodeRangeArea = $("#menuCodeRangeArea");
     const $menuCodeListArea = $("#menuCodeListArea");
     switch ($(searchForm.menuCodeMethod).filter(":checked").val()) {
         case "1":
@@ -284,14 +284,14 @@ function asChangeMenuCodeMethod() {
             $(searchForm.menuCodeTo).prop("disabled", true);
             $(searchForm.menuCodeList).prop("disabled", true);
             $menuCodeListArea.hide();
-            $menyuCodeRangeArea.show();
+            $menuCodeRangeArea.show();
             break;
         case "2":
             //複数指定
             $(searchForm.menuCodeFrom).prop("disabled", true);
             $(searchForm.menuCodeTo).prop("disabled", true);
             $(searchForm.menuCodeList).prop("disabled", false);
-            $menyuCodeRangeArea.hide();
+            $menuCodeRangeArea.hide();
             $menuCodeListArea.show();
             break;
         case "4":
@@ -300,7 +300,7 @@ function asChangeMenuCodeMethod() {
             $(searchForm.menuCodeTo).prop("disabled", false);
             $(searchForm.menuCodeList).prop("disabled", true);
             $menuCodeListArea.hide();
-            $menyuCodeRangeArea.show();
+            $menuCodeRangeArea.show();
             break;
     }
 }

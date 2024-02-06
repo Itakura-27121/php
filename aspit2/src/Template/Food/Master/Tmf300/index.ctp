@@ -25,6 +25,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
+ * @var array         $searchFormData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -90,8 +91,8 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 基準日
             </td>
             <td class="cell-criteria-field">
-                <!-- TODO $minYear・$maxYear作成後に変換-->
-                <?= $this->AspitFood->nengappi('baseDate', 0, 5000, '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <?= $this->AspitFood->nengappi('baseDate', h($searchFormData['minYear']), h($searchFormData['maxYear']),
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
             </td>
         </tr>
         <tr>
@@ -109,13 +110,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 メニュー分類1
             </td>
             <td>
-                <?= $this->AspitFood->select('menuBunrui1', [], ['class' => 'width-full', 'multiple' => true]) ?>
+                <?= $this->AspitFood->select('menuCategory_1', $settingList['menuCategoryList_1'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
             </td>
             <td class="criteria-cell-label">
                 メニュー分類2
             </td>
             <td>
-                <?= $this->AspitFood->select('menuBunrui2', [], ['class' => 'width-full', 'multiple' => true]) ?>
+                <?= $this->AspitFood->select('menuCategory_2', $settingList['menuCategoryList_2'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
             </td>
         </tr>
         <tr>
@@ -125,7 +126,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <td colspan="3">
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="menyuCodeRangeArea">
+                    <div id="menuCodeRangeArea">
                         <?= $this->AspitFood->text('menuCodeFrom', 14, ['class' => 'alphabet']); ?>
                         ～
                         <?= $this->AspitFood->text('menuCodeTo', 14, ['class' => 'alphabet']); ?>
@@ -146,7 +147,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <td colspan="3">
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="menyuNameRangeArea">
+                    <div id="menuNameRangeArea">
                         <?= $this->AspitFood->text('menuName', 50, ['class' => 'alphabet']); ?>
                     </div>
                     <div id="protoCodeMethodArea">
@@ -162,7 +163,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <td colspan="3">
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="menyuNameNewRangeArea">
+                    <div id="menuNameNewRangeArea">
                         <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'alphabet']); ?>
                     </div>
                     <div id="protoCodeMethodArea">
