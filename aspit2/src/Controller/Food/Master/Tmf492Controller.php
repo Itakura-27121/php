@@ -74,12 +74,16 @@ class Tmf492Controller extends BaseAspitMasterController
             //表示制御用の設定リスト取得
             $settingList = $dao->selectDisplaySetting('download');
 
-            //店舗毎単価ダウンロードボタン表示有無の取得
-            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
-            $PerTenpoDlSetting = $settingList['店舗毎単価項目設定'] > 0;
-
             // 帳合先専用ﾓｼﾞｭｰﾙ判定
             $isChoai = $this->isChoai();
+
+            //店舗毎単価ダウンロードボタン表示有無の取得
+            $isDisplayPerTenpoDownloadButton = false;
+            if ($isChoai) {
+                // 帳合ﾓｼﾞｭｰﾙの場合、帳合仕入先は受注仕入先ではないため、M_企業仕入先の設定は確認しない
+                $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+            }
+            $PerTenpoDlSetting = $settingList['店舗毎単価項目設定'] > 0;
 
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
