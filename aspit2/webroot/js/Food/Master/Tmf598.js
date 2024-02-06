@@ -885,7 +885,7 @@ function asChangeWorkDaysFrom(vRangeNum) {
         return false;
     }
     //ひとつ前の範囲の所定労働日数Toの表示値を変更
-    if (vRangeNum !== 1) {
+    if (vRangeNum > 1) {
         if ($workDaysFrom.val() === "") {
             $workDaysTo.text("");
         } else {
