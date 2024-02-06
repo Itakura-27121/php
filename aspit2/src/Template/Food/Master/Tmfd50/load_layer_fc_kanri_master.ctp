@@ -76,8 +76,8 @@ $kingakuFormat = function ($string): string {
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcKanriMaster', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerFcKanriMaster">
+            <?= $this->AspitFood->hidden('fcKanri2023RegisterFlg', ['val' => $fcKanriList['FC管理2023登録済フラグ']]); ?>
             <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
-                <!--TODO js-->
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
             <table id="criteriaTable_loadLayerFcKanriMaster" class="criteria-table">
@@ -672,7 +672,7 @@ $kingakuFormat = function ($string): string {
                             <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['請求区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => $row['発生区分']]); ?>
+                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'class' => "occur-unit", 'val' => $row['発生区分']]); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['明細区分']]); ?>

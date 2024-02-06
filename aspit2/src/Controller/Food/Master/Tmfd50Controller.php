@@ -254,10 +254,8 @@ class Tmfd50Controller extends BaseAspitMasterController
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //M_FC管理2023_店舗単位 更新
-                //TODO 「0:企業設定を使用する」の場合、非活性項目※１,２は更新対象外とする
                 $rowCount = $dao->updateFCKanriFcTenpoConfig($requestData, $updateDateTime);
                 //M_FC個別請求設定2023_店舗単位 更新
-                //TODO 「0:企業設定を使用する」の場合、非活性項目※３は更新対象外とする
                 $dao->updateFCSeikyuSettingFcTenpoConfig($requestData, $updateDateTime);
                 return $rowCount;
             }, $dao->getConnectionNo());
