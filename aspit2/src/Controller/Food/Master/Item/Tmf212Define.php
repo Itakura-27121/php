@@ -13,6 +13,7 @@ namespace App\Controller\Food\Master\Item;
  *
  * @category Item
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf212Define
 {
@@ -25,10 +26,14 @@ class Tmf212Define
     const SETTING_ADD = '10';
     /** キャンセル */
     const SETTING_CANCEL = '11';
+    /** 追加不可 */
+    const SETTING_UNABLE_ADD = '19';
     /** 削除 */
     const SETTING_DELETE = '20';
     /** 削除可能 */
     const SETTING_DELETABLE = '21';
+    /** 編集不可 */
+    const SETTING_UNABLE_EDIT = '29';
     //endregion
 
     /**
@@ -43,9 +48,27 @@ class Tmf212Define
             case Tmf212Define::SETTING_EXISTS:
             case Tmf212Define::SETTING_CANCEL:
             case Tmf212Define::SETTING_DELETABLE:
+            case Tmf212Define::SETTING_UNABLE_EDIT:
                 return true;
             default:
                 return false;
+        }
+    }
+
+    /**
+     * 行ごとの設定区分により編集可能の判定を行う
+     *
+     * @param string $settingKubun 設定区分
+     * @return bool 編集可能の場合true
+     */
+    public static function isEditableRow(string $settingKubun): bool
+    {
+        switch ($settingKubun) {
+            case Tmf212Define::SETTING_UNABLE_ADD:
+            case Tmf212Define::SETTING_UNABLE_EDIT:
+                return false;
+            default:
+                return true;
         }
     }
 

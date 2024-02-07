@@ -18,11 +18,12 @@ use App\View\AspitFoodView;
  * @var bool          $isInputPhase
  * @var PagingItem    $pagingData
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
-$groupColspan = $isUpdateMode ? 11 : 7;
+$groupColspan = $isUpdateMode ? 12 : 8;
 
 ?>
 
@@ -50,6 +51,7 @@ $groupColspan = $isUpdateMode ? 11 : 7;
                 <td class="td-setting" rowspan="2">設定</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
+                <td class="td-choai-name" rowspan="2">帳合先名</td>
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日</td>
                 <td class="td-tanka" colspan="<?= h($colspan) ?>">本部単価</td>
                 <td class="td-date" colspan="<?= h($colspan) ?>" rowspan="2">新単価開始日</td>
@@ -71,6 +73,7 @@ $groupColspan = $isUpdateMode ? 11 : 7;
                     <?php
                     $rowPrefix = $row['行番号'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
+                    $isEditableRow = Tmf212Define::isEditableRow($row['設定区分']);
                     //企業情報が未設定の場合、企業情報を空欄にしたり業者情報との差異判定をする
                     $isExistsKigyo = $isUpdateMode && $row['企業適用開始日'] !== '';
                     //新単価開始日が未設定の場合、新単価を空欄にする
@@ -85,13 +88,18 @@ $groupColspan = $isUpdateMode ? 11 : 7;
                     <?php /* load_meisai と構成を合わせる */ ?>
                     <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            無
+                            <?php if ($isEditableRow): ?>
+                                無
+                            <?php endif; ?>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
                         </td>
                         <td class="td-tenpo-name" rowspan="2">
-                            <span><?= h($row['店舗名称']) ?></span>
+                            <span><?= h($row['店舗名']) ?></span>
+                        </td>
+                        <td class="td-choai-name" rowspan="2">
+                            <span><?= h($row['帳合先名']) ?></span>
                         </td>
                         <td class="td-date-confirm"></td>
                         <?php if ($isUpdateMode): ?>
@@ -126,7 +134,9 @@ $groupColspan = $isUpdateMode ? 11 : 7;
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
-                            有
+                            <?php if ($isEditableRow): ?>
+                                有
+                            <?php endif; ?>
                             <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
@@ -134,6 +144,9 @@ $groupColspan = $isUpdateMode ? 11 : 7;
                         </td>
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
+                        </td>
+                        <td class="td-choai-name" rowspan="2">
+                            <span><?= h($row['帳合先名']) ?></span>
                         </td>
                         <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用開始日'] !== $row['企業適用開始日'], $isExistsKigyo)) ?>">
                             <span><?= h(Tmf212Define::getFormatDate($row['業者適用開始日'], DateTimeUtility::DATE_JP)) ?></span>

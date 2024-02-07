@@ -29,12 +29,13 @@ use App\Controller\Food\Master\Dao\Tmf212Dao;
  *
  * @category Controller
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf212Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.6.20';
+    const REVISION = '24.2.6';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -95,6 +96,7 @@ class Tmf212Controller extends BaseAspitMasterController
                 'kigyoCode'              => '0',
                 'applyStartDate'         => date_create_immutable()->format(DateTimeUtility::DATE),
                 'applyEndDate'           => '',
+                'isChoai'                => $this->isChoai(),
             ];
             // Tmf210の処理フェーズを引き回す
             $isUpdateMode = $this->isUpdateMode($requestData);
@@ -290,11 +292,16 @@ class Tmf212Controller extends BaseAspitMasterController
      * ・以下のパラメータよりモードを確定する。
      *     - shoriMode：TMF210より引継ぎ
      *
+     * ・帳合仕入先ユーザの場合、更新モード固定。
+     *
      * @param array $requestData 引継ぎ値
      * @return bool 更新系の処理モードの場合true
      */
     private function isUpdateMode(array $requestData): bool
     {
+        if ($requestData['isChoai']) {
+            return true;
+        }
         switch ($requestData['shoriMode']) {
             case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
             case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
@@ -315,11 +322,16 @@ class Tmf212Controller extends BaseAspitMasterController
      * ・以下のパラメータよりフェーズを確定する。
      *     - shoriPhase：TMF210より引継ぎ
      *
+     * ・帳合仕入先ユーザの場合、入力フェーズ固定。
+     *
      * @param array $requestData 引継ぎ値
      * @return bool 入力フェーズの場合true
      */
     private function isInputPhase(array $requestData): bool
     {
+        if ($requestData['isChoai']) {
+            return true;
+        }
         switch ($requestData['shoriPhase']) {
             case ShoriPhase::INPUT_PHASE:
                 return true;
