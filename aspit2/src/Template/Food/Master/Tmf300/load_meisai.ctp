@@ -67,7 +67,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             ?>
             <?php foreach ($groupList as $groupRow): ?>
                 <tr>
-                    <td class="gyotai-name">業態名称</td>
+                    <td class="gyotai-name"><?= h($groupRow[0]['業態名称']); ?></td>
                     <?php foreach (range(1, 23) as $idx): ?>
                         <td class="blank"></td>
                     <?php endforeach; ?>
@@ -75,10 +75,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <?php foreach ($groupRow as $row): ?>
                     <tr>
                         <td class="menu-code">
-                            <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニューコード</span>
+                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"><?= h($row['メニューCD']); ?></span>
                         </td>
                         <td class="menu-name">
-                            <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニュー名称</span>
+                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"><?= h($row['メニュー名称']); ?></span>
                         </td>
                         <td class="sale-channel">
                             <?= h($row['販売チャネル']) ?>

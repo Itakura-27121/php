@@ -133,18 +133,15 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setCalenderCallChangeEvent();
     // 基準日
     baseDate = aspit.getDateObj("baseDate", "基準日");
-    baseDate.minYear = 0;
-    baseDate.maxYear = 5000;
-    //TODO:　コントローラー実装後変更
-    // baseDate.minYear = MIN_YEAR;
-    // baseDate.maxYear = MAX_YEAR;
-    
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
 
     //業態セレクト用
-    let gyotaiCriteriaFactory = function () {
+    const gyotaiCriteriaFactory = function () {
         return {};
     };
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "0", false, [{
@@ -414,7 +411,7 @@ function afValidate_loadMeisai() {
                         aspit.setFocus($menuCodeList);
                         return false;
                     }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
+                    if (!aspit.isValidMaxLength(xTempValue, 14)) {
                         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角14文字"));
                         aspit.setFocus($menuCodeList);
                         return false;
@@ -539,16 +536,16 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * 新規作成ボタン・リンク押下時、メニューマスタ詳細をポップアップ起動する処理。
  *
- * @param obj 新規登録押下時はNULL、リンク押下時は押下リンクオブジェクト(menuCd:選択メニューコード)
+ * @param menuCd 新規登録押下時はNULL、リンク押下時は選択メニューコード
  */
-function openWindowTmf301(obj) {
+function openWindowTmf301(menuCd) {
     //TODO: 新規登録・リンク押下時それぞれの場合に必要なパラメータを設定
     if (windowTmf301 != null && !windowTmf301.closed) {
         windowTmf301.close();
     }
     windowTmf301 = aspit.openWindow(URL_BLANK, "windowTmf301", 1250, 550);
     openTmf301Form.reset();
-    if (obj) {
+    if (menuCd) {
         //参照画面：処理モード＝showRefer
         openTmf301Form.mode.value = "showRefer";
     } else {
