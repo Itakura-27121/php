@@ -119,7 +119,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT M_業者企業食材.業者食材CD AS 仕入先食材CD
+SELECT M_業者企業食材.業者CD AS 仕入先CD
+       ,M_業者企業食材.業者食材CD AS 仕入先食材CD
        ,M_業者企業食材.企業CD AS 企業CD
        ,M_企業.企業略称 AS 企業名称
        ,M_業者企業食材.企業食材CD AS 企業食材CD

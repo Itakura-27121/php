@@ -37,6 +37,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）追加作業 by 村山
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 
 //ｶﾅ自動入力
@@ -216,5 +217,5 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->hidden('workTodayDate', ['value' => date_create_immutable('today')->format(DateTimeUtility::DATE)]) ?>
-<?= $this->AspitFood->hidden('workComCode', ['id' => 'workComCode', 'value' => $this->getAspitSession()->workComCode()]) ?>
+<?= $this->AspitFood->hidden('workComCode', ['id' => 'workComCode', 'value' => $requestData['workShiiresakiCode']]) ?>
 <?= $this->AspitFood->hidden('hideCommandConfirmSetting', ['id' => 'hideCommandConfirmSetting', 'value' => $hideCommandConfirmSetting]) ?>

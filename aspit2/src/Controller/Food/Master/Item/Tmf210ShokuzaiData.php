@@ -35,6 +35,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf210ShokuzaiData
 {
@@ -96,6 +97,7 @@ class Tmf210ShokuzaiData
                 throw new AspitArgumentException($requestData['shoriMode']);
         }
         $instance->shokuzaiData = self::getDefaultShokuzaiData();
+        $instance->shokuzaiData['shiiresakiCode'] = $requestData['workShiiresakiCode'];
         if ($instance->shoriMode === ShokuzaiMasterShoriMode::INSERT) {
             //仕入先食材一覧からの新規登録の場合、引継企業CDがあれば初期値に設定
             $instance->shokuzaiData['kigyoCode'] = $requestData['selectedKigyoCode']; //企業CD
@@ -167,6 +169,7 @@ class Tmf210ShokuzaiData
                 throw new AspitArgumentException($requestData['shoriMode']);
         }
         $instance->shokuzaiData = self::getDefaultShokuzaiData();
+        $instance->shokuzaiData['shiiresakiCode'] = $requestData['workShiiresakiCode'];
         $instance->shokuzaiData['kigyoCode'] = $softMeritData['企業CD'];
         $instance->shokuzaiData['kigyoShokuzaiCode'] = $softMeritData['企業食材CD'];
         $instance->shokuzaiData['kigyoShokuzaiName'] = $instance->shokuzaiData['shiiresakiShokuzaiName'] = $softMeritData['企業食材名称'];
@@ -979,6 +982,7 @@ class Tmf210ShokuzaiData
     static function getDefaultShokuzaiData(): array
     {
         $result = [
+            'shiiresakiCode'                          => '',
             'shiiresakiShokuzaiCode'                  => '',
             'shiiresakiShokuzaiCodeOriginal'          => '',
             'kigyoCode'                               => '',
@@ -1102,6 +1106,7 @@ class Tmf210ShokuzaiData
     static function getShokuzaiDataByRecordData(array $recordData): array
     {
         $result = [
+            'shiiresakiCode'                          => $recordData['仕入先CD'],
             'shiiresakiShokuzaiCode'                  => $recordData['仕入先食材CD'],
             'shiiresakiShokuzaiCodeOriginal'          => $recordData['仕入先食材CD'],
             'kigyoCode'                               => $recordData['企業CD'],

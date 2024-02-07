@@ -305,7 +305,7 @@ class Tmf210Controller extends BaseAspitMasterController
             $dao = new Tmf210Dao($this);
             //・共通設定の取得（コントロールマスタ・仕入先マスタ）
             $controlMaster = $dao->selectControlMaster();
-            $shiiresakiMaster = $dao->selectShiiresakiMaster($this->getWorkComCode());
+            $shiiresakiMaster = $dao->selectShiiresakiMaster($requestData['workShiiresakiCode']);
 
             //・企業CDの判断
             if ($requestData['commandId'] === '') {
@@ -327,8 +327,8 @@ class Tmf210Controller extends BaseAspitMasterController
             }
 
             //・企業-仕入先単位のマスタ設定の取得（登録ルールマスタ、その他マスタ）
-            $shokuzaiRuleMaster = $dao->selectShokuzaiRuleMaster($kigyoCode, $this->getWorkComCode());
-            $otherMaster = $dao->selectOtherMaster($kigyoCode, $this->getWorkComCode());
+            $shokuzaiRuleMaster = $dao->selectShokuzaiRuleMaster($kigyoCode, $requestData['workShiiresakiCode']);
+            $otherMaster = $dao->selectOtherMaster($kigyoCode, $requestData['workShiiresakiCode']);
 
             //・処理モードによる画面の進捗フェーズの判断
             switch ($requestData['shoriMode']) {
@@ -406,7 +406,7 @@ class Tmf210Controller extends BaseAspitMasterController
                         throw new AspitException($this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "大分類"));
                     }
                     $shokuzaiData['中分類名称'] = $dao->selectChubunruiName($shokuzaiData['企業CD'], $shokuzaiData['大分類CD'], $shokuzaiData['中分類CD']);
-                    $shokuzaiData['配送ﾊﾟﾀｰﾝ名称'] = $dao->selectDeliveryPatternName($shokuzaiData['企業CD'], $this->getAspitSession()->workComCode(), $shokuzaiData['配送ﾊﾟﾀｰﾝCD']);
+                    $shokuzaiData['配送ﾊﾟﾀｰﾝ名称'] = $dao->selectDeliveryPatternName($shokuzaiData['企業CD'], $shokuzaiData['仕入先CD'], $shokuzaiData['配送ﾊﾟﾀｰﾝCD']);
 
                     $shokuzaiData['添付ﾌｧｲﾙ名称1'] = $dao->selectAttachmentFileName($shokuzaiData['添付ﾌｧｲﾙID1']);
                     $shokuzaiData['添付ﾌｧｲﾙ名称2'] = $dao->selectAttachmentFileName($shokuzaiData['添付ﾌｧｲﾙID2']);
