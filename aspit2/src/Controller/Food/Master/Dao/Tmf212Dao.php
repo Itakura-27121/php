@@ -236,26 +236,37 @@ SELECT
     ,[M_店舗].[地区CD]
     ,[M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD]
     ,[M_仕入先].[仕入先名称] AS [帳合先名]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
-          CASE WHEN :isInputPhase_10 = 1 THEN
-               CASE WHEN :isChoai_10 = 0 THEN
-                    CASE WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
-                         WHEN ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') = '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
-                         ELSE {$def(Tmf212Define::SETTING_EXISTS)} END
-                    ELSE {$def(Tmf212Define::SETTING_EXISTS)} END
-               ELSE CASE WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
-                         ELSE {$def(Tmf212Define::SETTING_EXISTS)} END
-               END
-          ELSE CASE WHEN :isInputPhase_11 = 1 THEN
-                    CASE WHEN :isChoai_11 = 0 THEN
-                         CASE WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
-                              ELSE {$def(Tmf212Define::SETTING_ADD)} END
-                         ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
-                    ELSE CASE WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
-                              ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
+    ,CASE
+     WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
+     WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
+          CASE
+          WHEN :isInputPhase_10 = 1 THEN
+               CASE
+               WHEN :isChoai_10 = 0 THEN
+                    CASE
+                    WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
+                    WHEN ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') = '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
+                    ELSE {$def(Tmf212Define::SETTING_EXISTS)}
                     END
-          END AS [設定区分]
+               ELSE {$def(Tmf212Define::SETTING_EXISTS)}
+               END
+          WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
+          ELSE {$def(Tmf212Define::SETTING_EXISTS)}
+          END
+     ELSE CASE
+          WHEN :isInputPhase_11 = 1 THEN
+               CASE
+               WHEN :isChoai_11 = 0 THEN
+                    CASE
+                    WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
+                    ELSE {$def(Tmf212Define::SETTING_ADD)}
+                    END
+               ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)}
+               END
+          WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
+          ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)}
+          END
+     END AS [設定区分]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用開始日]
           ELSE :applyStartDate END AS [業者適用開始日]
@@ -328,8 +339,8 @@ SQL;
         $parameterInfoList->addIntValue('shokuzaiId_00', $criteria['shokuzaiId']);
         $parameterInfoList->addIntValue('isInputPhase_10', ($isInputPhase ? 1 : 0));
         $parameterInfoList->addIntValue('isInputPhase_11', ($isInputPhase ? 1 : 0));
-        $parameterInfoList->addIntValue('isChoai_10', ($criteria['isChoai'] === '1' ? 1 : 0));
-        $parameterInfoList->addIntValue('isChoai_11', ($criteria['isChoai'] === '1' ? 1 : 0));
+        $parameterInfoList->addIntValue('isChoai_10', ($criteria['isChoai'] ? 1 : 0));
+        $parameterInfoList->addIntValue('isChoai_11', ($criteria['isChoai'] ? 1 : 0));
         $parameterInfoList->addStrValue('applyStartDate', $criteria['applyStartDate']);
         $parameterInfoList->addStrValue('applyEndDate', $criteria['applyEndDate'] ?: '9999/99/99');
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
@@ -337,11 +348,11 @@ SQL;
         $parameterInfoList->addIntValue('shokuzaiId_21', $criteria['shokuzaiId']);
         $parameterInfoList->addStrValue('createDateTime_20', $criteria['createDateTime_tmf210']);
         $parameterInfoList->addStrValue('aspitId_20', $this->getAspitID());
-        if ($criteria['isChoai'] === '1') {
-            $sql .= <<<PARTS
- AND [業者企業食材_店舗毎].[帳合先CD] = :workComCode
-PARTS;
-            $parameterInfoList->addIntValue('workComCode', $this->getAspitSession()->workComCode());
+
+        // 帳合仕入先ユーザの場合、ログオン仕入先CD（帳合仕入先）で絞り込む
+        if ($criteria['isChoai']) {
+            $sql .= ' AND [業者企業食材_店舗毎].[帳合先CD] = :choaiCode ';
+            $parameterInfoList->addIntValue('choaiCode', $this->getAspitSession()->workComCode());
         }
 
         //---------------------------------------------------------
