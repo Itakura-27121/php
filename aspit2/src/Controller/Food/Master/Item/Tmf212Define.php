@@ -56,6 +56,23 @@ class Tmf212Define
     }
 
     /**
+     * 行ごとの設定区分により編集可能の判定を行う
+     *
+     * @param string $settingKubun 設定区分
+     * @return bool 編集可能の場合true
+     */
+    public static function isEditableRow(string $settingKubun): bool
+    {
+        switch ($settingKubun) {
+            case Tmf212Define::SETTING_UNABLE_ADD:
+            case Tmf212Define::SETTING_UNABLE_EDIT:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    /**
      * 追加ボタン用の設定区分定数を返却する
      *
      * @param string $settingKubun 設定区分

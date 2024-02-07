@@ -73,6 +73,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     <?php
                     $rowPrefix = $row['行番号'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
+                    $isEditableRow = Tmf212Define::isEditableRow($row['設定区分']);
                     //企業情報が未設定の場合、企業情報を空欄にしたり業者情報との差異判定をする
                     $isExistsKigyo = $isUpdateMode && $row['企業適用開始日'] !== '';
                     //新単価開始日が未設定の場合、新単価を空欄にする
@@ -87,8 +88,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     <?php /* load_meisai と構成を合わせる */ ?>
                     <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <?php if ($row['設定区分'] === Tmf212Define::SETTING_UNABLE_ADD): ?>
-                            <?php else: ?>
+                            <?php if ($isEditableRow): ?>
                                 無
                             <?php endif; ?>
                         </td>
@@ -134,8 +134,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
-                            <?php if ($row['設定区分'] === Tmf212Define::SETTING_UNABLE_EDIT): ?>
-                            <?php else: ?>
+                            <?php if ($isEditableRow): ?>
                                 有
                             <?php endif; ?>
                             <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
