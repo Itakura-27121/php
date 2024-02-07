@@ -3,6 +3,7 @@
  * 「店舗毎単価設定（仕入先食材マスタ）」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 
 /*region index用 */
@@ -154,13 +155,13 @@
 }
 
 #detailTable_loadMeisai tbody tr td.td-tenpo-name {
-    width: 200px;
-    min-width: 200px;
+    width: 340px;
+    min-width: 340px;
 }
 
 #detailTable_loadMeisai tbody tr td.td-choai-name {
-    width: 200px;
-    min-width: 200px;
+    width: 340px;
+    min-width: 340px;
 }
 
 /* 明細テーブル - 編集項目 */

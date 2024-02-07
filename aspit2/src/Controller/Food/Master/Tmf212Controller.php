@@ -29,13 +29,13 @@ use App\Controller\Food\Master\Dao\Tmf212Dao;
  *
  * @category Controller
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
- * @version  Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf212Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.2.7';
+    const REVISION = '24.2.6';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion

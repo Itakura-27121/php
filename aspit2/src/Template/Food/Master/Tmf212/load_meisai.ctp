@@ -19,19 +19,17 @@ use App\View\AspitFoodView;
  * @var bool          $isInputPhase
  * @var PagingItem    $pagingData
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 
 // ページネーション部は個々作成
 // $this->AspitPaginator->create 参考
 $pagingPrefix = 'loadMeisai_';
 
-//帳合仕入先フラグ TODO
-$isChoai = $requestData['isChoai'] === '1';
-
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
 $groupColspan = $isUpdateMode ? 13 : 9;
-if ($isChoai) {
+if ($requestData['isChoai']) {
     //帳合仕入先モジュールの場合、「帳合先名」は非表示
     $groupColspan -= 1;
 }
@@ -82,7 +80,7 @@ if ($isChoai) {
                 <td class="td-reflect" rowspan="2">反映</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
-                <?php if (!$isChoai): ?>
+                <?php if (!$requestData['isChoai']): ?>
                     <td class="td-choai-name" rowspan="2">帳合先名</td>
                 <?php endif; ?>
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日
@@ -143,7 +141,7 @@ if ($isChoai) {
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <?php if (!$isChoai): ?>
+                        <?php if (!$requestData['isChoai']): ?>
                             <td class="td-choai-name" rowspan="2">
                                 <span><?= h($row['帳合先名']) ?></span>
                             </td>
@@ -209,7 +207,7 @@ if ($isChoai) {
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <?php if (!$isChoai): ?>
+                        <?php if (!$requestData['isChoai']): ?>
                             <td class="td-choai-name" rowspan="2">
                                 <span><?= h($row['帳合先名']) ?></span>
                             </td>
