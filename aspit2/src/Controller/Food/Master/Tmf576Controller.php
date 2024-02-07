@@ -164,7 +164,7 @@ class Tmf576Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf576', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf576', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf576', 'delete');
-            $this->addJsStringParameter('INIRIAL_MODE', $requestData['mode']);
+            $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -177,6 +177,58 @@ class Tmf576Controller extends BaseAspitMasterController
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
+    }
+
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see BaseAspitFoodController
+     */
+    public function getFCMode(): string
+    {
+        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
+        if ($this->fcMode === NULL) {
+            //TODO: 引数依存の場合
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
+        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
+        //TODO: return FcMode::NORMAL;
+    }
+
+    /**
+     * 抽出店舗区分の返却。
+     *
+     * @return string 抽出店舗区分。
+     * @see BaseAspitFoodController
+     */
+    public function getTenpoKubun(): string
+    {
+        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
+        return TenpoKubun::ALL;
+    }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @return string 閉店基点日。
+     * @see BaseAspitFoodController
+     */
+    public function getBaseDate(): string
+    {
+        if ($this->baseDate === NULL) {
+            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
+            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
+            //$dao = new MKigyoDao($this);
+            //try {
+            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            //} catch (AspitException $e) {
+            //    $this->baseDate = '';
+            //}
+        }
+        return $this->baseDate;
     }
 
     /**
@@ -234,6 +286,22 @@ class Tmf576Controller extends BaseAspitMasterController
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData'));
     }
+
+    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+
+//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
+//    /**
+//     * 企業店舗選択の返却。
+//     *
+//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+//     *
+//     * @return string 企業店舗選択。
+//     * @see BaseAspitFoodController
+//     */
+//    public function getKigyoTenpo(): string
+//    {
+//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+//    }
 
     /**
      * 登録・更新処理。
@@ -317,7 +385,6 @@ class Tmf576Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
-
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
@@ -335,74 +402,6 @@ class Tmf576Controller extends BaseAspitMasterController
         //}
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
-    }
-
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
-
-    /**
-     * FCModeの返却。
-     *
-     * @return string FCMode。
-     * @see BaseAspitFoodController
-     */
-    public function getFCMode(): string
-    {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
-    }
-
-    /**
-     * 抽出店舗区分の返却。
-     *
-     * @return string 抽出店舗区分。
-     * @see BaseAspitFoodController
-     */
-    public function getTenpoKubun(): string
-    {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        return TenpoKubun::ALL;
-    }
-
-    /**
-     * 閉店基点日の返却。
-     *
-     * @return string 閉店基点日。
-     * @see BaseAspitFoodController
-     */
-    public function getBaseDate(): string
-    {
-        if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
-        }
-        return $this->baseDate;
     }
 
     //endregion
