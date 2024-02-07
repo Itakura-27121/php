@@ -53,19 +53,19 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
 <div id="uploadMainArea">
     <table id="detailTable_loadLayerUpload" class="criteria-table">
-        <?php if ($isDisplayPerTenpoDownloadButton): ?>
-            <tr>
-                <td class="criteria-cell-label">ファイル区分</td>
-                <td>
-                    <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
-                </td>
-            </tr>
-        <?php elseif ($isChoai): ?>
+        <?php if ($isChoai): ?>
             <tr>
                 <td class="criteria-cell-label">ファイル区分</td>
                 <td>
                     店舗毎単価
                     <?= $this->AspitFood->hidden('fileKbn', ['val' => 2]); ?>
+                </td>
+            </tr>
+        <?php elseif ($isDisplayPerTenpoDownloadButton): ?>
+            <tr>
+                <td class="criteria-cell-label">ファイル区分</td>
+                <td>
+                    <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
                 </td>
             </tr>
         <?php endif; ?>
@@ -76,6 +76,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
                 <label id="fileNameLabel" class="file-name-label">選択されていません</label>
                 <?= $this->Form->file("uploadFile", ["id" => "uploadFile", "class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+                <?= $this->AspitFood->hidden('isChoai', ['val' => $isChoai]); ?>
             </td>
         </tr>
     </table>

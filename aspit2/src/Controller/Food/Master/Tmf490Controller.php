@@ -728,7 +728,7 @@ MESSAGE
                 //一時ファイルをアップロードフォルダへ移動する
                 move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
                 //ログテーブルへ登録
-                return $dao->insertUploadLog($uploadFilePath, $fileName, $fileKbn);
+                return $dao->insertUploadLog($uploadFilePath, $fileName, $fileKbn, (int)$requestData['isChoai']);
             }, $dao->getConnectionNo());
 
             //・業者食材アップロードバッチを起動： TMP530/TMP530.exe 処理ID
