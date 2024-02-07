@@ -31,10 +31,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             <tr>
                 <td class="menu-code">メニューコード</td>
                 <td class="menu-name">メニュー名称</td>
-                <td class="hanbai-channel">販売チャネル</td>
+                <td class="sale-channel">販売チャネル</td>
                 <td class="packing-material-fee">包材代</td>
-                <td class="end-day">終了日</td>
-                <td class="start-day">開始日</td>
+                <td class="end-date">終了日</td>
+                <td class="start-date">開始日</td>
                 <td class="menu-bumon-name">メニュー部門名称</td>
                 <td class="hacchu-lead-time">発注リードタイム</td>
                 <td class="baika">売価</td>
@@ -43,7 +43,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <td class="abc-kubun">ABC区分</td>
                 <td class="tax-kubun">消費税区分</td>
                 <td class="tax-rate-kubun">消費税率区分</td>
-                <td class="start-day-new">新開始日</td>
+                <td class="start-date-new">新開始日</td>
                 <td class="menu-name-new">新メニュー名称</td>
                 <td class="menu-bumon-name-new">新メニュー部門名称</td>
                 <td class="hacchu-lead-time-new">新発注リードタイム</td>
@@ -80,16 +80,16 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                         <td class="menu-name">
                             <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニュー名称</span>
                         </td>
-                        <td class="hanbai-channel">
-                            <?= h($row['販売チャネルCD']) ?>
+                        <td class="sale-channel">
+                            <?= h($row['販売チャネル']) ?>
                         </td>
                         <td class="packing-material-fee">
                             <?= h($row['包材代']) ?>
                         </td>
-                        <td class="end-day">
+                        <td class="end-date">
                             <?= h($row['終了日']) ?>
                         </td>
-                        <td class="start-day">
+                        <td class="start-date">
                             <?= h($row['開始日']) ?>
                         </td>
                         <td class="menu-bumon-name">
@@ -116,7 +116,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                         <td class="tax-rate-kubun">
                             <?= h($row['消費税率区分']) ?>
                         </td>
-                        <td class="start-day-new">
+                        <td class="start-date-new">
                             <?= h($row['新開始日']) ?>
                         </td>
                         <td class="menu-name-new">

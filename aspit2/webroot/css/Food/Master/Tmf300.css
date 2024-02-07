@@ -98,7 +98,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.hanbai-channel {
+#detailTable_loadMeisai tbody tr td.sale-channel {
     text-align: right;
 }
 
@@ -106,11 +106,11 @@
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.end-day {
+#detailTable_loadMeisai tbody tr td.end-date {
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.start-day {
+#detailTable_loadMeisai tbody tr td.start-date {
     text-align: left;
 }
 
@@ -146,7 +146,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.start-day-new {
+#detailTable_loadMeisai tbody tr td.start-date-new {
     text-align: left;
 }
 
