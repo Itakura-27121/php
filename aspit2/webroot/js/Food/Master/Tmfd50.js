@@ -885,7 +885,7 @@ function asOnChange_seikyuOutputUnit() {
             //改頁条件_店舗
             $pageBreakTenpo.prop("disabled", false);
             //発生単位
-            asSelect_OccurUnit($($seikyuOutputUnit).filter(":checked").val());
+            asSelect_OccurUnit($seikyuOutputUnit.filter(":checked").val());
 
             break;
         case "1":
@@ -911,7 +911,7 @@ function asOnChange_seikyuOutputUnit() {
                         //「日」「月」単位で設定された請求項目のクリア
                         asDelete_KigyoSeikyu();
                         //発生単位
-                        asSelect_OccurUnit($($seikyuOutputUnit).filter(":checked").val());
+                        asSelect_OccurUnit($seikyuOutputUnit.filter(":checked").val());
 
                         return false;
                     } else {
@@ -923,7 +923,7 @@ function asOnChange_seikyuOutputUnit() {
                 }
             });
             //発生単位
-            asSelect_OccurUnit($($seikyuOutputUnit).filter(":checked").val());
+            asSelect_OccurUnit($seikyuOutputUnit.filter(":checked").val());
 
             break;
     }
@@ -957,10 +957,10 @@ function asSelect_OccurUnit(vSeikyuOutputUnit) {
         $("#criteriaTable_loadLayerFcKanriMaster .occur-unit").each(function (index, element) {
             const $element = $(element);
             const xSelectValue = $element.val();
-            $($element).empty();
+            $element.empty();
             //セレクトボックスの値をテンプレートからコピー
-            $("#occurUnitTemplate > option").clone(false).appendTo($($element));
-            $($element).val(xSelectValue);
+            $("#occurUnitTemplate > option").clone(false).appendTo($element);
+            $element.val(xSelectValue);
         });
     } else {
         //店舗単位
@@ -1158,8 +1158,8 @@ function asOnClick_actionSearchBank(vObj) {
  */
 function asOnClick_actionOpenLayerFcTenpoList() {
 
-    const $fcKanri2023RegisterFlg = $("#fcKanri2023RegisterFlg").val();
-    if ($fcKanri2023RegisterFlg === "0") {
+    const xfcKanri2023RegisterFlg = $("#fcKanri2023RegisterFlg").val();
+    if (xfcKanri2023RegisterFlg === "0") {
         alert("先に企業設定を登録してください");
         return;
     }
