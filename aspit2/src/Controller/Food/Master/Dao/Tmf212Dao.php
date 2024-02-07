@@ -191,6 +191,8 @@ SQL;
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria, bool $isInputPhase): int
     {
+        $aspitSession = $this->getAspitSession();
+
         //定数を展開する
         $def = function ($s) {
             return $s;
@@ -357,8 +359,12 @@ SELECT
  WHERE [業者企業食材_店舗毎].[企業CD] = :kigyoCode
 SQL;
         //店舗サブクエリで置換
-        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD',
-            $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []), $sql);
+        if ($criteria['isChoai']) {
+            $subQuery = $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        } else {
+            $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        }
+        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD', $subQuery, $sql);
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime_00', $createDateTime);
@@ -379,7 +385,7 @@ SQL;
         // 帳合仕入先ユーザの場合、ログオン仕入先CD（帳合仕入先）で絞り込む
         if ($criteria['isChoai']) {
             $sql .= ' AND [業者企業食材_店舗毎].[帳合先CD] = :choaiCode ';
-            $parameterInfoList->addIntValue('choaiCode', $this->getAspitSession()->workComCode());
+            $parameterInfoList->addIntValue('choaiCode', $aspitSession->workComCode());
         }
 
         //---------------------------------------------------------
@@ -469,7 +475,11 @@ PARTS;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $this->getAspitSession()->workComCode(), $this->getAspitSession()->workBrcCode());
+        if ($criteria['isChoai']) {
+            $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
+        } else {
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
+        }
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
