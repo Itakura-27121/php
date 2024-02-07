@@ -46,6 +46,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
+ * @version Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
  */
 
 //タイトルの変更
@@ -150,6 +151,9 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
             <td id="hacchuOrNouhinNo" colspan="4">
                 <?php if ($requestMode->isModify() && $variableSettingList['isSoftMeritUseful']): ?>
                     発注書兼納品書No：<?= h($headerData['発注書兼納品書番号'] <> '0' ? $headerData['発注書兼納品書番号'] : ''); ?>
+                <?php endif; ?>
+                <?php if ($requestMode->isModify() && $headerData['発注NO'] <> '0'): ?>
+                    発注No：<?= h($headerData['発注NO']); ?>
                 <?php endif; ?>
             </td>
             <td class="criteria-cell-label old-tax-rate-flag display-none">
@@ -1213,6 +1217,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
     <?= $this->AspitFood->hidden('denpyoNumber', ['val' => $requestMode->denpyoNumber()]); ?>
     <?php /* ▽画面操作で変動することがない固定値 */ ?>
     <?= $this->AspitFood->hidden('hacchuNouhinNumber', ['val' => $headerData['発注書兼納品書番号']]) ?>
+    <?= $this->AspitFood->hidden('hacchuNumber', ['val' => $headerData['発注NO']]) ?>
     <?= $this->AspitFood->hidden('updateDateTime_backup', ['val' => $headerData['更新日付']]) ?>
     <?= $this->AspitFood->hidden('uriageDateLabel', ['val' => $fixedSettingList['replaceUriageDate']]) ?>
     <?= $this->AspitFood->hidden('hiddenMotoDenpyoNumber', ['val' => $requestMode->isReturnOrDiffer() ? $requestMode->motoDenpyoNumber() : $headerData['元企業伝票番号']]) ?>
