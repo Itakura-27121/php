@@ -214,17 +214,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //[所定日数From]変更時
-    $(document).on("change", "[name=workDaysFrom-range2]", function () {
-        asChangeWorkDaysFrom(2);
-    });
-    $(document).on("change", "[name=workDaysFrom-range3]", function () {
-        asChangeWorkDaysFrom(3);
-    });
-    $(document).on("change", "[name=workDaysFrom-range4]", function () {
-        asChangeWorkDaysFrom(4);
-    });
-    $(document).on("change", "[name=workDaysFrom-range5]", function () {
-        asChangeWorkDaysFrom(5);
+    $(document).on("change", "#detailTable_loadLayerPaidHolidayPatternSetting .work-days-from", function () {
+        asChangeWorkDaysFrom($(this).data("rangeNum"));
     });
 
 
@@ -473,7 +464,7 @@ function as_loadLayerPaidHolidayPatternSetting(vData) {
             changeOtherAddDayKubun();
             changeKigyoSettingKubun();
             changeAddPattern();
-            for (let xRangeNum = 2; xRangeNum <= 5; xRangeNum++) {
+            for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
                 asChangeWorkDaysFrom(xRangeNum);
             }
             aspit.openLayer(xLayerLevel);
@@ -894,10 +885,12 @@ function asChangeWorkDaysFrom(vRangeNum) {
         return false;
     }
     //ひとつ前の範囲の所定労働日数Toの表示値を変更
-    if ($workDaysFrom.val() === "") {
-        $workDaysTo.text("");
-    } else {
-        $workDaysTo.text(`${$workDaysFrom.val() - 1}日`);
+    if (vRangeNum > 1) {
+        if ($workDaysFrom.val() === "") {
+            $workDaysTo.text("");
+        } else {
+            $workDaysTo.text(`${$workDaysFrom.val() - 1}日`);
+        }
     }
 }
 
