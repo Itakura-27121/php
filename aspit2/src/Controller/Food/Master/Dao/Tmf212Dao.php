@@ -422,6 +422,7 @@ SQL;
  {$def(Tmf212Define::SETTING_EXISTS)}
 ,{$def(Tmf212Define::SETTING_CANCEL)}
 ,{$def(Tmf212Define::SETTING_DELETABLE)}
+,{$def(Tmf212Define::SETTING_UNABLE_EDIT)}
 )
 PARTS;
                 break;
@@ -431,6 +432,7 @@ PARTS;
  {$def(Tmf212Define::SETTING_NOT_EXISTS)}
 ,{$def(Tmf212Define::SETTING_ADD)}
 ,{$def(Tmf212Define::SETTING_DELETE)}
+,{$def(Tmf212Define::SETTING_UNABLE_ADD)}
 )
 PARTS;
                 break;
