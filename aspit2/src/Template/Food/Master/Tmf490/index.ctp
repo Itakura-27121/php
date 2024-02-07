@@ -377,6 +377,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="shoriMode">
 <input type="hidden" name="selectedKigyoCode">
 <input type="hidden" name="shokuzaiId">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmfk20Form', 'type' => 'post', 'target' => 'windowTmfk20', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm_order/tmfk20/default.asp']); ?>

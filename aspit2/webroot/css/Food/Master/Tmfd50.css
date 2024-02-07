@@ -133,6 +133,11 @@
     margin: 5px auto auto auto;
 }
 
+/*店舗設定ボタン*/
+#actionOpenLayerFcTenpoList {
+    margin-left: 20px;
+}
+
 /*※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します*/
 /*※０％が設定されている場合はロイヤリティの計算は行われません*/
 span.attention-label {

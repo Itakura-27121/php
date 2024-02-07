@@ -823,12 +823,17 @@ MESSAGE
         $downloadCriteriaList = [];
         $uploadLogList = [];
         $isDisplayPerTenpoDownloadButton = false;
+        $isChoai = $this->isChoai();
         try {
 
             //・変数初期化処理
             $dao = new Tmf490Dao($this);
             $settingList = $dao->selectDisplaySetting('view');
-            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+            if ($isChoai) {
+                $isDisplayPerTenpoDownloadButton = true;
+            } else {
+                $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+            }
 
             //[L_ダウンロードログF]のレコード取得
             $this->logger->debug('Tbf200Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');

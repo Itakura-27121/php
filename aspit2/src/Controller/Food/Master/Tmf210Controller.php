@@ -66,11 +66,12 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.10.20 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  * @version  Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）追加作業 by 村山
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.12.4';
+    const REVISION = '24.2.6';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -195,41 +196,47 @@ class Tmf210Controller extends BaseAspitMasterController
             $mainTitleSelect['Insert'] = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
             $subTitleSelect['Insert'] = $title1['ｻﾌﾞﾀｲﾄﾙ'];
 
-            //・必須マスタ存在チェック
-            $criteria = [
-                'kigyoTenpo' => $this->getKigyoTenpo(),
-                'tenpoKubun' => $this->getTenpoKubun(),
-                'baseDate'   => $this->getBaseDate(),
-            ];
-            //-->企業リストの存在チェック
-            switch ($requestData['shoriMode']) {
-                case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
-                case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
-                case ShokuzaiMasterShoriMode::COMPLETE:
-                    $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業');
-                    break;
-                default:
-                    $criteria += [
-                        'hasAuthorityInsertShokuzai' => '1'
-                    ];
-                    $resultMessage = "食材登録ルール設定により、食材の新規登録ができません。";
-            }
-            $selectboxKigyoDao = new SelectboxKigyoDao($this);
-            if (!$selectboxKigyoDao->selectExistList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $resultMessage);
-                //画面固有：Tmf210.js の afOnloadOnce() での判定用
-                $this->set('resultCode', CODE_DB_ERROR);
-                return;
-            }
-            //-->大分類リストの存在チェック
-            $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
-            if (!$selectboxDaibunruiDao->selectExistList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '大分類'));
-                //画面固有：Tmf210.js の afOnloadOnce() での判定用
-                $this->set('resultCode', CODE_DB_ERROR);
-                return;
+            //食材の仕入先CD取得
+            $dao = new Tmf210Dao($this);
+            $requestData['workShiiresakiCode'] = $dao->selectShiiresakiCodeByShokuzaiId($requestData);
+
+            if (!$this->isChoai()) {
+                //・必須マスタ存在チェック
+                $criteria = [
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate(),
+                ];
+                //-->企業リストの存在チェック
+                switch ($requestData['shoriMode']) {
+                    case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
+                    case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
+                    case ShokuzaiMasterShoriMode::COMPLETE:
+                        $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業');
+                        break;
+                    default:
+                        $criteria += [
+                            'hasAuthorityInsertShokuzai' => '1'
+                        ];
+                        $resultMessage = "食材登録ルール設定により、食材の新規登録ができません。";
+                }
+                $selectboxKigyoDao = new SelectboxKigyoDao($this);
+                if (!$selectboxKigyoDao->selectExistList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $resultMessage);
+                    //画面固有：Tmf210.js の afOnloadOnce() での判定用
+                    $this->set('resultCode', CODE_DB_ERROR);
+                    return;
+                }
+                //-->大分類リストの存在チェック
+                $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
+                if (!$selectboxDaibunruiDao->selectExistList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '大分類'));
+                    //画面固有：Tmf210.js の afOnloadOnce() での判定用
+                    $this->set('resultCode', CODE_DB_ERROR);
+                    return;
+                }
             }
 
             //・画面JavaScriptの変数初期化用配列への追加

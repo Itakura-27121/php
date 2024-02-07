@@ -58,7 +58,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //複数項目取得
         return $stmt->selectFirstRow();
     }
@@ -105,7 +105,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -168,9 +168,9 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $patternCode);
-        $stmt->bindDecValue('kigyoSettingKubun', $kigyoSettingKubun);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindIntValue('kigyoSettingKubun', $kigyoSettingKubun);
         //複数項目取得
         return $stmt->selectFirstRow();
     }
@@ -303,23 +303,13 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $rowNumber = 1;
-        while ($rowNumber <= 5) {
-            $stmt->bindDecValue('kigyoCode_' . $rowNumber, $this->getAspitSession()->workComCode());
-            $stmt->bindDecValue('patternCode_' . $rowNumber, $patternCode);
-            $stmt->bindDecValue('kigyoSettingKubun_' . $rowNumber, $kigyoSettingKubun);
-            $rowNumber++;
+        foreach (range(1, 5) as $rangeNum) {
+            $stmt->bindIntValue('kigyoCode_' . $rangeNum, $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('patternCode_' . $rangeNum, $patternCode);
+            $stmt->bindIntValue('kigyoSettingKubun_' . $rangeNum, $kigyoSettingKubun);
         }
         //複数項目取得
         $list = $stmt->selectArrayData();
-        //所定労働日数Toを追加
-        foreach ($list as $key => $data) {
-            if ($key === array_key_last($list) || $list[$key + 1]['所定労働日数From'] === '0') {
-                $list[$key]['所定労働日数To'] = '';
-            } else {
-                $list[$key]['所定労働日数To'] = $list[$key + 1]['所定労働日数From'] - 1 . '日';
-            }
-        }
         //所定労働日数番号をキーとする配列にする
         return array_reduce($list, function (array $carry, array $item) {
             $key = $item['所定労働日数番号'];
@@ -348,7 +338,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //複数項目取得
         return $stmt->selectFirstCol();
     }
@@ -376,9 +366,9 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $patternCode);
-        $stmt->bindDecValue('kigyoSettingKubun', $kigyoSettingKubun);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindIntValue('kigyoSettingKubun', $kigyoSettingKubun);
         //複数項目取得
         return $stmt->selectExistData();
     }
@@ -498,16 +488,16 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
 
-        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
-        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindIntValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         $stmt->bindStrValue('patternName', $dataList['patternName']);
-        $stmt->bindStrValue('firstAddDayKubun', $dataList['firstAddDayKubun']);
+        $stmt->bindIntValue('firstAddDayKubun', $dataList['firstAddDayKubun']);
         if ($dataList['firstAddDayKubun'] === '1') {
-            $stmt->bindStrValue('otherAddDayKubun', $dataList['otherAddDayKubun-1']);
+            $stmt->bindIntValue('otherAddDayKubun', $dataList['otherAddDayKubun-1']);
         } elseif ($dataList['firstAddDayKubun'] === '2') {
-            $stmt->bindStrValue('otherAddDayKubun', $dataList['otherAddDayKubun-2']);
+            $stmt->bindIntValue('otherAddDayKubun', $dataList['otherAddDayKubun-2']);
         } else {
-            $stmt->bindStrValue('otherAddDayKubun', '1');
+            $stmt->bindIntValue('otherAddDayKubun', '1');
         }
 
         if ($dataList['firstAddDayKubun'] === '3') {
@@ -520,29 +510,17 @@ SQL;
             $stmt->bindStrValue('baseDate', '');
         }
         if ($dataList['addPattern'] === '0') {
-            $stmt->bindStrValue('addDay1', $dataList['addDayCount-1']);
-            $stmt->bindStrValue('addDay2', $dataList['addDayCount-2']);
-            $stmt->bindStrValue('addDay3', $dataList['addDayCount-3']);
-            $stmt->bindStrValue('addDay4', $dataList['addDayCount-4']);
-            $stmt->bindStrValue('addDay5', $dataList['addDayCount-5']);
-            $stmt->bindStrValue('addDay6', $dataList['addDayCount-6']);
-            $stmt->bindStrValue('addDay7', $dataList['addDayCount-7']);
+            foreach (range(1, 7) as $idx) {
+                $stmt->bindIntValue("addDay$idx", $dataList["addDayCount-$idx"]);
+            }
         } else {
             //所定労働日数より自動選択する場合、0を登録
-            $stmt->bindStrValue('addDay1', '0');
-            $stmt->bindStrValue('addDay2', '0');
-            $stmt->bindStrValue('addDay3', '0');
-            $stmt->bindStrValue('addDay4', '0');
-            $stmt->bindStrValue('addDay5', '0');
-            $stmt->bindStrValue('addDay6', '0');
-            $stmt->bindStrValue('addDay7', '0');
+            foreach (range(1, 7) as $idx) {
+                $stmt->bindIntValue("addDay$idx", '0');
+            }
         }
-        $stmt->bindStrValue('addPattern', $dataList['addPattern']);
-        if ($dataList['workRate'] === '1') {
-            $stmt->bindStrValue('workRate', $dataList['workRate']);
-        } else {
-            $stmt->bindStrValue('workRate', '0');
-        }
+        $stmt->bindBoolValue('addPattern', ($dataList['addPattern'] === '1'));
+        $stmt->bindBoolValue('workRate', ($dataList['workRate'] === '1'));
         return $stmt;
     }
 
@@ -563,9 +541,9 @@ WHERE [dbo].M_有休管理ﾊﾟﾀｰﾝ設定.企業CD = :kigyoCode
 SQL;
 
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $dataList['patternCode']);
-        $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindIntValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
         return $stmt->executeSql();
     }
@@ -581,19 +559,15 @@ SQL;
     {
         //所定労働日数Fromと付与日数の2次元配列を取得
         $dataListByRange = [];
-        for ($rangeNum = 1; $rangeNum <= 5; $rangeNum++) {
-            if ($dataList['workDaysFrom-range' . $rangeNum] === '') {
+        foreach (range(1, 5) as $rangeNum) {
+            if ($dataList["workDaysFrom-range$rangeNum"] === '') {
                 //所定労働日数Fromに入力がある行のみ登録
                 break;
             }
-            $dataListByRange[$rangeNum]['workDaysFrom'] = $dataList['workDaysFrom-range' . $rangeNum];
-            $dataListByRange[$rangeNum]['addDayCount-1'] = $dataList['addDayCount-range' . $rangeNum . '-1'];
-            $dataListByRange[$rangeNum]['addDayCount-2'] = $dataList['addDayCount-range' . $rangeNum . '-2'];
-            $dataListByRange[$rangeNum]['addDayCount-3'] = $dataList['addDayCount-range' . $rangeNum . '-3'];
-            $dataListByRange[$rangeNum]['addDayCount-4'] = $dataList['addDayCount-range' . $rangeNum . '-4'];
-            $dataListByRange[$rangeNum]['addDayCount-5'] = $dataList['addDayCount-range' . $rangeNum . '-5'];
-            $dataListByRange[$rangeNum]['addDayCount-6'] = $dataList['addDayCount-range' . $rangeNum . '-6'];
-            $dataListByRange[$rangeNum]['addDayCount-7'] = $dataList['addDayCount-range' . $rangeNum . '-7'];
+            $dataListByRange[$rangeNum]['workDaysFrom'] = $dataList["workDaysFrom-range$rangeNum"];
+            foreach (range(1, 7) as $idx) {
+                $dataListByRange[$rangeNum]["addDayCount-$idx"] = $dataList["addDayCount-range$rangeNum-$idx"];
+            }
         }
         //SQL構築
         $sql = /** @lang text */
@@ -641,19 +615,15 @@ SQL_VALUES;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         foreach ($dataListByRange as $rangeNum => $data) {
-            $stmt->bindIntValue('kigyoCode_' . $rangeNum, $this->getAspitSession()->workComCode());
-            $stmt->bindStrValue('patternCode_' . $rangeNum, $dataList['patternCode']);
-            $stmt->bindStrValue('kigyoSettingKubun_' . $rangeNum, $dataList['kigyoSettingKubun']);
-            $stmt->bindStrValue('workDays_' . $rangeNum, $data['workDaysFrom']);
-            $stmt->bindStrValue('addDay1_' . $rangeNum, $data['addDayCount-1']);
-            $stmt->bindStrValue('addDay2_' . $rangeNum, $data['addDayCount-2']);
-            $stmt->bindStrValue('addDay3_' . $rangeNum, $data['addDayCount-3']);
-            $stmt->bindStrValue('addDay4_' . $rangeNum, $data['addDayCount-4']);
-            $stmt->bindStrValue('addDay5_' . $rangeNum, $data['addDayCount-5']);
-            $stmt->bindStrValue('addDay6_' . $rangeNum, $data['addDayCount-6']);
-            $stmt->bindStrValue('addDay7_' . $rangeNum, $data['addDayCount-7']);
-            $stmt->bindStrValue('userId_' . $rangeNum, $this->getAspitSession()->logonUserId());
-            $stmt->bindStrValue('updateDatetime_' . $rangeNum, $dataList['updateDatetime']);
+            $stmt->bindIntValue("kigyoCode_$rangeNum", $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue("patternCode_$rangeNum", $dataList['patternCode']);
+            $stmt->bindIntValue("kigyoSettingKubun_$rangeNum", $dataList['kigyoSettingKubun']);
+            $stmt->bindIntValue("workDays_$rangeNum", $data['workDaysFrom']);
+            foreach (range(1, 7) as $idx) {
+                $stmt->bindIntValue("addDay{$idx}_$rangeNum", $data["addDayCount-$idx"]);
+            }
+            $stmt->bindStrValue("userId_$rangeNum", $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue("updateDatetime_$rangeNum", $dataList['updateDatetime']);
         }
 
         //SQL実行
@@ -678,9 +648,9 @@ WHERE [dbo].M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数.企業C
 SQL;
 
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindDecValue('patternCode', $dataList['patternCode']);
-        $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindIntValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
         return $stmt->executeSql();
     }

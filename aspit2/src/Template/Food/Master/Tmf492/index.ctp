@@ -86,22 +86,22 @@ $formatStringFunc = function (string $format) use ($formatList): string {
         DL出力項目設定
     </div>
     <div class="criteria-group-content">
-        <?php if ($isDisplayPerTenpoDownloadButton): ?>
-            <table id="fileKbnTable" class="criteria-table">
-                <tr>
-                    <td class="criteria-cell-label table-cell-center">ファイル区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
-                    </td>
-                </tr>
-            </table>
-        <?php elseif ($isChoai): ?>
+        <?php if ($isChoai): ?>
             <table id="fileKbnTable" class="criteria-table">
                 <tr>
                     <td class="criteria-cell-label table-cell-center">ファイル区分</td>
                     <td>
                         店舗毎単価
                         <?= $this->AspitFood->hidden('fileKbn', ['val' => 2]); ?>
+                    </td>
+                </tr>
+            </table>
+        <?php elseif ($isDisplayPerTenpoDownloadButton): ?>
+            <table id="fileKbnTable" class="criteria-table">
+                <tr>
+                    <td class="criteria-cell-label table-cell-center">ファイル区分</td>
+                    <td>
+                        <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
                     </td>
                 </tr>
             </table>
