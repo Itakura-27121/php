@@ -1,8 +1,8 @@
 <?php
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -29,6 +29,9 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+
+//テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -77,49 +80,94 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
                 表示件数
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+            <td class="criteria-cell-label">
+                基準日
+            </td>
+            <td class="cell-criteria-field">
+                <!-- TODO $minYear・$maxYear作成後に変換-->
+                <?= $this->AspitFood->nengappi('ageBaseDate', 0, 5000, '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label link-text">
+                業態名称
+                <?= $this->AspitFood->loupeIcon(); ?>
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニュー分類1
+            </td>
+            <td>
+                <?= $this->AspitFood->select('menuBunrui1', [], ['class' => 'width-full', 'multiple' => true]) ?>
+            </td>
+            <td class="criteria-cell-label">
+                メニュー分類2
+            </td>
+            <td>
+                <?= $this->AspitFood->select('menuBunrui2', [], ['class' => 'width-full', 'multiple' => true]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニューコード
+            </td>
+            <td colspan="3">
+                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
+                <div class="flexbox-flex-start">
+                    <div id="menyuCodeRangeArea">
+                        <?= $this->AspitFood->text('menuCodeFrom', 14, ['class' => 'alphabet']); ?>
+                        ～
+                        <?= $this->AspitFood->text('menuCodeTo', 14, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="protoCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('menuCodeList', 70, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="protoCodeMethodArea">
+                        <?= $this->AspitFood->radio('menuCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニュー名称
+            </td>
+            <td colspan="3">
+                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
+                <div class="flexbox-flex-start">
+                    <div id="menyuNameRangeArea">
+                        <?= $this->AspitFood->text('menuName', 50, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="protoCodeMethodArea">
+                        <?= $this->AspitFood->radio('menuNameMethod', [1 => '全て含む', 2 => 'いずれかを含む'], ['val' => '1']); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                新メニュー名称
+            </td>
+            <td colspan="3">
+                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
+                <div class="flexbox-flex-start">
+                    <div id="menyuNameNewRangeArea">
+                        <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="protoCodeMethodArea">
+                        <?= $this->AspitFood->radio('menuNameNewMethod', [1 => '全て含む', 2 => 'いずれかを含む'], ['val' => '1']); ?>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
@@ -143,48 +191,6 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
-
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
     <div class="flexbox-center">
@@ -197,7 +203,3 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf301Form', 'type' => 'post', 'target' => 'windowTmf301', 'url' => $this->Url->build(['controller' => 'tmf301', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="mode">
 <?= $this->AspitFood->formEnd(); ?>
-
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
-
-
