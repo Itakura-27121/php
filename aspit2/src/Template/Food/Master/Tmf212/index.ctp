@@ -5,6 +5,8 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmf212Define;
 use App\View\AspitFoodView;
 
 /**
@@ -30,6 +32,7 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @var array         $shokuzaiInfo
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 ?>
 
@@ -207,7 +210,8 @@ use App\View\AspitFoodView;
             <tbody>
             <tr>
                 <td class="td-date">
-                    <?= $this->AspitFood->nengappi('applyStartDate', $requestData['minYear'], $requestData['maxYear'], $requestData['applyStartDate'],
+                    <?= $this->AspitFood->nengappi('applyStartDate', $requestData['minYear'], $requestData['maxYear'],
+                        Tmf212Define::getFormatDate($requestData['applyStartDate'], DateTimeUtility::DATE),
                         ['unlimitedYear' => true]); ?>
                 </td>
                 <td class="td-tanka">
@@ -225,7 +229,8 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="td-date">
-                    <?= $this->AspitFood->nengappi('applyEndDate', $requestData['minYear'], $requestData['maxYear'], $requestData['applyEndDate'],
+                    <?= $this->AspitFood->nengappi('applyEndDate', $requestData['minYear'], $requestData['maxYear'],
+                        Tmf212Define::getFormatDate($requestData['applyEndDate'], DateTimeUtility::DATE),
                         ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                 </td>
                 <td class="td-tanka">
