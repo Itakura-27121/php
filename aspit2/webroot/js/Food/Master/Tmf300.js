@@ -7,8 +7,6 @@
 /*global MAX_YEAR: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「メニューマスタ」画面用JavaScriptファイル
  *
@@ -50,7 +48,6 @@ let windowTmf301;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -117,13 +114,6 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
     });
 
 
@@ -539,7 +529,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * @param menuCd 新規登録押下時はNULL、リンク押下時は選択メニューコード
  */
 function openWindowTmf301(menuCd) {
-    //TODO: 新規登録・リンク押下時それぞれの場合に必要なパラメータを設定
     if (windowTmf301 != null && !windowTmf301.closed) {
         windowTmf301.close();
     }
@@ -547,7 +536,11 @@ function openWindowTmf301(menuCd) {
     openTmf301Form.reset();
     if (menuCd) {
         //参照画面：処理モード＝showRefer
+        let key = $(menuCd).attr("data-menu-cd");
+        let $div = $("#link-parameter-" + key);
         openTmf301Form.mode.value = "showRefer";
+        openTmf301Form.menuCode.value = menuCd;
+        openTmf301Form.gyotaiCode.value = $div.find(".gyotaiCode").val();
     } else {
         //新規登録：処理モード＝showInsert
         openTmf301Form.mode.value = "showInsert";

@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
 ?>
@@ -147,6 +146,11 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['新消費税率区分']) ?>
                         </td>
                     </tr>
+                    <?php /*▼▼▼ 企業食材マスタ起動用の隠しパラメータ ▼▼▼*/ ?>
+                    <div id="link-parameter-<?= $row; ?>">
+                        <?= $this->AspitFood->hidden('', ['class' => 'gyotaiCode', 'value' => $row['業態CD']]); ?>
+                    </div>
+                    <?php /*▲▲▲ 企業食材マスタ起動用の隠しパラメータ ▲▲▲*/ ?>
                 <?php endforeach; ?>
             <?php endforeach; ?>
             </tbody>
