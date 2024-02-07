@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global openTmf576Form: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
@@ -23,12 +24,18 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ *
+ * @typedef {Object} openTmf576Form
+ * @property {Object} mode
  */
 
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+
+// ポップアップウィンドウ
+let windowTmf301;
 
 //region 共通定義の上書き関数
 
@@ -53,17 +60,9 @@ function afOnloadOnce() { // jshint ignore:line
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
 
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
+            case "commandShowInsert":
+                //新規登録
+                openWindowTmf301();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -160,6 +159,11 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        openWindowTmf301(this);
     });
 
     /*--------------------
@@ -284,6 +288,9 @@ function asToggleSearchBlock(vFlg) {
 //        }
 //    } else {
         aspit.toggleSearchBlock(vFlg);
+    if ($("#detailTable_loadMeisai").length) {
+        FixedMidashi.create();
+    }
 //    }
 }
 
@@ -562,6 +569,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            FixedMidashi.create();
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //TODO: 必要ならば、コマンドボタンを表示
@@ -603,6 +611,28 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 新規作成ボタン・リンク押下時、メニューマスタ詳細をポップアップ起動する処理。
+ *
+ * @param obj 新規登録押下時はNULL、リンク押下時は押下リンクオブジェクト
+ */
+function openWindowTmf301(obj) {
+    //TODO: 新規登録・リンク押下時それぞれの場合に必要なパラメータを設定
+    if (windowTmf301 != null && !windowTmf301.closed) {
+        windowTmf301.close();
+    }
+    windowTmf301 = aspit.openWindow(URL_BLANK, "windowTmf301", 1250, 550);
+    openTmf301Form.reset();
+    if (obj) {
+        //参照画面：処理モード＝showRefer
+        openTmf301Form.mode.value = "showRefer";
+    } else {
+        //新規登録：処理モード＝showInsert
+        openTmf301Form.mode.value = "showInsert";
+    }
+    openTmf301Form.submit();
 }
 
 //region スマートフォンの場合のみ有効な関数（ﾒﾆｭｰ明細画面）
