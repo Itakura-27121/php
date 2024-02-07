@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var bool          $isChoai
  * ・コントローラーで設定したView変数
  * @var array         $requestData
  * @var array         $mainTitleSelect
@@ -189,6 +190,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?php //店舗毎単価設定用*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTmf212', 'type' => 'post', 'target' => 'popupTmf212',
                                         'url' => $this->Url->build(['controller' => 'tmf212/', 'action' => 'index', '_base' => false])]); ?>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->hidden('createDateTime_tmf210', ['id' => 'tmf212CreateDateTime', 'value' => $requestData['createDateTime']]) ?>
 <?= $this->AspitFood->hidden('shoriMode', ['id' => 'tmf212ShoriMode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('shoriPhase', ['id' => 'tmf212ShoriPhase', 'value' => '']) ?>

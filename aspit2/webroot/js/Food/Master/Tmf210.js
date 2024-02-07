@@ -7,6 +7,7 @@
 /*global URL_LOAD_LAYER_OPTIONAL_DELIVERY_PATTERN: false */
 /*global URL_LOAD_LAYER_TANKA_SETTING: false */
 /*global URL_BLANK: false */
+/*global isChoai: false */
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -28,6 +29,7 @@
  * @version Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version Rev 23.10.25 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
+ * @version Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 
 /**
@@ -1129,6 +1131,15 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
                             xAddMessage = xAddMessage + "修正を行う場合は以下の「内容を修正する」ボタンを押してください。";
                         }
                         asShowMainMessage(xAddMessage);
+                    }
+                    if (isChoai) {
+                        //帳合先モジュール場合、食材編集不可のためコマンドボタンなどを非表示にする。
+                        //「閉じる」以外は非表示
+                        $(".command-button").not("#commandWindowClose").addClass("display-none");
+                        //「内容を修正するボタン」～文言を非表示
+                        $messageContainer.addClass("display-none");
+                        $actionEditData.addClass("display-none");
+                        $("#deleteInfo").addClass("display-none");
                     }
                     asControlItemByKigyoDataForReference(); //マスタ設定による表示制御
                     asInitializeTankaAreaView(); // 単価情報の初期表示
@@ -3047,8 +3058,9 @@ function asHideAutoNumberErrorMessage() {
  * 編集フラグを立てる
  * ・ポップアップ画面から編集フラグを立てたい場合に利用する。
  *
+ * ★TMF212から呼ばれる関数のため、「jshint ignore:line」★
  */
-function asModifyMeisaiForm() {
+function asModifyMeisaiForm() { // jshint ignore:line
     isModified_meisaiForm = true;
 }
 
