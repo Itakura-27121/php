@@ -336,274 +336,126 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
         </div>
     <?php endif; ?>
 
-    <table id="criteriaTankaTable" class="criteria-table confirm-table">
-        <colgroup class="table-col-width load-shokuzai-confirm">
-            <col>
-            <col>
-            <col>
-            <col>
-            <?php if ($shokuzai->isUpdateMode()): ?>
+    <?php if (!$requestData['isChoai']): ?>
+        <table id="criteriaTankaTable" class="criteria-table confirm-table">
+            <colgroup class="table-col-width load-shokuzai-confirm">
                 <col>
                 <col>
                 <col>
-            <?php endif; ?>
-        </colgroup>
-        <tr id="tankaNHeaderTr" class="display-none">
-            <td class="criteria-cell-label">単価の重複設定</td>
-            <td class="criteria-cell-label table-cell-center" colspan="<?= $colSpan; ?>">
-                単価
-            </td>
-            <td class="criteria-cell-label table-cell-center useTankaNItem tankaNArea_2"
-                colspan="<?= $colSpan; ?>">単価２
-            </td>
-            <td class="criteria-cell-label table-cell-center useTankaNItem tankaNArea_3"
-                colspan="<?= $colSpan; ?>">単価３
-            </td>
-        </tr>
-        <?php // 新規時は、単価設定→新単価設定 の順で表示する ?>
-        <?php if (!$shokuzai->isUpdateMode()): ?>
-            <tr>
-                <td class="criteria-cell-label table-cell-center"
-                    colspan="<?= h($colSpan_tankaHeader + 1); ?>">単価設定
+                <col>
+                <?php if ($shokuzai->isUpdateMode()): ?>
+                    <col>
+                    <col>
+                    <col>
+                <?php endif; ?>
+            </colgroup>
+            <tr id="tankaNHeaderTr" class="display-none">
+                <td class="criteria-cell-label">単価の重複設定</td>
+                <td class="criteria-cell-label table-cell-center" colspan="<?= $colSpan; ?>">
+                    単価
+                </td>
+                <td class="criteria-cell-label table-cell-center useTankaNItem tankaNArea_2"
+                    colspan="<?= $colSpan; ?>">単価２
+                </td>
+                <td class="criteria-cell-label table-cell-center useTankaNItem tankaNArea_3"
+                    colspan="<?= $colSpan; ?>">単価３
                 </td>
             </tr>
-            <tr class="display-none newTankaArea">
-                <?php //「単価終了日」 ?>
-                <td class="criteria-cell-label">
-                    単価終了日
-                </td>
-                <td class="cell-criteria-field date-format <?= h($shokuzai->getTankaInfoClass('newTankaBeginDate')); ?>">
-                    <?php // １価 ?>
-                    <span><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate'))) ?></span>
-                </td>
-                <td class="cell-criteria-field date-format useTankaNItem tankaNArea_2"><?php // ２価 ?></td>
-                <td class="cell-criteria-field date-format useTankaNItem tankaNArea_3"><?php // ３価 ?></td>
-            </tr>
-            <tr>
-                <?php //「本部単価」 ?>
-                <td class="criteria-cell-label">
-                    本部単価
-                </td>
-                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('honbuTanka')); ?>">
-                    <?php // １価 ?>
-                    <?= $this->AspitFood->hidden('honbuTanka', ['value' => $shokuzai->getValue('honbuTanka')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka'), 2, true)); ?></span>
-                </td>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('honbuTanka_2')); ?>">
-                    <?php // ２価 ?>
-                    <?= $this->AspitFood->hidden('honbuTanka_2', ['value' => $shokuzai->getValue('honbuTanka_2')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_2'), 2, true)); ?></span>
-                </td>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('honbuTanka_3')); ?>">
-                    <?php // ３価 ?>
-                    <?= $this->AspitFood->hidden('honbuTanka_3', ['value' => $shokuzai->getValue('honbuTanka_3')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_3'), 2, true)); ?></span>
-                </td>
-            </tr>
-            <tr>
-                <?php //「店舗単価」 ?>
-                <td class="criteria-cell-label">
-                    店舗単価
-                </td>
-                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('tenpoTanka')); ?>">
-                    <?php // １価 ?>
-                    <?= $this->AspitFood->hidden('tenpoTanka', ['value' => $shokuzai->getValue('tenpoTanka')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka'), 2, true)); ?></span>
-                    <span id="tenpoTankaLabel"></span>
-                    <br>
-                    <?= $this->AspitFood->hidden('tenpoTankaKubun', ['value' => $shokuzai->getValue('tenpoTankaKubun')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun')]) ?>
-                            ）</span>
-                </td>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_2')); ?>">
-                    <?php // ２価 ?>
-                    <?= $this->AspitFood->hidden('tenpoTanka_2', ['value' => $shokuzai->getValue('tenpoTanka_2')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_2'), 2, true)); ?></span>
-                    <span id="tenpoTankaLabel_2"></span>
-                    <br>
-                    <?= $this->AspitFood->hidden('tenpoTankaKubun_2', ['value' => $shokuzai->getValue('tenpoTankaKubun_2')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_2')]) ?>
-                            ）</span>
-                </td>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_3')); ?>">
-                    <?php // ３価 ?>
-                    <?= $this->AspitFood->hidden('tenpoTanka_3', ['value' => $shokuzai->getValue('tenpoTanka_3')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_3'), 2, true)); ?></span>
-                    <span id="tenpoTankaLabel_3"></span>
-                    <br>
-                    <?= $this->AspitFood->hidden('tenpoTankaKubun_3', ['value' => $shokuzai->getValue('tenpoTankaKubun_3')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_3')]) ?>
-                            ）</span>
-                </td>
-            </tr>
-        <?php endif; ?>
-        <tr class="newTankaArea">
-            <td class="criteria-cell-label table-cell-center"
-                colspan="<?= h($colSpan_tankaHeader + 1); ?>">
-                新単価設定
-            </td>
-        </tr>
-        <tr class="newTankaArea">
-            <?php //「新単価開始日」 ?>
-            <td class="criteria-cell-label">
-                新単価開始日
-            </td>
-            <td class="cell-criteria-field date-format <?= h($shokuzai->getTankaInfoClass('newTankaBeginDate')); ?>">
-                <?php // １価 ?>
-                <?= $this->AspitFood->hidden('newTankaBeginDate', ['value' => $shokuzai->getValue('newTankaBeginDate')]) ?>
-                <span id="newTankaBeginDateLabel"><?= h($shokuzai->getDateValueFormatted('newTankaBeginDate', 'より適用されます')) ?></span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field date-format shokuzai-cell-default">
-                    <?php // １価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newTankaBeginDate_kigyo', ['value' => $shokuzai->getValue('newTankaBeginDate_kigyo')]) ?>
-                    <span><?= h($shokuzai->getDateValueFormatted('newTankaBeginDate_kigyo', 'より適用されます')) ?></span>
-                </td>
+            <?php // 新規時は、単価設定→新単価設定 の順で表示する ?>
+            <?php if (!$shokuzai->isUpdateMode()): ?>
+                <tr>
+                    <td class="criteria-cell-label table-cell-center"
+                        colspan="<?= h($colSpan_tankaHeader + 1); ?>">単価設定
+                    </td>
+                </tr>
+                <tr class="display-none newTankaArea">
+                    <?php //「単価終了日」 ?>
+                    <td class="criteria-cell-label">
+                        単価終了日
+                    </td>
+                    <td class="cell-criteria-field date-format <?= h($shokuzai->getTankaInfoClass('newTankaBeginDate')); ?>">
+                        <?php // １価 ?>
+                        <span><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate'))) ?></span>
+                    </td>
+                    <td class="cell-criteria-field date-format useTankaNItem tankaNArea_2"><?php // ２価 ?></td>
+                    <td class="cell-criteria-field date-format useTankaNItem tankaNArea_3"><?php // ３価 ?></td>
+                </tr>
+                <tr>
+                    <?php //「本部単価」 ?>
+                    <td class="criteria-cell-label">
+                        本部単価
+                    </td>
+                    <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('honbuTanka')); ?>">
+                        <?php // １価 ?>
+                        <?= $this->AspitFood->hidden('honbuTanka', ['value' => $shokuzai->getValue('honbuTanka')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka'), 2, true)); ?></span>
+                    </td>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('honbuTanka_2')); ?>">
+                        <?php // ２価 ?>
+                        <?= $this->AspitFood->hidden('honbuTanka_2', ['value' => $shokuzai->getValue('honbuTanka_2')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_2'), 2, true)); ?></span>
+                    </td>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('honbuTanka_3')); ?>">
+                        <?php // ３価 ?>
+                        <?= $this->AspitFood->hidden('honbuTanka_3', ['value' => $shokuzai->getValue('honbuTanka_3')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_3'), 2, true)); ?></span>
+                    </td>
+                </tr>
+                <tr>
+                    <?php //「店舗単価」 ?>
+                    <td class="criteria-cell-label">
+                        店舗単価
+                    </td>
+                    <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('tenpoTanka')); ?>">
+                        <?php // １価 ?>
+                        <?= $this->AspitFood->hidden('tenpoTanka', ['value' => $shokuzai->getValue('tenpoTanka')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka'), 2, true)); ?></span>
+                        <span id="tenpoTankaLabel"></span>
+                        <br>
+                        <?= $this->AspitFood->hidden('tenpoTankaKubun', ['value' => $shokuzai->getValue('tenpoTankaKubun')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun')]) ?>）</span>
+                    </td>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_2')); ?>">
+                        <?php // ２価 ?>
+                        <?= $this->AspitFood->hidden('tenpoTanka_2', ['value' => $shokuzai->getValue('tenpoTanka_2')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_2'), 2, true)); ?></span>
+                        <span id="tenpoTankaLabel_2"></span>
+                        <br>
+                        <?= $this->AspitFood->hidden('tenpoTankaKubun_2', ['value' => $shokuzai->getValue('tenpoTankaKubun_2')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_2')]) ?>）</span>
+                    </td>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_3')); ?>">
+                        <?php // ３価 ?>
+                        <?= $this->AspitFood->hidden('tenpoTanka_3', ['value' => $shokuzai->getValue('tenpoTanka_3')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_3'), 2, true)); ?></span>
+                        <span id="tenpoTankaLabel_3"></span>
+                        <br>
+                        <?= $this->AspitFood->hidden('tenpoTankaKubun_3', ['value' => $shokuzai->getValue('tenpoTankaKubun_3')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_3')]) ?>）</span>
+                    </td>
+                </tr>
             <?php endif; ?>
-            <td class="cell-criteria-field date-format useTankaNItem tankaNArea_2"><?php // ２価 ?></td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field date-format useTankaNItem shokuzai-cell-default tankaNArea_2"><?php // ２価（企業情報） ?></td>
-            <?php endif; ?>
-            <td class="cell-criteria-field date-format useTankaNItem tankaNArea_3"><?php // ３価 ?></td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field date-format useTankaNItem shokuzai-cell-default tankaNArea_3"><?php // ３価（企業情報） ?></td>
-            <?php endif; ?>
-        </tr>
-        <tr class="newTankaArea">
-            <?php //「本部新単価」 ?>
-            <td class="criteria-cell-label">
-                本部新単価
-            </td>
-            <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('newHonbuTanka')); ?>">
-                <?php // １価 ?>
-                <?= $this->AspitFood->hidden('newHonbuTanka', ['value' => $shokuzai->getValue('newHonbuTanka')]) ?>
-                <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka'), 2, true)); ?></span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field shokuzai-cell-default">
-                    <?php // １価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newHonbuTanka_kigyo', ['value' => $shokuzai->getValue('newHonbuTanka_kigyo')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_kigyo'), 2, true)); ?></span>
-                </td>
-            <?php endif; ?>
-            <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('newHonbuTanka_2')); ?>">
-                <?php // ２価 ?>
-                <?= $this->AspitFood->hidden('newHonbuTanka_2', ['value' => $shokuzai->getValue('newHonbuTanka_2')]) ?>
-                <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_2'), 2, true)); ?></span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_2">
-                    <?php // ２価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newHonbuTanka_2_kigyo', ['value' => $shokuzai->getValue('newHonbuTanka_2_kigyo')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_2_kigyo'), 2, true)); ?></span>
-                </td>
-            <?php endif; ?>
-            <td class="cell-criteria-ld useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('newHonbuTanka_3')); ?>">
-                <?php // ３価 ?>
-                <?= $this->AspitFood->hidden('newHonbuTanka_3', ['value' => $shokuzai->getValue('newHonbuTanka_3')]) ?>
-                <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_3'), 2, true)); ?></span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_3">
-                    <?php // ３価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newHonbuTanka_3_kigyo', ['value' => $shokuzai->getValue('newHonbuTanka_3_kigyo')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_3_kigyo'), 2, true)); ?></span>
-                </td>
-            <?php endif; ?>
-        </tr>
-        <tr class="newTankaArea">
-            <?php //「店舗新単価」 ?>
-            <td class="criteria-cell-label">
-                店舗新単価
-            </td>
-            <td class="cell-criteria-field  <?= h($shokuzai->getTankaInfoClass('newTenpoTanka')); ?>">
-                <?php // １価 ?>
-                <?= $this->AspitFood->hidden('newTenpoTanka', ['value' => $shokuzai->getValue('newTenpoTanka')]) ?>
-                <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka'), 2, true)); ?></span>
-                <span id="newTenpoTankaLabel"></span>
-                <br>
-                <?= $this->AspitFood->hidden('newTenpoTankaKubun', ['value' => $shokuzai->getValue('newTenpoTankaKubun')]) ?>
-                <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun')]) ?>
-                        ）</span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field shokuzai-cell-default">
-                    <?php // １価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newTenpoTanka_kigyo', ['value' => $shokuzai->getValue('newTenpoTanka_kigyo')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_kigyo'), 2, true)); ?></span>
-                    <span id="newTenpoTankaLabel_kigyo"></span>
-                    <br>
-                    <?= $this->AspitFood->hidden('newTenpoTankaKubun_kigyo', ['value' => $shokuzai->getValue('newTenpoTankaKubun_kigyo')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_kigyo')]) ?>
-                            ）</span>
-                </td>
-            <?php endif; ?>
-            <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('newTenpoTanka_2')); ?>">
-                <?php // ２価 ?>
-                <?= $this->AspitFood->hidden('newTenpoTanka_2', ['value' => $shokuzai->getValue('newTenpoTanka_2')]) ?>
-                <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_2'), 2, true)); ?></span>
-                <span id="newTenpoTankaLabel_2"></span>
-                <br>
-                <?= $this->AspitFood->hidden('newTenpoTankaKubun_2', ['value' => $shokuzai->getValue('newTenpoTankaKubun_2')]) ?>
-                <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_2')]) ?>
-                        ）</span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_2">
-                    <?php // ２価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newTenpoTanka_2_kigyo', ['value' => $shokuzai->getValue('newTenpoTanka_2_kigyo')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_2_kigyo'), 2, true)); ?></span>
-                    <span id="newTenpoTankaLabel_2_kigyo"></span>
-                    <br>
-                    <?= $this->AspitFood->hidden('newTenpoTankaKubun_2_kigyo', ['value' => $shokuzai->getValue('newTenpoTankaKubun_2_kigyo')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_2_kigyo')]) ?>
-                            ）</span>
-                </td>
-            <?php endif; ?>
-            <td class="cell-criteria-field useTankaNItem  tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('newTenpoTanka_3')); ?>">
-                <?php // ３価 ?>
-                <?= $this->AspitFood->hidden('newTenpoTanka_3', ['value' => $shokuzai->getValue('newTenpoTanka_3')]) ?>
-                <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_3'), 2, true)); ?></span>
-                <span id="newTenpoTankaLabel_3"></span>
-                <br>
-                <?= $this->AspitFood->hidden('newTenpoTankaKubun_3', ['value' => $shokuzai->getValue('newTenpoTankaKubun_3')]) ?>
-                <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_3')]) ?>
-                        ）</span>
-            </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_3">
-                    <?php // ３価（企業情報） ?>
-                    <?= $this->AspitFood->hidden('newTenpoTanka_3_kigyo', ['value' => $shokuzai->getValue('newTenpoTanka_3_kigyo')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_3_kigyo'), 2, true)); ?></span>
-                    <span id="newTenpoTankaLabel_3_kigyo"></span>
-                    <br>
-                    <?= $this->AspitFood->hidden('newTenpoTankaKubun_3_kigyo', ['value' => $shokuzai->getValue('newTenpoTankaKubun_3_kigyo')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_3_kigyo')]) ?>
-                            ）</span>
-                </td>
-            <?php endif; ?>
-        </tr>
-        <?php // 更新時は、新単価設定→単価設定 の順で表示する ?>
-        <?php if ($shokuzai->isUpdateMode()): ?>
-            <tr>
+            <tr class="newTankaArea">
                 <td class="criteria-cell-label table-cell-center"
                     colspan="<?= h($colSpan_tankaHeader + 1); ?>">
-                    単価設定
+                    新単価設定
                 </td>
             </tr>
-            <tr class="display-none newTankaArea">
-                <?php //「単価終了日」 ?>
+            <tr class="newTankaArea">
+                <?php //「新単価開始日」 ?>
                 <td class="criteria-cell-label">
-                    単価終了日
+                    新単価開始日
                 </td>
                 <td class="cell-criteria-field date-format <?= h($shokuzai->getTankaInfoClass('newTankaBeginDate')); ?>">
                     <?php // １価 ?>
-                    <span><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate'))) ?></span>
+                    <?= $this->AspitFood->hidden('newTankaBeginDate', ['value' => $shokuzai->getValue('newTankaBeginDate')]) ?>
+                    <span id="newTankaBeginDateLabel"><?= h($shokuzai->getDateValueFormatted('newTankaBeginDate', 'より適用されます')) ?></span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field date-format shokuzai-cell-default">
                         <?php // １価（企業情報） ?>
-                        <span><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate_kigyo'))) ?></span>
+                        <?= $this->AspitFood->hidden('newTankaBeginDate_kigyo', ['value' => $shokuzai->getValue('newTankaBeginDate_kigyo')]) ?>
+                        <span><?= h($shokuzai->getDateValueFormatted('newTankaBeginDate_kigyo', 'より適用されます')) ?></span>
                     </td>
                 <?php endif; ?>
                 <td class="cell-criteria-field date-format useTankaNItem tankaNArea_2"><?php // ２価 ?></td>
@@ -615,122 +467,257 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                     <td class="cell-criteria-field date-format useTankaNItem shokuzai-cell-default tankaNArea_3"><?php // ３価（企業情報） ?></td>
                 <?php endif; ?>
             </tr>
-            <tr>
-                <?php //「本部単価」 ?>
+            <tr class="newTankaArea">
+                <?php //「本部新単価」 ?>
                 <td class="criteria-cell-label">
-                    本部単価
+                    本部新単価
                 </td>
-                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('honbuTanka')); ?>">
+                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('newHonbuTanka')); ?>">
                     <?php // １価 ?>
-                    <?= $this->AspitFood->hidden('honbuTanka', ['value' => $shokuzai->getValue('honbuTanka')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka'), 2, true)); ?></span>
+                    <?= $this->AspitFood->hidden('newHonbuTanka', ['value' => $shokuzai->getValue('newHonbuTanka')]) ?>
+                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka'), 2, true)); ?></span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field shokuzai-cell-default">
                         <?php // １価（企業情報） ?>
-                        <?= $this->AspitFood->hidden('honbuTanka_kigyo', ['value' => $shokuzai->getValue('honbuTanka_kigyo')]) ?>
-                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_kigyo'), 2, true)); ?></span>
+                        <?= $this->AspitFood->hidden('newHonbuTanka_kigyo', ['value' => $shokuzai->getValue('newHonbuTanka_kigyo')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_kigyo'), 2, true)); ?></span>
                     </td>
                 <?php endif; ?>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('honbuTanka_2')); ?>">
+                <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('newHonbuTanka_2')); ?>">
                     <?php // ２価 ?>
-                    <?= $this->AspitFood->hidden('honbuTanka_2', ['value' => $shokuzai->getValue('honbuTanka_2')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_2'), 2, true)); ?></span>
+                    <?= $this->AspitFood->hidden('newHonbuTanka_2', ['value' => $shokuzai->getValue('newHonbuTanka_2')]) ?>
+                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_2'), 2, true)); ?></span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_2">
                         <?php // ２価（企業情報） ?>
-                        <?= $this->AspitFood->hidden('honbuTanka_2_kigyo', ['value' => $shokuzai->getValue('honbuTanka_2_kigyo')]) ?>
-                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_2_kigyo'), 2, true)); ?></span>
+                        <?= $this->AspitFood->hidden('newHonbuTanka_2_kigyo', ['value' => $shokuzai->getValue('newHonbuTanka_2_kigyo')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_2_kigyo'), 2, true)); ?></span>
                     </td>
                 <?php endif; ?>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('honbuTanka_3')); ?>">
+                <td class="cell-criteria-ld useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('newHonbuTanka_3')); ?>">
                     <?php // ３価 ?>
-                    <?= $this->AspitFood->hidden('honbuTanka_3', ['value' => $shokuzai->getValue('honbuTanka_3')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_3'), 2, true)); ?></span>
+                    <?= $this->AspitFood->hidden('newHonbuTanka_3', ['value' => $shokuzai->getValue('newHonbuTanka_3')]) ?>
+                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_3'), 2, true)); ?></span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_3">
                         <?php // ３価（企業情報） ?>
-                        <?= $this->AspitFood->hidden('honbuTanka_3_kigyo', ['value' => $shokuzai->getValue('honbuTanka_3_kigyo')]) ?>
-                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_3_kigyo'), 2, true)); ?></span>
+                        <?= $this->AspitFood->hidden('newHonbuTanka_3_kigyo', ['value' => $shokuzai->getValue('newHonbuTanka_3_kigyo')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newHonbuTanka_3_kigyo'), 2, true)); ?></span>
                     </td>
                 <?php endif; ?>
             </tr>
-            <tr>
-                <?php //「店舗単価」 ?>
+            <tr class="newTankaArea">
+                <?php //「店舗新単価」 ?>
                 <td class="criteria-cell-label">
-                    店舗単価
+                    店舗新単価
                 </td>
-                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('tenpoTanka')); ?>">
+                <td class="cell-criteria-field  <?= h($shokuzai->getTankaInfoClass('newTenpoTanka')); ?>">
                     <?php // １価 ?>
-                    <?= $this->AspitFood->hidden('tenpoTanka', ['value' => $shokuzai->getValue('tenpoTanka')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka'), 2, true)); ?></span>
-                    <span id="tenpoTankaLabel"></span>
+                    <?= $this->AspitFood->hidden('newTenpoTanka', ['value' => $shokuzai->getValue('newTenpoTanka')]) ?>
+                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka'), 2, true)); ?></span>
+                    <span id="newTenpoTankaLabel"></span>
                     <br>
-                    <?= $this->AspitFood->hidden('tenpoTankaKubun', ['value' => $shokuzai->getValue('tenpoTankaKubun')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun')]) ?>
-                            ）</span>
+                    <?= $this->AspitFood->hidden('newTenpoTankaKubun', ['value' => $shokuzai->getValue('newTenpoTankaKubun')]) ?>
+                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun')]) ?>）</span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field shokuzai-cell-default">
                         <?php // １価（企業情報） ?>
-                        <?= $this->AspitFood->hidden('tenpoTanka_kigyo', ['value' => $shokuzai->getValue('tenpoTanka_kigyo')]) ?>
-                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_kigyo'), 2, true)); ?></span>
-                        <span id="tenpoTankaLabel_kigyo"></span>
+                        <?= $this->AspitFood->hidden('newTenpoTanka_kigyo', ['value' => $shokuzai->getValue('newTenpoTanka_kigyo')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_kigyo'), 2, true)); ?></span>
+                        <span id="newTenpoTankaLabel_kigyo"></span>
                         <br>
-                        <?= $this->AspitFood->hidden('tenpoTankaKubun_kigyo', ['value' => $shokuzai->getValue('tenpoTankaKubun_kigyo')]) ?>
-                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_kigyo')]) ?>
-                                ）</span>
+                        <?= $this->AspitFood->hidden('newTenpoTankaKubun_kigyo', ['value' => $shokuzai->getValue('newTenpoTankaKubun_kigyo')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_kigyo')]) ?>）</span>
                     </td>
                 <?php endif; ?>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_2')); ?>">
+                <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('newTenpoTanka_2')); ?>">
                     <?php // ２価 ?>
-                    <?= $this->AspitFood->hidden('tenpoTanka_2', ['value' => $shokuzai->getValue('tenpoTanka_2')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_2'), 2, true)); ?></span>
-                    <span id="tenpoTankaLabel_2"></span>
+                    <?= $this->AspitFood->hidden('newTenpoTanka_2', ['value' => $shokuzai->getValue('newTenpoTanka_2')]) ?>
+                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_2'), 2, true)); ?></span>
+                    <span id="newTenpoTankaLabel_2"></span>
                     <br>
-                    <?= $this->AspitFood->hidden('tenpoTankaKubun_2', ['value' => $shokuzai->getValue('tenpoTankaKubun_2')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_2')]) ?>
-                            ）</span>
+                    <?= $this->AspitFood->hidden('newTenpoTankaKubun_2', ['value' => $shokuzai->getValue('newTenpoTankaKubun_2')]) ?>
+                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_2')]) ?>）</span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_2">
                         <?php // ２価（企業情報） ?>
-                        <?= $this->AspitFood->hidden('tenpoTanka_2_kigyo', ['value' => $shokuzai->getValue('tenpoTanka_2_kigyo')]) ?>
-                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_2_kigyo'), 2, true)); ?></span>
-                        <span id="tenpoTankaLabel_2_kigyo"></span>
+                        <?= $this->AspitFood->hidden('newTenpoTanka_2_kigyo', ['value' => $shokuzai->getValue('newTenpoTanka_2_kigyo')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_2_kigyo'), 2, true)); ?></span>
+                        <span id="newTenpoTankaLabel_2_kigyo"></span>
                         <br>
-                        <?= $this->AspitFood->hidden('tenpoTankaKubun_2_kigyo', ['value' => $shokuzai->getValue('tenpoTankaKubun_2_kigyo')]) ?>
-                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_2_kigyo')]) ?>
-                                ）</span>
+                        <?= $this->AspitFood->hidden('newTenpoTankaKubun_2_kigyo', ['value' => $shokuzai->getValue('newTenpoTankaKubun_2_kigyo')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_2_kigyo')]) ?>）</span>
                     </td>
                 <?php endif; ?>
-                <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_3')); ?>">
+                <td class="cell-criteria-field useTankaNItem  tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('newTenpoTanka_3')); ?>">
                     <?php // ３価 ?>
-                    <?= $this->AspitFood->hidden('tenpoTanka_3', ['value' => $shokuzai->getValue('tenpoTanka_3')]) ?>
-                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_3'), 2, true)); ?></span>
-                    <span id="tenpoTankaLabel_3"></span>
+                    <?= $this->AspitFood->hidden('newTenpoTanka_3', ['value' => $shokuzai->getValue('newTenpoTanka_3')]) ?>
+                    <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_3'), 2, true)); ?></span>
+                    <span id="newTenpoTankaLabel_3"></span>
                     <br>
-                    <?= $this->AspitFood->hidden('tenpoTankaKubun_3', ['value' => $shokuzai->getValue('tenpoTankaKubun_3')]) ?>
-                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_3')]) ?>
-                            ）</span>
+                    <?= $this->AspitFood->hidden('newTenpoTankaKubun_3', ['value' => $shokuzai->getValue('newTenpoTankaKubun_3')]) ?>
+                    <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_3')]) ?>）</span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_3">
                         <?php // ３価（企業情報） ?>
-                        <?= $this->AspitFood->hidden('tenpoTanka_3_kigyo', ['value' => $shokuzai->getValue('tenpoTanka_3_kigyo')]) ?>
-                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_3_kigyo'), 2, true)); ?></span>
-                        <span id="tenpoTankaLabel_3_kigyo"></span>
+                        <?= $this->AspitFood->hidden('newTenpoTanka_3_kigyo', ['value' => $shokuzai->getValue('newTenpoTanka_3_kigyo')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('newTenpoTanka_3_kigyo'), 2, true)); ?></span>
+                        <span id="newTenpoTankaLabel_3_kigyo"></span>
                         <br>
-                        <?= $this->AspitFood->hidden('tenpoTankaKubun_3_kigyo', ['value' => $shokuzai->getValue('tenpoTankaKubun_3_kigyo')]) ?>
-                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_3_kigyo')]) ?>
-                                ）</span>
+                        <?= $this->AspitFood->hidden('newTenpoTankaKubun_3_kigyo', ['value' => $shokuzai->getValue('newTenpoTankaKubun_3_kigyo')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('newTenpoTankaKubun_3_kigyo')]) ?>）</span>
                     </td>
                 <?php endif; ?>
             </tr>
-        <?php endif; ?>
-    </table>
+            <?php // 更新時は、新単価設定→単価設定 の順で表示する ?>
+            <?php if ($shokuzai->isUpdateMode()): ?>
+                <tr>
+                    <td class="criteria-cell-label table-cell-center"
+                        colspan="<?= h($colSpan_tankaHeader + 1); ?>">
+                        単価設定
+                    </td>
+                </tr>
+                <tr class="display-none newTankaArea">
+                    <?php //「単価終了日」 ?>
+                    <td class="criteria-cell-label">
+                        単価終了日
+                    </td>
+                    <td class="cell-criteria-field date-format <?= h($shokuzai->getTankaInfoClass('newTankaBeginDate')); ?>">
+                        <?php // １価 ?>
+                        <span><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate'))) ?></span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field date-format shokuzai-cell-default">
+                            <?php // １価（企業情報） ?>
+                            <span><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate_kigyo'))) ?></span>
+                        </td>
+                    <?php endif; ?>
+                    <td class="cell-criteria-field date-format useTankaNItem tankaNArea_2"><?php // ２価 ?></td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field date-format useTankaNItem shokuzai-cell-default tankaNArea_2"><?php // ２価（企業情報） ?></td>
+                    <?php endif; ?>
+                    <td class="cell-criteria-field date-format useTankaNItem tankaNArea_3"><?php // ３価 ?></td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field date-format useTankaNItem shokuzai-cell-default tankaNArea_3"><?php // ３価（企業情報） ?></td>
+                    <?php endif; ?>
+                </tr>
+                <tr>
+                    <?php //「本部単価」 ?>
+                    <td class="criteria-cell-label">
+                        本部単価
+                    </td>
+                    <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('honbuTanka')); ?>">
+                        <?php // １価 ?>
+                        <?= $this->AspitFood->hidden('honbuTanka', ['value' => $shokuzai->getValue('honbuTanka')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka'), 2, true)); ?></span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field shokuzai-cell-default">
+                            <?php // １価（企業情報） ?>
+                            <?= $this->AspitFood->hidden('honbuTanka_kigyo', ['value' => $shokuzai->getValue('honbuTanka_kigyo')]) ?>
+                            <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_kigyo'), 2, true)); ?></span>
+                        </td>
+                    <?php endif; ?>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('honbuTanka_2')); ?>">
+                        <?php // ２価 ?>
+                        <?= $this->AspitFood->hidden('honbuTanka_2', ['value' => $shokuzai->getValue('honbuTanka_2')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_2'), 2, true)); ?></span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_2">
+                            <?php // ２価（企業情報） ?>
+                            <?= $this->AspitFood->hidden('honbuTanka_2_kigyo', ['value' => $shokuzai->getValue('honbuTanka_2_kigyo')]) ?>
+                            <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_2_kigyo'), 2, true)); ?></span>
+                        </td>
+                    <?php endif; ?>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('honbuTanka_3')); ?>">
+                        <?php // ３価 ?>
+                        <?= $this->AspitFood->hidden('honbuTanka_3', ['value' => $shokuzai->getValue('honbuTanka_3')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_3'), 2, true)); ?></span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_3">
+                            <?php // ３価（企業情報） ?>
+                            <?= $this->AspitFood->hidden('honbuTanka_3_kigyo', ['value' => $shokuzai->getValue('honbuTanka_3_kigyo')]) ?>
+                            <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('honbuTanka_3_kigyo'), 2, true)); ?></span>
+                        </td>
+                    <?php endif; ?>
+                </tr>
+                <tr>
+                    <?php //「店舗単価」 ?>
+                    <td class="criteria-cell-label">
+                        店舗単価
+                    </td>
+                    <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('tenpoTanka')); ?>">
+                        <?php // １価 ?>
+                        <?= $this->AspitFood->hidden('tenpoTanka', ['value' => $shokuzai->getValue('tenpoTanka')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka'), 2, true)); ?></span>
+                        <span id="tenpoTankaLabel"></span>
+                        <br>
+                        <?= $this->AspitFood->hidden('tenpoTankaKubun', ['value' => $shokuzai->getValue('tenpoTankaKubun')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun')]) ?>）</span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field shokuzai-cell-default">
+                            <?php // １価（企業情報） ?>
+                            <?= $this->AspitFood->hidden('tenpoTanka_kigyo', ['value' => $shokuzai->getValue('tenpoTanka_kigyo')]) ?>
+                            <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_kigyo'), 2, true)); ?></span>
+                            <span id="tenpoTankaLabel_kigyo"></span>
+                            <br>
+                            <?= $this->AspitFood->hidden('tenpoTankaKubun_kigyo', ['value' => $shokuzai->getValue('tenpoTankaKubun_kigyo')]) ?>
+                            <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_kigyo')]) ?>）</span>
+                        </td>
+                    <?php endif; ?>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_2 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_2')); ?>">
+                        <?php // ２価 ?>
+                        <?= $this->AspitFood->hidden('tenpoTanka_2', ['value' => $shokuzai->getValue('tenpoTanka_2')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_2'), 2, true)); ?></span>
+                        <span id="tenpoTankaLabel_2"></span>
+                        <br>
+                        <?= $this->AspitFood->hidden('tenpoTankaKubun_2', ['value' => $shokuzai->getValue('tenpoTankaKubun_2')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_2')]) ?>）</span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_2">
+                            <?php // ２価（企業情報） ?>
+                            <?= $this->AspitFood->hidden('tenpoTanka_2_kigyo', ['value' => $shokuzai->getValue('tenpoTanka_2_kigyo')]) ?>
+                            <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_2_kigyo'), 2, true)); ?></span>
+                            <span id="tenpoTankaLabel_2_kigyo"></span>
+                            <br>
+                            <?= $this->AspitFood->hidden('tenpoTankaKubun_2_kigyo', ['value' => $shokuzai->getValue('tenpoTankaKubun_2_kigyo')]) ?>
+                            <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_2_kigyo')]) ?>）</span>
+                        </td>
+                    <?php endif; ?>
+                    <td class="cell-criteria-field useTankaNItem tankaNArea_3 <?= h($shokuzai->getTankaInfoClass('tenpoTanka_3')); ?>">
+                        <?php // ３価 ?>
+                        <?= $this->AspitFood->hidden('tenpoTanka_3', ['value' => $shokuzai->getValue('tenpoTanka_3')]) ?>
+                        <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_3'), 2, true)); ?></span>
+                        <span id="tenpoTankaLabel_3"></span>
+                        <br>
+                        <?= $this->AspitFood->hidden('tenpoTankaKubun_3', ['value' => $shokuzai->getValue('tenpoTankaKubun_3')]) ?>
+                        <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_3')]) ?>）</span>
+                    </td>
+                    <?php if ($shokuzai->isUpdateMode()): ?>
+                        <td class="cell-criteria-field useTankaNItem shokuzai-cell-default tankaNArea_3">
+                            <?php // ３価（企業情報） ?>
+                            <?= $this->AspitFood->hidden('tenpoTanka_3_kigyo', ['value' => $shokuzai->getValue('tenpoTanka_3_kigyo')]) ?>
+                            <span><?= h(Tmf210ShokuzaiData::getNumberFormat($shokuzai->getValue('tenpoTanka_3_kigyo'), 2, true)); ?></span>
+                            <span id="tenpoTankaLabel_3_kigyo"></span>
+                            <br>
+                            <?= $this->AspitFood->hidden('tenpoTankaKubun_3_kigyo', ['value' => $shokuzai->getValue('tenpoTankaKubun_3_kigyo')]) ?>
+                            <span>（<?= h(Tmf210ShokuzaiData::getTankaKubunList()[$shokuzai->getValue('tenpoTankaKubun_3_kigyo')]) ?>）</span>
+                        </td>
+                    <?php endif; ?>
+                </tr>
+            <?php endif; ?>
+        </table>
+    <?php endif; ?>
 
     <div id="perTenpoTankaSettingArea" class="display-none">
         <div id="actionPopupPerTenpoTankaSetting" class="normal-button text-button">店舗毎単価設定</div>
