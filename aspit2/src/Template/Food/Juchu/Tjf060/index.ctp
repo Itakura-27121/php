@@ -152,7 +152,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 <?php if ($requestMode->isModify() && $variableSettingList['isSoftMeritUseful']): ?>
                     発注書兼納品書No：<?= h($headerData['発注書兼納品書番号'] <> '0' ? $headerData['発注書兼納品書番号'] : ''); ?>
                 <?php endif; ?>
-                <?php if ($requestMode->isModify() && $headerData['発注NO'] <> '0'): ?>
+                <?php if ($requestMode->isModify() && $headerData['発注NO'] <> ''): ?>
                     発注No：<?= h($headerData['発注NO']); ?>
                 <?php endif; ?>
             </td>
