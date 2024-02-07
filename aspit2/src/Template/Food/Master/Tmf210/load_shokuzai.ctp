@@ -32,6 +32,7 @@ use App\View\AspitFoodView;
  * @version  Rev 23.4.24  V2A9-98　食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.10.25 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
+ * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 //colSpanを計算（単価ヘッダは3価まで表示した場合を考慮）
 $colSpan = 1 + ($shokuzai->isUpdateMode() ? 1 : 0);
@@ -1444,6 +1445,7 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?php endif; ?>
 
     <?= $this->AspitFood->hidden('shokuzaiId', ['value' => $shokuzai->getShokuzaiId()]) ?>
+    <?= $this->AspitFood->hidden('workShiiresakiCode', ['value' => $shokuzai->getValue('shiiresakiCode')]) ?>
     <?= $this->AspitFood->hidden('shoriMode', ['value' => $requestData['shoriMode']]); ?>
     <?= $this->AspitFood->hidden('shoriPhase', ['value' => $shoriPhase->getShoriPhase()]); ?>
     <?= $this->AspitFood->hidden('shokuzaiRuleMaster', ['value' => $shokuzaiRuleMaster->getJsonEncoded()]); ?>
