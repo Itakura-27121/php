@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
-$fixedHead = 'rows: 2; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
+$fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -31,22 +31,22 @@ $fixedHead = 'rows: 2; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             <tr>
                 <td class="menu-code">メニューコード</td>
                 <td class="menu-name">メニュー名称</td>
-                <td class="hanbai-channel">販売チャネル</td>
-                <td class="houzaidai">包材代</td>
-                <td class="end-day">終了日</td>
-                <td class="start-day">開始日</td>
+                <td class="sale-channel">販売チャネル</td>
+                <td class="packing-material-fee">包材代</td>
+                <td class="end-date">終了日</td>
+                <td class="start-date">開始日</td>
                 <td class="menu-bumon-name">メニュー部門名称</td>
-                <td class="hacchu-read-time">発注リードタイム</td>
+                <td class="hacchu-lead-time">発注リードタイム</td>
                 <td class="baika">売価</td>
                 <td class="genka">原価</td>
                 <td class="genka-rate">原価率</td>
                 <td class="abc-kubun">ABC区分</td>
                 <td class="tax-kubun">消費税区分</td>
                 <td class="tax-rate-kubun">消費税率区分</td>
-                <td class="start-day-new">新開始日</td>
+                <td class="start-date-new">新開始日</td>
                 <td class="menu-name-new">新メニュー名称</td>
                 <td class="menu-bumon-name-new">新メニュー部門名称</td>
-                <td class="hacchu-read-time-new">新発注リードタイム</td>
+                <td class="hacchu-lead-time-new">新発注リードタイム</td>
                 <td class="baika-new">新売価</td>
                 <td class="genka-new">新原価</td>
                 <td class="genka-rate-new">新原価率</td>
@@ -56,85 +56,98 @@ $fixedHead = 'rows: 2; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td class="gyotai-name" colspan="2">業態名称</td>
-                <td class="blank" colspan="22"></td>
-            </tr>
-            <?php foreach ($pagingData->data as $key => $row): ?>
+            <?php
+            $groupList = array_reduce($pagingData->data, function (array $carry, array $row) {
+                if (!array_key_exists($row['業態CD'], $carry)) {
+                    $carry[$row['業態CD']] = [];
+                }
+                $carry[$row['業態CD']][] = $row;
+                return $carry;
+            }, []);
+            ?>
+            <?php foreach ($groupList as $groupRow): ?>
                 <tr>
-                    <td class="menu-code">
-                        <span class="link-text" data-menu-cd="<?= h($row['メニューコード']); ?>">メニューコード</span>
-                    </td>
-                    <td class="menu-name">
-                        <span class="link-text" data-menu-cd="<?= h($row['メニューコード']); ?>">メニュー名称</span>
-                    </td>
-                    <td class="hanbai-channel">
-                        <?= h($row['販売チャネルCD']) ?>
-                    </td>
-                    <td class="houzaidai">
-                        <?= h($row['包材代']) ?>
-                    </td>
-                    <td class="end-day">
-                        <?= h($row['終了日']) ?>
-                    </td>
-                    <td class="start-day">
-                        <?= h($row['開始日']) ?>
-                    </td>
-                    <td class="menu-bumon-name">
-                        <?= h($row['メニュー部門名称']) ?>
-                    </td>
-                    <td class="hacchu-read-time">
-                        <?= h($row['発注リードタイム']) ?>
-                    </td>
-                    <td class="baika">
-                        <?= h($row['売価']) ?>
-                    </td>
-                    <td class="genka">
-                        <?= h($row['原価']) ?>
-                    </td>
-                    <td class="genka-rate">
-                        <?= h($row['原価率']) ?>
-                    </td>
-                    <td class="abc-kubun">
-                        <?= h($row['ABC区分']) ?>
-                    </td>
-                    <td class="tax-kubun">
-                        <?= h($row['消費税区分']) ?>
-                    </td>
-                    <td class="tax-rate-kubun">
-                        <?= h($row['消費税率区分']) ?>
-                    </td>
-                    <td class="start-day-new">
-                        <?= h($row['新開始日']) ?>
-                    </td>
-                    <td class="menu-name-new">
-                        <?= h($row['新メニュー名称']) ?>
-                    </td>
-                    <td class="menu-bumon-name-new">
-                        <?= h($row['新メニュー部門名称']) ?>
-                    </td>
-                    <td class="hacchu-read-time-new">
-                        <?= h($row['新発注リードタイム']) ?>
-                    </td>
-                    <td class="baika-new">
-                        <?= h($row['新売価']) ?>
-                    </td>
-                    <td class="genka-new">
-                        <?= h($row['新原価']) ?>
-                    </td>
-                    <td class="genka-rate-new">
-                        <?= h($row['新原価率']) ?>
-                    </td>
-                    <td class="abc-kubun-new">
-                        <?= h($row['新ABC区分']) ?>
-                    </td>
-                    <td class="tax-kubun-new">
-                        <?= h($row['新消費税区分']) ?>
-                    </td>
-                    <td class="tax-rate-kubun-new">
-                        <?= h($row['新消費税率区分']) ?>
-                    </td>
+                    <td class="gyotai-name">業態名称</td>
+                    <?php foreach (range(1, 23) as $idx): ?>
+                        <td class="blank"></td>
+                    <?php endforeach; ?>
                 </tr>
+                <?php foreach ($groupRow as $row): ?>
+                    <tr>
+                        <td class="menu-code">
+                            <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニューコード</span>
+                        </td>
+                        <td class="menu-name">
+                            <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニュー名称</span>
+                        </td>
+                        <td class="sale-channel">
+                            <?= h($row['販売チャネル']) ?>
+                        </td>
+                        <td class="packing-material-fee">
+                            <?= h($row['包材代']) ?>
+                        </td>
+                        <td class="end-date">
+                            <?= h($row['終了日']) ?>
+                        </td>
+                        <td class="start-date">
+                            <?= h($row['開始日']) ?>
+                        </td>
+                        <td class="menu-bumon-name">
+                            <?= h($row['メニュー部門名称']) ?>
+                        </td>
+                        <td class="hacchu-lead-time">
+                            <?= h($row['発注リードタイム']) ?>
+                        </td>
+                        <td class="baika">
+                            <?= h($row['売価']) ?>
+                        </td>
+                        <td class="genka">
+                            <?= h($row['原価']) ?>
+                        </td>
+                        <td class="genka-rate">
+                            <?= h($row['原価率']) ?>
+                        </td>
+                        <td class="abc-kubun">
+                            <?= h($row['ABC区分']) ?>
+                        </td>
+                        <td class="tax-kubun">
+                            <?= h($row['消費税区分']) ?>
+                        </td>
+                        <td class="tax-rate-kubun">
+                            <?= h($row['消費税率区分']) ?>
+                        </td>
+                        <td class="start-date-new">
+                            <?= h($row['新開始日']) ?>
+                        </td>
+                        <td class="menu-name-new">
+                            <?= h($row['新メニュー名称']) ?>
+                        </td>
+                        <td class="menu-bumon-name-new">
+                            <?= h($row['新メニュー部門名称']) ?>
+                        </td>
+                        <td class="hacchu-lead-time-new">
+                            <?= h($row['新発注リードタイム']) ?>
+                        </td>
+                        <td class="baika-new">
+                            <?= h($row['新売価']) ?>
+                        </td>
+                        <td class="genka-new">
+                            <?= h($row['新原価']) ?>
+                        </td>
+                        <td class="genka-rate-new">
+                            <?= h($row['新原価率']) ?>
+                        </td>
+                        <td class="abc-kubun-new">
+                            <?= h($row['新ABC区分']) ?>
+                        </td>
+                        <td class="tax-kubun-new">
+                            <?= h($row['新消費税区分']) ?>
+                        </td>
+                        <td class="tax-rate-kubun-new">
+                            <?= h($row['新消費税率区分']) ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
             <?php endforeach; ?>
             </tbody>
         </table>

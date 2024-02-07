@@ -125,7 +125,7 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode' => '',
         ];
 
-        if (!$requestData['mode']) {
+        if ($requestData['mode'] <> 'showRefer' and $requestData['mode'] <> 'showInsert') {
             $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
