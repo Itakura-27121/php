@@ -595,16 +595,27 @@ function as_wait_kickExeTop030(json) {
                      * @property {string} row.number
                      * @property {string} row.kubun
                      * @property {string} row.kigyo
+                     * @property {string} row.tenpo
+                     * @property {string} row.seikyuUnit
                      */
-                    const $table = $("<table id='resultTable' class='detail-table'>");
-                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
+                    //請求書出力単位が店舗単位のものが存在するか
+                    const $existsTenpoSeikyu = json.resultList.filter((row) => row.seikyuUnit == "1").length;
+                    if ($existsTenpoSeikyu) {
+                        $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
+                    } else {
+                        $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                    }
                     const $tbody = $("<tbody>");
                     json.resultList.forEach((row) => {
                         const $tr = $("<tr>");
                         $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
                         $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
                         $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
-                        $tr.append($("<td class='tenpo-name'>").text(row.kigyo));
+                        if (row.seikyuUnit == "1") {
+                            $tr.append($("<td class='tenpo-name'>").text(row.tenpo));
+                        } else if ($existsTenpoSeikyu) {
+                            $tr.append($("<td class='tenpo-name'>"));
+                        }
                         $tbody.append($tr);
                     });
                     $table.append($tbody);
@@ -683,16 +694,28 @@ function as_updateToConfirmed(vData) {
                      * @property {string} row.number
                      * @property {string} row.kubun
                      * @property {string} row.kigyo
+                     * @property {string} row.tenpo
+                     * @property {string} row.seikyuUnit
                      */
                     const $table = $("<table id='resultTable' class='detail-table'>");
-                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
+                    //請求書出力単位が店舗単位のものが存在するか
+                    const $existsTenpoSeikyu = json.resultList.filter((row) => row.seikyuUnit == "1").length;
+                    if ($existsTenpoSeikyu) {
+                        $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
+                    } else {
+                        $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                    }
                     const $tbody = $("<tbody>");
                     json.resultList.forEach((row) => {
                         const $tr = $("<tr>");
                         $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
                         $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
                         $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
-                        $tr.append($("<td class='tenpo-name'>").text(row.tenpo));
+                        if (row.seikyuUnit == "1") {
+                            $tr.append($("<td class='tenpo-name'>").text(row.tenpo));
+                        } else if ($existsTenpoSeikyu) {
+                            $tr.append($("<td class='tenpo-name'>"));
+                        }
                         $tbody.append($tr);
                     });
                     $table.append($tbody);
