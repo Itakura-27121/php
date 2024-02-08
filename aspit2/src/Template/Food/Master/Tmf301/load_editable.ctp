@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -20,42 +19,194 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">
             <span class="description">
-                名称検索可否
-                <input type="hidden" class="id" value="description_enableSearchName">
+                業態名称
+                <input type="hidden" class="id" value="description_enableSearchGyotaiName">
                 <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
             </span>
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
+                <?= $this->AspitFood->select('gyotaiName', [], ['class' => 'width-full', 'multiple' => false]) ?>
             </div>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">
-            <span class="description">
-                数量最小値
-                <input type="hidden" class="id" value="description_minAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
+            メニューコード
+            <span class="form-input-validation">（半角13文字以内）</span>
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
+                <?= $this->AspitFood->text('menuCode', 8, ['class' => 'numeric-8', 'val' => $settingList['メニューCD']]); ?>
             </div>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">
-            <span class="description">
-                数量最大値
-                <input type="hidden" class="id" value="description_maxAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
+            分類設定区分
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
+                <!--TODO valを設定する-->
+                <?= $this->AspitFood->radio('menuBunruiKubun', [1 => '業態', 2 => '店舗'], ['val' => '1']); ?>
+                <span id="set_menuBunruiKubun" class="text-button input-button normal-color-button">設定</span>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニュー分類1
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO $optionsを設定する-->
+                <?= $this->AspitFood->select('menuCategory_1', [1, 11, 111], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニュー分類2
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO $optionsを設定する-->
+                <?= $this->AspitFood->select('menuCategory_2', [2, 22, 222], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            販売チャネル
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO $optionsを設定する-->
+                <?= $this->AspitFood->select('saleChannel', [0, 00, 000], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            包材代
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $settingList['包材代']]); ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            終了日
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO minYear,maxYearを設定する-->
+                <?= $this->AspitFood->nengappi('endDate', 0, 5000,
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <span class="form-input-information">メニューの終了日を入力します。</span>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td>
+        </td>
+        <td class="criteria-cell-label table-cell-center ">
+            <label>現情報</label>
+        </td>
+        <td class="criteria-cell-label table-cell-center ">
+            <label>新情報</label>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            予約日
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO minYear,maxYearを設定する-->
+                <?= $this->AspitFood->nengappi('reserveDate', 0, 5000,
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+            </div>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO minYear,maxYearを設定する-->
+                <?= $this->AspitFood->nengappi('reserveDateNew', 0, 5000,
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニュー名称
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('menuName', 8, ['class' => 'numeric-8', 'val' => $settingList['メニュー名称']]); ?>
+                <div class="form-input-validation">（全角25文字以内）</div>
+            </div>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('menuNameNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新メニュー名称']]); ?>
+                <div class="form-input-validation">（全角25文字以内）</div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニュー部門名称
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO $optionsを設定する-->
+                <?= $this->AspitFood->select('menuBumon', [10, 100, 1000], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
+            </div>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <!--TODO $optionsを設定する-->
+                <?= $this->AspitFood->select('menuBumonNew', [20, 200, 2000], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            発注リードタイム
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('hacchuLeadTime', 8, ['class' => 'numeric-8', 'val' => $settingList['発注リードタイム']]); ?>
+            </div>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('hacchuLeadTimeNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新発注リードタイム']]); ?>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            売価
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('baika', 8, ['class' => 'numeric-8', 'val' => $settingList['売価']]); ?>
+                <span id="set_menuBunruiKubun" class="text-button input-button normal-color-button">設定</span>
+            </div>
+        </td>
+        <td>
+            <div class="flexbox-flex-start">
+                <?= $this->AspitFood->text('baikaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新売価']]); ?>
+                <span id="recipiGenkaReflect" class="text-button input-button normal-color-button">設定</span>
             </div>
         </td>
     </tr>
