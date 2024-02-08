@@ -266,13 +266,22 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
-            //・[WM_業者企業食材_店舗毎_対象店舗]ワークデータ登録
-            $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_対象店舗]ワークデータ更新');
-            $dao->insertTargetWorkTable($createDateTime, $requestData);
+            if ($requestData['isChoai']) {
+                //・[M_業者企業食材_店舗毎]データ登録
+                $this->logger->debug('Tmf212Controller->updateRecords：[M_業者企業食材_店舗毎]データ更新');
+                $result = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
+                    return $dao->updateRecordsByWork($createDateTime, $requestData);
+                });
+            } else {
+                //・[WM_業者企業食材_店舗毎_対象店舗]ワークデータ登録
+                $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_対象店舗]ワークデータ更新');
+                $dao->insertTargetWorkTable($createDateTime, $requestData);
+                $result = true;
+            }
 
             $this->logger->debug('Tmf212Controller->updateRecords：更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            $resultMessage = $this->getMessage($result ? CODE_UPDATE_SUCCESSFUL : CODE_UPDATE_NO_RECORD);
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();

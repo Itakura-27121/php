@@ -17,6 +17,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Item\Tmf212Define;
 
 
@@ -534,7 +535,7 @@ SQL;
     /**
      * ページ遷移や更新要求のリクエストによる[WM_業者企業食材_店舗毎_一時保存]更新処理。
      *
-     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_対象店舗].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -915,5 +916,179 @@ SQL;
         //SQL実行
         $stmt->executeSql();
     }
+
+    /**
+     * 店舗毎単価マスタの更新処理。
+     *
+     * ・DB登録内容が Tmf210Dao と同じであること。（店舗毎単価のみ変更した挙動を踏襲する）
+     *
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @return bool 更新対象ありの場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     * @see Tmf210Dao::transactionForUpdate
+     */
+    public function updateRecordsByWork(string $createDateTime, array $requestData): bool
+    {
+        $updateInfo = [
+            'logonUserId'      => $this->getAspitSession()->logonUserId(),
+            'logonUserType'    => $this->getAspitSession()->logonUserType(),
+            'updateDateTime'   => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
+            'lastUpdateStatus' => '10', //10:画面
+        ];
+
+        // TODO
+        $isAutoApprove = false;
+        $isAlertApprove = false;
+        $isUpdateKigyo = false;
+
+        // TODO
+        // M_業者企業食材 更新
+        if (!$this->updateGyoshaKigyoShokuzai($createDateTime, $requestData, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo)) {
+            // 以降の処理は不要
+            return false;
+        };
+
+        // TODO
+        // TMP_M_業者企業食材_1次承認 削除
+        // $this->deleteTMPShiiresakiShokuzaiMasterFirstApproved();
+
+        // TODO
+        // TMP_M_業者企業食材_単価_1次承認 削除
+        // if ($otherMaster['N価使用区分'] === '1') {
+        //    $this->deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved();
+        // }
+
+        // TODO
+        // M_企業食材 更新
+        // $this->insertKigyoShokuzai();
+        // $this->updateKigyoShokuzaiApproved();
+        // $this->updateKigyoShokuzaiSwitched();
+
+        // TODO
+        // PM_業者企業食材_承認履歴_登録更新 実行
+        // this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate();
+
+        // TODO
+        // M_業者企業食材_店舗毎 マージ
+        // $this->mergeGyoshaKigyoShokuzaiPerTenpo();
+
+        return true;
+    }
+
+    /**
+     * [M_業者企業食材]更新処理。
+     *
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param bool   $isAutoApprove  自動承認フラグ
+     * @param bool   $isAlertApprove 承認通知フラグ
+     * @param bool   $isUpdateKigyo  企業情報更新フラグ
+     * @param array  $updateInfo     更新情報
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateGyoshaKigyoShokuzai(string $createDateTime, array $requestData, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_業者企業食材] SET
+ [修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN [修正ﾕｰｻﾞID] ELSE :modifyUserId END
+,[修正日付] = CASE WHEN [登録日付] IS NULL AND [修正日付] IS NULL THEN [修正日付] ELSE :modifyDateTime END
+,[企業反映ﾕｰｻﾞID] = :kigyoReflectUserId
+,[企業反映日付] = :kigyoReflectDateTime
+,[企業更新ﾌﾗｸﾞ] = 0
+,[最終更新ﾕｰｻﾞID] = :lastUpdateUserId
+,[最終更新日付] = :lastUpdateDateTime
+,[最終更新利用者区分] = :lastUpdateUserType
+,[最終更新ｽﾃｰﾀｽ] = :lastUpdateStatus
+ WHERE [食材ID] = :shokuzaiId
+ AND (
+     EXISTS (
+         SELECT *
+         FROM [WM_業者企業食材_店舗毎_一時保存]
+         LEFT JOIN [M_業者企業食材_店舗毎]
+           ON [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+          AND [WM_業者企業食材_店舗毎_一時保存].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+        WHERE [WM_業者企業食材_店舗毎_一時保存].[作成日時] = :createDateTime_perTenpo
+          AND [WM_業者企業食材_店舗毎_一時保存].[AspitID] = :aspitId_perTenpo
+          AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材].[食材ID]
+          AND [WM_業者企業食材_店舗毎_一時保存].[企業CD] = :kigyoCode_perTenpo
+          AND ( [M_業者企業食材_店舗毎].[食材ID] IS NULL
+           OR [WM_業者企業食材_店舗毎_一時保存].[設定区分] = :settingDelete_perTenpo
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[業者適用開始日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用終了日] <> [M_業者企業食材_店舗毎].[業者適用終了日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者新単価開始日] <> [M_業者企業食材_店舗毎].[業者新単価開始日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[業者本部旧売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者本部新売価] <> [M_業者企業食材_店舗毎].[業者本部新売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗旧売価] <> [M_業者企業食材_店舗毎].[業者店舗旧売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗新売価] <> [M_業者企業食材_店舗毎].[業者店舗新売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗旧単価適用区分] <> [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗新単価適用区分] <> [M_業者企業食材_店舗毎].[業者店舗新単価適用区分]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[適用開始日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用終了日] <> [M_業者企業食材_店舗毎].[適用終了日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者新単価開始日] <> [M_業者企業食材_店舗毎].[新単価開始日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[本部旧売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者本部新売価] <> [M_業者企業食材_店舗毎].[本部新売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗旧売価] <> [M_業者企業食材_店舗毎].[店舗旧売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗新売価] <> [M_業者企業食材_店舗毎].[店舗新売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗旧単価適用区分] <> [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗新単価適用区分] <> [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+          )
+    )
+    OR [M_業者企業食材].[企業更新ﾌﾗｸﾞ] = 1
+ )
+SQL;
+        if ($isAlertApprove) {
+            $search = <<<PARTS
+,[企業反映ﾕｰｻﾞID] = :kigyoReflectUserId
+,[企業反映日付] = :kigyoReflectDateTime
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+        if (!$isAutoApprove) {
+            $search = <<<PARTS
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[適用開始日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用終了日] <> [M_業者企業食材_店舗毎].[適用終了日]
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+    OR [M_業者企業食材].[企業更新ﾌﾗｸﾞ] = 1
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+        if (!$isUpdateKigyo) {
+            $search = <<<PARTS
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者新単価開始日] <> [M_業者企業食材_店舗毎].[新単価開始日]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[本部旧売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者本部新売価] <> [M_業者企業食材_店舗毎].[本部新売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗旧売価] <> [M_業者企業食材_店舗毎].[店舗旧売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗新売価] <> [M_業者企業食材_店舗毎].[店舗新売価]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗旧単価適用区分] <> [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+           OR [WM_業者企業食材_店舗毎_一時保存].[業者店舗新単価適用区分] <> [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('modifyDateTime', $updateInfo['updateDateTime']);
+        if (!$isAlertApprove) {
+            $stmt->bindStrValue('kigyoReflectUserId', 'aspit');
+            $stmt->bindStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
+        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
+        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
+        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+        $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
+        $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode_perTenpo', $requestData['kigyoCode']);
+        $stmt->bindIntValue('settingDelete_perTenpo', Tmf212Define::SETTING_DELETE);
+        return $stmt->executeSql();
+    }
+
     //endregion
 }
