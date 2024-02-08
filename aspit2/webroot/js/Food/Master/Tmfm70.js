@@ -311,12 +311,14 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (isModified_layerHenkanHyoForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return false;
+    if (vLayerLevel === 1) {
+        if (isModified_layerHenkanHyoForm) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                return false;
+            }
         }
+        isModified_layerHenkanHyoForm = false;
     }
-    isModified_layerHenkanHyoForm = false;
     return true;
 }
 
