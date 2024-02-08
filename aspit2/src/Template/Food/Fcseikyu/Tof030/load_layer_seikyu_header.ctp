@@ -61,7 +61,7 @@ $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税�
                         <td>
                             <?= h($headerData['請求先店舗CD']) ?>
                         </td>
-                        <td class="criteria-cell-label">請求先店舗名称</td>
+                        <td class="criteria-cell-label">請求先店舗名</td>
                         <td>
                             <?= h($headerData['請求先店舗名称']) ?>
                         </td>
