@@ -85,7 +85,6 @@ class Tmf300Controller extends BaseAspitMasterController
                 $this->set('resultMessage', 'メニュー部門マスタを登録してください');
             }
             // 業態マスタの存在チェック
-            $gyotaiName = [];
             if (!$dao->selectExistGyotaiMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '業態マスタを登録してください');
@@ -103,12 +102,6 @@ class Tmf300Controller extends BaseAspitMasterController
             $minYear = DateTimeUtility::MIN_YEAR;
             $maxYear = DateTimeUtility::MAX_YEAR;
 
-            // 検索項目の選択肢
-            $settingList = [
-                'menuCategoryList_1' => $menuCategoryList_1,
-                'menuCategoryList_2' => $menuCategoryList_2,
-            ];
-
             //検索初期値
             $searchFormData = [
                 'minYear'        => $minYear,
@@ -120,12 +113,11 @@ class Tmf300Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf300', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf300', 'loadMeisaiForAppend');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
-            $this->set(compact('settingList', 'pageLimit', 'searchFormData'));
+            $this->set(compact('pageLimit', 'menuCategoryList_1', 'menuCategoryList_2', 'searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf300Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
