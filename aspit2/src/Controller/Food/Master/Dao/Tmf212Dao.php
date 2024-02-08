@@ -949,13 +949,11 @@ SQL;
     /**
      * 店舗毎単価マスタの更新処理。
      *
-     * ・DB登録内容が Tmf210Dao と同じであること。（店舗毎単価のみ変更した挙動を踏襲する）
-     *
      * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @return bool 更新対象ありの場合true
      * @throws AspitDatabaseException DBエラー発生時
-     * @see Tmf210Dao::transactionForUpdate
+     * @see Tmf210Dao::transactionForUpdate DB登録内容が同じであること（店舗毎単価のみ変更した挙動を踏襲する）
      */
     public function updateRecordsByWork(string $createDateTime, array $requestData): bool
     {
