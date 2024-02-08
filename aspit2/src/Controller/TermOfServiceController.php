@@ -8,6 +8,7 @@ namespace App\Controller;
 
 //インポート
 use App\Common\Dao\TermOfServiceDao;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
 
 /**
@@ -17,11 +18,12 @@ use App\Common\Exception\AspitException;
  *
  * @category Controller
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
+ * @version  Rev 24.2.8   V2A9-965 食の安心情報サービス　メーカー無償化に伴うASPIT利用開始時の規約表示機能（s-1292） by 森口
  */
 class TermOfServiceController extends BaseAspitController
 {
     /** Revision。 */
-    const REVISION = '23.8.28';
+    const REVISION = '24.2.8';
 
     /**
      * 初期処理
@@ -69,15 +71,23 @@ class TermOfServiceController extends BaseAspitController
         //変数の初期化
         $requestData = $this->request->getData();
         $aspitSession = $this->getAspitSession();
-        $shiiresakiCode = $aspitSession->logonComCode();
+        $logonComCode = $aspitSession->logonComCode();
         $logonUserId = $aspitSession->logonUserId();
+        $logonUserType = $aspitSession->logonUserType();
         $dao = new TermOfServiceDao($this);
         try {
             // アスピット利用規約同意処理
-            $dao->updateForAgree($shiiresakiCode);
+            switch ($logonUserType) {
+                case UserType::SHIIRE:
+                    $dao->updateForAgree($logonComCode);
+                    break;
+                case UserType::MAKER:
+                    $dao->updateForAgreeByMaker($logonComCode);
+                    break;
+            }
 
             // ログオン処理＆制限ログオフ処理
-            $this->AspitAuth->startAspit($this, $shiiresakiCode, $logonUserId);
+            $this->AspitAuth->startAspit($this, $logonComCode, $logonUserId);
 
             //指定遷移先（通常ポータル画面）にリダイレクト
             if ($requestData['ssoFromAsp']) {
