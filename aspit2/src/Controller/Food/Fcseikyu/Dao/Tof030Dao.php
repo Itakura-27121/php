@@ -546,7 +546,7 @@ UPDATE [WO_FC請求処理2023] SET
 ,[請求先企業CD]
 ,[請求先店舗CD]
 ,[請求書区分]
-,ROW_NUMBER() OVER (ORDER BY [請求先企業CD],[請求書区分]) AS 行番号
+,ROW_NUMBER() OVER (ORDER BY [請求先企業CD],[請求先店舗CD],[請求書区分]) AS 行番号
  FROM [WO_FC請求処理2023]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -698,18 +698,7 @@ SQL;
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
-        $data = $stmt->selectArrayData();
-        //請求先企業CDでグループ化
-        $pagingData->data = array_values(array_reduce($data, function (array $carry, array $item) {
-            $kigyoCode = $item['請求先企業CD'];
-            if (array_key_exists($kigyoCode, $carry)) {
-                $carry[$kigyoCode]['分割'] = $item;
-            } else {
-                $carry[$kigyoCode] = $item;
-                $carry[$kigyoCode]['分割'] = [];
-            }
-            return $carry;
-        }, []));
+        $pagingData->data = $stmt->selectArrayData();
         return $pagingData;
     }
     //endregion
@@ -854,6 +843,7 @@ SELECT
 ,[請求先店舗CD]
 ,[請求先店舗名称]
 ,[処理ｽﾃｰﾀｽ]
+,[請求書出力単位]
 ,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -949,6 +939,7 @@ SELECT
 ,[請求先店舗名称]
 ,[処理ｽﾃｰﾀｽ]
 ,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
+,[請求書出力単位]
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId

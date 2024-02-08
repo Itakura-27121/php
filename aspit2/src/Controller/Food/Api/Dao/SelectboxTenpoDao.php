@@ -335,7 +335,8 @@ SQL;
             $replace = <<<PARTS
  AND EXISTS
 (SELECT * FROM [M_FC管理2023] WITH(NOLOCK)
- WHERE [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD]
+ WHERE [M_FC管理2023].[企業CD] = :workComCode1
+ AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD]
  AND [M_FC管理2023].[請求書出力単位] = 1
 )
 PARTS;
@@ -449,6 +450,7 @@ PARTS;
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike', $nameLike);
         }
+        $stmt->bindStrValue('workComCode1', $aspitSession->workComCode());
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;
     }
