@@ -102,8 +102,11 @@ class Tmf212Controller extends BaseAspitMasterController
             $isUpdateMode = $this->isUpdateMode($requestData);
             $isInputPhase = $this->isInputPhase($requestData);
 
+            //・食材の仕入先CD取得
+            $requestData['workShiiresakiCode'] = $dao->selectShiiresakiCode($requestData);
+
             //・設定リストの取得
-            $settingList = $dao->selectSettingList($requestData['kigyoCode']);
+            $settingList = $dao->selectSettingList($requestData);
 
             //・利用可能チェック
             if ($settingList['店舗毎単価使用区分'] !== '1') {
@@ -163,7 +166,7 @@ class Tmf212Controller extends BaseAspitMasterController
         try {
             //食材登録ﾙｰﾙの取得
             $ShokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-            $shokuzaiRule = $ShokuzaiRuleMasterDao->selectShokuzaiRuleMaster($requestData['kigyoCode'], $this->getAspitSession()->workComCode());
+            $shokuzaiRule = $ShokuzaiRuleMasterDao->selectShokuzaiRuleMaster($requestData['kigyoCode'], $requestData['workShiiresakiCode']);
 
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);

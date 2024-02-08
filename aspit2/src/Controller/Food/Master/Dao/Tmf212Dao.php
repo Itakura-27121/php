@@ -42,13 +42,46 @@ class Tmf212Dao extends BaseAspitFoodDao
     //region index等での利用を想定したメソッド群
 
     /**
+     * 食材の仕入先CD取得処理
+     *
+     * - 新規登録時：作業ユーザ企業CD
+     * - 更新時：[M_業者企業食材].[業者CD]
+     *
+     * @param array $requestData リクエストデータ
+     * @return string 食材の仕入先CD
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectShiiresakiCode(array $requestData): string
+    {
+        if ($this->notEmpty($requestData['shokuzaiId'])) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT [業者CD]
+FROM [M_業者企業食材] WITH(NOLOCK)
+WHERE [食材ID] = :shokuzaiId
+SQL;
+            //SQL実行
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+            //単一項目取得
+            try {
+                return $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //何もしない
+            }
+        }
+        //存在しない場合は新規登録とみなし、作業ユーザ企業CDを返却
+        return $this->getAspitSession()->workComCode();
+    }
+
+    /**
      * 設定リストの取得処理。
      *
-     * @param string $kigyoCode 企業コード
+     * @param array $requestData リクエストデータ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectSettingList(string $kigyoCode): array
+    public function selectSettingList(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -60,8 +93,8 @@ WHERE 企業CD = :kigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
-        $stmt->bindIntValue('shiiresakiCode', (int)$this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['workShiiresakiCode']);
 
         try {
             return $stmt->selectFirstRow();
@@ -158,6 +191,8 @@ SQL;
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria, bool $isInputPhase): int
     {
+        $aspitSession = $this->getAspitSession();
+
         //定数を展開する
         $def = function ($s) {
             return $s;
@@ -242,12 +277,9 @@ SELECT
           CASE
           WHEN :isInputPhase_10 = 1 THEN
                CASE
-               WHEN :isChoai_10 = 0 THEN
-                    CASE
-                    WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
-                    WHEN ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') = '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
-                    ELSE {$def(Tmf212Define::SETTING_EXISTS)}
-                    END
+               WHEN :isChoai_10 = 1 THEN {$def(Tmf212Define::SETTING_EXISTS)}
+               WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
+               WHEN ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') = '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
                ELSE {$def(Tmf212Define::SETTING_EXISTS)}
                END
           WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
@@ -256,12 +288,9 @@ SELECT
      ELSE CASE
           WHEN :isInputPhase_11 = 1 THEN
                CASE
-               WHEN :isChoai_11 = 0 THEN
-                    CASE
-                    WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
-                    ELSE {$def(Tmf212Define::SETTING_ADD)}
-                    END
-               ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)}
+               WHEN :isChoai_11 = 1 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
+               WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
+               ELSE {$def(Tmf212Define::SETTING_ADD)}
                END
           WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
           ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)}
@@ -330,8 +359,12 @@ SELECT
  WHERE [業者企業食材_店舗毎].[企業CD] = :kigyoCode
 SQL;
         //店舗サブクエリで置換
-        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD',
-            $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []), $sql);
+        if ($criteria['isChoai']) {
+            $subQuery = $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        } else {
+            $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        }
+        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD', $subQuery, $sql);
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime_00', $createDateTime);
@@ -352,7 +385,7 @@ SQL;
         // 帳合仕入先ユーザの場合、ログオン仕入先CD（帳合仕入先）で絞り込む
         if ($criteria['isChoai']) {
             $sql .= ' AND [業者企業食材_店舗毎].[帳合先CD] = :choaiCode ';
-            $parameterInfoList->addIntValue('choaiCode', $this->getAspitSession()->workComCode());
+            $parameterInfoList->addIntValue('choaiCode', $aspitSession->workComCode());
         }
 
         //---------------------------------------------------------
@@ -442,7 +475,11 @@ PARTS;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $this->getAspitSession()->workComCode(), $this->getAspitSession()->workBrcCode());
+        if ($criteria['isChoai']) {
+            $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
+        } else {
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
+        }
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }

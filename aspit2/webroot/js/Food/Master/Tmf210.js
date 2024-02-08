@@ -352,8 +352,13 @@ function afOnloadOnce() { // jshint ignore:line
                 $("#tmf212ShiiresakiShokuzaiCode").val(shiiresakiShokuzaiCode);
                 $("#tmf212ShiiresakiShokuzaiName").val(shiiresakiShokuzaiName);
                 $("#tmf212KigyoCode").val(kigyoCode);
-                $("#tmf212ApplyStartDate").val(aspit.getDateByPrefix("handlingDateStart"));
-                $("#tmf212ApplyEndDate").val(aspit.getDateByPrefix("handlingDateEnd"));
+                if ($shoriPhase.val() === SHORI_PHASE_INPUT) {
+                    $("#tmf212ApplyStartDate").val(aspit.getDateByPrefix("handlingDateStart"));
+                    $("#tmf212ApplyEndDate").val(aspit.getDateByPrefix("handlingDateEnd"));
+                } else {
+                    $("#tmf212ApplyStartDate").val($("#handlingDateStart").val());
+                    $("#tmf212ApplyEndDate").val($("#handlingDateEnd").val());
+                }
                 windowPopupTmf212 = aspit.openWindow(URL_BLANK, "popupTmf212", 1450, 550);
                 popupFormTmf212.submit();
                 break;
