@@ -496,12 +496,16 @@ function preUpdateProcess() {
     aspit.scrollTop();
 
     let xUpdateConfirmMessage;
-    if ($("[name=addPattern]:checked").val() === "1" && afExistEmptyWorkDaysFrom()) {
+    const xEmptyWorkDaysFrom = afGetEmptyWorkDaysFrom();
+    if ($("[name=addPattern]:checked").val() === "1" && xEmptyWorkDaysFrom > 0) {
         xUpdateConfirmMessage = "所定労働日数が未入力の場合は登録されませんがよろしいですか？";
     } else {
         xUpdateConfirmMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
     }
     if (!confirm(xUpdateConfirmMessage)) {
+        if (xEmptyWorkDaysFrom > 0) {
+            aspit.setFocus($(`#workDaysFrom-range${xEmptyWorkDaysFrom}`));
+        }
         return;
     }
     const xMergeData = [];
@@ -655,21 +659,21 @@ function afValidateUpdate() {
 }
 
 /**
- * 所定労働日数Fromが未入力 かつ 付与日数がひとつでも入力済 である範囲が存在するか。
+ * 所定労働日数Fromが未入力 かつ 付与日数がひとつでも入力済 である範囲を取得。
  *
- * @return bool 存在する場合True
+ * @return int 範囲番号（存在しない場合0）
  */
-function afExistEmptyWorkDaysFrom() {
+function afGetEmptyWorkDaysFrom() {
     for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
         const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
             const $addDayCount = $(`#addDayCount-range${xRangeNum}-${xIdx}`);
             if ($workDaysFrom.val() === "" && $addDayCount.val() !== "") {
-                return true;
+                return xRangeNum;
             }
         }
     }
-    return false;
+    return 0;
 }
 
 /**

@@ -132,7 +132,7 @@ $taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税�
                             </td>
                             <?php if ($headerData['請求書出力単位'] === '0'): ?>
                                 <td class="tenpo-name">
-                                    <?= h($row['請求先店舗名称']) ?>
+                                    <?= h($row['店舗名称']) ?>
                                 </td>
                             <?php endif; ?>
                             <td class="meisai-kubun">

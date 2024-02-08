@@ -144,6 +144,10 @@ span.color-description {
     /*line-height: 23px;*/
 }
 
+input#password_loadLayerInsert {
+    text-align: left;
+}
+
 /*endregion*/
 
 /*region 明細テーブルの背景色関連 */

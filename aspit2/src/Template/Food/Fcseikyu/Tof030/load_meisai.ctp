@@ -110,15 +110,21 @@ use App\View\AspitFoodView;
                     </td>
                     <?php if ($existsKigyoSeikyu): ?>
                         <td class="tenpo-count" rowspan="<?= $rowspan ?>">
-                            <?= h($row['店舗件数']); ?>
+                            <?php if ($row['請求書出力単位'] === '0'): ?>
+                                <?= h($row['店舗件数']); ?>
+                            <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <?php if ($existsTenpoSeikyu): ?>
                         <td class="tenpo-code" rowspan="<?= $rowspan ?>">
-                            <?= h($row['請求先店舗CD']); ?>
+                            <?php if ($row['請求書出力単位'] === '1'): ?>
+                                <?= h($row['請求先店舗CD']); ?>
+                            <?php endif; ?>
                         </td>
                         <td class="tenpo-name" rowspan="<?= $rowspan ?>">
-                            <?= h($row['請求先店舗名称']); ?>
+                            <?php if ($row['請求書出力単位'] === '1'): ?>
+                                <?= h($row['請求先店舗名称']); ?>
+                            <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <td class="seikyu-sho-kubun">

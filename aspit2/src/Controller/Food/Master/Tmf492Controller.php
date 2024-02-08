@@ -78,9 +78,10 @@ class Tmf492Controller extends BaseAspitMasterController
             $isChoai = $this->isChoai();
 
             //店舗毎単価ダウンロードボタン表示有無の取得
-            $isDisplayPerTenpoDownloadButton = false;
             if ($isChoai) {
                 // 帳合ﾓｼﾞｭｰﾙの場合、帳合仕入先は受注仕入先ではないため、M_企業仕入先の設定は確認しない
+                $isDisplayPerTenpoDownloadButton = false;
+            } else {
                 $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
             }
             $PerTenpoDlSetting = $settingList['店舗毎単価項目設定'] > 0;

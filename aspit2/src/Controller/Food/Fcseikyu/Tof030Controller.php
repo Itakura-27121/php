@@ -304,10 +304,11 @@ class Tof030Controller extends BaseAspitFcseikyuController
                         // 結果取得
                         $resultList = array_map(function ($row) {
                             return [
-                                'number' => $row['請求書番号'],
-                                'kubun'  => $row['請求書区分名称'],
-                                'kigyo'  => $row['請求先企業名称'],
-                                'tenpo'  => $row['請求先店舗名称'],
+                                'number'     => $row['請求書番号'],
+                                'kubun'      => $row['請求書区分名称'],
+                                'kigyo'      => $row['請求先企業名称'],
+                                'tenpo'      => $row['請求先店舗名称'],
+                                'seikyuUnit' => $row['請求書出力単位'],
                             ];
                         }, $targetList);
 
@@ -367,10 +368,11 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 $resultMessage = sprintf('%s処理が終了しました。', $opeName);
                 $resultList = array_map(function ($row) {
                     return [
-                        'number' => $row['請求書番号'],
-                        'kubun'  => $row['請求書区分名称'],
-                        'kigyo'  => $row['請求先企業名称'],
-                        'tenpo'  => $row['請求先店舗名称'],
+                        'number'     => $row['請求書番号'],
+                        'kubun'      => $row['請求書区分名称'],
+                        'kigyo'      => $row['請求先企業名称'],
+                        'tenpo'      => $row['請求先店舗名称'],
+                        'seikyuUnit' => $row['請求書出力単位'],
                     ];
                 }, $targetList);
             } else {
