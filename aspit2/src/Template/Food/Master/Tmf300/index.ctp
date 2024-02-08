@@ -76,7 +76,6 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
     </div>
 </div>
 <div class="criteria-none-tab">
-    <? php ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
