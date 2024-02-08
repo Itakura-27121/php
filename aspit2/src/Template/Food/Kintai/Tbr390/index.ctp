@@ -143,8 +143,17 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => '']); ?>
                         <label id="displayEmployeeName"></label>
                     </span>
-                    <label for="filterUnused"><?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused']); ?>
-                        次回付与日まで残り３か月以内かつ有休取得日数が５日に満たない従業員を表示する</label>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    有給取得状況
+                </td>
+                <td colspan="3" class="cell-criteria-field">
+                    <label for="filterUnused">
+                        <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused']); ?>
+                        次回付与日まで残り<?= h(mb_convert_kana(3, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員を表示する
+                    </label>
                 </td>
             </tr>
         </table>

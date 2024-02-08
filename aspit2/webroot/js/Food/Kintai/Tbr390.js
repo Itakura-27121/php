@@ -46,7 +46,6 @@ let dfd_busho;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -177,6 +176,7 @@ function afOnloadOnce() { // jshint ignore:line
         $kigyo.change(() => {
             aspit.openLoadingWait();
             $("#kigyoName").val($kigyo.find("option:selected").text());
+            $("#displayEmployeeName").empty();
             $.when(dfd_tenpo(), dfd_busho())
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -242,6 +242,8 @@ function asInitialize(vResetFlg) {
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         searchForm.reset();
+        //従業員名のクリア
+        $("#displayEmployeeName").empty();
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
