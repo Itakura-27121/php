@@ -1182,6 +1182,7 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        //１行の全項目取得
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -1202,28 +1203,30 @@ SQL;
             //SQL構築
             $sql = <<<SQL
 SELECT [食材ID]
-FROM [M_業者企業食材] WITH(NOLOCK)
-WHERE [食材ID] IN (:oldShokuzaiId, :newShokuzaiId)
-  AND [業者CD] = :shiiresakiCode
+ FROM [M_業者企業食材] WITH(NOLOCK)
+ WHERE [食材ID] IN (:oldShokuzaiId, :newShokuzaiId)
+ AND [業者CD] = :shiiresakiCode
 SQL;
             //SQL実行
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('oldShokuzaiId', $kigyoShokuzai['旧食材ID']);
             $stmt->bindIntValue('newShokuzaiId', $kigyoShokuzai['新食材ID']);
             $stmt->bindIntValue('shiiresakiCode', $kigyoShokuzai['業者CD']);
+            //１項目の全行取得
             return (count($stmt->selectFirstCol()) === 2) && $kigyoShokuzai['食材自動切換フラグ'];
         } else {
             //SQL構築
             $sql = <<<SQL
 SELECT *
-FROM [M_業者企業食材] WITH(NOLOCK)
-WHERE [食材ID] = :shokuzaiId
-  AND [業者CD] = :shiiresakiCode
+ FROM [M_業者企業食材] WITH(NOLOCK)
+ WHERE [食材ID] = :shokuzaiId
+ AND [業者CD] = :shiiresakiCode
 SQL;
             //SQL実行
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shokuzaiId', $kigyoShokuzai['旧食材ID']);
             $stmt->bindIntValue('shiiresakiCode', $kigyoShokuzai['業者CD']);
+            //存在チェック
             return $stmt->selectExistData();
         }
     }
@@ -1425,7 +1428,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [TMP_M_業者企業食材_1次承認]
-WHERE [食材ID] = :shokuzaiId
+ WHERE [食材ID] = :shokuzaiId
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
@@ -1444,7 +1447,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [TMP_M_業者企業食材_単価_1次承認]
-WHERE [食材ID] = :shokuzaiId
+ WHERE [食材ID] = :shokuzaiId
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
