@@ -991,7 +991,7 @@ SQL;
         }
 
         // M_企業食材 更新
-        $this->mergeKigyoShokuzai($shokuzaiId, $isAutoApprove, boolval($settingList['食材自動切換区分']), $updateInfo);
+        $this->mergeKigyoShokuzai($shokuzaiId, $isAutoApprove, ($settingList['食材自動切換区分'] === '1'), $updateInfo);
 
         // PM_業者企業食材_承認履歴_登録更新 実行
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiId, $isAlertApprove);
