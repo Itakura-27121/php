@@ -787,7 +787,7 @@ function asOnClick_updateRecords() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerHenkanHyoForm = false;
 
     const xMergeData = [{"name": "updateFlg", "value": 1},];
     //更新実行
