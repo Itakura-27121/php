@@ -142,25 +142,17 @@ class Tmf300Controller extends BaseAspitMasterController
         ];
         $dao = new Tmf300Dao($this);
         $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
+            //・初回は１ページ目を表示
+            //・指定ページへのページネーション
+            $pagingData->limit = $requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit'];
+            $pagingData->page = $requestData['page'] ? (int)$requestData['page'] : 1;
 
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー]ワークデータのレコードを取得');
+            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー]のレコードを取得');
             $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
