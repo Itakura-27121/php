@@ -1165,8 +1165,8 @@ SELECT
 ,食材.[新食材ID]
 ,CASE WHEN 食材.[新仕入先開始日] > CONVERT(VARCHAR, GETDATE(), 111) THEN 食材.[旧食材ID] ELSE 食材.[新食材ID] END AS 自動切替食材ID
 ,CASE WHEN 食材.[新仕入先開始日] > 食材.[業者取扱開始日] THEN 1 ELSE 0 END AS 食材自動切換フラグ
-FROM (
-SELECT
+ FROM (
+ SELECT
  [M_業者企業食材].[業者CD]
 ,[M_企業食材].[旧食材ID]
 ,ISNULL([M_企業食材].[新食材ID], 0) AS 新食材ID
@@ -1177,7 +1177,7 @@ SELECT
  ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
  AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
  WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
-) AS 食材
+ ) AS 食材
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
