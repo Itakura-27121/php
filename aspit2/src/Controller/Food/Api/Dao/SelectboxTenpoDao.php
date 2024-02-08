@@ -310,6 +310,7 @@ SELECT
  抽出店舗.[ソート用企業]
 ,抽出店舗.[店舗CD]
 SQL;
+        $parameterInfoList = new ParameterInfoList();
         $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗';
         switch ($aspitSession->workUserType()) {
             case UserType::HONBU:
@@ -340,6 +341,7 @@ SQL;
  AND [M_FC管理2023].[請求書出力単位] = 1
 )
 PARTS;
+            $parameterInfoList->addIntValue('workComCode1', $aspitSession->workComCode());
         } else {
             $replace = '';
         }
@@ -372,9 +374,7 @@ PARTS;
         if ($criteria['name'] === '') {
             $sql = str_replace(' AND [M_店舗].[店舗名称] LIKE :nameLike', '', $sql);
         }
-
-        $parameterInfoList = new ParameterInfoList();
-
+        
         $search = " AND '__kigyoCodeFilter__'";
         $replace = '';
         $kigyoCodeList = explode(',', $criteria['kigyoCode']);
@@ -450,7 +450,6 @@ PARTS;
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike', $nameLike);
         }
-        $stmt->bindStrValue('workComCode1', $aspitSession->workComCode());
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;
     }
