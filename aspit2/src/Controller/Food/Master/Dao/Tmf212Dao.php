@@ -1042,9 +1042,8 @@ UPDATE [M_業者企業食材] SET
         WHERE [WM_業者企業食材_店舗毎_一時保存].[作成日時] = :createDateTime_perTenpo
           AND [WM_業者企業食材_店舗毎_一時保存].[AspitID] = :aspitId_perTenpo
           AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材].[食材ID]
-          AND ( [M_業者企業食材_店舗毎].[食材ID] IS NULL
-           OR [WM_業者企業食材_店舗毎_一時保存].[設定区分] = :settingDelete_perTenpo
-           OR [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[業者適用開始日]
+          AND (
+              [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[業者適用開始日]
            OR [WM_業者企業食材_店舗毎_一時保存].[業者適用終了日] <> [M_業者企業食材_店舗毎].[業者適用終了日]
            OR [WM_業者企業食材_店舗毎_一時保存].[業者新単価開始日] <> [M_業者企業食材_店舗毎].[業者新単価開始日]
            OR [WM_業者企業食材_店舗毎_一時保存].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[業者本部旧売価]
@@ -1113,7 +1112,6 @@ PARTS;
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
         $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
-        $stmt->bindIntValue('settingDelete_perTenpo', Tmf212Define::SETTING_DELETE);
         return $stmt->executeSql();
     }
 
