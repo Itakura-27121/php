@@ -145,7 +145,8 @@ class AuthController extends BaseAspitController
         //・画面遷移先取得
         $redirectParam = $this->getLogonRedirectParam($session, $logonPageType);
         //・必要な場合「アスピット利用規約画面」を割り込み
-        if ($userInfo['利用者区分'] === UserType::SHIIRE && $this->interruptTermsOfService($userInfo, $redirectParam)) {
+        if (($userInfo['利用者区分'] === UserType::SHIIRE || $userInfo['利用者区分'] === UserType::MAKER)
+            && $this->interruptTermsOfService($userInfo, $redirectParam)) {
             //「アスピット利用規約画面」を表示するため中断
             return;
         }
@@ -229,8 +230,17 @@ class AuthController extends BaseAspitController
     {
         $redirectParam += ['ssoFromAsp' => false, 'usePortal' => false, 'redirectUrl' => '', 'redirectBase' => true];
         $dao = new TermOfServiceDao($this);
-        if (!$dao->selectIsNecessary($userInfo['企業CD'])) {
-            return false;
+        switch ($userInfo['利用者区分']) {
+            case UserType::SHIIRE:
+                if (!$dao->selectIsNecessary($userInfo['企業CD'])) {
+                    return false;
+                }
+                break;
+            case UserType::MAKER:
+                if (!$dao->selectIsNecessaryByMaker($userInfo['企業CD'])) {
+                    return false;
+                }
+                break;
         }
         //制限ログオン
         $restrictedAspitId = $dao->restrictedLogon($userInfo);
@@ -348,7 +358,8 @@ class AuthController extends BaseAspitController
 
         //・画面遷移先取得
         $redirectParam = $this->getSsoRedirectParam($ssoType, $ssoUrl, $ssoPortalKbn, $logonPageType);
-        if ($userInfo['利用者区分'] === UserType::SHIIRE && $this->interruptTermsOfService($userInfo, $redirectParam)) {
+        if (($userInfo['利用者区分'] === UserType::SHIIRE || $userInfo['利用者区分'] === UserType::MAKER)
+            && $this->interruptTermsOfService($userInfo, $redirectParam)) {
             //アスピット利用規約のページを表示するため中断
             return;
         }
