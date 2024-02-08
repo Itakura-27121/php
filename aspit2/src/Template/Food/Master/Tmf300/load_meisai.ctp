@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
 ?>
@@ -67,7 +66,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             ?>
             <?php foreach ($groupList as $groupRow): ?>
                 <tr>
-                    <td class="gyotai-name">業態名称</td>
+                    <td class="gyotai-name"><?= h($groupRow[0]['業態名称']); ?></td>
                     <?php foreach (range(1, 23) as $idx): ?>
                         <td class="blank"></td>
                     <?php endforeach; ?>
@@ -75,10 +74,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <?php foreach ($groupRow as $row): ?>
                     <tr>
                         <td class="menu-code">
-                            <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニューコード</span>
+                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"><?= h($row['メニューCD']); ?></span>
                         </td>
                         <td class="menu-name">
-                            <span class="link-text" data-menu-cd="<?= 'a' . h($row['メニューコード']); ?>">メニュー名称</span>
+                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"><?= h($row['メニュー名称']); ?></span>
                         </td>
                         <td class="sale-channel">
                             <?= h($row['販売チャネル']) ?>
@@ -147,6 +146,11 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['新消費税率区分']) ?>
                         </td>
                     </tr>
+                    <?php /*▼▼▼ 企業食材マスタ起動用の隠しパラメータ ▼▼▼*/ ?>
+                    <div id="link-parameter-<?= $row; ?>">
+                        <?= $this->AspitFood->hidden('', ['class' => 'gyotaiCode', 'value' => $row['業態CD']]); ?>
+                    </div>
+                    <?php /*▲▲▲ 企業食材マスタ起動用の隠しパラメータ ▲▲▲*/ ?>
                 <?php endforeach; ?>
             <?php endforeach; ?>
             </tbody>
