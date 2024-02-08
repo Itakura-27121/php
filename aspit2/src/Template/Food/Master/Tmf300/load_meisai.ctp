@@ -74,10 +74,12 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <?php foreach ($groupRow as $row): ?>
                     <tr>
                         <td class="menu-code">
-                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"><?= h($row['メニューCD']); ?></span>
+                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"
+                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['メニューCD']); ?></span>
                         </td>
                         <td class="menu-name">
-                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"><?= h($row['メニュー名称']); ?></span>
+                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"
+                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['メニュー名称']); ?></span>
                         </td>
                         <td class="sale-channel">
                             <?= h($row['販売チャネル']) ?>
@@ -146,11 +148,6 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['新消費税率区分']) ?>
                         </td>
                     </tr>
-                    <?php /*▼▼▼ 企業食材マスタ起動用の隠しパラメータ ▼▼▼*/ ?>
-                    <div id="link-parameter-<?= $row; ?>">
-                        <?= $this->AspitFood->hidden('', ['class' => 'gyotaiCode', 'value' => $row['業態CD']]); ?>
-                    </div>
-                    <?php /*▲▲▲ 企業食材マスタ起動用の隠しパラメータ ▲▲▲*/ ?>
                 <?php endforeach; ?>
             <?php endforeach; ?>
             </tbody>

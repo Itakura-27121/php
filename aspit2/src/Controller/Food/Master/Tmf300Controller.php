@@ -80,13 +80,13 @@ class Tmf300Controller extends BaseAspitMasterController
 
             //・必須マスタ存在チェック
             // メニュー部門マスタの存在チェック
-            if (!$dao->selectExistMasterData('M_ﾒﾆｭｰ部門')) {
+            if (!$dao->selectExistMenuBumonMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'メニュー部門マスタを登録してください');
             }
             // 業態マスタの存在チェック
             $gyotaiName = [];
-            if (!$dao->selectExistMasterData('M_業態')) {
+            if (!$dao->selectExistGyotaiMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '業態マスタを登録してください');
             }
@@ -157,10 +157,6 @@ class Tmf300Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmf300Controller->loadMeisai：[WTM_メニューマスタ]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
@@ -172,8 +168,8 @@ class Tmf300Controller extends BaseAspitMasterController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf300Controller->loadMeisai：[WTM_メニューマスタ]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
