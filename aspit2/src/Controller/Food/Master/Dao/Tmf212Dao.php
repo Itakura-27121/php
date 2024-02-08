@@ -1017,7 +1017,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateGyoshaKigyoShokuzai(string $createDateTime, int $shokuzaiId, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
+    private function updateGyoshaKigyoShokuzai(string $createDateTime, int $shokuzaiId, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1133,7 +1133,7 @@ PARTS;
      */
     private function mergeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, array $settingList, array $updateInfo): int
     {
-        if ($isAutoApprove) {
+        if (!$isAutoApprove) {
             //更新しない
             return 0;
         }
@@ -1142,10 +1142,10 @@ PARTS;
         if (!$this->notEmpty($kigyoShokuzai)) {
             // M_企業食材 登録
             return $this->insertKigyoShokuzai($shokuzaiId, $updateInfo);
-        } elseif ($shokuzaiId === (int)$kigyoShokuzai['自動切替食材ID']) {
+        } else if ($shokuzaiId === (int)$kigyoShokuzai['自動切替食材ID']) {
             // M_企業食材 更新
             return $this->updateKigyoShokuzaiAsAutoApprove($shokuzaiId, $updateInfo);
-        } elseif ($settingList['食材自動切換区分'] && $this->selectExistGyoshaKigyoShokuzaiAsAutoSwitch($kigyoShokuzai)) {
+        } else if ($settingList['食材自動切換区分'] && $this->selectExistGyoshaKigyoShokuzaiAsAutoSwitch($kigyoShokuzai)) {
             // M_企業食材 更新（新食材ID）
             return $this->updateKigyoShokuzaiAsAutoSwitch($shokuzaiId, $updateInfo);
         }
@@ -1160,7 +1160,7 @@ PARTS;
      * @return array M_企業食材
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoShokuzaiByShokuzaiId(int $shokuzaiId): array
+    private function selectKigyoShokuzaiByShokuzaiId(int $shokuzaiId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1201,7 +1201,7 @@ SQL;
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistGyoshaKigyoShokuzaiAsAutoSwitch(array $kigyoShokuzai): bool
+    private function selectExistGyoshaKigyoShokuzaiAsAutoSwitch(array $kigyoShokuzai): bool
     {
         if ($kigyoShokuzai['新食材ID']) {
             //SQL構築
@@ -1241,7 +1241,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    public function insertKigyoShokuzai(int $shokuzaiId, array $updateInfo): int
+    private function insertKigyoShokuzai(int $shokuzaiId, array $updateInfo): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1351,7 +1351,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException
      */
-    public function updateKigyoShokuzaiAsAutoApprove(int $shokuzaiId, array $updateInfo): int
+    private function updateKigyoShokuzaiAsAutoApprove(int $shokuzaiId, array $updateInfo): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1391,7 +1391,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException
      */
-    public function updateKigyoShokuzaiAsAutoSwitch(int $shokuzaiId, array $updateInfo): int
+    private function updateKigyoShokuzaiAsAutoSwitch(int $shokuzaiId, array $updateInfo): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1429,7 +1429,7 @@ SQL;
      * @return int 削除件数
      * @throws AspitDatabaseException
      */
-    public function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId): int
+    private function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1449,7 +1449,7 @@ SQL;
      * @return int 削除件数
      * @throws AspitDatabaseException
      */
-    public function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId): int
+    private function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1468,7 +1468,7 @@ SQL;
      * @param bool $isAlertApprove 承認通知フラグ
      * @throws AspitDatabaseException
      */
-    public function executePMGyoshaKigyoShokuzaiShoninHistoryUpdate(int $shokuzaiId, bool $isAlertApprove)
+    private function executePMGyoshaKigyoShokuzaiShoninHistoryUpdate(int $shokuzaiId, bool $isAlertApprove)
     {
         $sql = 'EXECUTE :intError = [dbo].[PM_業者企業食材_承認履歴_登録更新]';
         $sql .= ' :intActionType, :numShokuzaiId, :varProgramId, :varUserId, :varUpdateDate ';
