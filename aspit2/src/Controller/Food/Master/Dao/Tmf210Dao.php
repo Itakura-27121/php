@@ -2388,8 +2388,6 @@ SQL;
      * ※現在、業者食材コード変更時に以下のテーブル更新を行っていない。GMP330では更新が行われている。
      *   ・M_食材在庫情報_卸
      *
-     * ・DB登録内容が Tmf212Dao と同じであること。（店舗毎単価のみ変更した挙動を踏襲する）
-     *
      * @param Tmf210ShokuzaiData $shokuzaiData     食材データ
      * @param array              $shiiresakiMaster 仕入先マスタデータ取得処理。
      * @param array              $otherMaster      その他マスタ情報
@@ -2398,7 +2396,7 @@ SQL;
      * @return int  更新完了件数
      * @throws AspitDatabaseException
      * @throws AspitDatabaseArgumentException
-     * @see Tmf212Dao::updateRecordsByWork
+     * @see Tmf212Dao::updateRecordsByWork DB登録内容が同じであること（店舗毎単価のみ変更した挙動を踏襲する）
      */
     public function transactionForUpdate(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, array $otherMaster, string $createDateTime, bool $shoninAlertFlag): int
     {
