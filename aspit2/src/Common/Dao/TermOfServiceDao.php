@@ -101,6 +101,27 @@ SQL;
     }
 
     /**
+     * アスピット利用規約同意処理（ログインユーザがメーカーの場合）
+     *
+     * @param string $makerCode ASPITﾒｰｶｰCD
+     */
+    public function updateForAgreeByMaker(string $makerCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_ﾒｰｶｰ] SET
+    [利用規約表示区分] = 2
+WHERE [ASPITﾒｰｶｰCD] = :makerCode
+  AND [利用規約表示区分] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
      * ユーザ情報による、制限ログオン用AspitID生成＆[Z_ログオン情報_制限]への登録処理
      *
      * @param array $userInfo ユーザ情報の配列
