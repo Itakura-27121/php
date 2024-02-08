@@ -980,7 +980,7 @@ SQL;
         if (!$this->updateGyoshaKigyoShokuzai($createDateTime, $shokuzaiId, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo)) {
             // 以降の処理は不要
             return false;
-        };
+        }
 
         // TMP_M_業者企業食材_1次承認 削除
         $this->deleteTMPShiiresakiShokuzaiMasterFirstApproved($shokuzaiId);
@@ -1126,29 +1126,26 @@ PARTS;
      * @param bool  $isAutoApprove 自動承認フラグ
      * @param array $settingList   設定リスト
      * @param array $updateInfo    更新情報
-     * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, array $settingList, array $updateInfo): int
+    private function mergeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, array $settingList, array $updateInfo)
     {
         if (!$isAutoApprove) {
             //更新しない
-            return 0;
+            return;
         }
         // M_企業食材 を取得
         $kigyoShokuzai = $this->selectKigyoShokuzaiByShokuzaiId($shokuzaiId);
         if (!$this->notEmpty($kigyoShokuzai)) {
             // M_企業食材 登録
-            return $this->insertKigyoShokuzai($shokuzaiId, $updateInfo);
+            $this->insertKigyoShokuzai($shokuzaiId, $updateInfo);
         } else if ($shokuzaiId === (int)$kigyoShokuzai['自動切替食材ID']) {
             // M_企業食材 更新
-            return $this->updateKigyoShokuzaiAsAutoApprove($shokuzaiId, $updateInfo);
+            $this->updateKigyoShokuzaiAsAutoApprove($shokuzaiId, $updateInfo);
         } else if ($settingList['食材自動切換区分'] && $this->selectExistGyoshaKigyoShokuzaiAsAutoSwitch($kigyoShokuzai)) {
             // M_企業食材 更新（新食材ID）
-            return $this->updateKigyoShokuzaiAsAutoSwitch($shokuzaiId, $updateInfo);
+            $this->updateKigyoShokuzaiAsAutoSwitch($shokuzaiId, $updateInfo);
         }
-        //更新しない
-        return 0;
     }
 
     /**
@@ -1236,10 +1233,9 @@ SQL;
      *
      * @param int   $shokuzaiId 食材ID
      * @param array $updateInfo 更新情報
-     * @return int 登録件数
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertKigyoShokuzai(int $shokuzaiId, array $updateInfo): int
+    private function insertKigyoShokuzai(int $shokuzaiId, array $updateInfo)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1338,7 +1334,7 @@ SQL;
         $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
         $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -1346,10 +1342,9 @@ SQL;
      *
      * @param int   $shokuzaiId 食材ID
      * @param array $updateInfo 更新情報
-     * @return int 更新件数
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateKigyoShokuzaiAsAutoApprove(int $shokuzaiId, array $updateInfo): int
+    private function updateKigyoShokuzaiAsAutoApprove(int $shokuzaiId, array $updateInfo)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1378,7 +1373,7 @@ SQL;
         $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
         $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -1386,10 +1381,9 @@ SQL;
      *
      * @param int   $shokuzaiId 食材ID
      * @param array $updateInfo 更新情報
-     * @return int 更新件数
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateKigyoShokuzaiAsAutoSwitch(int $shokuzaiId, array $updateInfo): int
+    private function updateKigyoShokuzaiAsAutoSwitch(int $shokuzaiId, array $updateInfo)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1417,17 +1411,16 @@ SQL;
         $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
         $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
      * [TMP_M_業者企業食材_1次承認]削除処理。
      *
      * @param int $shokuzaiId 食材ID
-     * @return int 削除件数
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId): int
+    private function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1437,17 +1430,16 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
      * [TMP_M_業者企業食材_単価_1次承認]削除処理。
      *
      * @param int $shokuzaiId 食材ID
-     * @return int 削除件数
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId): int
+    private function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1457,14 +1449,14 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
      * ストアド「PM_業者企業食材_承認履歴_登録更新」の実行。
      * @param int  $shokuzaiId     食材ID
      * @param bool $isAlertApprove 承認通知フラグ
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function executePMGyoshaKigyoShokuzaiShoninHistoryUpdate(int $shokuzaiId, bool $isAlertApprove)
     {
