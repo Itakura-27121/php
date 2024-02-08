@@ -816,11 +816,12 @@ WHERE
           AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
           AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
         )
-    AND WTM_仕入先ユーザ参照可能店舗設定.[企業CD] NOT IN (
-        SELECT [企業CD] FROM [WTM_仕入先ユーザ参照可能店舗設定]
-        WHERE WTM_仕入先ユーザ参照可能店舗設定.[作成日時] = :createDateTime_02
-          AND WTM_仕入先ユーザ参照可能店舗設定.[AspitID] = :aspitId_02
-          AND WTM_仕入先ユーザ参照可能店舗設定.[参照可能] = 1
+    AND NOT EXISTS (
+        SELECT * FROM [WTM_仕入先ユーザ参照可能店舗設定] AS TMP
+        WHERE TMP.[作成日時] = [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
+          AND TMP.[AspitID] = [WTM_仕入先ユーザ参照可能店舗設定].[AspitID]
+          AND TMP.[企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
+          AND TMP.[参照可能] = 1
         )
 SQL;
 
@@ -834,8 +835,6 @@ SQL;
         $stmt->bindStrValue('aspitId_01', $this->getAspitID());
         $stmt->bindStrValue('kigyoCode_02', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId_02', $requestData['userId']);
-        $stmt->bindStrValue('createDateTime_02', $createDateTime);
-        $stmt->bindStrValue('aspitId_02', $this->getAspitID());
 
         //更新処理
         $stmt->executeSql();
