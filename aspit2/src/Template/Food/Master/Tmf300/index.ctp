@@ -24,9 +24,9 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var int           $pageLimit
- * @var array         $searchFormData
  * @var array         $menuCategoryList_1
  * @var array         $menuCategoryList_2
+ * @var array         $searchFormData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 
