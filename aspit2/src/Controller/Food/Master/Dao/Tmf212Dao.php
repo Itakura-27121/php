@@ -991,7 +991,7 @@ SQL;
         }
 
         // M_企業食材 更新
-        $this->mergeKigyoShokuzai($shokuzaiId, $isAutoApprove, $settingList, $updateInfo);
+        $this->mergeKigyoShokuzai($shokuzaiId, $isAutoApprove, boolval($settingList['食材自動切換区分']), $updateInfo);
 
         // PM_業者企業食材_承認履歴_登録更新 実行
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiId, $isAlertApprove);
@@ -1124,11 +1124,11 @@ PARTS;
      *
      * @param int   $shokuzaiId    食材ID
      * @param bool  $isAutoApprove 自動承認フラグ
-     * @param array $settingList   設定リスト
+     * @param bool  $isAutoSwitch  食材自動切換フラグ
      * @param array $updateInfo    更新情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, array $settingList, array $updateInfo)
+    private function mergeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, bool $isAutoSwitch, array $updateInfo)
     {
         if (!$isAutoApprove) {
             //更新しない
@@ -1142,7 +1142,7 @@ PARTS;
         } else if ($shokuzaiId === (int)$kigyoShokuzai['自動切替食材ID']) {
             // M_企業食材 更新
             $this->updateKigyoShokuzaiAsAutoApprove($shokuzaiId, $updateInfo);
-        } else if ($settingList['食材自動切換区分'] && $this->selectExistGyoshaKigyoShokuzaiAsAutoSwitch($kigyoShokuzai)) {
+        } else if ($isAutoSwitch && $this->selectExistGyoshaKigyoShokuzaiAsAutoSwitch($kigyoShokuzai)) {
             // M_企業食材 更新（新食材ID）
             $this->updateKigyoShokuzaiAsAutoSwitch($shokuzaiId, $updateInfo);
         }
