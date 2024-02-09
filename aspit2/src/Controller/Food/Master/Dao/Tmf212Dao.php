@@ -1027,7 +1027,7 @@ SQL;
         // 各テーブルの更新処理
         //-------------------------------------------------------------
         // M_業者企業食材 更新
-        if (!$this->updateGyoshaKigyoShokuzai($requestData, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo)) {
+        if (!$this->updateGyoshaKigyoShokuzai($requestData, $kigyoShokuzaiCode, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo)) {
             // 以降の処理は不要
             return false;
         }
@@ -1064,20 +1064,22 @@ SQL;
     /**
      * [M_業者企業食材]更新処理。
      *
-     * @param array $requestData    画面からのリクエストデータ
-     * @param bool  $isAutoApprove  自動承認フラグ
-     * @param bool  $isAlertApprove 承認通知フラグ
-     * @param bool  $isUpdateKigyo  企業情報更新フラグ
-     * @param array $updateInfo     更新情報
+     * @param array  $requestData       画面からのリクエストデータ
+     * @param string $kigyoShokuzaiCode 企業食材CD
+     * @param bool   $isAutoApprove     自動承認フラグ
+     * @param bool   $isAlertApprove    承認通知フラグ
+     * @param bool   $isUpdateKigyo     企業情報更新フラグ
+     * @param array  $updateInfo        更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateGyoshaKigyoShokuzai(array $requestData, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
+    private function updateGyoshaKigyoShokuzai(array $requestData, string $kigyoShokuzaiCode, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE [M_業者企業食材] SET
- [修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN [修正ﾕｰｻﾞID] ELSE :modifyUserId END
+ [企業食材CD] = :kigyoShokuzaiCode
+,[修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN [修正ﾕｰｻﾞID] ELSE :modifyUserId END
 ,[修正日付] = CASE WHEN [登録日付] IS NULL AND [修正日付] IS NULL THEN [修正日付] ELSE :modifyDateTime END
 ,[企業反映ﾕｰｻﾞID] = :kigyoReflectUserId
 ,[企業反映日付] = :kigyoReflectDateTime
@@ -1155,6 +1157,7 @@ PARTS;
 
         //SQL実行
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
         $stmt->bindStrValue('modifyDateTime', $updateInfo['updateDateTime']);
         if (!$isAlertApprove) {
