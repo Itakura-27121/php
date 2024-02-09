@@ -277,6 +277,7 @@ class Tmf212Controller extends BaseAspitMasterController
                 $dao->insertTargetWorkTable($requestData);
                 $result = true;
             }
+
             $this->logger->debug('Tmf212Controller->updateRecords：更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage($result ? CODE_UPDATE_SUCCESSFUL : CODE_UPDATE_NO_RECORD);

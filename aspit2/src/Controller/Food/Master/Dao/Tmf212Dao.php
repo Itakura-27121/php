@@ -971,6 +971,7 @@ SQL;
         // 自動承認フラグ取得
         $isAutoApprove = $this->isAutoApprove($masterData['承認ステータス'], $settingList['食材自動承認区分']);
 
+        // TODO 自動付番の考慮が必要
         if ($isAutoApprove && $masterData['企業食材CD'] === '') {
             throw new AspitDatabaseException('未承認のため更新できません。');
         }
