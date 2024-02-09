@@ -956,6 +956,7 @@ SQL;
      */
     public function updateRecordsByWork(array $requestData): bool
     {
+        $settingList = $this->selectSettingList($requestData);
         $shokuzaiId = (int)$requestData['shokuzaiId'];
         $updateInfo = [
             'kigyoReflectUserId' => 'aspit',
@@ -964,11 +965,9 @@ SQL;
             'updateDateTime'     => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
             'lastUpdateStatus'   => 10, //10:画面
         ];
-        $settingList = $this->selectSettingList($requestData);
 
         // 承認ステータス取得
         $approveStatus = $this->selectApproveStatus($shokuzaiId);
-
         // 自動承認フラグ取得
         $isAutoApprove = $this->isAutoApprove($approveStatus, $settingList['食材自動承認区分']);
 
@@ -976,22 +975,20 @@ SQL;
 
         // 企業情報更新フラグ取得
         if ($isAutoApprove) {
-            $isUpdateKigyo = true; //自動承認する場合、更新する。
+            $isUpdateKigyo = true; // 自動承認する場合、更新する。
         } else {
             $shokuzaiRule = (new ShokuzaiRuleMasterDao($this->info))->selectShokuzaiRuleMaster($requestData['kigyoCode'], $requestData['workShiiresakiCode']);
             $isUpdateKigyo = $this->isUpdateKigyo($shokuzaiId, $shokuzaiRule);
         }
-
         // M_企業食材のマージ区分取得
         if (!$isAutoApprove) {
             $mergeType = 0; // 自動承認しない場合、登録しない。
         } else {
             $mergeType = $this->getMergeTypeKigyoShokuzai($shokuzaiId, ($settingList['食材自動切換区分'] === '1'));
             if ($mergeType === 0) {
-                $isAutoApprove = false; // M_企業食材を更新しない場合、自動承認しない
+                $isAutoApprove = false; // M_企業食材を更新しない場合、自動承認しない。
             }
         }
-
         // 承認通知フラグ取得
         if ($isAutoApprove) {
             $isAlertApprove = false; // 自動承認する場合、通知しない。
@@ -1318,10 +1315,10 @@ PARTS;
      * 承認ステータス取得処理。
      *
      * @param int $shokuzaiId 食材ID
-     * @return int 承認ステータス
+     * @return string 承認ステータス
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectApproveStatus(int $shokuzaiId): int
+    private function selectApproveStatus(int $shokuzaiId): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1351,7 +1348,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         try {
-            return (int)$stmt->selectFirstData();
+            return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
             // あり得ない
             throw new AspitDatabaseUnexpectedException();
@@ -1361,11 +1358,11 @@ SQL;
     /**
      * 自動承認フラグ取得処理
      *
-     * @param int    $status           承認ステータス
+     * @param string $status           承認ステータス
      * @param string $autoApproveKubun M_企業仕入先.食材自動承認区分
      * @return bool 自動承認する場合true
      */
-    private function isAutoApprove(int $status, string $autoApproveKubun): bool
+    private function isAutoApprove(string $status, string $autoApproveKubun): bool
     {
         if ($autoApproveKubun === '3') {
             // 3:承認あり(新規食材・更新食材両方) → 承認ステータスに関わらず自動承認
@@ -1386,16 +1383,16 @@ SQL;
     /**
      * 承認通知フラグ取得処理。
      *
-     * @param int $status 承認ステータス
+     * @param string $status 承認ステータス
      * @return bool 承認通知する場合true
      */
-    private function isAlertApprove(int $status): bool
+    private function isAlertApprove(string $status): bool
     {
-        $insertStatus = [
+        $approvedStatus = [
             ShoninStatus::APPROVED,
             ShoninStatus::CONFIRMED,
         ];
-        return in_array($status, $insertStatus);
+        return in_array($status, $approvedStatus);
     }
 
     /**
