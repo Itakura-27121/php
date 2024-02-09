@@ -209,6 +209,13 @@ class Tjf060Controller extends BaseAspitJuchuController
                 // 明細リストの初期値
                 $meisaiDataList = $dao->getDefaultMeisaiData(0);
             }
+            //TOHO取引有無の取得
+            if ($fixedSettingList['isKigyo']) {
+                $isTohoTradeKigyo = false;
+            } else {
+                //TOHO企業と取引のある仕入先の場合のみ、伝票種別が有効
+                $isTohoTradeKigyo = $dao->selectIsTohoTradeKigyo($headerData['企業CD']);
+            }
 
             //変動値設定リストの取得
             $variableSettingList = $dao->selectVariableSettingList($requestMode->kigyoCode(), $requestMode->shiiresakiCode(), $headerData['FC区分'], $requestMode->isModify());
@@ -396,6 +403,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 'workBrcName',
                 'showChoaiSaki',
                 'showDenpyoType',
+                'isTohoTradeKigyo',
                 'directDeliveryList'));
         } catch (AspitException $e) {
             $this->logger->error('Tjf060Controller->index：検索画面エラー', $e);
