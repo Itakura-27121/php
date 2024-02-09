@@ -397,7 +397,7 @@ SELECT
                         WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode
                         AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
                         AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = TMP.[企業CD]
-                        AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, TMP.[店舗CD])
+                        AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0,TMP.[店舗CD])
                     )
         THEN 0
         ELSE 1
@@ -843,7 +843,18 @@ SQL;
             , [M_店舗].[店舗名称]
         FROM [M_店舗]
         WHERE [企業CD] = :selectKigyoCode_02
-          AND EXISTS(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD] AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD])
+          AND EXISTS(
+            SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗
+            WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD]
+                AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
+                AND NOT EXISTS (
+                SELECT * FROM [M_仕入先ユーザ参照不可店舗]
+                WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_03
+                  AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId_03
+                  AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
+                  AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
+                )
+            )
           AND [M_店舗].[企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
           AND [M_店舗].[店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
     )
@@ -883,6 +894,8 @@ PART;
             }
             $stmt->bindStrValue('selectKigyoCode_01', $requestData['kigyo']);
             $stmt->bindStrValue('selectKigyoCode_02', $requestData['kigyo']);
+            $stmt->bindStrValue('kigyoCode_03', $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('userId_03', $requestData['userId']);
         }
 
         //更新処理
