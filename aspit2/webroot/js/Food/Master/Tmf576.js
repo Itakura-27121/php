@@ -4,7 +4,7 @@
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
-/*global INIRIAL_MODE: false */
+/*global INITIAL_MODE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -170,8 +170,8 @@ function afOnloadOnce() { // jshint ignore:line
 function asInitialize() {
     //表示制御
 
-    nextMode = INIRIAL_MODE;
-    if (INIRIAL_MODE === "showRefer") {
+    nextMode = INITIAL_MODE;
+    if (INITIAL_MODE === "showRefer") {
         asOnClick_loadConfirm();
     } else {
         asOnClick_loadEditable();

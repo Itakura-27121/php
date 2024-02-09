@@ -23,8 +23,9 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
+  * @var int           $pageLimit
+ * @var array         $menuCategoryList_1
+ * @var array         $menuCategoryList_2
  * @var array         $searchFormData
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
  */
@@ -77,8 +78,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
-    <table id="criteriaTable" class="criteria-table">
+        <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -110,13 +110,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 メニュー分類1
             </td>
             <td>
-                <?= $this->AspitFood->select('menuCategory_1', $settingList['menuCategoryList_1'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1, ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
             </td>
             <td class="criteria-cell-label">
                 メニュー分類2
             </td>
             <td>
-                <?= $this->AspitFood->select('menuCategory_2', $settingList['menuCategoryList_2'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                <?= $this->AspitFood->select('menuCategory_2', $menuCategoryList_2, ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
             </td>
         </tr>
         <tr>
@@ -184,12 +184,6 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 

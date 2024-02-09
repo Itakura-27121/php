@@ -122,9 +122,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.setCalenderCallChangeEvent();
     // 基準日
-    baseDate = aspit.getDateObj("baseDate", "基準日");
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
+    baseDate = aspit.getDateObj("baseDate", "基準日");
 
     /*--------------------
  * セレクトボックスDeferredインタフェース作成
@@ -174,7 +174,8 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：リンク押下
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
         const menuCd = $(this).data("menuCd");
-        openWindowTmf576(menuCd);
+        const gyotaiCd = $(this).data("gyotaiCd");
+        openWindowTmf576(menuCd, gyotaiCd);
     });
 
     return true;
@@ -527,20 +528,19 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * 新規作成ボタン・リンク押下時、メニューマスタ詳細をポップアップ起動する処理。
  *
  * @param menuCd 新規登録押下時はNULL、リンク押下時は選択メニューコード
+ * @param gyotaiCd 新規登録押下時はNULL、リンク押下時は選択業態コード
  */
-function openWindowTmf576(obj) {
+function openWindowTmf576(menuCd, gyotaiCd) {
     if (windowTmf576 != null && !windowTmf576.closed) {
         windowTmf576.close();
     }
     windowTmf576 = aspit.openWindow(URL_BLANK, "windowTmf576", 1250, 550);
     openTmf576Form.reset();
-    if (obj) {
+    if (menuCd) {
         //参照画面：処理モード＝showRefer
-        let key = $(menuCd).attr("data-menu-cd");
-        let $div = $("#link-parameter-" + key);
-        openTmf576Form.mode.value = "showRefer";
+        openTmf301Form.mode.value = "showRefer";
         openTmf576Form.menuCode.value = menuCd;
-        openTmf576Form.gyotaiCode.value = $div.find(".gyotaiCode").val();
+        openTmf576Form.gyotaiCode.value = gyotaiCd;
     } else {
         //新規登録：処理モード＝showInsert
         openTmf576Form.mode.value = "showInsert";

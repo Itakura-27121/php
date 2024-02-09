@@ -24,26 +24,7 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/master/tmf575/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: ２．Tmf575Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
  *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
@@ -99,13 +80,12 @@ class Tmf575Controller extends BaseAspitMasterController
 
             //・必須マスタ存在チェック
             // メニュー部門マスタの存在チェック
-            if (!$dao->selectExistMasterData('M_ﾒﾆｭｰ部門')) {
+            if (!$dao->selectExistMenuBumonMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'メニュー部門マスタを登録してください');
             }
             // 業態マスタの存在チェック
-            $gyotaiName = [];
-            if (!$dao->selectExistMasterData('M_業態')) {
+            if (!$dao->selectExistGyotaiMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '業態マスタを登録してください');
             }
@@ -122,12 +102,6 @@ class Tmf575Controller extends BaseAspitMasterController
             $minYear = DateTimeUtility::MIN_YEAR;
             $maxYear = DateTimeUtility::MAX_YEAR;
 
-            // 検索項目の選択肢
-            $settingList = [
-                'menuCategoryList_1' => $menuCategoryList_1,
-                'menuCategoryList_2' => $menuCategoryList_2,
-            ];
-
             //検索初期値
             $searchFormData = [
                 'minYear'        => $minYear,
@@ -139,12 +113,11 @@ class Tmf575Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf575', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf575', 'loadMeisaiForAppend');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
-            $this->set(compact('settingList', 'pageLimit', 'searchFormData'));
+            $this->set(compact('pageLimit', 'menuCategoryList_1', 'menuCategoryList_2', 'searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf575Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -176,10 +149,6 @@ class Tmf575Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmf575Controller->loadMeisai：[WTM_メニューマスタ]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
@@ -191,8 +160,8 @@ class Tmf575Controller extends BaseAspitMasterController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf575Controller->loadMeisai：[WTM_メニューマスタ]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $this->logger->debug('Tmf575Controller->loadMeisai：[M_店舗ﾒﾆｭｰ]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
