@@ -990,7 +990,6 @@ SQL;
 
         // 自動承認フラグ取得
         $isAutoApprove = $this->isAutoApprove($requestData['approveStatus'], $settingList['食材自動承認区分']);
-
         // 企業食材CDの取得
         if ($requestData['approveStatus'] !== ShoninStatus::UNAPPROVED_INSERT) {
             $kigyoShokuzaiCode = $requestData['kigyoShokuzaiCode'];
@@ -1002,7 +1001,6 @@ SQL;
             // 企業食材の自動付番コード取得
             $kigyoShokuzaiCode = $this->selectRuleAndAutoKigyoShokuzaiCode($requestData, $isAutoApprove, $shokuzaiRule);
         }
-
         // 企業情報更新フラグ取得
         if ($isAutoApprove) {
             $isUpdateKigyo = true; // 自動承認する場合、更新する。
