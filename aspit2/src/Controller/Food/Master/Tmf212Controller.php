@@ -269,8 +269,8 @@ class Tmf212Controller extends BaseAspitMasterController
             if ($requestData['isChoai']) {
                 //・[M_業者企業食材_店舗毎]データ登録
                 $this->logger->debug('Tmf212Controller->updateRecords：[M_業者企業食材_店舗毎]データ更新');
-                $result = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
-                    return $dao->updateRecordsByWork($createDateTime, $requestData);
+                $result = $this->transaction(function () use ($dao, $requestData) {
+                    return $dao->updateRecordsByWork($requestData);
                 });
             } else {
                 //・[WM_業者企業食材_店舗毎_対象店舗]ワークデータ登録

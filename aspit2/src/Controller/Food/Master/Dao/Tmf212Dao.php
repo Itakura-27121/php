@@ -948,20 +948,20 @@ SQL;
     /**
      * 店舗毎単価マスタの更新処理。
      *
-     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array $requestData 画面からのリクエストデータ
      * @return bool 更新対象ありの場合true
      * @throws AspitDatabaseException DBエラー発生時
      * @see Tmf210Dao::transactionForUpdate DB登録内容が同じであること（店舗毎単価のみ変更した挙動を踏襲する）
      */
-    public function updateRecordsByWork(string $createDateTime, array $requestData): bool
+    public function updateRecordsByWork(array $requestData): bool
     {
         $shokuzaiId = (int)$requestData['shokuzaiId'];
         $updateInfo = [
-            'logonUserId'      => $this->getAspitSession()->logonUserId(),
-            'logonUserType'    => $this->getAspitSession()->logonUserType(),
-            'updateDateTime'   => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
-            'lastUpdateStatus' => 10, //10:画面
+            'kigyoReflectUserId' => 'aspit',
+            'logonUserId'        => $this->getAspitSession()->logonUserId(),
+            'logonUserType'      => $this->getAspitSession()->logonUserType(),
+            'updateDateTime'     => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
+            'lastUpdateStatus'   => 10, //10:画面
         ];
 
         $shokuzaiRule = new ShokuzaiRuleMaster([]);
@@ -975,7 +975,7 @@ SQL;
         //TODO 自動承認かつM_業者企業食材.企業食材CD が未設定の場合、更新エラー
 
         // M_業者企業食材 更新
-        if (!$this->updateGyoshaKigyoShokuzai($createDateTime, $shokuzaiId, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo)) {
+        if (!$this->updateGyoshaKigyoShokuzai($requestData, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo)) {
             // 以降の処理は不要
             return false;
         }
@@ -995,7 +995,7 @@ SQL;
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiId, $isAlertApprove);
 
         // M_業者企業食材_店舗毎 更新
-        $this->updateGyoshaKigyoShokuzaiPerTenpo($createDateTime, $shokuzaiId, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo);
+        $this->updateGyoshaKigyoShokuzaiPerTenpo($requestData, $isAutoApprove, $isAlertApprove, $isUpdateKigyo, $updateInfo);
 
         return true;
     }
@@ -1003,16 +1003,15 @@ SQL;
     /**
      * [M_業者企業食材]更新処理。
      *
-     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
-     * @param int    $shokuzaiId     食材ID
-     * @param bool   $isAutoApprove  自動承認フラグ
-     * @param bool   $isAlertApprove 承認通知フラグ
-     * @param bool   $isUpdateKigyo  企業情報更新フラグ
-     * @param array  $updateInfo     更新情報
+     * @param array $requestData    画面からのリクエストデータ
+     * @param bool  $isAutoApprove  自動承認フラグ
+     * @param bool  $isAlertApprove 承認通知フラグ
+     * @param bool  $isUpdateKigyo  企業情報更新フラグ
+     * @param array $updateInfo     更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateGyoshaKigyoShokuzai(string $createDateTime, int $shokuzaiId, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
+    private function updateGyoshaKigyoShokuzai(array $requestData, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1037,6 +1036,7 @@ UPDATE [M_業者企業食材] SET
      WHERE [WM_業者企業食材_店舗毎_一時保存].[作成日時] = :createDateTime_perTenpo
      AND [WM_業者企業食材_店舗毎_一時保存].[AspitID] = :aspitId_perTenpo
      AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材].[食材ID]
+     AND [WM_業者企業食材_店舗毎_一時保存].[企業CD] = :kigyoCode_perTenpo
      AND (
          [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[業者適用開始日]
       OR [WM_業者企業食材_店舗毎_一時保存].[業者適用終了日] <> [M_業者企業食材_店舗毎].[業者適用終了日]
@@ -1097,30 +1097,30 @@ PARTS;
         $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
         $stmt->bindStrValue('modifyDateTime', $updateInfo['updateDateTime']);
         if (!$isAlertApprove) {
-            $stmt->bindStrValue('kigyoReflectUserId', 'aspit');
+            $stmt->bindStrValue('kigyoReflectUserId', $updateInfo['kigyoReflectUserId']);
             $stmt->bindStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
         }
         $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
         $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
         $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
         $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
+        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+        $stmt->bindStrValue('createDateTime_perTenpo', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode_perTenpo', $requestData['kigyoCode']);
         return $stmt->executeSql();
     }
 
     /**
      * [M_業者企業食材_店舗毎]更新処理。
      *
-     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
-     * @param int    $shokuzaiId     食材ID
-     * @param bool   $isAutoApprove  自動承認フラグ
-     * @param bool   $isAlertApprove 承認通知フラグ
-     * @param bool   $isUpdateKigyo  企業情報更新フラグ
+     * @param array $requestData    画面からのリクエストデータ
+     * @param bool  $isAutoApprove  自動承認フラグ
+     * @param bool  $isAlertApprove 承認通知フラグ
+     * @param bool  $isUpdateKigyo  企業情報更新フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateGyoshaKigyoShokuzaiPerTenpo(string $createDateTime, int $shokuzaiId, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo)
+    private function updateGyoshaKigyoShokuzaiPerTenpo(array $requestData, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo)
     {
         //---------------------------------------------------------
         // 更新
@@ -1181,6 +1181,7 @@ UPDATE [M_業者企業食材_店舗毎] SET
  WHERE [WM_業者企業食材_店舗毎_一時保存].[作成日時] = :createDateTime
  AND [WM_業者企業食材_店舗毎_一時保存].[AspitID] = :aspitId
  AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = :shokuzaiId
+ AND [WM_業者企業食材_店舗毎_一時保存].[企業CD] = :kigyoCode
  AND [WM_業者企業食材_店舗毎_一時保存].[設定区分] = :settingExists
  AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
  AND [WM_業者企業食材_店舗毎_一時保存].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
@@ -1265,12 +1266,13 @@ PARTS;
         $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
         $stmt->bindStrValue('modifyDateTime', $updateInfo['updateDateTime']);
         if (!$isAlertApprove) {
-            $stmt->bindStrValue('kigyoReflectUserId', 'aspit');
+            $stmt->bindStrValue('kigyoReflectUserId', $updateInfo['kigyoReflectUserId']);
             $stmt->bindStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
         }
-        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
         $stmt->bindIntValue('settingExists', Tmf212Define::SETTING_EXISTS);
         $stmt->executeSql();
     }
