@@ -38,6 +38,7 @@ class TermOfServiceDao extends BaseAspitDao
      *
      * @param string $shiiresakiCode 仕入先CD
      * @return bool 「アスピット利用規約画面」の表示が必要な場合true
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectIsNecessary(string $shiiresakiCode): bool
     {
@@ -61,6 +62,7 @@ SQL;
      *
      * @param string $makerCode ASPITﾒｰｶｰCD
      * @return bool 「アスピット利用規約画面」の表示が必要な場合true
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectIsNecessaryByMaker(string $makerCode): bool
     {
@@ -83,6 +85,7 @@ SQL;
      * アスピット利用規約同意処理
      *
      * @param string $shiiresakiCode 仕入先CD
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateForAgree(string $shiiresakiCode)
     {
@@ -104,6 +107,7 @@ SQL;
      * アスピット利用規約同意処理（ログインユーザがメーカーの場合）
      *
      * @param string $makerCode ASPITﾒｰｶｰCD
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateForAgreeByMaker(string $makerCode)
     {
