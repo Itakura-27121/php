@@ -976,7 +976,7 @@ SQL;
         if ($masterData['承認ステータス'] !== ShoninStatus::UNAPPROVED_INSERT) {
             $kigyoShokuzaiCode = $masterData['企業食材CD'];
         } else {
-            // ついでに企業側で更新されているかどうかチェックする。
+            // 企業側で更新されているかどうかチェックする。
             if ($this->selectExistGyoshaKigyoShokuzaiByUpdated($masterData)) {
                 throw new AspitDatabaseException('他のユーザからの更新があった為、更新できません。');
             }
@@ -1399,7 +1399,7 @@ SQL;
     /**
      * 企業食材の自動付番コード取得処理。
      *
-     * ・自動付番しない場合、食材登録ルール従い取得する。
+     * ・自動付番しない場合、食材登録ルールに従い取得する。
      * ・上記以外の場合、自動付番処理を実施する。
      *
      * @param array              $masterData    M_業者企業食材
