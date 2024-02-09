@@ -258,13 +258,12 @@ class Tmf212Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmf212Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
             //・[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新
             $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
 
             if ($requestData['isChoai']) {
                 //・[M_業者企業食材_店舗毎]データ登録
@@ -275,7 +274,7 @@ class Tmf212Controller extends BaseAspitMasterController
             } else {
                 //・[WM_業者企業食材_店舗毎_対象店舗]ワークデータ登録
                 $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_対象店舗]ワークデータ更新');
-                $dao->insertTargetWorkTable($createDateTime, $requestData);
+                $dao->insertTargetWorkTable($requestData);
                 $result = true;
             }
 

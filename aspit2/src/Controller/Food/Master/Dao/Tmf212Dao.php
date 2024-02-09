@@ -838,16 +838,15 @@ SQL;
     /**
      * [WM_業者企業食材_店舗毎_対象店舗]登録処理。
      *
-     * @param string $createDateTime [WM_業者企業食材_店舗毎_対象店舗].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertTargetWorkTable(string $createDateTime, array $requestData): void
+    public function insertTargetWorkTable(array $requestData): void
     {
         //事前削除
         $this->deleteTargetWorkTable($requestData);
         //INSERT実行
-        $this->insertTargetWork($createDateTime, $requestData);
+        $this->insertTargetWork($requestData);
     }
 
 
@@ -878,11 +877,10 @@ SQL;
     /**
      * [WM_業者企業食材_店舗毎_対象店舗]登録処理。
      *
-     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertTargetWork(string $createDateTime, array $requestData): void
+    private function insertTargetWork(array $requestData): void
     {
         //定数を展開する
         $def = function ($s) {
@@ -938,7 +936,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_00', $requestData['createDateTime_tmf210']);
         $stmt->bindStrValue('aspitId_00', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_20', $createDateTime);
+        $stmt->bindStrValue('createDateTime_20', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId_20', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode_20', $requestData['kigyoCode']);
         //SQL実行
