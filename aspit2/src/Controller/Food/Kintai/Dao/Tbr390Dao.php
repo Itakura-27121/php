@@ -10,6 +10,7 @@ namespace App\Controller\Food\Kintai\Dao;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -60,18 +61,30 @@ class Tbr390Dao extends BaseKintaiDao
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
+
+    /**
+     * 有休取得目標警告月数の取得処理
+     *
+     * @return int 有休取得目標警告月数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMonthCount(): int
+    {
+        //SQL構築(件数取得)
+        $sql = 'SELECT [有休取得目標警告月数] FROM [M_勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            return 3;
+        }
+    }
     //endregion
 
     //region ワークテーブルの操作関連メソッド群
-    /**
-     * ワークテーブル登録処理。
-     *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
-     */
-    public function insertWorkTables(array $criteria)
-    {
-    }
-
     /**
      * 検索条件指定による[WB_有休管理表]登録処理。
      *
@@ -345,6 +358,7 @@ SQL;
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @noinspection ALL TODO 後で消す
      */
     private function insertWorkByCriteria(array $criteria): int
     {
@@ -528,6 +542,7 @@ SQL;
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
+     * @noinspection ALL TODO 後で消す
      */
     private function updateWorkPaidHolidayColumns(array $criteria)
     {
@@ -810,6 +825,7 @@ SQL;
      *
      * @param string $createDateTime [WB_有休管理表].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
+     * @noinspection ALL TODO 後で消す
      */
     private function deleteWorkRecordOfUsed(string $createDateTime)
     {
@@ -913,7 +929,7 @@ SQL;
     }
     //endregion
 
-    //region previewメソッドでの利用を想定したサンプルメソッド
+    //region 帳票出力での利用メソッド
     /**
      * [SVJ_納品明細書_通常伝票]作成処理。
      *
@@ -1085,13 +1101,140 @@ SQL;
             throw new AspitNoRecordException();
         }
     }
+
+    /**
+     * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
+     *
+     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $programId      プログラムID
+     * @return string [L_プレビューログF].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
+    {
+        $criteriaList = [];
+
+        //対象年度
+        $criteriaList[] = ['name' => '対象年度', 'value' => $requestData['nendo']];
+
+        //企業名
+        if ($requestData['fcMode'] === FcMode::FC_SEE) {
+            $criteriaList[] = ['name' => '企業名', 'value' => $requestData['kigyoName']];
+        }
+
+        //店舗名
+        if (!$requestData['isTenpo']) {
+            $dataCount = count($requestData['tenpo']);
+            if ($dataCount === 1) {
+                $tenpoOutputText = $requestData['tenpoFirstSelected'];
+            } else {
+                $tenpoOutputText = $requestData['tenpoFirstSelected'] . ' 他' . ($dataCount - 1) . '店舗';
+            }
+            $criteriaList[] = ['name' => '店舗名', 'value' => $tenpoOutputText];
+        }
+
+        //部署名
+        $dataCount = count($requestData['busho']);
+        if ($dataCount === 1) {
+            $bushoOutputText = $requestData['bushoFirstSelected'];
+        } else {
+            $bushoOutputText = $requestData['bushoFirstSelected'] . ' 他' . ($dataCount - 1) . '部署';
+        }
+        $criteriaList[] = ['name' => '部署名', 'value' => $bushoOutputText];
+
+        //従業員区分
+        switch ($requestData['employeeKubun']) {
+            case '1':
+                $criteriaList[] = ['name' => '従業員区分', 'value' => '社員'];
+                break;
+            case '2':
+                $criteriaList[] = ['name' => '従業員区分', 'value' => 'PA'];
+                break;
+            default:
+                $criteriaList[] = ['name' => '従業員区分', 'value' => '全員'];
+                break;
+        }
+
+        //従業員
+        $criteriaList[] = ['name' => '従業員', 'value' => $requestData['employee']];
+
+        //有給取得状況
+        if ($requestData['filterUnused']) {
+            $monthCount = mb_convert_kana($requestData['filterUnused'], 'N');
+            $filterUnusedText = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
+            $criteriaList[] = ['name' => '有給取得状況', 'value' => $filterUnusedText];
+        }
+
+        //表示順
+        switch ($requestData['sortOrder']) {
+            case Tbr390Controller::SORT_ORDER_EMPLOYEE:
+                $criteriaList[] = ['name' => '表示順', 'value' => '従業員コード'];
+                break;
+            case Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE:
+                $criteriaList[] = ['name' => '表示順', 'value' => '部署コード／従業員コード'];
+                break;
+        }
+
+        //出力単位
+        if ($requestData['outputBusho']) {
+            $criteriaList[] = ['name' => '出力単位', 'value' => '部署'];
+        } else {
+            $criteriaList[] = ['name' => '出力単位', 'value' => '店舗'];
+        }
+
+        $dao = new LPreviewLogDao($this->info);
+        $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
+        $dao->insertPreviewCriteria($shoriId, $createDateTime, $criteriaList);
+        return $shoriId;
+    }
+
+    /**
+     * [L_プレビューログF]と[L_プレビュー検索条件F] の削除処理。
+     *
+     * プレビュー用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_プレビューログF].[処理ID]
+     */
+    public function deletePreviewLogTables(string $shoriId)
+    {
+        $dao = new LPreviewLogDao($this->info);
+        $dao->deletePreviewLogAndCriteria($shoriId);
+    }
+
+    /**
+     * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
+     *
+     * @param string $shoriId 処理ID
+     * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPreviewStatus(string $shoriId): string
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->selectPreviewStatus($shoriId);
+    }
+
+    /**
+     * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_プレビューログF].[処理ID]
+     * @return int 更新行数
+     */
+    public function updatePreviewLogStatus_ProcessingToFailed(string $shoriId): int
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
+    }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用メソッド
     /**
      * [L_プレビューログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数
@@ -1106,8 +1249,6 @@ SQL;
 
     /**
      * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数

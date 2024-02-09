@@ -90,14 +90,19 @@ class Tbr390Controller extends BaseAspitKintaiController
                 }
             }
 
+            //・有休取得目標警告月数の取得
+            $monthCount = $dao->selectMonthCount();
+
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_KICK_EXE_TBP390', 'tbr390', 'kickExeTbp390');
-            $this->addJsUrlParameter('URL_WAIT_TBP390', 'tbr390', 'waitTbp390');
+            $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tbr390', 'kickExeCreateWork');
+            $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'tbr390', 'waitCreateWork');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
             $this->addJsUrlParameter('URL_PREVIEW_MEISAI', 'tbr390', 'previewMeisai');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
             $this->addJsNumberParameter('SORT_ORDER_BUSHO_EMPLOYEE', Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE);
 
+            //・JSON形式で結果返却
+            $this->set(compact('monthCount'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -106,14 +111,14 @@ class Tbr390Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 有休管理表バッチ起動処理。
+     * ワーク生成用Exe起動。
      *
-     * URL:/ASPIT_BASE/food/kintai/tbr390/kickExeTbp390 で呼ばれる。
+     * URL:/ASPIT_BASE/food/kintai/tbr390/kickExeCreateWork で呼ばれる。
      */
-    public function kickExeTbp390()
+    public function kickExeCreateWork()
     {
-        $this->logger->operation('有休管理表バッチ起動処理');
-        $this->logger->debug('Tbr390Controller->kickExeTbp390：有休管理表バッチ起動処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ワーク生成用Exe起動');
+        $this->logger->debug('Tbr390Controller->kickExeCreateWork：ワーク生成用Exe起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData() +
@@ -124,26 +129,26 @@ class Tbr390Controller extends BaseAspitKintaiController
                 'busho'          => '',
                 'employeeKubun'  => '9',
                 'employeeCode'   => '',
-                'filterUnused'   => '',
+                'filterUnused'   => '0',
                 'sortOrder'      => Tbr390Controller::SORT_ORDER_EMPLOYEE,
-                'outputBusho'    => '',
+                'outputBusho'    => '0',
             ];
         $dao = new Tbr390Dao($this);
         $batchId = '';
 
         try {
             //・ワークに処理対象従業員を登録
-            $this->logger->debug('Tbr390Controller->kickExeTbp390：[WB_有休管理表]へワークデータ登録');
+            $this->logger->debug('Tbr390Controller->kickExeCreateWork：[WB_有休管理表]へワークデータ登録');
             $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
 
             if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
                 //・ワークに抽出条件を登録
-                $this->logger->debug('Tbr390Controller->kickExeTbp390：[W_抽出条件]へワークデータ登録');
+                $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
                 $dao->insertWConditionByCriteria($requestData);
 
                 //・有休管理表バッチを起動： TBP390/TBP390.exe 実行区分（1:検索実行） バッチ処理ID プレビューログID ワーク作成日時 AspitId
                 $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP390' . DS . 'TBP390.exe 1 {batchId} 0 "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
-                $this->logger->debug('Tbr390Controller->kickExeTbp390：バッチ起動：' . $command);
+                $this->logger->debug('Tbr390Controller->kickExeCreateWork：バッチ起動：' . $command);
                 $result = $this->requestBatchCommand($command);
                 $batchId = $result['batchId'];
                 if ($batchId === '') {
@@ -155,7 +160,7 @@ class Tbr390Controller extends BaseAspitKintaiController
                 $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tbr390Controller->kickExeTbp390：有休管理表バッチ起動エラー', $e);
+            $this->logger->error('Tbr390Controller->kickExeCreateWork：ワーク生成用Exe起動エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -164,14 +169,14 @@ class Tbr390Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 有休管理表バッチ待ち合わせ処理。
+     * ワーク生成待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/kintai/tbr390/waitTbp390 で呼ばれる。
+     * URL:/ASPIT_BASE/food/kintai/tbr390/waitCreateWork で呼ばれる。
      */
-    public function waitTbp390()
+    public function waitCreateWork()
     {
-        $this->logger->operation('待ち合わせ処理');
-        $this->logger->debug('{ProgramId}Controller->waitTbp390：有休管理表バッチ待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ワーク生成待ち合わせ処理');
+        $this->logger->debug('{ProgramId}Controller->waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData() + ['batchId' => ''];
@@ -184,7 +189,136 @@ class Tbr390Controller extends BaseAspitKintaiController
     }
 
     /**
+     * 帳票生成処理。
+     *
+     * URL:/ASPIT_BASE/food/uriage/tafd00/kickExePreview で呼ばれる。
+     */
+    public function kickExePreview()
+    {
+        $this->logger->operation('帳票生成処理');
+        $this->logger->debug('Tbr390Controller->kickExePreview：帳票生成処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() +
+            [
+                'createDateTime' => '',
+                'kigyo'          => '0',
+                'tenpo'          => '',
+                'busho'          => '',
+                'employeeKubun'  => '9',
+                'employeeCode'   => '',
+                'filterUnused'   => '0',
+                'sortOrder'      => Tbr390Controller::SORT_ORDER_EMPLOYEE,
+                'outputBusho'    => '0',
+                'pageCode'       => '',
+            ];
+        $dao = new Tbr390Dao($this);
+        $shoriId = '';
+        $batchId = '';
+        $resultCode = -1;
+
+        try {
+            if ($requestData['createDateTime']) {
+                //ワーク作成済：出力のみ
+                $execKubun = '2';
+            } else {
+                //プレビュー：ワーク作成と出力
+                $execKubun = '3';
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・ワークに処理対象従業員を登録
+                $this->logger->debug('Tbr390Controller->kickExePreview：[WB_有休管理表]へワークデータ登録');
+                $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
+                if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                    //・ワークに抽出条件を登録
+                    $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
+                    $dao->insertWConditionByCriteria($requestData);
+                } else {
+                    $resultCode = CODE_NO_RECORD;
+                }
+            }
+            if ($resultCode !== CODE_NO_RECORD) {
+                //プレビューログテーブルに登録
+                $shoriId = $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
+
+                //・有休管理表バッチを起動： TBP390/TBP390.exe 実行区分（2:出力のみ、3:プレビュー） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+                $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP390' . DS . 'TBP390.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
+                $this->logger->debug('Tbr390Controller->kickExeCreateWork：バッチ起動：' . $command);
+                $result = $this->requestBatchCommand($command);
+                $batchId = $result['batchId'];
+                if ($batchId === '') {
+                    $resultCode = $result['resultCode'];
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
+                if ($resultCode !== CODE_SUCCESSFUL) {
+                    //・バッチエラー時、ログから削除
+                    $dao->deletePreviewLogTables($shoriId);
+                }
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr390Controller->kickExeCreateWork：帳票生成処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+    }
+
+    /**
+     * 帳票生成待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/uriage/tafd00/waitPreview で呼ばれる。
+     */
+    public function waitPreview()
+    {
+        $this->logger->operation('帳票生成待ち合わせ処理');
+        $this->logger->debug('Tbr390Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'batchId' => '',
+            'shoriId' => '',
+        ];
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Tbr390Dao($this);
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectPreviewStatus($shoriId);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・プレビューログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbr390Controller->waitPreview：帳票生成待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
+    }
+
+    /**
      * 明細画面HTML読み込み処理。
+     *
+     * TBP390.exeによる[WB_有休管理表]作成後に呼ばれる前提
      *
      * URL:/ASPIT_BASE/food/kintai/tbr390/loadMeisai で呼ばれる。
      */
@@ -194,22 +328,13 @@ class Tbr390Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr390Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'kigyo' => '0', 'kigyoName' => '', 'tenpo' => '0', 'filterUnused' => '', 'outputBusho' => '', 'pageCode_loadMeisai' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode_loadMeisai' => ''];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
-        $criteriaViewData = [];
         $pageList = [];
         $detailDataList = [];
 
         try {
-            if ($requestData['createDateTime'] === '') {
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-                //・ワークデータを登録
-                $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータ登録');
-                $dao->insertWorkTables($requestData);
-            }
-
             //・ワークデータのレコードを取得
             $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータからページリストを取得');
             $pageList = $dao->selectPageList($requestData);
@@ -234,50 +359,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pageList', 'detailDataList'));
-    }
-
-    /**
-     * プレビュー。
-     *
-     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をバッチ処理にリクエストします。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr390/previewMeisai で呼ばれる。
-     */
-    public function previewMeisai()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('プレビュー');
-        $this->logger->debug('Tbr390Controller->previewMeisai：プレビュー' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tbr390Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            //・ワークデータを登録
-            $dao->insertWorkForPdf($createDateTime);
-            //・ワーク抽出ＳＱＬ構築と存在チェック
-            $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime);
-        } catch (AspitException $e) {
-            $this->logger->error('Tbr390Controller->previewMeisai：プレビューエラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $batchId = '';
-            $fileName = '';
-
-            //・JSON形式で結果返却
-            $this->set(compact('resultCode', 'resultMessage', 'batchId', 'fileName'));
-            return;
-        }
-        //・帳票出力要求の送信－＞待ち合わせ用の処理IDの取得
-        $result = $this->requestPdf('sample_2.xml', $pdfSql);
-
-        //・JSON形式で結果返却
-        $this->set($result);
     }
 
     /**
@@ -287,16 +369,11 @@ class Tbr390Controller extends BaseAspitKintaiController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('出力履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tbr390Controller->loadHistoryLayer：出力履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tbr390Dao($this);
-        $downloadLogList = [];
-        $downloadCriteriaList = [];
-        $uploadLogList = [];
         $previewLogList = [];
         $previewCriteriaList = [];
         $previewKeepDays = Tbr390Controller::PREVIEW_HISTORY_KEEP_DAYS;
@@ -314,26 +391,10 @@ class Tbr390Controller extends BaseAspitKintaiController
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+            foreach ($previewLogList as $previewLog) {
+                if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
                 }
             }
 
@@ -346,8 +407,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
     }
 
 
