@@ -11,6 +11,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
@@ -90,6 +91,8 @@ class Tbr390Controller extends BaseAspitKintaiController
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_KICK_EXE_TBP390', 'tbr390', 'kickExeTbp390');
+            $this->addJsUrlParameter('URL_WAIT_TBP390', 'tbr390', 'waitTbp390');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
             $this->addJsUrlParameter('URL_PREVIEW_MEISAI', 'tbr390', 'previewMeisai');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
@@ -100,6 +103,84 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
+    }
+
+    /**
+     * 有休管理表バッチ起動処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr390/kickExeTbp390 で呼ばれる。
+     */
+    public function kickExeTbp390()
+    {
+        $this->logger->operation('有休管理表バッチ起動処理');
+        $this->logger->debug('Tbr390Controller->kickExeTbp390：有休管理表バッチ起動処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() +
+            [
+                'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
+                'kigyo'          => '0',
+                'tenpo'          => '',
+                'busho'          => '',
+                'employeeKubun'  => '9',
+                'employeeCode'   => '',
+                'filterUnused'   => '',
+                'sortOrder'      => Tbr390Controller::SORT_ORDER_EMPLOYEE,
+                'outputBusho'    => '',
+            ];
+        $dao = new Tbr390Dao($this);
+        $batchId = '';
+
+        try {
+            //・ワークに処理対象従業員を登録
+            $this->logger->debug('Tbr390Controller->kickExeTbp390：[WB_有休管理表]へワークデータ登録');
+            $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
+
+            if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                //・ワークに抽出条件を登録
+                $this->logger->debug('Tbr390Controller->kickExeTbp390：[W_抽出条件]へワークデータ登録');
+                $dao->insertWConditionByCriteria($requestData);
+
+                //・有休管理表バッチを起動： TBP390/TBP390.exe 実行区分（1:検索実行） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+                $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP390' . DS . 'TBP390.exe 1 {batchId} 0 "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
+                $this->logger->debug('Tbr390Controller->kickExeTbp390：バッチ起動：' . $command);
+                $result = $this->requestBatchCommand($command);
+                $batchId = $result['batchId'];
+                if ($batchId === '') {
+                    $resultCode = $result['resultCode'];
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
+            } else {
+                $resultCode = CODE_NO_RECORD;
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr390Controller->kickExeTbp390：有休管理表バッチ起動エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'batchId'));
+    }
+
+    /**
+     * 有休管理表バッチ待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr390/waitTbp390 で呼ばれる。
+     */
+    public function waitTbp390()
+    {
+        $this->logger->operation('待ち合わせ処理');
+        $this->logger->debug('{ProgramId}Controller->waitTbp390：有休管理表バッチ待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + ['batchId' => ''];
+
+        //・バッチ処理の問い合わせ結果を取得（resultCode、resultMessage、processingRate）
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+
+        //・JSON形式で結果返却
+        $this->set($batchStatus);
     }
 
     /**
@@ -126,7 +207,7 @@ class Tbr390Controller extends BaseAspitKintaiController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータ登録');
-                $dao->insertWorkTable($requestData);
+                $dao->insertWorkTables($requestData);
             }
 
             //・ワークデータのレコードを取得
