@@ -21,8 +21,44 @@
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(3) {
+    width: 400px;
+}
+
+/* --------------------------------------------------------------------------------
+ ■ index用
+-------------------------------------------------------------------------------- */
+
+
+/* --------------------------------------------------------------------------------
+ ■ 入力、確認画面用
+-------------------------------------------------------------------------------- */
+
+#criteria-area {
+    padding: 0 20px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(3) {
+    width: 400px;
+}
+
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(3) {
+    width: 400px;
+}
+
+/* 項目名ラベル列 */
+table.criteria-table:not(#baseTable) tr td:nth-child(1),
+table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
+    min-width: 160px;
+    width: 160px;
+}
+
+.criteria-table tr td select.width-select {
+    width: 20em;
 }
 
 /*endregion*/
