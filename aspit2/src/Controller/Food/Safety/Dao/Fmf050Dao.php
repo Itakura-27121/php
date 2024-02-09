@@ -1946,8 +1946,8 @@ SQL;
             return [
                 'ﾊﾟﾀｰﾝID' => $requestData['patternId'],
                 'ﾊﾟﾀｰﾝ名'  => $requestData['patternName'],
-                'ﾌｧｲﾙ形式'  => 0,
-                '出力形式'    => 0,
+                'ﾌｧｲﾙ形式'  => '0',
+                '出力形式'    => '0',
                 '出力時刻'    => ''
             ];
         }
