@@ -8,9 +8,12 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\Master\ShokuzaiRuleMasterDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Master\ShoninStatus;
+use App\Common\Enum\Food\Master\SoubahinKubun;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -962,13 +965,30 @@ SQL;
             'lastUpdateStatus'   => 10, //10:画面
         ];
 
-        $shokuzaiRule = new ShokuzaiRuleMaster([]);
+        //食材登録ﾙｰﾙの取得
+        $ruleMasterDao = new ShokuzaiRuleMasterDao($this->info);
+        $shokuzaiRule = $ruleMasterDao->selectShokuzaiRuleMaster($requestData['kigyoCode'], $requestData['workShiiresakiCode']);
         $settingList = $this->selectSettingList($requestData);
 
-        // TODO
-        $isAutoApprove = false;
-        $isAlertApprove = false;
-        $isUpdateKigyo = false;
+        // 承認ステータス取得
+        $approveStatus = $this->selectApproveStatus($shokuzaiId);
+
+        // 自動承認フラグ取得
+        $isAutoApprove = $this->isAutoApprove($approveStatus, $settingList['食材自動承認区分']);
+
+        // 企業情報更新フラグ取得
+        $isUpdateKigyo = $this->isUpdateKigyo($shokuzaiId, $isAutoApprove, $shokuzaiRule);
+
+        // M_企業食材のマージ区分取得
+        $mergeType = $this->getMergeTypeKigyoShokuzai($shokuzaiId, $isAutoApprove, ($settingList['食材自動切換区分'] === '1'));
+        if ($mergeType === 0) {
+            //M_企業食材を更新しない場合、自動承認しない
+            $isAutoApprove = false;
+        }
+
+        // 承認通知フラグ取得
+        $isAlertApprove = $this->isAlertApprove($approveStatus, $isAutoApprove);
+
 
         //TODO 自動承認かつM_業者企業食材.企業食材CD が未設定の場合、更新エラー
 
@@ -986,8 +1006,17 @@ SQL;
             $this->deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved($shokuzaiId);
         }
 
-        // M_企業食材 マージ
-        $this->mergeKigyoShokuzai($shokuzaiId, $isAutoApprove, ($settingList['食材自動切換区分'] === '1'), $updateInfo);
+        switch ($mergeType) {
+            case 1: // M_企業食材 登録
+                $this->insertKigyoShokuzai($shokuzaiId, $updateInfo);
+                break;
+            case 2: // M_企業食材 更新
+                $this->updateKigyoShokuzaiAsAutoApprove($shokuzaiId, $updateInfo);
+                break;
+            case 3: // M_企業食材 更新（新食材ID）
+                $this->updateKigyoShokuzaiAsAutoSwitch($shokuzaiId, $updateInfo);
+                break;
+        }
 
         // PM_業者企業食材_承認履歴_登録更新 実行
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiId, $isAlertApprove);
@@ -1276,7 +1305,155 @@ PARTS;
     }
 
     /**
-     * [M_企業食材]マージ処理。
+     * 承認ステータス取得処理。
+     *
+     * @param int $shokuzaiId 食材ID
+     * @return int 承認ステータス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectApproveStatus(int $shokuzaiId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CASE WHEN 承認履歴.[ステータス] IS NOT NULL THEN 承認履歴.[ステータス]
+      WHEN [M_業者企業食材].[企業反映日付] IS NULL THEN 0
+      WHEN [M_業者企業食材].[企業反映日付] < ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) THEN 1
+      ELSE 2
+ END AS 承認ステータス
+ FROM [M_業者企業食材] WITH(NOLOCK)
+ LEFT JOIN (
+      SELECT
+       [食材ID]
+      ,[ステータス]
+      FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
+      WHERE NOT EXISTS (
+            SELECT *
+            FROM [M_業者企業食材_承認履歴] TMP WITH(NOLOCK)
+            WHERE TMP.[食材ID] = [M_業者企業食材_承認履歴].[食材ID]
+            AND TMP.[更新日時] > [M_業者企業食材_承認履歴].[更新日時]
+            )
+ ) AS [承認履歴]
+ ON [承認履歴].[食材ID] = [M_業者企業食材].[食材ID]
+ WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        try {
+            return (int)$stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            // あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 自動承認フラグ取得処理
+     *
+     * @param int    $status           承認ステータス
+     * @param string $autoApproveKubun M_企業仕入先.食材自動承認区分
+     * @return bool 自動承認する場合true
+     */
+    private function isAutoApprove(int $status, string $autoApproveKubun): bool
+    {
+        if ($autoApproveKubun === '3') {
+            // 3:承認あり(新規食材・更新食材両方) → 承認ステータスに関わらず自動承認
+            return true;
+        }
+        $insertStatus = [
+            ShoninStatus::UNAPPROVED_INSERT,
+            ShoninStatus::FIRST_APPROVED_INSERT,
+            ShoninStatus::REMANDED_INSERT,
+            ShoninStatus::REJECTED_INSERT,
+        ];
+        // 1:承認あり(新規食材のみ) → 承認ステータスが新規未承認であるなら自動承認
+        // 2:承認あり(更新食材のみ) → 承認ステータスが新規未承認でないなら自動承認
+        return ($autoApproveKubun === '1' && in_array($status, $insertStatus))
+            || ($autoApproveKubun === '2' && !in_array($status, $insertStatus));
+    }
+
+    /**
+     * 承認通知フラグ取得処理。
+     *
+     * @param int  $status        承認ステータス
+     * @param bool $isAutoApprove 自動承認フラグ
+     * @return bool 承認通知する場合true
+     */
+    private function isAlertApprove(int $status, bool $isAutoApprove): bool
+    {
+        if ($isAutoApprove) {
+            return false;
+        }
+        $insertStatus = [
+            ShoninStatus::APPROVED,
+            ShoninStatus::CONFIRMED,
+        ];
+        return in_array($status, $insertStatus);
+    }
+
+    /**
+     * 企業情報更新フラグ取得処理
+     *
+     * @param int                $shokuzaiId    食材ID
+     * @param bool               $isAutoApprove 自動承認フラグ
+     * @param ShokuzaiRuleMaster $rule          [M_食材登録ﾙｰﾙ]のアイテムクラス
+     * @return bool 企業情報更新する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function isUpdateKigyo(int $shokuzaiId, bool $isAutoApprove, ShokuzaiRuleMaster $rule): bool
+    {
+        if ($isAutoApprove) {
+            return true;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [相場品区分]
+,ISNULL([企業反映日付],'') AS 企業反映日付
+,ISNULL(企業食材.[企業CD], 0) AS 企業食材企業CD
+,ISNULL(現地区食材.[企業CD], 0) AS 地区企業CD
+,ISNULL(現店舗食材.[企業CD], 0) AS 店舗企業CD
+ FROM [M_業者企業食材] WITH(NOLOCK)
+ LEFT JOIN [M_企業食材] AS 現食材 WITH(NOLOCK)
+ ON 現食材.[企業CD] = [M_業者企業食材].[企業CD]
+ AND 現食材.[企業食材CD] = [M_業者企業食材].[企業食材CD]
+ LEFT JOIN [M_企業食材] AS 企業食材 WITH(NOLOCK)
+ ON 企業食材.[新食材ID] = [M_業者企業食材].[食材ID]
+ OR 企業食材.[旧食材ID] = [M_業者企業食材].[食材ID]
+ LEFT JOIN [M_食材地区単価] AS 現地区食材 WITH(NOLOCK)
+ ON 現地区食材.[新食材ID] = [M_業者企業食材].[食材ID]
+ OR 現地区食材.[旧食材ID] = [M_業者企業食材].[食材ID]
+ LEFT JOIN [M_食材店舗単価] AS 現店舗食材 WITH(NOLOCK)
+ ON 現店舗食材.[新食材ID] = [M_業者企業食材].[食材ID]
+ OR 現店舗食材.[旧食材ID] = [M_業者企業食材].[食材ID]
+ LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+ ON [M_企業仕入先].[企業CD] = [M_業者企業食材].[企業CD]
+ AND [M_企業仕入先].[仕入先CD] = [M_業者企業食材].[業者CD]
+WHERE 食材ID = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        try {
+            $rowData = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            // あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        if ($rowData['企業反映日付'] === '' || ($rowData['企業食材企業CD'] === '0' && $rowData['地区企業CD'] === '0' && $rowData['店舗企業CD'] === '0')) {
+            return true;
+        }
+        if ($rowData['相場品区分'] === SoubahinKubun::SOUBAHIN && $rule->isApprovalNotice_soubahinTankaChange()) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * M_企業食材のマージ区分取得処理。
      *
      * ・自動承認しない場合、登録しない。
      * ・食材IDに紐づくM_企業食材が存在しない場合、新規登録する。
@@ -1284,30 +1461,32 @@ PARTS;
      * ・旧食材ID/新食材IDの仕入先が更新対象の食材の仕入先と一致するかつ、M_企業食材.新仕入先開始日＞M_業者企業食材.業者取扱開始日の場合、新食材IDに切り替える。
      * ・上記以外、更新しない。
      *
-     * @param int   $shokuzaiId    食材ID
-     * @param bool  $isAutoApprove 自動承認フラグ
-     * @param bool  $isAutoSwitch  食材自動切換フラグ
-     * @param array $updateInfo    更新情報
+     * @param int  $shokuzaiId    食材ID
+     * @param bool $isAutoApprove 自動承認フラグ
+     * @param bool $isAutoSwitch  食材自動切換フラグ
+     * @return int マージ区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, bool $isAutoSwitch, array $updateInfo)
+    private function getMergeTypeKigyoShokuzai(int $shokuzaiId, bool $isAutoApprove, bool $isAutoSwitch): int
     {
         if (!$isAutoApprove) {
             //更新しない
-            return;
+            return 0;
         }
         // M_企業食材 を取得
         $kigyoShokuzai = $this->selectKigyoShokuzaiByShokuzaiId($shokuzaiId);
         if (!$this->notEmpty($kigyoShokuzai)) {
             // M_企業食材 登録
-            $this->insertKigyoShokuzai($shokuzaiId, $updateInfo);
+            return 1;
         } else if ($shokuzaiId === (int)$kigyoShokuzai['自動切替食材ID']) {
             // M_企業食材 更新
-            $this->updateKigyoShokuzaiAsAutoApprove($shokuzaiId, $updateInfo);
+            return 2;
         } else if ($isAutoSwitch && $this->selectExistGyoshaKigyoShokuzaiAsAutoSwitch($kigyoShokuzai)) {
             // M_企業食材 更新（新食材ID）
-            $this->updateKigyoShokuzaiAsAutoSwitch($shokuzaiId, $updateInfo);
+            return 3;
         }
+
+        return 0;
     }
 
     /**
