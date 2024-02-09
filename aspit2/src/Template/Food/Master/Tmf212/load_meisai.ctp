@@ -121,13 +121,15 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($requestData['isChoai'] ? 1 : 0);
                     <?php /* 追加可能行と入力可能行 を準備し、Jsで表示切り替えを行う */ ?>
                     <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <?php if ($isEditableRow && $shokuzaiRule->get('新規登録権限区分') !== '1'): ?>
+                            <?php if (!$isEditableRow || $shokuzaiRule->get('新規登録権限区分') === '1'): ?>
+                                <?php /* 「設定」は表示せず更新対象外とする */ ?>
+                            <?php else: ?>
                                 <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                     追加
                                 </div>
+                                <?= $this->AspitFood->hidden("settingDisabled_$rowPrefix",
+                                    ['val' => Tmf212Define::getSettingForAdd($row['設定区分']), 'disabled' => $isEnabledRow]); ?>
                             <?php endif; ?>
-                            <?= $this->AspitFood->hidden("settingDisabled_$rowPrefix",
-                                ['val' => Tmf212Define::getSettingForAdd($row['設定区分']), 'disabled' => $isEnabledRow]); ?>
                         </td>
                         <td class="td-reflect" rowspan="2"></td>
                         <td class="td-tenpo-code" rowspan="2">
@@ -175,7 +177,7 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($requestData['isChoai'] ? 1 : 0);
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
                             <?php if ($row['設定区分'] === Tmf212Define::SETTING_UNABLE_EDIT): ?>
-                                <?= $this->AspitFood->hidden("settingDisabled_$rowPrefix", ['val' => Tmf212Define::SETTING_UNABLE_EDIT]); ?>
+                                <?php /* 「設定」は表示せず更新対象外とする */ ?>
                             <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
                                 <?= $this->AspitFood->hidden("settingEnabled_$rowPrefix", ['val' => Tmf212Define::SETTING_EXISTS]); ?>
