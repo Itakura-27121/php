@@ -538,7 +538,7 @@ function openWindowTmf576(menuCd, gyotaiCd) {
     openTmf576Form.reset();
     if (menuCd) {
         //参照画面：処理モード＝showRefer
-        openTmf301Form.mode.value = "showRefer";
+        openTmf576Form.mode.value = "showRefer";
         openTmf576Form.menuCode.value = menuCd;
         openTmf576Form.gyotaiCode.value = gyotaiCd;
     } else {

@@ -421,7 +421,7 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             //コマンドボタンを表示
             switch (mode) {
                 case "showRefer":
-                    //TMF300→TMF301（参照画面）
+                    //TMF575→TMF576（参照画面）
                     $("#commandShowCopy, #commandConfirmDelete").removeClass("display-none");
                     break;
                 case "confirmUpdate":

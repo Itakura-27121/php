@@ -29,8 +29,6 @@ use App\View\AspitFoodView;
  * @var array         $searchFormData
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 
 //テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
 $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
@@ -196,7 +194,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf301Form', 'type' => 'post', 'target' => 'windowTmf301', 'url' => $this->Url->build(['controller' => 'tmf301', 'prefix' => 'food/master', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf576Form', 'type' => 'post', 'target' => 'windowTmf576', 'url' => $this->Url->build(['controller' => 'tmf576', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="mode">
 <input type="hidden" name="gyotaiCode">
 <input type="hidden" name="menuCode">
