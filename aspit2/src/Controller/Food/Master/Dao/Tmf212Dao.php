@@ -949,16 +949,14 @@ SQL;
     /**
      * 店舗毎単価マスタの更新処理。
      *
-     * @param array  $requestData   画面からのリクエストデータ
-     * @param array  $settingList   設定リスト
-     * @param string $approveStatus 承認ステータス
-     * @param bool   $isAutoApprove 自動承認フラグ
+     * @param array $requestData 画面からのリクエストデータ
      * @return bool 更新対象ありの場合true
      * @throws AspitDatabaseException DBエラー発生時
      * @see Tmf210Dao::transactionForUpdate DB登録内容が同じであること（店舗毎単価のみ変更した挙動を踏襲する）
      */
-    public function updateRecordsByWork(array $requestData, array $settingList, string $approveStatus, bool $isAutoApprove): bool
+    public function updateRecordsByWork(array $requestData): bool
     {
+        $settingList = $this->selectSettingList($requestData);
         $shokuzaiId = (int)$requestData['shokuzaiId'];
         $updateInfo = [
             'kigyoReflectUserId' => 'aspit',
@@ -967,6 +965,15 @@ SQL;
             'updateDateTime'     => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
             'lastUpdateStatus'   => 10, //10:画面
         ];
+
+        // M_業者企業食材取得
+        $masterData = $this->selectGyoshaKigyoShokuzai((int)$requestData['shokuzaiId']);
+        // 自動承認フラグ取得
+        $isAutoApprove = $this->isAutoApprove($masterData['承認ステータス'], $settingList['食材自動承認区分']);
+
+        if ($isAutoApprove && $masterData['企業食材CD'] === '') {
+            throw new AspitDatabaseException('未承認のため更新できません。');
+        }
 
         // 企業情報更新フラグ取得
         if ($isAutoApprove) {
@@ -988,7 +995,7 @@ SQL;
         if ($isAutoApprove) {
             $isAlertApprove = false; // 自動承認する場合、通知しない。
         } else {
-            $isAlertApprove = $this->isAlertApprove($approveStatus);
+            $isAlertApprove = $this->isAlertApprove($masterData['承認ステータス']);
         }
 
         //-------------------------------------------------------------
