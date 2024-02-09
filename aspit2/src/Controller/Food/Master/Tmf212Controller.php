@@ -102,8 +102,8 @@ class Tmf212Controller extends BaseAspitMasterController
             $isUpdateMode = $this->isUpdateMode($requestData);
             $isInputPhase = $this->isInputPhase($requestData);
 
-            //・食材の仕入先CD取得
-            $requestData['workShiiresakiCode'] = $dao->selectShiiresakiCode($requestData);
+            //・M_業者企業食材の取得
+            $requestData = array_merge($requestData, $dao->selectGyoshaKigyoShokuzai($requestData));
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList($requestData);

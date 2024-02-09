@@ -47,36 +47,57 @@ class Tmf212Dao extends BaseAspitFoodDao
     //region index等での利用を想定したメソッド群
 
     /**
-     * 食材の仕入先CD取得処理
-     *
-     * - 新規登録時：作業ユーザ企業CD
-     * - 更新時：[M_業者企業食材].[業者CD]
+     * [M_業者企業食材]取得処理。
      *
      * @param array $requestData リクエストデータ
-     * @return string 食材の仕入先CD
-     * @throws AspitDatabaseException DBエラー発生時。
+     * @return array M_業者企業食材
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShiiresakiCode(array $requestData): string
+    public function selectGyoshaKigyoShokuzai(array $requestData): array
     {
         if ($this->notEmpty($requestData['shokuzaiId'])) {
             //SQL構築
             $sql = <<<SQL
-SELECT [業者CD]
-FROM [M_業者企業食材] WITH(NOLOCK)
-WHERE [食材ID] = :shokuzaiId
+SELECT
+ [業者CD] AS workShiiresakiCode
+,ISNULL([企業食材CD], '') AS kigyoShokuzaiCode
+,CASE WHEN 承認履歴.[ステータス] IS NOT NULL THEN 承認履歴.[ステータス]
+      WHEN [M_業者企業食材].[企業反映日付] IS NULL THEN 0
+      WHEN [M_業者企業食材].[企業反映日付] < ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) THEN 1
+      ELSE 2
+ END AS approveStatus
+ FROM [M_業者企業食材] WITH(NOLOCK)
+ LEFT JOIN (
+      SELECT
+       [食材ID]
+      ,[ステータス]
+      FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
+      WHERE NOT EXISTS (
+            SELECT *
+            FROM [M_業者企業食材_承認履歴] TMP WITH(NOLOCK)
+            WHERE TMP.[食材ID] = [M_業者企業食材_承認履歴].[食材ID]
+            AND TMP.[更新日時] > [M_業者企業食材_承認履歴].[更新日時]
+            )
+ ) AS [承認履歴]
+ ON [承認履歴].[食材ID] = [M_業者企業食材].[食材ID]
+ WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
 SQL;
             //SQL実行
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
-            //単一項目取得
+            //１行の全項目取得
             try {
-                return $stmt->selectFirstData();
+                return $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
                 //何もしない
             }
         }
-        //存在しない場合は新規登録とみなし、作業ユーザ企業CDを返却
-        return $this->getAspitSession()->workComCode();
+        //新規登録として扱う
+        return [
+            'workShiiresakiCode' => $this->getAspitSession()->workComCode(),
+            'kigyoShokuzaiCode'  => '',
+            'approveStatus'      => ShoninStatus::UNAPPROVED_INSERT,
+        ];
     }
 
     /**
@@ -967,21 +988,19 @@ SQL;
             'lastUpdateStatus'   => 10, //10:画面
         ];
 
-        // M_業者企業食材取得
-        $masterData = $this->selectGyoshaKigyoShokuzai((int)$requestData['shokuzaiId']);
         // 自動承認フラグ取得
-        $isAutoApprove = $this->isAutoApprove($masterData['承認ステータス'], $settingList['食材自動承認区分']);
+        $isAutoApprove = $this->isAutoApprove($requestData['approveStatus'], $settingList['食材自動承認区分']);
 
         // 企業食材CDの取得
-        if ($masterData['承認ステータス'] !== ShoninStatus::UNAPPROVED_INSERT) {
-            $kigyoShokuzaiCode = $masterData['企業食材CD'];
+        if ($requestData['approveStatus'] !== ShoninStatus::UNAPPROVED_INSERT) {
+            $kigyoShokuzaiCode = $requestData['kigyoShokuzaiCode'];
         } else {
             // 企業側で更新されているかどうかチェックする。
-            if ($this->selectExistGyoshaKigyoShokuzaiByUpdated($masterData)) {
+            if ($this->selectExistGyoshaKigyoShokuzaiByUpdated($requestData)) {
                 throw new AspitDatabaseException('他のユーザからの更新があった為、更新できません。');
             }
             // 企業食材の自動付番コード取得
-            $kigyoShokuzaiCode = $this->selectRuleAndAutoKigyoShokuzaiCode($masterData, $isAutoApprove, $shokuzaiRule);
+            $kigyoShokuzaiCode = $this->selectRuleAndAutoKigyoShokuzaiCode($requestData, $isAutoApprove, $shokuzaiRule);
         }
 
         // 企業情報更新フラグ取得
@@ -1003,7 +1022,7 @@ SQL;
         if ($isAutoApprove) {
             $isAlertApprove = false; // 自動承認する場合、通知しない。
         } else {
-            $isAlertApprove = $this->isAlertApprove($masterData['承認ステータス']);
+            $isAlertApprove = $this->isAlertApprove($requestData['approveStatus']);
         }
 
         //-------------------------------------------------------------
@@ -1322,77 +1341,28 @@ PARTS;
     }
 
     /**
-     * [M_業者企業食材]取得処理。
-     *
-     * @param int $shokuzaiId 食材ID
-     * @return array M_業者企業食材
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectGyoshaKigyoShokuzai(int $shokuzaiId): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [業者CD]
-,[企業CD]
-,[業者食材CD]
-,ISNULL([企業食材CD], '') AS 企業食材CD
-,CASE WHEN 承認履歴.[ステータス] IS NOT NULL THEN 承認履歴.[ステータス]
-      WHEN [M_業者企業食材].[企業反映日付] IS NULL THEN 0
-      WHEN [M_業者企業食材].[企業反映日付] < ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) THEN 1
-      ELSE 2
- END AS 承認ステータス
- FROM [M_業者企業食材] WITH(NOLOCK)
- LEFT JOIN (
-      SELECT
-       [食材ID]
-      ,[ステータス]
-      FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
-      WHERE NOT EXISTS (
-            SELECT *
-            FROM [M_業者企業食材_承認履歴] TMP WITH(NOLOCK)
-            WHERE TMP.[食材ID] = [M_業者企業食材_承認履歴].[食材ID]
-            AND TMP.[更新日時] > [M_業者企業食材_承認履歴].[更新日時]
-            )
- ) AS [承認履歴]
- ON [承認履歴].[食材ID] = [M_業者企業食材].[食材ID]
- WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        //１行の全項目取得
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            // あり得ない
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-
-    /**
      * 企業反映日付が変更された[M_業者企業食材]存在チェック処理
      *
-     * @param array $masterData M_業者企業食材
+     * @param array $requestData 画面からのリクエストデータ
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectExistGyoshaKigyoShokuzaiByUpdated(array $masterData): bool
+    public function selectExistGyoshaKigyoShokuzaiByUpdated(array $requestData): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT *
  FROM [M_業者企業食材] WITH(NOLOCK)
- WHERE [業者CD] = :gyoshaCode
+ WHERE [業者CD] = :shiiresakiCode
  AND [企業CD] = :kigyoCode
- AND [業者食材CD] = :gyoshaShokuzaiCode
+ AND [業者食材CD] = :shiiresakiShokuzaiCode
  AND ISNULL([企業反映日付], '') <> ''
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $masterData['業者CD']);
-        $stmt->bindIntValue('kigyoCode', $masterData['企業CD']);
-        $stmt->bindStrValue('gyoshaShokuzaiCode', $masterData['業者食材CD']);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['workShiiresakiCode']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
         return $stmt->selectExistData();
     }
 
@@ -1402,26 +1372,27 @@ SQL;
      * ・自動付番しない場合、食材登録ルールに従い取得する。
      * ・上記以外の場合、自動付番処理を実施する。
      *
-     * @param array              $masterData    M_業者企業食材
+     * @param array              $requestData   画面からのリクエストデータ
      * @param bool               $isAutoApprove 自動承認フラグ
      * @param ShokuzaiRuleMaster $rule          [M_食材登録ﾙｰﾙ]のアイテムクラス
      * @return string 企業食材の自動付番コード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectRuleAndAutoKigyoShokuzaiCode(array $masterData, bool $isAutoApprove, ShokuzaiRuleMaster $rule): string
+    private function selectRuleAndAutoKigyoShokuzaiCode(array $requestData, bool $isAutoApprove, ShokuzaiRuleMaster $rule): string
     {
         if (!$rule->isAutoNumber()) {
-            if (substr($masterData['企業食材CD'], 0, $rule->getShokuzaiCodePrefixLength()) === $rule->getShokuzaiCodePrefix()) {
-                $code = substr($masterData['企業食材CD'], $rule->getShokuzaiCodePrefixLength());
+            $kigyoShokuzaiCode = $requestData['kigyoShokuzaiCode'];
+            if (substr($kigyoShokuzaiCode, 0, $rule->getShokuzaiCodePrefixLength()) === $rule->getShokuzaiCodePrefix()) {
+                $code = substr($kigyoShokuzaiCode, $rule->getShokuzaiCodePrefixLength());
             } else {
-                $code = $masterData['企業食材CD'];
+                $code = $kigyoShokuzaiCode;
             }
             return ($rule->getShokuzaiCodePrefix() . $code);
         }
 
         //自動付番処理
         $ruleMasterDao = new ShokuzaiRuleMasterDao($this->info);
-        $result = $ruleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($masterData['企業CD'], $masterData['業者CD'], $masterData['業者食材CD'], '', $rule);
+        $result = $ruleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($requestData['kigyoCode'], $requestData['workShiiresakiCode'], $requestData['shiiresakiShokuzaiCode'], '', $rule);
         if ($result['autoKigyoShokuzaiCode'] === '') {
             //指定コード範囲で自動付番の場合 And 自動承認でない場合は企業側で承認時にルールの見直し等を行うため、仕入先側の登録のタイミングではチェックNGにしない
             if ($rule->isAutoNumberPrefix() || $rule->isAutoNumberRange() && $isAutoApprove) {
