@@ -44,8 +44,8 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandInsertNewData" class="text-button command-button display-none">新規登録</li>
 <?php if (!$isChoai): ?>
+    <li id="commandInsertNewData" class="text-button command-button display-none">新規登録</li>
     <li id="commandConfigureDisplayItem" class="text-button command-button display-none">表示項目<br>設定</li>
 <?php endif; ?>
 <li id="commandConfigureDownloadOutputItem" class="text-button command-button display-none">ダウンロード<br>出力項目設定</li>

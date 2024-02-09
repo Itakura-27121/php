@@ -39,6 +39,7 @@ use App\View\AspitFoodView;
  * @var string            $workBrcName
  * @var string            $showChoaiSaki
  * @var string            $showDenpyoType
+ * @var bool              $isTohoTradeKigyo
  * @var array             $directDeliveryList
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
@@ -474,7 +475,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => DenpyoShubetsu::NORMAL, 'disabled' => true]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => DenpyoShubetsu::NORMAL, 'disabled' => !$isTohoTradeKigyo]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($colspanDenpyoType === '3'): ?>
