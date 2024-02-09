@@ -949,14 +949,16 @@ SQL;
     /**
      * 店舗毎単価マスタの更新処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param array  $requestData   画面からのリクエストデータ
+     * @param array  $settingList   設定リスト
+     * @param string $approveStatus 承認ステータス
+     * @param bool   $isAutoApprove 自動承認フラグ
      * @return bool 更新対象ありの場合true
      * @throws AspitDatabaseException DBエラー発生時
      * @see Tmf210Dao::transactionForUpdate DB登録内容が同じであること（店舗毎単価のみ変更した挙動を踏襲する）
      */
-    public function updateRecordsByWork(array $requestData): bool
+    public function updateRecordsByWork(array $requestData, array $settingList, string $approveStatus, bool $isAutoApprove): bool
     {
-        $settingList = $this->selectSettingList($requestData);
         $shokuzaiId = (int)$requestData['shokuzaiId'];
         $updateInfo = [
             'kigyoReflectUserId' => 'aspit',
@@ -965,13 +967,6 @@ SQL;
             'updateDateTime'     => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
             'lastUpdateStatus'   => 10, //10:画面
         ];
-
-        // 承認ステータス取得
-        $approveStatus = $this->selectApproveStatus($shokuzaiId);
-        // 自動承認フラグ取得
-        $isAutoApprove = $this->isAutoApprove($approveStatus, $settingList['食材自動承認区分']);
-
-        //TODO 自動承認かつM_業者企業食材.企業食材CD が未設定の場合、更新エラー
 
         // 企業情報更新フラグ取得
         if ($isAutoApprove) {
@@ -1312,18 +1307,19 @@ PARTS;
     }
 
     /**
-     * 承認ステータス取得処理。
+     * [M_業者企業食材]取得処理。
      *
      * @param int $shokuzaiId 食材ID
-     * @return string 承認ステータス
+     * @return array M_業者企業食材
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectApproveStatus(int $shokuzaiId): string
+    public function selectGyoshaKigyoShokuzai(int $shokuzaiId): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
- CASE WHEN 承認履歴.[ステータス] IS NOT NULL THEN 承認履歴.[ステータス]
+ ISNULL([企業食材CD], '') AS 企業食材CD
+,CASE WHEN 承認履歴.[ステータス] IS NOT NULL THEN 承認履歴.[ステータス]
       WHEN [M_業者企業食材].[企業反映日付] IS NULL THEN 0
       WHEN [M_業者企業食材].[企業反映日付] < ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) THEN 1
       ELSE 2
@@ -1347,8 +1343,9 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        //１行の全項目取得
         try {
-            return $stmt->selectFirstData();
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             // あり得ない
             throw new AspitDatabaseUnexpectedException();
@@ -1362,7 +1359,7 @@ SQL;
      * @param string $autoApproveKubun M_企業仕入先.食材自動承認区分
      * @return bool 自動承認する場合true
      */
-    private function isAutoApprove(string $status, string $autoApproveKubun): bool
+    public function isAutoApprove(string $status, string $autoApproveKubun): bool
     {
         if ($autoApproveKubun === '3') {
             // 3:承認あり(新規食材・更新食材両方) → 承認ステータスに関わらず自動承認
