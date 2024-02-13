@@ -5,24 +5,42 @@
  * @version  Rev 24.2.13  V2A9-965 食の安心情報サービス　メーカー無償化に伴うASPIT利用開始時の規約表示機能（s-1292） 新規作成 by 森口
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
-/*region index用 */
-#criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
-    width: calc(100% - 5px);
+/*region 画面構造*/
+#mainAreaContainer {
+    width: 100%;
+    max-width: 1200px;
+    padding: 5px;
+    text-align: center;
 }
 
-/*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
+#mainAreaContainer > div {
+    margin: 5px auto;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
+/* タイトル */
+#title {
+    text-align: center;
+    font-size: 18pt;
+    width: 400px;
+    background-color: #337ab7;
+    color: white;
+    padding: 5px;
+}
+
+/* 利用規約部分 */
+#termOfServiceText {
+    display: inline-block;
+    width: 85%;
+    height: 500px;
+    text-align: left;
+    font-size: 10pt;
+    overflow-y: scroll;
+    border: 1px solid;
+    padding: 10px;
+    margin-top: 10px;
+    margin-right: auto;
+    margin-left: auto;
+    background-color: white;
 }
 
 /*endregion*/
