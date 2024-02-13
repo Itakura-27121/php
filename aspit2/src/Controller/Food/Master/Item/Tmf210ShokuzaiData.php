@@ -249,6 +249,7 @@ class Tmf210ShokuzaiData
         //引継値をセット
         $instance->shokuzaiId = $requestData['shokuzaiId'];
         $instance->shokuzaiData = $requestData;
+        $instance->shokuzaiData['shiiresakiCode'] = $requestData['workShiiresakiCode'];
         $instance->shokuzaiData['handlingDateStart'] = $requestData['handlingDateStart'] !== '' ? $requestData['handlingDateStart'] : '9999/99/99';
         $instance->shokuzaiData['handlingDateEnd'] = $requestData['handlingDateEnd'] !== '' ? $requestData['handlingDateEnd'] : '9999/99/99';
         $instance->shokuzaiData['newTankaBeginDate'] = $requestData['newTankaBeginDate'] !== '' ? $requestData['newTankaBeginDate'] : '9999/99/99';
