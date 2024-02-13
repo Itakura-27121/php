@@ -2763,9 +2763,9 @@ function asOnClick_ClearIsan() {
             const $shukkaAmount = $row.find(".shukka-amount input");
             const $textHonbuTanka = $row.find(".text-honbu-tanka input");
             const $textTenpoTanka = $row.find(".text-tenpo-tanka input");
-            $shukkaAmount.val($isan_row.find(".shukka-amount span").text());
-            $textHonbuTanka.val($isan_row.find(".honbu-tanka span").text());
-            $textTenpoTanka.val($isan_row.find(".tenpo-tanka span").text());
+            $shukkaAmount.val($isan_row.find(".shukka-amount span").text().trim());
+            $textHonbuTanka.val($isan_row.find(".honbu-tanka span").text().trim());
+            $textTenpoTanka.val($isan_row.find(".tenpo-tanka span").text().trim());
             $row.find(".label-honbu-tanka span").text($isan_row.find(".honbu-tanka span").text());
             $row.find(".label-tenpo-tanka span").text($isan_row.find(".tenpo-tanka span").text());
             $row.find(".honbu-kingaku span").text($isan_row.find(".honbu-kingaku span").text());
