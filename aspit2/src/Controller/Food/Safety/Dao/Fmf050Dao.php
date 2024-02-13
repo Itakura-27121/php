@@ -7,9 +7,10 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Enum\Food\FcMode;
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -19,7 +20,6 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use App\Common\Dao\ParameterInfoList;
 
 /**
  * 「商品データ照会」画面のDAOクラス。
@@ -371,25 +371,25 @@ SQL;
      * ワークテーブル事前削除
      *
      * @param string $createDateTime 作成日時
-     * @param string $tableName       テーブル一覧
+     * @param string $tableName      テーブル一覧
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime, string $tableName)
     {
-            //SQL構築
-            $sql = <<<SQL
+        //SQL構築
+        $sql = <<<SQL
 DELETE FROM [WM_FDB商品情報出力条件]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-            $sql = str_replace("WM_FDB商品情報出力条件", $tableName, $sql);
+        $sql = str_replace("WM_FDB商品情報出力条件", $tableName, $sql);
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            //SQL実行
-            $stmt->executeSql();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
     }
 
     /**
@@ -708,7 +708,7 @@ SQL;
         }
         //仕入実績期間To
         if ($criteria['dateShiireBaseDateTo'] !== "") {
-            $stmt->bindStrValue('shiireAchievementsTo',  $criteria['shiireAchievementsKbn'] === '1'? $criteria['dateShiireBaseDateTo']:'');
+            $stmt->bindStrValue('shiireAchievementsTo', $criteria['shiireAchievementsKbn'] === '1' ? $criteria['dateShiireBaseDateTo'] : '');
         }
         //最終更新日付From
         $stmt->bindStrValue('lastUpdateDateFrom', $criteria['lastUpdateDateFrom']);
@@ -748,17 +748,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:shokuzaiCode_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:shokuzaiCode_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($shokuzaiCodeList as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('shokuzaiCode_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindStrValue('shokuzaiCode_' . $key, $code);
             }
 
             //登録処理
@@ -775,17 +775,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:gyotaiCode_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:gyotaiCode_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['gyotai'] as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindIntValue('gyotaiCode_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindIntValue('gyotaiCode_' . $key, $code);
             }
 
             //登録処理
@@ -802,17 +802,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:chikuCode_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:chikuCode_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['chiku'] as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindIntValue('chikuCode_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindIntValue('chikuCode_' . $key, $code);
             }
 
             //登録処理
@@ -838,17 +838,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:tenpoCode_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:tenpoCode_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($tenpoList as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindIntValue('tenpoCode_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindIntValue('tenpoCode_' . $key, $code);
             }
 
             //登録処理
@@ -866,21 +866,21 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:bumonCode_".$key;
-                $sql .= ",:bumonName_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:bumonCode_" . $key;
+                $sql .= ",:bumonName_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['bumon'] as $key => $content) {
                 $name = mb_substr($content, 4);
-                $code = (int) str_replace($name,"",$content);
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindIntValue('bumonCode_'.$key, $code);
-                $stmt->bindStrValue('bumonName_'.$key, $name);
+                $code = (int)str_replace($name, "", $content);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindIntValue('bumonCode_' . $key, $code);
+                $stmt->bindStrValue('bumonName_' . $key, $name);
             }
 
             //登録処理
@@ -901,17 +901,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:makerPrivateCode_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:makerPrivateCode_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($makerPrivateCodeList as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('makerPrivateCode_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindStrValue('makerPrivateCode_' . $key, $code);
             }
 
             //登録処理
@@ -932,17 +932,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:commonShohinCode_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:commonShohinCode_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($commonShohinCodeList as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('commonShohinCode_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindStrValue('commonShohinCode_' . $key, $code);
             }
 
             //登録処理
@@ -958,17 +958,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:makerName_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:makerName_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['makerName'] as $key => $name) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('makerName_'.$key, $name);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindStrValue('makerName_' . $key, $name);
             }
 
             //登録処理
@@ -984,19 +984,19 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:daiBunrui_".$key;
-                $sql .= ",:chuBunrui_".$key;
-                $sql .= ",:shoBunrui_".$key;
-                $sql .= ",:saiBunrui_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:daiBunrui_" . $key;
+                $sql .= ",:chuBunrui_" . $key;
+                $sql .= ",:shoBunrui_" . $key;
+                $sql .= ",:saiBunrui_" . $key . ')';
             }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['jicfsCode'] as $key => $JICFSCode) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $JICFSCode = str_pad($JICFSCode,6,'0',STR_PAD_RIGHT);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $JICFSCode = str_pad($JICFSCode, 6, '0', STR_PAD_RIGHT);
                 $JICFSCode = mb_substr($JICFSCode, 0, 6);
                 $stmt->bindStrValue('daiBunrui_' . $key, mb_substr($JICFSCode, 0, 1));
                 $stmt->bindStrValue('chuBunrui_' . $key, mb_substr($JICFSCode, 1, 1));
@@ -1017,17 +1017,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:allergenName_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:allergenName_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['allergenName'] as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('allergenName_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindStrValue('allergenName_' . $key, $code);
             }
 
             //登録処理
@@ -1045,17 +1045,17 @@ SQL;
                 if ($key !== 0) {
                     $sql .= ",";
                 }
-                $sql .= "(:createDateTime_".$key;
-                $sql .= ",:aspitId_".$key;
-                $sql .= ",:nutritionId_".$key .')';
+                $sql .= "(:createDateTime_" . $key;
+                $sql .= ",:aspitId_" . $key;
+                $sql .= ",:nutritionId_" . $key . ')';
             }
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($criteria['nutritionId'] as $key => $code) {
-                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
-                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindIntValue('nutritionId_'.$key, $code);
+                $stmt->bindStrValue('createDateTime_' . $key, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $key, $this->getAspitID());
+                $stmt->bindIntValue('nutritionId_' . $key, $code);
             }
 
             //登録処理
@@ -1136,11 +1136,11 @@ SQL;
     /**
      * 必須項目一覧の取得処理
      *
-     * @return array 必須項目リスト
      * @param string $targetKigyoCode 検索条件.必須項目絞込用の企業CD(仕入先ログオン時) or 仕入先CD(メーカーログオン時)
+     * @return array 必須項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectRequiredItemList(string $targetKigyoCode):array
+    private function selectRequiredItemList(string $targetKigyoCode): array
     {
         $aspitSession = $this->getAspitSession();
 
@@ -1236,7 +1236,7 @@ PARTS;
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertSearchLog(string $createDateTime):string
+    public function insertSearchLog(string $createDateTime): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1353,7 +1353,7 @@ SQL;
      * ワークテーブルの最新確認日付更新ﾌﾗｸﾞ更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
-     * @param array $requestData 明細データ
+     * @param array  $requestData    明細データ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateWorkConfirmDate(string $createDateTime, array $requestData)
@@ -1392,7 +1392,7 @@ SQL;
                 $parameterList[] = ':' . $parameter;
                 $parameterInfoList->addIntValue($parameter, $rowNumberList[$idx]);
             }
-            $replace = ', CASE WHEN [行番号] IN ('. implode(',', $parameterList) . ') THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]';
+            $replace = ', CASE WHEN [行番号] IN (' . implode(',', $parameterList) . ') THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]';
             $sql = str_replace(', [最新確認日付更新ﾌﾗｸﾞ]', $replace, $sql);
         }
 
@@ -1410,9 +1410,9 @@ SQL;
     /**
      * 表示明細以外にチェック済みの行が無いかを確認する。
      *
+     * @param string     $createDateTime [WM_FDB商品情報].[作成日時]
+     * @param PagingItem $pagingData     行番号の範囲取得用
      * @return boolean バッチのステータス
-     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
-     * @param PagingItem $pagingData  行番号の範囲取得用
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistCheckedRecord(string $createDateTime, PagingItem $pagingData): bool
@@ -1516,7 +1516,7 @@ SQL;
      * @param string $createDateTime [作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateLastUpdateDate(string $createDateTime):int
+    public function updateLastUpdateDate(string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1882,8 +1882,8 @@ SQL;
     /**
      * パターンの出力形式の取得処理。
      *
+     * @param string $patternId パターンID
      * @return array 出力パターン情報
-     * @param string $patternId    パターンID
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectOutputKubun(string $patternId): array
@@ -1945,10 +1945,10 @@ SQL;
         if ($requestData['downloadPatternCondition'] === '4') {
             return [
                 'ﾊﾟﾀｰﾝID' => $requestData['patternId'],
-                'ﾊﾟﾀｰﾝ名' => $requestData['patternName'],
-                'ﾌｧｲﾙ形式' => 0,
-                '出力形式' => 0,
-                '出力時刻' => ''
+                'ﾊﾟﾀｰﾝ名'  => $requestData['patternName'],
+                'ﾌｧｲﾙ形式'  => '0',
+                '出力形式'    => '0',
+                '出力時刻'    => ''
             ];
         }
 
@@ -1967,7 +1967,7 @@ SQL;
      * [WM_商品情報出力処理対象] への登録処理。
      *
      * @param string $createDateTime [作成日時]
-     * @param array  $formatData    パターンIDに基づくフォーマットデータ
+     * @param array  $formatData     パターンIDに基づくフォーマットデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertWorkShohinShori(string $createDateTime, array $formatData): int
@@ -2090,8 +2090,8 @@ SQL;
             //--企業名
             if ($workUserType === UserType::SHIIRE) {
                 $kigyo = "企業名称";
-                $shokuzaiCodeName = ($requestData['referenceTarget'] === '2' ? '自社管理' : '仕入先'). '食材コード';
-                $shokuzaiName = ($requestData['referenceTarget'] === '2' ? '自社管理' : '仕入先'). "食材名称";
+                $shokuzaiCodeName = ($requestData['referenceTarget'] === '2' ? '自社管理' : '仕入先') . '食材コード';
+                $shokuzaiName = ($requestData['referenceTarget'] === '2' ? '自社管理' : '仕入先') . "食材名称";
             } else {
                 $kigyo = "仕入先名称";
                 $shokuzaiCodeName = "企業食材コード";
@@ -2607,9 +2607,9 @@ SQL;
                     $count = count($requestData['allergenName']);
                     $criteria = $requestData['allergenFirstName'];
                     if ($count > 1) {
-                        $criteria .= "　他" .($count - 1) ."件";
+                        $criteria .= "　他" . ($count - 1) . "件";
                     }
-                    $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む':' を含まない';
+                    $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む' : ' を含まない';
                 }
                 break;
             case "0":
@@ -2623,7 +2623,7 @@ SQL;
         $criteriaList[] = ['name' => 'アレルゲン情報', 'value' => $criteria];
 
         //--アレルゲンコンタミ注意喚起
-        $criteria = $requestData['allergenIncluded'] === '1'? "含む" : "含まない";
+        $criteria = $requestData['allergenIncluded'] === '1' ? "含む" : "含まない";
         $criteriaList[] = ['name' => 'アレルゲンコンタミ注意喚起', 'value' => $criteria];
 
         //--計算用栄養成分
@@ -2633,22 +2633,22 @@ SQL;
                 break;
             case "1": // 設定有り
             case "2": // 設定無し
-            if ($requestData['hidNutritionChecked'] === '0') {
-                $criteria = "指定無し";
-            } else {
-                $count = count($requestData['nutritionId']);
-                $criteria = $requestData['nutritionFirstName'];
-                if ($count > 1) {
-                    $criteria .= "　他" .($count - 1) ."件";
-                }
-                $criteria .= $requestData['nutritionSelect'] === '1'? ' に設定有り' : ' に設定無し';
+                if ($requestData['hidNutritionChecked'] === '0') {
+                    $criteria = "指定無し";
+                } else {
+                    $count = count($requestData['nutritionId']);
+                    $criteria = $requestData['nutritionFirstName'];
+                    if ($count > 1) {
+                        $criteria .= "　他" . ($count - 1) . "件";
+                    }
+                    $criteria .= $requestData['nutritionSelect'] === '1' ? ' に設定有り' : ' に設定無し';
                 }
                 break;
         }
         $criteriaList[] = ['name' => '計算用栄養成分', 'value' => $criteria];
 
         //--表示用栄養成分
-        $criteria = $requestData['nutritionIncluded'] === '1'? "含む" : "含まない";
+        $criteria = $requestData['nutritionIncluded'] === '1' ? "含む" : "含まない";
         $criteriaList[] = ['name' => '表示用栄養成分', 'value' => $criteria];
 
         return $criteriaList;
@@ -2658,7 +2658,7 @@ SQL;
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] への登録処理。
      *
      * @param string $createDateTime [作成日時]
-     * @param array  $formatData    フォーマットパターンのデータ
+     * @param array  $formatData     フォーマットパターンのデータ
      * @return string [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2713,7 +2713,7 @@ SQL;
         $stmt->bindIntValue('workComType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCD', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workBrcCD', $this->getAspitSession()->workBrcCode());
-        $stmt->bindIntValue('isAspit', $this->getAspitSession()->logonUserType() === '1'? 1 : 0);
+        $stmt->bindIntValue('isAspit', $this->getAspitSession()->logonUserType() === '1' ? 1 : 0);
         $stmt->bindIntValue('patternId', $formatData['ﾊﾟﾀｰﾝID']);
         $stmt->bindStrValue('patternName', $formatData['ﾊﾟﾀｰﾝ名']);
         $stmt->bindStrValue('fileFormat', $formatData['ﾌｧｲﾙ形式']);
@@ -2917,8 +2917,8 @@ SQL;
     /**
      * 承認ルートパターンの取得処理。
      *
-     * @return array 承認ルートパターンリスト
      * @param string $modulePattern モジュールパターン
+     * @return array 承認ルートパターンリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectApprovalPattern(string $modulePattern): array
@@ -3101,7 +3101,7 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] の取得処理（ダウンロード実行履歴の取得）。
      *
-     * @param int    $keepDays  表示日数
+     * @param int $keepDays 表示日数
      * @return array [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -3152,7 +3152,7 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] の取得処理（ダウンロード実行履歴の検索条件の取得）。
      *
-     * @param int    $keepDays  表示日数
+     * @param int $keepDays 表示日数
      * @return array ３次元配列（ [ 処理ID =>[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]の２次元配列 ] という構造）
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -3251,8 +3251,8 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] の取得処理（ダウンロードファイルパスの取得）。
      *
-     * @param string $shoriId   処理ID
-     * @param string $fcmode    FCMode 。
+     * @param string $shoriId 処理ID
+     * @param string $fcmode  FCMode 。
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
