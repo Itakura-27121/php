@@ -503,7 +503,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $batchId = '';
         $aspitId = $aspitSession->aspitId();
         $createDateTime = '';
-        $outputKubun = '';
+        $outputKubun = '0';
         $outputDateTime = '';
         //・アップロードフォーマットを使用するかのフラグ
         $downLoadPatternFlg = $requestData['downloadPatternCondition'] === '4' ? '1' : '0';
@@ -521,11 +521,13 @@ class Fmf050Controller extends BaseAspitSafetyController
             }, $dao->getConnectionNo());
 
             // DLパターンの出力形式と出力時刻を取得する
-            $patternData = $dao->selectOutputKubun($requestData['patternId']);
-            $outputKubun = $patternData['出力形式'];
-            $outputDateTime = $patternData['出力時刻'];
+            if (!$downLoadPatternFlg) {
+                $patternData = $dao->selectOutputKubun($requestData['patternId']);
+                $outputKubun = $patternData['出力形式'];
+                $outputDateTime = $patternData['出力時刻'];
+            }
 
-            if ($patternData['出力形式'] === '0') {
+            if ($outputKubun === '0') {
                 //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID ｱｯﾌﾟﾛｰﾄﾞﾌｫｰﾏｯﾄを使用するかのﾌﾗｸﾞ
                 $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP080' . DS . 'FMP080.exe ' . $aspitId . ' ' . '"' . $createDateTime . '" ' . $shoriId . ' ' . $downLoadPatternFlg;
                 $this->logger->debug('Fmf050Controller->kickExeDownload：バッチ起動：' . $command);
