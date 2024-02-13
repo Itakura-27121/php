@@ -30,6 +30,7 @@ use App\Controller\Food\Safety\Fmf240Controller;
  *
  * @category DataAccessObject
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ *           Rev 24.2.13   V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
  */
 class Fmf240Dao extends BaseAspitFoodDao
 {
