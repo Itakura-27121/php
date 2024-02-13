@@ -536,6 +536,7 @@ SQL;
 
         } else {
             //特定の店舗を指定時
+            //共通関数（抽出店舗）
             $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD, null AS 店舗行番号)";
             if ($criteria['isChoai']) {
                 //帳合仕入先用
@@ -545,7 +546,6 @@ SQL;
                 $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_03', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
             }
             $sql = str_replace($search, $replace, $sql);
-            //共通関数（抽出店舗）
             $parameterInfoList->addIntValue('kigyoCode_03', $criteria['kigyo']);
 
             //店舗取得
