@@ -25,7 +25,8 @@ use App\Common\Utility\DateTimeUtility;
  * @category DataAccessObject
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
- */
+ * @version  Rev 24.2.13   V2A9-1026 【保守対応】タイムレコーダー入力制御設定の表示内容修正(help-10993) by 西野
+  */
 class Tmf594Dao extends BaseAspitFoodDao
 {
     /**
@@ -303,11 +304,11 @@ SQL;
             $sql .= '         ELSE \'使用する（任意）\' ';
             $sql .= '   END AS 部署移動区分 ';
             $sql .= ' , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠一覧出力区分]), \'\') = \'\' THEN \'使用しない\' ';
-            $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠一覧出力区分] = 0 THEN \'使用しない\' ';
+            $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠一覧出力区分] = 1 THEN \'使用しない\' ';
             $sql .= '         ELSE \'使用する\' ';
             $sql .= '   END AS 勤怠一覧出力区分 ';
             $sql .= ' , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠申請区分]), \'\') = \'\' THEN \'使用しない\' ';
-            $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠申請区分] = 0 THEN \'使用しない\' ';
+            $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠申請区分] = 1 THEN \'使用しない\' ';
             $sql .= '         ELSE \'使用する\' ';
             $sql .= '   END AS 勤怠申請区分 ';
             $sql .= ' , 0 AS 静紋ﾊﾟｽﾜｰﾄﾞ存在ﾌﾗｸﾞ ';
