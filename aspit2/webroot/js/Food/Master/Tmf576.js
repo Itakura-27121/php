@@ -4,6 +4,7 @@
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
+/*global INITIAL_MODE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -24,6 +25,8 @@
  */
 
 //DateObj
+let mode;
+let nextMode;
 //編集フラグ
 let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
@@ -50,13 +53,66 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadConfirm":
-                //確認（コマンドリスト）
+            case "commandShowCopy":
+                nextMode = "showCopy";
+                //複写登録（コマンドリスト）
+                asOnClick_loadEditable();
+                break;
+            case "commandConfirmDelete":
+                nextMode = "confirmDelete";
+                //削除確認（コマンドリスト）
                 asOnClick_loadConfirm();
+                break;
+            case "commandLoadConfirm":
+                //TODO 後で考える「現在の画面のmode」と「押されたボタンに応じて、次の処理に渡すべきmode」
+                //次へ（コマンドリスト）
+                switch (mode) {
+                    case "showUpdate":
+                        nextMode = "confirmUpdate";
+                        break;
+                    case "showCopy":
+                        nextMode = "confirmCopy";
+                        break;
+                    case "showInsert":
+                        nextMode = "confirmInsert";
+                        break;
+                }
+                asOnClick_loadConfirm();
+                break;
+            case "commandBackChange":
+                //入力内容の修正（コマンドリスト）
+                switch (mode) {
+                    case "confirmUpdate":
+                        nextMode = "showUpdate";
+                        break;
+                    case "confirmCopy":
+                        nextMode = "showCopy";
+                        break;
+                    case "confirmInsert":
+                        nextMode = "showInsert";
+                        break;
+                }
+                asOnClick_loadEditable();
                 break;
             case "commandUpdate":
                 //更新（コマンドリスト）
+                nextMode = "update";
                 asOnClick_update();
+                break;
+            case "commandInsert":
+            case "confirmCopy":
+                //登録（コマンドリスト）
+                nextMode = "insert";
+                asOnClick_update();
+                break;
+            case "commandBack":
+                //戻る（コマンドリスト）
+                nextMode = "showRefer";
+                asOnClick_loadConfirm();
+                break;
+            case "commandDelete":
+                //削除（コマンドリスト）
+                asOnClick_delete();
                 break;
 
             case "actionResetCriteria":
@@ -110,51 +166,16 @@ function afOnloadOnce() { // jshint ignore:line
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
  * ★共通定義の画面上書き★
  *
- * @param vResetFlg リセット時のみtrue
  */
-function asInitialize(vResetFlg) {
-    if (vResetFlg) {
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        dataForm.reset();
-    }
+function asInitialize() {
     //表示制御
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadConfirm,#commandDummy").removeClass("display-none");
+    nextMode = INITIAL_MODE;
+    if (INITIAL_MODE === "showRefer") {
+        asOnClick_loadConfirm();
+    } else {
+        asOnClick_loadEditable();
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
 }
 
 /**
@@ -256,7 +277,7 @@ function as_loadEditable(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdate").addClass("display-none");
+$("#commandShowCopy, #commandConfirmDelete, #commandBackChange, #commandUpdate, #commandInsert, #commandBack, #commandDelete").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -287,6 +308,7 @@ function as_loadEditable(vData) {
 function as_loadEditable_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadEditable").val() - 0) {
         case CODE_SUCCESSFUL:
+            mode = nextMode;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
             break;
@@ -316,9 +338,9 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadConfirm()) {
-        return;
-    }
+    // if (!afValidate_loadConfirm()) {
+    //     return;
+    // }
 
     //検索実行
     as_loadConfirm(aspit.getFormData(dataForm, null, null));
@@ -363,7 +385,7 @@ function as_loadConfirm(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdate").addClass("display-none");
+    $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
@@ -395,8 +417,27 @@ function as_loadConfirm(vData) {
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
+            mode = nextMode;
             //コマンドボタンを表示
-            $("#commandUpdate").removeClass("display-none");
+            switch (mode) {
+                case "showRefer":
+                    //TMF575→TMF576（参照画面）
+                    $("#commandShowCopy, #commandConfirmDelete").removeClass("display-none");
+                    break;
+                case "confirmUpdate":
+                    //更新画面→確認画面(更新)
+                    $("#commandBackChange, #commandUpdate").removeClass("display-none");
+                    break;
+                case "confirmInsert":
+                case "confirmCopy":
+                    //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
+                    $("#commandBackChange, #commandInsert").removeClass("display-none");
+                    break;
+                case "confirmDelete":
+                    //参照画面→確認画面(削除)
+                    $("#commandBack, #commandDelete").removeClass("display-none");
+                    break;
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -455,7 +496,7 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate").addClass("display-none");
+    $("#commandUpdate, #commandDelete").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();

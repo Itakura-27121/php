@@ -352,6 +352,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " LEFT JOIN [M_企業仕入先] WITH(NOLOCK)";
                 $sql .= " ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]";
                 $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
+                $sql .= " LEFT JOIN [M_仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
@@ -359,7 +361,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     if ($option['eigyoshoCode'] > 0) {
                         $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                     } else {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
                     }
                 }
                 break;
@@ -997,6 +999,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " LEFT JOIN [M_企業仕入先] WITH(NOLOCK)";
                 $sql .= " ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]";
                 $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
+                $sql .= " LEFT JOIN [M_仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
@@ -1005,7 +1009,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     if ($option['eigyoshoCode'] > 0) {
                         $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
                     } else {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
                     }
                 }
                 break;

@@ -102,8 +102,8 @@ class Tmf212Controller extends BaseAspitMasterController
             $isUpdateMode = $this->isUpdateMode($requestData);
             $isInputPhase = $this->isInputPhase($requestData);
 
-            //・食材の仕入先CD取得
-            $requestData['workShiiresakiCode'] = $dao->selectShiiresakiCode($requestData);
+            //・M_業者企業食材の取得
+            $requestData = array_merge($requestData, $dao->selectGyoshaKigyoShokuzai($requestData));
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList($requestData);
@@ -258,24 +258,23 @@ class Tmf212Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmf212Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
             //・[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新
             $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
 
             if ($requestData['isChoai']) {
                 //・[M_業者企業食材_店舗毎]データ登録
                 $this->logger->debug('Tmf212Controller->updateRecords：[M_業者企業食材_店舗毎]データ更新');
-                $result = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
-                    return $dao->updateRecordsByWork($createDateTime, $requestData);
+                $result = $this->transaction(function () use ($dao, $requestData) {
+                    return $dao->updateRecordsByWork($requestData);
                 });
             } else {
                 //・[WM_業者企業食材_店舗毎_対象店舗]ワークデータ登録
                 $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_対象店舗]ワークデータ更新');
-                $dao->insertTargetWorkTable($createDateTime, $requestData);
+                $dao->insertTargetWorkTable($requestData);
                 $result = true;
             }
 

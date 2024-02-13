@@ -759,6 +759,7 @@ DELETE FROM [M_仕入先ユーザ参照不可店舗]
         WHERE [WTM_仕入先ユーザ参照可能店舗設定].[作成日時] = :createDateTime
           AND [WTM_仕入先ユーザ参照可能店舗設定].[AspitID] = :aspitId
           AND [WTM_仕入先ユーザ参照可能店舗設定].[参照可能] = 0
+          AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = 0
           AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_仕入先ユーザ参照不可店舗].[参照不可企業CD]
        )
 SQL;
@@ -805,8 +806,8 @@ SELECT
 FROM
     [WTM_仕入先ユーザ参照可能店舗設定]
 WHERE
-    WTM_仕入先ユーザ参照可能店舗設定.[作成日時] = :createDateTime_01
-    AND WTM_仕入先ユーザ参照可能店舗設定.[AspitID] = :aspitId_01
+    WTM_仕入先ユーザ参照可能店舗設定.[作成日時] = :createDateTime
+    AND WTM_仕入先ユーザ参照可能店舗設定.[AspitID] = :aspitId
     AND WTM_仕入先ユーザ参照可能店舗設定.[参照可能] = 0
     AND WTM_仕入先ユーザ参照可能店舗設定.[店舗CD] = 0
     AND NOT EXISTS (
@@ -816,13 +817,6 @@ WHERE
           AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
           AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
         )
-    AND NOT EXISTS (
-        SELECT * FROM [WTM_仕入先ユーザ参照可能店舗設定] AS TMP
-        WHERE TMP.[作成日時] = [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
-          AND TMP.[AspitID] = [WTM_仕入先ユーザ参照可能店舗設定].[AspitID]
-          AND TMP.[企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
-          AND TMP.[参照可能] = 1
-        )
 SQL;
 
         //プリペアドステートメント
@@ -831,8 +825,8 @@ SQL;
         $stmt->bindStrValue('userId_01', $requestData['userId']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('createDateTime_01', $createDateTime);
-        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('kigyoCode_02', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId_02', $requestData['userId']);
 
@@ -916,6 +910,7 @@ AND NOT EXISTS (
     WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
       AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId_02
       AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
+      AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
     )
 SQL;
 
