@@ -63,10 +63,12 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                     <td>従業員区分：</td>
                     <td><?= h($requestData['employeeKubun'] === '0' ? '社員' : ($requestData['employeeKubun'] === '1' ? 'PA' : '全員')) ?></td>
                 </tr>
-                <tr>
-                    <td>従業員：</td>
-                    <td><?= h($requestData['employeeName']) ?></td>
-                </tr>
+                <?php if ($requestData['employeeName']): ?>
+                    <tr>
+                        <td>従業員：</td>
+                        <td><?= h($requestData['employeeName']) ?></td>
+                    </tr>
+                <?php endif; ?>
             </table>
         </div>
     </div>
@@ -83,7 +85,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
     <div id="detailArea_loadMeisai">
         <?php if ($existsUnused): ?>
             <div id="headnote_loadMeisai">
-                ※次回付与日まで残り３か月以内かつ有休取得日数が5日に満たない従業員
+                ※次回付与日まで残り<?= h(mb_convert_kana($requestData['filterUnused'], 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員
             </div>
         <?php endif; ?>
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -151,7 +153,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
         </table>
         <?php if ($existsUnused): ?>
             <div id="footnote_loadMeisai">
-                ※次回付与日まで残り３か月以内かつ有休取得日数が5日に満たない従業員
+                ※次回付与日まで残り<?= h(mb_convert_kana($requestData['filterUnused'], 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員
             </div>
         <?php endif; ?>
     </div>
@@ -169,7 +171,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
     <input type="hidden" name="employeeKubun" value="<?= h($requestData['employeeKubun']) ?>"/>
     <input type="hidden" name="outputBusho" value="<?= h($requestData['outputBusho'] ? 1 : 0) ?>"/>
     <input type="hidden" name="employeeCode" value="<?= h($requestData['employeeCode']) ?>"/>
-    <input type="hidden" name="filterUnused" value="<?= h($requestData['filterUnused'] ? 1 : 0) ?>"/>
+    <input type="hidden" name="filterUnused" value="<?= h($requestData['filterUnused']) ?>"/>
     <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
     <input type="hidden" name="fcmode" value="<?= h($requestData['fcmode']) ?>"/>
     <input type="hidden" name="baseDate" value="<?= h($requestData['baseDate']) ?>"/>
