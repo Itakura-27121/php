@@ -3128,19 +3128,19 @@ FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH (NOLOCK)
 WHERE [作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
   AND [ComType] = :workUserType
   AND [ComCD] = :workComCode
-  AND [BrcCD] = :workBrcCode
-  AND [ComType] = :logonUserType
+  AND ([BrcCD] = :workBrcCode OR [実行ﾕｰｻﾞID] = 'fmp080')
+  AND [実行ﾕｰｻﾞID] IN ('fmp080', :logonUserId)
 ORDER BY [作成日時] DESC, [実行ﾕｰｻﾞID]
 SQL;
         if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND [ComType] = :logonUserType', '', $sql);
+            $sql = str_replace("AND [実行ﾕｰｻﾞID] IN ('fmp080', :logonUserId)", '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
         if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         }
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
