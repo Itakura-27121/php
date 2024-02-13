@@ -545,7 +545,7 @@ SQL;
                 $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_03', ['eigyoshoCode' => $criteria['eigyosho']]) . ')';
             }
             $sql = str_replace($search, $replace, $sql);
-            //共通関数不使用（抽出店舗）
+            //共通関数（抽出店舗）
             $parameterInfoList->addIntValue('kigyoCode_03', $criteria['kigyo']);
 
             //店舗取得
@@ -635,6 +635,7 @@ UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
  AND [AspitID] = :aspitId
  AND [企業CD] = :rowKigyo
  AND [店舗CD] = :rowTenpo
+ AND [店舗行番号] IS NOT null
 SQL;
         if (array_key_exists('detailCount', $requestData)) {
             $maxKey = (int)$requestData['detailCount'] - 1;
@@ -677,6 +678,7 @@ UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [企業CD] = :kigyoCode
+ AND [店舗行番号] IS NOT null
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -849,7 +851,7 @@ DELETE FROM [M_仕入先ユーザ参照不可店舗]
         WHERE [WTM_仕入先ユーザ参照可能店舗設定].[作成日時] = :createDateTime
           AND [WTM_仕入先ユーザ参照可能店舗設定].[AspitID] = :aspitId
           AND [WTM_仕入先ユーザ参照可能店舗設定].[参照可能] = 0
-          AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = 0
+          AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗行番号] IS NOT null
           AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_仕入先ユーザ参照不可店舗].[参照不可企業CD]
        )
 SQL;
@@ -907,6 +909,13 @@ WHERE
           AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
           AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
         )
+    AND NOT EXISTS (
+    SELECT * FROM [WTM_仕入先ユーザ参照可能店舗設定] AS TMP
+    WHERE TMP.[作成日時] = [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
+      AND TMP.[AspitID] = [WTM_仕入先ユーザ参照可能店舗設定].[AspitID]
+      AND TMP.[企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
+      AND TMP.[参照可能] = 1
+    )
 SQL;
 
         //プリペアドステートメント
@@ -944,6 +953,7 @@ DELETE FROM [M_仕入先ユーザ参照不可店舗]
         WHERE [WTM_仕入先ユーザ参照可能店舗設定].[作成日時] = :createDateTime
           AND [WTM_仕入先ユーザ参照可能店舗設定].[AspitID] = :aspitId
           AND [WTM_仕入先ユーザ参照可能店舗設定].[参照可能] = 1
+          AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗行番号] IS NOT null
           AND [WTM_仕入先ユーザ参照可能店舗設定].[企業CD] = [M_仕入先ユーザ参照不可店舗].[参照不可企業CD]
           AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] = [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD]
        )
@@ -1000,7 +1010,6 @@ AND NOT EXISTS (
     WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :kigyoCode_02
       AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId_02
       AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [WTM_仕入先ユーザ参照可能店舗設定].[企業CD]
-      AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD]
     )
 SQL;
 
