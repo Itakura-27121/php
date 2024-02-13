@@ -143,7 +143,7 @@ use App\View\AspitFoodView;
                 <td class="cell-criteria-field" colspan="3">
                     <div id="shoninStatus">
                         <?= $this->AspitFood->radio('shoninStatus',
-                            [1 => '承認済', 0 => '全件'],
+                            [1 => '承認済', 0 => '全件', 9 => '却下'],
                             ['val' => $searchFormData['shoninStatus']]); ?>
                     </div>
                 </td>

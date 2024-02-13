@@ -1383,7 +1383,7 @@ SQL;
         $parameterInfoList->addIntValue('selfKigyoCode', $this->getAspitSession()->workComCode());
 
         //ステータス（履歴）：承認履歴タブのみ
-        if ($criteria['shoninStatus'] === "1") {
+        if ($criteria['shoninStatus'] !== "0") {
             $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = :shoninStatus";
             $parameterInfoList->addStrValue('shoninStatus', $criteria['shoninStatus']);
         } else {
@@ -1665,6 +1665,9 @@ SQL;
                     break;
                 case 0:
                     $criteria = "全件";
+                    break;
+                case 9:
+                    $criteria = "却下";
                     break;
             }
             $criteriaList[] = ['name' => 'ステータス', 'value' => $criteria];
