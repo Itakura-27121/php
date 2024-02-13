@@ -122,7 +122,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     </div>
                                 </td>
                                 <td class="table-cell-detail-information">
-                                    <?php if ($downloadLog['出力形式'] === '0' || $downloadCriteriaList[$downloadLog['処理ID']]): ?>
+                                    <?php if ($downloadCriteriaList[$downloadLog['処理ID']]): ?>
                                         <span class="show-detail link-text">検索設定参照</span>
                                     <?php endif; ?>
                                 </td>
