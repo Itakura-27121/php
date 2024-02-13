@@ -11,7 +11,6 @@ use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Enum\Food\DenpyoKubun;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\FcMode;
-use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
@@ -145,8 +144,6 @@ class Tjf060Controller extends BaseAspitJuchuController
                 //TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
                 $showDenpyoType = $dao->selectExistTohoTradeKigyo();
             }
-            //直送先名リストの初期化
-            $directDeliveryList = [];
 
             //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
             // ヘッダデータ（$headerData）と明細データリスト（$meisaiDataList）の初期化
@@ -197,10 +194,6 @@ class Tjf060Controller extends BaseAspitJuchuController
                     //訂正モードの場合、帳合先無しの伝票ならば帳合先名非表示
                     $showChoaiSaki = false;
                 }
-                if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_SHIIRESAKI) {
-                    //直送先名リストの取得
-                    $directDeliveryList = $dao->selectDirectDeliveryList($headerData['企業CD'], $headerData['店舗CD'], $headerData['仕入先CD']);
-                }
 
             } else {
                 //●登録モード
@@ -208,6 +201,12 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $headerData = $dao->getInitializeHeaderData($requestMode);
                 // 明細リストの初期値
                 $meisaiDataList = $dao->getDefaultMeisaiData(0);
+            }
+            //直送先名リストの初期化
+            $directDeliveryList = [];
+            if ($headerData['店舗CD'] > 0) {
+                //直送先名リストの取得
+                $directDeliveryList = $dao->selectDirectDeliveryList($headerData['企業CD'], $headerData['店舗CD'], $headerData['仕入先CD']);
             }
             //TOHO取引有無の取得
             if ($fixedSettingList['isKigyo']) {
