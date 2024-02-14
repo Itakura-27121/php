@@ -1898,6 +1898,7 @@ function afCheck_resetDenpyo(vObj) {
             return false;
         }
         //帳合先名クリア
+        $("#choaiSakiCode").val("0");
         $("#choaiSakiName").empty();
         //総計クリア
         $("#denpyoHeader2Table span").empty();
