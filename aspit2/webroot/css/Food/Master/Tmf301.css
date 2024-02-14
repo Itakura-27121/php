@@ -33,6 +33,13 @@
     padding: 0 20px;
 }
 
+/* 項目名ラベル列 */
+table.criteria-table:not(#baseTable) tr td:nth-child(1),
+table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
+    min-width: 160px;
+    width: 160px;
+}
+
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2),
 #criteriaTable tr td:nth-child(4) {
@@ -44,11 +51,9 @@
     width: 80px;
 }
 
-/* 項目名ラベル列 */
-table.criteria-table:not(#baseTable) tr td:nth-child(1),
-table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
-    min-width: 160px;
-    width: 160px;
+.text-button-size {
+    width: 60px;
+    margin: 0 0 0 10px;
 }
 
 .criteria-table tr td select.width-select {

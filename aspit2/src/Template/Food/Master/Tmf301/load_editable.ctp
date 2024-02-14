@@ -33,9 +33,7 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">
             <span class="description">
                 業態名称
-                <input type="hidden" class="id" value="description_enableSearchGyotaiName">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                <?= $this->AspitFood->loupeIcon(); ?>
             </span>
                 </td>
                 <td colspan="4">
@@ -47,6 +45,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label">
                     メニューコード
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
@@ -63,7 +62,7 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <!--TODO valを設定する-->
                         <?= $this->AspitFood->radio('menuBunruiKubun', [1 => '業態', 2 => '店舗'], ['val' => '1']); ?>
-                        <span id="set_menuBunruiKubun" class="text-button input-button normal-color-button">設定</span>
+                        <span id="set_menuBunruiKubun" class="text-button input-button normal-color-button text-button-size">設定</span>
                     </div>
                 </td>
             </tr>
@@ -251,14 +250,14 @@ use App\View\AspitFoodView;
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genka', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genka_reCalculate" class="text-button input-button normal-color-button">再計算</span>
+                        <span id="genka_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaNew_reCalculate" class="text-button input-button normal-color-button">再計算</span>
+                        <span id="genkaNew_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
@@ -271,14 +270,14 @@ use App\View\AspitFoodView;
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRate', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genkaRate_reCalculate" class="text-button input-button normal-color-button">再計算</span>
+                        <span id="genkaRate_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaRateNew_reCalculate" class="text-button input-button normal-color-button">再計算</span>
+                        <span id="genkaRateNew_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
@@ -339,3 +338,19 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_enableSearchGenkaAgainCalcTaxKubun">
+    <div class="flexbox-space-between">
+        <div class="title-main">「原価再計算用税区分」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        再計算押下時の計算で使用する売価を税込・税抜で計算してから原価・原価率を求めます。
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
