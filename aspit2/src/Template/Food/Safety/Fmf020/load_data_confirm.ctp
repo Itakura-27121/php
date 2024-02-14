@@ -21,12 +21,20 @@ use App\View\AspitFoodView;
  * @var array         $itfCodeList
  * @var array         $uchiwakeCodeList
  * @var array         $shoninRouteCodeList
+ * @var string        $latestRejectReason
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
+    <?php if ($latestRejectReason): ?>
+        <div id="rejectMessageContainer_loadData">
+            <div class="flexbox-center">
+                <span class="notice-message">却下された商品です。</span>
+            </div>
+        </div>
+    <?php endif; ?>
     <div id="messageContainer_loadData">
         <div class="flexbox-center">
             <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
@@ -56,6 +64,17 @@ use App\View\AspitFoodView;
             </div>
         <?php endif; ?>
     </div>
+
+    <?php if ($latestRejectReason): ?>
+        <div id="rejectReasonArea_loadData">
+            <table id="rejectReasonTable_loadData" class="criteria-table">
+                <tr>
+                    <td class="criteria-cell-label">最終承認却下理由</td>
+                    <td><?= h($latestRejectReason) ?></td>
+                </tr>
+            </table>
+        </div>
+    <?php endif; ?>
 
     <?php if ($fdbShohin->isExistMaster()): ?>
         <div class="usage-guide-area">

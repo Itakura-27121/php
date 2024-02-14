@@ -15,7 +15,7 @@
 
 /* メッセージ領域 */
 .notice-message {
-    padding: 32px 0 16px;
+    margin: 32px 0 16px;
 }
 
 /*endregion*/
@@ -94,11 +94,17 @@
     margin-top: 16px;
 }
 
+/* 最終承認却下理由 */
+#rejectReasonArea_loadData {
+    margin: 16px 0;
+}
+
 #criteriaHeaderArea_loadData .normal-button {
     margin: 0 2px;
     width: 240px;
 }
 
+#rejectReasonArea_loadData .criteria-table,
 #criteriaFixedArea_loadData .criteria-table,
 #criteriaTabArea_loadData .criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -106,6 +112,7 @@
     width: calc(100% - 5px);
 }
 
+#rejectReasonArea_loadData .criteria-table tr td:nth-child(1),
 #criteriaFixedArea_loadData .criteria-table tr td:nth-child(1),
 #criteriaTabArea_loadData .criteria-table tr td:nth-child(1) {
     width: 240px;
