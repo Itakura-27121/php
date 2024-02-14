@@ -20,12 +20,6 @@
     width: 100px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2),
-#criteriaTable tr td:nth-child(3) {
-    width: 400px;
-}
-
 /* --------------------------------------------------------------------------------
  ■ index用
 -------------------------------------------------------------------------------- */
@@ -41,13 +35,13 @@
 
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2),
-#criteriaTable tr td:nth-child(3) {
-    width: 400px;
+#criteriaTable tr td:nth-child(4) {
+    width: 120px;
 }
 
-#criteriaTable tr td:nth-child(2),
-#criteriaTable tr td:nth-child(3) {
-    width: 400px;
+#criteriaTable tr td:nth-child(3),
+#criteriaTable tr td:nth-child(5) {
+    width: 80px;
 }
 
 /* 項目名ラベル列 */

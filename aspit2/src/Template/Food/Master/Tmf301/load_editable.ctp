@@ -211,17 +211,21 @@ use App\View\AspitFoodView;
                     売価
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td colspan="2">
+                <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('baika', 8, ['class' => 'numeric-8', 'val' => $settingList['売価']]); ?>
-                        <span id="recipiGenkaReflect" class="text-button input-button normal-color-button">レシピ原価反映</span>
                     </div>
                 </td>
-                <td colspan="2">
+                <td>
+                    <span id="recipiGenkaReflect" class="text-button input-button normal-color-button">レシピ原価反映</span>
+                </td>
+                <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('baikaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新売価']]); ?>
-                        <span id="recipiGenkaReflectNew" class="text-button input-button normal-color-button">レシピ原価反映</span>
                     </div>
+                </td>
+                <td>
+                    <span id="recipiGenkaReflectNew" class="text-button input-button normal-color-button">レシピ原価反映</span>
                 </td>
             </tr>
             <tr>
