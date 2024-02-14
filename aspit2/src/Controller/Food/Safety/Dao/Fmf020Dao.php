@@ -330,11 +330,17 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT MAX([承認依頼ID])
-FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
+FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
 WHERE [業者CD] = :comCode
 AND [メーカーコード] = :makerCode
 AND [メーカープライベートコード] = :makerPrivateCode
 AND [共通商品コード] = :commonShohinCode
+AND EXISTS (
+    SELECT *
+    FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+    WHERE [承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+    AND [承認ステータス] = 0
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1782,18 +1788,16 @@ SQL;
 
         //-- 一時保存データ読込画面から遷移
         if (array_key_exists('tempLoad_loadType', $requestData)) {
-            if ($requestData['tempLoad_loadType'] === 'temp') {
+            if ($requestData['tempLoad_loadType'] === 'approve') {
+                //・_承認前 参照
+                return self::FDB_TABLE_TYPE_SHONIN;
+            } else if ($requestData['tempLoad_loadType'] === 'temp') {
                 //・TMP_ 参照
                 return self::FDB_TABLE_TYPE_TEMP;
             } else if ($requestData['tempLoad_loadType'] === 'work') {
                 //・WM_ 参照
                 return self::FDB_TABLE_TYPE_WORK;
             }
-        }
-
-        //・M_xxx_承認前 参照
-        if ($requestData['isGetUnapproved'] && $requestData['approvedRequestId'] > '0') {
-            return self::FDB_TABLE_TYPE_SHONIN;
         }
 
         //・M_xxx_企業 参照
@@ -1817,7 +1821,7 @@ SQL;
     public function getFdbTableTypeOfRight(array $requestData): string
     {
         //・承認前の承認依頼IDを取得
-        $requestId = (int)$requestData['approvedRequestId'];
+        $requestId = (int)$requestData['latestApprovedRequestId'];
         if ($requestId > 0) {
             //M_ or _企業から参照
             $keys = $this->selectComCodeByUnapproved($requestId);
@@ -2120,6 +2124,13 @@ SQL;
      */
     public function selectExistWorkFdbInfo(array $requestData, array $makerInfo): bool
     {
+        //・[M_FDB商品情報_商品基本他_承認前]の存在チェック
+        $exist = count($this->selectUnapprovedFdbInfo($requestData, $makerInfo)) > 0;
+        if ($exist) {
+            //以降の処理は不要
+            return true;
+        }
+
         //・[TMP_FDB商品情報_商品基本他]の存在チェック
         $exist = count($this->selectTMPFdbInfo($requestData, $makerInfo)) > 0;
         if ($exist) {
@@ -2129,6 +2140,160 @@ SQL;
 
         //・[WM_FDB商品情報_商品基本他]の存在チェック
         return count($this->selectWMFdbInfo($requestData, $makerInfo)) > 0;
+    }
+
+    /**
+     * [M_FDB商品情報_商品基本他_承認前]リストの取得処理。
+     *
+     * ・以下の[M_FDB商品情報_承認履歴].[承認段階]=0を取得する。
+     * 　1. 完了していない承認依頼
+     * 　2. 却下済み承認依頼
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $makerInfo   メーカー情報
+     * @return array [M_FDB商品情報_商品基本他_承認前]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUnapprovedFdbInfo(array $requestData, array $makerInfo): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 承認履歴.[処理日時] AS [作成日時]
+,[M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+,[M_FDB商品情報_商品基本他_承認前].[業者CD]
+,[M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+,[M_FDB商品情報_商品基本他_承認前].[メーカー正式商品名（カナ）]
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [M_FDBITF情報_承認前] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND [メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND [メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND [共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS ITF
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [M_FDB内訳情報_承認前] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND [メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND [メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND [共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 内訳
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [M_FDB画像情報_承認前] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND [メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND [メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND [共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 画像
+ FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
+ LEFT JOIN (
+     SELECT
+      [M_FDB商品情報_承認依頼].[承認依頼ID]
+     ,[M_FDB商品情報_承認依頼].[業者CD]
+     ,[M_FDB商品情報_承認依頼].[メーカーコード]
+     ,[M_FDB商品情報_承認依頼].[メーカープライベートコード]
+     ,[M_FDB商品情報_承認依頼].[共通商品コード]
+     ,[M_FDB商品情報_承認履歴].[処理日時]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認履歴].[承認段階] = 0
+     AND EXISTS (
+         SELECT *
+         FROM [M_FDB商品情報_承認履歴] TMP WITH (NOLOCK)
+         WHERE TMP.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
+         AND TMP.[承認ステータス] IN (0, 9)
+         )
+ ) AS 承認履歴
+ ON 承認履歴.[承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+ AND 承認履歴.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+ AND 承認履歴.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+ AND 承認履歴.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+ AND 承認履歴.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ WHERE [M_FDB商品情報_商品基本他_承認前].[業者CD] = :gyoshaCode
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = :makerCode
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
+     WHERE MASTER.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND MASTER.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND MASTER.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND MASTER.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ )
+ ORDER BY 承認履歴.[処理日時] DESC
+    ,[M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+    ,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+    ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        if ($requestData['isUpdate']) {
+            //-- 更新時 --
+
+            //引継ぎ値で絞り込み
+            $parameterInfoList->addIntValue('gyoshaCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+            $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
+
+            //マスタ存在チェックは不要
+            $search = <<<PARTS
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
+     WHERE MASTER.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND MASTER.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND MASTER.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND MASTER.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ )
+PARTS;
+            $sql = str_replace($search, '', $sql);
+
+        } else {
+            //-- 新規登録時 --
+
+            if ($requestData['isMaker']) {
+                //メーカ―判定時は、メーカーコードで絞り込み
+                $search = <<<PARTS
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('gyoshaCode', '0');
+                $parameterInfoList->addStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+            } else {
+                //キー項目で絞り込みなし
+                $search = <<<PARTS
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = :makerCode
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('gyoshaCode', $this->getAspitSession()->workComCode());
+            }
+
+            if ($requestData['kigyoCode'] > '0') {
+                //FDB商品情報_企業をチェック
+                $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
+                $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
+                $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
+            }
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得用
+        return $stmt->selectArrayData();
     }
 
     /**
