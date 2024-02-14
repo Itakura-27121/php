@@ -96,8 +96,10 @@ class Tbr390Controller extends BaseAspitKintaiController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tbr390', 'kickExeCreateWork');
             $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'tbr390', 'waitCreateWork');
+            $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tbr390', 'kickExePreview');
+            $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tbr390', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
-            $this->addJsUrlParameter('URL_PREVIEW_MEISAI', 'tbr390', 'previewMeisai');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
             $this->addJsNumberParameter('SORT_ORDER_BUSHO_EMPLOYEE', Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE);
 
@@ -134,6 +136,7 @@ class Tbr390Controller extends BaseAspitKintaiController
                 'outputBusho'    => '0',
             ];
         $dao = new Tbr390Dao($this);
+        $createDateTime = $requestData['createDateTime'];
         $batchId = '';
 
         try {
@@ -156,16 +159,19 @@ class Tbr390Controller extends BaseAspitKintaiController
                 } else {
                     $resultCode = CODE_SUCCESSFUL;
                 }
+                $resultMessage = $result['resultMessage'];
             } else {
                 $resultCode = CODE_NO_RECORD;
+                $resultMessage = $this->getMessage($resultCode);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->kickExeCreateWork：ワーク生成用Exe起動エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime'));
     }
 
     /**
