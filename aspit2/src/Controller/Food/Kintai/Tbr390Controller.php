@@ -235,9 +235,11 @@ class Tbr390Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbr390Controller->kickExePreview：[WB_有休管理表]へワークデータ登録');
                 $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
                 if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                    //・帳票出力形式の設定値取得
+                    $configurePdfData = $dao->selectConfigurePdfData();
                     //・ワークに抽出条件を登録
                     $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
-                    $dao->insertWConditionByCriteria($requestData);
+                    $dao->insertWConditionByCriteria($requestData, $configurePdfData);
                 } else {
                     $resultCode = CODE_NO_RECORD;
                 }
