@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $approveList
  * @var array         $tempList
  * @var array         $workList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
@@ -22,6 +23,66 @@ use App\View\AspitFoodView;
         読込せず入力を始める
     </div>
 </div>
+<?php /* ▼▼▼ 承認前データ ▼▼▼ */ ?>
+<?php if (count($approveList) > 0): ?>
+    <div id="approveMessageContainer_loadTempData" class="flexbox-center">
+        <span class="notice-message">
+            申請中のデータがあります。<br>登録の続きを行う場合は、下のリストから登録を行うデータを選択してください。
+        </span>
+    </div>
+    <div class="flexbox-space-between">
+        <div></div>
+        <div id="approveListContainer_loadTempData">
+            <table class="temp-list-table detail-table">
+                <thead>
+                <tr>
+                    <td class="td-load"></td>
+                    <td class="td-delete"></td>
+                    <td class="td-date">保存日時</td>
+                    <td class="td-code">メーカーコード</td>
+                    <td class="td-private-code">メーカープライベートコード</td>
+                    <td class="td-shohin-code">共通商品コード</td>
+                    <td class="td-kana-name">メーカー正式商品名(カナ)</td>
+                    <td class="td-exists">ITF</td>
+                    <td class="td-exists">内訳</td>
+                    <td class="td-exists">画像</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($approveList as $key => $row): ?>
+                    <tr>
+                        <td class="td-load">
+                            <div class="action-load-data normal-button text-button">読込</div>
+                            <input type="hidden" class="fdb-temporary-param"
+                                   data-load-type="approve"
+                                   data-approved-request-id="<?= h($row['承認依頼ID']) ?>"
+                                   data-gyosha-code="<?= h($row['業者CD']) ?>"
+                                   data-kigyo-code="<?= h($requestData['kigyoCode']) ?>"
+                                   data-maker-code="<?= h($row['メーカーコード']) ?>"
+                                   data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
+                                   data-common-shohin-code="<?= h($row['共通商品コード']) ?>"/>
+                        </td>
+                        <td class="td-delete">
+                            <div class="action-delete normal-button text-button">削除</div>
+                        </td>
+                        <td class="td-date"><?= h($row['作成日時']); ?></td>
+                        <td class="td-code"><?= h($row['メーカーコード']); ?></td>
+                        <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
+                        <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
+                        <td class="td-kana-name"><?= h($row['メーカー正式商品名（カナ）']); ?></td>
+                        <td class="td-exists"><?= h($row['ITF']); ?></td>
+                        <td class="td-exists"><?= h($row['内訳']); ?></td>
+                        <td class="td-exists"><?= h($row['画像']); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div></div>
+    </div>
+<?php endif; ?>
+<?php /* ▲▲▲ 承認前データ ▲▲▲ */ ?>
+
 <?php /* ▼▼▼ 一時保存データ ▼▼▼ */ ?>
 <?php if (count($tempList) > 0): ?>
     <div id="tempMessageContainer_loadTempData" class="flexbox-center">

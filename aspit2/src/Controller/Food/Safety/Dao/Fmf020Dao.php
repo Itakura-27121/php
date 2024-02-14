@@ -325,16 +325,22 @@ SQL;
      * @return string 承認依頼ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectApprovedRequestId(array $requestData): string
+    public function selectLatestApprovedRequestId(array $requestData): string
     {
         //SQL構築
         $sql = <<<SQL
 SELECT MAX([承認依頼ID])
-FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
+FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
 WHERE [業者CD] = :comCode
 AND [メーカーコード] = :makerCode
 AND [メーカープライベートコード] = :makerPrivateCode
 AND [共通商品コード] = :commonShohinCode
+AND EXISTS (
+    SELECT *
+    FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+    WHERE [承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+    AND [承認ステータス] = 0
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1792,7 +1798,7 @@ SQL;
         }
 
         //・M_xxx_承認前 参照
-        if ($requestData['isGetUnapproved'] && $requestData['approvedRequestId'] > '0') {
+        if ($requestData['approvedRequestId'] > '0') {
             return self::FDB_TABLE_TYPE_SHONIN;
         }
 
@@ -1817,7 +1823,7 @@ SQL;
     public function getFdbTableTypeOfRight(array $requestData): string
     {
         //・承認前の承認依頼IDを取得
-        $requestId = (int)$requestData['approvedRequestId'];
+        $requestId = (int)$requestData['latestApprovedRequestId'];
         if ($requestId > 0) {
             //M_ or _企業から参照
             $keys = $this->selectComCodeByUnapproved($requestId);
@@ -2120,6 +2126,13 @@ SQL;
      */
     public function selectExistWorkFdbInfo(array $requestData, array $makerInfo): bool
     {
+        //・[M_FDB商品情報_商品基本他_承認前]の存在チェック
+        $exist = count($this->selectUnapprovedFdbInfo($requestData, $makerInfo)) > 0;
+        if ($exist) {
+            //以降の処理は不要
+            return true;
+        }
+
         //・[TMP_FDB商品情報_商品基本他]の存在チェック
         $exist = count($this->selectTMPFdbInfo($requestData, $makerInfo)) > 0;
         if ($exist) {
@@ -2129,6 +2142,160 @@ SQL;
 
         //・[WM_FDB商品情報_商品基本他]の存在チェック
         return count($this->selectWMFdbInfo($requestData, $makerInfo)) > 0;
+    }
+
+    /**
+     * [M_FDB商品情報_商品基本他_承認前]リストの取得処理。
+     *
+     * ・以下の[M_FDB商品情報_承認履歴].[承認段階]=0を取得する。
+     * 　1. 完了していない承認依頼
+     * 　2. 却下済み承認依頼
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $makerInfo   メーカー情報
+     * @return array [M_FDB商品情報_商品基本他_承認前]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUnapprovedFdbInfo(array $requestData, array $makerInfo): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 承認履歴.[処理日時] AS [作成日時]
+,[M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+,[M_FDB商品情報_商品基本他_承認前].[業者CD]
+,[M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+,[M_FDB商品情報_商品基本他_承認前].[メーカー正式商品名（カナ）]
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [M_FDBITF情報_承認前] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND [メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND [メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND [共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS ITF
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [M_FDB内訳情報_承認前] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND [メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND [メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND [共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 内訳
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [M_FDB画像情報_承認前] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND [メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND [メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND [共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 画像
+ FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
+ LEFT JOIN (
+     SELECT
+      [M_FDB商品情報_承認依頼].[承認依頼ID]
+     ,[M_FDB商品情報_承認依頼].[業者CD]
+     ,[M_FDB商品情報_承認依頼].[メーカーコード]
+     ,[M_FDB商品情報_承認依頼].[メーカープライベートコード]
+     ,[M_FDB商品情報_承認依頼].[共通商品コード]
+     ,[M_FDB商品情報_承認履歴].[処理日時]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認履歴].[承認段階] = 0
+     AND EXISTS (
+         SELECT *
+         FROM [M_FDB商品情報_承認履歴] TMP WITH (NOLOCK)
+         WHERE TMP.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
+         AND TMP.[承認ステータス] IN (0, 9)
+         )
+ ) AS 承認履歴
+ ON 承認履歴.[承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+ AND 承認履歴.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+ AND 承認履歴.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+ AND 承認履歴.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+ AND 承認履歴.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ WHERE [M_FDB商品情報_商品基本他_承認前].[業者CD] = :gyoshaCode
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = :makerCode
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
+     WHERE MASTER.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND MASTER.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND MASTER.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND MASTER.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ )
+ ORDER BY 承認履歴.[処理日時] DESC
+    ,[M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+    ,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+    ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        if ($requestData['isUpdate']) {
+            //-- 更新時 --
+
+            //引継ぎ値で絞り込み
+            $parameterInfoList->addIntValue('gyoshaCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+            $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
+
+            //マスタ存在チェックは不要
+            $search = <<<PARTS
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
+     WHERE MASTER.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND MASTER.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND MASTER.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND MASTER.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ )
+PARTS;
+            $sql = str_replace($search, '', $sql);
+
+        } else {
+            //-- 新規登録時 --
+
+            if ($requestData['isMaker']) {
+                //メーカ―判定時は、メーカーコードで絞り込み
+                $search = <<<PARTS
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('gyoshaCode', '0');
+                $parameterInfoList->addStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+            } else {
+                //キー項目で絞り込みなし
+                $search = <<<PARTS
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = :makerCode
+ AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('gyoshaCode', $this->getAspitSession()->workComCode());
+            }
+
+            if ($requestData['kigyoCode'] > '0') {
+                //FDB商品情報_企業をチェック
+                $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
+                $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
+                $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
+            }
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得用
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -4911,6 +5078,14 @@ SQL;
 
         //却下される承認依頼ID
         $latestId = '0';
+        $unapprovedCriteria = [];
+        if ($requestData['isUpdate']) {
+            //・最新の承認依頼IDを取得
+            $latestId = $this->selectLatestApprovedRequestId($requestData);
+            if ($latestId > '0') {
+                $unapprovedCriteria = $primaryKeys + ['approvedRequestId' => $latestId];
+            }
+        }
 
         //登録先：企業 or 通常
         if ($requestData['kigyoCode'] > '0') {
@@ -4925,14 +5100,8 @@ SQL;
             $this->lockFdbTable($toTableType, $toCriteria);
         }
         //２．承認前の排他ロック（既に承認依頼されている場合、承認前テーブル削除がある）
-        if ($requestData['isUpdate']) {
-            //・最新の承認依頼IDを取得
-            $latestId = $this->selectApprovedRequestId($requestData);
-            if ($latestId > '0') {
-                $this->lockFdbTable(self::FDB_TABLE_TYPE_SHONIN, $primaryKeys + [
-                        'approvedRequestId' => $latestId,
-                    ]);
-            }
+        if ($latestId > '0') {
+            $this->lockFdbTable(self::FDB_TABLE_TYPE_SHONIN, $unapprovedCriteria);
         }
 
         // '-------------------------------------------
@@ -4940,7 +5109,7 @@ SQL;
         // '-------------------------------------------
         //・商品の更新時、既に承認依頼されている分を却下する
         if ($requestData['isUpdate'] && $latestId > '0') {
-            $this->updateFdbShohinHistoryByReject($latestId, $primaryKeys, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
+            $this->updateFdbShohinHistoryByAutoReject($unapprovedCriteria, $updateDateTime);
         }
 
         //・承認依頼の登録（承認ルートを選択した場合）
@@ -6495,7 +6664,7 @@ SQL;
 
         //・承認前テーブルの却下のために最新の承認依頼IDを取得
         $unapprovedCriteria = [];
-        $latestId = $this->selectApprovedRequestId($requestData);
+        $latestId = $this->selectLatestApprovedRequestId($requestData);
         if ($latestId > '0') {
             $unapprovedCriteria = array_merge($mainCriteria, [
                 'gyoshaCode'        => $this->selectComCodeByUnapproved((int)$latestId)['comCode'],
@@ -6514,7 +6683,7 @@ SQL;
         $this->deleteFdbInfo($mainTableType, $mainCriteria);
         //・FDB情報の削除（承認前テーブル）
         if ($latestId > '0') {
-            $this->updateFdbShohinHistoryByReject($latestId, $unapprovedCriteria, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
+            $this->updateFdbShohinHistoryByAutoReject($unapprovedCriteria, $updateDateTime);
         }
 
         //・M_FDB商品関連_企業の削除
@@ -6802,12 +6971,13 @@ SQL;
     /**
      * 一時保存データのレコード削除処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteRecordsByTemp(array $requestData)
+    public function deleteRecordsByTemp(array $requestData, string $updateDateTime)
     {
-        //参照元：TMP or WM
+        //参照元：TMP or WM or 承認前
         $fdbTableType = $this->getFdbTableType($requestData);
         $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
         //・FDB情報、その他情報の削除
@@ -6819,6 +6989,9 @@ SQL;
             case self::FDB_TABLE_TYPE_TEMP:
                 $this->deleteFdbInfo($fdbTableType, $criteria);
                 $this->deleteTMPShohinInfoEntry($criteria);
+                break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                $this->updateFdbShohinHistoryByAutoReject($criteria, $updateDateTime);
                 break;
             default:
                 break;
@@ -8054,42 +8227,43 @@ SQL;
      */
     public function updateRecordsByReject(array $requestData, string $updateDateTime): int
     {
-        $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
-        //・排他ロック
-        $this->lockFdbTable($fdbTableType, $criteria);
         //・却下処理
-        return $this->updateFdbShohinHistoryByReject($requestData['approvedRequestId'], $criteria, $updateDateTime, $requestData['rejectReason']);
+        return $this->updateFdbShohinHistoryByReject($requestData['approvedRequestId'], $updateDateTime, $requestData['rejectReason']);
     }
 
     /**
      * [M_FDB商品情報_承認履歴]の却下処理。
      *
-     * ・承認前テーブルを削除する
-     *
      * @param string $requestId      承認依頼ID
-     * @param array  $criteria       抽出条件
      * @param string $updateDateTime 更新日時
      * @param string $message        却下理由
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbShohinHistoryByReject(string $requestId, array $criteria, string $updateDateTime, string $message): int
+    private function updateFdbShohinHistoryByReject(string $requestId, string $updateDateTime, string $message): int
     {
         //・M_FDB商品情報_承認履歴を却下
-        $count = $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+        return $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+    }
 
+    /**
+     * [M_FDB商品情報_承認履歴]の自動却下処理。
+     *
+     * ・承認前テーブルを削除する
+     *
+     * @param array  $criteria       抽出条件
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbShohinHistoryByAutoReject(array $criteria, string $updateDateTime)
+    {
+        //・却下処理
+        $this->updateFdbShohinHistoryByReject($criteria['approvedRequestId'], $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
         //・承認前を削除
-        if ($count > 0) {
-            $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-            $criteria['approvedRequestId'] = $requestId;
-            //FDB情報を削除
-            $this->deleteFdbInfo($fdbTableType, $criteria);
-            //公開設定を削除
-            $this->deleteFdbPublishSetting($fdbTableType, $criteria);
-            $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
-        }
-        return $count;
+        $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
+        $this->deleteFdbInfo($fdbTableType, $criteria);
+        $this->deleteFdbPublishSetting($fdbTableType, $criteria);
+        $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
     }
 
     //endregion

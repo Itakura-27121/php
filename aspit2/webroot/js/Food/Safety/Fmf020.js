@@ -81,6 +81,7 @@
  * @property {Object} makerPrivateCode
  * @property {Object} commonShohinCode
  * @property {Object} approvedRequestId
+ * @property {Object} latestApprovedRequestId
  * @property {Object} createDateTime
  * @property {Object} viewType
  * @property {Object} currentStep
@@ -1776,6 +1777,7 @@ function asOnClick_loadDataTemp(vObj) {
         {"name": "tempLoad_loadType", "value": $obj.data("loadType")}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
         {"name": "aspitId", "value": $obj.data("aspitId")},
+        {"name": "approvedRequestId", "value": !!$obj.data("approvedRequestId") ? $obj.data("approvedRequestId") : "0"},
         {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
         {"name": "makerCode", "value": $obj.data("makerCode")},
@@ -1854,7 +1856,7 @@ function asOnClick_loadDataNext() {
                 return;
             }
             //・却下チェック
-            if ($(inputForm.approvedRequestId).val() > "0") {
+            if ($(inputForm.latestApprovedRequestId).val() > "0") {
                 if (!confirm("現在進行中の承認依頼は却下され、\n新たな承認依頼が作成されます。よろしいですか？")) {
                     return;
                 }
@@ -2957,6 +2959,7 @@ function asOnClick_deleteTemp(vObj) {
         {"name": "tempLoad_loadType", "value": $obj.data("loadType")}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
         {"name": "aspitId", "value": $obj.data("aspitId")},
+        {"name": "approvedRequestId", "value": !!$obj.data("approvedRequestId") ? $obj.data("approvedRequestId") : "0"},
         {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
         {"name": "makerCode", "value": $obj.data("makerCode")},
@@ -3059,6 +3062,7 @@ function as_updateRecord(vData) {
                     $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
                     $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
                     $(inputForm.approvedRequestId).val(json.approvedRequestId);
+                    $(inputForm.latestApprovedRequestId).val(json.approvedRequestId);
 
                     //・登録完了したので作成日時を初期化
                     $(inputForm.createDateTime).val("");
@@ -3391,7 +3395,8 @@ function as_updateShonin(vData) {
                 //・最終承認時
                 if (json.isLastApprove) {
                     //・承認依頼IDをクリア
-                    $(inputForm.approvedRequestId).val("");
+                    $(inputForm.approvedRequestId).val("0");
+                    $(inputForm.latestApprovedRequestId).val("0");
                     //・更新判定を更新
                     $(inputForm.isUpdate).val("1");
                     //・企業商品に登録する場合、業者CDを企業CDに設定

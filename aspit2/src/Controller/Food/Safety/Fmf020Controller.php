@@ -41,7 +41,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.19a';
+    const REVISION = '23.9.19b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -190,6 +190,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                 case Fmf020Define::MODE_SHONIN:
                     //・承認機能利用可能チェック
                     $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
+                    //・最新の承認依頼IDの取得
+                    $requestData['latestApprovedRequestId'] = $requestData['approvedRequestId'];
                     break;
                 case Fmf020Define::MODE_REFER:
                     break;
@@ -198,8 +200,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $relationData = $dao->selectFdbInfoByShokuzaiCode($requestData);
                     $isInsert = ($this->notEmpty($relationData) && $relationData['kigyoCode'] === '0');
                     $requestData = array_merge($requestData, $relationData);
-                    //・承認前の承認依頼IDの取得
-                    $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
+                    //・最新の承認依頼IDの取得
+                    $requestData['latestApprovedRequestId'] = $dao->selectLatestApprovedRequestId($requestData);
                     break;
             }
 
@@ -305,7 +307,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             'createDateTime'     => '',
             'shoninRouteCode'    => '',
             'tableTypeOfRight'   => '',
-            'isGetUnapproved'    => '',
             'showItfChoiceLayer' => '',
         ];
 
@@ -322,7 +323,8 @@ class Fmf020Controller extends BaseAspitSafetyController
         //承認ルート
         $shoninRouteCodeList = [];
 
-        //一時保存、公開設定リスト
+        //承認前、一時保存、公開設定リスト
+        $approveList = [];
         $tempList = [];
         $workList = [];
         $publishList = [];
@@ -346,16 +348,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //参照無し
                 $requestData['tableTypeOfRight'] = '';
             }
-            //・画面左側：承認前テーブルを参照元とするかどうか判定する
-            //-- 画面右側のFDB情報取得時 or 完了画面
-            if ($requestData['tableTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                $requestData['isGetUnapproved'] = '1';
-            } else {
-                $requestData['isGetUnapproved'] = '';
-            }
 
             //・一時保存データ読込画面の表示
             if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
+                //-- 承認前データの取得
+                $approveList = $dao->selectUnapprovedFdbInfo($requestData, $makerInfo);
                 //-- 一時保存データの取得
                 $tempList = $dao->selectTMPFdbInfo($requestData, $makerInfo);
                 //-- 未更新データの取得
@@ -492,6 +489,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             'fdbItf',
             'fdbUchiwake',
             'fdbImage',
+            'approveList',
             'tempList',
             'workList',
             'publishList',
@@ -1157,8 +1155,9 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData) {
-                //・一時保存削除
-                $dao->deleteRecordsByTemp($requestData);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・一時保存データ読込画面：削除
+                $dao->deleteRecordsByTemp($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理成功');
