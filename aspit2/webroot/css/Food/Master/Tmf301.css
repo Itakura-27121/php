@@ -29,7 +29,8 @@
  ■ 入力、確認画面用
 -------------------------------------------------------------------------------- */
 
-#criteria-area {
+#criteria-area,
+#criteria-area_loadConfirm {
     padding: 0 20px;
 }
 

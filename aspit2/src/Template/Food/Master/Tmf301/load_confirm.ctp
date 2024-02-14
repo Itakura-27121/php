@@ -16,10 +16,32 @@ use App\View\AspitFoodView;
 ?>
 <div>参照画面</div>
 <div id="criteria-area_loadConfirm">
+    <? // TODO 処理モードで制御する ?>
+    <div class="description">
+        修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
+    </div>
+    <div id="actionEditDataArea" class="register-information display-none">
+        <div id="actionEditData" class="text-button input-button">内容を修正する</div>
+    </div>
+    <div class="description">
+        以下の内容で登録します。<br>
+        入力内容を確認ください。<br>
+        入力内容に誤りがなければ「登録」ボタンを押してください。<br>
+        修正を行う場合は、「入力内容の修正」ボタンを押してください。
+    </div>
+    <div class="description">
+        以下の内容で更新します。<br>
+        入力内容を確認ください。<br>
+        入力内容に誤りがなければ「更新」ボタンを押してください。<br>
+        修正を行う場合は、「入力内容の修正」ボタンを押してください。
+    </div>
+    <div class="description">
+        以下のメニューを削除します。<br>
+        メニュー内容を確認ください。<br>
+        入力内容に誤りがなければ「削除」ボタンを押してください。<br>
+        削除しない場合は、「戻る」ボタンを押してください。
+    </div>
     <div id="criteriaTabContent_base_loadConfirm">
-        <div id="actionResetCriteria_base_loadConfirm" class="reset-criteria-button text-button">
-            <?= $this->AspitFood->resetIcon(); ?>入力リセット
-        </div>
         <table id="criteriaTable_loadConfirm" class="criteria-table">
             <colgroup id="baseTableColGroup_loadConfirm">
                 <col>
@@ -130,122 +152,65 @@ use App\View\AspitFoodView;
                     メニュー部門名称
                 </td>
                 <td colspan="2">
+                    メニュー部門名称（現）
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('menuBumonNew', [20, 200, 2000], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
-                    </div>
+                    メニュー部門名称（新）
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     発注リードタイム
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTime', 8, ['class' => 'numeric-8', 'val' => $settingList['発注リードタイム']]); ?>
-                    </div>
+                    発注リードタイム（現）
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新発注リードタイム']]); ?>
-                    </div>
+                    発注リードタイム（新）
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     売価
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td>
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baika', 8, ['class' => 'numeric-8', 'val' => $settingList['売価']]); ?>
-                    </div>
+                <td colspan="2">
+                    売価（現）
                 </td>
-                <td>
-                    <span id="recipiGenkaReflect" class="text-button input-button normal-color-button">レシピ原価反映</span>
-                </td>
-                <td>
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新売価']]); ?>
-                    </div>
-                </td>
-                <td>
-                    <span id="recipiGenkaReflectNew" class="text-button input-button normal-color-button">レシピ原価反映</span>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-            <span class="description">
-                原価再計算用税区分
-                <input type="hidden" class="id" value="description_enableSearchGenkaAgainCalcTaxKubun">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-                </td>
-                <td colspan="4">
-                    <div class="flexbox-flex-start">
-                        <!--TODO valを設定する-->
-                        <?= $this->AspitFood->radio('genkaAgainCalcTaxKubun', [1 => '税込', 2 => '税抜'], ['val' => '2']); ?>
-                    </div>
+                <td colspan="2">
+                    売価（新）
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     原価
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td>
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genka', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genka_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
-                    </div>
+                <td colspan="2">
+                    原価（現）
                 </td>
-                <td></td>
-                <td>
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaNew_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
-                    </div>
+                <td colspan="2">
+                    原価（新）
                 </td>
-                <td></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     原価率
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td>
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRate', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genkaRate_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
-                    </div>
+                <td colspan="2">
+                    原価率（現）
                 </td>
-                <td></td>
-                <td>
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaRateNew_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
-                    </div>
+                <td colspan="2">
+                    原価率（新）
                 </td>
-                <td></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     ABC区分
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('abcKubun', [110, 1100, 11000], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
-                    </div>
+                    ABC区分（現）
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('abcKubunNew', [220, 2200, 22000], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
-                    </div>
+                    ABC区分（新）
                 </td>
             </tr>
             <tr>
@@ -253,16 +218,10 @@ use App\View\AspitFoodView;
                     消費税区分
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('taxKubun', [110, 1100, 11000], ['class' => 'width-auto', 'multiple' => false, 'value' => 0]) ?>
-                    </div>
+                    消費税区分（現）
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('taxKubunNew', [220, 2200, 22000], ['class' => 'width-auto', 'multiple' => false, 'value' => 0]) ?>
-                    </div>
+                    消費税区分（新）
                 </td>
             </tr>
             <tr>
@@ -270,16 +229,10 @@ use App\View\AspitFoodView;
                     消費税率区分
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO valを設定する-->
-                        <?= $this->AspitFood->radio('taxRateKubun', [1 => '標準税率', 2 => '軽減税率'], ['val' => '1']); ?>
-                    </div>
+                    消費税率区分（現）
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <!--TODO valを設定する-->
-                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 2 => '軽減税率'], ['val' => '1']); ?>
-                    </div>
+                    消費税率区分（新）
                 </td>
             </tr>
             </tbody>
