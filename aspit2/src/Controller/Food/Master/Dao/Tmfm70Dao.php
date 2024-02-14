@@ -542,42 +542,15 @@ SQL;
             $sql = str_replace(' (:tenpoCode_02)', $replace, $sql);
         }
 
-        //--------------------
-        // 企業
-        //--------------------
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($criteria['isChoai']) {
-            //帳合仕入先用
-            //抽出企業
             $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode());
-        } else {
-            //仕入先メーカ用
-            //抽出企業
-            $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode(), $criteria['eigyosho']);
-        }
-
-        //--------------------
-        // 店舗
-        //--------------------
-        if ($criteria['isChoai']) {
-            //帳合仕入先用
-            //抽出店舗
             $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode());
-        } else {
-            //仕入先メーカ用
-            //抽出店舗
-            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode(), $criteria['eigyosho']);
-        }
-        //--------------------
-        // 店舗（明細に表示されない）
-        //--------------------
-        if ($criteria['isChoai']) {
-            //帳合仕入先用
-            //抽出店舗
             $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix_03', $aspitSession->workComCode());
         } else {
-            //仕入先メーカ用
-            //抽出店舗
+            $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_01', $aspitSession->workComCode(), $criteria['eigyosho']);
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_02', $aspitSession->workComCode(), $criteria['eigyosho']);
             $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix_03', $aspitSession->workComCode(), $criteria['eigyosho']);
         }
         $stmt->bindParameterInfoList($parameterInfoList);
