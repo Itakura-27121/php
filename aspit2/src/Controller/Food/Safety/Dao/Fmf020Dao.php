@@ -1788,16 +1788,18 @@ SQL;
 
         //-- 一時保存データ読込画面から遷移
         if (array_key_exists('tempLoad_loadType', $requestData)) {
-            if ($requestData['tempLoad_loadType'] === 'approve') {
-                //・_承認前 参照
-                return self::FDB_TABLE_TYPE_SHONIN;
-            } else if ($requestData['tempLoad_loadType'] === 'temp') {
+            if ($requestData['tempLoad_loadType'] === 'temp') {
                 //・TMP_ 参照
                 return self::FDB_TABLE_TYPE_TEMP;
             } else if ($requestData['tempLoad_loadType'] === 'work') {
                 //・WM_ 参照
                 return self::FDB_TABLE_TYPE_WORK;
             }
+        }
+
+        //・M_xxx_承認前 参照
+        if ($requestData['approvedRequestId'] > '0') {
+            return self::FDB_TABLE_TYPE_SHONIN;
         }
 
         //・M_xxx_企業 参照
@@ -5085,19 +5087,13 @@ SQL;
             $toTableType = self::FDB_TABLE_TYPE_MAIN;
             $toCriteria = $primaryKeys;
         }
-        //１．マスタの排他ロック（承認依頼しない場合に、企業 or 通常 テーブル更新がある）
+        //・マスタの排他ロック（承認依頼しない場合に、企業 or 通常 テーブル更新がある）
         if ($requestData['isUpdate'] && $requestData['shoninRouteCode'] === '0') {
             $this->lockFdbTable($toTableType, $toCriteria);
         }
-        //２．承認前の排他ロック（既に承認依頼されている場合、承認前テーブル削除がある）
         if ($requestData['isUpdate']) {
             //・最新の承認依頼IDを取得
             $latestId = $this->selectApprovedRequestId($requestData);
-            if ($latestId > '0') {
-                $this->lockFdbTable(self::FDB_TABLE_TYPE_SHONIN, $primaryKeys + [
-                        'approvedRequestId' => $latestId,
-                    ]);
-            }
         }
 
         // '-------------------------------------------
@@ -5105,7 +5101,7 @@ SQL;
         // '-------------------------------------------
         //・商品の更新時、既に承認依頼されている分を却下する
         if ($requestData['isUpdate'] && $latestId > '0') {
-            $this->updateFdbShohinHistoryByReject($latestId, $primaryKeys, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
+            $this->updateFdbShohinHistoryByAutoReject($latestId, $updateDateTime);
         }
 
         //・承認依頼の登録（承認ルートを選択した場合）
@@ -6659,27 +6655,16 @@ SQL;
         $mainCriteria = $this->getFdbDataCriteria($mainTableType, $requestData);
 
         //・承認前テーブルの却下のために最新の承認依頼IDを取得
-        $unapprovedCriteria = [];
         $latestId = $this->selectApprovedRequestId($requestData);
-        if ($latestId > '0') {
-            $unapprovedCriteria = array_merge($mainCriteria, [
-                'gyoshaCode'        => $this->selectComCodeByUnapproved((int)$latestId)['comCode'],
-                'approvedRequestId' => $latestId,
-            ]);
-        }
 
-        //１．マスタの排他ロック
+        //・マスタの排他ロック
         $this->lockFdbTable($mainTableType, $mainCriteria);
-        //２．承認前の排他ロック（既に承認依頼されている場合、承認前テーブル削除がある）
-        if ($latestId > '0') {
-            $this->lockFdbTable(self::FDB_TABLE_TYPE_SHONIN, $unapprovedCriteria);
-        }
 
         //・FDB情報の削除
         $this->deleteFdbInfo($mainTableType, $mainCriteria);
         //・FDB情報の削除（承認前テーブル）
         if ($latestId > '0') {
-            $this->updateFdbShohinHistoryByReject($latestId, $unapprovedCriteria, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
+            $this->updateFdbShohinHistoryByAutoReject($latestId, $updateDateTime);
         }
 
         //・M_FDB商品関連_企業の削除
@@ -8219,42 +8204,36 @@ SQL;
      */
     public function updateRecordsByReject(array $requestData, string $updateDateTime): int
     {
-        $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
-        //・排他ロック
-        $this->lockFdbTable($fdbTableType, $criteria);
         //・却下処理
-        return $this->updateFdbShohinHistoryByReject($requestData['approvedRequestId'], $criteria, $updateDateTime, $requestData['rejectReason']);
+        return $this->updateFdbShohinHistoryByReject($requestData['approvedRequestId'], $updateDateTime, $requestData['rejectReason']);
     }
 
     /**
      * [M_FDB商品情報_承認履歴]の却下処理。
      *
-     * ・承認前テーブルを削除する
-     *
      * @param string $requestId      承認依頼ID
-     * @param array  $criteria       抽出条件
      * @param string $updateDateTime 更新日時
      * @param string $message        却下理由
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbShohinHistoryByReject(string $requestId, array $criteria, string $updateDateTime, string $message): int
+    private function updateFdbShohinHistoryByReject(string $requestId, string $updateDateTime, string $message): int
     {
         //・M_FDB商品情報_承認履歴を却下
-        $count = $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+        return $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+    }
 
-        //・承認前を削除
-        if ($count > 0) {
-            $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-            $criteria['approvedRequestId'] = $requestId;
-            //FDB情報を削除
-            $this->deleteFdbInfo($fdbTableType, $criteria);
-            //公開設定を削除
-            $this->deleteFdbPublishSetting($fdbTableType, $criteria);
-            $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
-        }
-        return $count;
+    /**
+     * [M_FDB商品情報_承認履歴]の自動却下処理。
+     *
+     * @param string $requestId      承認依頼ID
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbShohinHistoryByAutoReject(string $requestId, string $updateDateTime)
+    {
+        //・却下処理
+        $this->updateFdbShohinHistoryByReject($requestId, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
     }
 
     //endregion
