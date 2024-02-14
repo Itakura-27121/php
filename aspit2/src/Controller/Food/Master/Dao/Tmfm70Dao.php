@@ -379,7 +379,7 @@ SQL;
     private function insertTenpoWorkByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
-        //店舗行は店舗行番号をnullで登録
+        //店舗行は店舗行番号をnullで登録後、明細画面に表示される店舗行のみ店舗行番号を登録
         $sql = <<<SQL
 INSERT INTO [WTM_仕入先ユーザ参照可能店舗設定] (
     [作成日時]
