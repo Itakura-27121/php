@@ -8249,6 +8249,8 @@ SQL;
     /**
      * [M_FDB商品情報_承認履歴]の自動却下処理。
      *
+     * ・承認前テーブルを削除する
+     *
      * @param array  $criteria       抽出条件
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
@@ -8259,9 +8261,7 @@ SQL;
         $this->updateFdbShohinHistoryByReject($criteria['approvedRequestId'], $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
         //・承認前を削除
         $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-        //FDB情報を削除
         $this->deleteFdbInfo($fdbTableType, $criteria);
-        //公開設定を削除
         $this->deleteFdbPublishSetting($fdbTableType, $criteria);
         $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
     }
