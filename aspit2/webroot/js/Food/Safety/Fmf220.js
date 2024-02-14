@@ -24,6 +24,9 @@
  * @property {Object} shiiresakiShokuzaiCode
  * @property {Object} shiiresakiShokuzaiName
  * @property {Object} shiiresakiShokuzaiKana
+ * @property {Object} kigyoShokuzaiCode
+ * @property {Object} kigyoShokuzaiName
+ * @property {Object} kigyoShokuzaiKana
  * @property {Object} kikaku
  * @property {Object} kikakuKana
  * @property {Object} handlingDateStart
@@ -1040,17 +1043,23 @@ function openWindowTmf210() {
     }
     windowTmf210 = aspit.openWindow(URL_BLANK, "windowTmf210", 1250, 550);
     openTmf210Form.reset();
+    const shokuzaiCode = $("#shokuzaiCode").val();
+    const shokuzaiName = $("#shokuzaiName").val();
+    const shokuzaiKana = $("#shokuzaiKana").val();
 
     openTmf210Form.commandId.value = "commandDuplicate";
-    openTmf210Form.shiiresakiShokuzaiCode.value = $("#shokuzaiCode").val();
-    openTmf210Form.shiiresakiShokuzaiName.value = $("#shokuzaiName").val();
-    openTmf210Form.shiiresakiShokuzaiKana.value = $("#shokuzaiKana").val();
+    openTmf210Form.shiiresakiShokuzaiCode.value = shokuzaiCode;
+    openTmf210Form.shiiresakiShokuzaiName.value = shokuzaiName;
+    openTmf210Form.shiiresakiShokuzaiKana.value = shokuzaiKana;
+    openTmf210Form.kigyoShokuzaiCode.value = shokuzaiCode;
+    openTmf210Form.kigyoShokuzaiName.value = shokuzaiName;
+    openTmf210Form.kigyoShokuzaiKana.value = shokuzaiKana;
     openTmf210Form.kikaku.value = $("#kikaku").val();
     openTmf210Form.kikakuKana.value = $("#kikakuKana").val();
     openTmf210Form.handlingDateStart.value = $("#handlingDateStart").val();
     openTmf210Form.handlingDateEnd.value = $("#handlingDateEnd").val();
     openTmf210Form.temperatureZone.value = $("#temperatureZone").val();
-    openTmf210Form.itemInfoKanriKubun.value = "1";
+    openTmf210Form.itemInfoKanriKubun.value = $("#itemInfoKanriKubun").val();
     openTmf210Form.JANCode.value = $("#JANCode").val();
     openTmf210Form.attachmentFile1.value = $("#attachmentFileId1").val();
     openTmf210Form.attachmentFile2.value = $("#attachmentFileId2").val();
