@@ -326,7 +326,7 @@ SQL;
     //region ワークテーブル(WTM_仕入先ユーザ参照可能店舗設定)の操作関連のメソッド群
     /**
      * ワークテーブル(WTM_仕入先ユーザ参照可能店舗設定)登録処理。
-     *
+     * 明細画面に表示されない店舗は店舗行番号＝nullとする
      *
      * @param string $createDateTime [WTM_仕入先ユーザ参照可能店舗設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -379,6 +379,7 @@ SQL;
     private function insertTenpoWorkByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
+        //店舗行は店舗行番号をnullで登録
         $sql = <<<SQL
 INSERT INTO [WTM_仕入先ユーザ参照可能店舗設定] (
     [作成日時]
@@ -503,6 +504,7 @@ SQL;
     private function updateTenpoWorkRowNumberByCriteria(string $createDateTime, array $criteria)
     {
         //SQL構築
+        //明細画面に表示される店舗行のみ店舗行番号を設定
         $sql = <<<SQL
 UPDATE [WTM_仕入先ユーザ参照可能店舗設定] SET
  [店舗行番号] = TMP.行番号
@@ -529,21 +531,13 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
 
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // 店舗
-        //--------------------
+        // 検索条件取得（店舗）
         if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
             //「全ての店舗」指定時
             $search = "AND [WTM_仕入先ユーザ参照可能店舗設定].[店舗CD] IN (:tenpoCode)";
             $sql = str_replace($search, '', $sql);
-
         } else {
-            //店舗取得
+            //店舗指定時
             $parameterList = [];
             foreach ($criteria['tenpo'] as $key => $tenpoCode) {
                 $suffix = str_pad((string)$key, 4, '0', STR_PAD_LEFT);
