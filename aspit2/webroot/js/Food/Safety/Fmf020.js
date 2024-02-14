@@ -2959,6 +2959,7 @@ function asOnClick_deleteTemp(vObj) {
         {"name": "tempLoad_loadType", "value": $obj.data("loadType")}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
         {"name": "aspitId", "value": $obj.data("aspitId")},
+        {"name": "approvedRequestId", "value": !!$obj.data("approvedRequestId") ? $obj.data("approvedRequestId") : "0"},
         {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
         {"name": "makerCode", "value": $obj.data("makerCode")},

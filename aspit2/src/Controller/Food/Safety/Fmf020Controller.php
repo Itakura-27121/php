@@ -201,7 +201,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $isInsert = ($this->notEmpty($relationData) && $relationData['kigyoCode'] === '0');
                     $requestData = array_merge($requestData, $relationData);
                     //・最新の承認依頼IDの取得
-                    $requestData['latestApprovedRequestId'] = $dao->selectApprovedRequestId($requestData);
+                    $requestData['latestApprovedRequestId'] = $dao->selectLatestApprovedRequestId($requestData);
                     break;
             }
 
@@ -1155,8 +1155,9 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData) {
-                //・一時保存削除
-                $dao->deleteRecordsByTemp($requestData);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・一時保存データ読込画面：削除
+                $dao->deleteRecordsByTemp($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->deleteTempRecord：一時保存データ削除処理成功');
