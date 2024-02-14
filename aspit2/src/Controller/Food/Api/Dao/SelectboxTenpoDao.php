@@ -337,7 +337,7 @@ SQL;
  AND EXISTS
 (SELECT * FROM [M_FC管理2023] WITH(NOLOCK)
  WHERE [M_FC管理2023].[企業CD] = :workComCode1
- AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD]
+ AND ([M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD] OR [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD])
  AND [M_FC管理2023].[請求書出力単位] = 1
 )
 PARTS;
