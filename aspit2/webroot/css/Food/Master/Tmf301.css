@@ -24,9 +24,12 @@
 
 /*region 入力、確認画面用 */
 
-#criteria-area,
-#criteria-area_loadConfirm {
+#criteriaArea,
+#criteriaAreaLoadConfirm {
     padding: 0 20px;
+    width: 95%;
+    width: -webkit-calc(100% - 60px);
+    width: calc(100% - 60px);
 }
 
 /* 項目名ラベル列 */
@@ -37,18 +40,18 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 }
 
 /*抽出条件列*/
-#criteria-area #criteriaTable tr td:nth-child(2),
-#criteria-area #criteriaTable tr td:nth-child(4) {
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(4) {
     width: 120px;
 }
 
-#criteria-area #criteriaTable tr td:nth-child(3),
-#criteria-area #criteriaTable tr td:nth-child(5) {
+#criteriaTable tr td:nth-child(3),
+#criteriaTable tr td:nth-child(5) {
     width: 80px;
 }
 
-#criteria-area_loadConfirm #criteriaTable_loadConfirm tr td:nth-child(2),
-#criteria-area_loadConfirm #criteriaTable_loadConfirm tr td:nth-child(3) {
+#criteriaTableLoadConfirm tr td:nth-child(2),
+#criteriaTableLoadConfirm tr td:nth-child(3) {
     width: 200px;
 }
 

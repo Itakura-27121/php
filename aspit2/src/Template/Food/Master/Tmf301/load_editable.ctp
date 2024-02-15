@@ -14,12 +14,12 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<div id="criteria-area">
+<div id="criteriaArea">
     <div class="message-text">
         入力が完了したら「次へ」ボタンを押してください。
     </div>
-    <div id="criteriaTabContent_base">
-        <div id="actionResetCriteria_base" class="reset-criteria-button text-button">
+    <div id="criteriaTabContentBase">
+        <div id="actionResetCriteriaBase" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
         <table id="criteriaTable" class="criteria-table">
@@ -57,7 +57,7 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <!--TODO valを設定する-->
                         <?= $this->AspitFood->radio('menuBunruiKubun', [1 => '業態', 2 => '店舗'], ['val' => '1']); ?>
-                        <span id="set_menuBunruiKubun" class="text-button input-button normal-color-button text-button-size">設定</span>
+                        <span id="setMenuBunruiKubun" class="text-button input-button normal-color-button text-button-size">設定</span>
                     </div>
                 </td>
             </tr>
@@ -245,14 +245,14 @@ use App\View\AspitFoodView;
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaOld', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genka_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="genkaReCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaNew_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="genkaNewReCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
@@ -265,14 +265,14 @@ use App\View\AspitFoodView;
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateOld', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genkaRate_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="genkaRateReCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaRateNew_reCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="genkaRateNewReCalculate" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
