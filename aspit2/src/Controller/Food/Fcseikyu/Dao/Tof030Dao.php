@@ -85,7 +85,8 @@ class Tof030Dao extends BaseAspitFoodDao
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+        $rowCount = $this->insertWorkKigyoByCriteria($createDateTime, $criteria);
+        $rowCount += $this->insertWorkTenpoByCriteria($createDateTime, $criteria);
         //[WO_FC請求仕入先2023]を経由して、[買掛締ﾌﾗｸﾞ]更新
         $this->updateWorkByShiiresakiWork($createDateTime);
         //行番号の更新
@@ -116,14 +117,196 @@ SQL;
     }
 
     /**
-     * 検索条件指定によるワークテーブル登録処理。
+     * 検索条件指定によるワークテーブル登録処理（企業単位分）。
      *
      * @param string $createDateTime [WO_FC請求処理2023].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
+    private function insertWorkKigyoByCriteria(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WO_FC請求処理2023] (
+ [作成日時]
+,[AspitID]
+,[請求元企業CD]
+,[ユーザID]
+,[請求年月]
+,[請求対象年月日F]
+,[請求対象年月日T]
+,[請求先企業CD]
+,[請求先企業名称]
+,[店舗件数]
+,[請求額]
+,[買掛締ﾌﾗｸﾞ]
+,[処理ｽﾃｰﾀｽ]
+,[処理対象ﾌﾗｸﾞ]
+,[請求書番号]
+,[請求書区分]
+,[締区分]
+,[実行不可フラグ]
+,[請求書発行]
+,[請求書出力方法]
+,[仕入分消費税計算単位]
+,[伝票単位計算]
+,[請求書出力単位]
+)
+SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,マスタ.[企業CD] AS [請求元企業CD]
+,:userId AS [ユーザID]
+,マスタ.[請求年月]
+,マスタ.[請求対象年月日F]
+,マスタ.[請求対象年月日T]
+,マスタ.[FCｵｰﾅｰ企業CD] AS [請求先企業CD]
+,CASE WHEN マスタ.[請求書名称] > '' THEN マスタ.[請求書名称] ELSE [M_企業].[企業名称] END AS [請求先企業名称]
+,(SELECT COUNT(*) FROM [M_店舗] WITH(NOLOCK)
+  WHERE (([M_店舗].[FCｻﾞｰ企業CD] = マスタ.[企業CD] AND [M_店舗].[企業CD] = マスタ.[FCｵｰﾅｰ企業CD])
+      OR ([M_店舗].[企業CD] = マスタ.[企業CD] AND [M_店舗].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD])
+        )
+    AND [M_店舗].[真FC区分] = 1
+    AND NOT EXISTS
+    (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+     LEFT JOIN [M_企業修正] WITH(NOLOCK)
+     ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+     WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+     AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+     AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
+         THEN CONVERT(VARCHAR, DATEADD(MONTH, ISNULL([M_企業修正].[終了店舗表示期間],0), [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
+         ELSE '9999/99/99'
+         END < CONVERT(VARCHAR, マスタ.請求月度終了日, 111)
+    )
+ ) AS [店舗件数]
+,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
+,0 AS [買掛締ﾌﾗｸﾞ]
+,0 AS [処理ｽﾃｰﾀｽ]
+,0 AS [処理対象ﾌﾗｸﾞ]
+,ISNULL([O_FC請求書2023].[請求書番号], 0) AS [請求書番号]
+,ISNULL([O_FC請求書2023].[請求書区分], 0) AS [請求書区分]
+,ISNULL([O_FC請求書2023].[締区分], 0) AS [締区分]
+,CASE WHEN (SELECT MAX([請求締日]) FROM [O_FC請求書2023] WITH(NOLOCK) WHERE [O_FC請求書2023].[企業CD] = マスタ.[企業CD] AND [O_FC請求書2023].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]) > マスタ.[請求対象年月日T]
+ THEN 1
+ ELSE 0
+ END [実行不可フラグ]
+,ISNULL([O_FC請求書2023].[発行区分], 0) AS [請求書発行]
+,マスタ.[請求書出力方法]
+,マスタ.[仕入分消費税計算単位]
+,0 AS [伝票単位計算]
+,マスタ.[請求書出力単位]
+ FROM (
+SELECT
+ [企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[請求書名称]
+,[締日]
+,[請求書出力方法]
+,:nengetsu_1 AS [請求年月]
+,dbo.fn_Get月度開始日(:nengetsu_2, [締日], 1) AS [請求対象年月日F]
+,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
+,dbo.fn_Get月度終了日(:nengetsu_4, [締日], 1) AS 請求月度終了日
+,[仕入分消費税計算単位]
+,[請求書出力単位]
+ FROM [M_FC管理2023] WITH(NOLOCK)
+ WHERE [M_FC管理2023].[請求書出力単位] = 0
+) AS マスタ
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
+ LEFT JOIN [O_FC請求書2023] WITH(NOLOCK)
+ ON [O_FC請求書2023].[企業CD] = マスタ.[企業CD]
+ AND [O_FC請求書2023].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
+ AND [O_FC請求書2023].[請求締日] = マスタ.[請求対象年月日T]
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [O_FC請求書2023].[FCｵｰﾅｰ企業CD]
+ AND [M_店舗].[店舗CD] = [O_FC請求書2023].[店舗CD]
+ WHERE マスタ.[企業CD] = :workComCode
+
+SQL;
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $aspitSession->aspitId());
+        $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
+        $parameterInfoList->addStrValue('nengetsu_1', $criteria['nengetsu']);
+        $parameterInfoList->addStrValue('nengetsu_2', $criteria['nengetsu']);
+        $parameterInfoList->addStrValue('nengetsu_3', $criteria['nengetsu']);
+        $parameterInfoList->addStrValue('nengetsu_4', $criteria['nengetsu']);
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
+
+        //---------------------------------------------------------
+        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
+        // 残りの条件は後述
+        //---------------------------------------------------------
+
+        //--------------------
+        // FCジー企業
+        //--------------------
+        if (in_array('0', $criteria['kigyo'])) {
+            //全ての企業
+        } else {
+            $parameterList = [];
+            for ($idx = 0; $idx < count($criteria['kigyo']); $idx++) {
+                $parameter = 'kigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $criteria['kigyo'][$idx]);
+            }
+            $sql .= ' AND マスタ.[FCｵｰﾅｰ企業CD] IN (' . implode(',', $parameterList) . ')';
+        }
+        //--------------------
+        // 店舗
+        //--------------------
+        if (array_key_exists('tenpo', $criteria)) {
+            if (in_array('0', $criteria['tenpo'])) {
+                //全ての店舗
+            } else {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $fcOwnerKigyoParameter = ':fcOwnerKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addIntValue($fcOwnerKigyoParameter, substr($criteria['tenpo'][$idx], 0, 8));
+                    $tenpoParameter = ':tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addIntValue($tenpoParameter, substr($criteria['tenpo'][$idx], 8, 4));
+                    $partsList[] = '([O_FC請求書2023].[FCｵｰﾅｰ企業CD] = ' . $fcOwnerKigyoParameter . ' AND [O_FC請求書2023].[店舗CD] = ' . $tenpoParameter . ')';
+                }
+                $sql .= 'AND (' . implode(' OR ', $partsList) . ')';
+            }
+        }
+        //--------------------
+        // 抽出対象
+        //--------------------
+        $list = [];
+        if ($criteria['never']) {
+            //未実行
+            $list[] = '[O_FC請求書2023].[請求書番号] IS NULL';
+        }
+        if ($criteria['notConfirmed']) {
+            //未確定
+            $list[] = '[O_FC請求書2023].[締区分] = 0';
+        }
+        if ($criteria['confirmed']) {
+            //確定済み
+            $list[] = '[O_FC請求書2023].[締区分] = 1';
+        }
+        if ($this->notEmpty($list)) {
+            $sql .= ' AND (' . implode(' OR ', $list) . ')';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 検索条件指定によるワークテーブル登録処理（店舗単位分）。
+     *
+     * @param string $createDateTime [WO_FC請求処理2023].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkTenpoByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -181,8 +364,8 @@ SELECT
          END < CONVERT(VARCHAR, マスタ.請求月度終了日, 111)
     )
  ) AS [店舗件数]
-,ISNULL([O_FC請求書2023].[店舗CD], 0) AS [請求先店舗CD]
-,ISNULL([M_店舗].[店舗名称], '') AS [請求先店舗名称]
+,マスタ.[店舗CD] AS [請求先店舗CD]
+,マスタ.[店舗名称] AS [請求先店舗名称]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
 ,0 AS [買掛締ﾌﾗｸﾞ]
 ,0 AS [処理ｽﾃｰﾀｽ]
@@ -201,18 +384,26 @@ SELECT
 ,マスタ.[請求書出力単位]
  FROM (
 SELECT
- [企業CD]
-,[FCｵｰﾅｰ企業CD]
-,[請求書名称]
-,[締日]
-,[請求書出力方法]
+ [M_FC管理2023].[企業CD]
+,[M_FC管理2023].[FCｵｰﾅｰ企業CD]
+,[M_店舗].[店舗CD]
+,[M_店舗].[店舗名称]
+,[M_FC管理2023].[請求書名称]
+,[M_FC管理2023].[締日]
+,[M_FC管理2023].[請求書出力方法]
 ,:nengetsu_1 AS [請求年月]
 ,dbo.fn_Get月度開始日(:nengetsu_2, [締日], 1) AS [請求対象年月日F]
 ,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
 ,dbo.fn_Get月度終了日(:nengetsu_4, [締日], 1) AS 請求月度終了日
-,[仕入分消費税計算単位]
-,[請求書出力単位]
- FROM [M_FC管理2023] WITH(NOLOCK)
+,[M_FC管理2023].[仕入分消費税計算単位]
+,[M_FC管理2023].[請求書出力単位]
+FROM [M_店舗] WITH(NOLOCK)
+INNER JOIN [M_FC管理2023]
+ON ([M_FC管理2023].[企業CD] = [M_店舗].[企業CD]
+    AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD])
+OR ([M_FC管理2023].[企業CD] = [M_店舗].[FCｻﾞｰ企業CD]
+    AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD])
+WHERE [M_FC管理2023].[請求書出力単位] = 1
 ) AS マスタ
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
