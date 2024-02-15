@@ -8309,14 +8309,9 @@ SQL;
         $sql = <<<SQL
 SELECT
     [M_ユーザ].[利用者区分]
-    , [M_ユーザ].[企業CD]
-    , [M_ユーザ].[ﾕｰｻﾞID]
     , [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ]
-    , CASE WHEN [M_企業].[企業名称] IS NOT NULL THEN [M_企業].[企業名称]
-        ELSE CASE WHEN [M_仕入先].[仕入先名称] IS NOT NULL THEN [M_仕入先].[仕入先名称]
-            ELSE [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
-            END
-        END AS [企業名称]
+    , COALESCE([M_企業].[企業名称], [M_仕入先].[仕入先名称], [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]) AS [企業名称]
+    , [M_FDB商品情報_承認履歴].[承認段階]
 FROM
     [M_ユーザ] WITH (NOLOCK)
     LEFT JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
@@ -8342,12 +8337,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('requestId', $requestId);
         //複数項目取得
-        try {
-            $addressList = $stmt->selectArrayData();
-        } catch (AspitNoRecordException $e) {
-            //承認済みユーザ無し
-            $addressList = [];
-        }
+        $addressList = $stmt->selectArrayData();
 
         //・[L_ﾒｰﾙF]の登録
 
@@ -8361,15 +8351,20 @@ SQL;
                 $nameFrom = $this->getAspitSession()->workComName();
             }
             $nameTo = $record['企業名称'];
+            if ($record['承認段階'] === '0') {
+                $title = '【食の安心情報】申請中の商品が却下されました';
+            } else {
+                $title = '【食の安心情報】承認した商品が却下されました';
+            }
 
             //メール送信内容構築
             $message = <<<MESSAGE
-【食の安心情報】申請中の商品が却下されました
-{$nameTo} 御中
+$title
+$nameTo 御中
 
 いつも『食の安心情報サービス』をご利用いただきありがとうございます。
 
-{$nameFrom} 様より、商品申請が却下されました。
+$nameFrom 様より、商品申請が却下されました。
 
 ※承認処理については、『商品情報承認履歴』をご確認ください。
 
