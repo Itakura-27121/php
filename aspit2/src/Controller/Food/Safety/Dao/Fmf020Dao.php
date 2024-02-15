@@ -7919,130 +7919,6 @@ SQL;
     }
 
     /**
-     * 承認却下時の[L_ﾒｰﾙF]登録処理。
-     *
-     * @param int $requestId 承認依頼ID
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertRejectionMail(int $requestId)
-    {
-        //・メール送信対象者を取得
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-    [M_ユーザ].[利用者区分]
-    , [M_ユーザ].[企業CD]
-    , [M_ユーザ].[ﾕｰｻﾞID]
-    , [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ]
-    , CASE WHEN [M_企業].[企業名称] IS NOT NULL THEN [M_企業].[企業名称]
-        ELSE CASE WHEN [M_仕入先].[仕入先名称] IS NOT NULL THEN [M_仕入先].[仕入先名称]
-            ELSE [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
-            END
-        END AS [企業名称]
-FROM
-    [M_ユーザ] WITH (NOLOCK)
-    LEFT JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
-        ON CASE WHEN [M_ユーザ].[利用者区分] = 4 THEN 3 ELSE [M_ユーザ].[利用者区分] END = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
-        AND [M_ユーザ].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
-        AND [M_ユーザ].[ﾕｰｻﾞID] = [M_FDB商品情報_承認履歴].[処理ユーザID]
-    LEFT JOIN [M_店舗] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_店舗].[企業CD]
-        AND [M_ユーザ].[店舗CD] = [M_店舗].[店舗CD]
-    LEFT JOIN [M_企業] WITH (NOLOCK)
-        ON [M_店舗].[企業CD] = [M_企業].[企業CD]
-    LEFT JOIN [M_仕入先] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
-    LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_ﾒｰｶｰ].[ﾒｰｶｰCD]
-WHERE
-    [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
-    AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
-ORDER BY
-    CASE [M_ユーザ].[利用者区分] WHEN 2 THEN 2 WHEN 3 THEN 3 WHEN 4 THEN 3 WHEN 6 THEN 1 ELSE 4 END
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('requestId', $requestId);
-        //複数項目取得
-        try {
-            $addressList = $stmt->selectArrayData();
-        } catch (AspitNoRecordException $e) {
-            //承認済みユーザ無し
-            $addressList = [];
-        }
-
-        //・[L_ﾒｰﾙF]の登録
-
-        //送信対象者ごとにメール作成処理を行う
-        foreach ($addressList as $record) {
-            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
-                //自社内での却下時はログオンユーザIDを当てはめる
-                $nameFrom = 'ﾕｰｻﾞID：'. $this->getAspitSession()->logonUserId();
-            } else {
-                //他社の却下時は却下を実行した企業の名称を当てはめる
-                $nameFrom = $this->getAspitSession()->workComName();
-            }
-            $nameTo = $record['企業名称'];
-
-            //メール送信内容構築
-            $message = <<<MESSAGE
-【食の安心情報】申請中の商品が却下されました
-{$nameTo} 御中
-
-いつも『食の安心情報サービス』をご利用いただきありがとうございます。
-
-{$nameFrom} 様より、商品申請が却下されました。
-
-※承認処理については、『商品情報承認履歴』をご確認ください。
-
-詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。
-
-お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
-
-お問い合わせ先：アスピット　0120-997-831
-メールでのお問い合わせ　aspit.ml@f-aspit.com
-MESSAGE;
-
-            //テキストを行区切りで配列化
-            $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
-            $messageList = explode("\n", $message);
-
-            //SQL構築
-            $sql = <<<SQL
-INSERT
-INTO [L_ﾒｰﾙF] (
-    [ProgramID]
-    , [ﾒｰﾙｱﾄﾞﾚｽ]
-    , [行番号]
-    , [企業名]
-    , [ﾒｯｾｰｼﾞ]
-    , [送信者ﾌﾗｸﾞ]
-)
-VALUES (
-      :programId
-    , :mailAddress
-    , :rowNumber
-    , :kigyoName
-    , :message
-    , '0'
-);
-SQL;
-
-            //1行ずつレコードを登録
-            foreach ($messageList as $key => $text) {
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('programId', $this->programId);
-                $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
-                $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
-                $stmt->bindStrValue('kigyoName', $this->getAspitSession()->workComName());
-                $stmt->bindStrValue('message', $text);
-                $stmt->executeSql();
-            }
-        }
-    }
-
-    /**
      * [M_FDB商品情報_商品基本他_承認前]の[業者CD]取得処理。
      *
      * @param int $requestId 承認依頼ID
@@ -8373,6 +8249,130 @@ SQL;
             $this->insertRejectionMail((int)$requestId);
         }
         return $rowCount;
+    }
+
+    /**
+     * 承認却下時の[L_ﾒｰﾙF]登録処理。
+     *
+     * @param int $requestId 承認依頼ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertRejectionMail(int $requestId)
+    {
+        //・メール送信対象者を取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [M_ユーザ].[利用者区分]
+    , [M_ユーザ].[企業CD]
+    , [M_ユーザ].[ﾕｰｻﾞID]
+    , [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ]
+    , CASE WHEN [M_企業].[企業名称] IS NOT NULL THEN [M_企業].[企業名称]
+        ELSE CASE WHEN [M_仕入先].[仕入先名称] IS NOT NULL THEN [M_仕入先].[仕入先名称]
+            ELSE [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
+            END
+        END AS [企業名称]
+FROM
+    [M_ユーザ] WITH (NOLOCK)
+    LEFT JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+        ON CASE WHEN [M_ユーザ].[利用者区分] = 4 THEN 3 ELSE [M_ユーザ].[利用者区分] END = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
+        AND [M_ユーザ].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
+        AND [M_ユーザ].[ﾕｰｻﾞID] = [M_FDB商品情報_承認履歴].[処理ユーザID]
+    LEFT JOIN [M_店舗] WITH (NOLOCK)
+        ON [M_ユーザ].[企業CD] = [M_店舗].[企業CD]
+        AND [M_ユーザ].[店舗CD] = [M_店舗].[店舗CD]
+    LEFT JOIN [M_企業] WITH (NOLOCK)
+        ON [M_店舗].[企業CD] = [M_企業].[企業CD]
+    LEFT JOIN [M_仕入先] WITH (NOLOCK)
+        ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
+    LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
+        ON [M_ユーザ].[企業CD] = [M_ﾒｰｶｰ].[ﾒｰｶｰCD]
+WHERE
+    [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
+    AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
+ORDER BY
+    CASE [M_ユーザ].[利用者区分] WHEN 2 THEN 2 WHEN 3 THEN 3 WHEN 4 THEN 3 WHEN 6 THEN 1 ELSE 4 END
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('requestId', $requestId);
+        //複数項目取得
+        try {
+            $addressList = $stmt->selectArrayData();
+        } catch (AspitNoRecordException $e) {
+            //承認済みユーザ無し
+            $addressList = [];
+        }
+
+        //・[L_ﾒｰﾙF]の登録
+
+        //送信対象者ごとにメール作成処理を行う
+        foreach ($addressList as $record) {
+            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
+                //自社内での却下時はログオンユーザIDを当てはめる
+                $nameFrom = 'ﾕｰｻﾞID：'. $this->getAspitSession()->logonUserId();
+            } else {
+                //他社の却下時は却下を実行した企業の名称を当てはめる
+                $nameFrom = $this->getAspitSession()->workComName();
+            }
+            $nameTo = $record['企業名称'];
+
+            //メール送信内容構築
+            $message = <<<MESSAGE
+【食の安心情報】申請中の商品が却下されました
+{$nameTo} 御中
+
+いつも『食の安心情報サービス』をご利用いただきありがとうございます。
+
+{$nameFrom} 様より、商品申請が却下されました。
+
+※承認処理については、『商品情報承認履歴』をご確認ください。
+
+詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。
+
+お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
+
+お問い合わせ先：アスピット　0120-997-831
+メールでのお問い合わせ　aspit.ml@f-aspit.com
+MESSAGE;
+
+            //テキストを行区切りで配列化
+            $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
+            $messageList = explode("\n", $message);
+
+            //SQL構築
+            $sql = <<<SQL
+INSERT
+INTO [L_ﾒｰﾙF] (
+    [ProgramID]
+    , [ﾒｰﾙｱﾄﾞﾚｽ]
+    , [行番号]
+    , [企業名]
+    , [ﾒｯｾｰｼﾞ]
+    , [送信者ﾌﾗｸﾞ]
+)
+VALUES (
+      :programId
+    , :mailAddress
+    , :rowNumber
+    , :kigyoName
+    , :message
+    , '0'
+);
+SQL;
+
+            //1行ずつレコードを登録
+            foreach ($messageList as $key => $text) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('programId', $this->programId);
+                $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
+                $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
+                $stmt->bindStrValue('kigyoName', $this->getAspitSession()->workComName());
+                $stmt->bindStrValue('message', $text);
+                $stmt->executeSql();
+            }
+        }
     }
 
     /**
