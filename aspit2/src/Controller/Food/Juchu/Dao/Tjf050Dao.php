@@ -530,7 +530,7 @@ REPLACE;
         } else {
             $parameterInfoList->addIntValue('eigyoshoCode_00', $workBrcCode);
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
-            if ($criteria['eigyosho']) {
+            if ($criteria['eigyosho'] !== '') {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 1);
             } else {
                 $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
