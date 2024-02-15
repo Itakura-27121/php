@@ -7919,96 +7919,14 @@ SQL;
     }
 
     /**
-     * [L_ﾒｰﾙF]の登録処理。
-     *
-     * @param int $requestId 承認依頼ID
-     * @return int 登録件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertRejectionMail(int $requestId): int
-    {
-        //返却用カウンタ
-        $count = 0;
-        //メール送信対象者を取得
-        $addressList = $this->selectUserApprovedRecords($requestId);
-
-        //登録用SQLを構築しておく
-        $sql = <<<SQL
-INSERT
-INTO [L_ﾒｰﾙF] (
-    [ProgramID]
-    , [ﾒｰﾙｱﾄﾞﾚｽ]
-    , [行番号]
-    , [企業名]
-    , [ﾒｯｾｰｼﾞ]
-    , [送信者ﾌﾗｸﾞ]
-)
-VALUES (
-      'FMF020'
-    , :mailAddress
-    , :rowNumber
-    , :kigyoName
-    , :message
-    , '0'
-);
-SQL;
-
-        //送信対象者ごとにメール作成処理を行う
-        foreach ($addressList as $record) {
-
-            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
-                //自社内での却下時はログオンユーザIDを当てはめる
-                $nameFrom = 'ﾕｰｻﾞID：'. $this->getAspitSession()->logonUserId();
-            } else {
-                //他社の却下時は却下を実行した企業の名称を当てはめる
-                $nameFrom = $this->getAspitSession()->workComName();
-            }
-            $nameTo = $record['企業名称'];
-
-            //メール送信内容構築
-            $message = <<<MESSAGE
-【食の安心情報】申請中の商品が却下されました
-{$nameTo} 御中
-
-いつも『食の安心情報サービス』をご利用いただきありがとうございます。
-
-{$nameFrom} 様より、商品申請が却下されました。
-
-※承認処理については、『商品情報承認履歴』をご確認ください。
-
-詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。
-
-お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
-
-お問い合わせ先：アスピット　0120-997-831
-メールでのお問い合わせ　aspit.ml@f-aspit.com
-MESSAGE;
-            $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
-            $messageList = explode("\n", $message);
-
-            //1行ずつレコードを登録
-            foreach ($messageList as $key => $content) {
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
-                $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
-                $stmt->bindStrValue('kigyoName', $this->getAspitSession()->workComName());
-                $stmt->bindStrValue('message', $content);
-                $count += $stmt->executeSql();
-            }
-        }
-
-        return $count;
-    }
-
-    /**
-     * 承認却下時の[M_FDB商品情報_承認履歴]の承認済みユーザ取得処理。
+     * 承認却下時の[L_ﾒｰﾙF]登録処理。
      *
      * @param int $requestId 承認依頼ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectUserApprovedRecords(int $requestId): array
+    private function insertRejectionMail(int $requestId)
     {
+        //・メール送信対象者を取得
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -8047,10 +7965,80 @@ SQL;
         $stmt->bindIntValue('requestId', $requestId);
         //複数項目取得
         try {
-            return $stmt->selectArrayData();
+            $addressList = $stmt->selectArrayData();
         } catch (AspitNoRecordException $e) {
             //承認済みユーザ無し
-            return [];
+            $addressList = [];
+        }
+
+        //・[L_ﾒｰﾙF]の登録
+
+        //送信対象者ごとにメール作成処理を行う
+        foreach ($addressList as $record) {
+            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
+                //自社内での却下時はログオンユーザIDを当てはめる
+                $nameFrom = 'ﾕｰｻﾞID：'. $this->getAspitSession()->logonUserId();
+            } else {
+                //他社の却下時は却下を実行した企業の名称を当てはめる
+                $nameFrom = $this->getAspitSession()->workComName();
+            }
+            $nameTo = $record['企業名称'];
+
+            //メール送信内容構築
+            $message = <<<MESSAGE
+【食の安心情報】申請中の商品が却下されました
+{$nameTo} 御中
+
+いつも『食の安心情報サービス』をご利用いただきありがとうございます。
+
+{$nameFrom} 様より、商品申請が却下されました。
+
+※承認処理については、『商品情報承認履歴』をご確認ください。
+
+詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。
+
+お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
+
+お問い合わせ先：アスピット　0120-997-831
+メールでのお問い合わせ　aspit.ml@f-aspit.com
+MESSAGE;
+
+            //テキストを行区切りで配列化
+            $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
+            $messageList = explode("\n", $message);
+
+            //SQL構築
+            $sql = <<<SQL
+INSERT
+INTO [L_ﾒｰﾙF] (
+    [ProgramID]
+    , [ﾒｰﾙｱﾄﾞﾚｽ]
+    , [行番号]
+    , [企業名]
+    , [ﾒｯｾｰｼﾞ]
+    , [送信者ﾌﾗｸﾞ]
+)
+VALUES (
+      :programId
+    , :mailAddress
+    , :rowNumber
+    , :kigyoName
+    , :message
+    , '0'
+);
+SQL;
+
+            //1行ずつレコードを登録
+            foreach ($messageList as $key => $text) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('programId', $this->programId);
+                $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
+                $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
+                $stmt->bindStrValue('kigyoName', $this->getAspitSession()->workComName());
+                $stmt->bindStrValue('message', $text);
+                $stmt->executeSql();
+            }
         }
     }
 
@@ -8379,7 +8367,12 @@ SQL;
     private function updateFdbShohinHistoryByReject(string $requestId, string $updateDateTime, string $message): int
     {
         //・M_FDB商品情報_承認履歴を却下
-        return $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+        $rowCount = $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+        //・却下処理が行われた場合はその時点までの承認者にメール送信を行う
+        if ($rowCount > 0) {
+            $this->insertRejectionMail((int)$requestId);
+        }
+        return $rowCount;
     }
 
     /**
