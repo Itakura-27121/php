@@ -27,6 +27,8 @@
  * @property {Object} mode
  */
 
+//検索時の送信データのバックアップ
+let searchFormData;
 //DateObj
 let baseDate;
 //編集フラグ
@@ -339,7 +341,8 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    searchFormData = aspit.getFormData(searchForm, null, null);
+    as_loadMeisai(searchFormData);
 }
 
 /**
@@ -445,7 +448,7 @@ function afValidate_loadMeisai() {
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadMeisai(aspit.getFormData(meisaiForm, searchFormData, vPaginatorName));
 }
 
 /**
