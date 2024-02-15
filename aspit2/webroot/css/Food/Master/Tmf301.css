@@ -68,10 +68,25 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     text-align: center;
     color: #ea5c52;
     font-weight: bold;
+    padding: 20px;
 }
 
 .form-input-information {
     margin-left: 10px;
+}
+
+.register-information {
+    text-align: center;
+}
+
+#actionEditData {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ea5c52;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
 }
 
 /*endregion*/
