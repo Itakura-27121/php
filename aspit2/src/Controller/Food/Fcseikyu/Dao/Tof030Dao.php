@@ -410,6 +410,7 @@ WHERE [M_FC管理2023].[請求書出力単位] = 1
  LEFT JOIN [O_FC請求書2023] WITH(NOLOCK)
  ON [O_FC請求書2023].[企業CD] = マスタ.[企業CD]
  AND [O_FC請求書2023].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
+ AND [O_FC請求書2023].[店舗CD] = マスタ.[店舗CD]
  AND [O_FC請求書2023].[請求締日] = マスタ.[請求対象年月日T]
  LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [O_FC請求書2023].[FCｵｰﾅｰ企業CD]
