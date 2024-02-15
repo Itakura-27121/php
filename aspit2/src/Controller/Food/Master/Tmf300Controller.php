@@ -138,7 +138,20 @@ class Tmf300Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
+            'menuCategory_1'    => [],
+            'menuCategory_2'    => [],
+            'baseDate'          => '',
+            'gyotai'            => '0',
+            'menuCodeMethod'    => '',
+            'menuCodeFrom'      => '',
+            'menuCodeTo'        => '',
+            'menuCodeList'      => '',
+            'menuName'          => '',
+            'menuNameMethod'    => '',
+            'menuNameNew'       => '',
+            'menuNameNewMethod' => '',
+            'limit'             => '',
+            'page'              => '',
         ];
         $dao = new Tmf300Dao($this);
         $pagingData = new PagingItem();
