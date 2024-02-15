@@ -24,7 +24,7 @@
 
 /*region 入力、確認画面用 */
 
-#criteriaArea,
+
 #criteriaAreaLoadConfirm {
     padding: 0 20px;
     width: 95%;
@@ -40,13 +40,13 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2),
-#criteriaTable tr td:nth-child(4) {
+#criteriaTableEditable tr td:nth-child(2),
+#criteriaTableEditable tr td:nth-child(4) {
     width: 120px;
 }
 
-#criteriaTable tr td:nth-child(3),
-#criteriaTable tr td:nth-child(5) {
+#criteriaTableEditable tr td:nth-child(3),
+#criteriaTableEditable tr td:nth-child(5) {
     width: 80px;
 }
 

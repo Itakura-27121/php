@@ -53,36 +53,64 @@ use App\View\AspitFoodView;
 
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
-<div id="messageThinContainer" class="display-none">
+<? // TODO 処理モードで制御する ?>
+<div id="registerSteps" class="display-none flexbox-center">
+    <span id="registerStepsInput"
+          class="setting-step">（１）メニュー情報の入力</span>
+    <span class="setting-step-arrow"></span>
+    <span id="registerStepsConfirm"
+          class="setting-step">（２）入力内容の確認</span>
+    <span class="setting-step-arrow"></span>
+    <span id="registerStepsComplete"
+          class="setting-step">（３）登録完了</span>
+</div>
+<div id="deleteSteps" class="display-none flexbox-center">
+        <span id="deleteStepsConfirm"
+              class="setting-step">（１）食材情報の確認</span>
+    <span class="setting-step-arrow"></span>
+    <span id="deleteStepsComplete"
+          class="setting-step">（２）削除完了</span>
+</div>
+<div id="messageThinContainer">
     <div class="flexbox-center">
-        <span id="messageText" class="notice-message"></span>
+        <span id="messageTextShowRefer" class="message-text notice-message display-none">
+            修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
+        </span>
+        <span id="messageTextCompletion" class="message-text notice-message display-none">
+            <!-- TODO:処理モード毎に表示される文言を変更  -->
+            <? //= 処理モード === 'update' ? '更新' : 処理モード === 'insert' ? '登録' : '削除' ?>
+            が完了しました。
+        </span>
     </div>
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
-
+        <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+        <div id="dataArea">
+        </div>
+        <?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadEditable" value="loadEditable">
-    <input type="button" id="dummy_loadConfirm" value="loadConfirm">
-
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_enableSearchGenkaAgainCalcTaxKubun">
+    <div class="flexbox-space-between">
+        <div class="title-main">「原価再計算用税区分」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        再計算押下時の計算で使用する売価を税込・税抜で計算してから原価・原価率を求めます。
+    </div>
 </div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
-<?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
-<div id="dataArea">
-</div>
-<?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /* 編集画面用 */ ?>
 <?php $this->addSearchLayerList('gyotai'); ?>
