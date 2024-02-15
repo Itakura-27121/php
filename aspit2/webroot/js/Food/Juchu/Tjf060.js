@@ -463,14 +463,17 @@ function afOnloadOnce() { // jshint ignore:line
         }
     }
     dfd_eigyoshoCell = () => {
+        const $eigyosho = $("#eigyosho");
+        const $eigyoshoName = $("#eigyoshoName");
+        $eigyosho.empty();
         if (useHacchuGroup) {
-            $("#eigyoshoName").addClass("display-none");
-            $("#eigyosho").removeClass("display-none");
+            $eigyoshoName.addClass("display-none");
+            $eigyosho.removeClass("display-none");
             return dfd_eigyosho();
         } else {
             const dfd = $.Deferred();
-            $("#eigyosho").addClass("display-none");
-            $("#eigyoshoName").removeClass("display-none");
+            $eigyosho.addClass("display-none");
+            $eigyoshoName.removeClass("display-none");
             dfd.resolve();
             return dfd.promise();
         }

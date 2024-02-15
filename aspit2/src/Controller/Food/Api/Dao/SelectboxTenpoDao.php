@@ -209,6 +209,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
      *                        'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        'fcSeikyuTenpo'    => '0 or 1（M_FC管理2023.請求書出力単位が店舗単位の店舗のみ表示する場合1）',
+     *                        'fcKigyoCode'      => 'FC企業CD（※カンマ区切りで複数指定可）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -253,6 +254,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'fcSeikyuTenpo'      => 0,
             'isChoai'            => 0,
             'excludeUnavailable' => 0,
+            'fcKigyoCode'        => '0',
         ];
         $option = [
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
@@ -306,6 +308,7 @@ SELECT
  AND '__chikuCode__'
  AND '__shiiresakiFilter__'
  AND '__fcSeikyuTenpoFilter__'
+ AND '__fcKigyoCodeFilter__'
  ORDER BY
  抽出店舗.[ソート用企業]
 ,抽出店舗.[店舗CD]
@@ -374,7 +377,7 @@ PARTS;
         if ($criteria['name'] === '') {
             $sql = str_replace(' AND [M_店舗].[店舗名称] LIKE :nameLike', '', $sql);
         }
-        
+
         $search = " AND '__kigyoCodeFilter__'";
         $replace = '';
         $kigyoCodeList = explode(',', $criteria['kigyoCode']);
@@ -386,6 +389,24 @@ PARTS;
                 $parameterInfoList->addIntValue($parameter, $kigyoCodeList[$idx]);
             }
             $replace = ' AND [M_店舗].[企業CD] IN (' . implode(',', $parameterList) . ')';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = " AND '__fcKigyoCodeFilter__'";
+        $replace = '';
+        $kigyoCodeList = explode(',', $criteria['fcKigyoCode']);
+        if ($kigyoCodeList && !in_array('0', $kigyoCodeList)) {
+            $kigyoParameterList = [];
+            $ownerKigyoParameterList = [];
+            for ($idx = 0; $idx < count($kigyoCodeList); $idx++) {
+                $kigyoParameter = 'fcKigyoCode_' . str_pad((string)$idx, 1, '0', STR_PAD_LEFT);
+                $kigyoParameterList[] = ':' . $kigyoParameter;
+                $parameterInfoList->addIntValue($kigyoParameter, $kigyoCodeList[$idx]);
+                $ownerKigyoParameter = 'fcOwnerKigyoCode_' . str_pad((string)$idx, 1, '0', STR_PAD_LEFT);
+                $ownerKigyoParameterList[] = ':' . $ownerKigyoParameter;
+                $parameterInfoList->addIntValue($ownerKigyoParameter, $kigyoCodeList[$idx]);
+            }
+            $replace = ' AND ([M_店舗].[企業CD] IN (' . implode(',', $kigyoParameterList) . ' ) OR [M_店舗].[FCオーナー企業CD] IN (' . implode(',', $ownerKigyoParameterList) . ' ))';
         }
         $sql = str_replace($search, $replace, $sql);
 

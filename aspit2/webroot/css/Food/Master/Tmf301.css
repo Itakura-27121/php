@@ -20,25 +20,23 @@
     width: 100px;
 }
 
-/* --------------------------------------------------------------------------------
- ■ index用
--------------------------------------------------------------------------------- */
+/*endregion*/
 
+/*region 入力、確認画面用 */
 
-/* --------------------------------------------------------------------------------
- ■ 入力、確認画面用
--------------------------------------------------------------------------------- */
-
-#criteria-area,
-#criteria-area_loadConfirm {
+#criteriaArea,
+#criteriaAreaLoadConfirm {
     padding: 0 20px;
+    width: 95%;
+    width: -webkit-calc(100% - 60px);
+    width: calc(100% - 60px);
 }
 
 /* 項目名ラベル列 */
 table.criteria-table:not(#baseTable) tr td:nth-child(1),
 table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
-    min-width: 160px;
-    width: 160px;
+    min-width: 120px;
+    width: 120px;
 }
 
 /*抽出条件列*/
@@ -52,6 +50,11 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     width: 80px;
 }
 
+#criteriaTableLoadConfirm tr td:nth-child(2),
+#criteriaTableLoadConfirm tr td:nth-child(3) {
+    width: 200px;
+}
+
 .text-button-size {
     width: 60px;
     margin: 0 0 0 10px;
@@ -59,6 +62,16 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 
 .criteria-table tr td select.width-select {
     width: 20em;
+}
+
+.message-text {
+    text-align: center;
+    color: #ea5c52;
+    font-weight: bold;
+}
+
+.form-input-information {
+    margin-left: 10px;
 }
 
 /*endregion*/
