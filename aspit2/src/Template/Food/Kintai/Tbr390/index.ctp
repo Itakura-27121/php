@@ -29,7 +29,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandPreviewMeisai" class="text-button command-button display-none">プレビュー</li>
+<li id="commandPreview" class="text-button command-button display-none">プレビュー</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 

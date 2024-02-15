@@ -128,12 +128,18 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                         <td class=""><?= h($detailData['有休取得目標未達'] ? '※' : '') ?></td>
                     <?php endif; ?>
                     <td class="code">
-                        <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
+                        <span class="link-text"
+                              data-kigyo-code="<?= h($detailData['企業CD']) ?>"
+                              data-shain-code="<?= h($detailData['社員CD']) ?>"
+                              data-nendo="<?= h($requestData['nendo']) ?>">
                             <?= h($detailData['表示用社員CD']) ?>
                         </span>
                     </td>
                     <td class="name">
-                        <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
+                        <span class="link-text"
+                              data-kigyo-code="<?= h($detailData['企業CD']) ?>"
+                              data-shain-code="<?= h($detailData['社員CD']) ?>"
+                              data-nendo="<?= h($requestData['nendo']) ?>">
                             <?= h($detailData['氏名']) ?>
                         </span>
                     </td>

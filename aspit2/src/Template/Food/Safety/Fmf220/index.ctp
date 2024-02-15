@@ -131,6 +131,9 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <input type="hidden" name="shiiresakiShokuzaiCode">
 <input type="hidden" name="shiiresakiShokuzaiName">
 <input type="hidden" name="shiiresakiShokuzaiKana">
+<input type="hidden" name="kigyoShokuzaiCode">
+<input type="hidden" name="kigyoShokuzaiName">
+<input type="hidden" name="kigyoShokuzaiKana">
 <input type="hidden" name="kikaku">
 <input type="hidden" name="kikakuKana">
 <input type="hidden" name="handlingDateStart">

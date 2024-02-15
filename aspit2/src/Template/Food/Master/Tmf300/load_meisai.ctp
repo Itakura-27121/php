@@ -82,7 +82,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                                   data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['メニュー名称']); ?></span>
                         </td>
                         <td class="sale-channel">
-                            <?= h($row['販売チャネル']) ?>
+                            <?= h($row['販売チャネルCD']) ?>
                         </td>
                         <td class="packing-material-fee">
                             <?= h($row['包材代']) ?>
@@ -91,7 +91,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['終了日']) ?>
                         </td>
                         <td class="start-date">
-                            <?= h($row['開始日']) ?>
+                            <?= h($row['予約日']) ?>
                         </td>
                         <td class="menu-bumon-name">
                             <?= h($row['メニュー部門名称']) ?>
@@ -118,7 +118,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['消費税率区分']) ?>
                         </td>
                         <td class="start-date-new">
-                            <?= h($row['新開始日']) ?>
+                            <?= h($row['新予約日']) ?>
                         </td>
                         <td class="menu-name-new">
                             <?= h($row['新メニュー名称']) ?>

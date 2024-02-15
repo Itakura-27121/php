@@ -134,10 +134,10 @@ SELECT
 ,[M_業態].[業態名称]
 ,メニュー.[メニューCD]
 ,メニュー.[メニュー名称]
-,メニュー.[販売チャネルCD] AS [販売チャネル]
+,メニュー.[販売チャネルCD]
 ,メニュー.[包材代]
 ,メニュー.[終了日]
-,メニュー.[予約日] AS [開始日]
+,メニュー.[予約日]
 ,CASE WHEN メニュー.[メニュー部門CD] IS NULL
     THEN [M_ﾒﾆｭｰ部門_現].[メニュー部門名称]
     ELSE null
@@ -149,7 +149,7 @@ SELECT
 ,メニュー.[ABC区分]
 ,メニュー.[消費税区分]
 ,メニュー.[消費税率区分]
-,メニュー.[新予約日] AS [新開始日]
+,メニュー.[新予約日]
 ,メニュー.[新メニュー名称]
 ,CASE WHEN メニュー.[新メニュー部門CD] IS NULL
     THEN [M_ﾒﾆｭｰ部門_新].[メニュー部門名称]
@@ -317,7 +317,7 @@ SQL;
                         $name = $this->formatToFuzzySearch($name);
                         $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
                     }
-                    $sql .= ' OR (' . implode(' OR ', $sqlPartsList) . ')';
+                    $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
                     break;
             }
             $sql .= ' )';
@@ -337,9 +337,9 @@ SQL;
                     $sqlPartsList = [];
                     foreach ($menuNameNewList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                        $sqlPartsList[] = ' メニュー.[新ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
+                        $sqlPartsList[] = ' メニュー.[新ﾒﾆｭｰ名称] LIKE :menuNameNew_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
-                        $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
+                        $parameterInfoList->addStrValue('menuNameNew_' . $suffix, $name);
                     }
                     $sql .= ' AND (' . implode(' AND ', $sqlPartsList) . ')';
                     break;
@@ -347,11 +347,11 @@ SQL;
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                        $sqlPartsList[] = ' メニュー.[新ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
+                        $sqlPartsList[] = ' メニュー.[新ﾒﾆｭｰ名称] LIKE :menuNameNew_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
-                        $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
+                        $parameterInfoList->addStrValue('menuNameNew_' . $suffix, $name);
                     }
-                    $sql .= ' OR (' . implode(' OR ', $sqlPartsList) . ')';
+                    $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
                     break;
             }
             $sql .= ' )';

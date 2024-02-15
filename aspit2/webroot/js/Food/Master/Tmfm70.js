@@ -230,17 +230,19 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //チェックボックスによる背景色変更
-    $(document).on("change", "#layerForm_loadTenpoSetting .check", function () {
+    $(document).on("click", "#layerForm_loadTenpoSetting .check", function () {
         const rowId = $(this).data("rowId");
+        const kigyoCode = $(this).data("kigyoCode");
         if (rowId === "row_0") {
             //企業行の場合
-            asKigyoCheck_loadTenpoSettingMeisai(this, this.checked, $(this).data("kigyoCode"));
+            asKigyoCheck_loadTenpoSettingMeisai(this, this.checked, kigyoCode);
         } else {
             // チェックされている場合
             if (this.checked) {
-                $("#" + rowId).removeClass("tenpo-color").addClass("checked-color");
+                $("#" + rowId + "_" + kigyoCode).removeClass("tenpo-color").addClass("checked-color");
+                $("#row_0_" + kigyoCode).find("input.check").prop("checked", true);
             } else {
-                $("#" + rowId).removeClass("checked-color").addClass("tenpo-color");
+                $("#" + rowId + "_" + kigyoCode).removeClass("checked-color").addClass("tenpo-color");
             }
         }
     });
