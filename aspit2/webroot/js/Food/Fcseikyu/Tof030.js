@@ -159,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0", text: "全ての企業"
     }]);
     const tenpoCriteriaFactory = () => {
-        return {"fcSeikyuTenpo": 1, "kigyoCode": $("#kigyo").val().join()};
+        return {"fcSeikyuTenpo": 1, "fcKigyoCode": $("#kigyo").val().join()};
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての店舗"
@@ -598,7 +598,7 @@ function as_wait_kickExeTop030(json) {
                      * @property {string} row.tenpo
                      * @property {string} row.seikyuUnit
                      */
-                    //請求書出力単位が店舗単位のものが存在するか
+                        //請求書出力単位が店舗単位のものが存在するか
                     const $existsTenpoSeikyu = json.resultList.filter((row) => row.seikyuUnit == "1").length;
                     if ($existsTenpoSeikyu) {
                         $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td><td>請求先店舗名称</td></tr></thead>");
