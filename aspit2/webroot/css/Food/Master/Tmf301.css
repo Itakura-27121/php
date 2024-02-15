@@ -20,14 +20,9 @@
     width: 100px;
 }
 
-/* --------------------------------------------------------------------------------
- ■ index用
--------------------------------------------------------------------------------- */
+/*endregion*/
 
-
-/* --------------------------------------------------------------------------------
- ■ 入力、確認画面用
--------------------------------------------------------------------------------- */
+/*region 入力、確認画面用 */
 
 #criteria-area,
 #criteria-area_loadConfirm {
@@ -37,19 +32,24 @@
 /* 項目名ラベル列 */
 table.criteria-table:not(#baseTable) tr td:nth-child(1),
 table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
-    min-width: 160px;
-    width: 160px;
-}
-
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2),
-#criteriaTable tr td:nth-child(4) {
+    min-width: 120px;
     width: 120px;
 }
 
-#criteriaTable tr td:nth-child(3),
-#criteriaTable tr td:nth-child(5) {
+/*抽出条件列*/
+#criteria-area #criteriaTable tr td:nth-child(2),
+#criteria-area #criteriaTable tr td:nth-child(4) {
+    width: 120px;
+}
+
+#criteria-area #criteriaTable tr td:nth-child(3),
+#criteria-area #criteriaTable tr td:nth-child(5) {
     width: 80px;
+}
+
+#criteria-area_loadConfirm #criteriaTable_loadConfirm tr td:nth-child(2),
+#criteria-area_loadConfirm #criteriaTable_loadConfirm tr td:nth-child(3) {
+    width: 200px;
 }
 
 .text-button-size {
@@ -59,6 +59,16 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 
 .criteria-table tr td select.width-select {
     width: 20em;
+}
+
+.message-text {
+    text-align: center;
+    color: #ea5c52;
+    font-weight: bold;
+}
+
+.form-input-information {
+    margin-left: 10px;
 }
 
 /*endregion*/
