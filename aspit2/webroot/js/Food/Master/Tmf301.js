@@ -370,6 +370,8 @@ function asOnClick_loadConfirm() {
     let xForm = null;
     if (nextMode.match(/('showUpdate'|'showCopy'|'showInsert')/)) {
         xForm = editableForm;
+    } else if (nextMode !== "showRefer") {
+        xForm = confirmForm;
     }
     as_loadConfirm(aspit.getFormData(xForm, null, null));
 }
