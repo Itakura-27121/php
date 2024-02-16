@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\FcMode;
@@ -85,10 +86,101 @@ class Tbr390Dao extends BaseKintaiDao
      */
     public function insertWBPaidHolidayKanriHyoByCriteria(array $criteria)
     {
+        //[TMP_店舗別勤怠基本]のレコード作成
+        $this->createTmpKintaiMaster($criteria);
         //事前削除
         $this->deleteWBPaidHolidayKanriHyo($criteria['createDateTime']);
-
         //登録処理
+        $this->insertWBPaidHolidayKanriHyo($criteria);
+    }
+
+    /**
+     * [TMP_店舗別勤怠基本]のレコード作成
+     *
+     * バッチ側で使用するため[TMP_店舗別勤怠基本]のレコードを画面側で作成する
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function createTmpKintaiMaster(array $criteria)
+    {
+        //SQL構築（対象の企業店舗取得・insertWBPaidHolidayKanriHyo()と一部共通）
+        $sql = "SELECT 企業CD,店舗CD FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
+        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+        $sql = str_replace($search, $replace, $sql);
+        $parameterInfoList = new ParameterInfoList();
+        $conditionList = [];
+        if ($criteria['kigyo'] > 0) {
+            $conditionList[] = "抽出店舗.[企業CD] = :kigyoCode";
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
+        if (!in_array('0', $criteria['tenpo'])) {
+            $tenpoSqlList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
+                $tenpoCode = $criteria['tenpo'][$idx] % 10000;
+                $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoSqlList[] = "(抽出店舗.[企業CD] = :$parameterKigyo AND 抽出店舗.[店舗CD] = :$parameterTenpo)";
+                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+            }
+            $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+        }
+        if ($this->notEmpty($conditionList)) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditionList);
+        }
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $list = $stmt->selectArrayData();
+
+        //リストを企業CDでグループ化
+        $kigyoTenpoList = array_reduce($list, function (array $carry, array $item) {
+            if (!array_key_exists($item['企業CD'], $carry)) {
+                $carry[$item['企業CD']] = [];
+            }
+            $carry[$item['企業CD']][] = $item['店舗CD'];
+            return $carry;
+        }, []);
+
+        //[TMP_店舗別勤怠基本]のレコード作成
+        $dao = new KintaiMasterDao($this->info);
+        foreach ($kigyoTenpoList as $kigyoCode => $tenpoCodeList) {
+            $dao->selectTmpKintaiMaster((string)$kigyoCode, $tenpoCodeList);
+        }
+    }
+
+    /**
+     * [WB_有休管理表]と[W_抽出条件]の事前削除
+     *
+     * @param string $createDateTime [作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWBPaidHolidayKanriHyo(string $createDateTime)
+    {
+        $sql = 'DELETE FROM [WB_有休管理表] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WB_有休管理表]登録処理（必要分限定）。
+     *
+     * 登録する項目は
+     * ・バッチ側で使用する[作成日時]～[有給付与基準日]
+     * ・帳票用の[企業Lコード]、[企業L名称]、[企業R名称]
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWBPaidHolidayKanriHyo(array $criteria)
+    {
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WB_有休管理表]
@@ -105,6 +197,15 @@ INSERT INTO [WB_有休管理表]
 ,[店舗名称]
 ,[部署CD]
 ,[部署名称]
+,[FC企業CD]
+,[人件費累計開始日]
+,[締日]
+,[年度フラグ]
+,[月度フラグ]
+,[有休管理設定]
+,[初回付与日区分]
+,[二回目以降付与日区分]
+,[有給付与基準日]
 ,[企業Lコード]
 ,[企業L名称]
 ,[企業R名称]
@@ -123,6 +224,15 @@ SELECT
 ,[M_店舗].[店舗名称]
 ,[M_部署].[部署CD]
 ,[M_部署].[部署名称]
+,FC企業.[企業CD] AS [FC企業CD]
+,[TMP_店舗別勤怠基本].[人件費累計開始日]
+,CASE WHEN [M_社員].[社員区分] = 0 THEN [TMP_店舗別勤怠基本].[締日] ELSE [TMP_店舗別勤怠基本].[締日PA] END AS [締日]
+,FC企業.[年度ﾌﾗｸﾞ]
+,CASE WHEN [M_社員].[社員区分] = 0 THEN [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ] ELSE [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA] END AS [月度フラグ]
+,[TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ] AS [有休管理設定]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[初回付与日区分]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[二回目以降付与日区分]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
 ,帳票表示用.[企業Lコード]
 ,帳票表示用.[企業L名称]
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
@@ -133,6 +243,16 @@ SELECT
  INNER JOIN [M_部署] WITH(NOLOCK)
  ON [M_部署].[企業CD] = [M_社員].[企業CD]
  AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業] AS FC企業 WITH(NOLOCK)
+ ON FC企業.[企業CD] = ISNULL(NULLIF([TMP_店舗別勤怠基本].[FC企業CD],0), [M_社員].[企業CD])
+ LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
+ ON [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD] = FC企業.[企業CD]
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD] = [M_社員].[有休ﾊﾟﾀｰﾝCD]
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] IN (1, CASE WHEN [M_社員].[社員区分] = 0 THEN 2 ELSE 3 END)
+
  LEFT JOIN (SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用
   ON 帳票表示用.[企業CD] = [M_社員].[企業CD]
  AND 帳票表示用.[店舗CD] = [M_社員].[店舗CD]
@@ -233,23 +353,6 @@ SQL;
         $this->bindReportDisplayValue($stmt, $criteria['fcmode'], $item, 'forReportDisplay');
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
         $stmt->bindParameterInfoList($parameterInfoList);
-        $stmt->executeSql();
-    }
-
-    /**
-     * [WB_有休管理表]と[W_抽出条件]の事前削除
-     *
-     * @param string $createDateTime [作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function deleteWBPaidHolidayKanriHyo(string $createDateTime)
-    {
-        $sql = 'DELETE FROM [WB_有休管理表] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
         $stmt->executeSql();
     }
 
