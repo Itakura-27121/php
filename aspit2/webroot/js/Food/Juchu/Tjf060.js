@@ -465,17 +465,21 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_eigyoshoCell = () => {
         const $eigyosho = $("#eigyosho");
         const $eigyoshoName = $("#eigyoshoName");
-        $eigyosho.empty();
-        if (useHacchuGroup) {
-            $eigyoshoName.addClass("display-none");
-            $eigyosho.removeClass("display-none");
-            return dfd_eigyosho();
+        if ($eigyosho.is("select")) {
+            $eigyosho.empty();
+            if (useHacchuGroup) {
+                $eigyoshoName.addClass("display-none");
+                $eigyosho.removeClass("display-none");
+                return dfd_eigyosho();
+            } else {
+                const dfd = $.Deferred();
+                $eigyosho.addClass("display-none");
+                $eigyoshoName.removeClass("display-none");
+                dfd.resolve();
+                return dfd.promise();
+            }
         } else {
-            const dfd = $.Deferred();
-            $eigyosho.addClass("display-none");
-            $eigyoshoName.removeClass("display-none");
-            dfd.resolve();
-            return dfd.promise();
+            return true;
         }
     };
     //受注営業所セレクト用
@@ -495,16 +499,22 @@ function afOnloadOnce() { // jshint ignore:line
         }
     }
     dfd_juchuEigyoshoCell = () => {
-        if (useHacchuGroup) {
-            $("#juchuEigyoshoName").addClass("display-none");
-            $("#juchuEigyosho").removeClass("display-none");
-            return dfd_juchuEigyosho();
+        const $juchuEigyosho = $("#juchuEigyosho");
+        const $juchuEigyoshoName = $("#juchuEigyoshoName");
+        if ($juchuEigyosho.is("select")) {
+            if (useHacchuGroup) {
+                $juchuEigyoshoName.addClass("display-none");
+                $juchuEigyosho.removeClass("display-none");
+                return dfd_juchuEigyosho();
+            } else {
+                const dfd = $.Deferred();
+                $juchuEigyosho.addClass("display-none");
+                $juchuEigyoshoName.removeClass("display-none");
+                dfd.resolve();
+                return dfd.promise();
+            }
         } else {
-            const dfd = $.Deferred();
-            $("#juchuEigyosho").addClass("display-none");
-            $("#juchuEigyoshoName").removeClass("display-none");
-            dfd.resolve();
-            return dfd.promise();
+            return true;
         }
     };
     if (!REQUEST_DATA_IS_MODIFY) {
