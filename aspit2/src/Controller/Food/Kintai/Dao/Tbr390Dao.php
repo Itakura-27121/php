@@ -16,6 +16,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Kintai\Tbr390Controller;
 
@@ -271,12 +272,26 @@ SQL;
     }
 
     /**
-     * 検索条件指定による[W_抽出条件]登録処理。
+     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 帳票出力形式の設定値
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWConditionByCriteria(array $criteria)
+    public function selectConfigurePdfData(): array
+    {
+        $dao = new ConfigurePdfDao($this->info);
+        $aspitSession = $this->getAspitSession();
+        return $dao->selectData($aspitSession->workComCode(), $aspitSession->logonUserId(), $this->programId);
+    }
+
+    /**
+     * 検索条件指定による[W_抽出条件]登録処理。
+     *
+     * @param array $criteria         検索条件（画面からのリクエストデータ）
+     * @param array $configurePdfData 帳票出力形式の設定値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWConditionByCriteria(array $criteria, array $configurePdfData = [])
     {
         //事前削除
         $this->deleteWCondition($criteria['createDateTime']);
@@ -289,6 +304,13 @@ SQL;
             'sortOrder'    => $criteria['sortOrder'],
             'outputBusho'  => $criteria['outputBusho'],
         ];
+        if ($configurePdfData) {
+            $optionCriteria += [
+                'formatPage' => $configurePdfData['formatPage'],
+                'formatDate' => $configurePdfData['formatDate'],
+                'formatTime' => $configurePdfData['formatTime'],
+            ];
+        }
         $sql = <<<SQL
 INSERT INTO [W_抽出条件]
 ([作成日時]
