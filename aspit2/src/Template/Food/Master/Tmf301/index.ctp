@@ -83,13 +83,13 @@ use App\View\AspitFoodView;
 <div id="messageConfirmArea" class="register-information display-none">
     <div id="messageConfirm" class="message-text">対象メニューの内容は以下の通りです。</div>
 </div>
-<table id="criteriaTable" class="display-none criteria-table">
+<table id="resultTable" class="display-none result-table">
     <tbody>
     <tr>
         <td class="criteria-cell-label">
             業態名称
         </td>
-        <td>
+        <td id="gyotaiNameResultTable">
             業態名称
         </td>
     </tr>
@@ -97,7 +97,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             メニューコード
         </td>
-        <td>
+        <td id="menuCodeResultTable">
             メニューコード
         </td>
     </tr>
@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             分類設定区分
         </td>
-        <td>
+        <td id="menuBunruiKubunResultTable">
             分類設定区分
         </td>
     </tr>
@@ -113,7 +113,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             メニュー分類1
         </td>
-        <td>
+        <td id="menuCategory1ResultTable">
             メニュー分類1
         </td>
     </tr>
@@ -121,7 +121,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             メニュー分類2
         </td>
-        <td>
+        <td id="menuCategory2ResultTable">
             メニュー分類2
         </td>
     </tr>
@@ -129,7 +129,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             販売チャネル
         </td>
-        <td>
+        <td id="saleChannelResultTable">
             販売チャネル
         </td>
     </tr>

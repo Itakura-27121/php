@@ -66,7 +66,7 @@ let isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
+    if (!$("#resultTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
@@ -86,6 +86,11 @@ function afOnloadOnce() { // jshint ignore:line
                 nextMode = "confirmDelete";
                 //削除確認（コマンドリスト）
                 asOnClick_loadConfirm();
+                break;
+            case "actionEditData":
+                nextMode = "showUpdate";
+                //内容を修正する
+                asOnClick_loadEditable();
                 break;
             case "commandLoadConfirm":
                 //TODO 後で考える「現在の画面のmode」と「押されたボタンに応じて、次の処理に渡すべきmode」
@@ -137,6 +142,11 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandDelete":
                 //削除（コマンドリスト）
                 asOnClick_delete();
+                break;
+            case "actionConfirmData":
+                //登録内容の確認
+                nextMode = "confirmDate";
+                asOnClick_loadConfirm();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -351,12 +361,16 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadConfirm()) {
-        return;
-    }
+    // if (!afValidate_loadConfirm()) {
+    //     return;
+    // }
 
     //検索実行
-    as_loadConfirm(aspit.getFormData(dataForm, null, null));
+    let xForm = null;
+    if (nextMode !== "showRefer") {
+        xForm = editableForm;
+    }
+    as_loadConfirm(aspit.getFormData(xForm, null, null));
 }
 
 /**
@@ -540,7 +554,7 @@ function asOnClick_update() {
     isModified_dataForm = false;
 
     //更新実行
-    as_update(aspit.getFormData(dataForm, null, null));
+    as_update(aspit.getFormData(editableForm, null, null));
 }
 
 /**

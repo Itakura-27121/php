@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
 <div id="criteriaAreaLoadConfirm">
     <? // TODO 処理モードで制御する ?>
     <div id="actionEditDataArea" class="register-information display-none">
@@ -226,3 +227,4 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->formEnd(); ?>
