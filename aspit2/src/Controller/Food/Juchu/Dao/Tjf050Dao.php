@@ -977,6 +977,19 @@ SQL;
         $dao = new MControlDao($this->info);
         $reducedTaxRateDate = $dao->selectData()['軽減税率開始日'];
 
+        if ($criteria['isChoai']) {
+            //帳合仕入先ユーザの場合
+            $joinForChoaiShiiresakiCode = <<<SQLPART
+        LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
+          ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [WTJ_出荷確定一覧].[企業CD]
+		 AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [WTJ_出荷確定一覧].[企業伝票番号]
+SQLPART;
+            $whereChoaiShiiresakiCode = 'AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode';
+        } else {
+            $joinForChoaiShiiresakiCode = '';
+            $whereChoaiShiiresakiCode = '';
+        }
+
         //SQL構築
         $sql = <<<SQL
 UPDATE [WTJ_出荷確定一覧] SET
@@ -1000,11 +1013,13 @@ WHERE [作成日時] = :createDateTime_01
         LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
           ON [M_企業仕入先].[企業CD] = [WTJ_未出荷一覧明細].[企業CD]
           AND [M_企業仕入先].[仕入先CD] = [WTJ_未出荷一覧明細].[業者CD]
+          {$joinForChoaiShiiresakiCode}
         WHERE [WTJ_出荷確定一覧].[作成日時] = [WTJ_未出荷一覧明細].[作成日時]
           AND [WTJ_出荷確定一覧].[AspitID] = [WTJ_未出荷一覧明細].[AspitID]
           AND [WTJ_出荷確定一覧].[企業CD] = [WTJ_未出荷一覧明細].[企業CD]
           AND [WTJ_出荷確定一覧].[企業伝票番号] = [WTJ_未出荷一覧明細].[伝票番号]
           AND [WTJ_出荷確定一覧].[仕入先CD] = [WTJ_未出荷一覧明細].[業者CD]
+          {$whereChoaiShiiresakiCode}
           AND
           (
               (
@@ -1066,6 +1081,10 @@ SQL;
             //企業ユーザの場合
             $sql = str_replace('[仕入先CD] = :shiiresakiCode', '[企業CD] = :kigyoCode', $sql);
             $sql = str_replace('AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1', '', $sql);
+        }
+        if ($criteria['isChoai']) {
+            //帳合仕入先ユーザの場合
+            $sql = str_replace('WHERE [仕入先CD] = :shiiresakiCode', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
