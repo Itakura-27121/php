@@ -674,7 +674,7 @@ PARTS;
   WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_02
     AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
     AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_売上伝票HF].[企業CD]
-    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_売上伝票HF].[店舗CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_売上伝票HF].[店舗CD])
  )
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
@@ -1507,7 +1507,7 @@ PARTS;
   WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
     AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
     AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_売上伝票HF].[企業CD]
-    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_売上伝票HF].[店舗CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_売上伝票HF].[店舗CD])
  )
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_03', $aspitSession->workComCode());
