@@ -468,7 +468,7 @@ function as_loadConfirm(vData) {
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
     //完了画面内容を非表示
-    $("#registerSteps,#actionConfirmDataArea,#resultTableArea").addClass("display-none");
+    $("#registerSteps, #deleteSteps, #actionConfirmDataArea, #resultTableArea").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
@@ -516,11 +516,11 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                 case "confirmInsert":
                 case "confirmCopy":
                     //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
-                    $("#commandBackChange, #commandInsert").removeClass("display-none");
+                    $("#commandBackChange, #commandInsert,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
                     break;
                 case "confirmDelete":
                     //参照画面→確認画面(削除)
-                    $("#commandBack, #commandDelete").removeClass("display-none");
+                    $("#commandBack, #commandDelete, #deleteSteps, #messageTextConfirmDelete").removeClass("display-none");
                     break;
             }
             break;
@@ -581,7 +581,7 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate, #commandDelete,#commandBackChange").addClass("display-none");
+    $("#commandUpdate, #commandDelete, #commandBackChange, #commandInsert").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
@@ -595,7 +595,15 @@ function as_update(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            mode = nextMode;
+            switch (mode) {
+                case "update":
+                    asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                    break;
+                case "insert":
+                    asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                    break;
+            }
             $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
         }
         , error: () => { // Ajaxエラー時処理
@@ -633,7 +641,7 @@ function asOnClick_delete() {
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_delete(aspit.getFormData(searchForm, null, null));
+    as_delete(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
@@ -644,11 +652,14 @@ function asOnClick_delete() {
 function as_delete(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+    //コマンドボタンを非表示
+    $("#commandBack, #commandDelete").addClass("display-none");
     //明細Div・メッセージを非表示
+    $("#messageTextConfirmDelete").addClass("display-none");
     $("#resultContainer").empty().hide();
     asHideMainMessage();
+    //データエリアをクリア
+    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_delete"
@@ -660,14 +671,13 @@ function as_delete(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            $("#resultTableArea").removeClass("display-none");
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

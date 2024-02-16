@@ -54,22 +54,24 @@ use App\View\AspitFoodView;
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
 <? // TODO 処理モードで制御する ?>
-<div id="registerSteps" class="display-none flexbox-center">
+<div id="stepsArea">
+    <div id="registerSteps" class="display-none flexbox-center">
     <span id="registerStepsInput"
           class="setting-step">（１）メニュー情報の入力</span>
-    <span class="setting-step-arrow"></span>
-    <span id="registerStepsConfirm"
-          class="setting-step">（２）入力内容の確認</span>
-    <span class="setting-step-arrow"></span>
-    <span id="registerStepsComplete"
-          class="setting-step">（３）登録完了</span>
-</div>
-<div id="deleteSteps" class="display-none flexbox-center">
+        <span class="setting-step-arrow"></span>
+        <span id="registerStepsConfirm"
+              class="setting-step">（２）入力内容の確認</span>
+        <span class="setting-step-arrow"></span>
+        <span id="registerStepsComplete"
+              class="setting-step">（３）登録完了</span>
+    </div>
+    <div id="deleteSteps" class="display-none flexbox-center">
         <span id="deleteStepsConfirm"
               class="setting-step">（１）食材情報の確認</span>
-    <span class="setting-step-arrow"></span>
-    <span id="deleteStepsComplete"
-          class="setting-step">（２）削除完了</span>
+        <span class="setting-step-arrow"></span>
+        <span id="deleteStepsComplete"
+              class="setting-step">（２）削除完了</span>
+    </div>
 </div>
 <div id="messageThinContainer">
     <div class="flexbox-center">
