@@ -19,9 +19,33 @@
  * データフォームの要素定義
  *
  * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @property {Object} tenpoNmae
+ * @property {Object} menuCode
+ * @property {Object} menuBunruiKubun
+ * @property {Object} menuCategory_1
+ * @property {Object} menuCategory_2
+ * @property {Object} saleChannel
+ * @property {Object} packingMaterialFee
+ * @property {Object} endDate
+ * @property {Object} reserveDateOld
+ * @property {Object} reserveDateNew
+ * @property {Object} menuNameOld
+ * @property {Object} menuNameNew
+ * @property {Object} menuBumonOld
+ * @property {Object} menuBumonNew
+ * @property {Object} hacchuLeadTimeOld
+ * @property {Object} hacchuLeadTimeNew
+ * @property {Object} baikaOld
+ * @property {Object} baikaNew
+ * @property {Object} genkaAgainCalcTaxKubun
+ * @property {Object} genkaOld
+ * @property {Object} genkaNew
+ * @property {Object} genkaRateOld
+ * @property {Object} genkaRateNew
+ * @property {Object} taxKubunOld
+ * @property {Object} taxKubunNew
+ * @property {Object} taxRateKubunOld
+ * @property {Object} taxRateKubunNew
  */
 
 //DateObj
@@ -114,7 +138,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //削除（コマンドリスト）
                 asOnClick_delete();
                 break;
-
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
@@ -126,16 +149,6 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadEditable").click(function () {
-        asOnClick_loadEditable();
-    });
-    $("#dummy_loadConfirm").click(function () {
-        asOnClick_loadConfirm();
     });
 
 
@@ -338,9 +351,9 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    // if (!afValidate_loadConfirm()) {
-    //     return;
-    // }
+    if (!afValidate_loadConfirm()) {
+        return;
+    }
 
     //検索実行
     as_loadConfirm(aspit.getFormData(dataForm, null, null));
@@ -352,27 +365,80 @@ function asOnClick_loadConfirm() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadConfirm() {
-    //数量最小値：数値チェック(整数8桁)
-    const $minAmount = $(dataForm.minAmount);
-    if (!aspit.validateNotEmpty($minAmount, "数量最小値")) {
+    // メニューコード：半角英数＋一部記号・14桁・必須
+    const $menuCode = aspit.zenkakuToHankaku($(dataForm.menuCode));
+    if (!aspit.validateNotEmpty($menuCode, "メニューCD")) {
         return false;
     }
-    if (!aspit.validateNumeric($minAmount, "数量最小値", 8)) {
+    if (!aspit.validateStringCode($menuCode, "メニューCD")) {
         return false;
     }
-    //数量最大値：数値チェック(整数8桁)
-    const $maxAmount = $(dataForm.maxAmount);
-    if (!aspit.validateNotEmpty($maxAmount, "数量最大値")) {
+    if (!aspit.validateMaxLength($menuCode, "メニューCD", 14)) {
         return false;
     }
-    if (!aspit.validateNumeric($maxAmount, "数量最大値", 8)) {
+    // 包材代：半角数字・8桁・必須
+    const $packingMaterialFee = $(dataForm.packingMaterialFee);
+    if (!aspit.validateNotEmpty($packingMaterialFee, "包材代")) {
         return false;
     }
-    //数量最小値＆数量最大値：大小チェック
-    if (!aspit.validateCompareNumeric($minAmount, $maxAmount, "数量最小値と数量最大値")) {
+    if (!aspit.validateNumeric($packingMaterialFee, "包材代", 8)) {
         return false;
     }
-    //チェックOK
+    // 終了日：入力されている場合、正しい日付
+    const $endDate = $(dataForm.reserveDate);
+    if (aspit.notEmpty($endDate)) {
+        if (aspit.getDateByPrefix($endDate) === "") {
+            alert("日付の設定が誤っています");
+            return false;
+        }
+    }
+    // 予約日：入力されている場合、正しい日付
+    const $reserveDateOld = $(dataForm.reserveDateOld);
+    if (aspit.notEmpty($reserveDateOld)) {
+        if (aspit.getDateByPrefix($reserveDateOld) === "") {
+            alert("日付の設定が誤っています");
+            return false;
+        }
+    }
+    // メニュー名称：50桁・必須
+    const $menuNameOld = $(dataForm.menuNameOld);
+    if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称")) {
+        return false;
+    }
+    if (!aspit.validateMaxLength($menuNameOld, "メニュー名称", 50)) {
+        return false;
+    }
+    // 発注リードタイム：半角数字・1桁・必須
+    const $hacchuLeadTimeOld = $(dataForm.hacchuLeadTimeOld);
+    if (!aspit.validateNotEmpty($hacchuLeadTimeOld, "発注リードタイム")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($hacchuLeadTimeOld, "発注リードタイム", 1)) {
+        return false;
+    }
+    // 売価：半角数字・1桁・必須
+    const $baikaOld = $(dataForm.baikaOld);
+    if (!aspit.validateNotEmpty($baikaOld, "売価")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($baikaOld, "売価", 8)) {
+        return false;
+    }
+    // 原価：半角数字・8桁・必須
+    const $genkaOld = $(dataForm.genkaOld);
+    if (!aspit.validateNotEmpty($genkaOld, "原価")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($genkaOld, "原価", 8)) {
+        return false;
+    }
+    // 原価率：半角数字・1桁・必須
+    const $genkaRateOld = $(dataForm.genkaRateOld);
+    if (!aspit.validateNotEmpty($genkaRateOld, "原価率")) {
+        return false;
+    }
+
+    // チェックOK
     return true;
 }
 

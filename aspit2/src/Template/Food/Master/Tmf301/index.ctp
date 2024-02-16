@@ -73,27 +73,69 @@ use App\View\AspitFoodView;
 </div>
 <div id="messageThinContainer">
     <div class="flexbox-center">
-        <span id="messageTextShowRefer" class="message-text notice-message display-none">
-            修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
-        </span>
-        <span id="messageTextCompletion" class="message-text notice-message display-none">
-            <!-- TODO:処理モード毎に表示される文言を変更  -->
-            <? //= 処理モード === 'update' ? '更新' : 処理モード === 'insert' ? '登録' : '削除' ?>
-            が完了しました。
-        </span>
+        <? // TODO JSでメッセージを制御 ?>
+        <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
-        <div id="dataArea">
-        </div>
-        <?php /*▲▲▲ 明細ブロック ▲▲▲*/ ?>
-    </table>
+<div id="actionConfirmDataArea" class="register-information display-none">
+    <div id="actionConfirmData" class="text-button input-button">登録内容の確認</div>
 </div>
-<?= $this->AspitFood->formEnd(); ?>
+<div id="messageConfirmArea" class="register-information display-none">
+    <div id="messageConfirm" class="message-text">対象メニューの内容は以下の通りです。</div>
+</div>
+<table id="criteriaTable" class="display-none criteria-table">
+    <tbody>
+    <tr>
+        <td class="criteria-cell-label">
+            業態名称
+        </td>
+        <td>
+            業態名称
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニューコード
+        </td>
+        <td>
+            メニューコード
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            分類設定区分
+        </td>
+        <td>
+            分類設定区分
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニュー分類1
+        </td>
+        <td>
+            メニュー分類1
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            メニュー分類2
+        </td>
+        <td>
+            メニュー分類2
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">
+            販売チャネル
+        </td>
+        <td>
+            販売チャネル
+        </td>
+    </tr>
+</table>
+
+<div id="dataArea"></div>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
@@ -112,7 +154,6 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
+<?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 <?php /* 編集画面用 */ ?>
 <?php $this->addSearchLayerList('gyotai'); ?>
-
-<?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>

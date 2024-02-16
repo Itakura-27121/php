@@ -20,11 +20,25 @@
     width: 100px;
 }
 
+#actionConfirmData {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ea5c52;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
+#messageConfirm {
+    color: black;
+}
+
 /*endregion*/
 
 /*region 入力、確認画面用 */
 
-
+#criteriaAreaEditable,
 #criteriaAreaLoadConfirm {
     padding: 0 20px;
     width: 95%;
