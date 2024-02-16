@@ -41,7 +41,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.19b';
+    const REVISION = '23.9.19c';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -322,6 +322,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         //承認ルート
         $shoninRouteCodeList = [];
+        $latestRejectReason = '';
 
         //承認前、一時保存、公開設定リスト
         $approveList = [];
@@ -380,10 +381,10 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・参照画面／入力画面／確認画面／完了画面の表示
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER ||
-                $nextViewType === Fmf020Define::VIEW_TYPE_INPUT ||
-                $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM ||
-                $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER
+                || $nextViewType === Fmf020Define::VIEW_TYPE_INPUT
+                || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
+                || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
 
                 //・表示項目絞り込み
                 $checkList = array_filter(array_keys($requestData), function ($key) {
@@ -435,6 +436,12 @@ class Fmf020Controller extends BaseAspitSafetyController
                 if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
                     $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1;
                 }
+            }
+
+            //・最終承認却下理由の取得
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT
+                || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
+                $latestRejectReason = $dao->selectLatestRejectReason($requestData);
             }
 
             //・公開設定画面の表示
@@ -495,7 +502,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'publishList',
             'itfCodeList',
             'uchiwakeCodeList',
-            'shoninRouteCodeList'
+            'shoninRouteCodeList',
+            'latestRejectReason'
         ));
     }
 
