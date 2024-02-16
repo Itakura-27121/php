@@ -132,7 +132,7 @@ class Tjf050Dao extends JuchuDao
         $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
 
         //営業所名セレクトボックス使用可否の取得
-        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
+        $settingList['existAllEigyoshoControlFlg'] = !$isChoai && ($this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup());
 
         //伝票種別使用可否の取得
         $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
