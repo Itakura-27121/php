@@ -136,7 +136,7 @@ class Tjf040Dao extends JuchuDao
         $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
 
         //営業所名セレクトボックス使用可否の取得
-        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup();
+        $settingList['existAllEigyoshoControlFlg'] = !$isChoai && ($this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup());
 
         //伝票種別使用可否の取得
         $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
@@ -676,7 +676,7 @@ PARTS;
   WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
     AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
     AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_入出荷予定伝票HF].[企業CD]
-    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+    AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_入出荷予定伝票HF].[店舗CD])
  )
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_03', $workComCode);
@@ -1634,7 +1634,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_02
      AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
      AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_入出荷予定伝票HF].[企業CD]
-     AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+     AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_入出荷予定伝票HF].[店舗CD])
   )
 SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
@@ -1656,7 +1656,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_02
      AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
 	 AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_入出荷予定伝票HF].[企業CD]
-	 AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+	 AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_入出荷予定伝票HF].[店舗CD])
   )
 SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
@@ -1691,7 +1691,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
      AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
 	 AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_入出荷予定伝票HF].[企業CD]
-	 AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+	 AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_入出荷予定伝票HF].[店舗CD])
   )
 SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
@@ -1729,7 +1729,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
    WHERE [M_仕入先ユーザ参照不可店舗].[企業CD] = :shiiresakiCode_03
      AND [M_仕入先ユーザ参照不可店舗].[ﾕｰｻﾞID] = :userId
 	 AND [M_仕入先ユーザ参照不可店舗].[参照不可企業CD] = [S_入出荷予定伝票HF].[企業CD]
-	 AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+	 AND [M_仕入先ユーザ参照不可店舗].[参照不可店舗CD] IN (0, [S_入出荷予定伝票HF].[店舗CD])
   )
 SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);

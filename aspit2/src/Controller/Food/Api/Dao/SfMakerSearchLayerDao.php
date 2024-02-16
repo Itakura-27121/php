@@ -134,15 +134,7 @@ SELECT DISTINCT
  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
  INNER JOIN
  (SELECT * FROM [M_FDB公開商品] WITH(NOLOCK)
-  WHERE EXISTS
-  (SELECT * FROM [M_FDB公開商品] AS TMP WITH(NOLOCK)
-   WHERE TMP.[業者CD]                   = [M_FDB公開商品].[業者CD]
-   AND TMP.[メーカーコード]             = [M_FDB公開商品].[メーカーコード]
-   AND TMP.[メーカープライベートコード] = [M_FDB公開商品].[メーカープライベートコード]
-   AND TMP.[共通商品コード]             = [M_FDB公開商品].[共通商品コード]
-   AND TMP.[企業CD] IN (0, :workComCode_1)
-   HAVING MAX(TMP.[企業CD]) = [M_FDB公開商品].[企業CD]
-  )
+  WHERE [企業CD] IN (0, :workComCode_1)
  ) AS M_FDB公開商品
    ON M_FDB公開商品.[業者CD]                     = [M_FDB商品情報_商品基本他].[業者CD]
   AND M_FDB公開商品.[メーカーコード]             = [M_FDB商品情報_商品基本他].[メーカーコード]
@@ -158,13 +150,7 @@ SELECT DISTINCT
   ,[メーカープライベートコード]
   ,[共通商品コード]
    FROM [M_FDB商品関連] WITH(NOLOCK)
-  WHERE EXISTS
-  (SELECT * FROM [M_FDB商品関連] AS TMP WITH(NOLOCK)
-   WHERE TMP.[業者CD]   = [M_FDB商品関連].[業者CD]
-   AND TMP.[業者食材CD] = [M_FDB商品関連].[業者食材CD]
-   AND TMP.[企業CD] IN (0, :workComCode_3)
-   HAVING MAX(TMP.[企業CD]) = [M_FDB商品関連].[企業CD]
-  )
+  WHERE [企業CD] IN (0, :workComCode_3)
  ) AS M_FDB商品関連
    ON M_FDB商品関連.[変換業者CD]                 = [M_FDB商品情報_商品基本他].[業者CD]
   AND M_FDB商品関連.[メーカーコード]             = [M_FDB商品情報_商品基本他].[メーカーコード]

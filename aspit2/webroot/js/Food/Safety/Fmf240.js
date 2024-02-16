@@ -459,6 +459,12 @@ function asOpenWindow($vObject) {
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    var $autoSearchFlag = $("#autoSearchFlag");
+    if ($autoSearchFlag.val() === "1") {
+        //検索実行
+        asOnClick_loadMeisai();
+        $autoSearchFlag.val("");
+    }
     return true;
 }
 
@@ -1073,9 +1079,6 @@ function updateCheckbox(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         },
         complete: function () { // 共通後処理
-            //明細再表示
-            asLoadMeisaiShonin(aspit.getFormData(searchForm, null, null));
-
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1095,13 +1098,11 @@ function updateCheckbox_success(json) {
         case CODE_SUCCESSFUL:
             vMessage = "承認が終了しました。";
 
-            //明細再表示
-            asLoadMeisaiShonin(aspit.getFormData(searchForm, null, null));
             //レイヤ表示
             asLoadLayerShoninHistory(aspit.getFormData(null, null, null));
-
             //承認実行後、レイヤを閉じたとき検索を実行するフラグ
             $("#autoSearchFlag").val("1");
+
             // 待ち合わせ（初回は10秒）
             setTimeout(function () {
                 asWaitShonin(json);

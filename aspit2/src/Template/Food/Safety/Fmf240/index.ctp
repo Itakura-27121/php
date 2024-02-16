@@ -316,6 +316,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('searchType', ['val' => $searchFormData["searchType"]]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+<input type="hidden" id="autoSearchFlag" value="">
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">

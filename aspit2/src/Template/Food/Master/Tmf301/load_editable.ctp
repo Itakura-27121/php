@@ -22,7 +22,7 @@ use App\View\AspitFoodView;
         <div id="actionResetCriteriaBase" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
-        <table id="criteriaTable" class="criteria-table">
+        <table id="criteriaTableEditable" class="criteria-table">
             <tbody>
             <tr>
                 <td class="criteria-cell-label">
