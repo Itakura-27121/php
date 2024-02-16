@@ -9,15 +9,30 @@
 
 
 /*region index用 */
+#resultTableArea {
+    padding: 0 20px;
+}
+
 #resultTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
+table.result-table tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
 /*抽出条件ラベル列*/
 #resultTable tr td:nth-child(1) {
-    width: 100px;
+    min-width: 120px;
+    width: 120px;
+}
+
+#resultTable tr td:nth-child(2) {
+    width: 400px;
 }
 
 #actionConfirmData {

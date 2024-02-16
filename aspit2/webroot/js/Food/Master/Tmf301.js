@@ -334,6 +334,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
             mode = nextMode;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
+            $("#registerSteps").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -367,7 +368,7 @@ function asOnClick_loadConfirm() {
 
     //検索実行
     let xForm = null;
-    if (nextMode !== "showRefer") {
+    if (nextMode.match(/('showUpdate'|'showCopy'|'showInsert')/)) {
         xForm = editableForm;
     }
     as_loadConfirm(aspit.getFormData(xForm, null, null));
@@ -466,9 +467,12 @@ function as_loadConfirm(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
+    //完了画面内容を非表示
+    $("#registerSteps,#actionConfirmDataArea,#resultTableArea").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
+    $("#messageConfirmArea").addClass("display-none");
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -498,15 +502,16 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             mode = nextMode;
-            //コマンドボタンを表示
+            //コマンドボタン・メッセージ・進歩バーを表示
             switch (mode) {
                 case "showRefer":
                     //TMF300→TMF301（参照画面）
-                    $("#commandShowCopy, #commandConfirmDelete").removeClass("display-none");
+                    $("#commandShowCopy, #commandConfirmDelete,#actionEditDataArea").removeClass("display-none");
+                    asShowMainMessage("修正を行う場合は、以下の「内容を修正する」ボタンを押してください。");
                     break;
                 case "confirmUpdate":
                     //更新画面→確認画面(更新)
-                    $("#commandBackChange, #commandUpdate").removeClass("display-none");
+                    $("#commandBackChange, #commandUpdate,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
                     break;
                 case "confirmInsert":
                 case "confirmCopy":
@@ -554,7 +559,7 @@ function asOnClick_update() {
     isModified_dataForm = false;
 
     //更新実行
-    as_update(aspit.getFormData(editableForm, null, null));
+    as_update(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
@@ -576,7 +581,7 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate, #commandDelete").addClass("display-none");
+    $("#commandUpdate, #commandDelete,#commandBackChange").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
@@ -591,7 +596,7 @@ function as_update(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            as_loadEditable(aspit.getFormData(null, null, null));
+            $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

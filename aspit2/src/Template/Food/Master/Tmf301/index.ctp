@@ -83,57 +83,59 @@ use App\View\AspitFoodView;
 <div id="messageConfirmArea" class="register-information display-none">
     <div id="messageConfirm" class="message-text">対象メニューの内容は以下の通りです。</div>
 </div>
-<table id="resultTable" class="display-none result-table">
-    <tbody>
-    <tr>
-        <td class="criteria-cell-label">
-            業態名称
-        </td>
-        <td id="gyotaiNameResultTable">
-            業態名称
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            メニューコード
-        </td>
-        <td id="menuCodeResultTable">
-            メニューコード
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            分類設定区分
-        </td>
-        <td id="menuBunruiKubunResultTable">
-            分類設定区分
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            メニュー分類1
-        </td>
-        <td id="menuCategory1ResultTable">
-            メニュー分類1
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            メニュー分類2
-        </td>
-        <td id="menuCategory2ResultTable">
-            メニュー分類2
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            販売チャネル
-        </td>
-        <td id="saleChannelResultTable">
-            販売チャネル
-        </td>
-    </tr>
-</table>
+<div id="resultTableArea" class="display-none">
+    <table id="resultTable" class="result-table">
+        <tbody>
+        <tr>
+            <td class="criteria-cell-label">
+                業態名称
+            </td>
+            <td id="gyotaiNameResultTable">
+                業態名称
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニューコード
+            </td>
+            <td id="menuCodeResultTable">
+                メニューコード
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                分類設定区分
+            </td>
+            <td id="menuBunruiKubunResultTable">
+                分類設定区分
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニュー分類1
+            </td>
+            <td id="menuCategory1ResultTable">
+                メニュー分類1
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニュー分類2
+            </td>
+            <td id="menuCategory2ResultTable">
+                メニュー分類2
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                販売チャネル
+            </td>
+            <td id="saleChannelResultTable">
+                販売チャネル
+            </td>
+        </tr>
+    </table>
+</div>
 
 <div id="dataArea"></div>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
