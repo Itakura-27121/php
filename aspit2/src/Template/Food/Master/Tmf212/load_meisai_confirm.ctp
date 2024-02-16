@@ -21,10 +21,12 @@ use App\View\AspitFoodView;
  * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  */
 
+// 更新モードかつメーカー仕入先モジュールの場合、「帳合先名」を表示
+$isShowChoai = $isUpdateMode && !$requestData['isChoai'];
+
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
-$groupColspan = $isUpdateMode ? 12 : 8;
-
+$groupColspan = ($isUpdateMode ? 12 : 8) - ($isShowChoai ? 0 : 1);
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -51,7 +53,9 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                 <td class="td-setting" rowspan="2">設定</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
-                <td class="td-choai-name" rowspan="2">帳合先名</td>
+                <?php if ($isShowChoai): ?>
+                    <td class="td-choai-name" rowspan="2">帳合先名</td>
+                <?php endif; ?>
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日</td>
                 <td class="td-tanka" colspan="<?= h($colspan) ?>">本部単価</td>
                 <td class="td-date" colspan="<?= h($colspan) ?>" rowspan="2">新単価開始日</td>
@@ -98,9 +102,11 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <td class="td-choai-name" rowspan="2">
-                            <span><?= h($row['帳合先名']) ?></span>
-                        </td>
+                        <?php if ($isShowChoai): ?>
+                            <td class="td-choai-name" rowspan="2">
+                                <span><?= h($row['帳合先名']) ?></span>
+                            </td>
+                        <?php endif; ?>
                         <td class="td-date-confirm"></td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default"></td>
@@ -145,9 +151,11 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <td class="td-choai-name" rowspan="2">
-                            <span><?= h($row['帳合先名']) ?></span>
-                        </td>
+                        <?php if ($isShowChoai): ?>
+                            <td class="td-choai-name" rowspan="2">
+                                <span><?= h($row['帳合先名']) ?></span>
+                            </td>
+                        <?php endif; ?>
                         <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用開始日'] !== $row['企業適用開始日'], $isExistsKigyo)) ?>">
                             <span><?= h(Tmf212Define::getFormatDate($row['業者適用開始日'], DateTimeUtility::DATE_JP)) ?></span>
                         </td>
