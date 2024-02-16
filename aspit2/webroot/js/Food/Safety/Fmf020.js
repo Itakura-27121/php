@@ -1754,6 +1754,10 @@ function asOnClick_loadDataNew() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!afConfirm_loadData()) {
+        return;
+    }
+
     const xMergeData = [
         {"name": "command", "value": "load"},
     ];
@@ -1771,6 +1775,10 @@ function asOnClick_loadDataTemp(vObj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!afConfirm_loadData()) {
+        return;
+    }
+
     const $obj = $(vObj).closest("tr").find(".fdb-temporary-param");
     const xMergeData = [
         {"name": "command", "value": "load"},
@@ -1786,6 +1794,24 @@ function asOnClick_loadDataTemp(vObj) {
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 読込前の確認処理。
+ *
+ * @return {bool} OKの場合true
+ */
+function afConfirm_loadData() {
+    if ($(inputForm.isUpdate).val()) {
+        //・却下チェック
+        if ($(inputForm.latestApprovedRequestId).val() > "0") {
+            if (!confirm("申請中の商品に対して修正を行うと現在進行中の承認依頼は却下され、\n新たな承認依頼が作成されます。よろしいですか？")) {
+                return false;
+            }
+        }
+    }
+
+    return true;
 }
 
 /**
@@ -2950,11 +2976,19 @@ function asOnClick_deleteTemp(vObj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
+    const $obj = $(vObj).closest("tr").find(".fdb-temporary-param");
+    //・却下チェック
+    if ($(inputForm.latestApprovedRequestId).val() === ($obj.data("approvedRequestId") + "")) {
+        if (!confirm("申請中の承認依頼を削除すると申請が却下されます。\nよろしいですか？")) {
+            return;
+        }
+    } else {
+        //・削除確認
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+            return;
+        }
     }
 
-    const $obj = $(vObj).closest("tr").find(".fdb-temporary-param");
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": $obj.data("loadType")}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
