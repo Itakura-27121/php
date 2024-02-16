@@ -26,10 +26,12 @@ use App\View\AspitFoodView;
 // $this->AspitPaginator->create 参考
 $pagingPrefix = 'loadMeisai_';
 
+// 更新モードかつメーカー仕入先モジュールの場合、「帳合先名」を表示
+$isShowChoai = $isUpdateMode && !$requestData['isChoai'];
+
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
-//帳合仕入先モジュールの場合、「帳合先名」が非表示
-$groupColspan = ($isUpdateMode ? 13 : 9) - ($requestData['isChoai'] ? 1 : 0);
+$groupColspan = ($isUpdateMode ? 13 : 9) - ($isShowChoai ? 0 : 1);
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -76,7 +78,7 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($requestData['isChoai'] ? 1 : 0);
                 <td class="td-reflect" rowspan="2">反映</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
-                <?php if (!$requestData['isChoai']): ?>
+                <?php if ($isShowChoai): ?>
                     <td class="td-choai-name" rowspan="2">帳合先名</td>
                 <?php endif; ?>
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日
@@ -138,7 +140,7 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($requestData['isChoai'] ? 1 : 0);
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <?php if (!$requestData['isChoai']): ?>
+                        <?php if ($isShowChoai): ?>
                             <td class="td-choai-name" rowspan="2">
                                 <span><?= h($row['帳合先名']) ?></span>
                             </td>
@@ -204,7 +206,7 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($requestData['isChoai'] ? 1 : 0);
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <?php if (!$requestData['isChoai']): ?>
+                        <?php if ($isShowChoai): ?>
                             <td class="td-choai-name" rowspan="2">
                                 <span><?= h($row['帳合先名']) ?></span>
                             </td>
