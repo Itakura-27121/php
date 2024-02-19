@@ -19,15 +19,6 @@ use App\Common\Item\PagingItem;
 /**
  * 「店舗メニューマスタ」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
  */
@@ -67,16 +58,16 @@ SQL;
     }
 
     /**
-     * 業態マスタの存在チェック。
+     * 店舗マスタの存在チェック。
      *
      * @return bool true:存在する false:存在しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistGyotaiMasterData(): bool
+    public function selectExistTenpoMasterData(): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [M_業態] WITH (NOLOCK)
+SELECT * FROM [M_店舗] WITH (NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
 
@@ -115,32 +106,12 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('categoryKubun', $menuKubun);
 
-        try {
             return $stmt->selectKeyValueData();
-        } catch (AspitDatabaseException $e) {
-            throw new AspitDatabaseException('エラーメッセージ'); // TODO: エラーメッセージを入れる
-        }
     }
 
     //endregion
 
-    //region ワークテーブルの操作関連メソッド群
-    /**
-     * ワークテーブル登録処理。
-     *
-     *
-     * @param string $createDateTime [WTM_店舗メニューマスタ].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int INSERT件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    /*public function insertWorkTable(string $createDateTime, array $criteria): int TODO: 使用するか不明
-    {
-        //事前削除
-        $this->deleteWorkTable($createDateTime);
-        //INSERT実行
-        return $this->insertWorkByCriteria($createDateTime, $criteria);
-    }*/
+    //region マスタテーブルの操作関連メソッド群
 
     /**
      * レコード取得処理（ページネーションあり）
@@ -157,44 +128,45 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [M_店舗ﾒﾆｭｰ].[企業CD]
-,[M_店舗ﾒﾆｭｰ].[業態CD]
+ 店舗メニュー.[企業CD]
+,店舗メニュー.[業態CD]
 ,[M_業態].[業態名称]
-,[M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD]
-,[M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰ名称]
-,[M_店舗ﾒﾆｭｰ].[販売チャネルCD] AS [販売チャネル]
-,[M_店舗ﾒﾆｭｰ].[包材代]
-,[M_店舗ﾒﾆｭｰ].[終了日]
-,[M_店舗ﾒﾆｭｰ].[予約日] AS [開始日]
-,NULL AS [ﾒﾆｭｰ部門名称]
-,[M_店舗ﾒﾆｭｰ].[発注ﾘｰﾄﾞﾀｲﾑ]
-,[M_店舗ﾒﾆｭｰ].[売価]
-,[M_店舗ﾒﾆｭｰ].[原価]
-,[M_店舗ﾒﾆｭｰ].[原価率]
-,[M_店舗ﾒﾆｭｰ].[消費税区分]
-,[M_店舗ﾒﾆｭｰ].[消費税率区分]
-,[M_店舗ﾒﾆｭｰ].[新予約日] AS [新開始日]
-,[M_店舗ﾒﾆｭｰ].[新ﾒﾆｭｰ名称]
-,NULL AS [新ﾒﾆｭｰ部門名称]
-,[M_店舗ﾒﾆｭｰ].[新発注ﾘｰﾄﾞﾀｲﾑ]
-,[M_店舗ﾒﾆｭｰ].[新売価]
-,[M_店舗ﾒﾆｭｰ].[新原価]
-,[M_店舗ﾒﾆｭｰ].[新原価率]
-,[M_店舗ﾒﾆｭｰ].[新消費税区分]
-,[M_店舗ﾒﾆｭｰ].[新消費税率区分]
- FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
+,店舗メニュー.[ﾒﾆｭｰCD]
+,店舗メニュー.[ﾒﾆｭｰ名称]
+,店舗メニュー.[販売チャネルCD]
+,店舗メニュー.[包材代]
+,店舗メニュー.[終了日]
+,店舗メニュー.[予約日]
+,[M_店舗ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門名称]
+,店舗メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
+,店舗メニュー.[売価]
+,店舗メニュー.[原価]
+,店舗メニュー.[原価率]
+,店舗メニュー.[消費税区分]
+,店舗メニュー.[消費税率区分]
+,店舗メニュー.[新予約日]
+,店舗メニュー.[新ﾒﾆｭｰ名称]
+,CASE WHEN 店舗メニュー.[新ﾒﾆｭｰ部門CD] IS NULL
+    THEN [M_店舗ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門名称]
+    ELSE null
+    END AS [新ﾒﾆｭｰ部門名称]
+,店舗メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
+,店舗メニュー.[新売価]
+,店舗メニュー.[新原価]
+,店舗メニュー.[新原価率]
+,店舗メニュー.[新消費税区分]
+,店舗メニュー.[新消費税率区分]
+ FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS 店舗メニュー WITH(NOLOCK)
  INNER JOIN [M_業態]
- ON  [M_店舗ﾒﾆｭｰ].[企業CD] = [M_業態].[企業CD]
- AND [M_店舗ﾒﾆｭｰ].[業態CD] = [M_業態].[業態CD]
+ ON  店舗メニュー.[企業CD] = [M_業態].[企業CD]
+ AND 店舗メニュー.[業態CD] = [M_業態].[業態CD]
  LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_店舗ﾒﾆｭｰ部門_現]
- ON  [M_店舗ﾒﾆｭｰ].[企業CD] = [M_店舗ﾒﾆｭｰ部門_現].[企業CD]
- --AND [M_店舗ﾒﾆｭｰ].[業態CD] = [M_店舗ﾒﾆｭｰ部門_現].[業態CD]
- AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰ部門CD] = [M_店舗ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門CD]
+ ON  店舗メニュー.[企業CD] = [M_店舗ﾒﾆｭｰ部門_現].[企業CD]
+ AND 店舗メニュー.[ﾒﾆｭｰ部門CD] = [M_店舗ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門CD]
  LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_店舗ﾒﾆｭｰ部門_新]
- ON  [M_店舗ﾒﾆｭｰ].[企業CD] = [M_店舗ﾒﾆｭｰ部門_新].[企業CD]
- --AND [M_店舗ﾒﾆｭｰ].[業態CD] = [M_店舗ﾒﾆｭｰ部門_新].[業態CD]
- AND [M_店舗ﾒﾆｭｰ].[新ﾒﾆｭｰ部門CD] = [M_店舗ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]
- WHERE M_店舗ﾒﾆｭｰ.[企業CD] = :kigyoCode
+ ON  店舗メニュー.[企業CD] = [M_店舗ﾒﾆｭｰ部門_新].[企業CD]
+ AND 店舗メニュー.[新ﾒﾆｭｰ部門CD] = [M_店舗ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]
+ WHERE 店舗メニュー.[企業CD] = :kigyoCode
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -209,12 +181,12 @@ SQL;
         if ($criteria['menuCategory_1'] && $criteria['menuCategory_1'][0] !== '0') {
             $sql .= ' AND EXISTS';
             $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
-            $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]';
+            $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = 店舗メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuCategory_1_001)';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2)';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = [M_店舗ﾒﾆｭｰ].[業態CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD])';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = 店舗メニュー.[業態CD]';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = 店舗メニュー.[ﾒﾆｭｰCD])';
             $parameterList = [];
             foreach ($criteria['menuCategory_1'] as $key => $menuCategory_1) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
@@ -230,12 +202,12 @@ SQL;
         if ($criteria['menuCategory_2'] && $criteria['menuCategory_2'][0] !== '0') {
             $sql .= ' AND EXISTS';
             $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
-            $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]';
+            $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = 店舗メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuCategory_2_001)';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2)';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = [M_店舗ﾒﾆｭｰ].[業態CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD])';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = 店舗メニュー.[業態CD]';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = 店舗メニュー.[ﾒﾆｭｰCD])';
             $parameterList = [];
             foreach ($criteria['menuCategory_2'] as $key => $menuCategory_1) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
@@ -251,18 +223,18 @@ SQL;
         // 基準日
         //--------------------
         if ($criteria['baseDate']) {
-            $sql .= ' AND [M_店舗ﾒﾆｭｰ].[予約日] <= :baseDate_1';
-            $sql .= ' AND [M_店舗ﾒﾆｭｰ].[終了日] >= :baseDate_2';
+            $sql .= ' AND 店舗メニュー.[予約日] <= :baseDate_1';
+            $sql .= ' AND 店舗メニュー.[終了日] >= :baseDate_2';
             $parameterInfoList->addStrValue('baseDate_1', $criteria['baseDate']);
             $parameterInfoList->addStrValue('baseDate_2', $criteria['baseDate']);
         }
 
         //--------------------
-        // 業態
+        // 店舗
         //--------------------
-        if ($criteria['gyotai'] != "0") {
-            $sql = "AND [M_店舗ﾒﾆｭｰ].[業態CD] = :gyotaiCode";
-            $parameterInfoList->addStrValue('gyotaiCode', $criteria['gyotai']);
+        if ($criteria['tenpo'] != "0") {
+            $sql = "AND 店舗メニュー.[店舗CD] = :tenpoCode";
+            $parameterInfoList->addStrValue('tenpoCode', $criteria['tenpo']);
         }
 
         //--------------------
@@ -272,7 +244,7 @@ SQL;
         switch ($criteria['menuCodeMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['menuCodeFrom'])) {
-                    $sql .= ' AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCodeFrom';
+                    $sql .= ' AND 店舗メニュー.[ﾒﾆｭｰCD] = :menuCodeFrom';
                     $parameterInfoList->addIntValue('menuCodeFrom', $criteria['menuCodeFrom']);
                 }
                 break;
@@ -287,23 +259,23 @@ SQL;
                         $parameterList[] = ':' . $parameter;
                         $parameterInfoList->addIntValue($parameter, $menuCodeList[$idx]);
                     }
-                    $sql .= ' AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] IN (' . implode(',', $parameterList) . ')';
+                    $sql .= ' AND 店舗メニュー.[ﾒﾆｭｰCD] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
                 if ($this->notEmpty($criteria['menuCodeFrom'])) {
-                    $sql .= ' AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] LIKE :menuCodeLike';
+                    $sql .= ' AND 店舗メニュー.[ﾒﾆｭｰCD] LIKE :menuCodeLike';
                     $menuCodeLike = $this->formatToForwardMatch($criteria['menuCodeFrom']);
                     $parameterInfoList->addStrValue('menuCodeLike', $menuCodeLike);
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['menuCodeFrom'])) {
-                    $sql .= ' AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] >= :menuCodeFrom';
+                    $sql .= ' AND 店舗メニュー.[ﾒﾆｭｰCD] >= :menuCodeFrom';
                     $parameterInfoList->addIntValue('menuCodeFrom', $criteria['menuCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['menuCodeTo'])) {
-                    $sql .= ' AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] <= :menuCodeTo';
+                    $sql .= ' AND 店舗メニュー.[ﾒﾆｭｰCD] <= :menuCodeTo';
                     $parameterInfoList->addIntValue('menuCodeTo', $criteria['menuCodeTo']);
                 }
                 break;
@@ -323,7 +295,7 @@ SQL;
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                        $sqlPartsList[] = ' [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
+                        $sqlPartsList[] = ' 店舗メニュー.[ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
                         $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
                     }
@@ -333,11 +305,11 @@ SQL;
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                        $sqlPartsList[] = ' [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
+                        $sqlPartsList[] = ' 店舗メニュー.[ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
                         $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
                     }
-                    $sql .= ' OR (' . implode(' OR ', $sqlPartsList) . ')';
+                    $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
                     break;
             }
             $sql .= ' )';
@@ -357,9 +329,9 @@ SQL;
                     $sqlPartsList = [];
                     foreach ($menuNameNewList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                        $sqlPartsList[] = ' [M_店舗ﾒﾆｭｰ].[新ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
+                        $sqlPartsList[] = ' 店舗メニュー.[新ﾒﾆｭｰ名称] LIKE :menuNameNew_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
-                        $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
+                        $parameterInfoList->addStrValue('menuNameNew_' . $suffix, $name);
                     }
                     $sql .= ' AND (' . implode(' AND ', $sqlPartsList) . ')';
                     break;
@@ -367,11 +339,11 @@ SQL;
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                        $sqlPartsList[] = ' [M_店舗ﾒﾆｭｰ].[新ﾒﾆｭｰ名称] LIKE :menuName_' . $suffix;
+                        $sqlPartsList[] = ' 店舗メニュー.[新ﾒﾆｭｰ名称] LIKE :menuNameNew_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
-                        $parameterInfoList->addStrValue('menuName_' . $suffix, $name);
+                        $parameterInfoList->addStrValue('menuNameNew_' . $suffix, $name);
                     }
-                    $sql .= ' OR (' . implode(' OR ', $sqlPartsList) . ')';
+                    $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
                     break;
             }
             $sql .= ' )';
