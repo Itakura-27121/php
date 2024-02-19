@@ -3366,7 +3366,7 @@ function afValidate_update() {
         //【営業所名】：必須チェック
         if (existHacchuGroup) {
             $obj = $("#eigyosho");
-            if (!$obj.hasClass("display-none")) {
+            if ($obj.is("select") && !$obj.hasClass("display-none")) {
                 if (!aspit.validateSelected($obj, "営業所", ["-1"])) {
                     return false;
                 }
