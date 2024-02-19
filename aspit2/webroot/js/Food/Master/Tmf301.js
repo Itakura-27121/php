@@ -148,10 +148,10 @@ function afOnloadOnce() { // jshint ignore:line
                 nextMode = "confirmDate";
                 asOnClick_loadConfirm();
                 break;
-            case "actionResetCriteria":
+            case "actionResetCriteriaBase":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
+                    asInitialize(mode);
                 }
                 break;
         }
@@ -189,15 +189,25 @@ function afOnloadOnce() { // jshint ignore:line
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
  * ★共通定義の画面上書き★
  *
+ * @param vMode 処理モード（リセット時のみ）
  */
-function asInitialize() {
-    //表示制御
+function asInitialize(vMode) {
 
-    nextMode = INIRIAL_MODE;
-    if (INIRIAL_MODE === "showRefer") {
-        asOnClick_loadConfirm();
+    if (vMode) {
+        //入力リセット押下
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        editableForm.reset();
+        aspit.closeLoadingWait();
     } else {
-        asOnClick_loadEditable();
+        //初期画面表示制御
+        nextMode = INIRIAL_MODE;
+        if (INIRIAL_MODE === "showRefer") {
+            asOnClick_loadConfirm();
+        } else {
+            asOnClick_loadEditable();
+        }
     }
 }
 
@@ -370,8 +380,6 @@ function asOnClick_loadConfirm() {
     let xForm = null;
     if (nextMode.match(/('showUpdate'|'showCopy'|'showInsert')/)) {
         xForm = editableForm;
-    } else if (nextMode !== "showRefer") {
-        xForm = confirmForm;
     }
     as_loadConfirm(aspit.getFormData(xForm, null, null));
 }

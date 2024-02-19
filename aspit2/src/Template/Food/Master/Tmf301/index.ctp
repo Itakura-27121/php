@@ -54,6 +54,7 @@ use App\View\AspitFoodView;
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
 <? // TODO 処理モードで制御する ?>
+<? //TODO  h($shoriPhase-isInput() ? 'setting-step-current' : ''),h($shoriPhase-isConfirm() ? 'setting-step-current' : '')を追加 ?>
 <div id="stepsArea">
     <div id="registerSteps" class="display-none flexbox-center">
     <span id="registerStepsInput"
