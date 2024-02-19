@@ -3083,6 +3083,10 @@ SQL;
             //S_ﾄｰﾎｰ発注伝票付加情報HFの登録/更新
             $this->mergeTohoAdditionalInformation($requestData);
         }
+        if ($requestData->eigyoshoCode() > -1 && $requestData->eigyoshoCode() < 9999) {
+            //画面から営業所CDを指定している場合
+            $this->updateDenpyoEigyoshoCode($requestData->kigyoCode(), $requestData->denpyoNumber(), $requestData->eigyoshoCode());
+        }
         //明細備考の登録/更新
         $this->mergeMeisaiRemarks($requestData);
         //在庫引当処理のための情報登録
@@ -4301,6 +4305,30 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $requestData->nowDateTime());
         return $stmt->executeSql();
+    }
+
+    /**
+     * 売上伝票、入出荷予定伝票、仕入伝票の[仕入先営業所CD]更新処理。
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $denpyoNumber 企業伝票番号
+     * @param string $eigyoshoCode 営業所CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateDenpyoEigyoshoCode(string $kigyoCode, string $denpyoNumber, string $eigyoshoCode)
+    {
+        $sqlList = [
+            'UPDATE [S_売上伝票HF] SET [仕入先営業所CD] = :eigyoshoCode WHERE [企業CD] = :kigyoCode AND [企業伝票番号] = :denpyoNumber',
+            'UPDATE [S_入出荷予定伝票HF] SET [仕入先営業所CD] = :eigyoshoCode WHERE [企業CD] = :kigyoCode AND [企業伝票番号] = :denpyoNumber',
+            'UPDATE [S_仕入伝票HF] SET [仕入先営業所CD] = :eigyoshoCode WHERE [企業CD] = :kigyoCode AND [企業伝票番号] = :denpyoNumber',
+        ];
+        foreach ($sqlList as $sql) {
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+            $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+            $stmt->executeSql();
+        }
     }
 
     /**
@@ -5654,6 +5682,5 @@ SQL;
 //endregion
 
 //トレイトの追加
-
     use GetsudoTrait;
 }
