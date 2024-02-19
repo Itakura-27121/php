@@ -3384,7 +3384,7 @@ function afValidate_update() {
         //【受注営業所名】：必須チェック
         if (isChoai) {
             $obj = $("#juchuEigyosho");
-            if ($obj.is("select")) {
+            if ($obj.is("select") && !$obj.hasClass("display-none")) {
                 if (!aspit.validateSelected($obj, "受注営業所", ["-1"])) {
                     return false;
                 }
