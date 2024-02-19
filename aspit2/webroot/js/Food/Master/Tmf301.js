@@ -151,7 +151,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteriaBase":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(mode);
+                    asOnClick_Reset();
                 }
                 break;
         }
@@ -197,27 +197,15 @@ function afOnloadOnce() { // jshint ignore:line
  * 表示初期処理。
  *
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
- * ★共通定義の画面上書き★
- *
- * @param vMode 処理モード（リセット時のみ）
+ * ★共通定義の画面上書きのため、「jshint ignore:line」★
  */
-function asInitialize(vMode) {
-
-    if (vMode) {
-        //入力リセット押下
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        editableForm.reset();
-        aspit.closeLoadingWait();
+function asInitialize() { // jshint ignore:line
+    //初期画面表示制御
+    nextMode = INIRIAL_MODE;
+    if (INIRIAL_MODE === "showRefer") {
+        asOnClick_loadConfirm();
     } else {
-        //初期画面表示制御
-        nextMode = INIRIAL_MODE;
-        if (INIRIAL_MODE === "showRefer") {
-            asOnClick_loadConfirm();
-        } else {
-            asOnClick_loadEditable();
-        }
+        asOnClick_loadEditable();
     }
 }
 
@@ -276,6 +264,14 @@ function asHideMainMessage() {
 //endregion
 
 //region loadEditable用の関数（編集画面）
+
+/**
+ * 入力リセット押下時処理。
+ */
+function asOnClick_Reset() {
+    //フォームコンポーネントの初期化
+    editableForm.reset();
+}
 
 /**
  * loadEditableボタン押下時処理。
@@ -393,11 +389,18 @@ function asOnClick_loadConfirm() {
     }
 
     //検索実行
-    let xForm = null;
-    if (nextMode.match(/('showUpdate'|'showCopy'|'showInsert')/)) {
-        xForm = editableForm;
+    let xForm;
+    switch (nextMode) {
+        case "showInsert":  //TMF300→TMF301（新規登録画面）
+        case "showUpdate":  //参照画面→更新画面
+        case "showCopy":    //参照画面→複写画面
+            xForm = editableForm;
+            break;
+        default:            //その他
+            xForm = null;
+            break;
     }
-    as_loadConfirm(aspit.getFormData(xForm, null, null));
+    as_loadConfirm(aspit.getFormData(xForm));
 }
 
 /**
