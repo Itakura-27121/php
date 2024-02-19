@@ -19,9 +19,33 @@
  * データフォームの要素定義
  *
  * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @property {Object} tenpoNmae
+ * @property {Object} menuCode
+ * @property {Object} menuBunruiKubun
+ * @property {Object} menuCategory_1
+ * @property {Object} menuCategory_2
+ * @property {Object} saleChannel
+ * @property {Object} packingMaterialFee
+ * @property {Object} endDate
+ * @property {Object} reserveDateOld
+ * @property {Object} reserveDateNew
+ * @property {Object} menuNameOld
+ * @property {Object} menuNameNew
+ * @property {Object} menuBumonOld
+ * @property {Object} menuBumonNew
+ * @property {Object} hacchuLeadTimeOld
+ * @property {Object} hacchuLeadTimeNew
+ * @property {Object} baikaOld
+ * @property {Object} baikaNew
+ * @property {Object} genkaAgainCalcTaxKubun
+ * @property {Object} genkaOld
+ * @property {Object} genkaNew
+ * @property {Object} genkaRateOld
+ * @property {Object} genkaRateNew
+ * @property {Object} taxKubunOld
+ * @property {Object} taxKubunNew
+ * @property {Object} taxRateKubunOld
+ * @property {Object} taxRateKubunNew
  */
 
 //DateObj
@@ -42,7 +66,7 @@ let isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
+    if (!$("#resultTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
@@ -62,6 +86,11 @@ function afOnloadOnce() { // jshint ignore:line
                 nextMode = "confirmDelete";
                 //削除確認（コマンドリスト）
                 asOnClick_loadConfirm();
+                break;
+            case "actionEditData":
+                nextMode = "showUpdate";
+                //内容を修正する
+                asOnClick_loadEditable();
                 break;
             case "commandLoadConfirm":
                 //TODO 後で考える「現在の画面のmode」と「押されたボタンに応じて、次の処理に渡すべきmode」
@@ -114,7 +143,11 @@ function afOnloadOnce() { // jshint ignore:line
                 //削除（コマンドリスト）
                 asOnClick_delete();
                 break;
-
+            case "actionConfirmData":
+                //登録内容の確認
+                nextMode = "confirmDate";
+                asOnClick_loadConfirm();
+                break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
@@ -126,16 +159,6 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadEditable").click(function () {
-        asOnClick_loadEditable();
-    });
-    $("#dummy_loadConfirm").click(function () {
-        asOnClick_loadConfirm();
     });
 
 
@@ -311,6 +334,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
             mode = nextMode;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
+            $("#registerSteps").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -343,7 +367,13 @@ function asOnClick_loadConfirm() {
     // }
 
     //検索実行
-    as_loadConfirm(aspit.getFormData(dataForm, null, null));
+    let xForm = null;
+    if (nextMode.match(/('showUpdate'|'showCopy'|'showInsert')/)) {
+        xForm = editableForm;
+    } else if (nextMode !== "showRefer") {
+        xForm = confirmForm;
+    }
+    as_loadConfirm(aspit.getFormData(xForm, null, null));
 }
 
 /**
@@ -352,27 +382,80 @@ function asOnClick_loadConfirm() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadConfirm() {
-    //数量最小値：数値チェック(整数8桁)
-    const $minAmount = $(dataForm.minAmount);
-    if (!aspit.validateNotEmpty($minAmount, "数量最小値")) {
+    // メニューコード：半角英数＋一部記号・14桁・必須
+    const $menuCode = aspit.zenkakuToHankaku($(dataForm.menuCode));
+    if (!aspit.validateNotEmpty($menuCode, "メニューCD")) {
         return false;
     }
-    if (!aspit.validateNumeric($minAmount, "数量最小値", 8)) {
+    if (!aspit.validateStringCode($menuCode, "メニューCD")) {
         return false;
     }
-    //数量最大値：数値チェック(整数8桁)
-    const $maxAmount = $(dataForm.maxAmount);
-    if (!aspit.validateNotEmpty($maxAmount, "数量最大値")) {
+    if (!aspit.validateMaxLength($menuCode, "メニューCD", 14)) {
         return false;
     }
-    if (!aspit.validateNumeric($maxAmount, "数量最大値", 8)) {
+    // 包材代：半角数字・8桁・必須
+    const $packingMaterialFee = $(dataForm.packingMaterialFee);
+    if (!aspit.validateNotEmpty($packingMaterialFee, "包材代")) {
         return false;
     }
-    //数量最小値＆数量最大値：大小チェック
-    if (!aspit.validateCompareNumeric($minAmount, $maxAmount, "数量最小値と数量最大値")) {
+    if (!aspit.validateNumeric($packingMaterialFee, "包材代", 8)) {
         return false;
     }
-    //チェックOK
+    // 終了日：入力されている場合、正しい日付
+    const $endDate = $(dataForm.reserveDate);
+    if (aspit.notEmpty($endDate)) {
+        if (aspit.getDateByPrefix($endDate) === "") {
+            alert("日付の設定が誤っています");
+            return false;
+        }
+    }
+    // 予約日：入力されている場合、正しい日付
+    const $reserveDateOld = $(dataForm.reserveDateOld);
+    if (aspit.notEmpty($reserveDateOld)) {
+        if (aspit.getDateByPrefix($reserveDateOld) === "") {
+            alert("日付の設定が誤っています");
+            return false;
+        }
+    }
+    // メニュー名称：50桁・必須
+    const $menuNameOld = $(dataForm.menuNameOld);
+    if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称")) {
+        return false;
+    }
+    if (!aspit.validateMaxLength($menuNameOld, "メニュー名称", 50)) {
+        return false;
+    }
+    // 発注リードタイム：半角数字・1桁・必須
+    const $hacchuLeadTimeOld = $(dataForm.hacchuLeadTimeOld);
+    if (!aspit.validateNotEmpty($hacchuLeadTimeOld, "発注リードタイム")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($hacchuLeadTimeOld, "発注リードタイム", 1)) {
+        return false;
+    }
+    // 売価：半角数字・1桁・必須
+    const $baikaOld = $(dataForm.baikaOld);
+    if (!aspit.validateNotEmpty($baikaOld, "売価")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($baikaOld, "売価", 8)) {
+        return false;
+    }
+    // 原価：半角数字・8桁・必須
+    const $genkaOld = $(dataForm.genkaOld);
+    if (!aspit.validateNotEmpty($genkaOld, "原価")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($genkaOld, "原価", 8)) {
+        return false;
+    }
+    // 原価率：半角数字・1桁・必須
+    const $genkaRateOld = $(dataForm.genkaRateOld);
+    if (!aspit.validateNotEmpty($genkaRateOld, "原価率")) {
+        return false;
+    }
+
+    // チェックOK
     return true;
 }
 
@@ -386,9 +469,12 @@ function as_loadConfirm(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
+    //完了画面内容を非表示
+    $("#registerSteps, #deleteSteps, #actionConfirmDataArea, #resultTableArea").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
+    $("#messageConfirmArea").addClass("display-none");
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -418,24 +504,25 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             mode = nextMode;
-            //コマンドボタンを表示
+            //コマンドボタン・メッセージ・進歩バーを表示
             switch (mode) {
                 case "showRefer":
                     //TMF300→TMF301（参照画面）
-                    $("#commandShowCopy, #commandConfirmDelete").removeClass("display-none");
+                    $("#commandShowCopy, #commandConfirmDelete,#actionEditDataArea").removeClass("display-none");
+                    asShowMainMessage("修正を行う場合は、以下の「内容を修正する」ボタンを押してください。");
                     break;
                 case "confirmUpdate":
                     //更新画面→確認画面(更新)
-                    $("#commandBackChange, #commandUpdate").removeClass("display-none");
+                    $("#commandBackChange, #commandUpdate,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
                     break;
                 case "confirmInsert":
                 case "confirmCopy":
                     //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
-                    $("#commandBackChange, #commandInsert").removeClass("display-none");
+                    $("#commandBackChange, #commandInsert,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
                     break;
                 case "confirmDelete":
                     //参照画面→確認画面(削除)
-                    $("#commandBack, #commandDelete").removeClass("display-none");
+                    $("#commandBack, #commandDelete, #deleteSteps, #messageTextConfirmDelete").removeClass("display-none");
                     break;
             }
             break;
@@ -474,7 +561,7 @@ function asOnClick_update() {
     isModified_dataForm = false;
 
     //更新実行
-    as_update(aspit.getFormData(dataForm, null, null));
+    as_update(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
@@ -496,7 +583,7 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate, #commandDelete").addClass("display-none");
+    $("#commandUpdate, #commandDelete, #commandBackChange, #commandInsert").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
@@ -510,8 +597,16 @@ function as_update(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            as_loadEditable(aspit.getFormData(null, null, null));
+            mode = nextMode;
+            switch (mode) {
+                case "update":
+                    asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                    break;
+                case "insert":
+                    asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                    break;
+            }
+            $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -548,7 +643,7 @@ function asOnClick_delete() {
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_delete(aspit.getFormData(searchForm, null, null));
+    as_delete(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
@@ -559,11 +654,14 @@ function asOnClick_delete() {
 function as_delete(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+    //コマンドボタンを非表示
+    $("#commandBack, #commandDelete").addClass("display-none");
     //明細Div・メッセージを非表示
+    $("#messageTextConfirmDelete").addClass("display-none");
     $("#resultContainer").empty().hide();
     asHideMainMessage();
+    //データエリアをクリア
+    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_delete"
@@ -575,14 +673,13 @@ function as_delete(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            $("#resultTableArea").removeClass("display-none");
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

@@ -9,22 +9,51 @@
 
 
 /*region index用 */
-#criteriaTable {
+#resultTableArea {
+    padding: 0 20px;
+}
+
+#resultTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
+table.result-table tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
+#resultTable tr td:nth-child(1) {
+    min-width: 120px;
+    width: 120px;
+}
+
+#resultTable tr td:nth-child(2) {
+    width: 400px;
+}
+
+#actionConfirmData {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ea5c52;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
+#messageConfirm {
+    color: black;
 }
 
 /*endregion*/
 
 /*region 入力、確認画面用 */
 
-
+#criteriaAreaEditable,
 #criteriaAreaLoadConfirm {
     padding: 0 20px;
     width: 95%;
