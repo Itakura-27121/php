@@ -41,7 +41,7 @@ use Cake\Http\Response;
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '23.12.1.f';
+    const REVISION = '23.12.1.g';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
