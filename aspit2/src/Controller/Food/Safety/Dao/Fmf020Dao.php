@@ -8330,6 +8330,7 @@ FROM
 WHERE
     [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
     AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
+    AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] > ''
 ORDER BY
     CASE [M_ユーザ].[利用者区分] WHEN 2 THEN 2 WHEN 3 THEN 3 WHEN 4 THEN 3 WHEN 6 THEN 1 ELSE 4 END
 SQL;
@@ -8343,14 +8344,15 @@ SQL;
 
         //送信対象者ごとにメール作成処理を行う
         foreach ($addressList as $record) {
+
+            $nameTo = $record['企業名称'];
             if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
                 //自社内での却下時はログオンユーザIDを当てはめる
-                $nameFrom = 'ﾕｰｻﾞID：'. $this->getAspitSession()->logonUserId();
+                $nameFrom = $this->getAspitSession()->logonUserId();
             } else {
                 //他社の却下時は却下を実行した企業の名称を当てはめる
                 $nameFrom = $this->getAspitSession()->workComName();
             }
-            $nameTo = $record['企業名称'];
             if ($record['承認段階'] === '0') {
                 $title = '【食の安心情報】申請中の商品が却下されました';
             } else {
