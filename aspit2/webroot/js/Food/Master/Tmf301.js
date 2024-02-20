@@ -380,14 +380,8 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    // if (!afValidate_loadConfirm_old()) {
+    // if (!afValidate_loadConfirm()) {
     //     return;
-    // }
-    // let formElements = document.forms.editableForm;
-    // if (!formElements.reserveDateNew.disabled) {
-    //     if (!afValidate_loadConfirm_new()) {
-    //         return;
-    //     }
     // }
 
     //検索実行
@@ -417,11 +411,12 @@ function asOnClick_loadConfirm() {
 }
 
 /**
- * 入力検索条件を検証する。(現情報)
+ * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadConfirm_old() {
+function afValidate_loadConfirm() {
+    //現情報
     // メニューコード：半角英数＋一部記号・14桁・必須
     const $menuCode = $("#menuCode");
     //半角変換
@@ -508,70 +503,64 @@ function afValidate_loadConfirm_old() {
         return false;
     }
 
-    // チェックOK
-    return true;
-}
-
-/**
- * 入力検索条件を検証する。(新情報)
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadConfirm_new() {
-    // 予約日：入力されている場合、正しい日付
-    const $reserveDateNew = $("#reserveDateNew_Y");
-    if ($reserveDateNew === "") {
-        //半角変換
-        aspit.modifyZenkakuToHankaku($reserveDateNew);
-        if (aspit.getDateByPrefix("reserveDateNew") === "") {
-            alert("日付の設定が誤っています");
+    //新情報
+    let formElements = document.forms.editableForm;
+    if (!formElements.reserveDateNew.disabled) {
+        // 予約日：入力されている場合、正しい日付
+        const $reserveDateNew = $("#reserveDateNew_Y");
+        if ($reserveDateNew === "") {
+            //半角変換
+            aspit.modifyZenkakuToHankaku($reserveDateNew);
+            if (aspit.getDateByPrefix("reserveDateNew") === "") {
+                alert("日付の設定が誤っています");
+                return false;
+            }
+        }
+        // メニュー名称：50桁・必須
+        const $menuNameNew = $("#menuNameNew");
+        if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
             return false;
         }
-    }
-    // メニュー名称：50桁・必須
-    const $menuNameNew = $("#menuNameNew");
-    if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
-        return false;
-    }
-    if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
-        return false;
-    }
-    // 発注リードタイム：半角数字・1桁・必須
-    const $hacchuLeadTimeNew = $("#hacchuLeadTimeNew");
-    //半角変換
-    aspit.modifyZenkakuToHankaku($hacchuLeadTimeNew);
-    if (!aspit.validateNotEmpty($hacchuLeadTimeNew, "発注リードタイム")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($hacchuLeadTimeNew, "発注リードタイム", 1)) {
-        return false;
-    }
-    // 売価：半角数字・1桁・必須
-    const $baikaNew = $("#baikaNew");
-    //半角変換
-    aspit.modifyZenkakuToHankaku($baikaNew);
-    if (!aspit.validateNotEmpty($baikaNew, "売価")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($baikaNew, "売価", 8)) {
-        return false;
-    }
-    // 原価：半角数字・8桁・必須
-    const $genkaNew = $("#genkaNew");
-    //半角変換
-    aspit.modifyZenkakuToHankaku($genkaNew);
-    if (!aspit.validateNotEmpty($genkaNew, "原価")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($genkaNew, "原価", 8)) {
-        return false;
-    }
-    // 原価率：半角数字・1桁・必須
-    const $genkaRateNew = $("#genkaRateNew");
-    //半角変換
-    aspit.modifyZenkakuToHankaku($genkaRateNew);
-    if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
-        return false;
+        if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
+            return false;
+        }
+        // 発注リードタイム：半角数字・1桁・必須
+        const $hacchuLeadTimeNew = $("#hacchuLeadTimeNew");
+        //半角変換
+        aspit.modifyZenkakuToHankaku($hacchuLeadTimeNew);
+        if (!aspit.validateNotEmpty($hacchuLeadTimeNew, "発注リードタイム")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($hacchuLeadTimeNew, "発注リードタイム", 1)) {
+            return false;
+        }
+        // 売価：半角数字・1桁・必須
+        const $baikaNew = $("#baikaNew");
+        //半角変換
+        aspit.modifyZenkakuToHankaku($baikaNew);
+        if (!aspit.validateNotEmpty($baikaNew, "売価")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($baikaNew, "売価", 8)) {
+            return false;
+        }
+        // 原価：半角数字・8桁・必須
+        const $genkaNew = $("#genkaNew");
+        //半角変換
+        aspit.modifyZenkakuToHankaku($genkaNew);
+        if (!aspit.validateNotEmpty($genkaNew, "原価")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($genkaNew, "原価", 8)) {
+            return false;
+        }
+        // 原価率：半角数字・1桁・必須
+        const $genkaRateNew = $("#genkaRateNew");
+        //半角変換
+        aspit.modifyZenkakuToHankaku($genkaRateNew);
+        if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
+            return false;
+        }
     }
 
     // チェックOK
