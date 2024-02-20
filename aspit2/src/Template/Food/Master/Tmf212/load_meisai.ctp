@@ -124,7 +124,7 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($isShowChoai ? 0 : 1);
                     <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
                             <?php if (!$isEditableRow || $shokuzaiRule->get('新規登録権限区分') === '1'): ?>
-                                <?php /* 「設定」は表示せず更新対象外とする */ ?>
+                                無
                             <?php else: ?>
                                 <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                     追加
@@ -178,8 +178,8 @@ $groupColspan = ($isUpdateMode ? 13 : 9) - ($isShowChoai ? 0 : 1);
                     </tr>
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
-                            <?php if ($row['設定区分'] === Tmf212Define::SETTING_UNABLE_EDIT): ?>
-                                <?php /* 「設定」は表示せず更新対象外とする */ ?>
+                            <?php if (!$isEditableRow): ?>
+                                有
                             <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
                                 <?= $this->AspitFood->hidden("settingEnabled_$rowPrefix", ['val' => Tmf212Define::SETTING_EXISTS]); ?>
