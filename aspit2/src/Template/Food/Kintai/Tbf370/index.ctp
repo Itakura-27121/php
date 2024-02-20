@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  */
 $minYear = date_create_immutable()->modify('-1 year')->format('Y');
 $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
@@ -95,6 +96,21 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
                     ];
                     ?>
                     <?= $this->AspitFood->radio('approvalFilter', $approvalFilterList, ['val' => ExistsFilter::ALL]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    抽出対象
+                </td>
+                <td class="cell-criteria-field">
+                    <?php
+                    $targetFilterList = [
+                        ExistsFilter::NOT_EXISTS => '自店舗所属の従業員のみ',
+                        ExistsFilter::EXISTS     => '自店舗所属でない従業員のみ',
+                        ExistsFilter::ALL        => '全て',
+                    ];
+                    ?>
+                    <?= $this->AspitFood->radio('targetFilter', $targetFilterList, ['val' => ExistsFilter::ALL]); ?>
                 </td>
             </tr>
         <?php endif; ?>
