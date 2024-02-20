@@ -20,7 +20,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
  * @var array         $previewCriteriaList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
- * @var int           $downloadKeepMonths
+ * @var int           $downloadKeepDays
  * @var int           $limitCount
  * @var int           $previewKeepDays
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
@@ -75,7 +75,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
             //★ダウンロード履歴の領域・ココカラ
             ?>
             <div class="criteria-tab-content" id="criteriaTabContent_download">
-                <div class="table-caption">直近<?= number_format($downloadKeepMonths); ?>か月分を表示&nbsp;最大表示件数50件</div>
+                <div class="table-caption">直近<?= number_format($downloadKeepDays); ?>日分を表示</div>
                 <?php if ($downloadLogList): ?>
                     <table id="downloadTable_loadHistoryLayer" class="detail-table">
                         <thead>

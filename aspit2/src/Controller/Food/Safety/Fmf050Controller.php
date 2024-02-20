@@ -42,8 +42,8 @@ class Fmf050Controller extends BaseAspitSafetyController
     const REVISION = '23.8.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** ダウンロード履歴表示日数　直近2か月分 */
-    const DOWNLOAD_HISTORY_KEEP_MONTH = 2;
+    /** ダウンロード履歴表示日数　直近3日分 */
+    const DOWNLOAD_HISTORY_KEEP_DAY = 3;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
     /** 手動ダウンロード */
@@ -843,7 +843,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $downloadLogList = [];
         $downloadCriteriaList = [];
         $uploadLogList = [];
-        $downloadKeepMonths = Fmf050Controller::DOWNLOAD_HISTORY_KEEP_MONTH;
+        $downloadKeepDays = Fmf050Controller::DOWNLOAD_HISTORY_KEEP_DAY;
         $limitCount = Fmf050Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
@@ -851,10 +851,10 @@ class Fmf050Controller extends BaseAspitSafetyController
         try {
             //・ダウンロードログテーブルのレコード取得
             $this->logger->debug('Fmf050Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($downloadKeepMonths);
+            $downloadLogList = $dao->selectDownloadLog($downloadKeepDays);
             if ($downloadLogList) {
                 $this->logger->debug('Fmf050Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($downloadKeepMonths);
+                $downloadCriteriaList = $dao->selectDownloadCriteria($downloadKeepDays);
             }
 
             //・アップロードログテーブルのレコード取得
@@ -888,7 +888,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepMonths', 'limitCount'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount'));
     }
 
     /**
