@@ -8,6 +8,8 @@
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
 /*global CODE_TMF301_ERROR_REGISTERED_MENU: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -167,6 +169,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    // 終了日
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+    baseDate = aspit.getDateObj("endDate", "終了日");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -303,7 +310,11 @@ function asOnClick_loadEditable() {
             xForm = null;
             break;
     }
-    const xMergeData = [{"name": "mode", "value": nextMode}];
+    const xMergeData = [
+        {"name": "mode", "value": nextMode},
+        {"name": "MIN_YEAR", "value": MIN_YEAR},
+        {"name": "MAX_YEAR", "value": MAX_YEAR},
+    ];
     as_loadEditable(aspit.getFormData(xForm, xMergeData, null));
 }
 
