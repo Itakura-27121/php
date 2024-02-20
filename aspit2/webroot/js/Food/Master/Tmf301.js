@@ -1,10 +1,12 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
+/*global editableForm: false */
 /*global URL_LOAD_EDITABLE: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
-/*global INIRIAL_MODE: false */
+/*global INITIAL_MODE: false */
+/*global INITIAL_MENU_CODE: false */
+/*global INITIAL_GYOTAI_CODE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -18,7 +20,7 @@
 /**
  * データフォームの要素定義
  *
- * @typedef {Object} dataForm
+ * @typedef {Object} editableForm
  * @property {Object} tenpoNmae
  * @property {Object} menuCode
  * @property {Object} menuBunruiKubun
@@ -151,7 +153,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteriaBase":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(mode);
+                    asOnClick_Reset();
                 }
                 break;
         }
@@ -168,9 +170,19 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+
+    //業態セレクト用
+    const gyotaiCriteriaFactory = function () {
+        return {};
+    };
+    dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "", false, []);
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    //業態検索レイヤ
+    aspit.addSearchLayer("gyotai", "#gyotaiLabel", 1, "#gyotai", "code", "name", gyotaiCriteriaFactory);
+
 
     /*--------------------
      * データフォームイベント割り当て
@@ -187,27 +199,15 @@ function afOnloadOnce() { // jshint ignore:line
  * 表示初期処理。
  *
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
- * ★共通定義の画面上書き★
- *
- * @param vMode 処理モード（リセット時のみ）
+ * ★共通定義の画面上書きのため、「jshint ignore:line」★
  */
-function asInitialize(vMode) {
-
-    if (vMode) {
-        //入力リセット押下
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        editableForm.reset();
-        aspit.closeLoadingWait();
+function asInitialize() { // jshint ignore:line
+    //初期画面表示制御
+    nextMode = INITIAL_MODE;
+    if (INITIAL_MODE === "showRefer") {
+        asOnClick_loadConfirm();
     } else {
-        //初期画面表示制御
-        nextMode = INIRIAL_MODE;
-        if (INIRIAL_MODE === "showRefer") {
-            asOnClick_loadConfirm();
-        } else {
-            asOnClick_loadEditable();
-        }
+        asOnClick_loadEditable();
     }
 }
 
@@ -266,6 +266,14 @@ function asHideMainMessage() {
 //endregion
 
 //region loadEditable用の関数（編集画面）
+
+/**
+ * 入力リセット押下時処理。
+ */
+function asOnClick_Reset() {
+    //フォームコンポーネントの初期化
+    editableForm.reset();
+}
 
 /**
  * loadEditableボタン押下時処理。
@@ -372,37 +380,62 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    // if (!afValidate_loadConfirm()) {
+    // if (!afValidate_loadConfirm_old()) {
     //     return;
+    // }
+    // let formElements = document.forms.editableForm;
+    // if (!formElements.reserveDateNew.disabled) {
+    //     if (!afValidate_loadConfirm_new()) {
+    //         return;
+    //     }
     // }
 
     //検索実行
-    let xForm = null;
-    if (nextMode.match(/('showUpdate'|'showCopy'|'showInsert')/)) {
-        xForm = editableForm;
+    let xForm;
+    switch (nextMode) {
+        case "showInsert":  //TMF300→TMF301（新規登録画面）
+        case "showUpdate":  //参照画面→更新画面
+        case "showCopy":    //参照画面→複写画面
+            xForm = editableForm;
+            break;
+        default:            //その他
+            xForm = null;
+            break;
     }
-    as_loadConfirm(aspit.getFormData(xForm, null, null));
+    let xMergeData;
+    switch (nextMode) {
+        case "showRefer":  //TMF300→TMF301（参照画面）
+            xMergeData = [
+                {"name": "menuCode", "value": INITIAL_MENU_CODE},
+                {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE}];
+            break;
+        default:
+            xMergeData = null;
+            break;
+    }
+    as_loadConfirm(aspit.getFormData(xForm, xMergeData));
 }
 
 /**
- * 入力検索条件を検証する。
+ * 入力検索条件を検証する。(現情報)
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadConfirm() {
+function afValidate_loadConfirm_old() {
     // メニューコード：半角英数＋一部記号・14桁・必須
-    const $menuCode = aspit.zenkakuToHankaku($(dataForm.menuCode));
+    const $menuCode = $("#menuCode");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($menuCode);
     if (!aspit.validateNotEmpty($menuCode, "メニューCD")) {
-        return false;
-    }
-    if (!aspit.validateStringCode($menuCode, "メニューCD")) {
         return false;
     }
     if (!aspit.validateMaxLength($menuCode, "メニューCD", 14)) {
         return false;
     }
     // 包材代：半角数字・8桁・必須
-    const $packingMaterialFee = $(dataForm.packingMaterialFee);
+    const $packingMaterialFee = $("#packingMaterialFee");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($packingMaterialFee);
     if (!aspit.validateNotEmpty($packingMaterialFee, "包材代")) {
         return false;
     }
@@ -410,23 +443,27 @@ function afValidate_loadConfirm() {
         return false;
     }
     // 終了日：入力されている場合、正しい日付
-    const $endDate = $(dataForm.reserveDate);
-    if (aspit.notEmpty($endDate)) {
-        if (aspit.getDateByPrefix($endDate) === "") {
+    const $endDate = $("#endDate_Y");
+    if ($endDate === "") {
+        //半角変換
+        aspit.modifyZenkakuToHankaku($endDate);
+        if (aspit.getDateByPrefix("endDate") === "") {
             alert("日付の設定が誤っています");
             return false;
         }
     }
     // 予約日：入力されている場合、正しい日付
-    const $reserveDateOld = $(dataForm.reserveDateOld);
-    if (aspit.notEmpty($reserveDateOld)) {
-        if (aspit.getDateByPrefix($reserveDateOld) === "") {
+    const $reserveDateOld = $("#reserveDateOld_Y");
+    if ($reserveDateOld === "") {
+        //半角変換
+        aspit.modifyZenkakuToHankaku($reserveDateOld);
+        if (aspit.getDateByPrefix("reserveDateOld") === "") {
             alert("日付の設定が誤っています");
             return false;
         }
     }
     // メニュー名称：50桁・必須
-    const $menuNameOld = $(dataForm.menuNameOld);
+    const $menuNameOld = $("#menuNameOld");
     if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称")) {
         return false;
     }
@@ -434,7 +471,9 @@ function afValidate_loadConfirm() {
         return false;
     }
     // 発注リードタイム：半角数字・1桁・必須
-    const $hacchuLeadTimeOld = $(dataForm.hacchuLeadTimeOld);
+    const $hacchuLeadTimeOld = $("#hacchuLeadTimeOld");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($hacchuLeadTimeOld);
     if (!aspit.validateNotEmpty($hacchuLeadTimeOld, "発注リードタイム")) {
         return false;
     }
@@ -442,7 +481,9 @@ function afValidate_loadConfirm() {
         return false;
     }
     // 売価：半角数字・1桁・必須
-    const $baikaOld = $(dataForm.baikaOld);
+    const $baikaOld = $("#baikaOld");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($baikaOld);
     if (!aspit.validateNotEmpty($baikaOld, "売価")) {
         return false;
     }
@@ -450,7 +491,9 @@ function afValidate_loadConfirm() {
         return false;
     }
     // 原価：半角数字・8桁・必須
-    const $genkaOld = $(dataForm.genkaOld);
+    const $genkaOld = $("#genkaOld");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($genkaOld);
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
         return false;
     }
@@ -458,8 +501,76 @@ function afValidate_loadConfirm() {
         return false;
     }
     // 原価率：半角数字・1桁・必須
-    const $genkaRateOld = $(dataForm.genkaRateOld);
+    const $genkaRateOld = $("#genkaRateOld");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($genkaRateOld);
     if (!aspit.validateNotEmpty($genkaRateOld, "原価率")) {
+        return false;
+    }
+
+    // チェックOK
+    return true;
+}
+
+/**
+ * 入力検索条件を検証する。(新情報)
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadConfirm_new() {
+    // 予約日：入力されている場合、正しい日付
+    const $reserveDateNew = $("#reserveDateNew_Y");
+    if ($reserveDateNew === "") {
+        //半角変換
+        aspit.modifyZenkakuToHankaku($reserveDateNew);
+        if (aspit.getDateByPrefix("reserveDateNew") === "") {
+            alert("日付の設定が誤っています");
+            return false;
+        }
+    }
+    // メニュー名称：50桁・必須
+    const $menuNameNew = $("#menuNameNew");
+    if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
+        return false;
+    }
+    if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
+        return false;
+    }
+    // 発注リードタイム：半角数字・1桁・必須
+    const $hacchuLeadTimeNew = $("#hacchuLeadTimeNew");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($hacchuLeadTimeNew);
+    if (!aspit.validateNotEmpty($hacchuLeadTimeNew, "発注リードタイム")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($hacchuLeadTimeNew, "発注リードタイム", 1)) {
+        return false;
+    }
+    // 売価：半角数字・1桁・必須
+    const $baikaNew = $("#baikaNew");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($baikaNew);
+    if (!aspit.validateNotEmpty($baikaNew, "売価")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($baikaNew, "売価", 8)) {
+        return false;
+    }
+    // 原価：半角数字・8桁・必須
+    const $genkaNew = $("#genkaNew");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($genkaNew);
+    if (!aspit.validateNotEmpty($genkaNew, "原価")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($genkaNew, "原価", 8)) {
+        return false;
+    }
+    // 原価率：半角数字・1桁・必須
+    const $genkaRateNew = $("#genkaRateNew");
+    //半角変換
+    aspit.modifyZenkakuToHankaku($genkaRateNew);
+    if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
         return false;
     }
 

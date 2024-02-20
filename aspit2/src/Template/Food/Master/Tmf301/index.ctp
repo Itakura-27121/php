@@ -20,8 +20,6 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var string        $mode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -57,21 +55,16 @@ use App\View\AspitFoodView;
 <? //TODO  h($shoriPhase-isInput() ? 'setting-step-current' : ''),h($shoriPhase-isConfirm() ? 'setting-step-current' : '')を追加 ?>
 <div id="stepsArea">
     <div id="registerSteps" class="display-none flexbox-center">
-    <span id="registerStepsInput"
-          class="setting-step">（１）メニュー情報の入力</span>
+        <span id="registerStepsInput" class="setting-step">（１）メニュー情報の入力</span>
         <span class="setting-step-arrow"></span>
-        <span id="registerStepsConfirm"
-              class="setting-step">（２）入力内容の確認</span>
+        <span id="registerStepsConfirm" class="setting-step">（２）入力内容の確認</span>
         <span class="setting-step-arrow"></span>
-        <span id="registerStepsComplete"
-              class="setting-step">（３）登録完了</span>
+        <span id="registerStepsComplete" class="setting-step">（３）登録完了</span>
     </div>
     <div id="deleteSteps" class="display-none flexbox-center">
-        <span id="deleteStepsConfirm"
-              class="setting-step">（１）食材情報の確認</span>
+        <span id="deleteStepsConfirm" class="setting-step">（１）食材情報の確認</span>
         <span class="setting-step-arrow"></span>
-        <span id="deleteStepsComplete"
-              class="setting-step">（２）削除完了</span>
+        <span id="deleteStepsComplete" class="setting-step">（２）削除完了</span>
     </div>
 </div>
 <div id="messageThinContainer">
@@ -90,52 +83,28 @@ use App\View\AspitFoodView;
     <table id="resultTable" class="result-table">
         <tbody>
         <tr>
-            <td class="criteria-cell-label">
-                業態名称
-            </td>
-            <td id="gyotaiNameResultTable">
-                業態名称
-            </td>
+            <td class="criteria-cell-label">業態名称</td>
+            <td id="gyotaiNameResultTable">業態名称</td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                メニューコード
-            </td>
-            <td id="menuCodeResultTable">
-                メニューコード
-            </td>
+            <td class="criteria-cell-label">メニューコード</td>
+            <td id="menuCodeResultTable">メニューコード</td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                分類設定区分
-            </td>
-            <td id="menuBunruiKubunResultTable">
-                分類設定区分
-            </td>
+            <td class="criteria-cell-label">分類設定区分</td>
+            <td id="menuBunruiKubunResultTable">分類設定区分</td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                メニュー分類1
-            </td>
-            <td id="menuCategory1ResultTable">
-                メニュー分類1
-            </td>
+            <td class="criteria-cell-label">メニュー分類1</td>
+            <td id="menuCategory1ResultTable">メニュー分類1</td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                メニュー分類2
-            </td>
-            <td id="menuCategory2ResultTable">
-                メニュー分類2
-            </td>
+            <td class="criteria-cell-label">メニュー分類2</td>
+            <td id="menuCategory2ResultTable">メニュー分類2</td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                販売チャネル
-            </td>
-            <td id="saleChannelResultTable">
-                販売チャネル
-            </td>
+            <td class="criteria-cell-label">販売チャネル</td>
+            <td id="saleChannelResultTable">販売チャネル</td>
         </tr>
     </table>
 </div>
