@@ -15,7 +15,6 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
-use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -45,85 +44,63 @@ class Tmf576Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region indexメソッド
-
-
-    //endregion
-
-    //region loadEditableメソッド
+    //region SELECT
 
     /**
-     * 画面初期表示に必要な情報を取得する
+     * TODO: 店舗名称を取得する
      *
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException データなし時
-     * @throws AspitArgumentException 異常な引数の時
+     * @returns array 店舗CDと店舗名称のリスト
      */
-    public function selectMasterData(array $requestData): array
+    public function selectTenpoNames(): array
     {
-        $mode = $requestData['mode'];
-
-        switch ($mode) {
-            case "showInsert":
-                return $this->selectMasterDataForShowInsert();
-            case "showRefer":
-                return $this->selectMasterDataForShowRefer($requestData);
-            default:
-                // IDEの警告回避のための処理（到達しない）
-                throw new AspitArgumentException($mode);
-        }
+        return [];
     }
 
     /**
-     * 新規登録画面を表示する際に必要なデータを取得する
+     * TODO: メニュー分類を取得する
+     * TODO: Tmf575Dao の `selectMenuCategory` を移植する？
      *
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException データなし時
+     * @param int $bunruiKubun メニュー分類区分（1：メニュー分類1、2：メニュー分類2）
+     * @returns array メニュー分類CDとメニュー分類名称のリスト
      */
-    private function selectMasterDataForShowInsert(): array
+    public function selectMenuCategories(int $bunruiKubun): array
     {
-        //SQL構築
-        $sql = <<<SQL
-SELECT [M_店舗].[店舗名称]
-      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
-      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
-      ,[M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称]
-  FROM [M_店舗]
-  LEFT JOIN
-       [M_ﾒﾆｭｰ分類]
-    ON [M_ﾒﾆｭｰ分類].[企業CD] = [M_店舗].[企業CD]
-  LEFT JOIN
-       [M_店舗ﾒﾆｭｰ部門]
-    ON [M_店舗ﾒﾆｭｰ部門].[企業CD] = [M_店舗].[企業CD]
- WHERE [M_店舗].[企業CD] = :kigyoCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        //１行の全項目取得
-        return $stmt->selectFirstRow();
+        return [];
     }
 
     /**
-     * 編集画面を表示する際に必要なデータを取得する
+     * TODO: 販売チャネルを取得する
      *
+     * @returns array 販売チャネルCDと販売チャネル名称のリスト
+     */
+    public function selectSalesChannels(): array
+    {
+        return [];
+    }
+
+    /**
+     * TODO: メニュー部門名称を取得する
+     *
+     * @returns array メニュー部門CDとメニュー部門名称のリスト
+     */
+    public function selectMenuBumonNames(): array
+    {
+        return [];
+    }
+
+    /**
+     * 店舗メニューマスタのデータを取得する
+     *
+     * @param array $criteria 取得条件
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
-    private function selectMasterDataForShowRefer(array $requestData): array
+    public function selectTenpoMenuMaster(array $criteria): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT 店舗メニュー.[企業CD]
       ,店舗メニュー.[店舗CD]
-      ,[M_店舗].[店舗名称]
-      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
-      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
-      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
-      ,[M_ﾒﾆｭｰ分類選択].[Key区分]
-      ,[M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称]
       ,店舗メニュー.[ﾒﾆｭｰ部門CD]
       ,店舗メニュー.[ﾒﾆｭｰCD]
       ,店舗メニュー.[ﾒﾆｭｰ名称]
@@ -147,25 +124,6 @@ SELECT 店舗メニュー.[企業CD]
       ,店舗メニュー.[販売チャネルCD]
       ,店舗メニュー.[包材代]
   FROM VM_店舗ﾒﾆｭｰ_項目追加 AS 店舗メニュー
-  LEFT JOIN
-       [M_店舗]
-    ON [M_店舗].[企業CD] = 店舗メニュー.[企業CD]
-   AND [M_店舗].[店舗CD] = 店舗メニュー.[店舗CD]
-  LEFT JOIN
-       [M_ﾒﾆｭｰ分類選択]
-    ON [M_ﾒﾆｭｰ分類選択].[企業CD] = 店舗メニュー.[企業CD]
-   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = 店舗メニュー.[ﾒﾆｭｰCD]
-   AND [M_ﾒﾆｭｰ分類選択].[Key区分] IN (1, 2)
-  LEFT JOIN
-       [M_ﾒﾆｭｰ分類]
-    ON [M_ﾒﾆｭｰ分類].[企業CD]       = 店舗メニュー.[企業CD]
-   AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
-   AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
-  LEFT JOIN
-       [M_店舗ﾒﾆｭｰ部門]
-    ON [M_店舗ﾒﾆｭｰ部門].[企業CD]     = [M_店舗].[企業CD]
-   AND [M_店舗ﾒﾆｭｰ部門].[店舗CD]     = [M_店舗].[店舗CD]
-   AND [M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD] = 店舗メニュー.[ﾒﾆｭｰ部門CD]
  WHERE 店舗メニュー.[企業CD] = :kigyoCode
    AND 店舗メニュー.[店舗CD] = :tenpoCode
    AND 店舗メニュー.[ﾒﾆｭｰCD] = :menuCode
@@ -174,8 +132,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
-        $stmt->bindIntValue('menuCode', $requestData['menuCode']);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
 
         //１行の全項目取得
         return $stmt->selectFirstRow();
