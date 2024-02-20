@@ -77,7 +77,6 @@ $groupColspan = ($isUpdateMode ? 12 : 8) - ($isShowChoai ? 0 : 1);
                     <?php
                     $rowPrefix = $row['行番号'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
-                    $isEditableRow = Tmf212Define::isEditableRow($row['設定区分']);
                     //企業情報が未設定の場合、企業情報を空欄にしたり業者情報との差異判定をする
                     $isExistsKigyo = $isUpdateMode && $row['企業適用開始日'] !== '';
                     //新単価開始日が未設定の場合、新単価を空欄にする
@@ -92,9 +91,7 @@ $groupColspan = ($isUpdateMode ? 12 : 8) - ($isShowChoai ? 0 : 1);
                     <?php /* load_meisai と構成を合わせる */ ?>
                     <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <?php if ($isEditableRow): ?>
-                                無
-                            <?php endif; ?>
+                            無
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
@@ -140,9 +137,7 @@ $groupColspan = ($isUpdateMode ? 12 : 8) - ($isShowChoai ? 0 : 1);
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
-                            <?php if ($isEditableRow): ?>
-                                有
-                            <?php endif; ?>
+                            有
                             <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
