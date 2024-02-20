@@ -3,6 +3,7 @@
  * 「勤怠承認」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  */
 
 /* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
@@ -106,7 +107,10 @@
     text-align: left;
 }
 
-
+#detailTable_loadMeisai tbody tr td.user {
+    width: 130px;
+    white-space: nowrap;
+}
 /*endregion*/
 
 /*region loadLayerDetail用 */
