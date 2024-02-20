@@ -152,7 +152,7 @@ class Tbr390Dao extends BaseKintaiDao
     }
 
     /**
-     * [WB_有休管理表]と[W_抽出条件]の事前削除
+     * [WB_有休管理表]の事前削除
      *
      * @param string $createDateTime [作成日時]
      * @throws AspitDatabaseException DBエラー発生時
