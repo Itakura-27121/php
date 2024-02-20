@@ -1205,10 +1205,16 @@ function as_actionOpenLayerFcTenpoList(vData) {
         , success: function () {
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
+            const resultCode = +$("#resultCode_loadLayerFcTenpoList").val();
+            switch (resultCode) {
+                case CODE_NO_RECORD:
+                    asShowMainMessage_loadLayerFcTenpoList("店舗データが存在しません。");
+                    break;
+            }
         }
         , error: function () {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerFcTenpoList(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
             //処理待ち画像非表示化
@@ -1240,12 +1246,24 @@ function asHideMainMessage_loadLayerFcKanriMasterFcTenpoConfig() {
 }
 
 /**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * ・loadLayerFcTenpoList用
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerFcTenpoList(vMessage) {
+    $("#messageText_loadLayerFcTenpoList").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerFcTenpoList").removeClass("display-none");
+}
+
+/**
  * loadLayerFcKanriMasterFcTenpoConfigリンク押下時処理。
  *
  * @param {object} vObj 押下オブジェクト
  */
 function asOnClick_loadLayerFcKanriMasterFcTenpoConfig(vObj) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerFcKanriMaster();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1274,7 +1292,7 @@ function as_loadLayerFcKanriMasterFcTenpoConfig(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerFcKanriMaster();
     $("#layerLevel3Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1849,7 +1867,7 @@ function asOnClick_updateFcKanriMasterFcTenpoConfig() {
 function as_updateFcKanriMasterFcTenpoConfig(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    asHideMainMessage_loadLayerFcKanriMaster();
+    asHideMainMessage_loadLayerFcKanriMasterFcTenpoConfig();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateFcKanriMasterFcTenpoConfig"
@@ -2051,7 +2069,7 @@ function asOnClick_deleteFcKanriMasterFcTenpoConfig() {
 function as_deleteFcKanriMasterFcTenpoConfig(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    asHideMainMessage_loadLayerFcKanriMaster();
+    asHideMainMessage_loadLayerFcKanriMasterFcTenpoConfig();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteFcKanriMasterFcTenpoConfig"

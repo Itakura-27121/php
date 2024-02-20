@@ -23,6 +23,13 @@ use App\View\AspitFoodView;
             閉じる
         </div>
     </div>
+    <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
+    <div id="messageContainer_loadLayerFcTenpoList" class="display-none">
+        <div class="flexbox-center">
+            <span id="messageText_loadLayerFcTenpoList" class="notice-message"></span>
+        </div>
+    </div>
+
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcTenpoList', 'type' => 'post']); ?>
