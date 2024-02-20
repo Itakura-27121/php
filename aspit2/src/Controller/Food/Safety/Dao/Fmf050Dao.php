@@ -3101,11 +3101,11 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] の取得処理（ダウンロード実行履歴の取得）。
      *
-     * @param int $keepDays 表示日数
+     * @param int $keepMonths 表示月数
      * @return array [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadLog(int $keepDays): array
+    public function selectDownloadLog(int $keepMonths): array
     {
         //SQL構築
         //出力履歴の件数が大量にある場合、メモリ不足でエラーが発生するため最大50件とする
@@ -3125,7 +3125,7 @@ SELECT TOP 50
    ,[出力ﾌｧｲﾙ名]
    ,[保存先ﾌｧｲﾙﾊﾟｽ]
 FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH (NOLOCK)
-WHERE [作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+WHERE [作成日時] >= CONVERT(VARCHAR, DATEADD(MONTH, -1 * :keepMonths, GETDATE()), 111)
   AND [ComType] = :workUserType
   AND [ComCD] = :workComCode
   AND ([BrcCD] = :workBrcCode OR [実行ﾕｰｻﾞID] = 'fmp080')
@@ -3138,7 +3138,7 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindIntValue('keepMonths', $keepMonths);
         if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT) {
             $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         }
@@ -3152,11 +3152,11 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] の取得処理（ダウンロード実行履歴の検索条件の取得）。
      *
-     * @param int $keepDays 表示日数
+     * @param int $keepMonths 表示月数
      * @return array ３次元配列（ [ 処理ID =>[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]の２次元配列 ] という構造）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadCriteria(int $keepDays): array
+    public function selectDownloadCriteria(int $keepMonths): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -3169,7 +3169,7 @@ SELECT
  WHERE EXISTS
 (SELECT * FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH(NOLOCK)
  WHERE [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ID] = [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報].[処理ID]
- AND [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[作成日時] >= CONVERT(VARCHAR, DATEADD(MONTH, -1 * :keepMonths, GETDATE()), 111)
  AND [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[ComType] = :logonUserType
  AND [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[ComCD] = :workComCode
  AND [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[BrcCD] = :workBrcCode
@@ -3184,7 +3184,7 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindIntValue('keepMonths', $keepMonths);
         if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
         }

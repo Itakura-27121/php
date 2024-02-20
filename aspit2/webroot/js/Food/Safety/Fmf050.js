@@ -13,6 +13,7 @@
 /*global URL_WAIT_UPLOAD: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global URL_LOAD_DOWNLOAD_LAYER: false */
+/*global URL_DELETE_DOWNLOAD_HISTORY: false */
 /*global WORK_USER_TYPE: false */
 /*global WORK_KIGYO_CODE: false */
 /*global SHIIRE_MIN_YEAR: false */
@@ -687,6 +688,15 @@ function afOnloadOnce() { // jshint ignore:line
 
     $(document).on("click", ".download-file", function () {
         asDownloadFile(this);
+    });
+
+    //自動ダウンロードキャンセルボタン押下時処理
+    $(document).on("click", ".DLCancel-button", function () {
+        const xMergeData = [
+            {"name": "shoriId", "value": $(this).data("number")}
+        ];
+        const xData = aspit.getFormData(null, xMergeData, null)
+        as_deleteDownloadHistory(xData);
     });
 
     return true;
@@ -2405,8 +2415,9 @@ function asOnClick_loadHistoryLayer() {
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {string} open         初期表示タブ
  * @param {bool}   isProcessing 処理中フラグ
+ * @param {bool}   isCanceling  自動ダウンロードキャンセルボタン押下後フラグ
  */
-function as_loadHistoryLayer(vData, open, isProcessing) {
+function as_loadHistoryLayer(vData, open, isProcessing, isCanceling = false) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -2420,7 +2431,7 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
         , data: vData
         , success: () => {
             const resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
-            initialize_loadHistoryLayer(resultCode, open, isProcessing);
+            initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling);
         }
         , error: () => {
             //Ajaxエラー
@@ -2440,8 +2451,9 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  * @param {numeric} resultCode   結果コード
  * @param {string}  open         初期表示タブ
  * @param {bool}    isProcessing 処理中フラグ
+ * @param {bool}    isCanceling  自動ダウンロードキャンセルボタン押下後フラグ
  */
-function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
+function initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling) {
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -2457,6 +2469,12 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
             } else {
                 $progressMessage.empty().addClass("display-none");
             }
+            if (isCanceling) {
+                $progressMessage.html(aspit.lfToBr("自動ダウンロードをキャンセルしました。"));
+                $progressMessage.removeClass("display-none");
+                $progressMessage.addClass("notice-message");
+            }
+
             aspit.openLayer(xLayerLevel);
             //初期表示タブを指定
             asSwitch_loadHistoryLayer_tab(open);
@@ -2564,6 +2582,35 @@ function as_loadDownloadLayer(vData) {
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
             asControlDownloadPattern();
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 自動ダウンロードキャンセル処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteDownloadHistory(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteDownloadHistory"
+        , url: URL_DELETE_DOWNLOAD_HISTORY
+        , data: vData
+        , success: json => {
+            const isCanceling = json.result - 0 > 0;
+            //履歴レイヤを表示
+            as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", false, isCanceling);
         }
         , error: () => {
             //Ajaxエラー
