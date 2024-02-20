@@ -145,8 +145,10 @@ span.attention-label {
 }
 
 /*個別請求ヘッダ部*/
-#theadEachSeikyuSetting td:not(:nth-child(1)) {
+#theadEachSeikyuSetting td:not(:nth-child(1)),
+#theadEachSeikyuSettingFcTenpoConfig td:not(:nth-child(1)) {
     text-align: center;
+    white-space: nowrap;
 }
 
 /*FC管理マスタ 個別請求_店舗設定レイヤ　ヘッダ行*/
