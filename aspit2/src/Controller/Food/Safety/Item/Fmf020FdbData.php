@@ -467,7 +467,7 @@ class Fmf020FdbData
         $data = $this->getData($column['numberKey']);
         //空で必須項目の場合、リストの先頭を返す
         if (empty($data)) {
-            if ($column['必須項目'] === '1') {
+            if ($column['必須区分'] === '1') {
                 $keys = array_keys($this->getCodeList($column));
                 if (count($keys) > 0) {
                     $data = array_keys($this->getCodeList($column))[0];
@@ -714,7 +714,7 @@ class Fmf020FdbData
     public function getCodeList(array $column): array
     {
         //必須項目でない場合、空欄あり
-        if ($column['必須項目'] !== '1') {
+        if ($column['必須区分'] !== '1') {
             $list = ['' => ''];
         } else {
             $list = [];

@@ -934,7 +934,8 @@ SELECT
 ,[表示用項目名]
 ,[要素]
 ,[型区分]
-,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[必須区分] = 1 OR EXISTS (
+,[必須区分]
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1 OR EXISTS (
     SELECT *
     FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
     WHERE [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
