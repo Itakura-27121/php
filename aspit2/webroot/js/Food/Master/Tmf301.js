@@ -7,7 +7,7 @@
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
-
+/*global CODE_TMF301_ERROR_REGISTERED_MENU: false */
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -387,12 +387,12 @@ function asOnClick_loadConfirm() {
     //検索実行
     let xForm;
     switch (nextMode) {
-        case "showInsert":  //TMF300→TMF301（新規登録画面）
-        case "showUpdate":  //参照画面→更新画面
-        case "showCopy":    //参照画面→複写画面
+        case "confirmInsert":  //新規登録画面→参照画面
+        case "confirmUpdate":  //更新画面→参照画面
+        case "confirmCopy":    //複写画面→参照画面
             xForm = editableForm;
             break;
-        default:            //その他
+        default:               //その他
             xForm = null;
             break;
     }
@@ -401,10 +401,11 @@ function asOnClick_loadConfirm() {
         case "showRefer":  //TMF300→TMF301（参照画面）
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
-                {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE}];
+                {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
+                {"name": "mode", "value": nextMode}];
             break;
         default:
-            xMergeData = null;
+            xMergeData = [{"name": "mode", "value": nextMode}];
             break;
     }
     as_loadConfirm(aspit.getFormData(xForm, xMergeData));
@@ -609,6 +610,7 @@ function as_loadConfirm(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
+    let xMenuCode = $("#menuCode").val();
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             mode = nextMode;
@@ -636,6 +638,10 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_TMF301_ERROR_REGISTERED_MENU:
+            asShowMainMessage("メニューコード「" + xMenuCode + "」は、他のユーザーにより登録済みです。");
+            $("#commandBack").removeClass("display-none");
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
