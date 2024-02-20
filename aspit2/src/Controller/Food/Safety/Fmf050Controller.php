@@ -42,8 +42,8 @@ class Fmf050Controller extends BaseAspitSafetyController
     const REVISION = '23.8.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** ダウンロード履歴表示日数　直近3日分 */
-    const DOWNLOAD_HISTORY_KEEP_DAY = 3;
+    /** ダウンロード履歴表示日数　直近3日 */
+    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
     /** 手動ダウンロード */
@@ -843,7 +843,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $downloadLogList = [];
         $downloadCriteriaList = [];
         $uploadLogList = [];
-        $downloadKeepDays = Fmf050Controller::DOWNLOAD_HISTORY_KEEP_DAY;
+        $downloadKeepDays = Fmf050Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Fmf050Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
