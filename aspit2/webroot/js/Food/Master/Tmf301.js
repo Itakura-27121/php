@@ -4,7 +4,9 @@
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
-/*global INIRIAL_MODE: false */
+/*global INITIAL_MODE: false */
+/*global INITIAL_MENU_CODE: false */
+/*global INITIAL_GYOTAI_CODE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -201,8 +203,8 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //初期画面表示制御
-    nextMode = INIRIAL_MODE;
-    if (INIRIAL_MODE === "showRefer") {
+    nextMode = INITIAL_MODE;
+    if (INITIAL_MODE === "showRefer") {
         asOnClick_loadConfirm();
     } else {
         asOnClick_loadEditable();
@@ -378,15 +380,15 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadConfirm_old()) {
-        return;
-    }
-    let formElements = document.forms.editableForm;
-    if (!formElements.reserveDateNew.disabled) {
-        if (!afValidate_loadConfirm_new()) {
-            return;
-        }
-    }
+    // if (!afValidate_loadConfirm_old()) {
+    //     return;
+    // }
+    // let formElements = document.forms.editableForm;
+    // if (!formElements.reserveDateNew.disabled) {
+    //     if (!afValidate_loadConfirm_new()) {
+    //         return;
+    //     }
+    // }
 
     //検索実行
     let xForm;
@@ -400,7 +402,18 @@ function asOnClick_loadConfirm() {
             xForm = null;
             break;
     }
-    as_loadConfirm(aspit.getFormData(xForm));
+    let xMergeData;
+    switch (nextMode) {
+        case "showRefer":  //TMF300→TMF301（参照画面）
+            xMergeData = [
+                {"name": "menuCode", "value": INITIAL_MENU_CODE},
+                {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE}];
+            break;
+        default:
+            xMergeData = null;
+            break;
+    }
+    as_loadConfirm(aspit.getFormData(xForm, xMergeData));
 }
 
 /**

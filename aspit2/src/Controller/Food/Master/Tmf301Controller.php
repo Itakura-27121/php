@@ -61,18 +61,6 @@ class Tmf301Controller extends BaseAspitMasterController
     const REVISION = '24.1.31';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -89,18 +77,13 @@ class Tmf301Controller extends BaseAspitMasterController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        //PCのみ
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
+        //URL直アクセスしてもエラーにならない
+        $this->AspitAuth->disableAuthorizeValidator();
+        //ポップアップ画面のため、$this->setIsPopup()を常に呼び出す
+        $this->setIsPopup();
     }
 
 
@@ -117,46 +100,28 @@ class Tmf301Controller extends BaseAspitMasterController
         $this->logger->operation('メニュー詳細初期表示画面初期表示');
         $this->logger->debug('Tmf301Controller->index：メニュー詳細初期表示画面初期表示');
 
-        /*--------------------------------------------------------------------------------
-         * ■ 引継値の取得
-         *--------------------------------------------------------------------------------*/
-        $requestData = $this->request->getData();
-        $requestData += [
-            'mode' => '',
-        ];
-
-        if (!in_array($requestData['mode'], ['showRefer', 'showInsert'])) {
-            $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
-        }
-
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = 'メニューマスタ詳細';
+            parent::initializeForIndexPage(13080, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
-            $dao = new Tmf301Dao($this);
+            /*--------------------------------------------------------------------------------
+             * ■ 引継値の取得
+             *--------------------------------------------------------------------------------*/
+            $requestData = $this->request->getData();
+            $requestData += [
+                'mode'       => '',
+                'menuCode'   => '',
+                'gyotaiCode' => '',
+            ];
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            if (!in_array($requestData['mode'], ['showRefer', 'showInsert'])) {
+                $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
+                return;
             }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -164,14 +129,12 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
-            $this->addJsStringParameter('INIRIAL_MODE', $requestData['mode']);
+            $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
+            if ($requestData['mode'] === "showRefer") {
+                $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
+                $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
+            }
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-
-            //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf301Controller->index：メニュー詳細初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
