@@ -965,12 +965,20 @@ class Fmf050Controller extends BaseAspitSafetyController
         $dao = new Fmf050Dao($this);
         $requestData = $this->request->getData();
         $requestData += ['shoriId' => '0'];
+        $tableName = self::getTableList();
+        $rowCount = 0;
 
-        $rowCount = $dao->deleteDownloadLogTables($requestData['shoriId']);
-        $result = $rowCount > 0 ? '1' : '0';
+        try {
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $tableName) {
+                return $dao->deleteDownloadLogRecord($requestData['shoriId'], $tableName);
+            }, $dao->getConnectionNo());
+        } catch (AspitException $e)  {
+            $this->logger->error('Fmf050Controller->deleteDownloadHistory：自動ダウンロードキャンセル処理', $e);
+        }
 
         //・画面固有View変数の初期化
-        $this->set(compact('result'));
+        $this->set(compact('rowCount'));
     }
 
 

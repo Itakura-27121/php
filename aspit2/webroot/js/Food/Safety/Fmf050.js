@@ -2598,6 +2598,7 @@ function as_loadDownloadLayer(vData) {
  * 自動ダウンロードキャンセル処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @property {Object} rowCount
  */
 function as_deleteDownloadHistory(vData) {
     //処理待ち画像表示
@@ -2608,7 +2609,7 @@ function as_deleteDownloadHistory(vData) {
         , url: URL_DELETE_DOWNLOAD_HISTORY
         , data: vData
         , success: json => {
-            const isCanceling = json.result - 0 > 0;
+            const isCanceling = json.rowCount - 0 > 0;
             //履歴レイヤを表示
             as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", false, isCanceling);
         }

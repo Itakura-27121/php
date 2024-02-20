@@ -2792,6 +2792,83 @@ SQL;
     }
 
     /**
+     * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]と[WM_FDB商品情報出力条件_○○] の削除処理。
+     *
+     * @param string    $shoriId       処理ID
+     * @param array     $tableNameList 削除テーブル名
+     * @return int 削除行数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteDownloadLogRecord(string $shoriId, array $tableNameList): int
+    {
+        $rowCount = 0;
+
+        //・削除対象レコードの[AspitID]と[作成日時]の取得
+        //SQL構築
+        $sql = <<< SQL
+SELECT
+    [AspitID]
+    , [作成日時]
+FROM
+    [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH (NOLOCK)
+WHERE
+    [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+
+        //１行の全項目取得用
+        try {
+            $record = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //データ無し
+            return 0;
+        }
+
+        //・[WM_FDB商品情報出力条件_○○]の削除
+        foreach ($tableNameList as $tableName) {
+            //SQL構築
+            $sql = <<<SQL
+DELETE FROM [WM_FDB商品情報出力条件]
+WHERE
+    [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+SQL;
+            $sql = str_replace('WM_FDB商品情報出力条件', $tableName, $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $record['作成日時']);
+            $stmt->bindStrValue('aspitId', $record['AspitID']);
+            //SQL実行
+            $rowCount += $stmt->executeSql();
+        }
+
+        //・[L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]の削除
+        //SQL構築
+        $sql = 'DELETE FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WHERE [処理ID] = :shoriId';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        //SQL実行
+        $rowCount += $stmt->executeSql();
+
+        //・[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]の削除
+        //SQL構築
+        $sql = 'DELETE FROM [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] WHERE [処理ID] = :shoriId';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        //SQL実行
+        $rowCount += $stmt->executeSql();
+
+        return $rowCount;
+    }
+
+    /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] の削除処理。
      *
      * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
