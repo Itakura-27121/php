@@ -15,7 +15,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
-use App\Common\Exception\AspitDatabaseArgumentException;
+use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -53,17 +53,37 @@ class Tmf576Dao extends BaseAspitFoodDao
     //region loadEditableメソッド
 
     /**
-     * @throws AspitDatabaseUnexpectedException レコードが0件だった時
-     * @throws AspitDatabaseArgumentException   引数にint型以外が渡された時
-     * @throws AspitDatabaseException           DBエラー発生時
+     * 画面初期表示に必要な情報を取得する
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     * @throws AspitArgumentException 異常な引数の時
      */
-    public function selectSettingList(array $requestData): array
+    public function selectMasterData(array $requestData): array
     {
         $mode = $requestData['mode'];
 
-        if ($mode === "showInsert") {
-            //SQL構築
-            $sql = <<<SQL
+        switch ($mode) {
+            case "showInsert":
+                return $this->selectMasterDataForShowInsert();
+            case "showRefer":
+                return $this->selectMasterDataForShowRefer($requestData);
+            default:
+                // IDEの警告回避のための処理（到達しない）
+                throw new AspitArgumentException($mode);
+        }
+    }
+
+    /**
+     * 新規登録画面を表示する際に必要なデータを取得する
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     */
+    private function selectMasterDataForShowInsert(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
 SELECT [M_店舗].[店舗名称]
       ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
       ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
@@ -77,9 +97,25 @@ SELECT [M_店舗].[店舗名称]
     ON [M_店舗ﾒﾆｭｰ部門].[企業CD] = [M_店舗].[企業CD]
  WHERE [M_店舗].[企業CD] = :kigyoCode
 SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        //１行の全項目取得
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * 編集画面を表示する際に必要なデータを取得する
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     */
+    private function selectMasterDataForShowRefer(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
 SELECT 店舗メニュー.[企業CD]
       ,店舗メニュー.[店舗CD]
       ,[M_店舗].[店舗名称]
@@ -134,21 +170,15 @@ SELECT 店舗メニュー.[企業CD]
    AND 店舗メニュー.[店舗CD] = :tenpoCode
    AND 店舗メニュー.[ﾒﾆｭｰCD] = :menuCode
 SQL;
-        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($mode === "showRefer") {
-            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
-            $stmt->bindIntValue('menuCode', $requestData['menuCode']);
-        }
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('menuCode', $requestData['menuCode']);
 
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        //１行の全項目取得
+        return $stmt->selectFirstRow();
     }
 
     //endregion
@@ -1573,5 +1603,5 @@ SQL;
         $filePath = $fileInfo['エラーファイルパス'];
         return [$fileName, $filePath];
     }
-//endregion
+    //endregion
 }
