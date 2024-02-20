@@ -284,10 +284,6 @@ function asOnClick_loadEditable() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadEditable()) {
-        return;
-    }
     if (isModified_dataForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -296,17 +292,19 @@ function asOnClick_loadEditable() {
     isModified_dataForm = false;
 
     //検索実行
-    as_loadEditable(aspit.getFormData(null, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadEditable() {
-    //チェックOK
-    return true;
+    let xForm;
+    switch (nextMode) {
+        case "showInsert":  //TMF300→TMF301（新規登録画面）
+        case "showUpdate":  //参照画面→更新画面
+        case "showCopy":    //参照画面→複写画面
+            xForm = confirmForm;
+            break;
+        default:               //その他
+            xForm = null;
+            break;
+    }
+    const xMergeData = [{"name": "mode", "value": nextMode}];
+    as_loadEditable(aspit.getFormData(xForm, xMergeData, null));
 }
 
 /**
@@ -610,7 +608,7 @@ function as_loadConfirm(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
-    let xMenuCode = $("#menuCode").val();
+    const xMenuCode = $("#menuCode").val();
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             mode = nextMode;

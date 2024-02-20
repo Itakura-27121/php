@@ -10,6 +10,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $settingList
+ * @var array         $menuCategoryList_1
+ * @var array         $menuCategoryList_2
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -68,8 +70,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('menuCategory_1', [1, 11, 111], ['class' => 'width-select', 'multiple' => true, 'value' => 0]) ?>
+                        <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1, ['class' => 'width-select', 'multiple' => true, 'value' => 0]) ?>
                     </div>
                 </td>
             </tr>
@@ -79,8 +80,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('menuCategory_2', [2, 22, 222], ['class' => 'width-select', 'multiple' => true, 'value' => 0]) ?>
+                        <?= $this->AspitFood->select('menuCategory_2', $menuCategoryList_2, ['class' => 'width-select', 'multiple' => true, 'value' => 0]) ?>
                     </div>
                 </td>
             </tr>
