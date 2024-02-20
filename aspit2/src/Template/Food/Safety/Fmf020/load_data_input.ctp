@@ -79,7 +79,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                 //・年月日
                 return $this->AspitFood->nengappi($inputName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataAsDate($column), [
                     'unlimitedYear' => true,
-                    'prependBlank'  => $column['必須区分'] !== '1',
+                    'prependBlank'  => true,
                     'data-name'     => $column['表示用項目名'], //カレンダータイトルに使用
                 ]);
             } elseif ($fdbData->isExistCodeList($column)) {
