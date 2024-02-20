@@ -241,6 +241,7 @@ class Tbr390Controller extends BaseAspitKintaiController
                     $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
                     $dao->insertWConditionByCriteria($requestData, $configurePdfData);
                 } else {
+                    //TODO : ワークに処理対象従業員が居ない場合でもプレビューログテーブルに登録が必要なので後で対処
                     $resultCode = CODE_NO_RECORD;
                 }
             }
