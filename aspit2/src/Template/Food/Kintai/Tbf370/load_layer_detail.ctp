@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var array         $actualResultList
  * @var array         $applyDataList
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  */
 ?>
 
@@ -38,29 +39,29 @@ use App\View\AspitFoodView;
             <table id="summaryTable_loadLayerDetail" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="datetime">申請日時</td>
-                    <td class="status">ステータス</td>
                     <td class="date">日付</td>
+                    <td class="status">ステータス</td>
                     <td class="name">氏名</td>
                     <td class="kubun">区分</td>
+                    <td class="datetime">申請日時</td>
                 </tr>
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="datetime">
-                        <?= h($summary['申請日時']) ?>
+                    <td class="date">
+                        <?= h($summary['年月日']) ?>
                     </td>
                     <td class="status">
                         <?= h($summary['承認ステータス名称']) ?>
-                    </td>
-                    <td class="date">
-                        <?= h($summary['年月日']) ?>
                     </td>
                     <td class="name">
                         <?= h($summary['氏名']) ?>
                     </td>
                     <td class="kubun">
                         <?= h($summary['従業員区分名称']) ?>
+                    </td>
+                    <td class="datetime">
+                        <?= h($summary['申請日時']) ?>
                     </td>
                 </tr>
                 </tbody>

@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  */
 ?>
 
@@ -25,31 +26,26 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="datetime">申請日時</td>
-                <td class="status">ステータス</td>
-                <td class="datetime">承認・却下日時</td>
                 <td class="date">日付</td>
+                <td class="status">ステータス</td>
                 <td class="code">従業員コード</td>
                 <td class="name">氏名</td>
                 <td class="kubun">区分</td>
                 <td class="name">店舗名</td>
                 <td class="name">部署名</td>
+                <td class="datetime">申請日時</td>
+                <td class="datetime">承認・却下日時</td>
+                <td class="user">承認・却下ユーザ</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $row): ?>
                 <tr>
-                    <td class="datetime">
-                        <?= h($row['申請日時']) ?>
+                    <td class="date">
+                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['年月日']) ?></span>
                     </td>
                     <td class="status">
                         <?= h($row['承認ステータス名称']) ?>
-                    </td>
-                    <td class="datetime">
-                        <?= h($row['承認却下日時']) ?>
-                    </td>
-                    <td class="date">
-                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['年月日']) ?></span>
                     </td>
                     <td class="code">
                         <?= h($row['表示用社員CD']) ?>
@@ -65,6 +61,15 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="name">
                         <?= h($row['部署名称']) ?>
+                    </td>
+                    <td class="datetime">
+                        <?= h($row['申請日時']) ?>
+                    </td>
+                    <td class="datetime">
+                        <?= h($row['承認却下日時']) ?>
+                    </td>
+                    <td class="user">
+                        <?= h($row['承認却下ユーザID']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

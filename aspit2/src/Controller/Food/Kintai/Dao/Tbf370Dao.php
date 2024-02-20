@@ -296,11 +296,6 @@ INSERT INTO [WTB_勤怠承認] (
  INNER JOIN [M_部署] WITH(NOLOCK)
  ON [M_部署].[企業CD] = [M_社員].[企業CD]
  AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
- LEFT JOIN [B_応援実績申請F] WITH(NOLOCK)
- ON [B_勤怠実績申請F].[企業CD] = [B_応援実績申請F].[企業CD]
- AND [B_勤怠実績申請F].[年月日] = [B_応援実績申請F].[年月日]
- AND [B_勤怠実績申請F].[社員CD] = [B_応援実績申請F].[社員CD]
- AND [B_勤怠実績申請F].[申請日時] = [B_応援実績申請F].[申請日時]
  WHERE EXISTS (
 SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 所属店舗
  WHERE 所属店舗.企業CD = [M_店舗].[企業CD]
@@ -342,22 +337,6 @@ SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)
 PARTS;
         }
 
-        //--------------------
-        // 抽出対象
-        //--------------------
-        //自店舗所属でない従業員のみを選択の場合
-        if ($criteria['targetFilter'] === ExistsFilter::EXISTS) {
-            $sql .= <<<'PARTS'
-AND [B_応援実績申請F].[企業CD] IS NOT NULL
-AND EXISTS (
-SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)
- WHERE [M_勤怠申請承認設定].[企業CD] = [M_社員].[企業CD]
- AND [M_勤怠申請承認設定].[社員CD] = [M_社員].[社員CD]
- AND [M_勤怠申請承認設定].[店舗承認フラグ] = 1
-)
-
-PARTS;
-        }
 
         //--------------------
         // ステータス
@@ -394,20 +373,50 @@ PARTS;
                         break;
                     //抽出対象：自店舗所属でない従業員のみを選択の場合
                     case ExistsFilter::EXISTS:
-                        $sqlPartsList[] = "([M_店舗].[企業CD] = :kigyoCode_t$suffix AND [B_応援実績申請F].[店舗CD] = :ouenTenpoCode_t$suffix)";
+                        $sqlPartsList[] = "
+                        ([M_店舗].[企業CD] = :kigyoCode_t$suffix
+                            AND EXISTS(
+                                SELECT * FROM [B_応援実績申請F] WITH(NOLOCK)
+                                 WHERE [B_勤怠実績申請F].[企業CD] = [B_応援実績申請F].[企業CD]
+                                 AND [B_勤怠実績申請F].[年月日] = [B_応援実績申請F].[年月日]
+                                 AND [B_勤怠実績申請F].[社員CD] = [B_応援実績申請F].[社員CD]
+                                 AND [B_勤怠実績申請F].[申請日時] = [B_応援実績申請F].[申請日時]
+                                 AND [B_応援実績申請F].[店舗CD] = :ouenTenpoCode_t$suffix
+                            )
+                            AND EXISTS (
+                                SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)
+                                 WHERE [M_勤怠申請承認設定].[企業CD] = [M_社員].[企業CD]
+                                 AND [M_勤怠申請承認設定].[社員CD] = [M_社員].[社員CD]
+                                 AND [M_勤怠申請承認設定].[店舗承認フラグ] = 1
+                            )
+                        )";
                         $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
                         $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
                         break;
                     //抽出対象：全てを選択の場合
                     case ExistsFilter::ALL:
-                        $sqlPartsList[] = "([M_店舗].[企業CD] = :kigyoCode_t$suffix
-                        AND ([M_店舗].[店舗CD] = :tenpoCode_t$suffix OR ([B_応援実績申請F].[店舗CD] = :ouenTenpoCode_t$suffix
-                        AND EXISTS (
-                        SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)
-                         WHERE [M_勤怠申請承認設定].[企業CD] = [M_社員].[企業CD]
-                         AND [M_勤怠申請承認設定].[社員CD] = [M_社員].[社員CD]
-                         AND [M_勤怠申請承認設定].[店舗承認フラグ] = 1
-                        ))))";
+                        $sqlPartsList[] = "
+                        ([M_店舗].[企業CD] = :kigyoCode_t$suffix
+                            AND (
+                                [M_店舗].[店舗CD] = :tenpoCode_t$suffix
+                                OR (
+                                    EXISTS(
+                                        SELECT * FROM [B_応援実績申請F] WITH(NOLOCK)
+                                         WHERE [B_勤怠実績申請F].[企業CD] = [B_応援実績申請F].[企業CD]
+                                         AND [B_勤怠実績申請F].[年月日] = [B_応援実績申請F].[年月日]
+                                         AND [B_勤怠実績申請F].[社員CD] = [B_応援実績申請F].[社員CD]
+                                         AND [B_勤怠実績申請F].[申請日時] = [B_応援実績申請F].[申請日時]
+                                         AND [B_応援実績申請F].[店舗CD] = :ouenTenpoCode_t$suffix
+                                    )
+                                    AND EXISTS (
+                                        SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)
+                                         WHERE [M_勤怠申請承認設定].[企業CD] = [M_社員].[企業CD]
+                                         AND [M_勤怠申請承認設定].[社員CD] = [M_社員].[社員CD]
+                                         AND [M_勤怠申請承認設定].[店舗承認フラグ] = 1
+                                    )
+                                )
+                            )
+                        )";
                         $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
                         $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
                         $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
