@@ -2412,12 +2412,13 @@ function asOnClick_loadHistoryLayer() {
 /**
  * 履歴レイヤ表示処理。
  *
- * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
- * @param {bool}   isCanceling  自動ダウンロードキャンセルボタン押下後フラグ
+ * @param {object} vData            送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string} open             初期表示タブ
+ * @param {bool}   isProcessing     処理中フラグ
+ * @param {bool}   isCanceling      自動ダウンロードキャンセルボタン押下後フラグ
+ * @param {bool}   isCancelError    自動ダウンロードキャンセルエラー発生フラグ
  */
-function as_loadHistoryLayer(vData, open, isProcessing, isCanceling = false) {
+function as_loadHistoryLayer(vData, open, isProcessing, isCanceling = false, isCancelError = false) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -2431,7 +2432,7 @@ function as_loadHistoryLayer(vData, open, isProcessing, isCanceling = false) {
         , data: vData
         , success: () => {
             const resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
-            initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling);
+            initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling, isCancelError);
         }
         , error: () => {
             //Ajaxエラー
@@ -2448,12 +2449,13 @@ function as_loadHistoryLayer(vData, open, isProcessing, isCanceling = false) {
 /**
  * 履歴レイヤの初期化処理。
  *
- * @param {numeric} resultCode   結果コード
- * @param {string}  open         初期表示タブ
- * @param {bool}    isProcessing 処理中フラグ
- * @param {bool}    isCanceling  自動ダウンロードキャンセルボタン押下後フラグ
+ * @param {numeric} resultCode      結果コード
+ * @param {string}  open            初期表示タブ
+ * @param {bool}    isProcessing    処理中フラグ
+ * @param {bool}    isCanceling     自動ダウンロードキャンセルボタン押下後フラグ
+ * @param {bool}    isCancelError   自動ダウンロードキャンセルエラー発生フラグ
  */
-function initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling) {
+function initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling, isCancelError) {
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -2470,7 +2472,13 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing, isCanceling
                 $progressMessage.empty().addClass("display-none");
             }
             if (isCanceling) {
-                $progressMessage.html(aspit.lfToBr("自動ダウンロードをキャンセルしました。"));
+                if (isCancelError) {
+                    $progressMessage.html(aspit.lfToBr("他ユーザからの更新があったため更新できませんでした。\n" +
+                        "「ダウンロード／アップロード履歴」を再度開いてください。"
+                    ));
+                } else {
+                    $progressMessage.html(aspit.lfToBr("自動ダウンロードをキャンセルしました。"));
+                }
                 $progressMessage.removeClass("display-none");
                 $progressMessage.addClass("notice-message");
             }
@@ -2609,9 +2617,9 @@ function as_deleteDownloadHistory(vData) {
         , url: URL_DELETE_DOWNLOAD_HISTORY
         , data: vData
         , success: json => {
-            const isCanceling = json.rowCount - 0 > 0;
+            const isCancelError = json.rowCount - 0 === 0;
             //履歴レイヤを表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", false, isCanceling);
+            as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", false, true, isCancelError);
         }
         , error: () => {
             //Ajaxエラー

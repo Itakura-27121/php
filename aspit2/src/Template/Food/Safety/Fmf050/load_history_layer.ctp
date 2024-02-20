@@ -123,9 +123,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
                                     <?php if ($downloadLog['出力形式'] === Fmf050Controller::DOWNLOAD_AUTO &&
-                                        $downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::BEGIN &&
-                                        ($downloadLog['実行ﾕｰｻﾞID'] === $this->getAspitSession()->logonUserId() ||
-                                        $this->getAspitSession()->logonUserType() === UserType::ASPIT)): ?>
+                                        $downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::BEGIN): ?>
                                         <div class="DLCancel-button text-button input-button normal-color-button"
                                              data-number="<?= h($downloadLog["処理ID"]) ?>">キャンセル</div>
                                     <?php else: ?>
