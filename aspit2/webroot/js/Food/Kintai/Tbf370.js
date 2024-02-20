@@ -13,6 +13,7 @@
  * 「勤怠承認」画面用JavaScriptファイル
  *
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  */
 
 /**
@@ -21,6 +22,7 @@
  * @property {Object} status_unapproved 未承認
  * @property {Object} status_approved 承認済
  * @property {Object} status_rejected 却下
+ * @property {Object} targetFilter 抽出対象
  * @property {Object} targetRangeKubun 検索条件
  * @property {Object} targetDateRange 対象期間
  *
@@ -219,6 +221,7 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.targetFilter).val([aspit.loadCookie("targetFilter", "9")]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeTargetDateRange();
@@ -373,6 +376,7 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("targetFilter", $(searchForm.targetFilter).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
