@@ -140,7 +140,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         $batchId = '';
 
         try {
-            //・ワークに処理対象従業員を登録
+            //・ワークに処理対象従業員を登録（※[TMP_店舗別勤怠基本]のレコード作成も行う）
             $this->logger->debug('Tbr390Controller->kickExeCreateWork：[WB_有休管理表]へワークデータ登録');
             $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
 
@@ -241,6 +241,7 @@ class Tbr390Controller extends BaseAspitKintaiController
                     $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
                     $dao->insertWConditionByCriteria($requestData, $configurePdfData);
                 } else {
+                    //TODO : ワークに処理対象従業員が居ない場合でもプレビューログテーブルに登録が必要なので後で対処
                     $resultCode = CODE_NO_RECORD;
                 }
             }

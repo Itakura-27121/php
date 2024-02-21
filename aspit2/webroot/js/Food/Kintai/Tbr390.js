@@ -575,7 +575,7 @@ function asOnClick_preview() {
 }
 
 /**
- * ワーク生成用Exe起動処理。
+ * preview用Exe起動処理。
  *
  * @param {[{name:string, value:*}]} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -592,6 +592,7 @@ function as_kickExePreview(vData) {
         data: vData,
         success: (json) => {
             //正常系処理
+            //TODO : preview用Exe起動の後処理について、後で要修正
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //履歴レイヤを表示
                 as_loadHistoryLayer(aspit.getFormData(), true);
