@@ -33,6 +33,7 @@ use Cake\Network\Exception\NotFoundException;
  *
  * @category Controller
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ *           Rev 24.2.13   V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
  */
 class Fmf240Controller extends BaseAspitSafetyController
 {
@@ -746,7 +747,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 //商品情報承認実行ログに保存
                 return $dao->insertShoninLogTables($requestData);
             });
-            
+
             //バッチ起動
             //商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;

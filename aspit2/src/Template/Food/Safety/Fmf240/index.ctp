@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @var string        $requestType
  *
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ *           Rev 24.2.13   V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
  */
 
 ?>
@@ -143,7 +144,7 @@ use App\View\AspitFoodView;
                 <td class="cell-criteria-field" colspan="3">
                     <div id="shoninStatus">
                         <?= $this->AspitFood->radio('shoninStatus',
-                            [1 => '承認済', 0 => '全件'],
+                            [1 => '承認済', 0 => '全件', 9 => '却下'],
                             ['val' => $searchFormData['shoninStatus']]); ?>
                     </div>
                 </td>
