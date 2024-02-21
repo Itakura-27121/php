@@ -141,7 +141,11 @@ SQL;
          1 as 個別設定
         ,M_FDB商品情報通知設定.通知方法_メール通知
         ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
-        ,M_FDB商品情報通知設定.未確認商品通知期間
+        , CASE
+            WHEN M_FDB商品情報通知設定.未確認商品通知期間 > 0
+                THEN CAST(M_FDB商品情報通知設定.未確認商品通知期間 AS VARCHAR)
+            ELSE ''
+            END AS 未確認商品通知期間
         ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
         ,M_FDB商品情報通知設定.必須項目未登録商品通知
         FROM M_FDB商品情報通知設定 WITH(NOLOCK)
@@ -165,7 +169,7 @@ SQL;
                 '個別設定'                  => 0,
                 '通知方法_メール通知'         => 0,
                 '通知方法_登録依頼に追加'      => 0,
-                '未確認商品通知期間'          => 0,
+                '未確認商品通知期間'          => '',
                 'メニュー関連付け商品変更通知'  => 0,
                 '必須項目未登録商品通知'       => 0,
             ];
@@ -323,7 +327,8 @@ SQL;
         $stmt->bindStrValue('settingCategory', $settingCategory);
         $stmt->bindStrValue('emailNotification', $updateInfo['emailNotification' . $tagName]);
         $stmt->bindStrValue('addToRegistrationRequest', $updateInfo['addToRegistrationRequest' . $tagName]);
-        $stmt->bindStrValue('unconfirmedShohinNotificationPeriod', $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
+        $stmt->bindIntValue('unconfirmedShohinNotificationPeriod',
+            $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName] === '' ? 0 : $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
         $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);
         $stmt->bindStrValue('unregisteredShohinNotification', $updateInfo['unregisteredShohinNotification' . $tagName]);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());

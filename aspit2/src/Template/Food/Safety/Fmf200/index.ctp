@@ -207,15 +207,8 @@ use App\View\AspitFoodView;
                     更新・確認が行われていないことを通知する期間
                 </td>
                 <td>
-                    <?php $options = array_reduce(range(0, 12), function ($carry, $value) {
-                        if ($value > 0) {
-                            $carry[$value] = sprintf('%02dヵ月', $value);
-                        } else {
-                            $carry[$value] = '通知しない';
-                        }
-                        return $carry;
-                    }, []); ?>
-                    <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodAllShohinInfo', $options, ['val' => $shohinInfoMasterTabAllShohinInfo['未確認商品通知期間']]); ?>
+                    <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodAllShohinInfo', 3,
+                        ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabAllShohinInfo['未確認商品通知期間']]); ?> 日
                 </td>
             </tr>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
@@ -272,8 +265,8 @@ use App\View\AspitFoodView;
                     更新・確認が行われていないことを通知する期間
                 </td>
                 <td>
-
-                    <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo', $options, ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品通知期間']]); ?>
+                    <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo', 3,
+                        ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品通知期間']]); ?> 日
                 </td>
             </tr>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
@@ -331,7 +324,8 @@ use App\View\AspitFoodView;
                         更新・確認が行われていないことを通知する期間
                     </td>
                     <td>
-                        <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo', $options, ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['未確認商品通知期間']]); ?>
+                        <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo', 3,
+                            ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['未確認商品通知期間']]); ?> 日
                     </td>
                 </tr>
                 <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
@@ -390,7 +384,8 @@ use App\View\AspitFoodView;
                     更新・確認が行われていないことを通知する期間
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo', $options, ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['未確認商品通知期間']]); ?>
+                    <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo', 3,
+                        ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['未確認商品通知期間']]); ?> 日
                 </td>
             </tr>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
