@@ -38,8 +38,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                        'tenpoCode'    => '店舗CD',
+     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用'
+     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -58,8 +59,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                        'tenpoCode'    => '店舗CD',
+     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
+     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -90,8 +92,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                               'tenpoCode'    => '店舗CD',
+     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
+     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -124,8 +127,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                               'tenpoCode'    => '店舗CD',
+     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
+     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'
      *                               ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -137,8 +141,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
 
         //条件のデフォルト値をマージ
         $criteria += [
-            'tenpoMenuFlg' => 0,
-            'tenpoCode'    => 0,
+            'tenpoCode'    => '0',
+            'isSafety'     => '0',
+            'tenpoMenuFlg' => '0'
         ];
 
         //利用可否確認
@@ -150,6 +155,30 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
                 //他（管理者・仕入先・メーカー）はサポート無し
                 throw new AspitUnexpectedException();
         }
+
+        if ($criteria['isSafety'] === '0') {
+            //通常機能で使用
+            //TODO:未実装のため例外として処理する
+            throw new AspitUnexpectedException();
+        } else {
+            //食の安心機能(FMR060)で使用
+            $stmt = $this->selectSafetyMenuBumon($criteria);
+        }
+
+        return $stmt;
+    }
+
+    /**
+     * 食の安心機能(FMR060)用のメニュー部門の取得処理。
+     *
+     * @param array $criteria 検索条件
+     *
+     * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSafetyMenuBumon(array $criteria): AspitStatement {
+
+        $aspitSession = $this->getAspitSession();
 
         //店舗絞込が無い場合のSQL構築
         $sql_1 = <<<SQL
@@ -219,8 +248,8 @@ SQL;
             $stmt = $this->prepare($sql_1);
             $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         } else {
-            $sql_2 = str_replace("SELECT 1 AS [企業CD], 1 AS [店舗CD], 1 AS [業態CD]", $this->createSubQuery("1"), $sql_2);
-            $sql_2 = str_replace("SELECT 2 AS [企業CD], 2 AS [店舗CD], 2 AS [業態CD]", $this->createSubQuery("2"), $sql_2);
+            $sql_2 = str_replace("SELECT 1 AS [企業CD], 1 AS [店舗CD], 1 AS [業態CD]", $this->createSafetySubQuery("1"), $sql_2);
+            $sql_2 = str_replace("SELECT 2 AS [企業CD], 2 AS [店舗CD], 2 AS [業態CD]", $this->createSafetySubQuery("2"), $sql_2);
             //プリペアドステートメント
             $stmt = $this->prepare($sql_2);
             $stmt->bindIntValue('kigyoCode_sub_1', $aspitSession->workComCode());
@@ -246,12 +275,12 @@ SQL;
     }
 
     /**
-     * サブクエリの作成処理。
+     * 食の安心機能(FMR060)メニュー部門取得用のサブクエリの作成処理。
      *
      * @param string $suffix
      * @return string サブクエリ
      */
-    private function createSubQuery(string $suffix): string {
+    private function createSafetySubQuery(string $suffix): string {
 
         $sql = <<<SQL
 SELECT
@@ -271,11 +300,7 @@ WHERE
     AND (
         CASE
             WHEN [M_店舗詳細].[aspitﾃﾞｰﾀ終了日付] <> '9999/99/99'
-                THEN CONVERT(
-                VARCHAR
-                , DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[aspitﾃﾞｰﾀ終了日付])
-                , 111
-            )
+                THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[aspitﾃﾞｰﾀ終了日付]), 111)
             ELSE '9999/99/99'
             END
     ) >= :baseDate
@@ -285,14 +310,7 @@ GROUP BY
     , [M_店舗].[店舗名称]
     , [M_店舗].[業態CD]
 SQL;
-        if ($suffix === '1') {
-            $sql = str_replace("baseDate", "baseDate_1", $sql);
-            $sql = str_replace("kigyoCode_sub", "kigyoCode_sub_1", $sql);
-        } else {
-            $sql = str_replace("baseDate", "baseDate_2", $sql);
-            $sql = str_replace("kigyoCode_sub", "kigyoCode_sub_2", $sql);
-        }
-
-        return $sql;
+        $sql = str_replace("baseDate", "baseDate_". $suffix, $sql);
+        return str_replace("kigyoCode_sub", "kigyoCode_sub_". $suffix, $sql);
     }
 }

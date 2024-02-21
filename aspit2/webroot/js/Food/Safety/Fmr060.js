@@ -155,6 +155,7 @@ function afOnloadOnce() { // jshint ignore:line
         return {
             "tenpoCode": tenpoCode,
             "tenpoMenuFlg": tenpoMenuFlg,
+            "isSafety" : "1"
         };
     };
     dfd_menuBumon = aspit.createSelectboxDeferred("menuBumon", "#menuBumon", "code", "name", menuBumonCriteriaFactory, true ,"0", [{
