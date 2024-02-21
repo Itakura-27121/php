@@ -280,6 +280,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      */
     protected function getSelectedKigyoSubQuery_shiiresaki(string $kigyoTenpo, string $tenpoKubun, string $baseDate, string $prefix, array $option): string
     {
+        $workBrcCode = $this->getAspitSession()->workBrcCode();
+
         //条件のデフォルト値をマージ
         $option += [
             'maintenanceOnly'  => 0,
@@ -287,7 +289,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
-            $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
+            $option['eigyoshoCode'] = $workBrcCode;
         }
 
         //・SQL構築
@@ -358,10 +360,22 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
+                    if ($workBrcCode > 0) {
+                        if ($option['eigyoshoCode'] == $workBrcCode) {
+                            // 営業所ユーザ かつ ログオン営業所と同じ営業所を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所ユーザ かつ ログオン営業所と異なる営業所または営業所未設定を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1)";
+                        }
                     } else {
-                        $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        if ($option['eigyoshoCode'] > 0) {
+                            // 営業所無しユーザ かつ 営業所指定あり
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所無しユーザ かつ 営業所未設定を指定
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        }
                     }
                 }
                 break;
@@ -382,10 +396,22 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
+                    if ($workBrcCode > 0) {
+                        if ($option['eigyoshoCode'] == $workBrcCode) {
+                            // 営業所ユーザ かつ ログオン営業所と同じ営業所を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所ユーザ かつ ログオン営業所と異なる営業所または営業所未設定を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1)";
+                        }
                     } else {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        if ($option['eigyoshoCode'] > 0) {
+                            // 営業所無しユーザ かつ 営業所指定あり
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所無しユーザ かつ 営業所未設定を指定
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        }
                     }
                 }
                 break;
@@ -610,19 +636,19 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     /**
      * getSelectedKigyoSubQuery_shiiresaki()用のパラメータバインド処理。
      *
-     * @param AspitStatement $stmt        プリペアドステートメントクラス。
-     * @param string         $kigyoTenpo  企業店舗選択。
-     * @param string         $baseDate    閉店基点日(yyyy/MM/dd)。
-     * @param string         $prefix      パラメータプレフィックス。getSelectedKigyoSubQuery_shiiresaki()と同じ値を設定する事。
-     * @param string         $workComCode 仕入先CD
-     * @param string         $workBrcCode 営業所CD（0:営業所未設定、9999:全ての営業所）
-     * @param array          $option      追加オプション。現在有効なのは、以下の通り。
+     * @param AspitStatement $stmt         プリペアドステートメントクラス。
+     * @param string         $kigyoTenpo   企業店舗選択。
+     * @param string         $baseDate     閉店基点日(yyyy/MM/dd)。
+     * @param string         $prefix       パラメータプレフィックス。getSelectedKigyoSubQuery_shiiresaki()と同じ値を設定する事。
+     * @param string         $workComCode  仕入先CD
+     * @param string         $eigyoshoCode 指定営業所CD（0:営業所未設定、9999:全ての営業所）
+     * @param array          $option       追加オプション。現在有効なのは、以下の通り。
      *                                    [
      *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
      *                                    ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
-    protected function bindSelectedKigyoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $workBrcCode, array $option = []): void
+    protected function bindSelectedKigyoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $eigyoshoCode, array $option = []): void
     {
         //条件のデフォルト値をマージ
         $option += [
@@ -640,8 +666,15 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO:
                 case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI:
                     $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
-                    if ($workBrcCode > 0 && $workBrcCode <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                        $stmt->bindIntValue("${prefix}workBrcCode_1", $workBrcCode);
+                    if ($eigyoshoCode <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                        $workBrcCode = $this->getAspitSession()->workBrcCode();
+                        if ($workBrcCode > 0 && $eigyoshoCode == $workBrcCode) {
+                            // 営業所ユーザ かつ 作業営業所と同じ営業所を指定
+                            $stmt->bindIntValue("${prefix}eigyoshoCode", $eigyoshoCode);
+                        } else if ($workBrcCode == 0 && $eigyoshoCode > 0) {
+                            // 営業所無しユーザ かつ 営業所指定あり
+                            $stmt->bindIntValue("${prefix}eigyoshoCode", $eigyoshoCode);
+                        }
                     }
                     break;
             }
@@ -937,6 +970,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      */
     protected function getSelectedTenpoSubQuery_shiiresaki(string $kigyoTenpo, string $tenpoKubun, string $baseDate, string $prefix, array $option): string
     {
+        $workBrcCode = $this->getAspitSession()->workBrcCode();
+
         //条件のデフォルト値をマージ
         $option += [
             'maintenanceOnly'  => 0,
@@ -944,7 +979,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
-            $option['eigyoshoCode'] = $this->info->getAspitSession()->workBrcCode();
+            $option['eigyoshoCode'] = $workBrcCode;
         }
 
         //・SQL構築
@@ -1006,10 +1041,22 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
+                    if ($workBrcCode > 0) {
+                        if ($option['eigyoshoCode'] == $workBrcCode) {
+                            // 営業所ユーザ かつ ログオン営業所と同じ営業所を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所ユーザ かつ ログオン営業所と異なる営業所または営業所未設定を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1)";
+                        }
                     } else {
-                        $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        if ($option['eigyoshoCode'] > 0) {
+                            // 営業所無しユーザ かつ 営業所指定あり
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所無しユーザ かつ 営業所未設定を指定
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        }
                     }
                 }
                 break;
@@ -1028,10 +1075,22 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
                 if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
-                    if ($option['eigyoshoCode'] > 0) {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1)";
+                    if ($workBrcCode > 0) {
+                        if ($option['eigyoshoCode'] == $workBrcCode) {
+                            // 営業所ユーザ かつ ログオン営業所と同じ営業所を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所ユーザ かつ ログオン営業所と異なる営業所または営業所未設定を指定
+                            $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1)";
+                        }
                     } else {
-                        $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        if ($option['eigyoshoCode'] > 0) {
+                            // 営業所無しユーザ かつ 営業所指定あり
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode)";
+                        } else {
+                            // 営業所無しユーザ かつ 営業所未設定を指定
+                            $sql .= " AND ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR [M_仕入先営業所設定].[営業所CD] IS NULL)";
+                        }
                     }
                 }
                 break;
