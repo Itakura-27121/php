@@ -50,7 +50,7 @@ class Tmf490Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.10.03';
+    const REVISION = '24.2.21';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約２４万件） */

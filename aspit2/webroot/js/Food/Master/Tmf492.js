@@ -56,10 +56,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandBackToIndex":
                 //検索画面に戻る
                 if (afConfirmForPageClosing()) {
-                    if (isChoai) {
-                        toTmf490Form.querySelector("input[name='isChoai']").value = "1";
-                        toTmf490Form.action = "/aspit2/food/master/tmf490?isChoai=1";
-                    }
                     toTmf490Form.submit();
                 }
                 break;
@@ -76,10 +72,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandConfigureDownloadOutputItem":
                 //ダウンロード出力項目設定
                 if (afConfirmForPageClosing()) {
-                    if (isChoai) {
-                        toTmf492Form.querySelector("input[name='isChoai']").value = "1";
-                        toTmf492Form.action = "/aspit2/food/master/tmf492?isChoai=1";
-                    }
                     toTmf492Form.submit();
                 }
                 break;
