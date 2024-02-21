@@ -10,7 +10,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $settingList
+ * @var array         $menuData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
                     業態名称
                 </td>
                 <td colspan="2">
-                    <?= h($settingList['gyotaiName']) ?>
+                    <?= h($menuData['gyotaiName']) ?>
                 </td>
             </tr>
             <tr>
@@ -51,7 +51,7 @@ use App\View\AspitFoodView;
                     メニューコード
                 </td>
                 <td colspan="2">
-                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['menuCode']) : h($requestData['menuCode']) ?>
+                    <?= h($menuData['menuCode']) ?>
                 </td>
             </tr>
             <tr>
@@ -59,7 +59,7 @@ use App\View\AspitFoodView;
                     分類設定区分
                 </td>
                 <td colspan="2">
-                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['menuBunruiKubun']) : h($requestData['menuBunruiKubun']) ?>
+                    <?= h($menuData['menuBunruiKubun']) ?>
                 </td>
             </tr>
             <tr>
@@ -67,10 +67,11 @@ use App\View\AspitFoodView;
                     メニュー分類1
                 </td>
                 <td colspan="2">
-                    <?php foreach (in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? $settingList['menuCategory_1'] : $requestData['menuCategory_1'] as $name => $value): ?>
-                        <?= h($value) ?>
-                        <br>
-                    <?php endforeach; ?>
+                    <ul>
+                        <?php foreach ($menuData['menuCategory_1'] as $name => $value): ?>
+                            <li><?= h($value) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
                 </td>
             </tr>
             <tr>
@@ -78,10 +79,11 @@ use App\View\AspitFoodView;
                     メニュー分類2
                 </td>
                 <td colspan="2">
-                    <?php foreach (in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? $settingList['menuCategory_2'] : $requestData['menuCategory_2'] as $name => $value): ?>
-                        <?= h($value) ?>
-                        <br>
-                    <?php endforeach; ?>
+                    <ul>
+                        <?php foreach ($menuData['menuCategory_2'] as $name => $value): ?>
+                            <li><?= h($value) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
                 </td>
             </tr>
             <tr>
@@ -89,7 +91,7 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['saleChannel']) : h($requestData['saleChannel']) ?>
+                    <?= h($menuData['saleChannel']) ?>
                 </td>
             </tr>
             <tr>
@@ -97,7 +99,7 @@ use App\View\AspitFoodView;
                     包材代
                 </td>
                 <td colspan="2">
-                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['packingMaterialFee']) : h($requestData['packingMaterialFee']) ?>
+                    <?= h($menuData['packingMaterialFee']) ?>
                 </td>
             </tr>
             <tr>
@@ -105,7 +107,7 @@ use App\View\AspitFoodView;
                     終了日
                 </td>
                 <td colspan="2">
-                    終了日
+                    <?= h($menuData['endDate']) ?>
                 </td>
             </tr>
             <tr>
@@ -123,10 +125,10 @@ use App\View\AspitFoodView;
                     予約日
                 </td>
                 <td>
-                    予約日(現）
+                    <?= h($menuData['reserveDateOld']) ?>
                 </td>
                 <td>
-                    予約日(新）
+                    <?= h($menuData['reserveDateNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -134,10 +136,10 @@ use App\View\AspitFoodView;
                     メニュー名称
                 </td>
                 <td>
-                    メニュー名称（現）
+                    <?= h($menuData['menuNameOld']) ?>
                 </td>
                 <td>
-                    メニュー名称（新）
+                    <?= h($menuData['menuNameNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -145,10 +147,10 @@ use App\View\AspitFoodView;
                     メニュー部門名称
                 </td>
                 <td>
-                    メニュー部門名称（現）
+                    <?= h($menuData['menuBumonOld']) ?>
                 </td>
                 <td>
-                    メニュー部門名称（新）
+                    <?= h($menuData['menuBumonNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -156,10 +158,10 @@ use App\View\AspitFoodView;
                     発注リードタイム
                 </td>
                 <td>
-                    発注リードタイム（現）
+                    <?= h($menuData['hacchuLeadTimeOld']) ?>
                 </td>
                 <td>
-                    発注リードタイム（新）
+                    <?= h($menuData['hacchuLeadTimeNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -167,10 +169,10 @@ use App\View\AspitFoodView;
                     売価
                 </td>
                 <td>
-                    売価（現）
+                    <?= h($menuData['baikaOld']) ?>
                 </td>
                 <td>
-                    売価（新）
+                    <?= h($menuData['baikaNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -178,10 +180,10 @@ use App\View\AspitFoodView;
                     原価
                 </td>
                 <td>
-                    原価（現）
+                    <?= h($menuData['genkaOld']) ?>
                 </td>
                 <td>
-                    原価（新）
+                    <?= h($menuData['genkaNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -189,10 +191,10 @@ use App\View\AspitFoodView;
                     原価率
                 </td>
                 <td>
-                    原価率（現）
+                    <?= h($menuData['genkaRateOld']) ?>
                 </td>
                 <td>
-                    原価率（新）
+                    <?= h($menuData['genkaRateNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -200,10 +202,10 @@ use App\View\AspitFoodView;
                     ABC区分
                 </td>
                 <td>
-                    ABC区分（現）
+                    <?= h($menuData['abcKubunOld']) ?>
                 </td>
                 <td>
-                    ABC区分（新）
+                    <?= h($menuData['abcKubunNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -211,10 +213,10 @@ use App\View\AspitFoodView;
                     消費税区分
                 </td>
                 <td>
-                    消費税区分（現）
+                    <?= h($menuData['taxKubunOld']) ?>
                 </td>
                 <td>
-                    消費税区分（新）
+                    <?= h($menuData['taxKubunNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -222,10 +224,10 @@ use App\View\AspitFoodView;
                     消費税率区分
                 </td>
                 <td>
-                    消費税率区分（現）
+                    <?= h($menuData['taxRateKubunOld']) ?>
                 </td>
                 <td>
-                    消費税率区分（新）
+                    <?= h($menuData['taxRateKubunNew']) ?>
                 </td>
             </tr>
             </tbody>

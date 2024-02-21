@@ -125,13 +125,18 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
 
+            //・最大年・最小年を取得
+            $minYear = DateTimeUtility::MIN_YEAR;
+            $maxYear = DateTimeUtility::MAX_YEAR;
+
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_EDITABLE', 'tmf301', 'loadEditable');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
             $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', CODE_TMF301_ERROR_REGISTERED_MENU);
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
@@ -152,18 +157,34 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function loadEditable()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('編集画面HTML読み込み処理');
         $this->logger->debug('Tmf301Controller->loadEditable：編集画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'mode' => '',
+        ];
         $dao = new Tmf301Dao($this);
 
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-            if ($settingList) {
+            //M_メニューのデータ取得
+            //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
+            //$menuData = $dao->selectMenuData($requestData);
+            $menuData = [
+                'メニューコード'      => 'メニューコード_loadEditable',
+                '分類設定区分' => 2,
+                'メニュー分類1'    => [1 => '11', 2 => '22'],
+                'MIN_YEAR'     => $requestData['MIN_YEAR'],
+                'MAX_YEAR'     => $requestData['MAX_YEAR'],
+            ];
+            if ($menuData) {
+                // メニュー分類1の取得
+                $menuCategoryList_1 = [0 => '全てのメニュー分類1', 1 => '11', 2 => '22'];
+                //$menuCategoryList_1 += $dao->selectMenuCategory(1);
+                // メニュー分類2の取得
+                $menuCategoryList_2 = [0 => '全てのメニュー分類2'];
+                //$menuCategoryList_2 += $dao->selectMenuCategory(2);
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -174,8 +195,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategoryList_2'));
     }
 
     /**
@@ -191,41 +211,29 @@ class Tmf301Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'mode'               => '',
-            'menuCode'           => '',
-            'gyotaiCode'         => '',
-            'menuBunruiKubun'    => '',
-            'menuCategory_1'     => [],
-            'menuCategory_2'     => [],
-            'saleChannel'        => '',
-            'packingMaterialFee' => '',
+            'mode'       => '',
+            'menuCode'   => '',
+            'gyotaiCode' => '',
         ];
         $dao = new Tmf301Dao($this);
 
         try {
-            //・設定リストの取得
-            //M_メニュー一覧取得
+            //M_メニューのデータ取得
             //TODO:Dao製造後コメントアウト外す
-            //$settingList = $dao->selectMenuList($requestData);
-            //TODO:gyotaiName,menuCategory_1,packingMaterialFeeはダミー値
-            $settingList = [
-                'gyotaiName'         => '業態１',
-                'menuCode'           => '',
-                'menuBunruiKubun'    => '',
-                'menuCategory_1'     => [1, 111, 11111],
-                'menuCategory_2'     => [],
-                'saleChannel'        => '',
-                'packingMaterialFee' => '包材代２',
+            //$menuData = $dao->selectMenuData($requestData);
+            $menuData = [
+                'gyotaiName'     => '業態１',
+                'menuCategory_1' => [1, 111, 11111],
             ];
             if (in_array($requestData['mode'], ['showRefer', 'confirmDelete'])) {
-                if ($settingList) {
+                if ($menuData) {
                     $resultCode = CODE_SUCCESSFUL;
                 } else {
                     $resultCode = CODE_NO_RECORD;
                 }
             } else {
                 //「次へ」ボタン押下による参照画面表示に場合、データがあるとNG
-                if ($settingList) {
+                if ($menuData) {
                     //TODO:重複についてのメッセージに変える
                     //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
                     $resultCode = CODE_SUCCESSFUL;
@@ -234,7 +242,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 }
             }
             //・画面固有View変数の初期化
-            $this->set(compact('resultCode', 'requestData', 'settingList'));
+            $this->set(compact('resultCode', 'requestData', 'menuData'));
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

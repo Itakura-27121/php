@@ -8,6 +8,8 @@
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
 /*global CODE_TMF301_ERROR_REGISTERED_MENU: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -167,6 +169,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    // 終了日
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+    baseDate = aspit.getDateObj("endDate", "終了日");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -284,10 +291,6 @@ function asOnClick_loadEditable() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadEditable()) {
-        return;
-    }
     if (isModified_dataForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -296,17 +299,22 @@ function asOnClick_loadEditable() {
     isModified_dataForm = false;
 
     //検索実行
-    as_loadEditable(aspit.getFormData(null, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadEditable() {
-    //チェックOK
-    return true;
+    let xForm;
+    switch (nextMode) {
+        case "showUpdate":  //参照画面→更新画面
+        case "showCopy":    //参照画面→複写画面
+            xForm = confirmForm;
+            break;
+        default:               //その他
+            xForm = null;
+            break;
+    }
+    const xMergeData = [
+        {"name": "mode", "value": nextMode},
+        {"name": "MIN_YEAR", "value": MIN_YEAR},
+        {"name": "MAX_YEAR", "value": MAX_YEAR},
+    ];
+    as_loadEditable(aspit.getFormData(xForm, xMergeData, null));
 }
 
 /**
@@ -610,7 +618,7 @@ function as_loadConfirm(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
-    let xMenuCode = $("#menuCode").val();
+    const xMenuCode = $("#menuCode").val();
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             mode = nextMode;
