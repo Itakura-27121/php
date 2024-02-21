@@ -137,14 +137,34 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      */
     private function createStatement(array $criteria): AspitStatement
     {
-        $aspitSession = $this->getAspitSession();
-
         //条件のデフォルト値をマージ
         $criteria += [
             'tenpoCode'    => '0',
             'isSafety'     => '0',
             'tenpoMenuFlg' => '0'
         ];
+
+        //食の安心機能(FMR060)で使用
+        if ($criteria['isSafety']) {
+            return $this->selectSafetyMenuBumon($criteria);
+        }
+
+        //標準実装は未実装
+        throw new AspitUnexpectedException();
+    }
+
+    /**
+     * 食の安心機能(FMR060)用のメニュー部門の取得処理。
+     *
+     * @param array $criteria 検索条件
+     *
+     * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSafetyMenuBumon(array $criteria): AspitStatement {
+
+        $aspitSession = $this->getAspitSession();
 
         //利用可否確認
         switch ($aspitSession->workUserType()) {
@@ -155,30 +175,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
                 //他（管理者・仕入先・メーカー）はサポート無し
                 throw new AspitUnexpectedException();
         }
-
-        if ($criteria['isSafety'] === '0') {
-            //通常機能で使用
-            //TODO:未実装のため例外として処理する
-            throw new AspitUnexpectedException();
-        } else {
-            //食の安心機能(FMR060)で使用
-            $stmt = $this->selectSafetyMenuBumon($criteria);
-        }
-
-        return $stmt;
-    }
-
-    /**
-     * 食の安心機能(FMR060)用のメニュー部門の取得処理。
-     *
-     * @param array $criteria 検索条件
-     *
-     * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectSafetyMenuBumon(array $criteria): AspitStatement {
-
-        $aspitSession = $this->getAspitSession();
 
         //店舗絞込が無い場合のSQL構築
         $sql_1 = <<<SQL
@@ -243,7 +239,7 @@ ORDER BY
     1, 2
 SQL;
 
-        if ($criteria['tenpoMenuFlg'] === '0') {
+        if (!$criteria['tenpoMenuFlg']) {
             // [M_店舗ﾒﾆｭｰ部門]を考慮しないSQLのステートメントを返却
             $stmt = $this->prepare($sql_1);
             $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
