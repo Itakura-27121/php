@@ -175,8 +175,8 @@ class Tmf301Controller extends BaseAspitMasterController
                 'メニューコード'      => 'メニューコード_loadEditable',
                 '分類設定区分' => 2,
                 'メニュー分類1'    => [1 => '11', 2 => '22'],
-                'MIN_YEAR'     => '1000',
-                'MAX_YEAR'     => '3000',
+                'MIN_YEAR'     => $requestData['MIN_YEAR'],
+                'MAX_YEAR'     => $requestData['MAX_YEAR'],
             ];
             if ($menuData) {
                 // メニュー分類1の取得

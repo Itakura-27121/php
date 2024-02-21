@@ -301,7 +301,6 @@ function asOnClick_loadEditable() {
     //検索実行
     let xForm;
     switch (nextMode) {
-        case "showInsert":  //TMF300→TMF301（新規登録画面）
         case "showUpdate":  //参照画面→更新画面
         case "showCopy":    //参照画面→複写画面
             xForm = confirmForm;
