@@ -137,8 +137,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      */
     private function createStatement(array $criteria): AspitStatement
     {
-        $aspitSession = $this->getAspitSession();
-
         //条件のデフォルト値をマージ
         $criteria += [
             'tenpoCode'    => '0',
@@ -148,16 +146,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
 
         //食の安心機能(FMR060)で使用
         if ($criteria['isSafety']) {
-            //利用可否確認
-            switch ($aspitSession->workUserType()) {
-                case UserType::HONBU:
-                case UserType::TENPO:
-                    break;
-                default:
-                    //他（管理者・仕入先・メーカー）はサポート無し
-                    throw new AspitUnexpectedException();
-            }
-
             return $this->selectSafetyMenuBumon($criteria);
         }
 
@@ -171,11 +159,22 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      * @param array $criteria 検索条件
      *
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectSafetyMenuBumon(array $criteria): AspitStatement {
 
         $aspitSession = $this->getAspitSession();
+
+        //利用可否確認
+        switch ($aspitSession->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+                break;
+            default:
+                //他（管理者・仕入先・メーカー）はサポート無し
+                throw new AspitUnexpectedException();
+        }
 
         //店舗絞込が無い場合のSQL構築
         $sql_1 = <<<SQL
