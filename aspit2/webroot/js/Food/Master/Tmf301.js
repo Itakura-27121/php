@@ -23,7 +23,7 @@
  * データフォームの要素定義
  *
  * @typedef {Object} editableForm
- * @property {Object} tenpoNmae
+ * @property {string} gyotaiName
  * @property {Object} menuCode
  * @property {Object} menuBunruiKubun
  * @property {Object} menuCategory_1
@@ -712,6 +712,13 @@ function as_update(vData) {
                     break;
             }
             $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
+            //load_editable.ctpで入力されたデータのセット
+            $("#gyotaiNameResultTable").text(json.gyotaiName);
+            $("#menuCodeResultTable").text(json.menuCode);
+            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
+            $("#menuCategory1ResultTable").text(json.menuCategory_1);
+            $("#menuCategory2ResultTable").text(json.menuCategory_2);
+            $("#saleChannelResultTable").text(json.saleChannel);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

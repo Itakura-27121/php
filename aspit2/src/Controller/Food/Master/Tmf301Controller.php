@@ -265,6 +265,22 @@ class Tmf301Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
 
+        //完了画面表示用
+        $gyotaiName = $requestData['gyotaiName'];
+        $menuCode = $requestData['menuCode'];
+        if ($requestData['menuBunruiKubun'] === "1") {
+            $menuBunruiKubun = '業態';
+        } else {
+            $menuBunruiKubun = '共通';
+        }
+        foreach ($requestData['menuCategory_1'] as $item) {
+            $menuCategory_1[] = $item;
+        }
+        foreach ($requestData['menuCategory_2'] as $item) {
+            $menuCategory_2[] = $item;
+        }
+        $saleChannel = $requestData['saleChannel'];
+
         //・更新処理
         try {
             //・トランザクションテーブルの更新
@@ -296,7 +312,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiKubun', 'menuCategory_1', 'menuCategory_2', 'saleChannel'));
     }
 
     /**

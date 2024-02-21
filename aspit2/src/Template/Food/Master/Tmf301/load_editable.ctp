@@ -113,7 +113,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->nengappi('endDate', $menuData['MIN_YEAR'], $menuData['MAX_YEAR'],
+                        <?= $this->AspitFood->nengappi('endDate', $settingList['MIN_YEAR'], $settingList['MAX_YEAR'],
                             '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                         <span class="form-input-information">メニューの終了日を入力します。</span>
                     </div>
@@ -136,13 +136,13 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->nengappi('reserveDateOld', $menuData['MIN_YEAR'], $menuData['MAX_YEAR'],
+                        <?= $this->AspitFood->nengappi('reserveDateOld', $settingList['MIN_YEAR'], $settingList['MAX_YEAR'],
                             '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->nengappi('reserveDateNew', $menuData['MIN_YEAR'], $menuData['MAX_YEAR'],
+                        <?= $this->AspitFood->nengappi('reserveDateNew', $settingList['MIN_YEAR'], $settingList['MAX_YEAR'],
                             '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                     </div>
                 </td>
