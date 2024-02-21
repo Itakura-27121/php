@@ -169,13 +169,14 @@ class Tmf301Controller extends BaseAspitMasterController
 
         try {
             //M_メニューのデータ取得
-            //TODO:Dao製造後コメントアウト外す
+            //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
-                'menuCode'       => 'メニューコード_loadEditable',
-                'menuCategory_1' => [1 => '11', 2 => '22'],
-                'MIN_YEAR'       => '1000',
-                'MAX_YEAR'       => '3000',
+                'メニューコード'      => 'メニューコード_loadEditable',
+                '分類設定区分' => 2,
+                'メニュー分類1'    => [1 => '11', 2 => '22'],
+                'MIN_YEAR'     => '1000',
+                'MAX_YEAR'     => '3000',
             ];
             if ($menuData) {
                 // メニュー分類1の取得

@@ -47,7 +47,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['menuCode']]); ?>
+                        <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['メニューコード']]); ?>
                         <span class="form-input-validation">（半角14文字以内）</span>
                     </div>
                 </td>
@@ -59,7 +59,7 @@ use App\View\AspitFoodView;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <!--TODO valを設定する-->
-                        <?= $this->AspitFood->radio('menuBunruiKubun', [1 => '業態', 2 => '店舗'], ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('menuBunruiKubun', [1 => '業態', 2 => '店舗'], ['val' => $menuData['分類設定区分'] ?? 1]); ?>
                         <span id="setMenuBunruiKubun" class="text-button input-button normal-color-button text-button-size">設定</span>
                     </div>
                 </td>
@@ -70,7 +70,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1, ['class' => 'width-select', 'multiple' => true, 'value' => 0]) ?>
+                        <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1, ['class' => 'width-select', 'multiple' => true, 'value' => $menuData['メニュー分類1'] ?? 0]) ?>
                     </div>
                 </td>
             </tr>
