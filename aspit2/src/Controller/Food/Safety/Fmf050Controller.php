@@ -46,6 +46,12 @@ class Fmf050Controller extends BaseAspitSafetyController
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
+    /** 手動ダウンロード */
+    const DOWNLOAD_MANUAL = '0';
+    /** 自動ダウンロード */
+    const DOWNLOAD_AUTO = '1';
+    /** 定期ダウンロード */
+    const DOWNLOAD_REGULAR = '2';
     //endregion
 
     /** @var string FCMode。 */
@@ -172,6 +178,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'fmf050', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'fmf050', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'fmf050', 'loadHistoryLayer');
+            $this->addJsUrlParameter('URL_DELETE_DOWNLOAD_HISTORY', 'fmf050', 'deleteDownloadHistory');
 
             $this->addJsNumberParameter('WORK_USER_TYPE', $this->getAspitSession()->workUserType());
             $this->addJsNumberParameter('WORK_KIGYO_CODE', $this->getAspitSession()->workComCode());
@@ -857,7 +864,8 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
             foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時']) &&
+                    $downloadLog['出力形式'] === self::DOWNLOAD_MANUAL) {
                     $existsProcessing = true;
                     break;
                 }
@@ -943,6 +951,36 @@ class Fmf050Controller extends BaseAspitSafetyController
         }
     }
 
+    /**
+     * 自動ダウンロードキャンセルボタン押下時のダウンロード履歴削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf050/deleteDownloadHistory で呼ばれる。
+     */
+    public function deleteDownloadHistory()
+    {
+        $this->logger->operation('自動ダウンロードキャンセル処理');
+        $this->logger->debug('Fmf050Controller->deleteDownloadHistory：自動ダウンロードキャンセル処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf050Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += ['shoriId' => '0'];
+        $tableName = self::getTableList();
+        $rowCount = 0;
+
+        try {
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $tableName) {
+                return $dao->deleteDownloadLogRecord($requestData['shoriId'], $tableName);
+            }, $dao->getConnectionNo());
+        } catch (AspitException $e)  {
+            $this->logger->error('Fmf050Controller->deleteDownloadHistory：自動ダウンロードキャンセル処理', $e);
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('rowCount'));
+    }
+
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
@@ -1014,6 +1052,22 @@ class Fmf050Controller extends BaseAspitSafetyController
             ];
         }
         return $array;
+    }
+
+    /**
+     * 出力形式を返却する。
+     *
+     * @param string $formatKubun 出力形式番号
+     * @return string 出力形式。
+     */
+    public static function getDownloadFormat(string $formatKubun): string
+    {
+        $array = [
+            self::DOWNLOAD_MANUAL   => "手動出力",
+            self::DOWNLOAD_AUTO     => "自動出力",
+            self::DOWNLOAD_REGULAR  => "定期出力",
+        ];
+        return $array[$formatKubun];
     }
 
     /**

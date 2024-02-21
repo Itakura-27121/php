@@ -4,7 +4,6 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 use App\Common\Enum\UserType;
-use App\Controller\Food\Safety\Item\Fmf020Define;
 
 /**
  * 「商品データ照会」の検索条件画面のCTPファイル。

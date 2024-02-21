@@ -2,6 +2,8 @@
 //インポート
 use App\Common\Enum\Food\LStatusCode;
 use App\View\AspitFoodView;
+use App\Common\Enum\UserType;
+use App\Controller\Food\Safety\Fmf050Controller;
 
 /**
  * 「商品データ照会」のUL／DL履歴レイヤのCTPファイル。
@@ -101,15 +103,18 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">
-                                    <?= h(substr($downloadLog['作成日時'], 0, 19)) ?>
+                                    <?php if ($downloadLog['出力形式'] === Fmf050Controller::DOWNLOAD_MANUAL ||
+                                        $downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
+                                        <?= h(substr($downloadLog['作成日時'], 0, 19)) ?>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="table-cell-execute-user-id">
                                     <?php switch ($downloadLog['出力形式']):
-                                        case '1':
-                                            $executeUserId = '自動出力';
+                                        case Fmf050Controller::DOWNLOAD_AUTO:
+                                            $executeUserId = Fmf050Controller::getDownloadFormat(Fmf050Controller::DOWNLOAD_AUTO);
                                             break;
-                                        case '2':
-                                            $executeUserId = '定期出力';
+                                        case Fmf050Controller::DOWNLOAD_REGULAR:
+                                            $executeUserId = Fmf050Controller::getDownloadFormat(Fmf050Controller::DOWNLOAD_REGULAR);
                                             break;
                                         default:
                                             $executeUserId = $downloadLog['実行ﾕｰｻﾞID'];
@@ -117,9 +122,15 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?= h($executeUserId) ?>
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
-                                    <div id="shoriStatusDownload_<?= h($downloadLog['処理ID']) ?>">
-                                        <?= h($statusName) ?>
-                                    </div>
+                                    <?php if ($downloadLog['出力形式'] === Fmf050Controller::DOWNLOAD_AUTO &&
+                                        $downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::BEGIN): ?>
+                                        <div class="DLCancel-button text-button input-button normal-color-button"
+                                             data-number="<?= h($downloadLog["処理ID"]) ?>">キャンセル</div>
+                                    <?php else: ?>
+                                        <div id="shoriStatusDownload_<?= h($downloadLog['処理ID']) ?>">
+                                            <?= h($statusName) ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="table-cell-detail-information">
                                     <?php if ($downloadCriteriaList[$downloadLog['処理ID']]): ?>
