@@ -146,18 +146,18 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'tenpoMenuFlg' => '0'
         ];
 
-        //利用可否確認
-        switch ($aspitSession->workUserType()) {
-            case UserType::HONBU:
-            case UserType::TENPO:
-                break;
-            default:
-                //他（管理者・仕入先・メーカー）はサポート無し
-                throw new AspitUnexpectedException();
-        }
-
+        //食の安心機能(FMR060)で使用
         if ($criteria['isSafety']) {
-            //食の安心機能(FMR060)で使用
+            //利用可否確認
+            switch ($aspitSession->workUserType()) {
+                case UserType::HONBU:
+                case UserType::TENPO:
+                    break;
+                default:
+                    //他（管理者・仕入先・メーカー）はサポート無し
+                    throw new AspitUnexpectedException();
+            }
+
             return $this->selectSafetyMenuBumon($criteria);
         }
 
