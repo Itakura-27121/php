@@ -364,16 +364,18 @@ PARTS;
                 $kigyoCode = substr($pkey, 0, 8);
                 $tenpoCode = substr($pkey, 8, 4);
                 $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                switch ($criteria['targetFilter']) {
-                    //抽出対象：自店舗所属の従業員のみを選択の場合
-                    case ExistsFilter::NOT_EXISTS:
-                        $sqlPartsList[] = "([M_店舗].[企業CD] = :kigyoCode_t$suffix AND [M_店舗].[店舗CD] = :tenpoCode_t$suffix)";
-                        $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
-                        $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
-                        break;
-                    //抽出対象：自店舗所属でない従業員のみを選択の場合
-                    case ExistsFilter::EXISTS:
-                        $sqlPartsList[] = "
+                $aspitSession = $this->getAspitSession();
+                if ($aspitSession->workUserType() === UserType::TENPO) {
+                    switch ($criteria['targetFilter']) {
+                        //抽出対象：自店舗所属の従業員のみを選択の場合
+                        case ExistsFilter::NOT_EXISTS:
+                            $sqlPartsList[] = "([M_店舗].[企業CD] = :kigyoCode_t$suffix AND [M_店舗].[店舗CD] = :tenpoCode_t$suffix)";
+                            $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
+                            $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
+                            break;
+                        //抽出対象：自店舗所属でない従業員のみを選択の場合
+                        case ExistsFilter::EXISTS:
+                            $sqlPartsList[] = "
                         ([M_店舗].[企業CD] = :kigyoCode_t$suffix
                             AND EXISTS(
                                 SELECT * FROM [B_応援実績申請F] WITH(NOLOCK)
@@ -390,12 +392,12 @@ PARTS;
                                  AND [M_勤怠申請承認設定].[店舗承認フラグ] = 1
                             )
                         )";
-                        $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
-                        $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
-                        break;
-                    //抽出対象：全てを選択の場合
-                    case ExistsFilter::ALL:
-                        $sqlPartsList[] = "
+                            $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
+                            $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
+                            break;
+                        //抽出対象：全てを選択の場合
+                        case ExistsFilter::ALL:
+                            $sqlPartsList[] = "
                         ([M_店舗].[企業CD] = :kigyoCode_t$suffix
                             AND (
                                 [M_店舗].[店舗CD] = :tenpoCode_t$suffix
@@ -417,10 +419,15 @@ PARTS;
                                 )
                             )
                         )";
-                        $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
-                        $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
-                        $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
-                        break;
+                            $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
+                            $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
+                            $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
+                            break;
+                    }
+                } else {
+                    $sqlPartsList[] = "([M_店舗].[企業CD] = :kigyoCode_t$suffix AND [M_店舗].[店舗CD] = :tenpoCode_t$suffix)";
+                    $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
+                    $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
                 }
             }
             $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
