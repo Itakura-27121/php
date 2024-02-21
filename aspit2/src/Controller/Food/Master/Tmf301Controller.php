@@ -167,6 +167,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $settingList = [
                 'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
                 'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
+                'mode'     => $requestData['mode'],
             ];
             //M_メニューのデータ取得
             //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値

@@ -287,7 +287,6 @@ function asOnClick_Reset() {
  */
 function asOnClick_loadEditable() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadEditable() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -643,6 +642,8 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                 case "confirmCopy":
                     //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
                     $("#commandBackChange, #commandInsert,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
+                    //処理フェーズを表示
+                    $("#registerStepsConfirm").addClass("setting-step-current");
                     break;
                 case "confirmDelete":
                     //参照画面→確認画面(削除)
