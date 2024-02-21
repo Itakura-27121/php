@@ -80,6 +80,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_search();
                 break;
+            case "previewAll_loadMeisai":
+                //全データ出力 or データ出力（明細部）
+                asOnClick_previewXxxMeisai("all");
+                break;
+            case "previewPage_loadMeisai":
+                //選択データ出力（明細部）
+                asOnClick_previewXxxMeisai("page");
+                break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
@@ -515,7 +523,7 @@ function as_loadMeisai(vData) {
  * @param {object} vObj 押下オブジェクト
  */
 function asOnClick_linkText(vObj) {
-    //有給履歴一覧をポップアップ表示する
+    //有休履歴一覧をポップアップ表示する
     const xLayerLevel = 2;
     const $obj = $(vObj);
     const xData = aspit.getFormData(null, [
@@ -572,6 +580,32 @@ function asOnClick_preview() {
 
     //帳票作成実行
     as_kickExePreview(aspit.getFormData(searchForm));
+}
+
+/**
+ * 明細部の「全データ出力」「選択データ出力」「データ出力」ボタン押下時処理。
+ *
+ * @param {string} vTarget 処理識別用（"all" or "page"）
+ */
+function asOnClick_previewXxxMeisai(vTarget) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    let xMergeData = [];
+    switch (vTarget) {
+        case "all":
+            xMergeData.push({"name": "tenpoCode", "value": "0"});
+            xMergeData.push({"name": "bushoCode", "value": "0"});
+            break;
+        case "page":
+            xMergeData.push({"name": "tenpoCode", "value": $("#pageCode_loadMeisai").val()});
+            xMergeData.push({"name": "bushoCode", "value": $("#bushoCode_loadMeisai").val()});
+            break;
+    }
+
+    //帳票作成実行
+    as_kickExePreview(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**

@@ -172,7 +172,7 @@ class Tbr390Dao extends BaseKintaiDao
      * [WB_有休管理表]登録処理（必要分限定）。
      *
      * 登録する項目は
-     * ・バッチ側で使用する[作成日時]～[有給付与基準日]
+     * ・バッチ側で使用する[作成日時]～[有休付与基準日]
      * ・帳票用の[企業Lコード]、[企業L名称]、[企業R名称]
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
@@ -204,7 +204,7 @@ INSERT INTO [WB_有休管理表]
 ,[有休管理設定]
 ,[初回付与日区分]
 ,[二回目以降付与日区分]
-,[有給付与基準日]
+,[有休付与基準日]
 ,[企業Lコード]
 ,[企業L名称]
 ,[企業R名称]
@@ -231,7 +231,7 @@ SELECT
 ,[TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ] AS [有休管理設定]
 ,[M_有休管理ﾊﾟﾀｰﾝ設定].[初回付与日区分]
 ,[M_有休管理ﾊﾟﾀｰﾝ設定].[二回目以降付与日区分]
-,[M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日] AS 有休付与基準日
 ,帳票表示用.[企業Lコード]
 ,帳票表示用.[企業L名称]
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
@@ -612,11 +612,11 @@ SQL;
         //従業員
         $criteriaList[] = ['name' => '従業員', 'value' => $requestData['employee']];
 
-        //有給取得状況
+        //有休取得状況
         if ($requestData['filterUnused']) {
             $monthCount = mb_convert_kana($requestData['filterUnused'], 'N');
             $filterUnusedText = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
-            $criteriaList[] = ['name' => '有給取得状況', 'value' => $filterUnusedText];
+            $criteriaList[] = ['name' => '有休取得状況', 'value' => $filterUnusedText];
         }
 
         //表示順

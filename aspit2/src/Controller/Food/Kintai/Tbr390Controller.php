@@ -234,17 +234,17 @@ class Tbr390Controller extends BaseAspitKintaiController
                 //・ワークに処理対象従業員を登録
                 $this->logger->debug('Tbr390Controller->kickExePreview：[WB_有休管理表]へワークデータ登録');
                 $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
-                if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
-                    //・帳票出力形式の設定値取得
-                    $configurePdfData = $dao->selectConfigurePdfData();
-                    //・ワークに抽出条件を登録
-                    $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
-                    $dao->insertWConditionByCriteria($requestData, $configurePdfData);
-                } else {
-                    //TODO : ワークに処理対象従業員が居ない場合でもプレビューログテーブルに登録が必要なので後で対処
-                    $resultCode = CODE_NO_RECORD;
-                }
             }
+            if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                //・帳票出力形式の設定値取得
+                $configurePdfData = $dao->selectConfigurePdfData();
+            } else {
+                $resultCode = CODE_NO_RECORD;
+                $configurePdfData = [];
+            }
+            //・ワークに抽出条件を登録
+            $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
+            $dao->insertWConditionByCriteria($requestData, $configurePdfData);
             if ($resultCode !== CODE_NO_RECORD) {
                 //プレビューログテーブルに登録
                 $shoriId = $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());

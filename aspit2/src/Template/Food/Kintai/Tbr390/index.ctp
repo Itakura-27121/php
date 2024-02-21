@@ -151,7 +151,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    有給取得状況
+                    有休取得状況
                 </td>
                 <td colspan="3" class="cell-criteria-field">
                     <label for="filterUnused">
