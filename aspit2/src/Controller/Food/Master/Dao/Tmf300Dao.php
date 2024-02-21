@@ -86,7 +86,7 @@ SQL;
      * @return array メニュー分類のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategory(int $menuKubun): array
+    public function selectMenuCategoryList(int $menuKubun): array
     {
         //SQL構築
         $sql = <<<SQL

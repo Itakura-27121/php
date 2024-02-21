@@ -93,10 +93,10 @@ class Tmf300Controller extends BaseAspitMasterController
             //・設定リストの取得
             // メニュー分類1の取得
             $menuCategoryList_1 = [0 => '全てのメニュー分類1'];
-            $menuCategoryList_1 += $dao->selectMenuCategory(1);
+            $menuCategoryList_1 += $dao->selectMenuCategoryList(1);
             // メニュー分類2の取得
             $menuCategoryList_2 = [0 => '全てのメニュー分類2'];
-            $menuCategoryList_2 += $dao->selectMenuCategory(2);
+            $menuCategoryList_2 += $dao->selectMenuCategoryList(2);
 
             //・最大年・最小年を取得
             $minYear = DateTimeUtility::MIN_YEAR;

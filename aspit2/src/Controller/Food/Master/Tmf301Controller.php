@@ -17,9 +17,6 @@ use App\Controller\Food\Master\Dao\Tmf301Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
-//定数
-define('CODE_TMF301_ERROR_REGISTERED_MENU', 11);  //M_メニュー登録済みエラー
-
 /**
  * 「メニューマスタ詳細」画面の業務画面コントローラー。
  *
@@ -63,6 +60,8 @@ class Tmf301Controller extends BaseAspitMasterController
     const REVISION = '24.1.31';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** M_メニュー登録済みエラー */
+    const CODE_TMF301_ERROR_REGISTERED_MENU = 11;
     //endregion
 
     /** @var string FCMode。 */
@@ -125,18 +124,14 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
 
-            //・最大年・最小年を取得
-            $minYear = DateTimeUtility::MIN_YEAR;
-            $maxYear = DateTimeUtility::MAX_YEAR;
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_EDITABLE', 'tmf301', 'loadEditable');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
-            $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', CODE_TMF301_ERROR_REGISTERED_MENU);
-            $this->addJsNumberParameter('MIN_YEAR', $minYear);
-            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+            $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU);
+            $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
+            $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
@@ -168,23 +163,28 @@ class Tmf301Controller extends BaseAspitMasterController
         $dao = new Tmf301Dao($this);
 
         try {
+            //設定リスト取得
+            $settingList = [
+                'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
+                'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
+            ];
             //M_メニューのデータ取得
             //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
-                'メニューコード'      => 'メニューコード_loadEditable',
-                '分類設定区分' => 2,
-                'メニュー分類1'    => [1 => '11', 2 => '22'],
-                'MIN_YEAR'     => $requestData['MIN_YEAR'],
-                'MAX_YEAR'     => $requestData['MAX_YEAR'],
+                'gyotaiName'      => '業態１',
+                'menuCode'        => 'メニューコード_loadEditable',
+                'menuBunruiKubun' => 2,
+                'menuCategory_1'  => [1 => '11', 2 => '22'],
+                'menuCategory_2'  => [1 => '111', 2 => '222'],
             ];
             if ($menuData) {
                 // メニュー分類1の取得
-                $menuCategoryList_1 = [0 => '全てのメニュー分類1', 1 => '11', 2 => '22'];
-                //$menuCategoryList_1 += $dao->selectMenuCategory(1);
+                $menuCategoryList_1 = [0 => '全てのメニュー分類1'];
+                //$menuCategoryList_1 += $dao->selectMenuCategoryList(1);
                 // メニュー分類2の取得
                 $menuCategoryList_2 = [0 => '全てのメニュー分類2'];
-                //$menuCategoryList_2 += $dao->selectMenuCategory(2);
+                //$menuCategoryList_2 += $dao->selectMenuCategoryList(2);
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -195,7 +195,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategoryList_2'));
+        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategoryList_2', 'settingList'));
     }
 
     /**
@@ -219,27 +219,29 @@ class Tmf301Controller extends BaseAspitMasterController
 
         try {
             //M_メニューのデータ取得
-            //TODO:Dao製造後コメントアウト外す
+            //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
-                'gyotaiName'     => '業態１',
-                'menuCategory_1' => [1, 111, 11111],
+                'gyotaiName'      => '業態１',
+                'menuCode'        => 'メニューコード_loadConfirm',
+                'menuBunruiKubun' => 2,
+                'menuCategory_1'  => [1 => '11', 2 => '22'],
+                'menuCategory_2'  => [1 => '111', 2 => '222'],
             ];
-            if (in_array($requestData['mode'], ['showRefer', 'confirmDelete'])) {
-                if ($menuData) {
+            //TODO: 後で整理する
+            switch ($requestData['mode']) {
+                case 'showRefer':
+                    //TODO: 後で消すメモ：参照時なのであればＯＫなければＮＧ
+                    if ($menuData) {
+                        $resultCode = CODE_SUCCESSFUL;
+                    } else {
+                        $resultCode = CODE_NO_RECORD;
+                    }
+                    break;
+                default:
+                    //TODO: それぞれ後から順次個別に考えるので今は全部ＯＫ
                     $resultCode = CODE_SUCCESSFUL;
-                } else {
-                    $resultCode = CODE_NO_RECORD;
-                }
-            } else {
-                //「次へ」ボタン押下による参照画面表示に場合、データがあるとNG
-                if ($menuData) {
-                    //TODO:重複についてのメッセージに変える
-                    //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
-                    $resultCode = CODE_SUCCESSFUL;
-                } else {
-                    $resultCode = CODE_SUCCESSFUL;
-                }
+                    break;
             }
             //・画面固有View変数の初期化
             $this->set(compact('resultCode', 'requestData', 'menuData'));
@@ -256,23 +258,25 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function update()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録・更新処理');
         $this->logger->debug('Tmf301Controller->update：登録・更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //TODO:Dao製造後コメントアウト外す
+                //$result = 0;
+                //M_ﾒﾆｭｰ、M_ﾒﾆｭｰ_販売チャネルの登録・更新
+                //$result += $dao->updateRecord($requestData, $updateDateTime);
+                //M_ﾒﾆｭｰ分類選択の削除・登録
+                //$dao->deleteMenuBunruiSelectRecord($requestData);
+                //return $result;
                 return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 

@@ -68,7 +68,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <ul>
-                        <?php foreach ($menuData['menuCategory_1'] as $name => $value): ?>
+                        <?php foreach ($menuData['menuCategory_1'] as $value): ?>
                             <li><?= h($value) ?></li>
                         <?php endforeach; ?>
                     </ul>
@@ -80,7 +80,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <ul>
-                        <?php foreach ($menuData['menuCategory_2'] as $name => $value): ?>
+                        <?php foreach ($menuData['menuCategory_2'] as $value): ?>
                             <li><?= h($value) ?></li>
                         <?php endforeach; ?>
                     </ul>
@@ -235,4 +235,14 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+
+<?php foreach ($menuData as $name => $value): ?>
+    <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2')): ?>
+        <?php foreach ($value as $menuCategoryValue): ?>
+            <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($menuCategoryValue) ?>"/>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
