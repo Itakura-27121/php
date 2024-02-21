@@ -246,14 +246,14 @@ use App\View\AspitFoodView;
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaOld', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genkaReCalculateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaReCalculateNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="recalculateGenkaNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
@@ -266,14 +266,14 @@ use App\View\AspitFoodView;
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateOld', 8, ['class' => 'numeric-8', 'val' => $settingList['原価']]); ?>
-                        <span id="genkaRateReCalculateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $settingList['新原価']]); ?>
-                        <span id="genkaRateNewReCalculateNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
+                        <span id="recalculateGenkaRateNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td></td>

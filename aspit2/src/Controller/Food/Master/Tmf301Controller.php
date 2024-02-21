@@ -17,6 +17,8 @@ use App\Controller\Food\Master\Dao\Tmf301Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
+//定数
+define('CODE_TMF301_ERROR_REGISTERED_MENU', 11);  //M_メニュー登録済みエラー
 
 /**
  * 「メニューマスタ詳細」画面の業務画面コントローラー。
@@ -80,7 +82,7 @@ class Tmf301Controller extends BaseAspitMasterController
         //PCのみ
         $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
-        //URL直アクセスしてもエラーにならない
+        //画面利用可否チェック無効
         $this->AspitAuth->disableAuthorizeValidator();
         //ポップアップ画面のため、$this->setIsPopup()を常に呼び出す
         $this->setIsPopup();
@@ -129,6 +131,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
+            $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', CODE_TMF301_ERROR_REGISTERED_MENU);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
@@ -182,20 +185,60 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function loadConfirm()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('参照確認画面HTML読み込み処理');
         $this->logger->debug('Tmf301Controller->loadConfirm：参照確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $resultCode = CODE_SUCCESSFUL;
+        $requestData += [
+            'mode'               => '',
+            'menuCode'           => '',
+            'gyotaiCode'         => '',
+            'menuBunruiKubun'    => '',
+            'menuCategory_1'     => [],
+            'menuCategory_2'     => [],
+            'saleChannel'        => '',
+            'packingMaterialFee' => '',
+        ];
+        $dao = new Tmf301Dao($this);
 
-        //TODO: 必要な場合は、HTML読み込みデータ取得処理を実施してください。
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData'));
+        try {
+            //・設定リストの取得
+            //M_メニュー一覧取得
+            //TODO:Dao製造後コメントアウト外す
+            //$settingList = $dao->selectMenuList($requestData);
+            //TODO:gyotaiName,menuCategory_1,packingMaterialFeeはダミー値
+            $settingList = [
+                'gyotaiName'         => '業態１',
+                'menuCode'           => '',
+                'menuBunruiKubun'    => '',
+                'menuCategory_1'     => [1, 111, 11111],
+                'menuCategory_2'     => [],
+                'saleChannel'        => '',
+                'packingMaterialFee' => '包材代２',
+            ];
+            if (in_array($requestData['mode'], ['showRefer', 'confirmDelete'])) {
+                if ($settingList) {
+                    $resultCode = CODE_SUCCESSFUL;
+                } else {
+                    $resultCode = CODE_NO_RECORD;
+                }
+            } else {
+                //「次へ」ボタン押下による参照画面表示に場合、データがあるとNG
+                if ($settingList) {
+                    //TODO:重複についてのメッセージに変える
+                    //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
+                    $resultCode = CODE_SUCCESSFUL;
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
+            }
+            //・画面固有View変数の初期化
+            $this->set(compact('resultCode', 'requestData', 'settingList'));
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
@@ -24,8 +25,7 @@ use App\View\AspitFoodView;
         以下の内容で登録します。<br>
         入力内容を確認ください。<br>
         入力内容に誤りがなければ「
-        <!-- TODO:処理モード毎に表示される文言を変更  -->
-        <? //= 処理モード === 'confirmUpdate' ? '更新' :  '登録' ?>
+        <?= $requestData['mode'] === 'confirmUpdate' ? '更新' : '登録' ?>
         」ボタンを押してください。<br>
         修正を行う場合は、「入力内容の修正」ボタンを押してください。
     </div>
@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
                     業態名称
                 </td>
                 <td colspan="2">
-                    業態名称
+                    <?= h($settingList['gyotaiName']) ?>
                 </td>
             </tr>
             <tr>
@@ -51,7 +51,7 @@ use App\View\AspitFoodView;
                     メニューコード
                 </td>
                 <td colspan="2">
-                    メニューコード
+                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['menuCode']) : h($requestData['menuCode']) ?>
                 </td>
             </tr>
             <tr>
@@ -59,7 +59,7 @@ use App\View\AspitFoodView;
                     分類設定区分
                 </td>
                 <td colspan="2">
-                    分類設定区分
+                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['menuBunruiKubun']) : h($requestData['menuBunruiKubun']) ?>
                 </td>
             </tr>
             <tr>
@@ -67,7 +67,10 @@ use App\View\AspitFoodView;
                     メニュー分類1
                 </td>
                 <td colspan="2">
-                    メニュー分類1
+                    <?php foreach (in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? $settingList['menuCategory_1'] : $requestData['menuCategory_1'] as $name => $value): ?>
+                        <?= h($value) ?>
+                        <br>
+                    <?php endforeach; ?>
                 </td>
             </tr>
             <tr>
@@ -75,7 +78,10 @@ use App\View\AspitFoodView;
                     メニュー分類2
                 </td>
                 <td colspan="2">
-                    メニュー分類2
+                    <?php foreach (in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? $settingList['menuCategory_2'] : $requestData['menuCategory_2'] as $name => $value): ?>
+                        <?= h($value) ?>
+                        <br>
+                    <?php endforeach; ?>
                 </td>
             </tr>
             <tr>
@@ -83,7 +89,7 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    販売チャネル
+                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['saleChannel']) : h($requestData['saleChannel']) ?>
                 </td>
             </tr>
             <tr>
@@ -91,7 +97,7 @@ use App\View\AspitFoodView;
                     包材代
                 </td>
                 <td colspan="2">
-                    包材代
+                    <?= in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? h($settingList['packingMaterialFee']) : h($requestData['packingMaterialFee']) ?>
                 </td>
             </tr>
             <tr>
