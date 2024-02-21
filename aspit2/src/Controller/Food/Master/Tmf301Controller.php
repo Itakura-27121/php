@@ -167,6 +167,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $settingList = [
                 'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
                 'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
+                'mode'     => $requestData['mode'],
             ];
             //M_メニューのデータ取得
             //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
@@ -181,6 +182,8 @@ class Tmf301Controller extends BaseAspitMasterController
             if ($menuData) {
                 // メニュー分類1の取得
                 $menuCategoryList_1 = [0 => '全てのメニュー分類1'];
+                //TODO：後で消す（ダミー値）
+                $menuCategoryList_1 += [1 => '11', 2 => '22'];
                 //$menuCategoryList_1 += $dao->selectMenuCategoryList(1);
                 // メニュー分類2の取得
                 $menuCategoryList_2 = [0 => '全てのメニュー分類2'];
@@ -231,11 +234,22 @@ class Tmf301Controller extends BaseAspitMasterController
             //TODO: 後で整理する
             switch ($requestData['mode']) {
                 case 'showRefer':
-                    //TODO: 後で消すメモ：参照時なのであればＯＫなければＮＧ
+                case 'showUpdate':
+                    //TODO: 後で消すメモ：参照時・更新時なのであればＯＫなければＮＧ
                     if ($menuData) {
                         $resultCode = CODE_SUCCESSFUL;
                     } else {
                         $resultCode = CODE_NO_RECORD;
+                    }
+                    break;
+                case 'showCopy':
+                    //TODO: 後で消すメモ：複写登録時なのであればNGなければOK
+                    if ($menuData) {
+                        //TODO: $menuDataにダミー値が入っているので今は全部ＯＫ
+                        //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
+                        $resultCode = CODE_SUCCESSFUL;
+                    } else {
+                        $resultCode = CODE_SUCCESSFUL;
                     }
                     break;
                 default:
@@ -286,13 +300,7 @@ class Tmf301Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //TODO:Dao製造後コメントアウト外す
-                //$result = 0;
-                //M_ﾒﾆｭｰ、M_ﾒﾆｭｰ_販売チャネルの登録・更新
-                //$result += $dao->updateRecord($requestData, $updateDateTime);
-                //M_ﾒﾆｭｰ分類選択の削除・登録
-                //$dao->deleteMenuBunruiSelectRecord($requestData);
-                //return $result;
+                //[M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]に画面入力内容を登録更新
                 return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 

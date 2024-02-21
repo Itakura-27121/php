@@ -287,7 +287,6 @@ function asOnClick_Reset() {
  */
 function asOnClick_loadEditable() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadEditable() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -325,6 +324,8 @@ function as_loadEditable(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandShowCopy, #commandConfirmDelete, #commandBackChange, #commandUpdate, #commandInsert, #commandBack, #commandDelete").addClass("display-none");
+    //処理フェーズを非表示
+    $("#registerStepsConfirm,#deleteStepsConfirm").removeClass("setting-step-current");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -359,6 +360,8 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
             $("#registerSteps").removeClass("display-none");
+            //処理フェーズを表示
+            $("#registerStepsInput").addClass("setting-step-current");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -586,6 +589,8 @@ function as_loadConfirm(vData) {
     $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
     //完了画面内容を非表示
     $("#registerSteps, #deleteSteps, #actionConfirmDataArea, #resultTableArea").addClass("display-none");
+    //処理フェーズを非表示
+    $("#registerStepsInput").removeClass("setting-step-current");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
@@ -630,11 +635,15 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                 case "confirmUpdate":
                     //更新画面→確認画面(更新)
                     $("#commandBackChange, #commandUpdate,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
+                    //処理フェーズを表示
+                    $("#registerStepsConfirm").addClass("setting-step-current");
                     break;
                 case "confirmInsert":
                 case "confirmCopy":
                     //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
                     $("#commandBackChange, #commandInsert,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
+                    //処理フェーズを表示
+                    $("#registerStepsConfirm").addClass("setting-step-current");
                     break;
                 case "confirmDelete":
                     //参照画面→確認画面(削除)
@@ -689,6 +698,8 @@ function as_update(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandUpdate, #commandDelete, #commandBackChange, #commandInsert").addClass("display-none");
+    //処理フェーズを非表示
+    $("#registerStepsConfirm,#deleteStepsConfirm").removeClass("setting-step-current");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
@@ -712,6 +723,7 @@ function as_update(vData) {
                     break;
             }
             $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
+            $("#registerStepsComplete").addClass("setting-step-current");
             //load_editable.ctpで入力されたデータのセット
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
