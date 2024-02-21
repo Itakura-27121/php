@@ -391,7 +391,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf491Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf491', 'prefix' => 'food/master', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'toTmf492Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tmf492', 'prefix' => 'food/master', '_base' => false])]); ?>
-<input type="hidden" name="isChoai">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* ▼▼▼ ダウンロード用フォーム ▼▼▼ */ ?>
