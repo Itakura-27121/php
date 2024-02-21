@@ -156,16 +156,13 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
                 throw new AspitUnexpectedException();
         }
 
-        if ($criteria['isSafety'] === '0') {
-            //通常機能で使用
-            //TODO:未実装のため例外として処理する
-            throw new AspitUnexpectedException();
-        } else {
+        if ($criteria['isSafety']) {
             //食の安心機能(FMR060)で使用
-            $stmt = $this->selectSafetyMenuBumon($criteria);
+            return $this->selectSafetyMenuBumon($criteria);
         }
 
-        return $stmt;
+        //標準実装は未実装
+        throw new AspitUnexpectedException();
     }
 
     /**
@@ -243,7 +240,7 @@ ORDER BY
     1, 2
 SQL;
 
-        if ($criteria['tenpoMenuFlg'] === '0') {
+        if (!$criteria['tenpoMenuFlg']) {
             // [M_店舗ﾒﾆｭｰ部門]を考慮しないSQLのステートメントを返却
             $stmt = $this->prepare($sql_1);
             $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
