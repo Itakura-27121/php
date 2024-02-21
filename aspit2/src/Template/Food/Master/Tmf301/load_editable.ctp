@@ -37,7 +37,11 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select', 'multiple' => false]) ?>
+                        <?php if ($settingList['mode'] === "showUpdate"): ?>
+                            <?= $menuData['gyotaiName'] ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select', 'multiple' => false]) ?>
+                        <?php endif ?>
                     </div>
                 </td>
             </tr>
@@ -48,8 +52,12 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['menuCode']]); ?>
-                        <span class="form-input-validation">（半角14文字以内）</span>
+                        <?php if ($settingList['mode'] === "showUpdate"): ?>
+                            <?= $menuData['menuCode'] ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['menuCode']]); ?>
+                            <span class="form-input-validation">（半角14文字以内）</span>
+                        <?php endif; ?>
                     </div>
                 </td>
             </tr>
