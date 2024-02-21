@@ -84,27 +84,27 @@ use App\View\AspitFoodView;
         <tbody>
         <tr>
             <td class="criteria-cell-label">業態名称</td>
-            <td id="gyotaiNameResultTable">業態名称</td>
+            <td id="gyotaiNameResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニューコード</td>
-            <td id="menuCodeResultTable">メニューコード</td>
+            <td id="menuCodeResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">分類設定区分</td>
-            <td id="menuBunruiKubunResultTable">分類設定区分</td>
+            <td id="menuBunruiKubunResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類1</td>
-            <td id="menuCategory1ResultTable">メニュー分類1</td>
+            <td id="menuCategory1ResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類2</td>
-            <td id="menuCategory2ResultTable">メニュー分類2</td>
+            <td id="menuCategory2ResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">販売チャネル</td>
-            <td id="saleChannelResultTable">販売チャネル</td>
+            <td id="saleChannelResultTable"></td>
         </tr>
     </table>
 </div>

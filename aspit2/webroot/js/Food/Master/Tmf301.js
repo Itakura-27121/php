@@ -23,7 +23,7 @@
  * データフォームの要素定義
  *
  * @typedef {Object} editableForm
- * @property {Object} tenpoNmae
+ * @property {string} gyotaiName
  * @property {Object} menuCode
  * @property {Object} menuBunruiKubun
  * @property {Object} menuCategory_1
@@ -311,8 +311,6 @@ function asOnClick_loadEditable() {
     }
     const xMergeData = [
         {"name": "mode", "value": nextMode},
-        {"name": "MIN_YEAR", "value": MIN_YEAR},
-        {"name": "MAX_YEAR", "value": MAX_YEAR},
     ];
     as_loadEditable(aspit.getFormData(xForm, xMergeData, null));
 }
@@ -669,14 +667,9 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
  */
 function asOnClick_update() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_update() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_update()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
@@ -684,16 +677,6 @@ function asOnClick_update() {
 
     //更新実行
     as_update(aspit.getFormData(confirmForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_update() {
-    //チェックOK
-    return true;
 }
 
 /**
@@ -729,6 +712,13 @@ function as_update(vData) {
                     break;
             }
             $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
+            //load_editable.ctpで入力されたデータのセット
+            $("#gyotaiNameResultTable").text(json.gyotaiName);
+            $("#menuCodeResultTable").text(json.menuCode);
+            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
+            $("#menuCategory1ResultTable").text(json.menuCategory_1);
+            $("#menuCategory2ResultTable").text(json.menuCategory_2);
+            $("#saleChannelResultTable").text(json.saleChannel);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
