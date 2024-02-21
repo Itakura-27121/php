@@ -7,11 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -31,15 +29,6 @@ use DateTimeImmutable;
 /**
  * 「店舗メニューマスタ詳細」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
  */
@@ -54,6 +43,126 @@ class Tmf576Dao extends BaseAspitFoodDao
     {
         parent::__construct($info);
     }
+
+    //region SELECT
+
+    /**
+     * TODO: 店舗名称を取得する
+     *
+     * @returns array 店舗CDと店舗名称のリスト
+     */
+    public function selectTenpoNames(): array
+    {
+        return [];
+    }
+
+    /**
+     * TODO: メニュー分類を取得する
+     * TODO: Tmf575Dao の `selectMenuCategory` を移植する？
+     *
+     * @param int $bunruiKubun メニュー分類区分（1：メニュー分類1、2：メニュー分類2）
+     * @returns array メニュー分類CDとメニュー分類名称のリスト
+     */
+    public function selectMenuCategories(int $bunruiKubun): array
+    {
+        return [];
+    }
+
+    /**
+     * TODO: 販売チャネルを取得する
+     *
+     * @returns array 販売チャネルCDと販売チャネル名称のリスト
+     */
+    public function selectSalesChannels(): array
+    {
+        return [];
+    }
+
+    /**
+     * TODO: メニュー部門名称を取得する
+     *
+     * @returns array メニュー部門CDとメニュー部門名称のリスト
+     */
+    public function selectMenuBumonNames(): array
+    {
+        return [];
+    }
+
+    /**
+     * 店舗メニューマスタのデータを取得する
+     *
+     * @param array $criteria 取得条件
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     */
+    public function selectTenpoMenuMaster(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 店舗メニュー.[企業CD]
+      ,店舗メニュー.[店舗CD]
+      ,店舗メニュー.[ﾒﾆｭｰ部門CD]
+      ,店舗メニュー.[ﾒﾆｭｰCD]
+      ,店舗メニュー.[ﾒﾆｭｰ名称]
+      ,店舗メニュー.[売価]
+      ,店舗メニュー.[原価]
+      ,店舗メニュー.[原価率]
+      ,店舗メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
+      ,店舗メニュー.[消費税区分]
+      ,店舗メニュー.[消費税率区分]
+      ,店舗メニュー.[終了日]
+      ,店舗メニュー.[予約日]
+      ,店舗メニュー.[新予約日]
+      ,店舗メニュー.[新ﾒﾆｭｰ部門CD]
+      ,店舗メニュー.[新ﾒﾆｭｰ名称]
+      ,店舗メニュー.[新売価]
+      ,店舗メニュー.[新原価]
+      ,店舗メニュー.[新原価率]
+      ,店舗メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
+      ,店舗メニュー.[新消費税区分]
+      ,店舗メニュー.[新消費税率区分]
+      ,店舗メニュー.[販売チャネルCD]
+      ,店舗メニュー.[包材代]
+  FROM VM_店舗ﾒﾆｭｰ_項目追加 AS 店舗メニュー
+ WHERE 店舗メニュー.[企業CD] = :kigyoCode
+   AND 店舗メニュー.[店舗CD] = :tenpoCode
+   AND 店舗メニュー.[ﾒﾆｭｰCD] = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        //１行の全項目取得
+        return $stmt->selectFirstRow();
+    }
+
+    //endregion
+
+    //region loadConfirmメソッド
+
+
+    //endregion
+
+    //region updateメソッド
+
+    /**
+     * メニューコードの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistMenuCode(array $criteria): bool
+    {
+        //TODO: メニューCDの重複チェックを行う処理
+
+        return true;
+    }
+
+    //endregion
 
     //region index等での利用を想定したサンプルメソッド群
 
@@ -81,7 +190,7 @@ class Tmf576Dao extends BaseAspitFoodDao
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function sample_selectSettingList(): array
     {
         //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -805,8 +914,8 @@ SELECT
  ELSE [企業名]
  END AS 表示企業名
  FROM [SVJ_納品明細書_通常伝票] WITH(NOLOCK)
- WHERE [SESSIONID] = '{$sessionId}'
- AND [作成日時] = '{$createDateTime}'
+ WHERE [SESSIONID] = '$sessionId'
+ AND [作成日時] = '$createDateTime'
  AND [選択ﾌﾗｸﾞ] = 1
  ORDER BY
  [企業CD]
@@ -823,7 +932,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
