@@ -11,7 +11,6 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $menuData
- * @var string        $saleChannelName
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -60,7 +59,7 @@ use App\View\AspitFoodView;
                     分類設定区分
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['menuBunruiSetting']) ?>
+                    <?= h($menuData['menuBunruiSettingName']) ?>
                 </td>
             </tr>
             <tr>
@@ -92,9 +91,7 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($saleChannelName) ?>
-                    <?php /* 入力内容の修正での選択セレクト表示用 */ ?>
-                    <?= $this->AspitFood->hidden('saleChannelName', ['value' => $saleChannelName]); ?>
+                    <?= h($menuData['saleChannelName']) ?>
                 </td>
             </tr>
             <tr>
@@ -150,10 +147,10 @@ use App\View\AspitFoodView;
                     メニュー部門名称
                 </td>
                 <td>
-                    <?= h($menuData['menuBumonOld']) ?>
+                    <?= h($menuData['menuBumonOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['menuBumonNew']) ?>
+                    <?= h($menuData['menuBumonNewName']) ?>
                 </td>
             </tr>
             <tr>
@@ -205,10 +202,10 @@ use App\View\AspitFoodView;
                     ABC区分
                 </td>
                 <td>
-                    <?= h($menuData['abcKubunOld']) ?>
+                    <?= h($menuData['abcKubunOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['abcKubunNew']) ?>
+                    <?= h($menuData['abcKubunNewName']) ?>
                 </td>
             </tr>
             <tr>
@@ -216,10 +213,10 @@ use App\View\AspitFoodView;
                     消費税区分
                 </td>
                 <td>
-                    <?= h($menuData['taxKubunOld']) ?>
+                    <?= h($menuData['taxKubunOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['taxKubunNew']) ?>
+                    <?= h($menuData['taxKubunNewName']) ?>
                 </td>
             </tr>
             <tr>
@@ -227,10 +224,10 @@ use App\View\AspitFoodView;
                     消費税率区分
                 </td>
                 <td>
-                    <?= h($menuData['taxRateKubunOld']) ?>
+                    <?= h($menuData['taxRateKubunOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['taxRateKubunNew']) ?>
+                    <?= h($menuData['taxRateKubunNewName']) ?>
                 </td>
             </tr>
             </tbody>

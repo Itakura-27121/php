@@ -70,7 +70,7 @@ use App\View\AspitFoodView;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <!--TODO valを設定する-->
-                        <?= $this->AspitFood->radio('menuBunruiSetting', [1 => '業態', 2 => '店舗'], ['val' => $menuData['menuBunruiSetting'] ?? 1]); ?>
+                        <?= $this->AspitFood->radio('menuBunruiSetting', [1 => '業態', 2 => '共通'], ['val' => $menuData['menuBunruiSetting'] ?? 1]); ?>
                         <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size">設定</span>
                     </div>
                 </td>
@@ -342,6 +342,17 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <?php /* 確認画面/完了画面での名称表示用 */ ?>
+<?= $this->AspitFood->hidden('gyotaiName'); ?>
+<?= $this->AspitFood->hidden('menuCategory_1Name'); ?>
+<?= $this->AspitFood->hidden('menuCategory_2Name'); ?>
 <?= $this->AspitFood->hidden('saleChannelName'); ?>
+<?= $this->AspitFood->hidden('menuBumonOldName'); ?>
+<?= $this->AspitFood->hidden('abcKubunOldName'); ?>
+<?= $this->AspitFood->hidden('taxKubunOldName'); ?>
+<?php if ($settingList['mode'] === "showUpdate"): ?>
+    <?= $this->AspitFood->hidden('menuBumonNewName'); ?>
+    <?= $this->AspitFood->hidden('abcKubunNewName'); ?>
+    <?= $this->AspitFood->hidden('taxKubunNewName'); ?>
+<?php endif; ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->formEnd(); ?>

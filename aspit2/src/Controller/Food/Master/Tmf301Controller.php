@@ -226,14 +226,15 @@ class Tmf301Controller extends BaseAspitMasterController
             //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
-                'gyotaiName'        => '業態１',
-                'menuCode'          => 'メニューコード_loadConfirm',
-                'menuBunruiSetting' => 2,
-                'menuCategory_1'    => [1 => '11', 2 => '22'],
-                'menuCategory_2'    => [1 => '111', 2 => '222'],
-                'saleChannel'       => $requestData['saleChannel'],
+                'gyotaiName'            => '業態１',
+                'menuCode'              => 'メニューコード_loadConfirm',
+                'menuBunruiSetting'     => $requestData['menuBunruiSetting'],
+                'menuBunruiSettingName' => $requestData['menuBunruiSetting'] === "1" ? '業態' : '共通',
+                'menuCategory_1'        => [1 => '11', 2 => '22'],
+                'menuCategory_2'        => [1 => '111', 2 => '222'],
+                'saleChannel'           => $requestData['saleChannel'],
+                'saleChannelName'       => $requestData['saleChannelName'],
             ];
-            $saleChannelName = [0 => 'a', 1 => 'b'][$requestData['saleChannel'] ?? 0];
 
             //TODO: 後で整理する
             switch ($requestData['mode']) {
@@ -262,7 +263,7 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
             }
             //・画面固有View変数の初期化
-            $this->set(compact('resultCode', 'requestData', 'menuData', 'saleChannelName'));
+            $this->set(compact('resultCode', 'requestData', 'menuData'));
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

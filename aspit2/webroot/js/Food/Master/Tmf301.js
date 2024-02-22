@@ -433,6 +433,20 @@ function asOnClick_loadConfirm() {
     //     return;
     // }
 
+    //確認画面/完了画面での名称を取得
+    $("#gyotaiName").val($("#gyotai").find("option:selected").text());
+    $("#menuCategory_1Name").val($("#menuCategory_1").find("option:selected").text());
+    $("#menuCategory_2Name").val($("#menuCategory_2").find("option:selected").text());
+    $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
+    $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
+    $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
+    $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+    if (mode === "showUpdate") {
+        $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
+        $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
+        $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
+    }
+
     //検索実行
     let xForm;
     switch (nextMode) {
@@ -641,10 +655,7 @@ function as_loadConfirm(vData) {
         , name: "as_loadConfirm"
         , url: URL_LOAD_CONFIRM
         , data: vData
-        , success: json => {
-            as_loadConfirm_success();
-            $("#saleChannelName").text(json.saleChannelName);
-        }
+        , success: as_loadConfirm_success
         , error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
