@@ -450,6 +450,8 @@ class Tof030Controller extends BaseAspitFcseikyuController
         $targetDateList = [];
         $tenpoList = [];
         $taxCalcMethodName = '';
+        $seikyuUnit = '';
+        $tenpoName = '';
 
         try {
             //・ヘッダデータ取得
@@ -492,6 +494,11 @@ class Tof030Controller extends BaseAspitFcseikyuController
             //・FC店舗リストの取得
             $tenpoList = [99999 => ''] + $dao->selectFcSeeTenpoList($headerData['FCｵｰﾅｰ企業CD']);
 
+            //請求書出力単位の取得
+            $seikyuUnit = $headerData['請求書出力単位'];
+            if ($seikyuUnit === '1') {
+                $tenpoName = $headerData['請求先店舗名称'];
+            }
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tof030Controller->loadLayerSeikyuDetail：請求項目詳細レイヤHTML読み込み処理エラー', $e);
@@ -499,7 +506,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'createDateTime', 'headerRowNumber', 'rowNumber', 'taxCalcMethodName', 'detailData', 'seikyuItemList', 'targetDateList', 'tenpoList'));
+        $this->set(compact('resultCode', 'createDateTime', 'headerRowNumber', 'rowNumber', 'taxCalcMethodName', 'detailData', 'seikyuItemList', 'targetDateList', 'tenpoList', 'seikyuUnit', 'tenpoName'));
     }
 
     /**
