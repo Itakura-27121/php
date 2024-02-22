@@ -1724,7 +1724,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND (
       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
           OR
-      [S_入出荷予定伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
+      ([S_入出荷予定伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
   AND EXISTS
       (SELECT *
          FROM [M_仕入先営業所設定] WITH(NOLOCK)
@@ -1733,7 +1733,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
           AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
           AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
           AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_03
-      )
+      ))
           OR
       [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
       )
@@ -1768,7 +1768,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND (
       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
           OR
-      [S_入出荷予定伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
+      ([S_入出荷予定伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
  AND NOT EXISTS (
    SELECT *
    FROM [M_仕入先営業所設定] WITH(NOLOCK)
@@ -1776,7 +1776,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
      AND [M_仕入先営業所設定].[仕入先CD] = [S_入出荷予定伝票HF].[仕入先CD]
      AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
      AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
- )
+ ))
           OR
       [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
       )
