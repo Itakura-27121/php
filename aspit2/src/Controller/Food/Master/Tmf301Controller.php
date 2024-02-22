@@ -226,14 +226,13 @@ class Tmf301Controller extends BaseAspitMasterController
             //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
-                'gyotaiName'          => '業態１',
-                'menuCode'            => 'メニューコード_loadConfirm',
-                'menuBunruiKubun'     => 2,
-                'menuCategory_1'      => [1 => '11', 2 => '22'],
-                'menuCategory_2'      => [1 => '111', 2 => '222'],
-                'saleChannel'         => $requestData['saleChannel'],
-                'saleChannelNameList' => $requestData['saleChannelNameList'],
-                'saleChannelName'     => $requestData['saleChannelNameList'][$requestData['saleChannel']],
+                'gyotaiName'      => '業態１',
+                'menuCode'        => 'メニューコード_loadConfirm',
+                'menuBunruiKubun' => 2,
+                'menuCategory_1'  => [1 => '11', 2 => '22'],
+                'menuCategory_2'  => [1 => '111', 2 => '222'],
+                'saleChannel'     => $requestData['saleChannel'],
+                'saleChannelName' => [0 => 'a', 1 => 'b'][$requestData['saleChannel']],
             ];
             //TODO: 後で整理する
             switch ($requestData['mode']) {

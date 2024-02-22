@@ -91,9 +91,9 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['saleChannelNameList'][$menuData['saleChannel']]) ?>
-                    <?php /* 確認画面/完了画面での名称表示用 */ ?>
-                    <?= $this->AspitFood->hidden('saleChannelName'); ?>
+                    <?= h($menuData['saleChannelName']) ?>
+                    <?php /* 入力内容の修正での選択セレクト表示用 */ ?>
+                    <?= $this->AspitFood->hidden('saleChannel'); ?>
                 </td>
             </tr>
             <tr>
