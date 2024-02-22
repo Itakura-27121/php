@@ -132,11 +132,14 @@ class Tjf040Dao extends JuchuDao
         //発注NO指定使用可否の取得
         $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
 
+        //営業所なしユーザ全営業所操作可否の取得
+        $settingList['isAllEigyoshoControlable'] = $this->selectExistAllEigyoshoControlFlg();
+
         //発注グループ利用有無の取得
         $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
 
         //営業所名セレクトボックス使用可否の取得
-        $settingList['existAllEigyoshoControlFlg'] = !$isChoai && ($this->selectExistAllEigyoshoControlFlg() || $this->selectExistHacchuGroup());
+        $settingList['existAllEigyoshoControlFlg'] = !$isChoai && ($settingList['isAllEigyoshoControlable'] || $settingList['existHacchuGroup']);
 
         //伝票種別使用可否の取得
         $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
@@ -602,8 +605,34 @@ WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresa
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-        } else if ($criteria['eigyosho'] !== '9999') {
-            $sql .= <<<PARTS
+        } else if ($criteria['eigyosho'] === '9999') {
+            //全ての営業所を選択時
+            if ($workBrcCode === '0' && $criteria['isAllEigyoshoControlable']) {
+                //全営業所操作可能な営業所なしユーザの場合
+                $sql .= <<<PARTS
+WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+PARTS;
+                $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
+            } else {
+                //全営業所操作可能な営業所なしユーザではないが、発注グループ利用企業が存在する場合
+                $sql .= <<<PARTS
+WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
+  AND (
+       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
+    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+    OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
+  )
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+PARTS;
+                $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+            }
+        } else {
+            if ($workBrcCode === '0' && $criteria['isAllEigyoshoControlable']) {
+                //全営業所操作可能な営業所なしユーザの場合
+                $sql .= <<<PARTS
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
        [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
@@ -611,20 +640,37 @@ WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
-            $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            if (isset($criteria['eigyosho'])) {
+                $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
                 $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
                 $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
-            } else {
-                $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
-            }
-        } else {
-            $sql .= <<<PARTS
+            } else if ($criteria['eigyosho'] === $workBrcCode || !$criteria['existAllEigyoshoControlFlg']) {
+                //ログオン営業所と同じ営業所を選択時または営業所セレクトがない場合
+                $sql .= <<<PARTS
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
+  AND (
+       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
+    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+  )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
-            $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
+                $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+            } else {
+                //ログオン営業所と異なる営業所を選択時
+                $sql .= <<<PARTS
+WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
+  AND (
+       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
+    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+  )
+  AND [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+PARTS;
+                $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
+            }
         }
 
         //日付指定
