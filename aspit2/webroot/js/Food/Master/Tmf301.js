@@ -648,6 +648,8 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                 case "confirmDelete":
                     //参照画面→確認画面(削除)
                     $("#commandBack, #commandDelete, #deleteSteps, #messageTextConfirmDelete").removeClass("display-none");
+                    //処理フェーズを表示
+                    $("#deleteStepsConfirm").addClass("setting-step-current");
                     break;
             }
             break;
@@ -724,7 +726,7 @@ function as_update(vData) {
             }
             $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
             $("#registerStepsComplete").addClass("setting-step-current");
-            //load_editable.ctpで入力されたデータのセット
+            //結果画面に更新したメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
@@ -752,21 +754,13 @@ function as_update(vData) {
  */
 function asOnClick_delete() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_delete() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_delete()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
     as_delete(aspit.getFormData(confirmForm, null, null));
 }
 
@@ -780,6 +774,8 @@ function as_delete(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandBack, #commandDelete").addClass("display-none");
+    //進捗フェーズを非表示
+    $("#deleteStepsConfirm").removeClass("setting-step-current");
     //明細Div・メッセージを非表示
     $("#messageTextConfirmDelete").addClass("display-none");
     $("#resultContainer").empty().hide();
@@ -797,7 +793,16 @@ function as_delete(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            $("#resultTableArea").removeClass("display-none");
+            $("#resultTableArea,#messageConfirmArea").removeClass("display-none");
+            //処理フェーズを表示
+            $("#deleteStepsComplete").addClass("setting-step-current");
+            //結果画面に削除されたメニューの情報を表示する
+            $("#gyotaiNameResultTable").text(json.gyotaiName);
+            $("#menuCodeResultTable").text(json.menuCode);
+            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
+            $("#menuCategory1ResultTable").text(json.menuCategory_1);
+            $("#menuCategory2ResultTable").text(json.menuCategory_2);
+            $("#saleChannelResultTable").text(json.saleChannel);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

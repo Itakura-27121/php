@@ -178,6 +178,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuBunruiKubun' => 2,
                 'menuCategory_1'  => [1 => '11', 2 => '22'],
                 'menuCategory_2'  => [1 => '111', 2 => '222'],
+                'saleChannel'     => [0 => 'a', 1 => 'b'],
             ];
             if ($menuData) {
                 // メニュー分類1の取得
@@ -218,6 +219,8 @@ class Tmf301Controller extends BaseAspitMasterController
             'menuCode'   => '',
             'gyotaiCode' => '',
         ];
+        //TODO: 後で考える：$saleChannelを全て取得→$requestData['saleChannel']で要素数取得
+        $saleChannel = [0 => 'a', 1 => 'b'];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -230,6 +233,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuBunruiKubun' => 2,
                 'menuCategory_1'  => [1 => '11', 2 => '22'],
                 'menuCategory_2'  => [1 => '111', 2 => '222'],
+                'saleChannel'     => $saleChannel[1],
             ];
             //TODO: 後で整理する
             switch ($requestData['mode']) {
@@ -287,9 +291,11 @@ class Tmf301Controller extends BaseAspitMasterController
         } else {
             $menuBunruiKubun = '共通';
         }
+        $menuCategory_1 = [];
         foreach ($requestData['menuCategory_1'] as $item) {
             $menuCategory_1[] = $item;
         }
+        $menuCategory_2 = [];
         foreach ($requestData['menuCategory_2'] as $item) {
             $menuCategory_2[] = $item;
         }
@@ -330,21 +336,36 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function delete()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
         $this->logger->debug('Tmf301Controller->delete：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
 
+        //完了画面表示用
+        $gyotaiName = $requestData['gyotaiName'];
+        $menuCode = $requestData['menuCode'];
+        if ($requestData['menuBunruiKubun'] === "1") {
+            $menuBunruiKubun = '業態';
+        } else {
+            $menuBunruiKubun = '共通';
+        }
+        $menuCategory_1 = [];
+        foreach ($requestData['menuCategory_1'] as $item) {
+            $menuCategory_1[] = $item;
+        }
+        $menuCategory_2 = [];
+        foreach ($requestData['menuCategory_2'] as $item) {
+            $menuCategory_2[] = $item;
+        }
+        $saleChannel = $requestData['saleChannel'];
+
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            $this->transaction(function () use ($dao, $requestData) {
+                //[M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]を削除
+                return $dao->delete($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -356,7 +377,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiKubun', 'menuCategory_1', 'menuCategory_2', 'saleChannel'));
     }
 
 
