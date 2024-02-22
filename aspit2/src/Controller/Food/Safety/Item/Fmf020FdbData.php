@@ -440,6 +440,17 @@ class Fmf020FdbData
     }
 
     /**
+     * 非公開となっているセルの class の取得処理
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 非公開 class
+     */
+    public function getClassForHideData(array $column): string
+    {
+        return $column['非公開項目'] === '1' ? 'fdb-cell-hide' : '';
+    }
+
+    /**
      * FDB情報（通常）を取得
      *
      * @param string $key      'numberKey'
