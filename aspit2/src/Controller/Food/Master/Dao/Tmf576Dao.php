@@ -29,7 +29,7 @@ use DateTimeImmutable;
 
 
 /**
- * 「店舗メニューマスタ詳細」画面のDAOクラス。
+ * 「店舗メニューマスタ詳細」画面のDAOクラス
  *
  * @category DataAccessObject
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
@@ -39,7 +39,7 @@ class Tmf576Dao extends BaseAspitFoodDao
     /**
      * コンストラクタ。
      *
-     * @param AspitItem $info Aspit基盤情報。
+     * @param AspitItem $info Aspit基盤情報
      */
     public function __construct(AspitItem $info)
     {
@@ -49,12 +49,12 @@ class Tmf576Dao extends BaseAspitFoodDao
     //region SELECT
 
     /**
-     * 店舗名称を取得する
+     * 「店舗」セレクトボックス用リストデータ取得処理
      *
      * @returns array 店舗CDと店舗名称の連想配列
      * @throws AspitException DBエラー発生時
      */
-    public function selectTenpoNames(): array
+    public function selectTenpoList(): array
     {
         $dao = new selectboxTenpoDao($this->info);
         $criteria = [
@@ -65,13 +65,13 @@ class Tmf576Dao extends BaseAspitFoodDao
     }
 
     /**
-     * メニュー分類の取得処理。
+     * メニュー分類の取得処理
      *
      * @param int $categoryKubun [ﾒﾆｭｰ分類区分]
      * @return array メニュー分類の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategory(int $categoryKubun): array
+    public function selectMenuCategoryList(int $categoryKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -92,14 +92,20 @@ SQL;
     }
 
     /**
-     * 指定メニューの分類情報を取得する
+     * 指定メニューの分類情報取得処理
      *
-     * @param int $categoryKubun メニュー分類区分
-     * @param int $menuCode      メニューコード
+     * @param array $criteria 取得条件
+     *                        [
+     *                        'categoryKubun'        => 'メニュー分類区分'
+     *                        'menuCode'             => 'メニューCD'
+     *                        'categorySettingKubun' => 1      or 2      '分類設定区分'
+     *                        'categorySettingCode'  => 店舗CD or 業態CD '分類設定CD'
+     *                        ]
      * @return array メニュー分類情報の配列
-     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
-    public function selectMenuCategoryByMenuCode(int $categoryKubun, int $menuCode): array
+    public function selectMenuCategoryByMenuCode(array $criteria): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -116,24 +122,28 @@ SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
  WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
    AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :categoryKubun
    AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
+   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :categorySettingKubun
+   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :categorySettingCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('categoryKubun', $categoryKubun);
-        $stmt->bindIntValue('menuCode', $menuCode);
+        $stmt->bindIntValue('categoryKubun', $criteria['categoryKubun']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+        $stmt->bindIntValue('categorySettingKubun', $criteria['categorySettingKubun']);
+        $stmt->bindIntValue('categorySettingCode', $criteria['categorySettingCode']);
 
-        return $stmt->selectArrayData();
+        return $stmt->selectFirstRow();
     }
 
     /**
-     * 販売チャネルを取得する
+     * 「販売チャネル」セレクトボックス用リストデータ取得処理
      *
      * @returns array 販売チャネルCDと販売チャネル名称の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSalesChannels(): array
+    public function selectSalesChannelList(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -151,13 +161,15 @@ SQL;
     }
 
     /**
-     * メニュー部門名称を取得する
-     * TODO: 共通関数を新たに作成し、それに置き換える
+     * 「メニュー部門」セレクトボックス用リストデータ取得処理
      * @param array $criteria 取得条件
+     *                        [
+     *                        TODO: 共通関数を修正後追記する
+     *                        ]
      * @returns array メニュー部門CDとメニュー部門名称の連想配列
      * @throws AspitException DBエラー発生時
      */
-    public function selectMenuBumonNames(array $criteria): array
+    public function selectMenuBumonList(array $criteria): array
     {
         $dao = new SelectboxMenuBumonDao($this->info);
         return $dao->selectList($criteria);
@@ -216,7 +228,7 @@ SQL;
 
     //endregion
 
-    //region loadConfirmメソッド
+    //region existメソッド
 
 
     //endregion
