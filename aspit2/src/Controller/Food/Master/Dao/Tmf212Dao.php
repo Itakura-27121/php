@@ -331,22 +331,18 @@ SELECT
           CASE
           WHEN :isInputPhase_10 = 1 THEN
                CASE
-               WHEN :isChoai_10 = 1 THEN {$def(Tmf212Define::SETTING_EXISTS)}
-               WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
+               WHEN :isChoai_10 = 0 AND ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
                WHEN ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') = '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
                ELSE {$def(Tmf212Define::SETTING_EXISTS)}
                END
-          WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
           ELSE {$def(Tmf212Define::SETTING_EXISTS)}
           END
      ELSE CASE
           WHEN :isInputPhase_11 = 1 THEN
                CASE
-               WHEN :isChoai_11 = 1 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
-               WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
+               WHEN :isChoai_11 = 0 AND ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
                ELSE {$def(Tmf212Define::SETTING_ADD)}
                END
-          WHEN ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
           ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)}
           END
      END AS [設定区分]
@@ -1079,6 +1075,8 @@ SQL;
         $sql = <<<SQL
 UPDATE [M_業者企業食材] SET
  [企業食材CD] = :kigyoShokuzaiCode
+,[登録ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL THEN :registerUserId ELSE [登録ﾕｰｻﾞID] END
+,[登録日付] = CASE WHEN [登録日付] IS NULL THEN :registerDateTime ELSE [登録日付] END
 ,[修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN [修正ﾕｰｻﾞID] ELSE :modifyUserId END
 ,[修正日付] = CASE WHEN [登録日付] IS NULL AND [修正日付] IS NULL THEN [修正日付] ELSE :modifyDateTime END
 ,[企業反映ﾕｰｻﾞID] = :kigyoReflectUserId
@@ -1101,7 +1099,9 @@ UPDATE [M_業者企業食材] SET
      AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材].[食材ID]
      AND [WM_業者企業食材_店舗毎_一時保存].[企業CD] = :kigyoCode_perTenpo
      AND (
-         [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[業者適用開始日]
+         [WM_業者企業食材_店舗毎_一時保存].[設定区分] = :settingCancel_perTenpo AND ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) = 0
+      OR [WM_業者企業食材_店舗毎_一時保存].[設定区分] = :settingDelete_perTenpo AND ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0
+      OR [WM_業者企業食材_店舗毎_一時保存].[業者適用開始日] <> [M_業者企業食材_店舗毎].[業者適用開始日]
       OR [WM_業者企業食材_店舗毎_一時保存].[業者適用終了日] <> [M_業者企業食材_店舗毎].[業者適用終了日]
       OR [WM_業者企業食材_店舗毎_一時保存].[業者新単価開始日] <> [M_業者企業食材_店舗毎].[業者新単価開始日]
       OR [WM_業者企業食材_店舗毎_一時保存].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[業者本部旧売価]
@@ -1158,6 +1158,8 @@ PARTS;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
+        $stmt->bindStrValue('registerUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('registerDateTime', $updateInfo['updateDateTime']);
         $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
         $stmt->bindStrValue('modifyDateTime', $updateInfo['updateDateTime']);
         if (!$isAlertApprove) {
@@ -1172,6 +1174,8 @@ PARTS;
         $stmt->bindStrValue('createDateTime_perTenpo', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode_perTenpo', $requestData['kigyoCode']);
+        $stmt->bindIntValue('settingCancel_perTenpo', Tmf212Define::SETTING_CANCEL);
+        $stmt->bindIntValue('settingDelete_perTenpo', Tmf212Define::SETTING_DELETE);
         return $stmt->executeSql();
     }
 
@@ -1186,6 +1190,38 @@ PARTS;
      */
     private function updateGyoshaKigyoShokuzaiPerTenpo(array $requestData, bool $isAutoApprove, bool $isAlertApprove, bool $isUpdateKigyo, array $updateInfo)
     {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
+        //---------------------------------------------------------
+        // 削除
+        //  ・WM_業者企業食材_店舗毎_一時保存.設定区分＝削除
+        //---------------------------------------------------------
+        $sql = <<<SQL
+DELETE FROM [M_業者企業食材_店舗毎]
+WHERE [食材ID] = :shokuzaiId
+AND EXISTS (
+    SELECT *
+    FROM [WM_業者企業食材_店舗毎_一時保存]
+    WHERE [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+    AND [企業CD] = :kigyoCode
+    AND [設定区分] = {$def(Tmf212Define::SETTING_DELETE)}
+    AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+    AND [WM_業者企業食材_店舗毎_一時保存].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        //SQL実行
+        $stmt->executeSql();
+
         //---------------------------------------------------------
         // 更新
         //  ・WM_業者企業食材_店舗毎_一時保存.設定区分＝設定有り
@@ -1237,6 +1273,8 @@ UPDATE [M_業者企業食材_店舗毎] SET
  WHEN 1 THEN [M_業者企業食材_店舗毎].[本部新売価] + [M_業者企業食材_店舗毎].[店舗新売価]
  ELSE [M_業者企業食材_店舗毎].[店舗新売価]
  END
+,[登録ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL THEN :registerUserId ELSE [登録ﾕｰｻﾞID] END
+,[登録日付] = CASE WHEN [登録日付] IS NULL THEN :registerDateTime ELSE [登録日付] END
 ,[修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN [修正ﾕｰｻﾞID] ELSE :modifyUserId END
 ,[修正日付] = CASE WHEN [登録日付] IS NULL AND [修正日付] IS NULL THEN [修正日付] ELSE :modifyDateTime END
 ,[企業反映ﾕｰｻﾞID] = :kigyoReflectUserId
@@ -1244,9 +1282,11 @@ UPDATE [M_業者企業食材_店舗毎] SET
  FROM [WM_業者企業食材_店舗毎_一時保存]
  WHERE [WM_業者企業食材_店舗毎_一時保存].[作成日時] = :createDateTime
  AND [WM_業者企業食材_店舗毎_一時保存].[AspitID] = :aspitId
- AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = :shokuzaiId
  AND [WM_業者企業食材_店舗毎_一時保存].[企業CD] = :kigyoCode
- AND [WM_業者企業食材_店舗毎_一時保存].[設定区分] = :settingExists
+ AND [WM_業者企業食材_店舗毎_一時保存].[設定区分] IN (
+     {$def(Tmf212Define::SETTING_EXISTS)}
+    ,{$def(Tmf212Define::SETTING_DELETABLE)}
+ )
  AND [WM_業者企業食材_店舗毎_一時保存].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
  AND [WM_業者企業食材_店舗毎_一時保存].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
  AND (
@@ -1327,6 +1367,8 @@ PARTS;
 
         //SQL実行
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('registerUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('registerDateTime', $updateInfo['updateDateTime']);
         $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
         $stmt->bindStrValue('modifyDateTime', $updateInfo['updateDateTime']);
         if (!$isAlertApprove) {
@@ -1335,9 +1377,140 @@ PARTS;
         }
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('shokuzaiId', $requestData['shokuzaiId']);
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
-        $stmt->bindIntValue('settingExists', Tmf212Define::SETTING_EXISTS);
+        $stmt->executeSql();
+
+        //---------------------------------------------------------
+        // 登録
+        //  ・WM_業者企業食材_店舗毎_一時保存.設定区分＝キャンセル
+        //  ・M_業者企業食材_店舗毎が存在しない
+        //---------------------------------------------------------
+        $sql = <<<SQL
+INSERT INTO [M_業者企業食材_店舗毎]
+([食材ID]
+,[店舗CD]
+,[業者適用開始日]
+,[業者適用終了日]
+,[業者新単価開始日]
+,[業者本部旧売価]
+,[業者本部新売価]
+,[業者店舗旧売価]
+,[業者店舗新売価]
+,[業者店舗旧単価適用区分]
+,[業者店舗新単価適用区分]
+,[登録ﾕｰｻﾞID]
+,[登録日付]
+
+,[適用開始日]
+,[適用終了日]
+,[新単価開始日]
+,[本部旧売価]
+,[本部新売価]
+,[店舗旧売価]
+,[店舗新売価]
+,[店舗旧単価適用区分]
+,[店舗新単価適用区分]
+,[企業反映ﾕｰｻﾞID]
+,[企業反映日付]
+)
+SELECT
+ [食材ID]
+,[店舗CD]
+,[業者適用開始日]
+,[業者適用終了日]
+,[業者新単価開始日]
+,[業者本部旧売価]
+,[業者本部新売価]
+,[業者店舗旧売価]
+,[業者店舗新売価]
+,[業者店舗旧単価適用区分]
+,[業者店舗新単価適用区分]
+,:registerUserId AS 登録ﾕｰｻﾞID
+,:registerDateTime AS 登録日付
+
+,[業者適用開始日] AS 適用開始日
+,[業者適用終了日] AS 適用終了日
+,[業者新単価開始日] AS 新単価開始日
+,[業者本部旧売価] AS 本部旧売価
+,[業者本部新売価] AS 本部新売価
+,[業者店舗旧売価] AS 店舗旧売価
+,[業者店舗新売価] AS 店舗新売価
+,[業者店舗旧単価適用区分] AS 店舗旧単価適用区分
+,[業者店舗新単価適用区分] AS 店舗新単価適用区分
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+ FROM [WM_業者企業食材_店舗毎_一時保存]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [企業CD] = :kigyoCode
+ AND [設定区分] = {$def(Tmf212Define::SETTING_CANCEL)}
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_業者企業食材_店舗毎]
+     WHERE [M_業者企業食材_店舗毎].[食材ID] = [WM_業者企業食材_店舗毎_一時保存].[食材ID]
+     AND [M_業者企業食材_店舗毎].[店舗CD] = [WM_業者企業食材_店舗毎_一時保存].[店舗CD]
+ )
+SQL;
+        if ($isAlertApprove) {
+            $search = <<<PARTS
+,[企業反映ﾕｰｻﾞID]
+,[企業反映日付]
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+        if (!$isAutoApprove) {
+            $search = <<<PARTS
+,[適用開始日]
+,[適用終了日]
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,[業者適用開始日] AS 適用開始日
+,[業者適用終了日] AS 適用終了日
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+        if (!$isUpdateKigyo) {
+            $search = <<<PARTS
+,[本部旧売価]
+,[本部新売価]
+,[店舗旧売価]
+,[店舗新売価]
+,[店舗旧単価適用区分]
+,[店舗新単価適用区分]
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,[業者新単価開始日] AS 新単価開始日
+,[業者本部旧売価] AS 本部旧売価
+,[業者本部新売価] AS 本部新売価
+,[業者店舗旧売価] AS 店舗旧売価
+,[業者店舗新売価] AS 店舗新売価
+,[業者店舗旧単価適用区分] AS 店舗旧単価適用区分
+,[業者店舗新単価適用区分] AS 店舗新単価適用区分
+PARTS;
+            $replace = <<<PARTS
+,'9999/99/99' AS 新単価開始日
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('registerUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('registerDateTime', $updateInfo['updateDateTime']);
+        if (!$isAlertApprove) {
+            $stmt->bindStrValue('kigyoReflectUserId', $updateInfo['kigyoReflectUserId']);
+            $stmt->bindStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
         $stmt->executeSql();
     }
 
