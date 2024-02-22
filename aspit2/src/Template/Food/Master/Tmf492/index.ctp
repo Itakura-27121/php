@@ -51,8 +51,8 @@ $formatStringFunc = function (string $format) use ($formatList): string {
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <li id="commandBackToIndex" class="text-button command-button">検索画面に戻る</li>
-<li id="commandInsertNewData" class="text-button command-button">新規登録</li>
 <?php if (!$isChoai): ?>
+    <li id="commandInsertNewData" class="text-button command-button">新規登録</li>
     <li id="commandConfigureDisplayItem" class="text-button command-button">表示項目<br>設定</li>
 <?php endif; ?>
 <li id="commandConfigureDownloadOutputItem" class="text-button command-button">ﾀﾞｳﾝﾛｰﾄﾞ<br>出力項目<br>設定</li>
