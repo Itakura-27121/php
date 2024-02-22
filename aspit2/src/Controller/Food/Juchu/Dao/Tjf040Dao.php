@@ -1383,7 +1383,6 @@ SQL;
         }
 
         //SQL構築(表示用リスト取得)
-        //TODO 帳合先名を追加
         $sql = <<<SQL
 SELECT
   [業者CD]
