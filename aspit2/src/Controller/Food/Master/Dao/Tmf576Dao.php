@@ -14,6 +14,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -22,12 +23,13 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
 
 /**
- * 「店舗メニューマスタ詳細」画面のDAOクラス。
+ * 「店舗メニューマスタ詳細」画面のDAOクラス
  *
  * @category DataAccessObject
  * @version  Rev 24.2.6   V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 鈴木隆士
@@ -37,7 +39,7 @@ class Tmf576Dao extends BaseAspitFoodDao
     /**
      * コンストラクタ。
      *
-     * @param AspitItem $info Aspit基盤情報。
+     * @param AspitItem $info Aspit基盤情報
      */
     public function __construct(AspitItem $info)
     {
@@ -47,45 +49,130 @@ class Tmf576Dao extends BaseAspitFoodDao
     //region SELECT
 
     /**
-     * TODO: 店舗名称を取得する
+     * 「店舗」セレクトボックス用リストデータ取得処理
      *
-     * @returns array 店舗CDと店舗名称のリスト
+     * @returns array 店舗CDと店舗名称の連想配列
+     * @throws AspitException DBエラー発生時
      */
-    public function selectTenpoNames(): array
+    public function selectTenpoList(): array
     {
-        return [];
+        $dao = new selectboxTenpoDao($this->info);
+        $criteria = [
+            'kigyoCode'  => $this->info->getAspitSession()->workComCode(),
+            'tenpoKubun' => TenpoKubun::TENPO,
+        ];
+        return $dao->selectList($criteria);
     }
 
     /**
-     * TODO: メニュー分類を取得する
-     * TODO: Tmf575Dao の `selectMenuCategory` を移植する？
+     * メニュー分類の取得処理
      *
-     * @param int $bunruiKubun メニュー分類区分（1：メニュー分類1、2：メニュー分類2）
-     * @returns array メニュー分類CDとメニュー分類名称のリスト
+     * @param int $categoryKubun [ﾒﾆｭｰ分類区分]
+     * @return array メニュー分類の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategories(int $bunruiKubun): array
+    public function selectMenuCategoryList(int $categoryKubun): array
     {
-        return [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT [ﾒﾆｭｰ分類CD]
+      ,[ﾒﾆｭｰ分類名称]
+  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾒﾆｭｰ分類区分] = :categoryKubun
+ ORDER BY [ﾒﾆｭｰ分類CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('categoryKubun', $categoryKubun);
+
+        return $stmt->selectKeyValueData();
     }
 
     /**
-     * TODO: 販売チャネルを取得する
+     * 指定メニューの分類情報取得処理
      *
-     * @returns array 販売チャネルCDと販売チャネル名称のリスト
+     * @param array $criteria 取得条件
+     *                        [
+     *                        'categoryKubun'        => 'メニュー分類区分'
+     *                        'menuCode'             => 'メニューCD'
+     *                        'categorySettingKubun' => 1      or 2      '分類設定区分'
+     *                        'categorySettingCode'  => 店舗CD or 業態CD '分類設定CD'
+     *                        ]
+     * @return array メニュー分類情報の配列
+     * @throws AspitException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
-    public function selectSalesChannels(): array
+    public function selectMenuCategoryByMenuCode(array $criteria): array
     {
-        return [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+      ,[M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+      ,[M_ﾒﾆｭｰ分類選択].[Key区分]
+      ,[M_ﾒﾆｭｰ分類選択].[KeyCD]
+      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
+  FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+  LEFT JOIN [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+         ON [M_ﾒﾆｭｰ分類].[企業CD]       = [M_ﾒﾆｭｰ分類選択].[企業CD]
+        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+ WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :categoryKubun
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
+   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :categorySettingKubun
+   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :categorySettingCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('categoryKubun', $criteria['categoryKubun']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+        $stmt->bindIntValue('categorySettingKubun', $criteria['categorySettingKubun']);
+        $stmt->bindIntValue('categorySettingCode', $criteria['categorySettingCode']);
+
+        return $stmt->selectFirstRow();
     }
 
     /**
-     * TODO: メニュー部門名称を取得する
+     * 「販売チャネル」セレクトボックス用リストデータ取得処理
      *
-     * @returns array メニュー部門CDとメニュー部門名称のリスト
+     * @returns array 販売チャネルCDと販売チャネル名称の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuBumonNames(): array
+    public function selectSalesChannelList(): array
     {
-        return [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT [販売チャネルCD]
+      ,ISNULL([販売チャネル名称], '') AS 販売チャネル名称
+  FROM [M_販売チャネル] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 「メニュー部門」セレクトボックス用リストデータ取得処理
+     * @param array $criteria 取得条件
+     *                        [
+     *                        TODO: 共通関数を修正後追記する
+     *                        ]
+     * @returns array メニュー部門CDとメニュー部門名称の連想配列
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectMenuBumonList(array $criteria): array
+    {
+        $dao = new SelectboxMenuBumonDao($this->info);
+        return $dao->selectList($criteria);
     }
 
     /**
@@ -141,7 +228,7 @@ SQL;
 
     //endregion
 
-    //region loadConfirmメソッド
+    //region existメソッド
 
 
     //endregion
