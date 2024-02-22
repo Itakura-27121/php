@@ -53,12 +53,14 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                         <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $requestData['pageCode_loadMeisai']]); ?>
                     </td>
                 </tr>
-                <tr>
-                    <td>部署名：</td>
-                    <td>
-                        <?= $this->AspitFood->select('bushoCode_loadMeisai', $bushoList, ['class' => 'width-full', 'val' => '0']); ?>
-                    </td>
-                </tr>
+                <?php if ($requestData['outputBusho']): ?>
+                    <tr>
+                        <td>部署名：</td>
+                        <td>
+                            <?= $this->AspitFood->select('bushoCode_loadMeisai', $bushoList, ['class' => 'width-full', 'val' => '0']); ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td>従業員区分：</td>
                     <td><?= h($requestData['employeeKubun'] === '0' ? '社員' : ($requestData['employeeKubun'] === '1' ? 'PA' : '全員')) ?></td>
@@ -171,13 +173,16 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
     <?php foreach ($requestData['tenpo'] as $value): ?>
         <input type="hidden" name="tenpo[]" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
+    <input type="hidden" name="tenpoFirstSelected" value="<?= h($requestData['tenpoFirstSelected']) ?>"/>
     <?php foreach ($requestData['busho'] as $value): ?>
         <input type="hidden" name="busho[]" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
+    <input type="hidden" name="bushoFirstSelected" value="<?= h($requestData['bushoFirstSelected']) ?>"/>
     <input type="hidden" name="employeeKubun" value="<?= h($requestData['employeeKubun']) ?>"/>
-    <input type="hidden" name="outputBusho" value="<?= h($requestData['outputBusho'] ? 1 : 0) ?>"/>
     <input type="hidden" name="employeeCode" value="<?= h($requestData['employeeCode']) ?>"/>
     <input type="hidden" name="filterUnused" value="<?= h($requestData['filterUnused']) ?>"/>
+    <input type="hidden" name="sortOrder" value="<?= h($requestData['sortOrder']) ?>"/>
+    <input type="hidden" name="outputBusho" value="<?= h($requestData['outputBusho'] ? 1 : 0) ?>"/>
     <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
     <input type="hidden" name="fcmode" value="<?= h($requestData['fcmode']) ?>"/>
     <input type="hidden" name="baseDate" value="<?= h($requestData['baseDate']) ?>"/>

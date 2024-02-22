@@ -173,7 +173,7 @@ class Tbr390Dao extends BaseKintaiDao
      *
      * 登録する項目は
      * ・バッチ側で使用する[作成日時]～[有休付与基準日]
-     * ・帳票用の[企業Lコード]、[企業L名称]、[企業R名称]
+     * ・帳票用の[企業Lコード]、[企業L名称]、[企業R名称]、[部署出力フラグ]
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
@@ -208,6 +208,7 @@ INSERT INTO [WB_有休管理表]
 ,[企業Lコード]
 ,[企業L名称]
 ,[企業R名称]
+,[部署出力フラグ]
 )
 SELECT
  :createDateTime AS [作成日時]
@@ -235,6 +236,7 @@ SELECT
 ,帳票表示用.[企業Lコード]
 ,帳票表示用.[企業L名称]
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
+,:outputBusho AS [部署出力フラグ]
  FROM [M_社員] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_社員].[企業CD]
@@ -271,6 +273,7 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addBoolValue('outputBusho', $criteria['outputBusho'] == 1);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -413,6 +416,12 @@ SQL;
                 'formatTime' => $configurePdfData['formatTime'],
             ];
         }
+        if (array_key_exists('selectedPageCode', $criteria)) {
+            $optionCriteria += [
+                'selectedPageCode'  => $criteria['selectedPageCode'],
+                'selectedBushoCode' => $criteria['selectedBushoCode'],
+            ];
+        }
         $sql = <<<SQL
 INSERT INTO [W_抽出条件]
 ([作成日時]
@@ -434,11 +443,6 @@ INSERT INTO [W_抽出条件]
 ,:optionCriteria
 )
 SQL;
-
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
@@ -578,21 +582,29 @@ SQL;
 
         //店舗名
         if (!$requestData['isTenpo']) {
-            $dataCount = count($requestData['tenpo']);
-            if ($dataCount === 1) {
-                $tenpoOutputText = $requestData['tenpoFirstSelected'];
+            if ($requestData['selectedTenpoName']) {
+                $tenpoOutputText = $requestData['selectedTenpoName'];
             } else {
-                $tenpoOutputText = $requestData['tenpoFirstSelected'] . ' 他' . ($dataCount - 1) . '店舗';
+                $dataCount = count($requestData['tenpo']);
+                if ($dataCount === 1) {
+                    $tenpoOutputText = $requestData['tenpoFirstSelected'];
+                } else {
+                    $tenpoOutputText = $requestData['tenpoFirstSelected'] . ' 他' . ($dataCount - 1) . '店舗';
+                }
             }
             $criteriaList[] = ['name' => '店舗名', 'value' => $tenpoOutputText];
         }
 
         //部署名
-        $dataCount = count($requestData['busho']);
-        if ($dataCount === 1) {
-            $bushoOutputText = $requestData['bushoFirstSelected'];
+        if ($requestData['selectedBushoName']) {
+            $bushoOutputText = $requestData['selectedBushoName'];
         } else {
-            $bushoOutputText = $requestData['bushoFirstSelected'] . ' 他' . ($dataCount - 1) . '部署';
+            $dataCount = count($requestData['busho']);
+            if ($dataCount === 1) {
+                $bushoOutputText = $requestData['bushoFirstSelected'];
+            } else {
+                $bushoOutputText = $requestData['bushoFirstSelected'] . ' 他' . ($dataCount - 1) . '部署';
+            }
         }
         $criteriaList[] = ['name' => '部署名', 'value' => $bushoOutputText];
 
@@ -610,7 +622,9 @@ SQL;
         }
 
         //従業員
-        $criteriaList[] = ['name' => '従業員', 'value' => $requestData['employee']];
+        if ($requestData['employeeCode']) {
+            $criteriaList[] = ['name' => '従業員', 'value' => $requestData['employeeCode']];
+        }
 
         //有休取得状況
         if ($requestData['filterUnused']) {

@@ -253,7 +253,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandPreviewMeisai,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandPreview,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
@@ -342,6 +342,8 @@ function asOnClick_search() {
         return;
     }
 
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     //セレクトボックスの選択値のテキストを取得しhidden値のセット
     $("#tenpoFirstSelected").val($("#tenpo").find("option:selected:first").text());
     $("#bushoFirstSelected").val($("#busho").find("option:selected:first").text());
@@ -356,17 +358,17 @@ function asOnClick_search() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_search() {
-    //店舗名：必須選択チェック
+    //店舗名：必須選択チェック（※"selected"０個をNGとする）
     const $tenpo = $("#tenpo");
     if ($tenpo.length) {
-        if (!aspit.validateSelected($tenpo, "店舗名")) {
+        if (!aspit.validateSelected($tenpo, "店舗名", [])) {
             return false;
         }
     }
-    //部署名：必須選択チェック
+    //部署名：必須選択チェック（※"selected"０個をNGとする）
     const $busho = $("#busho");
     if ($busho.length) {
-        if (!aspit.validateSelected($busho, "部署名")) {
+        if (!aspit.validateSelected($busho, "部署名", [])) {
             return false;
         }
     }
@@ -595,12 +597,22 @@ function asOnClick_previewXxxMeisai(vTarget) {
     let xMergeData = [];
     switch (vTarget) {
         case "all":
-            xMergeData.push({"name": "tenpoCode", "value": "0"});
-            xMergeData.push({"name": "bushoCode", "value": "0"});
+            xMergeData.push({"name": "selectedPageCode", "value": "0"});
+            xMergeData.push({"name": "selectedTenpoName", "value": ""});
+            xMergeData.push({"name": "selectedBushoCode", "value": "0"});
+            xMergeData.push({"name": "selectedBushoName", "value": ""});
             break;
         case "page":
-            xMergeData.push({"name": "tenpoCode", "value": $("#pageCode_loadMeisai").val()});
-            xMergeData.push({"name": "bushoCode", "value": $("#bushoCode_loadMeisai").val()});
+            const $pageCodeLoadMeisai = $("#pageCode_loadMeisai");
+            const $bushoCodeLoadMeisai = $("#bushoCode_loadMeisai");
+            const pageCode = $pageCodeLoadMeisai.val();
+            const bushoCode = $bushoCodeLoadMeisai.val();
+            const tenpoName = $pageCodeLoadMeisai.find("option:selected").text();
+            const bushoName = $bushoCodeLoadMeisai.find("option:selected").text();
+            xMergeData.push({"name": "selectedPageCode", "value": pageCode ? pageCode : "0"});
+            xMergeData.push({"name": "selectedTenpoName", "value": pageCode ? tenpoName : ""});
+            xMergeData.push({"name": "selectedBushoCode", "value": bushoCode ? bushoCode : "0"});
+            xMergeData.push({"name": "selectedBushoName", "value": bushoCode ? bushoName : ""});
             break;
     }
 
