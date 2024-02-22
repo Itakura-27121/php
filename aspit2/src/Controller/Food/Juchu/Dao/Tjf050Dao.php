@@ -1441,15 +1441,15 @@ SQL;
      * ・１伝票ボタン押下時のポップアップ表示において、仕入先伝票番号ではなく企業伝票番号を渡したいため。
      * ・営業所セレクト表示時、営業所で抽出を行わない。
      *
-     * @param string $existAllEigyoshoControlFlg 営業所セレクトボックス表示フラグ
-     * @param string $kigyoCode                  企業CD
-     * @param string $denpyoNumber               伝票番号
-     * @param string $denpyoKubun                伝票区分（企業・仕入先）
-     * @param string $isChoai                    帳合仕入先フラグ
+     * @param string $isAllEigyoshoControlable 営業所なしユーザ全営業所操作フラグ
+     * @param string $kigyoCode                企業CD
+     * @param string $denpyoNumber             伝票番号
+     * @param string $denpyoKubun              伝票区分（企業・仕入先）
+     * @param string $isChoai                  帳合仕入先フラグ
      * @return string 企業伝票番号
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoDenpyoNumberForOneDenpyo(string $existAllEigyoshoControlFlg, string $kigyoCode, string $denpyoNumber, string $denpyoKubun, string $isChoai): string
+    public function selectKigyoDenpyoNumberForOneDenpyo(string $isAllEigyoshoControlable, string $kigyoCode, string $denpyoNumber, string $denpyoKubun, string $isChoai): string
     {
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
@@ -1461,6 +1461,9 @@ SQL;
                     $sql = <<<SQL
 SELECT [S_売上伝票HF].[企業伝票番号]
 FROM [S_売上伝票HF] WITH(NOLOCK)
+LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+   ON [S_売上伝票HF].[企業CD] = [M_企業仕入先].[企業CD]
+  AND [S_売上伝票HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
 AND [S_売上伝票HF].[企業CD] = :kigyoCode
 
@@ -1513,13 +1516,14 @@ SQL;
         }
         $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
 
-        if ($aspitSession->workUserType() === UserType::SHIIRE and $existAllEigyoshoControlFlg !== '1') {
-            if (!$isChoai) {
+        if ($aspitSession->workUserType() === UserType::SHIIRE && !$isChoai) {
+            if (!($aspitSession->workBrcCode() === '0' && $isAllEigyoshoControlable)) {
+                //全営業所操作可能な営業所なしユーザ以外の場合、営業所で絞り込みを行う。
                 $sql .= <<<PARTS
  AND (
       [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
    OR
-      [S_売上伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
+      ([S_売上伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
 PARTS;
                 $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
@@ -1552,7 +1556,12 @@ PARTS;
 PARTS;
                     $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
                 }
-                $sql .= " ) ";
+                $sql .= <<<PARTS
+  )
+   OR
+      [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
+ )
+PARTS;
             }
             $sql .= <<<PARTS
  AND NOT EXISTS
