@@ -620,7 +620,7 @@ PARTS;
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
        [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
-    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+    OR ISNULL([M_仕入先営業所設定].[営業所CD], 0) = :eigyoshoCode_02
     OR [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
@@ -636,7 +636,7 @@ PARTS;
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
        [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
-    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+    OR ISNULL([M_仕入先営業所設定].[営業所CD], 0) = :eigyoshoCode_02
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
@@ -649,7 +649,7 @@ PARTS;
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
        [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
-    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+    OR ISNULL([M_仕入先営業所設定].[営業所CD], 0) = :eigyoshoCode_02
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
@@ -662,7 +662,7 @@ PARTS;
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
        [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
-    OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
+    OR ISNULL([M_仕入先営業所設定].[営業所CD], 0) = :eigyoshoCode_02
   )
   AND [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
