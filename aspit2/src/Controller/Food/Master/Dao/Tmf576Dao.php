@@ -22,6 +22,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -47,45 +48,115 @@ class Tmf576Dao extends BaseAspitFoodDao
     //region SELECT
 
     /**
-     * TODO: 店舗名称を取得する
+     * 店舗名称を取得する
      *
+     * @param array $criteria 取得条件
      * @returns array 店舗CDと店舗名称のリスト
+     * @throws AspitException DBエラー発生時
      */
-    public function selectTenpoNames(): array
+    public function selectTenpoNames(array $criteria): array
     {
-        return [];
+        $dao = new selectboxTenpoDao($this->info);
+        return $dao->selectList($criteria);
     }
 
     /**
-     * TODO: メニュー分類を取得する
-     * TODO: Tmf575Dao の `selectMenuCategory` を移植する？
+     * メニュー分類の取得処理。
      *
-     * @param int $bunruiKubun メニュー分類区分（1：メニュー分類1、2：メニュー分類2）
-     * @returns array メニュー分類CDとメニュー分類名称のリスト
+     * @param int $categoryKubun [ﾒﾆｭｰ分類区分]
+     * @return array メニュー分類のリスト
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategories(int $bunruiKubun): array
+    public function selectMenuCategory(int $categoryKubun): array
     {
-        return [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT [ﾒﾆｭｰ分類CD]
+      ,[ﾒﾆｭｰ分類名称]
+  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾒﾆｭｰ分類区分] = :categoryKubun
+ ORDER BY [ﾒﾆｭｰ分類CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('categoryKubun', $categoryKubun);
+
+        return $stmt->selectKeyValueData();
     }
 
     /**
-     * TODO: 販売チャネルを取得する
+     * 指定メニューの分類情報を取得する
      *
-     * @returns array 販売チャネルCDと販売チャネル名称のリスト
+     * @param int $categoryKubun メニュー分類区分
+     * @param int $menuCode      メニューコード
+     * @return array メニュー分類情報のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMenuCategoryByMenuCode(int $categoryKubun, int $menuCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+      ,[M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+      ,[M_ﾒﾆｭｰ分類選択].[Key区分]
+      ,[M_ﾒﾆｭｰ分類選択].[KeyCD]
+      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
+  FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+  LEFT JOIN [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+         ON [M_ﾒﾆｭｰ分類].[企業CD]       = [M_ﾒﾆｭｰ分類選択].[企業CD]
+        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+ WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :categoryKubun
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('categoryKubun', $categoryKubun);
+        $stmt->bindIntValue('menuCode', $menuCode);
+
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 販売チャネルを取得する
+     *
+     * @returns array 販売チャネルCDと販売チャネル名称の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectSalesChannels(): array
     {
-        return [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT [販売チャネルCD]
+      ,ISNULL([販売チャネル名称], '') AS 販売チャネル名称
+  FROM [M_販売チャネル] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectKeyValueData();
     }
 
     /**
-     * TODO: メニュー部門名称を取得する
-     *
-     * @returns array メニュー部門CDとメニュー部門名称のリスト
+     * メニュー部門名称を取得する
+     * TODO: 共通関数を新たに作成し、それに置き換える
+     * @param array $criteria 取得条件
+     * @returns array メニュー部門CDとメニュー部門名称の連想配列
+     * @throws AspitException DBエラー発生時
      */
-    public function selectMenuBumonNames(): array
+    public function selectMenuBumonNames(array $criteria): array
     {
-        return [];
+        $dao = new SelectboxMenuBumonDao($this->info);
+        return $dao->selectList($criteria);
     }
 
     /**
