@@ -219,8 +219,6 @@ class Tmf301Controller extends BaseAspitMasterController
             'menuCode'   => '',
             'gyotaiCode' => '',
         ];
-        //TODO: 後で考える：$saleChannelを全て取得→$requestData['saleChannel']で要素数取得
-        $saleChannel = [0 => 'a', 1 => 'b'];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -228,12 +226,14 @@ class Tmf301Controller extends BaseAspitMasterController
             //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
-                'gyotaiName'      => '業態１',
-                'menuCode'        => 'メニューコード_loadConfirm',
-                'menuBunruiKubun' => 2,
-                'menuCategory_1'  => [1 => '11', 2 => '22'],
-                'menuCategory_2'  => [1 => '111', 2 => '222'],
-                'saleChannel'     => $saleChannel[1],
+                'gyotaiName'          => '業態１',
+                'menuCode'            => 'メニューコード_loadConfirm',
+                'menuBunruiKubun'     => 2,
+                'menuCategory_1'      => [1 => '11', 2 => '22'],
+                'menuCategory_2'      => [1 => '111', 2 => '222'],
+                'saleChannel'         => $requestData['saleChannel'],
+                'saleChannelNameList' => $requestData['saleChannelNameList'],
+                'saleChannelName'     => $requestData['saleChannelNameList'][$requestData['saleChannel']],
             ];
             //TODO: 後で整理する
             switch ($requestData['mode']) {
@@ -287,9 +287,9 @@ class Tmf301Controller extends BaseAspitMasterController
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
         if ($requestData['menuBunruiKubun'] === "1") {
-            $menuBunruiKubun = '業態';
+            $menuBunruiKubunName = '業態';
         } else {
-            $menuBunruiKubun = '共通';
+            $menuBunruiKubunName = '共通';
         }
         $menuCategory_1 = [];
         foreach ($requestData['menuCategory_1'] as $item) {
@@ -299,7 +299,7 @@ class Tmf301Controller extends BaseAspitMasterController
         foreach ($requestData['menuCategory_2'] as $item) {
             $menuCategory_2[] = $item;
         }
-        $saleChannel = $requestData['saleChannel'];
+        $saleChannelName = $requestData['saleChannelName'];
 
         //・更新処理
         try {
@@ -326,7 +326,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiKubun', 'menuCategory_1', 'menuCategory_2', 'saleChannel'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiKubunName', 'menuCategory_1', 'menuCategory_2', 'saleChannelName'));
     }
 
     /**
@@ -347,9 +347,9 @@ class Tmf301Controller extends BaseAspitMasterController
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
         if ($requestData['menuBunruiKubun'] === "1") {
-            $menuBunruiKubun = '業態';
+            $menuBunruiKubunName = '業態';
         } else {
-            $menuBunruiKubun = '共通';
+            $menuBunruiKubunName = '共通';
         }
         $menuCategory_1 = [];
         foreach ($requestData['menuCategory_1'] as $item) {
@@ -359,7 +359,7 @@ class Tmf301Controller extends BaseAspitMasterController
         foreach ($requestData['menuCategory_2'] as $item) {
             $menuCategory_2[] = $item;
         }
-        $saleChannel = $requestData['saleChannel'];
+        $saleChannelName = $requestData['saleChannelName'];
 
         //・削除処理
         try {
@@ -377,7 +377,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiKubun', 'menuCategory_1', 'menuCategory_2', 'saleChannel'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiKubunName', 'menuCategory_1', 'menuCategory_2', 'saleChannelName'));
     }
 
 
