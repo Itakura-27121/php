@@ -630,6 +630,7 @@ PARTS;
                 $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
             }
         } else {
+            //全ての営業所以外を選択時 または営業所セレクトがない場合
             if ($workBrcCode === '0' && $criteria['isAllEigyoshoControlable']) {
                 //全営業所操作可能な営業所なしユーザの場合
                 $sql .= <<<PARTS
