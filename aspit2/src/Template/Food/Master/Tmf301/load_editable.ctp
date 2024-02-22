@@ -70,8 +70,8 @@ use App\View\AspitFoodView;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <!--TODO valを設定する-->
-                        <?= $this->AspitFood->radio('menuBunruiKubun', [1 => '業態', 2 => '店舗'], ['val' => $menuData['menuBunruiKubun'] ?? 1]); ?>
-                        <span id="setMenuBunruiKubun" class="text-button input-button normal-color-button text-button-size">設定</span>
+                        <?= $this->AspitFood->radio('menuBunruiSetting', [1 => '業態', 2 => '店舗'], ['val' => $menuData['menuBunruiSetting'] ?? 1]); ?>
+                        <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size">設定</span>
                     </div>
                 </td>
             </tr>
@@ -103,8 +103,9 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <!--TODO $optionsを設定する-->
                         <?= $this->AspitFood->select('saleChannel', $menuData['saleChannel'], ['class' => 'width-select', 'value' => 0]) ?>
-                        <?php /* 確認画面/完了画面での名称表示用 */ ?>
-                        <?= $this->AspitFood->hidden('saleChannelName'); ?>
+                        <?php foreach ($menuData['saleChannel'] as $value): ?>
+                            <input type="hidden" name="saleChannelName[]" value="<?= h($value) ?>"/>
+                        <?php endforeach; ?>
                     </div>
                 </td>
             </tr>
@@ -185,13 +186,13 @@ use App\View\AspitFoodView;
                 <td colspan="2">
                     <div class="flexbox-flex-start">
                         <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('menuBumonOld', [10, 100, 1000], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
+                        <?= $this->AspitFood->select('menuBumonOld', [], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
                         <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('menuBumonNew', [20, 200, 2000], ['class' => 'width-select', 'multiple' => false, 'value' => 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
+                        <?= $this->AspitFood->select('menuBumonNew', [], ['class' => 'width-select', 'multiple' => false, 'value' => 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
                     </div>
                 </td>
             </tr>

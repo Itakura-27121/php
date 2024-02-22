@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">分類設定区分</td>
-            <td id="menuBunruiKubunResultTable"></td>
+            <td id="menuBunruiSettingResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類1</td>

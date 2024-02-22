@@ -25,8 +25,8 @@
  * @typedef {Object} editableForm
  * @property {string} gyotaiName
  * @property {Object} menuCode
- * @property {Object} menuBunruiKubun
- * @property {Object} menuBunruiKubunName
+ * @property {Object} menuBunruiSetting
+ * @property {Object} menuBunruiSettingName
  * @property {Object} menuCategory_1
  * @property {Object} menuCategory_2
  * @property {Object} saleChannel
@@ -57,9 +57,15 @@
 //DateObj
 let mode;
 let nextMode;
+let baseDate;
+let reserveDateOld;
+let reserveDateNew;
 //編集フラグ
 let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_gyotai;
+let dfd_menuBumonOld;
+let dfd_menuBumonNew;
 
 //region 共通定義の上書き関数
 
@@ -160,6 +166,18 @@ function afOnloadOnce() { // jshint ignore:line
                     asOnClick_Reset();
                 }
                 break;
+            case "img_endDate_calender":
+                //基準日（抽出条件コンテンツ・カレンダー）
+                baseDate.openCalendar();
+                break;
+            case "img_reserveDateOld_calender":
+                //予約日(現情報)（抽出条件コンテンツ・カレンダー）
+                reserveDateOld.openCalendar();
+                break;
+            case "img_reserveDateNew_calender":
+                //予約日(新情報)（抽出条件コンテンツ・カレンダー）
+                reserveDateNew.openCalendar();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -176,6 +194,14 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
     baseDate = aspit.getDateObj("endDate", "終了日");
+    // 予約日（現情報）
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+    reserveDateOld = aspit.getDateObj("reserveDateOld", "予約日");
+    // 予約日（新情報）
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+    reserveDateNew = aspit.getDateObj("reserveDateNew", "予約日");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -185,6 +211,16 @@ function afOnloadOnce() { // jshint ignore:line
         return {};
     };
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "", false, []);
+    //メニュー部門セレクト用（現情報）
+    let menuBumonCriteriaFactoryOld = function () {
+        return {};
+    };
+    dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonCriteriaFactoryOld, true, "0", []);
+    //メニュー部門セレクト用（新情報）
+    let menuBumonCriteriaFactoryNew = function () {
+        return {};
+    };
+    dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonCriteriaFactoryNew, true, "0", []);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -733,7 +769,7 @@ function as_update(vData) {
             //結果画面に更新したメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubunName);
+            $("#menuBunruiSettingResultTable").text(json.menuBunruiSettingName);
             $("#menuCategory1ResultTable").text(json.menuCategory_1);
             $("#menuCategory2ResultTable").text(json.menuCategory_2);
             $("#saleChannelResultTable").text(json.saleChannelName);
@@ -803,7 +839,7 @@ function as_delete(vData) {
             //結果画面に削除されたメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubunName);
+            $("#menuBunruiSettingResultTable").text(json.menuBunruiSettingName);
             $("#menuCategory1ResultTable").text(json.menuCategory_1);
             $("#menuCategory2ResultTable").text(json.menuCategory_2);
             $("#saleChannelResultTable").text(json.saleChannelName);

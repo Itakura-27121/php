@@ -59,7 +59,7 @@ use App\View\AspitFoodView;
                     分類設定区分
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['menuBunruiKubun']) ?>
+                    <?= h($menuData['menuBunruiSetting']) ?>
                 </td>
             </tr>
             <tr>
@@ -239,7 +239,7 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
 
 <?php foreach ($menuData as $name => $value): ?>
-    <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2') || ($name === 'saleChannelNameList')): ?>
+    <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2')): ?>
         <?php foreach ($value as $menuCategoryValue): ?>
             <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($menuCategoryValue) ?>"/>
         <?php endforeach; ?>
