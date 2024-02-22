@@ -347,6 +347,12 @@ td img.required-icon {
     background-color: #ccffff;
 }
 
+/* 非公開情報 */
+.fdb-cell-hide {
+    color: #ffffff;
+    background-color: #808080;
+}
+
 /* エラー項目 */
 .fdb-cell-error {
     background-color: #FFC0CB;

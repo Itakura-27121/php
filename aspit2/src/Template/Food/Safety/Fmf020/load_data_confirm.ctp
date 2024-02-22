@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                         <?php //表示項目絞り込み用のhidden ?>
                         <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                     </td>
-                    <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
+                    <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?> <?= h($fdbShohin->getClassForHideData($item)) ?>">
                         <div><?= $fdbShohin->getSpan($item) ?></div>
                     </td>
                     <?php if ($fdbShohin->isExistMaster()): ?>
@@ -136,22 +136,17 @@ use App\View\AspitFoodView;
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
-                        <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
-                            <?php if ($item['項目連番'] === '1'): //ITFコード ?>
-                                <?php if (count($itfCodeList) > 1): ?>
-                                    <?php /* ITFコード：セレクト表示 */ ?>
-                                    <div>
-                                        <?= $this->AspitFood->select('itfCodeList', $itfCodeList); ?>
-                                    </div>
-                                <?php else: ?>
-                                    <?php /* ITFコード：単一ラベル表示 */ ?>
-                                    <div><?= $fdbItf->getSpan($item) ?></div>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <?php /* 通常：単一ラベル表示 */ ?>
+                        <?php if ($item['項目連番'] === '1' && count($itfCodeList) > 1): ?>
+                            <?php /* ITFコード：セレクト表示 */ ?>
+                            <td>
+                                <div><?= $this->AspitFood->select('itfCodeList', $itfCodeList) ?></div>
+                            </td>
+                        <?php else: ?>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <td class="<?= h($fdbItf->getClassForDiffData($item)) ?> <?= h($fdbItf->getClassForHideData($item)) ?>">
                                 <div><?= $fdbItf->getSpan($item) ?></div>
-                            <?php endif; ?>
-                        </td>
+                            </td>
+                        <?php endif; ?>
                         <?php if ($fdbItf->isExistMaster()): ?>
                             <td class="fdb-cell-master">
                                 <div><?= $fdbItf->getSpan($item, '', true) ?></div>
@@ -181,22 +176,17 @@ use App\View\AspitFoodView;
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
-                        <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
-                            <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
-                                <?php if (count($uchiwakeCodeList) > 1): ?>
-                                    <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
-                                    <div>
-                                        <?= $this->AspitFood->select('uchiwakeCodeList', $uchiwakeCodeList); ?>
-                                    </div>
-                                <?php else: ?>
-                                    <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>
-                                    <div><?= $fdbUchiwake->getSpan($item) ?></div>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <?php /* 通常：単一ラベル表示 */ ?>
+                        <?php if ($item['項目連番'] === '5' && count($uchiwakeCodeList) > 1): ?>
+                            <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
+                            <td>
+                                <div><?= $this->AspitFood->select('uchiwakeCodeList', $uchiwakeCodeList) ?></div>
+                            </td>
+                        <?php else: ?>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?> <?= h($fdbUchiwake->getClassForHideData($item)) ?>">
                                 <div><?= $fdbUchiwake->getSpan($item) ?></div>
-                            <?php endif; ?>
-                        </td>
+                            </td>
+                        <?php endif; ?>
                         <?php if ($fdbUchiwake->isExistMaster()): ?>
                             <td class="fdb-cell-master">
                                 <div><?= $fdbUchiwake->getSpan($item, '', true) ?></div>
@@ -226,7 +216,7 @@ use App\View\AspitFoodView;
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
-                        <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
+                        <td class="<?= h($fdbImage->getClassForDiffData($item)) ?> <?= h($fdbImage->getClassForHideData($item)) ?>">
                             <?php /* 通常：単一ラベル表示 */ ?>
                             <div><?= $fdbImage->getSpan($item) ?></div>
                         </td>
@@ -401,7 +391,7 @@ use App\View\AspitFoodView;
                                 <?php //表示項目絞り込み用のhidden ?>
                                 <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                             </td>
-                            <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
+                            <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?> <?= h($fdbShohin->getClassForHideData($item)) ?>">
                                 <?php /* 通常：単一ラベル表示 */ ?>
                                 <div><?= $fdbShohin->getSpan($item, $idPrefix) ?></div>
                             </td>
@@ -447,17 +437,17 @@ use App\View\AspitFoodView;
                                     <?php //表示項目絞り込み用のhidden ?>
                                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                                 </td>
-                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
-                                    <?php if (count($itfCodeList) > 1): ?>
-                                        <?php /* ITFコード：セレクト表示 */ ?>
-                                        <div>
-                                            <?= $this->AspitFood->select($idPrefix . 'itfCodeList', $itfCodeList); ?>
-                                        </div>
-                                    <?php else: ?>
-                                        <?php /* ITFコード：単一ラベル表示 */ ?>
+                                <?php if (count($itfCodeList) > 1): ?>
+                                    <?php /* ITFコード：セレクト表示 */ ?>
+                                    <td>
+                                        <div><?= $this->AspitFood->select($idPrefix . 'itfCodeList', $itfCodeList) ?></div>
+                                    </td>
+                                <?php else: ?>
+                                    <?php /* ITFコード：単一ラベル表示 */ ?>
+                                    <td class="<?= h($fdbItf->getClassForDiffData($item)) ?> <?= h($fdbItf->getClassForHideData($item)) ?>">
                                         <div><?= $fdbItf->getSpan($item, $idPrefix) ?></div>
-                                    <?php endif; ?>
-                                </td>
+                                    </td>
+                                <?php endif; ?>
                                 <?php if ($isExistMaster): ?>
                                     <td class="fdb-cell-master">
                                         <div><?= $fdbItf->getSpan($item, $idPrefix, true) ?></div>
@@ -495,7 +485,7 @@ use App\View\AspitFoodView;
                                     <?php //表示項目絞り込み用のhidden ?>
                                     <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                                 </td>
-                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
+                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?> <?= h($fdbItf->getClassForHideData($item)) ?>">
                                     <?php /* 通常：単一ラベル表示 */ ?>
                                     <div><?= $fdbItf->getSpan($item, $idPrefix) ?></div>
                                 </td>
@@ -609,7 +599,7 @@ use App\View\AspitFoodView;
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <?php /* FDB画像情報の表示 */ ?>
-                                    <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
+                                    <td class="<?= h($fdbImage->getClassForDiffData($item)) ?> <?= h($fdbImage->getClassForHideData($item)) ?>">
                                         <?php /* 通常：単一ラベル表示 */ ?>
                                         <div><?= $fdbImage->getSpan($item, $idPrefix) ?></div>
                                     </td>
@@ -673,7 +663,7 @@ use App\View\AspitFoodView;
                                 <?php //表示項目絞り込み用のhidden ?>
                                 <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                             </td>
-                            <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
+                            <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?> <?= h($fdbShohin->getClassForHideData($item)) ?>">
                                 <?php /* 通常：単一ラベル表示 */ ?>
                                 <div><?= $fdbShohin->getSpan($item) ?></div>
                             </td>
@@ -735,7 +725,7 @@ use App\View\AspitFoodView;
                                     <?php //表示項目絞り込み用のhidden ?>
                                     <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                                 </td>
-                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
+                                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?> <?= h($fdbItf->getClassForHideData($item)) ?>">
                                     <?php /* 通常：単一ラベル表示 */ ?>
                                     <div><?= $fdbItf->getSpan($item) ?></div>
                                 </td>
@@ -791,7 +781,7 @@ use App\View\AspitFoodView;
                                     <?php //表示項目絞り込み用のhidden ?>
                                     <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                                 </td>
-                                <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
+                                <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?> <?= h($fdbUchiwake->getClassForHideData($item)) ?>">
                                     <?php /* 通常：単一ラベル表示 */ ?>
                                     <div><?= $fdbUchiwake->getSpan($item) ?></div>
                                 </td>
@@ -911,7 +901,7 @@ use App\View\AspitFoodView;
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <?php /* FDB画像情報の表示 */ ?>
-                                    <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
+                                    <td class="<?= h($fdbImage->getClassForDiffData($item)) ?> <?= h($fdbImage->getClassForHideData($item)) ?>">
                                         <?php /* 通常：単一ラベル表示 */ ?>
                                         <div><?= $fdbImage->getSpan($item) ?></div>
                                     </td>
