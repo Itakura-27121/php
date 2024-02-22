@@ -178,6 +178,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuBunruiKubun' => 2,
                 'menuCategory_1'  => [1 => '11', 2 => '22'],
                 'menuCategory_2'  => [1 => '111', 2 => '222'],
+                'saleChannel'     => [0 => 'a', 1 => 'b'],
             ];
             if ($menuData) {
                 // メニュー分類1の取得
@@ -218,6 +219,8 @@ class Tmf301Controller extends BaseAspitMasterController
             'menuCode'   => '',
             'gyotaiCode' => '',
         ];
+        //TODO: 後で考える：$saleChannelを全て取得→$requestData['saleChannel']で要素数取得
+        $saleChannel = [0 => 'a', 1 => 'b'];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -230,6 +233,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuBunruiKubun' => 2,
                 'menuCategory_1'  => [1 => '11', 2 => '22'],
                 'menuCategory_2'  => [1 => '111', 2 => '222'],
+                'saleChannel'     => $saleChannel[1],
             ];
             //TODO: 後で整理する
             switch ($requestData['mode']) {

@@ -102,7 +102,7 @@ use App\View\AspitFoodView;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('saleChannel', [0, 00, 000], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
+                        <?= $this->AspitFood->select('saleChannel', $menuData['saleChannel'], ['class' => 'width-select', 'multiple' => false]) ?>
                     </div>
                 </td>
             </tr>

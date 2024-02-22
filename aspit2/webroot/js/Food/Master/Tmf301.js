@@ -726,7 +726,7 @@ function as_update(vData) {
             }
             $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
             $("#registerStepsComplete").addClass("setting-step-current");
-            //load_editable.ctpで入力されたデータのセット
+            //結果画面に更新したメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
@@ -796,7 +796,7 @@ function as_delete(vData) {
             $("#resultTableArea,#messageConfirmArea").removeClass("display-none");
             //処理フェーズを表示
             $("#deleteStepsComplete").addClass("setting-step-current");
-            //削除されたデータのセット
+            //結果画面に削除されたメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
