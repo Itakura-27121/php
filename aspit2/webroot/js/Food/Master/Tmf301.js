@@ -26,9 +26,11 @@
  * @property {string} gyotaiName
  * @property {Object} menuCode
  * @property {Object} menuBunruiKubun
+ * @property {Object} menuBunruiKubunName
  * @property {Object} menuCategory_1
  * @property {Object} menuCategory_2
  * @property {Object} saleChannel
+ * @property {Object} saleChannelName
  * @property {Object} packingMaterialFee
  * @property {Object} endDate
  * @property {Object} reserveDateOld
@@ -210,6 +212,7 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //初期画面表示制御
+    mode = "";
     nextMode = INITIAL_MODE;
     if (INITIAL_MODE === "showRefer") {
         asOnClick_loadConfirm();
@@ -299,9 +302,10 @@ function asOnClick_loadEditable() {
 
     //検索実行
     let xForm;
-    switch (nextMode) {
-        case "showUpdate":  //参照画面→更新画面
-        case "showCopy":    //参照画面→複写画面
+    switch (true) {
+        case nextMode === "showUpdate":                   //参照画面→更新画面
+        case nextMode === "showCopy":                     //参照画面→複写画面
+        case nextMode === "showInsert" && mode !== "":    //入力内容の確認画面→新規登録画面
             xForm = confirmForm;
             break;
         default:               //その他
@@ -729,10 +733,10 @@ function as_update(vData) {
             //結果画面に更新したメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
+            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubunName);
             $("#menuCategory1ResultTable").text(json.menuCategory_1);
             $("#menuCategory2ResultTable").text(json.menuCategory_2);
-            $("#saleChannelResultTable").text(json.saleChannel);
+            $("#saleChannelResultTable").text(json.saleChannelName);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -799,10 +803,10 @@ function as_delete(vData) {
             //結果画面に削除されたメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubun);
+            $("#menuBunruiKubunResultTable").text(json.menuBunruiKubunName);
             $("#menuCategory1ResultTable").text(json.menuCategory_1);
             $("#menuCategory2ResultTable").text(json.menuCategory_2);
-            $("#saleChannelResultTable").text(json.saleChannel);
+            $("#saleChannelResultTable").text(json.saleChannelName);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

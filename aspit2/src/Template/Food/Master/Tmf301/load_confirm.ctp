@@ -91,7 +91,9 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['saleChannel']) ?>
+                    <?= h($menuData['saleChannelName']) ?>
+                    <?php /* 入力内容の修正での選択セレクト表示用 */ ?>
+                    <?= $this->AspitFood->hidden('saleChannel'); ?>
                 </td>
             </tr>
             <tr>
@@ -237,7 +239,7 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
 
 <?php foreach ($menuData as $name => $value): ?>
-    <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2')): ?>
+    <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2') || ($name === 'saleChannelNameList')): ?>
         <?php foreach ($value as $menuCategoryValue): ?>
             <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($menuCategoryValue) ?>"/>
         <?php endforeach; ?>

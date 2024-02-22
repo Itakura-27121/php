@@ -102,7 +102,9 @@ use App\View\AspitFoodView;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <!--TODO $optionsを設定する-->
-                        <?= $this->AspitFood->select('saleChannel', $menuData['saleChannel'], ['class' => 'width-select', 'multiple' => false]) ?>
+                        <?= $this->AspitFood->select('saleChannel', $menuData['saleChannel'], ['class' => 'width-select', 'value' => 0]) ?>
+                        <?php /* 確認画面/完了画面での名称表示用 */ ?>
+                        <?= $this->AspitFood->hidden('saleChannelName'); ?>
                     </div>
                 </td>
             </tr>
