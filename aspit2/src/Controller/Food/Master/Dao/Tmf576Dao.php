@@ -14,6 +14,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -50,13 +51,16 @@ class Tmf576Dao extends BaseAspitFoodDao
     /**
      * 店舗名称を取得する
      *
-     * @param array $criteria 取得条件
-     * @returns array 店舗CDと店舗名称のリスト
+     * @returns array 店舗CDと店舗名称の連想配列
      * @throws AspitException DBエラー発生時
      */
-    public function selectTenpoNames(array $criteria): array
+    public function selectTenpoNames(): array
     {
         $dao = new selectboxTenpoDao($this->info);
+        $criteria = [
+            'kigyoCode'  => $this->info->getAspitSession()->workComCode(),
+            'tenpoKubun' => TenpoKubun::TENPO,
+        ];
         return $dao->selectList($criteria);
     }
 
@@ -64,7 +68,7 @@ class Tmf576Dao extends BaseAspitFoodDao
      * メニュー分類の取得処理。
      *
      * @param int $categoryKubun [ﾒﾆｭｰ分類区分]
-     * @return array メニュー分類のリスト
+     * @return array メニュー分類の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMenuCategory(int $categoryKubun): array
@@ -92,7 +96,7 @@ SQL;
      *
      * @param int $categoryKubun メニュー分類区分
      * @param int $menuCode      メニューコード
-     * @return array メニュー分類情報のリスト
+     * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMenuCategoryByMenuCode(int $categoryKubun, int $menuCode): array
