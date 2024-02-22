@@ -1687,8 +1687,8 @@ SQL;
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
                 $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
-            } elseif ($criteria['existAllEigyoshoControlFlg']) {
-                //営業所セレクト表示時、営業所で絞り込みを行わない。
+            } elseif ($aspitSession->workBrcCode() === '0' && $criteria['isAllEigyoshoControlable']) {
+                //全営業所操作可能な営業所なしユーザの場合、営業所で絞り込みを行わない。
                 //SQL構築
                 $sql = <<<SQL
 SELECT *
@@ -1714,6 +1714,9 @@ SQL;
                 $sql = <<<SQL
 SELECT *
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+   ON [S_入出荷予定伝票HF].[企業CD] = [M_企業仕入先].[企業CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
   AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_01
@@ -1730,6 +1733,8 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
           AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
           AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_03
       )
+          OR
+      [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
       )
   AND NOT EXISTS
   (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)
@@ -1753,6 +1758,9 @@ SQL;
                 $sql = <<<SQL
 SELECT *
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+   ON [S_入出荷予定伝票HF].[企業CD] = [M_企業仕入先].[企業CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
   AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_01
@@ -1768,6 +1776,8 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
      AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
      AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
  )
+          OR
+      [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1
       )
   AND NOT EXISTS
   (SELECT * FROM [M_仕入先ユーザ参照不可店舗] WITH(NOLOCK)
