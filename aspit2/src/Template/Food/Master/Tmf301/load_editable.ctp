@@ -103,9 +103,6 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <!--TODO $optionsを設定する-->
                         <?= $this->AspitFood->select('saleChannel', $menuData['saleChannel'], ['class' => 'width-select', 'value' => 0]) ?>
-                        <?php foreach ($menuData['saleChannel'] as $value): ?>
-                            <input type="hidden" name="saleChannelName[]" value="<?= h($value) ?>"/>
-                        <?php endforeach; ?>
                     </div>
                 </td>
             </tr>
@@ -344,5 +341,7 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
+<?php /* 確認画面/完了画面での名称表示用 */ ?>
+<?= $this->AspitFood->hidden('saleChannelName'); ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->formEnd(); ?>

@@ -641,7 +641,10 @@ function as_loadConfirm(vData) {
         , name: "as_loadConfirm"
         , url: URL_LOAD_CONFIRM
         , data: vData
-        , success: as_loadConfirm_success
+        , success: json => {
+            as_loadConfirm_success();
+            $("#saleChannelName").text(json.saleChannelName);
+        }
         , error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));

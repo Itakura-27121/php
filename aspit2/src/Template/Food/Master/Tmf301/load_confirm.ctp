@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $menuData
+ * @var string        $saleChannelName
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -91,9 +92,9 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['saleChannelName']) ?>
+                    <?= h($saleChannelName) ?>
                     <?php /* 入力内容の修正での選択セレクト表示用 */ ?>
-                    <?= $this->AspitFood->hidden('saleChannel'); ?>
+                    <?= $this->AspitFood->hidden('saleChannelName', ['value' => $saleChannelName]); ?>
                 </td>
             </tr>
             <tr>

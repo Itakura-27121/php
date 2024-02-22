@@ -232,8 +232,9 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuCategory_1'    => [1 => '11', 2 => '22'],
                 'menuCategory_2'    => [1 => '111', 2 => '222'],
                 'saleChannel'       => $requestData['saleChannel'],
-                'saleChannelName'   => [0 => 'a', 1 => 'b'][$requestData['saleChannel']],
             ];
+            $saleChannelName = [0 => 'a', 1 => 'b'][$requestData['saleChannel'] ?? 0];
+
             //TODO: 後で整理する
             switch ($requestData['mode']) {
                 case 'showRefer':
@@ -261,7 +262,7 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
             }
             //・画面固有View変数の初期化
-            $this->set(compact('resultCode', 'requestData', 'menuData'));
+            $this->set(compact('resultCode', 'requestData', 'menuData', 'saleChannelName'));
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
