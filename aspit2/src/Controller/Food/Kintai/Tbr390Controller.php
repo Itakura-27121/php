@@ -125,7 +125,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $requestData = $this->request->getData() +
             [
-                'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
+                'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS),
                 'kigyo'          => '0',
                 'tenpo'          => '',
                 'busho'          => '',
@@ -189,9 +189,12 @@ class Tbr390Controller extends BaseAspitKintaiController
 
         //・バッチ処理の問い合わせ結果を取得（resultCode、resultMessage、processingRate）
         $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+        $status = +$batchStatus['processingRate'];
 
         //・JSON形式で結果返却
-        $this->set($batchStatus);
+        $this->set(compact('resultCode', 'resultMessage', 'status'));
     }
 
     /**
@@ -207,16 +210,23 @@ class Tbr390Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $requestData = $this->request->getData() +
             [
-                'createDateTime' => '',
-                'kigyo'          => '0',
-                'tenpo'          => '',
-                'busho'          => '',
-                'employeeKubun'  => '9',
-                'employeeCode'   => '',
-                'filterUnused'   => '0',
-                'sortOrder'      => Tbr390Controller::SORT_ORDER_EMPLOYEE,
-                'outputBusho'    => '0',
-                'pageCode'       => '',
+                'createDateTime'     => '',
+                'nendo'              => '',
+                'kigyo'              => '0',
+                'kigyoName'          => '',
+                'tenpo'              => [],
+                'tenpoFirstSelected' => '',
+                'busho'              => '',
+                'bushoFirstSelected' => [],
+                'employeeKubun'      => '9',
+                'employeeCode'       => '',
+                'filterUnused'       => '0',
+                'sortOrder'          => Tbr390Controller::SORT_ORDER_EMPLOYEE,
+                'outputBusho'        => '0',
+                'selectedPageCode'   => '0',
+                'selectedTenpoName'  => '',
+                'selectedBushoCode'  => '0',
+                'selectedBushoName'  => '',
             ];
         $dao = new Tbr390Dao($this);
         $shoriId = '';
@@ -230,21 +240,21 @@ class Tbr390Controller extends BaseAspitKintaiController
             } else {
                 //プレビュー：ワーク作成と出力
                 $execKubun = '3';
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 //・ワークに処理対象従業員を登録
                 $this->logger->debug('Tbr390Controller->kickExePreview：[WB_有休管理表]へワークデータ登録');
                 $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
-                if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
-                    //・帳票出力形式の設定値取得
-                    $configurePdfData = $dao->selectConfigurePdfData();
-                    //・ワークに抽出条件を登録
-                    $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
-                    $dao->insertWConditionByCriteria($requestData, $configurePdfData);
-                } else {
-                    //TODO : ワークに処理対象従業員が居ない場合でもプレビューログテーブルに登録が必要なので後で対処
-                    $resultCode = CODE_NO_RECORD;
-                }
             }
+            if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                //・帳票出力形式の設定値取得
+                $configurePdfData = $dao->selectConfigurePdfData();
+            } else {
+                $resultCode = CODE_NO_RECORD;
+                $configurePdfData = [];
+            }
+            //・ワークに抽出条件を登録
+            $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
+            $dao->insertWConditionByCriteria($requestData, $configurePdfData);
             if ($resultCode !== CODE_NO_RECORD) {
                 //プレビューログテーブルに登録
                 $shoriId = $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
@@ -337,7 +347,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr390Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode_loadMeisai' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode' => ''];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
         $pageList = [];
@@ -348,8 +358,8 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータからページリストを取得');
             $pageList = $dao->selectPageList($requestData);
             if ($this->notEmpty($pageList)) {
-                if ($requestData['pageCode_loadMeisai'] === '') {
-                    $requestData['pageCode_loadMeisai'] = array_key_first($pageList);
+                if ($requestData['pageCode'] === '') {
+                    $requestData['pageCode'] = array_key_first($pageList);
                 }
 
                 $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータのレコードを取得');

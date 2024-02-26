@@ -51,9 +51,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", (event) => {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        switch (this.id) {
+        switch (event.currentTarget.id) {
             case "commandPreview":
                 //プレビュー（コマンドリスト）
                 asOnClick_preview();
@@ -80,21 +80,29 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_search();
                 break;
+            case "previewAll_loadMeisai":
+                //全データ出力 or データ出力（明細部）
+                asOnClick_previewXxxMeisai("all");
+                break;
+            case "previewPage_loadMeisai":
+                //選択データ出力（明細部）
+                asOnClick_previewXxxMeisai("page");
+                break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
+                asStartPagination_loadMeisai("first");
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+                asStartPagination_loadMeisai("prev");
                 break;
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+                asStartPagination_loadMeisai("next");
                 break;
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
+                asStartPagination_loadMeisai("last");
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
@@ -151,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗検索レイヤ表示
     if ($tenpo.length) {
         aspit.apiSearch["tenpo"] = new AspitSearchTenpo();
-        $(document).on("click", "#tenpoSearchContainer", function () {
+        $(document).on("click", "#tenpoSearchContainer", () => {
             aspit.openSearchLayer(1, "tenpo", "#tenpo", "pkey", "name", kigyoCodeCriteriaFactory);
         });
     }
@@ -177,7 +185,7 @@ function afOnloadOnce() { // jshint ignore:line
             $("#kigyoName").val($kigyo.find("option:selected").text());
             $("#displayEmployeeName").empty();
             $.when(dfd_tenpo(), dfd_busho())
-                .fail(function () {
+                .fail(() => {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
@@ -185,7 +193,7 @@ function afOnloadOnce() { // jshint ignore:line
     }
     //表示順セレクト変更時、出力単位チェックボックスの活性状態変更
     $(document).on("change", "#sortOrder", (event) => {
-        $("#outputBusho").prop("disabled", +$(event.target).val() !== SORT_ORDER_BUSHO_EMPLOYEE);
+        $("#outputBusho").prop("disabled", +$(event.currentTarget).val() !== SORT_ORDER_BUSHO_EMPLOYEE);
     });
 
     /*--------------------
@@ -193,7 +201,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：部署名セレクトの変更イベント
     $(document).on("change", "#bushoCode_loadMeisai", (event) => {
-        const bushoCode = $(event.target).val();
+        const bushoCode = $(event.currentTarget).val();
         if (bushoCode > 0) {
             $("#detailTable_loadMeisai > tbody > tr").addClass("display-none").filter(`.busho-${bushoCode}`).removeClass("display-none");
         } else {
@@ -201,22 +209,22 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
+    $(document).on("change", "#pageCode_loadMeisai", () => {
+        asStartPagination_loadMeisai("page");
     });
     //明細部：明細部のリンクテキストの押下時イベント
-    $(document).on("click", "#detailTable_loadMeisai .link-text", function () {
-        asOnClick_linkText(this);
+    $(document).on("click", "#detailTable_loadMeisai .link-text", (event) => {
+        asOnClick_linkText(event.currentTarget);
     });
 
     /*--------------------
      * 出力履歴レイヤイベント割り当て
      */
-    $(document).on("click", "#previewTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
+    $(document).on("click", "#previewTable_loadHistoryLayer .show-detail", (event) => {
+        asOnClick_loadHistoryLayer_detailLink(event.currentTarget);
     });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        previewFile(this);
+    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", (event) => {
+        previewFile(event.currentTarget);
     });
 
     return true;
@@ -245,12 +253,12 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandPreviewMeisai,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandPreview,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
         .then(() => $.when(dfd_tenpo(), dfd_busho()))
-        .fail(function () {
+        .fail(() => {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
@@ -334,6 +342,8 @@ function asOnClick_search() {
         return;
     }
 
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     //セレクトボックスの選択値のテキストを取得しhidden値のセット
     $("#tenpoFirstSelected").val($("#tenpo").find("option:selected:first").text());
     $("#bushoFirstSelected").val($("#busho").find("option:selected:first").text());
@@ -348,17 +358,17 @@ function asOnClick_search() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_search() {
-    //店舗名：必須選択チェック
+    //店舗名：必須選択チェック（※"selected"０個をNGとする）
     const $tenpo = $("#tenpo");
     if ($tenpo.length) {
-        if (!aspit.validateSelected($tenpo, "店舗名")) {
+        if (!aspit.validateSelected($tenpo, "店舗名", [])) {
             return false;
         }
     }
-    //部署名：必須選択チェック
+    //部署名：必須選択チェック（※"selected"０個をNGとする）
     const $busho = $("#busho");
     if ($busho.length) {
-        if (!aspit.validateSelected($busho, "部署名")) {
+        if (!aspit.validateSelected($busho, "部署名", [])) {
             return false;
         }
     }
@@ -454,12 +464,32 @@ function as_waitCreateWork(jsonOfWaiting, vData) {
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ * ※データ件数ではなく店舗単位ページネーション
+ *
+ * @param {string} vPaginatorName ページネーションのname
  */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
+function asStartPagination_loadMeisai(vPaginatorName) {
+    const $page = $("#pageCode_loadMeisai");
+    let xMergeData = [];
+    switch (vPaginatorName) {
+        case "first":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:first-child").val()});
+            break;
+        case "prev":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").prev().val()});
+            break;
+        case "next":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").next().val()});
+            break;
+        case "last":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:last-child").val()});
+            break;
+        case "page":
+            xMergeData.push({"name": "pageCode", "value": $page.val()});
+            break;
+    }
     //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**
@@ -515,7 +545,7 @@ function as_loadMeisai(vData) {
  * @param {object} vObj 押下オブジェクト
  */
 function asOnClick_linkText(vObj) {
-    //有給履歴一覧をポップアップ表示する
+    //有休履歴一覧をポップアップ表示する
     const xLayerLevel = 2;
     const $obj = $(vObj);
     const xData = aspit.getFormData(null, [
@@ -572,6 +602,42 @@ function asOnClick_preview() {
 
     //帳票作成実行
     as_kickExePreview(aspit.getFormData(searchForm));
+}
+
+/**
+ * 明細部の「全データ出力」「選択データ出力」「データ出力」ボタン押下時処理。
+ *
+ * @param {string} vTarget 処理識別用（"all" or "page"）
+ */
+function asOnClick_previewXxxMeisai(vTarget) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    let xMergeData = [];
+    switch (vTarget) {
+        case "all":
+            xMergeData.push({"name": "selectedPageCode", "value": "0"});
+            xMergeData.push({"name": "selectedTenpoName", "value": ""});
+            xMergeData.push({"name": "selectedBushoCode", "value": "0"});
+            xMergeData.push({"name": "selectedBushoName", "value": ""});
+            break;
+        case "page":
+            const $pageCodeLoadMeisai = $("#pageCode_loadMeisai");
+            const $bushoCodeLoadMeisai = $("#bushoCode_loadMeisai");
+            const pageCode = $pageCodeLoadMeisai.val();
+            const bushoCode = $bushoCodeLoadMeisai.val();
+            const tenpoName = $pageCodeLoadMeisai.find("option:selected").text();
+            const bushoName = $bushoCodeLoadMeisai.find("option:selected").text();
+            xMergeData.push({"name": "selectedPageCode", "value": pageCode ? pageCode : "0"});
+            xMergeData.push({"name": "selectedTenpoName", "value": pageCode ? tenpoName : ""});
+            xMergeData.push({"name": "selectedBushoCode", "value": bushoCode ? bushoCode : "0"});
+            xMergeData.push({"name": "selectedBushoName", "value": bushoCode ? bushoName : ""});
+            break;
+    }
+
+    //帳票作成実行
+    as_kickExePreview(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**
