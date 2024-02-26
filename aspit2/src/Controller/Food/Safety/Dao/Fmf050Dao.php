@@ -345,6 +345,41 @@ SQL;
     }
     //endregion
 
+    //region 承認機能使用区分の取得処理
+
+    /**
+     * 承認機能使用区分の取得処理。
+     *
+     * @return string 承認機能使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsUseShonin(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [承認機能利用フラグ]
+FROM
+    [M_FDB商品情報基本] WITH (NOLOCK)
+WHERE
+    [利用者区分] = :workUserType
+    AND [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
+    }
+    //endregion
+
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
@@ -1601,11 +1636,11 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-    [業者CD]
+    [WM_FDB商品情報].[業者CD]
     , [商品情報業者CD]
-    , [メーカーコード]
-    , [メーカープライベートコード]
-    , [共通商品コード]
+    , [WM_FDB商品情報].[メーカーコード]
+    , [WM_FDB商品情報].[メーカープライベートコード]
+    , [WM_FDB商品情報].[共通商品コード]
     , [商品名]
     , [業者食材CD]
     , [業者食材名称]
@@ -1617,9 +1652,50 @@ SELECT
     , [価格非公開ﾌﾗｸﾞ]
     , [最新確認日付更新ﾌﾗｸﾞ]
     , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
+    , COALESCE(TMP_承認ｽﾃｰﾀｽ.承認ステータス, 10) AS [承認ステータス]
     , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
+    LEFT JOIN (
+        SELECT
+            TMP_承認依頼.[業者CD]
+            , TMP_承認依頼.[メーカーコード]
+            , TMP_承認依頼.[メーカープライベートコード]
+            , TMP_承認依頼.[共通商品コード]
+            , TMP_承認履歴.[承認ステータス]
+        FROM
+            (
+                SELECT
+                    MAX([承認依頼ID]) AS [承認依頼ID]
+                    , [業者CD]
+                    , [メーカーコード]
+                    , [メーカープライベートコード]
+                    , [共通商品コード]
+                FROM
+                    [M_FDB商品情報_承認依頼] WITH (NOLOCK)
+                GROUP BY
+                    [業者CD]
+                    , [メーカーコード]
+                    , [メーカープライベートコード]
+                    , [共通商品コード]
+            ) AS [TMP_承認依頼]
+            INNER JOIN (
+                SELECT
+                    [承認依頼ID]
+                    , MAX([承認ステータス]) AS [承認ステータス]
+                FROM
+                    [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+                WHERE
+                    [承認段階] <> 0
+                GROUP BY
+                    [承認依頼ID]
+            ) AS TMP_承認履歴
+                ON TMP_承認依頼.[承認依頼ID] = TMP_承認履歴.[承認依頼ID]
+    ) AS TMP_承認ｽﾃｰﾀｽ
+        ON [WM_FDB商品情報].[商品情報業者CD] = TMP_承認ｽﾃｰﾀｽ.[業者CD]
+        AND [WM_FDB商品情報].[メーカーコード] = TMP_承認ｽﾃｰﾀｽ.[メーカーコード]
+        AND [WM_FDB商品情報].[メーカープライベートコード] = TMP_承認ｽﾃｰﾀｽ.[メーカープライベートコード]
+        AND [WM_FDB商品情報].[共通商品コード] = TMP_承認ｽﾃｰﾀｽ.[共通商品コード]
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
   AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo

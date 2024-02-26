@@ -244,6 +244,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $pagingData = new PagingItem();
         $checkedRecordFlg = false;
         $createDateTime = $requestData['createDateTime'];
+        $isUseShonin = '0';
 
         try {
             if ($requestData['kensakuFlg'] === '0') {
@@ -265,6 +266,9 @@ class Fmf050Controller extends BaseAspitSafetyController
             $this->logger->debug('Fmf050Controller->loadMeisai：[WM_FDB商品情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
 
+            // 承認機能使用区分の取得
+            $isUseShonin = $dao->selectIsUseShonin();
+
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -280,14 +284,11 @@ class Fmf050Controller extends BaseAspitSafetyController
         unset($requestData['limit']);
         unset($requestData['checkConfirm']);
 
-        // 利用者区分を取得
-        $workUserType = $this->getAspitSession()->workUserType();
-
         // チェックが入っている行があるかのフラグ
         $checkedRecordFlg = $checkedRecordFlg ? '1':'0';
 
         //・画面固有View変数の初期化
-        $this->set(compact( 'resultCode', 'requestData', 'pagingData', 'checkedRecordFlg'));
+        $this->set(compact( 'resultCode', 'requestData', 'pagingData', 'checkedRecordFlg', 'isUseShonin'));
     }
 
     /**
@@ -1068,6 +1069,23 @@ class Fmf050Controller extends BaseAspitSafetyController
             self::DOWNLOAD_REGULAR  => "定期出力",
         ];
         return $array[$formatKubun];
+    }
+
+    /**
+     * 承認ステータスを返却する。
+     *
+     * @param string $approvalStatus 承認ステータス区分値
+     * @return string 出力形式。
+     */
+    public static function getApprovalStatus(string $approvalStatus): string
+    {
+        $array = [
+            '0'     => '承認待ち',
+            '1'     => '承認済',
+            '9'     => '却下',
+            '10'    => ''
+        ];
+        return $array[$approvalStatus];
     }
 
     /**

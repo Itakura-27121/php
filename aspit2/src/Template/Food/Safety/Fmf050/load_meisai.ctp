@@ -4,6 +4,7 @@ use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\Controller\Food\Safety\Fmf050Controller;
 
 /**
  * 「商品データ照会」のサンプル明細画面のCTPファイル。
@@ -15,7 +16,8 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
  * @var PagingItem    $pagingData
  * @var Array         $requestData
  * @var Array         $relationMakerList
- * @var string       $checkedRecordFlg
+ * @var string        $checkedRecordFlg
+ * @var string        $isUseShonin
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 ?>
@@ -74,6 +76,9 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                     <td class="shohinName">商品名</td>
                     <td class="makerPrivateCode">メーカープライベートコード</td>
                     <td class="commonShohinCode">共通商品コード</td>
+                    <?php if ($isUseShonin): ?>
+                        <td class="approvalStatus">承認ステータス</td>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -179,6 +184,11 @@ use App\Controller\Food\Safety\Item\Fmf020Define;
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['共通商品コード'])?></span>
                             <input type="hidden" id="hidCommonShohinCode_<?=h($key) ?>" class="commonShohinCode" data-key="<?=$key?>" value="<?= h(($row['共通商品コード'])) ?>"/>
                         </td>
+                        <?php if ($isUseShonin): ?>
+                            <td class="approvalStatus <?= $bgColor; ?>">
+                                <?= h(Fmf050Controller::getApprovalStatus($row['承認ステータス'])) ?>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
