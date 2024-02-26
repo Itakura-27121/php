@@ -145,6 +145,8 @@
  * @property {Object} makerCode
  * @property {Object} makerPrivateCode
  * @property {Object} commonItemCode
+ * @property {Object} hideQuality
+ * @property {Object} hidePrice
  */
 
 //DateObj
@@ -4606,6 +4608,8 @@ function as_openWindowFmf021() {
     openWindowFmf021Form.makerCode.value = $(inputForm.makerCode).val();
     openWindowFmf021Form.makerPrivateCode.value = $(inputForm.makerPrivateCode).val();
     openWindowFmf021Form.commonItemCode.value = $(inputForm.commonShohinCode).val();
+    openWindowFmf021Form.hideQuality.value = $(inputForm.hideQualityFlg).val();
+    openWindowFmf021Form.hidePrice.value = $(inputForm.hidePriceFlg).val();
     openWindowFmf021Form.submit();
 }
 
