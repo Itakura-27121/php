@@ -228,7 +228,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        初回付与は入社日～入社日＋半年までの期間を集計します。<br>
+        初回付与は入社日～入社日＋半年前日までの期間を集計します。<br>
         ２回目以降は前期有休付与日～今期有休付与日前日までの期間を集計します。
     </div>
 </div>
