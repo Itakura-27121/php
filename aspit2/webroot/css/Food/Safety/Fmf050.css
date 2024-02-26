@@ -186,6 +186,11 @@
     text-align: left;
 }
 
+.approvalStatus {
+    width: 100px;
+    text-align: center;
+}
+
 #divSearchFrame {
     margin-left: 20px;
 }
