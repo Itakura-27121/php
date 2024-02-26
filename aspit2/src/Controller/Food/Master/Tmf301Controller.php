@@ -287,11 +287,7 @@ class Tmf301Controller extends BaseAspitMasterController
         //完了画面表示用
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
-        if ($requestData['menuBunruiSetting'] === "1") {
-            $menuBunruiSettingName = '業態';
-        } else {
-            $menuBunruiSettingName = '共通';
-        }
+        $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
         $menuCategory_1 = [];
         foreach ($requestData['menuCategory_1'] as $item) {
             $menuCategory_1[] = $item;
@@ -347,11 +343,7 @@ class Tmf301Controller extends BaseAspitMasterController
         //完了画面表示用
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
-        if ($requestData['menuBunruiSetting'] === "1") {
-            $menuBunruiSettingName = '業態';
-        } else {
-            $menuBunruiSettingName = '共通';
-        }
+        $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
         $menuCategory_1 = [];
         foreach ($requestData['menuCategory_1'] as $item) {
             $menuCategory_1[] = $item;
