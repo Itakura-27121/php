@@ -228,7 +228,7 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
                 <td>
-                    <span id="recipiGenkaReflect" class="text-button input-button normal-color-button">レシピ原価反映</span>
+                    <span id="recipiGenkaReflectOld" class="text-button input-button normal-color-button">レシピ原価反映</span>
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
@@ -249,7 +249,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('genkaAgainCalcTaxKubun', [1 => '税込', 2 => '税抜'], ['val' => $menuData[genkaAgainCalcTaxKubun] ?? 2]); ?>
+                        <?= $this->AspitFood->radio('genkaAgainCalcTaxKubun', ['1' => '税込', '2' => '税抜'], ['val' => $menuData['genkaAgainCalcTaxKubun'] ?? 2]); ?>
                     </div>
                 </td>
             </tr>
@@ -264,14 +264,14 @@ use App\View\AspitFoodView;
                         <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td></td>
+                <td id="recipiGenkaOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td></td>
+                <td id="recipiGenkaNew"></td>
             </tr>
             <tr>
                 <td class=" criteria-cell-label">
@@ -284,14 +284,14 @@ use App\View\AspitFoodView;
                         <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td></td>
+                <td id="recipiGenkaRateOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaRateNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td></td>
+                <td id="recipiGenkaRateNew"></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">

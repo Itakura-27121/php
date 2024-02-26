@@ -241,20 +241,28 @@ function afOnloadOnce() { // jshint ignore:line
      * 編集画面イベント割り当て
      */
     //編集画面：原価再計算ボタン・現
-    $(document).on("click", "#genkaReCalculateOld", function () {
+    $(document).on("click", "#recalculateGenkaOld", function () {
         asOnClick_genkaOldReCalculate("genkaOld");
     });
     //編集画面：原価再計算ボタン・新
-    $(document).on("click", "#genkaReCalculateNew", function () {
+    $(document).on("click", "#recalculateGenkaNew", function () {
         asOnClick_genkaNewReCalculate("genkaNew");
     });
     //編集画面：原価率再計算ボタン・現
-    $(document).on("click", "#genkaRateReCalculateOld", function () {
+    $(document).on("click", "#recalculateGenkaRateOld", function () {
         asOnClick_genkaOldReCalculate("genkaRateOld");
     });
     //編集画面：原価率再計算ボタン・新
-    $(document).on("click", "#genkaRateReCalculateOld", function () {
+    $(document).on("click", "#recalculateGenkaRateNew", function () {
         asOnClick_genkaNewReCalculate("genkaRateOld");
+    });
+    //編集画面：レシピ原価反映ボタン・現
+    $(document).on("click", "#recipiGenkaReflectOld", function () {
+        asOnClick_recipiGenkaReflect(0);
+    });
+    //編集画面：レシピ原価反映ボタン・新
+    $(document).on("click", "#recipiGenkaReflectNew", function () {
+        asOnClick_recipiGenkaReflect(1);
     });
 
     return true;
@@ -435,7 +443,6 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
     }
 }
 
-
 /**
  * 再計算ボタン押下時処理。(現情報）
  * 原価を算出して、原価率に結果をセットする。
@@ -444,43 +451,94 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
  * @param vName 選択ボタン識別（原価・現：genkaOld、原価率・現：genkaRateOld）
  */
 function asOnClick_genkaOldReCalculate(vName) {
-    const $genkaAgainCalcTaxKubun = $("#genkaAgainCalcTaxKubun");
-    const $taxKubunOld = $("#taxKubunOld");
+    const $genkaAgainCalcTaxKubun = $("input[name='genkaAgainCalcTaxKubun']:checked").val();
+    const $taxKubunOld = $("#taxKubunOld").val();
     let $baika;
     //消費税率の使用有無チェック
     if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunOld === "0") || ($taxKubunOld === "2"))) || (($genkaAgainCalcTaxKubun === "1") && ($taxKubunOld === "1"))) {
         //原価：税抜　かつ　消費税区分：外税または非課税
         //原価：税込　かつ　消費税区分：内税
-        $baika = $("#baikaOld");
+        $baika = $("#baikaOld").val();
     } else {
         //計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
-        const vUseTaxRate = asGetTaxRate(vName);
+        const vUseTaxRate = asGetTaxRate(0);
 
         //消費税区分："内税"
         if ($taxKubunOld === "1") {
             //税抜きした売価を求める　※切り上げ
-            $baika = Math.ceil($("#baikaOld") / (1 + vUseTaxRate / 100));
+            $baika = Math.ceil($("#baikaOld").val() / (1 + vUseTaxRate / 100));
         } else {
             //税込した売価を求める　※切捨て
-            $baika = Math.floor($("#baikaOld") * (1 + vUseTaxRate / 100));
+            $baika = Math.floor($("#baikaOld").val() * (1 + vUseTaxRate / 100));
         }
     }
 
-    const $genkaRateOld = $("#genkaRateOld");
-    const $genkaOld = $("#genkaOld");
+    const $genkaRateOld = $("#genkaRateOld").val();
+    const $genkaOld = $("#genkaOld").val();
     switch (vName) {
         case "genkaOld":
             //原価計算
-            $genkaOld.val("");
+            $("#genkaOld").val("");
             if ($genkaRateOld != "" && $genkaOld === "") {
-                $genkaOld.val(Math.round($baika * ($genkaRateOld / 100), 2));
+                $("#genkaOld").val(Math.round($baika * ($genkaRateOld / 100), 2));
             }
             break;
         case "genkaRateOld":
             //原価率計算
-            $genkaRateOld.val("");
+            $("#genkaRateOld").val("");
             if ($genkaOld != "" && $genkaRateOld === "") {
-                $genkaRateOld.val(Math.round($genkaOld / $genkaOld * 100 * 100), 2);
+                $("#genkaRateOld").val((Math.round($genkaOld / $baika * 100 * 100), 2) / 100);
+            }
+            break;
+    }
+}
+
+
+/**
+ * 再計算ボタン押下時処理。(新情報）
+ * 原価を算出して、原価率に結果をセットする。
+ * 原価率を算出して、原価に結果をセットする。
+ *
+ * @param vName 選択ボタン識別（原価・新：genkaNew、原価率・現：genkaRateNew）
+ */
+function asOnClick_genkaNewReCalculate(vName) {
+    const $genkaAgainCalcTaxKubun = $("input[name='genkaAgainCalcTaxKubun']:checked").val();
+    const $taxKubunNew = $("#taxKubunNew");
+    let $baika;
+    //消費税率の使用有無チェック
+    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunNew === "0") || ($taxKubunNew === "2"))) || (($genkaAgainCalcTaxKubun === "1") && ($taxKubunNew === "1"))) {
+        //原価：税抜　かつ　消費税区分：外税または非課税
+        //原価：税込　かつ　消費税区分：内税
+        $baika = $("#baikaNew");
+    } else {
+        //計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+        const vUseTaxRate = asGetTaxRate(1);
+
+        //消費税区分："内税"
+        if ($taxKubunNew === "1") {
+            //税抜きした売価を求める　※切り上げ
+            $baika = Math.ceil($("#baikaNew").val() / (1 + vUseTaxRate / 100));
+        } else {
+            //税込した売価を求める　※切捨て
+            $baika = Math.floor($("#baikaNew").val() * (1 + vUseTaxRate / 100));
+        }
+    }
+
+    const $genkaRateNew = $("#genkaRateNew");
+    const $genkaNew = $("#genkaNew");
+    switch (vName) {
+        case "genkaNew":
+            //原価計算
+            $("#genkaNew").val("");
+            if ($genkaRateNew != "" && $genkaNew === "") {
+                $("#genkaNew").val(Math.round($baika * ($genkaRateNew / 100), 2));
+            }
+            break;
+        case "genkaRateNew":
+            //原価率計算
+            $("#genkaRateNew").val("");
+            if ($genkaNew != "" && $genkaRateNew === "") {
+                $("#genkaRateNew").val(Math.round($genkaNew / $baika * 100 * 100), 2);
             }
             break;
     }
@@ -489,21 +547,30 @@ function asOnClick_genkaOldReCalculate(vName) {
 /**
  * 消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
  *
- * @param vName 選択ボタン識別（原価・現：genkaOld、原価・新：genkaNew、原価率・現：genkaRateOld、原価率・新：genkaRateNew）
+ * @param vNewOldKbn 新旧処理区分  0:旧（現）、1:新
  * @return taxRate 算出した消費税率
  */
-function asGetTaxRate(vName) {
-    let $judgDateOld = $("#reserveDateOld");
-    const $taxRateKubunOld = $("#taxRateKubunOld");
-    if ($judgDateOld === "") {
+function asGetTaxRate(vNewOldKbn) {
+    let $judgDate;
+    let $taxRateKubun;
+    let $taxRate;
+    if (vNewOldKbn === 0) {
+        $judgDate = $("#reserveDateOld_Y").val() + "/" + $("#reserveDateOld_M").val() + "/" + $("#reserveDateOld_D").val();
+        $taxRateKubun = $("input[name='taxRateKubunOld']:checked").val();
+    } else {
+        $judgDate = $("#reserveDateNew").val();
+        $taxRateKubun = $("input[name='taxRateKubunNew']:checked").val();
+    }
+    if ($judgDate === "//") {
+        //予約日が未入力の場合、本日日付で消費税率を判断する
         const toDay = new Date();
-        $judgDateOld = toDay.getFullYear() + "/" + toDay.getMonth() + "/" + toDay.getDate();
+        $judgDate = toDay.getFullYear() + "/" + toDay.getMonth() + "/" + toDay.getDate();
     }
     //TODO:計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する、$taxRateはダミー値
     switch (true) {
-        case $judgDateOld >= "2019/10/01":
+        case $judgDate >= "2019/10/01":
             //新消費税区分
-            if ($taxRateKubunOld === "1") {
+            if ($taxRateKubun === "1") {
                 //消費税率
                 $taxRate = 10.00;
             } else {
@@ -511,9 +578,9 @@ function asGetTaxRate(vName) {
                 $taxRate = 8.00;
             }
             break;
-        case $judgDateOld < "2019/10/01" && $taxRateKubunOld === "1":
+        case $judgDate < "2019/10/01":
             //旧消費税区分
-            if ($taxRateKubunOld === "1") {
+            if ($taxRateKubun === "1") {
                 //消費税率
                 $taxRate = 10.00;
             } else {
@@ -523,6 +590,14 @@ function asGetTaxRate(vName) {
             break;
     }
     return $taxRate;
+}
+
+/**
+ * 消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+ *
+ * @param vNewOldKbn 新旧処理区分  0:旧（現）、1:新
+ */
+function asOnClick_recipiGenkaReflect(vNewOldKbn) {
 }
 
 //endregion
