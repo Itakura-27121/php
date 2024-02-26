@@ -194,7 +194,6 @@ SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('kigyoCode', 8285); // TODO: test
             $stmt->bindIntValue('menuBunruiKubun', $i);
             $stmt->bindIntValue('menuCode', $criteria['menuCode']);
 
