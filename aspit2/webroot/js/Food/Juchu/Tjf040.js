@@ -1402,7 +1402,7 @@ function afValidate_actionSearchOneDenpyo() {
  * @param {object} vObj 押下リンクオブジェクト
  */
 function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
-    var xExistAllEigyoshoControlFlg = $("input[name='existAllEigyoshoControlFlg']").val();
+    const xIsAllEigyoshoControlable = $("input[name='isAllEigyoshoControlable']").val();
     var xKigyoCode = isKigyo ? "" : $("#kigyo").val();
     var xShiiresakiCode = isKigyo ? $("#shiiresaki").val() : "";
     var xDenpyoNumber = $("#denpyoNoFrom").val();
@@ -1410,9 +1410,10 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
-    var xMergeData = [{"name": "existAllEigyoshoControlFlg", "value": xExistAllEigyoshoControlFlg}, {"name": "kigyoCode", "value": xKigyoCode}, {
-        "name": "shiiresakiCode", "value": xShiiresakiCode
-    }, {"name": "denpyoNumber", "value": xDenpyoNumber},
+    var xMergeData = [{"name": "isAllEigyoshoControlable", "value": xIsAllEigyoshoControlable},
+        {"name": "kigyoCode", "value": xKigyoCode},
+        {"name": "shiiresakiCode", "value": xShiiresakiCode},
+        {"name": "denpyoNumber", "value": xDenpyoNumber},
         {"name": "isChoai", "value": isChoai ? 1 : 0}];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
