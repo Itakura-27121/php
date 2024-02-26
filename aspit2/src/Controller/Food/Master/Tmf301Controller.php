@@ -230,8 +230,8 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuCode'              => 'メニューコード_loadConfirm',
                 'menuBunruiSetting'     => $requestData['menuBunruiSetting'],
                 'menuBunruiSettingName' => $requestData['menuBunruiSetting'] === "1" ? '業態' : '共通',
-                'menuCategory_1'        => [1 => '11', 2 => '22'],
-                'menuCategory_2'        => [1 => '111', 2 => '222'],
+                'menuCategory_1'        => $requestData['menuCategory_1'],
+                'menuCategory_2'        => $requestData['menuCategory_2'],
                 'saleChannel'           => $requestData['saleChannel'],
                 'saleChannelName'       => $requestData['saleChannelName'],
             ];

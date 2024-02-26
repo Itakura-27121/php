@@ -343,8 +343,6 @@ use App\View\AspitFoodView;
 </div>
 <?php /* 確認画面/完了画面での名称表示用 */ ?>
 <?= $this->AspitFood->hidden('gyotaiName'); ?>
-<?= $this->AspitFood->hidden('menuCategory_1Name'); ?>
-<?= $this->AspitFood->hidden('menuCategory_2Name'); ?>
 <?= $this->AspitFood->hidden('saleChannelName'); ?>
 <?= $this->AspitFood->hidden('menuBumonOldName'); ?>
 <?= $this->AspitFood->hidden('abcKubunOldName'); ?>

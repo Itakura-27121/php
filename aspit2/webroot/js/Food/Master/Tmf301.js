@@ -435,8 +435,6 @@ function asOnClick_loadConfirm() {
 
     //確認画面/完了画面での名称を取得
     $("#gyotaiName").val($("#gyotai").find("option:selected").text());
-    $("#menuCategory_1Name").val($("#menuCategory_1").find("option:selected").text());
-    $("#menuCategory_2Name").val($("#menuCategory_2").find("option:selected").text());
     $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
     $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
     $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
