@@ -1624,7 +1624,7 @@ SQL;
      * １伝票ボタン押下時の存在チェック処理
      *
      * @param array $criteria [
-     *                        'existAllEigyoshoControlFlg' => 営業所セレクトボックス表示フラグ
+     *                        'isAllEigyoshoControlable' => 営業所なしユーザ全営業所操作フラグ
      *                        'kigyoCode'      => 企業CD（企業ユーザの場合は''）
      *                        'shiiresakiCode' => 仕入先CD（仕入先ユーザの場合は''）
      *                        'denpyoNumber'   => 企業伝票番号
