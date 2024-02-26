@@ -551,8 +551,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', floor($criteria['pageCode_loadMeisai'] / 10000));
-        $stmt->bindIntValue('tenpoCode', $criteria['pageCode_loadMeisai'] % 10000);
+        $stmt->bindIntValue('kigyoCode', floor($criteria['pageCode'] / 10000));
+        $stmt->bindIntValue('tenpoCode', $criteria['pageCode'] % 10000);
         //複数項目取得
         return $stmt->selectArrayData();
     }

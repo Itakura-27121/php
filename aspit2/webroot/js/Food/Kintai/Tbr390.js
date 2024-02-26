@@ -90,19 +90,19 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
+                asStartPagination_loadMeisai("first");
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+                asStartPagination_loadMeisai("prev");
                 break;
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+                asStartPagination_loadMeisai("next");
                 break;
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
+                asStartPagination_loadMeisai("last");
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
@@ -209,8 +209,8 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
+    $(document).on("change", "#pageCode_loadMeisai", function () {
+        asStartPagination_loadMeisai("page");
     });
     //明細部：明細部のリンクテキストの押下時イベント
     $(document).on("click", "#detailTable_loadMeisai .link-text", function () {
@@ -464,12 +464,32 @@ function as_waitCreateWork(jsonOfWaiting, vData) {
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ * ※データ件数ではなく店舗単位ページネーション
+ *
+ * @param {string} vPaginatorName ページネーションのname
  */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
+function asStartPagination_loadMeisai(vPaginatorName) {
+    const $page = $("#pageCode_loadMeisai");
+    let xMergeData = [];
+    switch (vPaginatorName) {
+        case "first":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:first-child").val()});
+            break;
+        case "prev":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").prev().val()});
+            break;
+        case "next":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").next().val()});
+            break;
+        case "last":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:last-child").val()});
+            break;
+        case "page":
+            xMergeData.push({"name": "pageCode", "value": $page.val()});
+            break;
+    }
     //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**

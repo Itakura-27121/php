@@ -347,7 +347,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr390Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode_loadMeisai' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode' => ''];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
         $pageList = [];
@@ -358,8 +358,8 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータからページリストを取得');
             $pageList = $dao->selectPageList($requestData);
             if ($this->notEmpty($pageList)) {
-                if ($requestData['pageCode_loadMeisai'] === '') {
-                    $requestData['pageCode_loadMeisai'] = array_key_first($pageList);
+                if ($requestData['pageCode'] === '') {
+                    $requestData['pageCode'] = array_key_first($pageList);
                 }
 
                 $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータのレコードを取得');

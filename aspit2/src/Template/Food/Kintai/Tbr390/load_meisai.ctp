@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -16,10 +17,12 @@ use App\View\AspitFoodView;
  * @var array         $detailDataList
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
+$pageCode = $requestData['pageCode'];
 $pageCodeList = array_keys($pageList);
-$dummyPagingData = new PagingItem();
-$dummyPagingData->page = array_search($requestData['pageCode_loadMeisai'], $pageCodeList) + 1;
-$dummyPagingData->maxpage = count($pageCodeList);
+$pagingData = new PagingItem();
+$pagingData->data = $pageList;
+$pagingData->page = array_search($pageCode, $pageCodeList) + 1;
+$pagingData->maxpage = count($pageCodeList);
 $bushoList = array_reduce($detailDataList, function (array $carry, array $detailData) {
     if (!array_key_exists($detailData['部署CD'], $carry)) {
         $carry[$detailData['部署CD']] = $detailData['部署名称'];
@@ -50,7 +53,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                 <tr>
                     <td>店舗名：</td>
                     <td>
-                        <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $requestData['pageCode_loadMeisai']]); ?>
+                        <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $pageCode]); ?>
                     </td>
                 </tr>
                 <?php if ($requestData['outputBusho']): ?>
@@ -75,14 +78,18 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
         </div>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <?php if ($dummyPagingData->maxpage > 1): ?>
+        <?php if ($pagingData->maxpage > 1): ?>
             <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">全データ出力</div>
             <div id="previewPage_loadMeisai" class="preview-pdf-button text-button">選択データ出力</div>
         <?php else: ?>
             <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">データ出力</div>
         <?php endif; ?>
-        <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
-        <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
+        <?php if ($this->getAspitSession()->workUserType() !== UserType::TENPO): ?>
+            <?= $this->AspitPaginator->first($pagingData, 'loadMeisai_'); ?>
+            <?= $this->AspitPaginator->prev($pagingData, 'loadMeisai_'); ?>
+            <?= $this->AspitPaginator->next($pagingData, 'loadMeisai_'); ?>
+            <?= $this->AspitPaginator->last($pagingData, 'loadMeisai_'); ?>
+        <?php endif; ?>
     </div>
     <div id="detailArea_loadMeisai">
         <?php if ($existsUnused): ?>
