@@ -81,16 +81,17 @@ class Tbr390Dao extends BaseKintaiDao
      * 検索条件指定による[WB_有休管理表]登録処理。
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWBPaidHolidayKanriHyoByCriteria(array $criteria)
+    public function insertWBPaidHolidayKanriHyoByCriteria(array $criteria): int
     {
         //[TMP_店舗別勤怠基本]のレコード作成
         $this->createTmpKintaiMaster($criteria);
         //事前削除
         $this->deleteWBPaidHolidayKanriHyo($criteria['createDateTime']);
         //登録処理
-        $this->insertWBPaidHolidayKanriHyo($criteria);
+        return $this->insertWBPaidHolidayKanriHyo($criteria);
     }
 
     /**
@@ -176,11 +177,13 @@ class Tbr390Dao extends BaseKintaiDao
      * ・帳票用の[企業Lコード]、[企業L名称]、[企業R名称]、[部署出力フラグ]
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWBPaidHolidayKanriHyo(array $criteria)
+    private function insertWBPaidHolidayKanriHyo(array $criteria): int
     {
         //SQL構築
+        $insertLimitPlus1 = Tbr390Controller::INSERT_LIMIT + 1;
         $sql = <<<SQL
 INSERT INTO [WB_有休管理表]
 ([作成日時]
@@ -210,7 +213,7 @@ INSERT INTO [WB_有休管理表]
 ,[企業R名称]
 ,[部署出力フラグ]
 )
-SELECT
+SELECT TOP $insertLimitPlus1
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[M_社員].[企業CD]
@@ -355,7 +358,7 @@ SQL;
         $this->bindReportDisplayValue($stmt, $criteria['fcmode'], $item, 'forReportDisplay');
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
         $stmt->bindParameterInfoList($parameterInfoList);
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
