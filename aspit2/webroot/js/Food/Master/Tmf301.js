@@ -455,7 +455,7 @@ function asOnClick_genkaOldReCalculate(vName) {
     const $taxKubunOld = $("#taxKubunOld").val();
     let $baika;
     //消費税率の使用有無チェック
-    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunOld === "0") || ($taxKubunOld === "2"))) || (($genkaAgainCalcTaxKubun === "1") && ($taxKubunOld === "1"))) {
+    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunOld === "0") || ($taxKubunOld === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubunOld === "1"))) {
         //原価：税抜　かつ　消費税区分：外税または非課税
         //原価：税込　かつ　消費税区分：内税
         $baika = $("#baikaOld").val();
@@ -475,19 +475,34 @@ function asOnClick_genkaOldReCalculate(vName) {
 
     const $genkaRateOld = $("#genkaRateOld").val();
     const $genkaOld = $("#genkaOld").val();
+    const $recipiGenkaOld = $("#recipiGenkaOld").val();
     switch (vName) {
         case "genkaOld":
             //原価計算
             $("#genkaOld").val("");
-            if ($genkaRateOld != "" && $genkaOld === "") {
-                $("#genkaOld").val(Math.round($baika * ($genkaRateOld / 100), 2));
+            if ($genkaRateOld !== "" && $genkaOld === "") {
+                $("#genkaOld").val(Math.round(($baika * ($genkaRateOld / 100), 2)));
+                if ($("#genkaOld").val() === "NaN") {
+                    $("#genkaOld").val(0);
+                }
             }
             break;
         case "genkaRateOld":
             //原価率計算
             $("#genkaRateOld").val("");
-            if ($genkaOld != "" && $genkaRateOld === "") {
-                $("#genkaRateOld").val((Math.round($genkaOld / $baika * 100 * 100), 2) / 100);
+            if ($genkaOld !== "" && $genkaRateOld === "") {
+                $("#genkaRateOld").val((Math.round(($genkaOld / $baika * 100 * 100), 2)) / 100);
+                if ($("#genkaRateOld").val() === "NaN") {
+                    $("#genkaRateOld").val(0);
+                }
+            }
+            //レシピ原価反映の原価計算
+            if ($recipiGenkaOld !== "" && $("#baikaOld").val() !== "") {
+                $("#recipiGenkaOld").val((Math.round(($recipiGenkaOld / $baika * 100 * 100)), 2) / 100);
+                if ($("#recipiGenkaOld").val() === "NaN") {
+                    $("#recipiGenkaOld").val(0);
+                }
+                $("#recipiGenkaOld").text($("#recipiGenkaOld").val());
             }
             break;
     }
@@ -506,7 +521,7 @@ function asOnClick_genkaNewReCalculate(vName) {
     const $taxKubunNew = $("#taxKubunNew");
     let $baika;
     //消費税率の使用有無チェック
-    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunNew === "0") || ($taxKubunNew === "2"))) || (($genkaAgainCalcTaxKubun === "1") && ($taxKubunNew === "1"))) {
+    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunNew === "0") || ($taxKubunNew === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubunNew === "1"))) {
         //原価：税抜　かつ　消費税区分：外税または非課税
         //原価：税込　かつ　消費税区分：内税
         $baika = $("#baikaNew");
@@ -524,21 +539,36 @@ function asOnClick_genkaNewReCalculate(vName) {
         }
     }
 
-    const $genkaRateNew = $("#genkaRateNew");
-    const $genkaNew = $("#genkaNew");
+    const $genkaRateNew = $("#genkaRateNew").val();
+    const $genkaNew = $("#genkaNew").val();
+    const $recipiGenkaNew = $("#recipiGenkaNew").val();
     switch (vName) {
         case "genkaNew":
             //原価計算
             $("#genkaNew").val("");
-            if ($genkaRateNew != "" && $genkaNew === "") {
-                $("#genkaNew").val(Math.round($baika * ($genkaRateNew / 100), 2));
+            if ($genkaRateNew !== "" && $genkaNew === "") {
+                $("#genkaNew").val(Math.round(($baika * ($genkaRateNew / 100)), 2));
+                if ($("#genkaNew").val() === "NaN") {
+                    $("#genkaNew").val(0);
+                }
             }
             break;
         case "genkaRateNew":
             //原価率計算
             $("#genkaRateNew").val("");
-            if ($genkaNew != "" && $genkaRateNew === "") {
-                $("#genkaRateNew").val(Math.round($genkaNew / $baika * 100 * 100), 2);
+            if ($genkaNew !== "" && $genkaRateNew === "") {
+                $("#genkaRateNew").val((Math.round(($genkaNew / $baika * 100 * 100)), 2) / 100);
+                if ($("#genkaRateNew").val() === "NaN") {
+                    $("#genkaRateNew").val(0);
+                }
+            }
+            //レシピ原価反映の原価計算
+            if ($recipiGenkaNew !== "" && $("#baikaNew").val() !== "") {
+                $("#recipiGenkaNew").val((Math.round(($recipiGenkaNew / $baika * 100 * 100)), 2) / 100);
+                if ($("#recipiGenkaNew").val() === "NaN") {
+                    $("#recipiGenkaNew").val(0);
+                }
+                $("#recipiGenkaNew").text($("#recipiGenkaNew").val());
             }
             break;
     }
