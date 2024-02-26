@@ -51,9 +51,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", (event) => {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        switch (this.id) {
+        switch (event.currentTarget.id) {
             case "commandPreview":
                 //プレビュー（コマンドリスト）
                 asOnClick_preview();
@@ -159,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗検索レイヤ表示
     if ($tenpo.length) {
         aspit.apiSearch["tenpo"] = new AspitSearchTenpo();
-        $(document).on("click", "#tenpoSearchContainer", function () {
+        $(document).on("click", "#tenpoSearchContainer", () => {
             aspit.openSearchLayer(1, "tenpo", "#tenpo", "pkey", "name", kigyoCodeCriteriaFactory);
         });
     }
@@ -185,7 +185,7 @@ function afOnloadOnce() { // jshint ignore:line
             $("#kigyoName").val($kigyo.find("option:selected").text());
             $("#displayEmployeeName").empty();
             $.when(dfd_tenpo(), dfd_busho())
-                .fail(function () {
+                .fail(() => {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
@@ -193,7 +193,7 @@ function afOnloadOnce() { // jshint ignore:line
     }
     //表示順セレクト変更時、出力単位チェックボックスの活性状態変更
     $(document).on("change", "#sortOrder", (event) => {
-        $("#outputBusho").prop("disabled", +$(event.target).val() !== SORT_ORDER_BUSHO_EMPLOYEE);
+        $("#outputBusho").prop("disabled", +$(event.currentTarget).val() !== SORT_ORDER_BUSHO_EMPLOYEE);
     });
 
     /*--------------------
@@ -201,7 +201,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：部署名セレクトの変更イベント
     $(document).on("change", "#bushoCode_loadMeisai", (event) => {
-        const bushoCode = $(event.target).val();
+        const bushoCode = $(event.currentTarget).val();
         if (bushoCode > 0) {
             $("#detailTable_loadMeisai > tbody > tr").addClass("display-none").filter(`.busho-${bushoCode}`).removeClass("display-none");
         } else {
@@ -209,22 +209,22 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#pageCode_loadMeisai", function () {
+    $(document).on("change", "#pageCode_loadMeisai", () => {
         asStartPagination_loadMeisai("page");
     });
     //明細部：明細部のリンクテキストの押下時イベント
-    $(document).on("click", "#detailTable_loadMeisai .link-text", function () {
-        asOnClick_linkText(this);
+    $(document).on("click", "#detailTable_loadMeisai .link-text", (event) => {
+        asOnClick_linkText(event.currentTarget);
     });
 
     /*--------------------
      * 出力履歴レイヤイベント割り当て
      */
-    $(document).on("click", "#previewTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
+    $(document).on("click", "#previewTable_loadHistoryLayer .show-detail", (event) => {
+        asOnClick_loadHistoryLayer_detailLink(event.currentTarget);
     });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        previewFile(this);
+    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", (event) => {
+        previewFile(event.currentTarget);
     });
 
     return true;
@@ -258,7 +258,7 @@ function asInitialize(vResetFlg) {
     //セレクトボックス初期化処理
     dfd_kigyo()
         .then(() => $.when(dfd_tenpo(), dfd_busho()))
-        .fail(function () {
+        .fail(() => {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
