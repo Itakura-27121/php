@@ -196,6 +196,7 @@ SQL;
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('menuBunruiKubun', $i);
             $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+            $stmt->bindIntValue('menuBunruiSetting', $criteria['menuBunruiSetting']);
 
             switch ($criteria['menuBunruiSetting']) {
                 case 1;
@@ -205,7 +206,6 @@ SQL;
                     $stmt->bindIntValue('menuBunruiSettingCode', $criteria['gyotaiCode']);
                     break;
             }
-
             $array[] = ["メニュー分類$i" => $stmt->selectArrayData()];
         }
 
