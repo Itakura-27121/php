@@ -911,10 +911,12 @@ class Tmf611Controller extends BaseAspitMasterController
         $nendo = $requestData['nendo'];
         $nendoDateF = '';
         $nendoDateT = '';
+        $nendoInfo = '';
         $dao = new Tmf611Dao($this);
         if ($this->notEmpty($nendo)) {
             list($nendoDateF, $nendoDateT) = $dao->selectNendoDateRange($kigyoCode, $shainCode, $nendo);
             $this->logger->debug("Tmf611Controller->loadLayerPaidHolidayHistory：年度=$nendo の開始日～終了日=[$nendoDateF ～ $nendoDateT]");
+            $nendoInfo = "{$nendo}年度（$nendoDateF ～ {$nendoDateT}）";
         }
         //有休履歴（[B_期間別有休残F]）取得処理
         $paidHolidayHistoryByPeriodList = $dao->selectPaidHolidayHistoryByPeriod($kigyoCode, $shainCode, $nendoDateF, $nendoDateT);
@@ -1057,7 +1059,7 @@ class Tmf611Controller extends BaseAspitMasterController
         }
 
         //View変数の初期化
-        $this->set(compact('requestData', 'paidHolidayHistoryList'));
+        $this->set(compact('requestData', 'paidHolidayHistoryList', 'nendoInfo'));
     }
 
     /**

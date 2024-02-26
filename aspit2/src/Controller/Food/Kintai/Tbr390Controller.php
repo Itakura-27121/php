@@ -99,7 +99,7 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tbr390', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tbr390', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory', 'food/master');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
             $this->addJsNumberParameter('SORT_ORDER_BUSHO_EMPLOYEE', Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE);
 

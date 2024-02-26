@@ -228,3 +228,58 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /*endregion*/
+
+/*region loadLayerPaidHolidayHistory用 */
+#paidHolidayHistoryArea {
+    margin-top: 10px;
+}
+
+#paidHolidayHistoryNendo {
+    margin-bottom: 3px;
+}
+
+table.paid-holiday-history tbody tr td {
+    text-align: center;
+}
+
+/*ステータス*/
+table.paid-holiday-history tr td:nth-child(1) {
+    min-width: 80px;
+}
+
+/*年月日*/
+table.paid-holiday-history tr td:nth-child(2) {
+    min-width: 100px;
+}
+
+/*付与*/
+table.paid-holiday-history tr td:nth-child(3) {
+    min-width: 60px;
+}
+
+/*失効*/
+table.paid-holiday-history tr td:nth-child(4) {
+    min-width: 60px;
+}
+
+/*消化*/
+table.paid-holiday-history tr td:nth-child(5) {
+    min-width: 60px;
+}
+
+/*今期残*/
+table.paid-holiday-history tr td:nth-child(6) {
+    min-width: 60px;
+}
+
+/*前期残*/
+table.paid-holiday-history tr td:nth-child(7) {
+    min-width: 60px;
+}
+
+/*処理日時*/
+table.paid-holiday-history tr td:nth-child(8) {
+    min-width: 150px;
+}
+
+/*endregion*/
