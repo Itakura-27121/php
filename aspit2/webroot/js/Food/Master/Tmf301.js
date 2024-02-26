@@ -28,7 +28,9 @@
  * @property {Object} menuBunruiSetting
  * @property {Object} menuBunruiSettingName
  * @property {Object} menuCategory_1
+ * @property {Object} menuCategoryName_1
  * @property {Object} menuCategory_2
+ * @property {Object} menuCategoryName_2
  * @property {Object} saleChannel
  * @property {Object} saleChannelName
  * @property {Object} packingMaterialFee
@@ -54,9 +56,11 @@
  * @property {Object} taxRateKubunNew
  */
 
-//DateObj
+//現在の画面のmode
 let mode;
+//押されたボタンに応じて、次の処理に渡すべきmode
 let nextMode;
+//DateObj
 let baseDate;
 let reserveDateOld;
 let reserveDateNew;
@@ -195,12 +199,8 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMaxYear(MAX_YEAR);
     baseDate = aspit.getDateObj("endDate", "終了日");
     // 予約日（現情報）
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
     reserveDateOld = aspit.getDateObj("reserveDateOld", "予約日");
     // 予約日（新情報）
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
     reserveDateNew = aspit.getDateObj("reserveDateNew", "予約日");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
@@ -212,15 +212,15 @@ function afOnloadOnce() { // jshint ignore:line
     };
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
-    let menuBumonCriteriaFactoryOld = function () {
+    const menuBumonOldCriteriaFactory = function () {
         return {};
     };
-    dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonCriteriaFactoryOld, true, "0", []);
+    dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, true, "0", []);
     //メニュー部門セレクト用（新情報）
-    let menuBumonCriteriaFactoryNew = function () {
+    const menuBumonNewCriteriaFactory = function () {
         return {};
     };
-    dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonCriteriaFactoryNew, true, "0", []);
+    dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonNewCriteriaFactory, true, "0", []);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -434,15 +434,41 @@ function asOnClick_loadConfirm() {
     // }
 
     //確認画面/完了画面での名称を取得
-    $("#gyotaiName").val($("#gyotai").find("option:selected").text());
-    $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
-    $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
-    $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
-    $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
-    if (mode === "showUpdate") {
-        $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
-        $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
-        $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
+    let menuCategoryName1List = [];
+    let menuCategoryName2List = [];
+    switch (nextMode) {
+        case "showRefer":
+        case "confimDelete":
+            break;
+        case "confirmUpdate":
+            $("#gyotaiName").val($("#gyotai").find("option:selected").text());
+            $("#menuCategory_1").find("option:selected").each((index, element) => {
+                menuCategoryName1List.push($(element).text());
+            });
+            $("#menuCategory_2").find("option:selected").each((index, element) => {
+                menuCategoryName2List.push($(element).text());
+            });
+            $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
+            $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
+            $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
+            $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+            $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
+            $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
+            $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
+            break;
+        default:
+            $("#gyotaiName").val($("#gyotai").find("option:selected").text());
+            $("#menuCategory_1").find("option:selected").each((index, element) => {
+                menuCategoryName1List.push($(element).text());
+            });
+            $("#menuCategory_2").find("option:selected").each((index, element) => {
+                menuCategoryName2List.push($(element).text());
+            });
+            $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
+            $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
+            $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
+            $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+            break;
     }
 
     //検索実行
@@ -465,8 +491,15 @@ function asOnClick_loadConfirm() {
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
                 {"name": "mode", "value": nextMode}];
             break;
+        case "confimDelete":  //参照画面→削除確認画面
+            xMergeData = [
+                {"name": "mode", "value": nextMode}];
+            break;
         default:
-            xMergeData = [{"name": "mode", "value": nextMode}];
+            xMergeData = [
+                {"name": "mode", "value": nextMode},
+                {"name": "menuCategoryName1List", "value": menuCategoryName1List},
+                {"name": "menuCategoryName2List", "value": menuCategoryName2List}];
             break;
     }
     as_loadConfirm(aspit.getFormData(xForm, xMergeData));
@@ -781,10 +814,10 @@ function as_update(vData) {
             //結果画面に更新したメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiSettingResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategory1ResultTable").text(json.menuCategory_1);
-            $("#menuCategory2ResultTable").text(json.menuCategory_2);
-            $("#saleChannelResultTable").text(json.saleChannelName);
+            $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
+            $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
+            $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -851,10 +884,10 @@ function as_delete(vData) {
             //結果画面に削除されたメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiSettingResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategory1ResultTable").text(json.menuCategory_1);
-            $("#menuCategory2ResultTable").text(json.menuCategory_2);
-            $("#saleChannelResultTable").text(json.saleChannelName);
+            $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
+            $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
+            $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

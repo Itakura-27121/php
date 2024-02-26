@@ -11,6 +11,10 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $menuData
+ * @var array         $menuCategory_1
+ * @var array         $menuCategory_2
+ * @var string        $menuCategoryName_1
+ * @var string        $menuCategoryName_2
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -67,11 +71,7 @@ use App\View\AspitFoodView;
                     メニュー分類1
                 </td>
                 <td colspan="2">
-                    <ul>
-                        <?php foreach ($menuData['menuCategory_1'] as $value): ?>
-                            <li><?= h($value) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
+                    <?= h($menuCategoryName_1) ?>
                 </td>
             </tr>
             <tr>
@@ -79,11 +79,7 @@ use App\View\AspitFoodView;
                     メニュー分類2
                 </td>
                 <td colspan="2">
-                    <ul>
-                        <?php foreach ($menuData['menuCategory_2'] as $value): ?>
-                            <li><?= h($value) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
+                    <?= h($menuCategoryName_2) ?>
                 </td>
             </tr>
             <tr>
@@ -235,14 +231,13 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
-
+<?php foreach ($menuCategory_1 as $value): ?>
+    <input type="hidden" name="menuCategory_1[]" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
+<?php foreach ($menuCategory_2 as $value): ?>
+    <input type="hidden" name="menuCategory_2[]" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
 <?php foreach ($menuData as $name => $value): ?>
-    <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2')): ?>
-        <?php foreach ($value as $menuCategoryValue): ?>
-            <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($menuCategoryValue) ?>"/>
-        <?php endforeach; ?>
-    <?php else: ?>
-        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-    <?php endif; ?>
+    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
