@@ -8,6 +8,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
+/*global SYSTEM_NENDO: false */
 /*global SORT_ORDER_BUSHO_EMPLOYEE: false */
 
 /**
@@ -178,6 +179,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
+    //年度セレクト変更時、有休取得状況チェックボックスの活性状態変更
+    $(document).on("change", "#nendo", (event) => {
+        $("#filterUnused").prop("disabled", +$(event.currentTarget).val() !== SYSTEM_NENDO);
+    });
     if ($kigyo.length) {
         //企業セレクト変更時、店舗セレクトと部署セレクトを更新
         $kigyo.change(() => {

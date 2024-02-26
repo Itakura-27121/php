@@ -16,6 +16,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Kintai\Tbr390Controller;
@@ -55,6 +56,37 @@ class Tbr390Dao extends BaseKintaiDao
     }
 
     /**
+     * システム年度の取得処理。
+     *
+     * @return int システム年度
+     */
+    public function selectSysNendo(): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_勤怠基本].[締日]
+,[M_勤怠基本].[月度ﾌﾗｸﾞ]
+,[M_企業].[決算月]
+,[M_企業].[年度ﾌﾗｸﾞ]
+ FROM [M_勤怠基本] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_勤怠基本].[企業CD]
+ WHERE [M_勤怠基本].[企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //１行の全項目取得
+            $data = $stmt->selectFirstRow();
+            return (int)$this->getNendoByDate(date_create()->format(DateTimeUtility::DATE), $data['決算月'], $data['締日'], $data['年度ﾌﾗｸﾞ'], $data['月度ﾌﾗｸﾞ']);
+        } catch (AspitNoRecordException $e) {
+            return (int)date_create()->format('Y');
+        }
+    }
+
+    /**
      * 有休取得目標警告月数の取得処理
      *
      * @return int 有休取得目標警告月数
@@ -62,7 +94,7 @@ class Tbr390Dao extends BaseKintaiDao
      */
     public function selectMonthCount(): int
     {
-        //SQL構築(件数取得)
+        //SQL構築
         $sql = 'SELECT [有休取得目標警告月数] FROM [M_勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -86,8 +118,14 @@ class Tbr390Dao extends BaseKintaiDao
      */
     public function insertWBPaidHolidayKanriHyoByCriteria(array $criteria): int
     {
-        //[TMP_店舗別勤怠基本]のレコード作成
-        $this->createTmpKintaiMaster($criteria);
+        //事前準備：[TMP_店舗別勤怠基本]のレコード作成
+        $kintaiMasterDao = new KintaiMasterDao($this->info);
+        $kigyoTenpoList = $this->selectKigyoTenpoList($criteria);
+        foreach ($kigyoTenpoList as $kigyoCode => $tenpoCodeList) {
+            //バッチ側で使用するため[TMP_店舗別勤怠基本]のレコードを画面側で作成する
+            $kintaiMasterDao->selectTmpKintaiMaster((string)$kigyoCode, $tenpoCodeList);
+        }
+
         //事前削除
         $this->deleteWBPaidHolidayKanriHyo($criteria['createDateTime']);
         //登録処理
@@ -95,20 +133,20 @@ class Tbr390Dao extends BaseKintaiDao
     }
 
     /**
-     * [TMP_店舗別勤怠基本]のレコード作成
-     *
-     * バッチ側で使用するため[TMP_店舗別勤怠基本]のレコードを画面側で作成する
+     * 企業店舗リスト作成処理（[TMP_店舗別勤怠基本]のレコード作成用）
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 企業店舗リスト（※企業CDでグルーピング）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function createTmpKintaiMaster(array $criteria)
+    private function selectKigyoTenpoList(array $criteria): array
     {
         //SQL構築（対象の企業店舗取得・insertWBPaidHolidayKanriHyo()と一部共通）
         $sql = "SELECT 企業CD,店舗CD FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
         $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
         $sql = str_replace($search, $replace, $sql);
+
         $parameterInfoList = new ParameterInfoList();
         $conditionList = [];
         if ($criteria['kigyo'] > 0) {
@@ -137,19 +175,13 @@ class Tbr390Dao extends BaseKintaiDao
         $list = $stmt->selectArrayData();
 
         //リストを企業CDでグループ化
-        $kigyoTenpoList = array_reduce($list, function (array $carry, array $item) {
+        return array_reduce($list, function (array $carry, array $item) {
             if (!array_key_exists($item['企業CD'], $carry)) {
                 $carry[$item['企業CD']] = [];
             }
             $carry[$item['企業CD']][] = $item['店舗CD'];
             return $carry;
         }, []);
-
-        //[TMP_店舗別勤怠基本]のレコード作成
-        $dao = new KintaiMasterDao($this->info);
-        foreach ($kigyoTenpoList as $kigyoCode => $tenpoCodeList) {
-            $dao->selectTmpKintaiMaster((string)$kigyoCode, $tenpoCodeList);
-        }
     }
 
     /**

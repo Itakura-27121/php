@@ -92,8 +92,13 @@ class Tbr390Controller extends BaseAspitKintaiController
                 }
             }
 
+            //・システム年度の取得
+            $sysNendo = $dao->selectSysNendo();
+            $this->logger->debug('Tbr390Controller->index：$sysNendo＝' . $sysNendo);
+
             //・有休取得目標警告月数の取得
             $monthCount = $dao->selectMonthCount();
+            $this->logger->debug('Tbr390Controller->index：$monthCount＝' . $monthCount);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tbr390', 'kickExeCreateWork');
@@ -103,10 +108,11 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory', 'food/master');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
+            $this->addJsNumberParameter('SYSTEM_NENDO', $sysNendo);
             $this->addJsNumberParameter('SORT_ORDER_BUSHO_EMPLOYEE', Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE);
 
             //・JSON形式で結果返却
-            $this->set(compact('monthCount'));
+            $this->set(compact('sysNendo', 'monthCount'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

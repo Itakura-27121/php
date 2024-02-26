@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  *  ・コントローラーで設定したView変数
+ * @var int           $sysNendo
  * @var int           $monthCount
  *  ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
@@ -88,12 +89,7 @@ use App\View\AspitFoodView;
                     </span>
                 </td>
                 <td colspan="3" class="cell-criteria-field">
-                    <?php
-                    $sysYear = (int)date_create()->format('Y');
-                    $minNendo = $sysYear - 2;
-                    $maxNendo = $sysYear + 1;
-                    ?>
-                    <?= $this->AspitFood->numberselect('nendo', range($minNendo, $maxNendo), ['val' => $sysYear]); ?>
+                    <?= $this->AspitFood->numberselect('nendo', range($sysNendo - 2, $sysNendo + 1), ['val' => $sysNendo]); ?>
                     年度
                 </td>
             </tr>
@@ -242,5 +238,3 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-
