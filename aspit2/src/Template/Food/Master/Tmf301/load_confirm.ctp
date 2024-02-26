@@ -231,6 +231,8 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+<input type="hidden" name="menuCategoryName_1" value="<?= h($menuCategoryName_1) ?>"/>
+<input type="hidden" name="menuCategoryName_2" value="<?= h($menuCategoryName_2) ?>"/>
 <?php foreach ($menuCategory_1 as $value): ?>
     <input type="hidden" name="menuCategory_1[]" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
