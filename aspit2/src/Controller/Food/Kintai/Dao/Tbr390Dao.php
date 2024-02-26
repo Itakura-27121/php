@@ -59,6 +59,7 @@ class Tbr390Dao extends BaseKintaiDao
      * システム年度の取得処理。
      *
      * @return int システム年度
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectSysNendo(): int
     {
@@ -297,6 +298,8 @@ SELECT TOP $insertLimitPlus1
  WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
  AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
 )
+ AND [M_社員].[退社年月日] > :borderDateFrom
+ AND [M_社員].[入社年月日] < :borderDateTo
 SQL;
         $item = $this->selectReportDisplaySetting();
         $search = "(SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用";
@@ -309,6 +312,12 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addBoolValue('outputBusho', $criteria['outputBusho'] == 1);
+        //指定年度に所属している可能性が無い従業員を除外する
+        //年度＝2023ならば、2022/01/02～2024/12/30に所属している従業員を抽出
+        //入社日が2024/12/31以降を除外
+        //退社日が2022/01/01以前を除外
+        $parameterInfoList->addStrValue('borderDateFrom', ($criteria['nendo'] - 1) . '/01/01');
+        $parameterInfoList->addStrValue('borderDateTo', ($criteria['nendo'] + 1) . '/12/31');
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分

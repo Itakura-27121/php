@@ -134,6 +134,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData() +
             [
                 'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS),
+                'nendo'          => '',
                 'kigyo'          => '0',
                 'tenpo'          => '',
                 'busho'          => '',
