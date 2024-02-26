@@ -46,7 +46,7 @@ class Tmf576Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region SELECT
+    //region マスタ参照系メソッド
 
     /**
      * 「店舗」セレクトボックス用リストデータ取得処理
@@ -67,11 +67,11 @@ class Tmf576Dao extends BaseAspitFoodDao
     /**
      * メニュー分類の取得処理
      *
-     * @param int $categoryKubun [ﾒﾆｭｰ分類区分]
+     * @param int $menuBunruiKubun [ﾒﾆｭｰ分類区分]
      * @return array メニュー分類の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategoryList(int $categoryKubun): array
+    public function selectMenuCategoryList(int $menuBunruiKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -79,16 +79,79 @@ SELECT [ﾒﾆｭｰ分類CD]
       ,[ﾒﾆｭｰ分類名称]
   FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
  WHERE [企業CD] = :kigyoCode
-   AND [ﾒﾆｭｰ分類区分] = :categoryKubun
+   AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
  ORDER BY [ﾒﾆｭｰ分類CD]
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('categoryKubun', $categoryKubun);
+        $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
 
         return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 指定メニューの業態取得処理
+     *
+     * @param int $tenpoCode '店舗CD'
+     * @return array 業態CDの配列
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectGyotaiByTenpoCode(int $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [業態CD]
+  FROM [M_店舗] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * 指定メニューの分類選択区分取得処理
+     *
+     * @param int $menuCode      'メニューCD'
+     * @return int 分類選択区分（Key区分 = 1 のレコードが存在する場合：1
+     *                           Key区分 = 1 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
+     *                           レコードが存在しない場合：-1）
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectMenuBunruiSettingByMenuCode(int $menuCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+  FROM [M_ﾒﾆｭｰ分類選択]
+ WHERE [企業CD]  = :kigyoCode
+   AND [ﾒﾆｭｰCD]  = :menuCode
+   AND [Key区分] <> 0 -- 業態以外を抽出
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('menuCode', $menuCode);
+
+        $res = -1;
+
+        foreach ($stmt->selectArrayData() as $array) {
+            if ($array['Key区分'] == 1) {
+                return 1;
+            } else {
+                $res = 2;
+            }
+        }
+
+        return $res;
     }
 
     /**
@@ -96,14 +159,13 @@ SQL;
      *
      * @param array $criteria 取得条件
      *                        [
-     *                        'categoryKubun'        => 'メニュー分類区分'
-     *                        'menuCode'             => 'メニューCD'
-     *                        'categorySettingKubun' => 1      or 2      '分類設定区分'
-     *                        'categorySettingCode'  => 店舗CD or 業態CD '分類設定CD'
+     *                        'tenpoCode'         => '店舗CD'
+     *                        'gyotaiCode'        => '業態CD'
+     *                        'menuCode'          => 'メニューCD'
+     *                        'menuBunruiSetting' => 1 or 2 '分類設定区分'
      *                        ]
      * @return array メニュー分類情報の配列
      * @throws AspitException DBエラー発生時
-     * @throws AspitNoRecordException データなし時
      */
     public function selectMenuCategoryByMenuCode(array $criteria): array
     {
@@ -120,21 +182,35 @@ SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
         AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
         AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
  WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
-   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :categoryKubun
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
    AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
-   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :categorySettingKubun
-   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :categorySettingCode
+   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :menuBunruiSetting
+   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :menuBunruiSettingCode
 SQL;
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('categoryKubun', $criteria['categoryKubun']);
-        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
-        $stmt->bindIntValue('categorySettingKubun', $criteria['categorySettingKubun']);
-        $stmt->bindIntValue('categorySettingCode', $criteria['categorySettingCode']);
+        $array = [];
 
-        return $stmt->selectFirstRow();
+        for ($i = 1; $i <= 2; $i++) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', 8285); // TODO: test
+            $stmt->bindIntValue('menuBunruiKubun', $i);
+            $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+            switch ($criteria['menuBunruiSetting']) {
+                case 1;
+                    $stmt->bindIntValue('menuBunruiSettingCode', $criteria['tenpoCode']);
+                    break;
+                case 2;
+                    $stmt->bindIntValue('menuBunruiSettingCode', $criteria['gyotaiCode']);
+                    break;
+            }
+
+            $array[] = ["メニュー分類$i" => $stmt->selectArrayData()];
+        }
+
+        return $array;
     }
 
     /**
@@ -228,12 +304,23 @@ SQL;
 
     //endregion
 
-    //region existメソッド
+    //region マスタ更新メソッド
 
 
-    //endregion
+    // endregion
 
-    //region updateメソッド
+    //region マスタ登録メソッド
+
+
+    // endregion
+
+    //region マスタ削除メソッド
+
+
+    // endregion
+
+
+    //region index等での利用を想定したサンプルメソッド群
 
     /**
      * メニューコードの存在チェック処理。
@@ -248,10 +335,6 @@ SQL;
 
         return true;
     }
-
-    //endregion
-
-    //region index等での利用を想定したサンプルメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
