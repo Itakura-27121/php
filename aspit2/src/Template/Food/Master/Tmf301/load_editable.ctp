@@ -249,7 +249,6 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <!--TODO valを設定する-->
                         <?= $this->AspitFood->radio('genkaAgainCalcTaxKubun', [1 => '税込', 2 => '税抜'], ['val' => $menuData[genkaAgainCalcTaxKubun] ?? 2]); ?>
                     </div>
                 </td>
