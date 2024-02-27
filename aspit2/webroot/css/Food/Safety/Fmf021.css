@@ -81,4 +81,9 @@ div.sample-changed,
     background-color: #02ffff !important;
 }
 
+div.sample-private,
+#detailTable_loadMeisai tbody tr td.private {
+    background-color: #a9a9a9 !important;
+}
+
 /*endregion*/

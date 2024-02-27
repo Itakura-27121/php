@@ -41,7 +41,7 @@ class Fmf021Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.19a';
+    const REVISION = '23.9.19b';
     //endregion
 
     /** @var string FCMode。 */
@@ -86,6 +86,8 @@ class Fmf021Controller extends BaseAspitSafetyController
                     'makerCode'        => '',
                     'makerPrivateCode' => '',
                     'commonItemCode'   => '',
+                    'hideQuality'      => 0,
+                    'hidePrice'        => 0,
                 ];
             //指定値チェック（dataTypeは2or3でないとNG、他は未指定がNG）
             if (($requestData['dataType'] !== UserType::SHIIRE && $requestData['dataType'] !== UserType::HONBU)
@@ -125,6 +127,8 @@ class Fmf021Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf021', 'loadMeisai');
             $this->addJsUrlParameter('URL_GET_MEISAI_DATA', 'fmf021', 'getMeisaiData');
+            $this->addJsNumberParameter('HIDE_QUALITY', $requestData['hideQuality']);
+            $this->addJsNumberParameter('HIDE_PRICE', $requestData['hidePrice']);
 
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'headerData', 'itfCodeList', 'uchiwakeCodeList', 'imageKubunList'));
@@ -148,7 +152,7 @@ class Fmf021Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf021Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '0', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => ''];
+        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '0', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => '', 'hideQuality' => 0, 'hidePrice' => 0];
         $dao = new Fmf021Dao($this);
         $masterColumnList = [];
         $historyList = [];
@@ -188,7 +192,7 @@ class Fmf021Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf021Controller->getMeisaiData：明細データ取得処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => ''];
+        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => '', 'hideQuality' => 0, 'hidePrice' => 0];
         $dao = new Fmf021Dao($this);
         $data = [];
 

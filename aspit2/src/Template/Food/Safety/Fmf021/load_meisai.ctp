@@ -76,8 +76,24 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <td class="changed-user"><?= h($currentData['ﾕｰｻﾞID']) ?></td>
                 <?php foreach ($categorizedColumnList as $list): ?>
                     <?php foreach ($list as $item): ?>
-                        <td id="history_current_col_<?= $item['項目連番'] ?>"
-                            class="cell-type-<?= h($item['型区分']) ?>"><?= h($currentData["col_{$item['項目連番']}"]) ?></td>
+                        <?php
+                        $cellId = "history_current_col_{$item['項目連番']}";
+                        switch ($item['非公開フラグ']) {
+                            case 1:
+                                $cellClass = 'private';
+                                $cellText = '非公開';
+                                break;
+                            case 2:
+                                $cellClass = 'private2';
+                                $cellText = '';
+                                break;
+                            default:
+                                $cellClass = "cell-type-{$item['型区分']}";
+                                $cellText = h($currentData["col_{$item['項目連番']}"]);
+                                break;
+                        }
+                        ?>
+                        <td id="<?= $cellId ?>" class="<?= $cellClass ?>"><?= $cellText ?></td>
                     <?php endforeach; ?>
                 <?php endforeach; ?>
             </tr>
@@ -88,8 +104,24 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                     <td class="changed-user"><?= h($history['ﾕｰｻﾞID']) ?></td>
                     <?php foreach ($categorizedColumnList as $list): ?>
                         <?php foreach ($list as $item): ?>
-                            <td id="history_<?= $key ?>_col_<?= $item['項目連番'] ?>"
-                                class="cell-type-<?= h($item['型区分']) ?> loading"><?= $this->AspitFood->loadingWaitIcon() ?></td>
+                            <?php
+                            $cellId = "history_{$key}_col_{$item['項目連番']}";
+                            switch ($item['非公開フラグ']) {
+                                case 1:
+                                    $cellClass = 'private';
+                                    $cellText = '非公開';
+                                    break;
+                                case 2:
+                                    $cellClass = 'private2';
+                                    $cellText = '';
+                                    break;
+                                default:
+                                    $cellClass = "cell-type-{$item['型区分']}";
+                                    $cellText = $this->AspitFood->loadingWaitIcon();
+                                    break;
+                            }
+                            ?>
+                            <td id="<?= $cellId ?>" class="<?= $cellClass ?> loading"><?= $cellText ?></td>
                         <?php endforeach; ?>
                     <?php endforeach; ?>
                 </tr>
