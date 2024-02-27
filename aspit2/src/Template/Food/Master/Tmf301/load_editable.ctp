@@ -42,9 +42,9 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <?php if ($settingList['mode'] === "showUpdate"): ?>
                             <?= $menuData['gyotaiName'] ?>
-                            <?= $this->AspitFood->hidden('gyotaiCode', ['val' => $menuData['gyotaiCode']]) ?>
+                            <?= $this->AspitFood->hidden('gyotai', ['val' => $menuData['gyotaiCode']]) ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select']) ?>
+                            <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-select']) ?>
                         <?php endif ?>
                     </div>
                 </td>
@@ -344,6 +344,8 @@ use App\View\AspitFoodView;
 </div>
 <?php /* 確認画面/完了画面での名称表示用 */ ?>
 <?= $this->AspitFood->hidden('gyotaiName'); ?>
+<?= $this->AspitFood->hidden('menuCategoryName1'); ?>
+<?= $this->AspitFood->hidden('menuCategoryName2'); ?>
 <?= $this->AspitFood->hidden('saleChannelName'); ?>
 <?= $this->AspitFood->hidden('menuBumonOldName'); ?>
 <?= $this->AspitFood->hidden('abcKubunOldName'); ?>
