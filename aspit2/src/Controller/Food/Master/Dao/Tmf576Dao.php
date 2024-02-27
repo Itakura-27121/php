@@ -96,7 +96,8 @@ SQL;
      *
      * @param int $tenpoCode '店舗CD'
      * @return array 業態CDの配列
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
     public function selectGyotaiByTenpoCode(int $tenpoCode): array
     {
@@ -120,10 +121,11 @@ SQL;
      * 指定メニューの分類選択区分取得処理
      *
      * @param int $menuCode      'メニューCD'
-     * @return int 分類選択区分（Key区分 = 1 のレコードが存在する場合：1
-     *                           Key区分 = 1 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
-     *                           レコードが存在しない場合：-1）
-     * @throws AspitException DBエラー発生時
+     * @return int 分類選択区分（
+     *                          Key区分 = 1 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
+     *                          上記以外の場合：1
+     *                          ）
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMenuBunruiSettingByMenuCode(int $menuCode): int
     {
@@ -133,7 +135,14 @@ SELECT *
   FROM [M_ﾒﾆｭｰ分類選択]
  WHERE [企業CD]  = :kigyoCode
    AND [ﾒﾆｭｰCD]  = :menuCode
-   AND [Key区分] <> 0 -- 業態以外を抽出
+   AND [Key区分] = 2
+   AND NOT EXISTS
+      (SELECT *
+         FROM [M_ﾒﾆｭｰ分類選択]
+        WHERE [企業CD]  = :kigyoCode
+          AND [ﾒﾆｭｰCD]  = :menuCode
+          AND [Key区分] = 1
+      )
 SQL;
 
         //プリペアドステートメント
@@ -141,33 +150,31 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('menuCode', $menuCode);
 
-        $res = -1;
-
-        foreach ($stmt->selectArrayData() as $array) {
-            if ($array['Key区分'] == 1) {
-                return 1;
-            } else {
-                $res = 2;
-            }
+        if ($stmt->selectExistData()) {
+            return 2;
+        } else {
+            return 1;
         }
 
-        return $res;
     }
 
     /**
      * 指定メニューの分類情報取得処理
      *
-     * @param array $criteria 取得条件
-     *                        [
-     *                        'tenpoCode'         => '店舗CD'
-     *                        'gyotaiCode'        => '業態CD'
-     *                        'menuCode'          => 'メニューCD'
-     *                        'menuBunruiSetting' => 1 or 2 '分類設定区分'
-     *                        ]
+     * @param int $menuBunruiKubun （ﾒﾆｭｰ分類区分：1 or 2）
+     * @param int $menuCode        （ﾒﾆｭｰCD）
+     * @param int $keyKubun        （Key区分：分類選択区分）
+     * @param int $tenpoCode       （店舗CD）
+     * @param int $gyotaiCode      （業態CD）
      * @return array メニュー分類情報の配列
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitDatabaseArgumentException
      */
-    public function selectMenuCategoryByMenuCode(array $criteria): array
+    public function selectMenuCategoryByMenuCode(int $menuBunruiKubun,
+                                                 int $menuCode,
+                                                 int $keyKubun,
+                                                 int $tenpoCode,
+                                                 int $gyotaiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -184,32 +191,27 @@ SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
  WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
    AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
    AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
-   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :menuBunruiSetting
-   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :menuBunruiSettingCode
+   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :keyKubun
+   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
 SQL;
 
-        $array = [];
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
+        $stmt->bindIntValue('menuCode', $menuCode);
+        $stmt->bindIntValue('keyKubun', $keyKubun);
 
-        for ($i = 1; $i <= 2; $i++) {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('menuBunruiKubun', $i);
-            $stmt->bindIntValue('menuCode', $criteria['menuCode']);
-            $stmt->bindIntValue('menuBunruiSetting', $criteria['menuBunruiSetting']);
-
-            switch ($criteria['menuBunruiSetting']) {
-                case 1;
-                    $stmt->bindIntValue('menuBunruiSettingCode', $criteria['tenpoCode']);
-                    break;
-                case 2;
-                    $stmt->bindIntValue('menuBunruiSettingCode', $criteria['gyotaiCode']);
-                    break;
-            }
-            $array[] = ["メニュー分類$i" => $stmt->selectArrayData()];
+        switch ($keyKubun) {
+            case 1;
+                $stmt->bindIntValue('keyCode', $tenpoCode);
+                break;
+            case 2;
+                $stmt->bindIntValue('keyCode', $gyotaiCode);
+                break;
         }
 
-        return $array;
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -254,6 +256,10 @@ SQL;
      * 店舗メニューマスタのデータを取得する
      *
      * @param array $criteria 取得条件
+     *                        [
+     *                        'tenpoCode' => '店舗CD'
+     *                        'menuCode'  => 'メニューCD'
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
