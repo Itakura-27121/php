@@ -65,10 +65,6 @@ function afOnloadOnce() { // jshint ignore:line
         let pageType = $("#pageType").val();
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandWindowClose":
-                //ポップアップを閉じる
-                window.close();
-                break;
             case "commandInsert":
                 //新規登録（コマンドリスト）：DL/ULパターン明細
                 asOnClick_insert();
