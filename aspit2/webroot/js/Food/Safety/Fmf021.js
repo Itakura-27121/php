@@ -3,6 +3,8 @@
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_GET_MEISAI_DATA: false */
+/*global HIDE_QUALITY: false */
+/*global HIDE_PRICE: false */
 
 /**
  * 「商品情報変更履歴（商品情報登録）」画面用JavaScriptファイル
@@ -17,6 +19,8 @@
  * @typedef {Object} searchForm
  * @typedef {Object} meisaiForm
  */
+
+const mergeData = [{"name": "hideQuality", "value": HIDE_QUALITY}, {"name": "hidePrice", "value": HIDE_PRICE}];
 
 //region 共通定義の上書き関数
 
@@ -54,7 +58,7 @@ function asInitialize() { // jshint ignore:line
     asChangeMasterIdCode();
 
     //明細表示実行
-    as_loadMeisai(aspit.getFormData(searchForm));
+    as_loadMeisai(aspit.getFormData(searchForm, mergeData));
 }
 
 //endregion
@@ -99,7 +103,7 @@ function asChangeSubKey() {
             return;
     }
     //明細表示実行
-    as_loadMeisai(aspit.getFormData(searchForm));
+    as_loadMeisai(aspit.getFormData(searchForm, mergeData));
 }
 
 /**
@@ -179,6 +183,8 @@ function asLoadHistories() {
     if ($tr.length) {
         const key = $tr.data("key");
         const xMergeData = [
+            {"name": "hideQuality", "value": HIDE_QUALITY},
+            {"name": "hidePrice", "value": HIDE_PRICE},
             {"name": "historyDate", "value": $tr.data("date")},
             {"name": "historyUser", "value": $tr.data("user")}
         ];
@@ -215,20 +221,27 @@ function as_getMeisaiData(key, vData) {
                 case CODE_SUCCESSFUL:
                     //取得した履歴明細データを画面に反映する
                     for (let colNo in json.data) {
-                        const value = json.data[colNo] ? json.data[colNo] : "";
-                        $("#history_" + key + "_" + colNo).text(value).removeClass("loading");
-                        let tmpKey = key;
-                        while (tmpKey >= 0) {
-                            tmpKey--;
-                            const $compare = $(tmpKey >= 0 ? "#history_" + tmpKey + "_" + colNo : "#history_current_" + colNo);
-                            if ($compare.hasClass("loading")) {
-                                $compare.text(value).removeClass("loading");
-                            } else {
-                                if ($compare.text() !== value) {
-                                    //差異ありの場合、色変え
-                                    $compare.addClass("changed");
+                        const $cell = $("#history_" + key + "_" + colNo);
+                        if ($cell.hasClass("private")) {
+                            $cell.text("非公開").removeClass("loading");
+                        } else if ($cell.hasClass("private2")) {
+                            $cell.text("").removeClass("loading");
+                        } else {
+                            const value = json.data[colNo] ? json.data[colNo] : "";
+                            $cell.text(value).removeClass("loading");
+                            let tmpKey = key;
+                            while (tmpKey >= 0) {
+                                tmpKey--;
+                                const $compare = $(tmpKey >= 0 ? "#history_" + tmpKey + "_" + colNo : "#history_current_" + colNo);
+                                if ($compare.hasClass("loading")) {
+                                    $compare.text(value).removeClass("loading");
+                                } else {
+                                    if ($compare.text() !== value) {
+                                        //差異ありの場合、色変え
+                                        $compare.addClass("changed");
+                                    }
+                                    tmpKey = -1;
                                 }
-                                tmpKey = -1;
                             }
                         }
                     }

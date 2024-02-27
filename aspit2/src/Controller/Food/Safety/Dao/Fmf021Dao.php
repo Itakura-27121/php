@@ -283,6 +283,8 @@ SQL;
      */
     public function selectMasterColumnList(array $requestData): array
     {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
         $sql = <<<SQL
 SELECT
  [M_FDBﾏｽﾀ項目名管理].[項目連番]
@@ -293,6 +295,7 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[登録ﾃｰﾌﾞﾙ名]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[型区分]
+,0 AS 非公開フラグ
  FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
  LEFT JOIN [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
  ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
@@ -303,6 +306,51 @@ SELECT
  [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
 ,[M_FDBﾏｽﾀ項目名管理].[表示順]
 SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('masterIdCode', $requestData['masterIdCode']);
+
+        $list = [];
+        if ($requestData['hideQuality']) {
+            $list[] = '品質公開項目 = 1';
+        }
+        if ($requestData['hidePrice']) {
+            $list[] = '価格公開項目 = 1';
+        }
+
+        $search = '0 AS 非公開フラグ';
+        switch ($aspitSession->workUserType()) {
+            case UserType::MAKER:
+                //メーカーの場合は非公開無し
+                break;
+            case UserType::TENPO:
+                $replace = 'CASE WHEN EXISTS ';
+                $replace .= "(SELECT * FROM [M_FDB商品情報条件設定_非公開項目] AS 非公開";
+                $replace .= " WHERE 非公開.[企業CD] = :kigyoCode";
+                $replace .= " AND 非公開.[FC区分] IN (:fcKubun, 9)";
+                $replace .= " AND 非公開.[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]";
+                $replace .= " AND 非公開.[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]";
+                $replace .= " AND ISNULL(非公開.[PB/NB分類ｺｰﾄﾞ], '') IN ('', '9', :pbNbKubun)";
+                $replace .= ")";
+                $replace .= ' THEN 1';
+                if ($list) {
+                    $replace .= ' WHEN ' . implode(' OR ', $list);
+                    $replace .= ' THEN 2';
+                }
+                $replace .= ' ELSE 0';
+                $replace .= ' END AS 非公開フラグ';
+                $sql = str_replace($search, $replace, $sql);
+                $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
+                $parameterInfoList->addIntValue('fcKubun', $this->selectShinFcKubun());
+                $parameterInfoList->addIntValue('pbNbKubun', $this->selectPbNbKubun($requestData));
+                break;
+            default:
+                if ($list) {
+                    $replace = 'CASE WHEN ' . implode(' OR ', $list) . ' THEN 2 ELSE 0 END AS 非公開フラグ';
+                    $sql = str_replace($search, $replace, $sql);
+                }
+                break;
+        }
+
         switch ($requestData['masterIdCode']) {
             case 1:
             case 2:
@@ -315,9 +363,98 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('masterIdCode', $requestData['masterIdCode']);
+        $stmt->bindParameterInfoList($parameterInfoList);
         //複数項目取得
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * [M_店舗].[真FC区分]の取得処理
+     *
+     * ※店舗ユーザの場合のみ利用
+     *
+     * @return string 真FC区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectShinFcKubun(): string
+    {
+        $aspitSession = $this->getAspitSession();
+        $sql = 'SELECT [真FC区分] FROM [M_店舗] WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
+    }
+
+    /**
+     * PB/NB区分の取得処理
+     *
+     * ※店舗ユーザの場合のみ利用
+     *
+     * @param array $requestData リクエストデータ
+     * @return string PB/NB分類コード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectPbNbKubun(array $requestData): string
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT Max([商品区分]) FROM [VM_企業食材一覧] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM
+ (SELECT * FROM
+  (SELECT [業者CD],[企業CD],[業者食材CD] FROM [M_FDB商品関連_企業]
+   WHERE [企業CD] = :kigyoCode_1
+   AND [メーカーコード] = :makerCode_1
+   AND [メーカープライベートコード] = :makerPrivateCode_1
+   AND [共通商品コード] = :commonItemCode_1
+   UNION
+   SELECT [業者CD],[企業CD],[業者食材CD] FROM [M_FDB商品関連]
+   WHERE [企業CD] = :kigyoCode_2
+   AND [メーカーコード] = :makerCode_2
+   AND [メーカープライベートコード] = :makerPrivateCode_2
+   AND [共通商品コード] = :commonItemCode_2
+  ) AS 商品関連
+  WHERE EXISTS
+  (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
+   WHERE [M_業者企業食材].[業者CD] = 商品関連.[業者CD]
+   AND [M_業者企業食材].[企業CD] = 商品関連.[企業CD]
+   AND [M_業者企業食材].[業者食材CD] = 商品関連.[業者食材CD]
+   AND EXISTS
+   (SELECT * FROM [M_企業食材] WITH(NOLOCK)
+    WHERE [M_企業食材].[企業CD] = [M_業者企業食材].[企業CD]
+    AND [M_企業食材].[企業食材CD] = [M_業者企業食材].[企業食材CD]
+   )
+  )
+ ) AS TBL_関連
+ WHERE TBL_関連.[業者CD] = [VM_企業食材一覧].[業者CD]
+ AND TBL_関連.[企業CD] = [VM_企業食材一覧].[企業CD]
+ AND TBL_関連.[業者食材CD] = [VM_企業食材一覧].[業者食材CD]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+        $stmt->bindStrValue('makerCode_1', $requestData['makerCode']);
+        $stmt->bindStrValue('makerCode_2', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode_1', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('makerPrivateCode_2', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonItemCode_1', $requestData['commonItemCode']);
+        $stmt->bindStrValue('commonItemCode_2', $requestData['commonItemCode']);
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**
@@ -424,6 +561,9 @@ TEMPLATE;
 
         //SELECT句用
         $selectList = array_map(function (array $item) use ($requestData) {
+            if ($item['非公開フラグ']) {
+                return "null AS [col_{$item['項目連番']}]";
+            }
             if ($requestData['dataType'] === UserType::SHIIRE) {
                 return "[{$item['登録ﾃｰﾌﾞﾙ名']}].[{$item['項目名']}] AS [col_{$item['項目連番']}]";
             } else {
@@ -556,6 +696,9 @@ TEMPLATE;
 
             //SELECT句用
             $selectList = array_map(function (array $item) {
+                if ($item['非公開フラグ']) {
+                    return "null AS [col_{$item['項目連番']}]";
+                }
                 return "[{$item['項目名']}] AS [col_{$item['項目連番']}]";
             }, $selectedColumnList);
 
