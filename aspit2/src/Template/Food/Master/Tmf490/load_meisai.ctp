@@ -147,8 +147,10 @@ $fixedHead = 'rows: 1; cols: ' . $fixedCols . '; body-header-id:commandContainer
 
     <div class="color-sample-container">
         <label class="shokuzai-cell-normal"></label><span>：&nbsp;&nbsp; 通常（承認済み）</span>
-        <label class="shokuzai-cell-unapproved"></label><span>：&nbsp;&nbsp; 未承認</span>
-        <label class="shokuzai-cell-rejected"></label><span>：&nbsp;&nbsp; 承認却下</span>
+        <?php if (!$isChoai): ?>
+            <label class="shokuzai-cell-unapproved"></label><span>：&nbsp;&nbsp; 未承認</span>
+            <label class="shokuzai-cell-rejected"></label><span>：&nbsp;&nbsp; 承認却下</span>
+        <?php endif; ?>
         <label class="shokuzai-cell-unmatched"></label><span>：&nbsp;&nbsp; 企業との単価アンマッチ</span>
         <label class="shokuzai-cell-discontinued"></label><span>：&nbsp;&nbsp; 取扱終了</span>
         <?php if ($isDisplayDeleteRelease): ?>
