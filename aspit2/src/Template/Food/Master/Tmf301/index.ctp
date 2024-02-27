@@ -91,19 +91,19 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">分類設定区分</td>
-            <td id="menuBunruiSettingResultTable"></td>
+            <td id="menuBunruiSettingNameResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類1</td>
-            <td id="menuCategory1ResultTable"></td>
+            <td id="menuCategoryName1ResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類2</td>
-            <td id="menuCategory2ResultTable"></td>
+            <td id="menuCategoryName2ResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">販売チャネル</td>
-            <td id="saleChannelResultTable"></td>
+            <td id="saleChannelNameResultTable"></td>
         </tr>
     </table>
 </div>

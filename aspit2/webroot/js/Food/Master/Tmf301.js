@@ -28,7 +28,9 @@
  * @property {Object} menuBunruiSetting
  * @property {Object} menuBunruiSettingName
  * @property {Object} menuCategory_1
+ * @property {Object} menuCategoryName_1
  * @property {Object} menuCategory_2
+ * @property {Object} menuCategoryName_2
  * @property {Object} saleChannel
  * @property {Object} saleChannelName
  * @property {Object} packingMaterialFee
@@ -54,10 +56,12 @@
  * @property {Object} taxRateKubunNew
  */
 
-//DateObj
+//現在の画面のmode
 let mode;
+//押されたボタンに応じて、次の処理に渡すべきmode
 let nextMode;
-let baseDate;
+//DateObj
+let endDate;
 let reserveDateOld;
 let reserveDateNew;
 //編集フラグ
@@ -161,21 +165,21 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadConfirm();
                 break;
             case "actionResetCriteriaBase":
-                //入力リセット（抽出条件コンテンツ）
+                //入力リセット（編集画面コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asOnClick_Reset();
                 }
                 break;
             case "img_endDate_calender":
-                //基準日（抽出条件コンテンツ・カレンダー）
-                baseDate.openCalendar();
+                //終了日（編集画面コンテンツ・カレンダー）
+                endDate.openCalendar();
                 break;
             case "img_reserveDateOld_calender":
-                //予約日(現情報)（抽出条件コンテンツ・カレンダー）
+                //予約日・現（編集画面コンテンツ・カレンダー）
                 reserveDateOld.openCalendar();
                 break;
             case "img_reserveDateNew_calender":
-                //予約日(新情報)（抽出条件コンテンツ・カレンダー）
+                //予約日・新（編集画面コンテンツ・カレンダー）
                 reserveDateNew.openCalendar();
                 break;
         }
@@ -195,12 +199,8 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMaxYear(MAX_YEAR);
     baseDate = aspit.getDateObj("endDate", "終了日");
     // 予約日（現情報）
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
     reserveDateOld = aspit.getDateObj("reserveDateOld", "予約日");
     // 予約日（新情報）
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
     reserveDateNew = aspit.getDateObj("reserveDateNew", "予約日");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
@@ -212,15 +212,15 @@ function afOnloadOnce() { // jshint ignore:line
     };
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
-    let menuBumonCriteriaFactoryOld = function () {
+    const menuBumonOldCriteriaFactory = function () {
         return {};
     };
-    dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonCriteriaFactoryOld, true, "0", []);
+    dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, true, "0", []);
     //メニュー部門セレクト用（新情報）
-    let menuBumonCriteriaFactoryNew = function () {
+    const menuBumonNewCriteriaFactory = function () {
         return {};
     };
-    dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonCriteriaFactoryNew, true, "0", []);
+    dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonNewCriteriaFactory, true, "0", []);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -235,6 +235,34 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
+    });
+
+    /*--------------------
+     * 編集画面イベント割り当て
+     */
+    //編集画面：原価再計算ボタン・現
+    $(document).on("click", "#recalculateGenkaOld", function () {
+        asOnClick_genkaOldReCalculate("genkaOld");
+    });
+    //編集画面：原価再計算ボタン・新
+    $(document).on("click", "#recalculateGenkaNew", function () {
+        asOnClick_genkaNewReCalculate("genkaNew");
+    });
+    //編集画面：原価率再計算ボタン・現
+    $(document).on("click", "#recalculateGenkaRateOld", function () {
+        asOnClick_genkaOldReCalculate("genkaRateOld");
+    });
+    //編集画面：原価率再計算ボタン・新
+    $(document).on("click", "#recalculateGenkaRateNew", function () {
+        asOnClick_genkaNewReCalculate("genkaRateOld");
+    });
+    //編集画面：レシピ原価反映ボタン・現
+    $(document).on("click", "#recipiGenkaReflectOld", function () {
+        asOnClick_recipiGenkaReflect(0);
+    });
+    //編集画面：レシピ原価反映ボタン・新
+    $(document).on("click", "#recipiGenkaReflectNew", function () {
+        asOnClick_recipiGenkaReflect(1);
     });
 
     return true;
@@ -415,6 +443,193 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
     }
 }
 
+/**
+ * 再計算ボタン押下時処理。(現情報）
+ * 原価を算出して、原価率に結果をセットする。
+ * 原価率を算出して、原価に結果をセットする。
+ *
+ * @param vName 選択ボタン識別（原価・現：genkaOld、原価率・現：genkaRateOld）
+ */
+function asOnClick_genkaOldReCalculate(vName) {
+    const $genkaAgainCalcTaxKubun = $("input[name='genkaAgainCalcTaxKubun']:checked").val();
+    const $taxKubunOld = $("#taxKubunOld").val();
+    let $baika;
+    //消費税率の使用有無チェック
+    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunOld === "0") || ($taxKubunOld === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubunOld === "1"))) {
+        //原価：税抜　かつ　消費税区分：外税または非課税
+        //原価：税込　かつ　消費税区分：内税
+        $baika = $("#baikaOld").val();
+    } else {
+        //計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+        const vUseTaxRate = asGetTaxRate(0);
+
+        //消費税区分："内税"
+        if ($taxKubunOld === "1") {
+            //税抜きした売価を求める　※切り上げ
+            $baika = Math.ceil($("#baikaOld").val() / (1 + vUseTaxRate / 100));
+        } else {
+            //税込した売価を求める　※切捨て
+            $baika = Math.floor($("#baikaOld").val() * (1 + vUseTaxRate / 100));
+        }
+    }
+
+    const $genkaRateOld = $("#genkaRateOld").val();
+    const $genkaOld = $("#genkaOld").val();
+    const $recipiGenkaOld = $("#recipiGenkaOld").val();
+    switch (vName) {
+        case "genkaOld":
+            //原価計算
+            $("#genkaOld").val("");
+            if ($genkaRateOld !== "" && $genkaOld === "") {
+                $("#genkaOld").val(Math.round(($baika * ($genkaRateOld / 100), 2)));
+                if ($("#genkaOld").val() === "NaN") {
+                    $("#genkaOld").val(0);
+                }
+            }
+            break;
+        case "genkaRateOld":
+            //原価率計算
+            $("#genkaRateOld").val("");
+            if ($genkaOld !== "" && $genkaRateOld === "") {
+                $("#genkaRateOld").val((Math.round(($genkaOld / $baika * 100 * 100), 2)) / 100);
+                if ($("#genkaRateOld").val() === "NaN") {
+                    $("#genkaRateOld").val(0);
+                }
+            }
+            //レシピ原価反映の原価計算
+            if ($recipiGenkaOld !== "" && $("#baikaOld").val() !== "") {
+                $("#recipiGenkaOld").val((Math.round(($recipiGenkaOld / $baika * 100 * 100)), 2) / 100);
+                if ($("#recipiGenkaOld").val() === "NaN") {
+                    $("#recipiGenkaOld").val(0);
+                }
+                $("#recipiGenkaOld").text($("#recipiGenkaOld").val());
+            }
+            break;
+    }
+}
+
+
+/**
+ * 再計算ボタン押下時処理。(新情報）
+ * 原価を算出して、原価率に結果をセットする。
+ * 原価率を算出して、原価に結果をセットする。
+ *
+ * @param vName 選択ボタン識別（原価・新：genkaNew、原価率・現：genkaRateNew）
+ */
+function asOnClick_genkaNewReCalculate(vName) {
+    const $genkaAgainCalcTaxKubun = $("input[name='genkaAgainCalcTaxKubun']:checked").val();
+    const $taxKubunNew = $("#taxKubunNew");
+    let $baika;
+    //消費税率の使用有無チェック
+    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunNew === "0") || ($taxKubunNew === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubunNew === "1"))) {
+        //原価：税抜　かつ　消費税区分：外税または非課税
+        //原価：税込　かつ　消費税区分：内税
+        $baika = $("#baikaNew");
+    } else {
+        //計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+        const vUseTaxRate = asGetTaxRate(1);
+
+        //消費税区分："内税"
+        if ($taxKubunNew === "1") {
+            //税抜きした売価を求める　※切り上げ
+            $baika = Math.ceil($("#baikaNew").val() / (1 + vUseTaxRate / 100));
+        } else {
+            //税込した売価を求める　※切捨て
+            $baika = Math.floor($("#baikaNew").val() * (1 + vUseTaxRate / 100));
+        }
+    }
+
+    const $genkaRateNew = $("#genkaRateNew").val();
+    const $genkaNew = $("#genkaNew").val();
+    const $recipiGenkaNew = $("#recipiGenkaNew").val();
+    switch (vName) {
+        case "genkaNew":
+            //原価計算
+            $("#genkaNew").val("");
+            if ($genkaRateNew !== "" && $genkaNew === "") {
+                $("#genkaNew").val(Math.round(($baika * ($genkaRateNew / 100)), 2));
+                if ($("#genkaNew").val() === "NaN") {
+                    $("#genkaNew").val(0);
+                }
+            }
+            break;
+        case "genkaRateNew":
+            //原価率計算
+            $("#genkaRateNew").val("");
+            if ($genkaNew !== "" && $genkaRateNew === "") {
+                $("#genkaRateNew").val((Math.round(($genkaNew / $baika * 100 * 100)), 2) / 100);
+                if ($("#genkaRateNew").val() === "NaN") {
+                    $("#genkaRateNew").val(0);
+                }
+            }
+            //レシピ原価反映の原価計算
+            if ($recipiGenkaNew !== "" && $("#baikaNew").val() !== "") {
+                $("#recipiGenkaNew").val((Math.round(($recipiGenkaNew / $baika * 100 * 100)), 2) / 100);
+                if ($("#recipiGenkaNew").val() === "NaN") {
+                    $("#recipiGenkaNew").val(0);
+                }
+                $("#recipiGenkaNew").text($("#recipiGenkaNew").val());
+            }
+            break;
+    }
+}
+
+/**
+ * 消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+ *
+ * @param vNewOldKbn 新旧処理区分  0:旧（現）、1:新
+ * @return taxRate 算出した消費税率
+ */
+function asGetTaxRate(vNewOldKbn) {
+    let $judgDate;
+    let $taxRateKubun;
+    let $taxRate;
+    if (vNewOldKbn === 0) {
+        $judgDate = $("#reserveDateOld_Y").val() + "/" + $("#reserveDateOld_M").val() + "/" + $("#reserveDateOld_D").val();
+        $taxRateKubun = $("input[name='taxRateKubunOld']:checked").val();
+    } else {
+        $judgDate = $("#reserveDateNew").val();
+        $taxRateKubun = $("input[name='taxRateKubunNew']:checked").val();
+    }
+    if ($judgDate === "//") {
+        //予約日が未入力の場合、本日日付で消費税率を判断する
+        const toDay = new Date();
+        $judgDate = toDay.getFullYear() + "/" + toDay.getMonth() + "/" + toDay.getDate();
+    }
+    //TODO:計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する、$taxRateはダミー値
+    switch (true) {
+        case $judgDate >= "2019/10/01":
+            //新消費税区分
+            if ($taxRateKubun === "1") {
+                //消費税率
+                $taxRate = 10.00;
+            } else {
+                //軽減税率
+                $taxRate = 8.00;
+            }
+            break;
+        case $judgDate < "2019/10/01":
+            //旧消費税区分
+            if ($taxRateKubun === "1") {
+                //消費税率
+                $taxRate = 10.00;
+            } else {
+                //軽減税率
+                $taxRate = 8.00;
+            }
+            break;
+    }
+    return $taxRate;
+}
+
+/**
+ * 消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+ *
+ * @param vNewOldKbn 新旧処理区分  0:旧（現）、1:新
+ */
+function asOnClick_recipiGenkaReflect(vNewOldKbn) {
+}
+
 //endregion
 
 //region loadConfirm用の関数（参照確認画面）
@@ -434,15 +649,41 @@ function asOnClick_loadConfirm() {
     // }
 
     //確認画面/完了画面での名称を取得
-    $("#gyotaiName").val($("#gyotai").find("option:selected").text());
-    $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
-    $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
-    $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
-    $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
-    if (mode === "showUpdate") {
-        $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
-        $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
-        $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
+    let menuCategoryName1List = [];
+    let menuCategoryName2List = [];
+    switch (nextMode) {
+        case "showRefer":
+        case "confimDelete":
+            break;
+        case "confirmUpdate":
+            $("#gyotaiName").val($("#gyotai").find("option:selected").text());
+            $("#menuCategory_1").find("option:selected").each((index, element) => {
+                menuCategoryName1List.push($(element).text());
+            });
+            $("#menuCategory_2").find("option:selected").each((index, element) => {
+                menuCategoryName2List.push($(element).text());
+            });
+            $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
+            $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
+            $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
+            $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+            $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
+            $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
+            $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
+            break;
+        default:
+            $("#gyotaiName").val($("#gyotai").find("option:selected").text());
+            $("#menuCategory_1").find("option:selected").each((index, element) => {
+                menuCategoryName1List.push($(element).text());
+            });
+            $("#menuCategory_2").find("option:selected").each((index, element) => {
+                menuCategoryName2List.push($(element).text());
+            });
+            $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
+            $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
+            $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
+            $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+            break;
     }
 
     //検索実行
@@ -465,8 +706,15 @@ function asOnClick_loadConfirm() {
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
                 {"name": "mode", "value": nextMode}];
             break;
+        case "confimDelete":  //参照画面→削除確認画面
+            xMergeData = [
+                {"name": "mode", "value": nextMode}];
+            break;
         default:
-            xMergeData = [{"name": "mode", "value": nextMode}];
+            xMergeData = [
+                {"name": "mode", "value": nextMode},
+                {"name": "menuCategoryName1List", "value": menuCategoryName1List},
+                {"name": "menuCategoryName2List", "value": menuCategoryName2List}];
             break;
     }
     as_loadConfirm(aspit.getFormData(xForm, xMergeData));
@@ -781,10 +1029,10 @@ function as_update(vData) {
             //結果画面に更新したメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiSettingResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategory1ResultTable").text(json.menuCategory_1);
-            $("#menuCategory2ResultTable").text(json.menuCategory_2);
-            $("#saleChannelResultTable").text(json.saleChannelName);
+            $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
+            $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
+            $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -851,10 +1099,10 @@ function as_delete(vData) {
             //結果画面に削除されたメニューの情報を表示する
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiSettingResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategory1ResultTable").text(json.menuCategory_1);
-            $("#menuCategory2ResultTable").text(json.menuCategory_2);
-            $("#saleChannelResultTable").text(json.saleChannelName);
+            $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
+            $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
+            $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
