@@ -72,9 +72,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <!--TODO valを設定する-->
                         <?= $this->AspitFood->radio('menuBunruiSetting', [1 => '業態', 2 => '共通'], ['val' => $menuData['menuBunruiSetting'] != "" ? $menuData['menuBunruiSetting'] : 1]); ?>
-                        <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size">設定</span>
                     </div>
                 </td>
             </tr>
@@ -82,7 +80,7 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">
                     メニュー分類1
                 </td>
-                <td colspan="4">
+                <td colspan="3">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1,
                             ['class'    => 'width-select',
@@ -90,12 +88,17 @@ use App\View\AspitFoodView;
                              'value'    => $menuCategory_1 ?? 0]) ?>
                     </div>
                 </td>
+                <td rowspan="2">
+                    <div class="flexbox-flex-start">
+                        <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size">設定</span>
+                    </div>
+                </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     メニュー分類2
                 </td>
-                <td colspan="4">
+                <td colspan="3">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('menuCategory_2', $menuCategoryList_2,
                             ['class'    => 'width-select',

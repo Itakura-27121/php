@@ -75,6 +75,8 @@ let isModified_dataForm;
 let dfd_gyotai;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
+//ポップアップウィンドウ
+let gmfd30Window;
 
 //region 共通定義の上書き関数
 
@@ -210,6 +212,12 @@ function afOnloadOnce() { // jshint ignore:line
             case "recipiGenkaReflectNew":
                 //レシピ原価反映ボタン・新（編集画面コンテンツ）
                 asOnClick_recipiGenkaReflectNew();
+                break;
+            case "setMenuBunruiSetting":
+                //設定ボタン（編集画面コンテンツ）
+                //gmfd30_メニュー分類選択マスタをポップアップで表示
+                gmfd30Window = aspit.openWindow(URL_BLANK, "gmfd30", 1250, 550);
+                gmfd30Form.submit();
                 break;
         }
         window.setTimeout(function () {
@@ -486,7 +494,7 @@ function asOnClick_recalculateGenkaRateNew() {
  *
  * 1.消費税率の使用有無を判断
  * 2.消費税率が必要な場合取得する
- * 
+ *
  * genkaToRate=trueの場合、以下を行う
  * 3.原価率計算する
  * 4.レシピ原価反映の原価計算
