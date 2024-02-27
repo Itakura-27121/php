@@ -169,6 +169,8 @@ use App\View\AspitFoodView;
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
 <input type="hidden" name="commonItemCode" value="">
+<input type="hidden" name="hideQuality" value="">
+<input type="hidden" name="hidePrice" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 入力不備一覧（商品情報登録）遷移Form */ ?>
