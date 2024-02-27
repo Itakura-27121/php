@@ -35,6 +35,8 @@ class Tbr390Controller extends BaseAspitKintaiController
     const REVISION = '23.8.18';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** ワーク登録上限件数 */
+    const INSERT_LIMIT = 10000;
     /** 帳票履歴表示日数　直近7日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 7;
     /** 表示順：従業員コード */
@@ -90,8 +92,13 @@ class Tbr390Controller extends BaseAspitKintaiController
                 }
             }
 
+            //・システム年度の取得
+            $sysNendo = $dao->selectSysNendo();
+            $this->logger->debug('Tbr390Controller->index：$sysNendo＝' . $sysNendo);
+
             //・有休取得目標警告月数の取得
             $monthCount = $dao->selectMonthCount();
+            $this->logger->debug('Tbr390Controller->index：$monthCount＝' . $monthCount);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tbr390', 'kickExeCreateWork');
@@ -99,12 +106,13 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tbr390', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tbr390', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory', 'food/master');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
+            $this->addJsNumberParameter('SYSTEM_NENDO', $sysNendo);
             $this->addJsNumberParameter('SORT_ORDER_BUSHO_EMPLOYEE', Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE);
 
             //・JSON形式で結果返却
-            $this->set(compact('monthCount'));
+            $this->set(compact('sysNendo', 'monthCount'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -126,6 +134,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData() +
             [
                 'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS),
+                'nendo'          => '',
                 'kigyo'          => '0',
                 'tenpo'          => '',
                 'busho'          => '',
@@ -137,14 +146,24 @@ class Tbr390Controller extends BaseAspitKintaiController
             ];
         $dao = new Tbr390Dao($this);
         $createDateTime = $requestData['createDateTime'];
+        $resultCode = -1;
+        $resultMessage = '';
         $batchId = '';
 
         try {
             //・ワークに処理対象従業員を登録（※[TMP_店舗別勤怠基本]のレコード作成も行う）
             $this->logger->debug('Tbr390Controller->kickExeCreateWork：[WB_有休管理表]へワークデータ登録');
-            $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
-
-            if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+            if ($dao->insertWBPaidHolidayKanriHyoByCriteria($requestData) > Tbr390Controller::INSERT_LIMIT) {
+                //上限オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+                $resultMessage = $this->getMessage($resultCode, Tbr390Controller::INSERT_LIMIT);
+            }
+            if ($resultCode < 0 && !$dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                //０件
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = $this->getMessage($resultCode);
+            }
+            if ($resultCode < 0) {
                 //・ワークに抽出条件を登録
                 $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
                 $dao->insertWConditionByCriteria($requestData);
@@ -160,9 +179,6 @@ class Tbr390Controller extends BaseAspitKintaiController
                     $resultCode = CODE_SUCCESSFUL;
                 }
                 $resultMessage = $result['resultMessage'];
-            } else {
-                $resultCode = CODE_NO_RECORD;
-                $resultMessage = $this->getMessage($resultCode);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->kickExeCreateWork：ワーク生成用Exe起動エラー', $e);
@@ -229,9 +245,10 @@ class Tbr390Controller extends BaseAspitKintaiController
                 'selectedBushoName'  => '',
             ];
         $dao = new Tbr390Dao($this);
-        $shoriId = '';
-        $batchId = '';
         $resultCode = -1;
+        $resultMessage = '';
+        $batchId = '';
+        $shoriId = '';
 
         try {
             if ($requestData['createDateTime']) {
@@ -243,19 +260,25 @@ class Tbr390Controller extends BaseAspitKintaiController
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 //・ワークに処理対象従業員を登録
                 $this->logger->debug('Tbr390Controller->kickExePreview：[WB_有休管理表]へワークデータ登録');
-                $dao->insertWBPaidHolidayKanriHyoByCriteria($requestData);
+                if ($dao->insertWBPaidHolidayKanriHyoByCriteria($requestData) > Tbr390Controller::INSERT_LIMIT) {
+                    //上限オーバー
+                    $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+                    $resultMessage = $this->getMessage($resultCode, Tbr390Controller::INSERT_LIMIT);
+                }
             }
-            if ($dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+            if ($resultCode < 0 && !$dao->selectExistWBPaidHolidayKanriHyo($requestData['createDateTime'])) {
+                //０件
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = $this->getMessage($resultCode);
+            }
+            if ($resultCode < 0) {
                 //・帳票出力形式の設定値取得
                 $configurePdfData = $dao->selectConfigurePdfData();
-            } else {
-                $resultCode = CODE_NO_RECORD;
-                $configurePdfData = [];
+                //・ワークに抽出条件を登録
+                $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
+                $dao->insertWConditionByCriteria($requestData, $configurePdfData);
             }
-            //・ワークに抽出条件を登録
-            $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
-            $dao->insertWConditionByCriteria($requestData, $configurePdfData);
-            if ($resultCode !== CODE_NO_RECORD) {
+            if ($resultCode < 0) {
                 //プレビューログテーブルに登録
                 $shoriId = $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
 
@@ -269,6 +292,7 @@ class Tbr390Controller extends BaseAspitKintaiController
                 } else {
                     $resultCode = CODE_SUCCESSFUL;
                 }
+                $resultMessage = $result['resultMessage'];
                 if ($resultCode !== CODE_SUCCESSFUL) {
                     //・バッチエラー時、ログから削除
                     $dao->deletePreviewLogTables($shoriId);
@@ -277,10 +301,11 @@ class Tbr390Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->kickExeCreateWork：帳票生成処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
     }
 
     /**
