@@ -703,9 +703,15 @@ function afOnloadOnce() { // jshint ignore:line
     * このページを離れる場合にはポップアップウィンドウを閉じる
     */
     $(window).on("unload", function () {
-        windowFmf020.close();
-        windowFmf051.close();
-        windowFmf100.close();
+        if (windowFmf020 != null && !windowFmf020.closed) {
+            windowFmf020.close();
+        }
+        if (windowFmf051 != null && !windowFmf051.closed) {
+            windowFmf051.close();
+        }
+        if (windowFmf100 != null && !windowFmf100.closed) {
+            windowFmf100.close();
+        }
     });
 
     return true;
