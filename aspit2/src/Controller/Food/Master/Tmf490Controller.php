@@ -203,6 +203,7 @@ class Tmf490Controller extends BaseAspitMasterController
         $isDisplayConfirm = false;
         $existDeleteCheck = false;
         $existConfirm = false;
+        $isChoai = $meisaiFormData['choaiFlg'] === "1";
         try {
             //発注基本マスタによる登録企業有無による項目の表示制御を設定
             $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['kigyo']);
@@ -238,7 +239,7 @@ class Tmf490Controller extends BaseAspitMasterController
             }
 
             //表示項目設定を取得する
-            if ($meisaiFormData['choaiFlg'] === "1") {
+            if ($isChoai) {
                 // 帳合先専用ﾓｼﾞｭｰﾙの場合
                 $showTable = $dao->selectShowTable_Default($settingList, 'choai');
             } else if ($settingList['項目設定']) {
@@ -334,7 +335,8 @@ class Tmf490Controller extends BaseAspitMasterController
             'isDisplayDeleteRelease',
             'isDisplayConfirm',
             'existDeleteCheck',
-            'existConfirm'));
+            'existConfirm',
+            'isChoai'));
     }
 
     /**

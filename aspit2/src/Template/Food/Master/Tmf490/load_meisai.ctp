@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isDisplayConfirm
  * @var bool          $existDeleteCheck
  * @var bool          $existConfirm
+ * @var bool          $isChoai
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  */
@@ -35,8 +36,10 @@ $fixedHead = 'rows: 1; cols: ' . $fixedCols . '; body-header-id:commandContainer
 <?php if ($pagingData->total > 0): ?>
     <div class="color-sample-container">
         <label class="shokuzai-cell-normal"></label><span>：&nbsp;&nbsp; 通常（承認済み）</span>
-        <label class="shokuzai-cell-unapproved"></label><span>：&nbsp;&nbsp; 未承認</span>
-        <label class="shokuzai-cell-rejected"></label><span>：&nbsp;&nbsp; 承認却下</span>
+        <?php if (!$isChoai): ?>
+            <label class="shokuzai-cell-unapproved"></label><span>：&nbsp;&nbsp; 未承認</span>
+            <label class="shokuzai-cell-rejected"></label><span>：&nbsp;&nbsp; 承認却下</span>
+        <?php endif; ?>
         <label class="shokuzai-cell-unmatched"></label><span>：&nbsp;&nbsp; 企業との単価アンマッチ</span>
         <label class="shokuzai-cell-discontinued"></label><span>：&nbsp;&nbsp; 取扱終了</span>
         <?php if ($isDisplayDeleteRelease): ?>
@@ -144,8 +147,10 @@ $fixedHead = 'rows: 1; cols: ' . $fixedCols . '; body-header-id:commandContainer
 
     <div class="color-sample-container">
         <label class="shokuzai-cell-normal"></label><span>：&nbsp;&nbsp; 通常（承認済み）</span>
-        <label class="shokuzai-cell-unapproved"></label><span>：&nbsp;&nbsp; 未承認</span>
-        <label class="shokuzai-cell-rejected"></label><span>：&nbsp;&nbsp; 承認却下</span>
+        <?php if (!$isChoai): ?>
+            <label class="shokuzai-cell-unapproved"></label><span>：&nbsp;&nbsp; 未承認</span>
+            <label class="shokuzai-cell-rejected"></label><span>：&nbsp;&nbsp; 承認却下</span>
+        <?php endif; ?>
         <label class="shokuzai-cell-unmatched"></label><span>：&nbsp;&nbsp; 企業との単価アンマッチ</span>
         <label class="shokuzai-cell-discontinued"></label><span>：&nbsp;&nbsp; 取扱終了</span>
         <?php if ($isDisplayDeleteRelease): ?>
