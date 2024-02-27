@@ -152,7 +152,7 @@ SQL;
 
         if ($stmt->selectExistData()) {
             return 2;
-            } else {
+        } else {
             return 1;
         }
 
@@ -195,21 +195,21 @@ SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
    AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
 SQL;
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
         $stmt->bindIntValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyKubun', $keyKubun);
 
         switch ($keyKubun) {
-                case 1;
-                    $stmt->bindIntValue('keyCode', $tenpoCode);
-                    break;
-                case 2;
-                    $stmt->bindIntValue('keyCode', $gyotaiCode);
-                    break;
-            }
+            case 1;
+                $stmt->bindIntValue('keyCode', $tenpoCode);
+                break;
+            case 2;
+                $stmt->bindIntValue('keyCode', $gyotaiCode);
+                break;
+        }
 
         return $stmt->selectArrayData();
     }
