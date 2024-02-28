@@ -7,15 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -24,6 +23,8 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
+use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -31,17 +32,9 @@ use DateTimeImmutable;
 /**
  * 「メニューマスタ詳細」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.2.27  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） by 鈴木隆士
  */
 class Tmf301Dao extends BaseAspitFoodDao
 {
@@ -54,6 +47,260 @@ class Tmf301Dao extends BaseAspitFoodDao
     {
         parent::__construct($info);
     }
+
+    //region マスタ参照系メソッド
+
+    /**
+     * 「業態」セレクトボックス用リストデータ取得処理
+     *
+     * @returns array 業態CDと業態名称の連想配列
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectGyotaiList(): array
+    {
+        $dao = new selectboxGyotaiDao($this->info);
+        $criteria = [
+            'kigyoCode'  => $this->info->getAspitSession()->workComCode(),
+            'tenpoKubun' => TenpoKubun::TENPO,
+        ];
+        return $dao->selectList($criteria);
+    }
+
+    /**
+     * メニュー分類の取得処理
+     *
+     * @param int $menuBunruiKubun [ﾒﾆｭｰ分類区分]
+     * @return array メニュー分類の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMenuCategoryList(int $menuBunruiKubun): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [ﾒﾆｭｰ分類CD]
+      ,[ﾒﾆｭｰ分類名称]
+  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
+ ORDER BY [ﾒﾆｭｰ分類CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
+
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 指定メニューの分類選択区分取得処理
+     *
+     * @param int $menuCode     'メニューCD'
+     * @return int 分類選択区分（
+     *                          Key区分 = 0 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
+     *                          上記以外の場合：0
+     *                          ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMenuBunruiSettingByMenuCode(int $menuCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+  FROM [M_ﾒﾆｭｰ分類選択]
+ WHERE [企業CD]  = :kigyoCode
+   AND [ﾒﾆｭｰCD]  = :menuCode
+   AND [Key区分] = 2
+   AND NOT EXISTS
+      (SELECT *
+         FROM [M_ﾒﾆｭｰ分類選択]
+        WHERE [企業CD]  = :kigyoCode
+          AND [ﾒﾆｭｰCD]  = :menuCode
+          AND [Key区分] = 0
+      )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('menuCode', $menuCode);
+
+        if ($stmt->selectExistData()) {
+            return 2;
+        } else {
+            return 0;
+        }
+
+    }
+
+    /**
+     * 指定メニューの分類情報取得処理
+     *
+     * @param int $menuBunruiKubun （ﾒﾆｭｰ分類区分：0 or 2）
+     * @param int $menuCode        （ﾒﾆｭｰCD）
+     * @param int $keyKubun        （Key区分：分類設定区分）
+     * @param int $gyotaiCode      （業態CD）
+     * @return array メニュー分類情報の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMenuCategoryByMenuCode(int $menuBunruiKubun,
+                                                 int $menuCode,
+                                                 int $keyKubun,
+                                                 int $gyotaiCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+      ,[M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+      ,[M_ﾒﾆｭｰ分類選択].[Key区分]
+      ,[M_ﾒﾆｭｰ分類選択].[KeyCD]
+      ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
+  FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+  LEFT JOIN [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+         ON [M_ﾒﾆｭｰ分類].[企業CD]       = [M_ﾒﾆｭｰ分類選択].[企業CD]
+        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+ WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
+   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
+   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :keyKubun
+   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
+        $stmt->bindIntValue('menuCode', $menuCode);
+        $stmt->bindIntValue('keyKubun', $keyKubun);
+        $stmt->bindIntValue('keyCode', $gyotaiCode);
+
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 「販売チャネル」セレクトボックス用リストデータ取得処理
+     *
+     * @returns array 販売チャネルCDと販売チャネル名称の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSalesChannelList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [販売チャネルCD]
+      ,ISNULL([販売チャネル名称], '') AS 販売チャネル名称
+  FROM [M_販売チャネル] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 「メニュー部門」セレクトボックス用リストデータ取得処理
+     * @param array $criteria 取得条件
+     *                        [
+     *                        TODO: 共通関数を修正後追記する
+     *                        ]
+     * @returns array メニュー部門CDとメニュー部門名称の連想配列
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectMenuBumonList(array $criteria): array
+    {
+        $dao = new SelectboxMenuBumonDao($this->info);
+        return $dao->selectList($criteria);
+    }
+
+    /**
+     * メニューマスタのデータを取得する
+     *
+     * @param array $criteria 取得条件
+     *                        [
+     *                        'gyotaiCode' => '業態CD'
+     *                        'menuCode'   => 'メニューCD'
+     *                        ]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     */
+    public function selectTenpoMenuMaster(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT メニュー.[企業CD]
+      ,メニュー.[業態CD]
+      ,メニュー.[ﾒﾆｭｰ部門CD]
+      ,メニュー.[ﾒﾆｭｰCD]
+      ,メニュー.[ﾒﾆｭｰ名称]
+      ,メニュー.[売価]
+      ,メニュー.[原価]
+      ,メニュー.[原価率]
+      ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
+      ,メニュー.[ABC区分]
+      ,メニュー.[消費税区分]
+      ,メニュー.[消費税率区分]
+      ,メニュー.[終了日]
+      ,メニュー.[予約日]
+      ,メニュー.[新予約日]
+      ,メニュー.[新ﾒﾆｭｰ部門CD]
+      ,メニュー.[新ﾒﾆｭｰ名称]
+      ,メニュー.[新売価]
+      ,メニュー.[新原価]
+      ,メニュー.[新原価率]
+      ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
+      ,メニュー.[新ABC区分]
+      ,メニュー.[新消費税区分]
+      ,メニュー.[新消費税率区分]
+      ,メニュー.[販売チャネルCD]
+      ,メニュー.[包材代]
+  FROM VM_ﾒﾆｭｰ_項目追加 AS メニュー
+ WHERE メニュー.[企業CD] = :kigyoCode
+   AND メニュー.[業態CD] = :tenpoCode
+   AND メニュー.[ﾒﾆｭｰCD] = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        //１行の全項目取得
+        return $stmt->selectFirstRow();
+    }
+
+    //endregion
+
+    //region マスタ更新メソッド
+
+
+    // endregion
+
+    //region マスタ登録メソッド
+
+
+    // endregion
+
+    //region マスタ削除メソッド
+
+
+    // endregion
+
+
+
+
+
+
+
+
+
+
+
 
     //region index等での利用を想定したサンプルメソッド群
 
@@ -823,7 +1070,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
