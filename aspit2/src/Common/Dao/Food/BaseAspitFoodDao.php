@@ -392,6 +392,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
                 $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                $sql .= " LEFT JOIN [M_仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
@@ -1072,6 +1074,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]";
                 $sql .= " AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]";
+                $sql .= " LEFT JOIN [M_仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]";
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
