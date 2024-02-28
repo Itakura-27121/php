@@ -115,6 +115,10 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuCode'   => '',
                 'gyotaiCode' => '',
             ];
+            $dao = new Tmf301Dao($this);
+
+            //M_ｺﾝﾄﾛｰﾙの消費税率を取得
+            //$ControlData = $dao->selectControl();
 
             if (!in_array($requestData['mode'], ['showRefer', 'showInsert'])) {
                 $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
@@ -132,6 +136,18 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
+            //TODO:M_ｺﾝﾄﾛｰﾙ取得後コメントアウト外す
+//            $this->addJsNumberParameter('INITIAL_NEW_STANDARD_TAX_RATE', $ControlData['新消費税率']);
+//            $this->addJsNumberParameter('INITIAL_OLD_STANDARD_TAX_RATE', $ControlData['旧消費税率']);
+//            $this->addJsNumberParameter('INITIAL_NEW_REDUCED_TAX_RATE', $ControlData['新軽減税率']);
+//            $this->addJsNumberParameter('INITIAL_OLD_REDUCED_TAX_RATE', $ControlData['旧軽減税率']);
+//            $this->addJsStringParameter('INITIAL_NEW_TAX_START_DATE', $ControlData['新消費税開始日']);
+            //M_ｺﾝﾄﾛｰﾙのダミー値
+            $this->addJsNumberParameter('INITIAL_NEW_STANDARD_TAX_RATE', 10.00);
+            $this->addJsNumberParameter('INITIAL_OLD_STANDARD_TAX_RATE', 8.00);
+            $this->addJsNumberParameter('INITIAL_NEW_REDUCED_TAX_RATE', 8.00);
+            $this->addJsNumberParameter('INITIAL_OLD_REDUCED_TAX_RATE', 8.00);
+            $this->addJsStringParameter('INITIAL_NEW_TAX_START_DATE', "2019/10/01");
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
@@ -241,8 +257,8 @@ class Tmf301Controller extends BaseAspitMasterController
             $menuCategory_1 = $requestData['menuCategory_1'];
             $menuCategory_2 = $requestData['menuCategory_2'];
             // メニュー分類1・2の選択項目名称取得
-            $menuCategoryName_1 = $requestData['menuCategoryName1List'];
-            $menuCategoryName_2 = $requestData['menuCategoryName2List'];
+            $menuCategoryName_1 = $requestData['menuCategoryName1'];
+            $menuCategoryName_2 = $requestData['menuCategoryName2'];
 
             //TODO: 後で整理する
             switch ($requestData['mode']) {

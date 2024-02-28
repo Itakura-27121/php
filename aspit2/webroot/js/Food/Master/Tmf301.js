@@ -10,6 +10,11 @@
 /*global CODE_TMF301_ERROR_REGISTERED_MENU: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global INITIAL_NEW_STANDARD_TAX_RATE: false */
+/*global INITIAL_OLD_STANDARD_TAX_RATE: false */
+/*global INITIAL_NEW_REDUCED_TAX_RATE: false */
+/*global INITIAL_OLD_REDUCED_TAX_RATE: false */
+/*global INITIAL_NEW_TAX_START_DATE: false */
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -182,6 +187,30 @@ function afOnloadOnce() { // jshint ignore:line
                 //予約日・新（編集画面コンテンツ・カレンダー）
                 reserveDateNew.openCalendar();
                 break;
+            case "recalculateGenkaOld":
+                //原価再計算ボタン・現（編集画面コンテンツ）
+                asOnClick_recalculateGenkaOld();
+                break;
+            case "recalculateGenkaNew":
+                //原価再計算ボタン・新（編集画面コンテンツ）
+                asOnClick_recalculateGenkaNew();
+                break;
+            case "recalculateGenkaRateOld":
+                //原価率再計算ボタン・現（編集画面コンテンツ）
+                asOnClick_recalculateGenkaRateOld();
+                break;
+            case "recalculateGenkaRateNew":
+                //原価率再計算ボタン・新（編集画面コンテンツ）
+                asOnClick_recalculateGenkaRateNew();
+                break;
+            case "recipiGenkaReflectOld":
+                //レシピ原価反映ボタン・現（編集画面コンテンツ）
+                asOnClick_recipiGenkaReflectOld();
+                break;
+            case "recipiGenkaReflectNew":
+                //レシピ原価反映ボタン・新（編集画面コンテンツ）
+                asOnClick_recipiGenkaReflectNew();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -226,7 +255,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
     //業態検索レイヤ
-    aspit.addSearchLayer("gyotai", "#gyotaiLabel", 1, "#gyotai", "code", "name", gyotaiCriteriaFactory);
+    aspit.addSearchLayer("gyotai", "#gyotai", 1, "#gyotai", "code", "name", gyotaiCriteriaFactory);
 
 
     /*--------------------
@@ -235,34 +264,6 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
-    });
-
-    /*--------------------
-     * 編集画面イベント割り当て
-     */
-    //編集画面：原価再計算ボタン・現
-    $(document).on("click", "#recalculateGenkaOld", function () {
-        asOnClick_genkaOldReCalculate("genkaOld");
-    });
-    //編集画面：原価再計算ボタン・新
-    $(document).on("click", "#recalculateGenkaNew", function () {
-        asOnClick_genkaNewReCalculate("genkaNew");
-    });
-    //編集画面：原価率再計算ボタン・現
-    $(document).on("click", "#recalculateGenkaRateOld", function () {
-        asOnClick_genkaOldReCalculate("genkaRateOld");
-    });
-    //編集画面：原価率再計算ボタン・新
-    $(document).on("click", "#recalculateGenkaRateNew", function () {
-        asOnClick_genkaNewReCalculate("genkaRateOld");
-    });
-    //編集画面：レシピ原価反映ボタン・現
-    $(document).on("click", "#recipiGenkaReflectOld", function () {
-        asOnClick_recipiGenkaReflect(0);
-    });
-    //編集画面：レシピ原価反映ボタン・新
-    $(document).on("click", "#recipiGenkaReflectNew", function () {
-        asOnClick_recipiGenkaReflect(1);
     });
 
     return true;
@@ -347,6 +348,13 @@ function asHideMainMessage() {
 function asOnClick_Reset() {
     //フォームコンポーネントの初期化
     editableForm.reset();
+
+    //セレクトボックス初期化処理
+    jQuery.when(dfd_gyotai(), dfd_menuBumonOld(), dfd_menuBumonNew())
+        .fail(function () {
+            asShowCriticalErrorMessage(CODE_DB_ERROR);
+        })
+        .always(aspit.closeLoadingWait());
 }
 
 /**
@@ -425,6 +433,8 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadEditable").val() - 0) {
         case CODE_SUCCESSFUL:
             mode = nextMode;
+            //業態・メニュー分類セレクトボックス初期化
+            asOnClick_Reset();
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
             $("#registerSteps").removeClass("display-none");
@@ -444,190 +454,167 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
 }
 
 /**
- * 再計算ボタン押下時処理。(現情報）
- * 原価を算出して、原価率に結果をセットする。
- * 原価率を算出して、原価に結果をセットする。
- *
- * @param vName 選択ボタン識別（原価・現：genkaOld、原価率・現：genkaRateOld）
+ *  原価再計算ボタン・現 押下処理
  */
-function asOnClick_genkaOldReCalculate(vName) {
-    const $genkaAgainCalcTaxKubun = $("input[name='genkaAgainCalcTaxKubun']:checked").val();
-    const $taxKubunOld = $("#taxKubunOld").val();
-    let $baika;
-    //消費税率の使用有無チェック
-    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunOld === "0") || ($taxKubunOld === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubunOld === "1"))) {
-        //原価：税抜　かつ　消費税区分：外税または非課税
-        //原価：税込　かつ　消費税区分：内税
-        $baika = $("#baikaOld").val();
-    } else {
-        //計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
-        const vUseTaxRate = asGetTaxRate(0);
-
-        //消費税区分："内税"
-        if ($taxKubunOld === "1") {
-            //税抜きした売価を求める　※切り上げ
-            $baika = Math.ceil($("#baikaOld").val() / (1 + vUseTaxRate / 100));
-        } else {
-            //税込した売価を求める　※切捨て
-            $baika = Math.floor($("#baikaOld").val() * (1 + vUseTaxRate / 100));
-        }
-    }
-
-    const $genkaRateOld = $("#genkaRateOld").val();
-    const $genkaOld = $("#genkaOld").val();
-    const $recipiGenkaOld = $("#recipiGenkaOld").val();
-    switch (vName) {
-        case "genkaOld":
-            //原価計算
-            $("#genkaOld").val("");
-            if ($genkaRateOld !== "" && $genkaOld === "") {
-                $("#genkaOld").val(Math.round(($baika * ($genkaRateOld / 100), 2)));
-                if ($("#genkaOld").val() === "NaN") {
-                    $("#genkaOld").val(0);
-                }
-            }
-            break;
-        case "genkaRateOld":
-            //原価率計算
-            $("#genkaRateOld").val("");
-            if ($genkaOld !== "" && $genkaRateOld === "") {
-                $("#genkaRateOld").val((Math.round(($genkaOld / $baika * 100 * 100), 2)) / 100);
-                if ($("#genkaRateOld").val() === "NaN") {
-                    $("#genkaRateOld").val(0);
-                }
-            }
-            //レシピ原価反映の原価計算
-            if ($recipiGenkaOld !== "" && $("#baikaOld").val() !== "") {
-                $("#recipiGenkaOld").val((Math.round(($recipiGenkaOld / $baika * 100 * 100)), 2) / 100);
-                if ($("#recipiGenkaOld").val() === "NaN") {
-                    $("#recipiGenkaOld").val(0);
-                }
-                $("#recipiGenkaOld").text($("#recipiGenkaOld").val());
-            }
-            break;
-    }
+function asOnClick_recalculateGenkaOld() {
+    recalculateTanka(true, false);
 }
 
+/**
+ * 原価再計算ボタン・新 押下処理
+ */
+function asOnClick_recalculateGenkaNew() {
+    recalculateTanka(true, true);
+}
 
 /**
- * 再計算ボタン押下時処理。(新情報）
- * 原価を算出して、原価率に結果をセットする。
- * 原価率を算出して、原価に結果をセットする。
- *
- * @param vName 選択ボタン識別（原価・新：genkaNew、原価率・現：genkaRateNew）
+ * 原価率再計算ボタン・現 押下処理
  */
-function asOnClick_genkaNewReCalculate(vName) {
+function asOnClick_recalculateGenkaRateOld() {
+    recalculateTanka(false, false);
+}
+
+/**
+ * 原価率再計算ボタン・新 押下処理
+ */
+function asOnClick_recalculateGenkaRateNew() {
+    recalculateTanka(false, true);
+}
+
+/**
+ * 再計算ボタン押下時処理。
+ *
+ * 1.消費税率の使用有無を判断
+ * 2.消費税率が必要な場合取得する
+ * 
+ * genkaToRate=trueの場合、以下を行う
+ * 3.原価率計算する
+ * 4.レシピ原価反映の原価計算
+ *
+ * isNew=falseの場合、以下を行う
+ * 3.原価計算する
+ *
+ * @param {boolean} genkaToRate 原価から原価率の場合true、原価率から原価の場合false
+ * @param {boolean} isNew       新の場合true、現の場合false
+ */
+function recalculateTanka(genkaToRate, isNew) {
+    const $genka = $("#genka" + (isNew ? "New" : "Old"));
+    const $rate = $("#genkaRage" + (isNew ? "New" : "Old"));
+    const $baika = $("#baika" + (isNew ? "New" : "Old"));
+    const $recipiGenka = $("#recipiGenka" + (isNew ? "New" : "Old"));
     const $genkaAgainCalcTaxKubun = $("input[name='genkaAgainCalcTaxKubun']:checked").val();
-    const $taxKubunNew = $("#taxKubunNew");
-    let $baika;
+    const $taxKubun = $("#taxKubun" + (isNew ? "New" : "Old"));
+    let $baikaCalc;
     //消費税率の使用有無チェック
-    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubunNew === "0") || ($taxKubunNew === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubunNew === "1"))) {
+    if ((($genkaAgainCalcTaxKubun === "1") && (($taxKubun === "0") || ($taxKubun === "2"))) || (($genkaAgainCalcTaxKubun === "2") && ($taxKubun === "1"))) {
         //原価：税抜　かつ　消費税区分：外税または非課税
         //原価：税込　かつ　消費税区分：内税
-        $baika = $("#baikaNew");
+        $baikaCalc = $baika.val();
     } else {
-        //計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
-        const vUseTaxRate = asGetTaxRate(1);
+        //計算に使用する消費税率を取得する
+        const vUseTaxRate = asGetTaxRate(isNew);
 
         //消費税区分："内税"
-        if ($taxKubunNew === "1") {
+        if ($taxKubun === "1") {
             //税抜きした売価を求める　※切り上げ
-            $baika = Math.ceil($("#baikaNew").val() / (1 + vUseTaxRate / 100));
+            $baikaCalc = Math.ceil($baika.val() / (1 + vUseTaxRate / 100));
         } else {
             //税込した売価を求める　※切捨て
-            $baika = Math.floor($("#baikaNew").val() * (1 + vUseTaxRate / 100));
+            $baikaCalc = Math.floor($baika.val() * (1 + vUseTaxRate / 100));
         }
     }
 
-    const $genkaRateNew = $("#genkaRateNew").val();
-    const $genkaNew = $("#genkaNew").val();
-    const $recipiGenkaNew = $("#recipiGenkaNew").val();
-    switch (vName) {
-        case "genkaNew":
-            //原価計算
-            $("#genkaNew").val("");
-            if ($genkaRateNew !== "" && $genkaNew === "") {
-                $("#genkaNew").val(Math.round(($baika * ($genkaRateNew / 100)), 2));
-                if ($("#genkaNew").val() === "NaN") {
-                    $("#genkaNew").val(0);
-                }
+    if (!genkaToRate) {
+        //原価計算
+        $genka.val("");
+        if ($genkaRate !== "" && $genka === "") {
+            $genka.val(Math.round(($baikaCalc * ($genkaRate / 100)), 2));
+            if ($genka.val() === "NaN") {
+                $genka.val(0);
             }
-            break;
-        case "genkaRateNew":
-            //原価率計算
-            $("#genkaRateNew").val("");
-            if ($genkaNew !== "" && $genkaRateNew === "") {
-                $("#genkaRateNew").val((Math.round(($genkaNew / $baika * 100 * 100)), 2) / 100);
-                if ($("#genkaRateNew").val() === "NaN") {
-                    $("#genkaRateNew").val(0);
-                }
+        }
+    } else {
+        //原価率計算
+        $rate.val("");
+        if ($genka !== "" && $genkaRate === "") {
+            $rate.val((Math.round(($genka / $baikaCalc * 100 * 100)), 2) / 100);
+            if ($rate.val() === "NaN") {
+                $rate.val(0);
             }
-            //レシピ原価反映の原価計算
-            if ($recipiGenkaNew !== "" && $("#baikaNew").val() !== "") {
-                $("#recipiGenkaNew").val((Math.round(($recipiGenkaNew / $baika * 100 * 100)), 2) / 100);
-                if ($("#recipiGenkaNew").val() === "NaN") {
-                    $("#recipiGenkaNew").val(0);
-                }
-                $("#recipiGenkaNew").text($("#recipiGenkaNew").val());
+        }
+        //レシピ原価反映の原価計算
+        if ($recipiGenka !== "" && $("#baikaNew").val() !== "") {
+            $rate.val((Math.round(($recipiGenka / $baikaCalc * 100 * 100)), 2) / 100);
+            if ($rate.val() === "NaN") {
+                $rate.val(0);
             }
-            break;
+            $rate.text($rate.val());
+        }
     }
 }
 
 /**
- * 消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
+ * 消費税率を取得する
  *
- * @param vNewOldKbn 新旧処理区分  0:旧（現）、1:新
- * @return taxRate 算出した消費税率
+ * @param {boolean} isNew       新の場合true、現の場合false
+ * @return vUseTaxRate          算出した消費税率
  */
-function asGetTaxRate(vNewOldKbn) {
-    let $judgDate;
-    let $taxRateKubun;
-    let $taxRate;
-    if (vNewOldKbn === 0) {
-        $judgDate = $("#reserveDateOld_Y").val() + "/" + $("#reserveDateOld_M").val() + "/" + $("#reserveDateOld_D").val();
-        $taxRateKubun = $("input[name='taxRateKubunOld']:checked").val();
-    } else {
-        $judgDate = $("#reserveDateNew").val();
-        $taxRateKubun = $("input[name='taxRateKubunNew']:checked").val();
-    }
-    if ($judgDate === "//") {
+function asGetTaxRate(isNew) {
+    let $judgeDate = $("#reserveDate" + (isNew ? "New_Y" : "Old_Y")).val() + "/" + $("#reserveDate" + (isNew ? "New_M" : "Old_M")).val() + "/" + $("#reserveDate" + (isNew ? "New_D" : "Old_D")).val();
+    const $taxRateKubun = +(isNew ? $("input[name='taxRateKubunNew']:checked").val() : $("input[name='taxRateKubunOld']:checked").val());
+    if ($judgeDate === "//") {
         //予約日が未入力の場合、本日日付で消費税率を判断する
         const toDay = new Date();
-        $judgDate = toDay.getFullYear() + "/" + toDay.getMonth() + "/" + toDay.getDate();
+        $judgeDate = toDay.getFullYear() + "/" + toDay.getMonth() + "/" + toDay.getDate();
     }
-    //TODO:計算に使用する消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する、$taxRateはダミー値
-    switch (true) {
-        case $judgDate >= "2019/10/01":
-            //新消費税区分
-            if ($taxRateKubun === "1") {
-                //消費税率
-                $taxRate = 10.00;
-            } else {
-                //軽減税率
-                $taxRate = 8.00;
-            }
-            break;
-        case $judgDate < "2019/10/01":
-            //旧消費税区分
-            if ($taxRateKubun === "1") {
-                //消費税率
-                $taxRate = 10.00;
-            } else {
-                //軽減税率
-                $taxRate = 8.00;
-            }
-            break;
+    if ($judgeDate >= INITIAL_NEW_TAX_START_DATE) {
+        //新消費税区分
+        if ($taxRateKubun === 1) {
+            //消費税率
+            return INITIAL_NEW_STANDARD_TAX_RATE;
+        } else {
+            //軽減税率
+            return INITIAL_OLD_STANDARD_TAX_RATE;
+        }
+    } else {
+        //旧消費税区分
+        if ($taxRateKubun === 1) {
+            //消費税率
+            return INITIAL_NEW_REDUCED_TAX_RATE;
+        } else {
+            //軽減税率
+            return INITIAL_OLD_REDUCED_TAX_RATE;
+        }
     }
-    return $taxRate;
 }
 
 /**
- * 消費税率（M_ｺﾝﾄﾛｰﾙ）を取得する
- *
- * @param vNewOldKbn 新旧処理区分  0:旧（現）、1:新
+ * レシピ単価反映ボタン・現　押下処理
  */
-function asOnClick_recipiGenkaReflect(vNewOldKbn) {
+function asOnClick_recipiGenkaReflectOld() {
+    recipiGenkaReflect(false);
+}
+
+/**
+ * レシピ単価反映ボタン・新　押下処理
+ */
+function asOnClick_recipiGenkaReflectNew() {
+    recipiGenkaReflect(true);
+}
+
+/**
+ * レシピ単価反映ボタン押下処理
+ *
+ * @param {boolean} isNew       新の場合true、現の場合false
+ */
+function recipiGenkaReflect(isNew) {
+    const $recipiGenka = $("#recipiGenka" + (isNew ? "New" : "Old"));
+    const $recipiGenkaRate = $("#recipiGenkaRate" + (isNew ? "New" : "Old"));
+    const $genka = $("#genka" + (isNew ? "New" : "Old"));
+    const $genkaRate = $("#genkaRate" + (isNew ? "New" : "Old"));
+
+    $genka.val($recipiGenka.val());
+    $genkaRate.val($recipiGenkaRate);
 }
 
 //endregion
@@ -660,9 +647,11 @@ function asOnClick_loadConfirm() {
             $("#menuCategory_1").find("option:selected").each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
+            $("#menuCategoryName1").val(menuCategoryName1List.join("\n"));
             $("#menuCategory_2").find("option:selected").each((index, element) => {
                 menuCategoryName2List.push($(element).text());
             });
+            $("#menuCategoryName2").val(menuCategoryName2List.join("\n"));
             $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
             $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
             $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
@@ -706,15 +695,10 @@ function asOnClick_loadConfirm() {
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
                 {"name": "mode", "value": nextMode}];
             break;
-        case "confimDelete":  //参照画面→削除確認画面
-            xMergeData = [
-                {"name": "mode", "value": nextMode}];
-            break;
         default:
             xMergeData = [
                 {"name": "mode", "value": nextMode},
-                {"name": "menuCategoryName1List", "value": menuCategoryName1List},
-                {"name": "menuCategoryName2List", "value": menuCategoryName2List}];
+            ]
             break;
     }
     as_loadConfirm(aspit.getFormData(xForm, xMergeData));
