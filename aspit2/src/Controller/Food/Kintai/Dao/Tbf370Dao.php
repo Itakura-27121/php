@@ -376,7 +376,7 @@ PARTS;
                         //抽出対象：自店舗所属でない従業員のみを選択の場合
                         case ExistsFilter::EXISTS:
                             $sqlPartsList[] = "
-                        ([M_店舗].[企業CD] = :kigyoCode_t$suffix
+                        ([M_店舗].[企業CD] = :kigyoCode_t$suffix AND [M_店舗].[店舗CD] != :tenpoCode_t$suffix
                             AND EXISTS(
                                 SELECT * FROM [B_応援実績申請F] WITH(NOLOCK)
                                  WHERE [B_勤怠実績申請F].[企業CD] = [B_応援実績申請F].[企業CD]
@@ -393,6 +393,7 @@ PARTS;
                             )
                         )";
                             $parameterInfoList->addIntValue("kigyoCode_t$suffix", $kigyoCode);
+                            $parameterInfoList->addIntValue("tenpoCode_t$suffix", $tenpoCode);
                             $parameterInfoList->addIntValue("ouenTenpoCode_t$suffix", $tenpoCode);
                             break;
                         //抽出対象：全てを選択の場合
