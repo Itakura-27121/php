@@ -227,7 +227,8 @@ INSERT INTO [WB_有休管理表]
 ,[氏名]
 ,[社員区分]
 ,[入社年月日]
-,[退社年月日]
+,[入社年月日猶予加味]
+,[退社年月日猶予加味]
 ,[店舗CD]
 ,[店舗名称]
 ,[部署CD]
@@ -255,7 +256,8 @@ SELECT TOP $insertLimitPlus1
 ,[M_社員].[氏名]
 ,[M_社員].[社員区分]
 ,[M_社員].[入社年月日]
-,[M_社員].[退社年月日]
+,FORMAT(DATEADD(day, -1 * ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0), [M_社員].[入社年月日]), 'yyyy/MM/dd')  AS 入社年月日猶予加味
+,FORMAT(DATEADD(day, ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0), [M_社員].[退社年月日]), 'yyyy/MM/dd') AS 退社年月日猶予加味
 ,[M_店舗].[店舗CD]
 ,[M_店舗].[店舗名称]
 ,[M_部署].[部署CD]
@@ -298,8 +300,8 @@ SELECT TOP $insertLimitPlus1
  WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
  AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
 )
- AND [M_社員].[退社年月日] > :borderDateFrom
- AND [M_社員].[入社年月日] < :borderDateTo
+ AND FORMAT(DATEADD(day, ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0), [M_社員].[退社年月日]), 'yyyy/MM/dd') > :borderDateFrom
+ AND FORMAT(DATEADD(day, -1 * ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0), [M_社員].[入社年月日]), 'yyyy/MM/dd') < :borderDateTo
 SQL;
         $item = $this->selectReportDisplaySetting();
         $search = "(SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用";
@@ -312,7 +314,7 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addBoolValue('outputBusho', $criteria['outputBusho'] == 1);
-        //指定年度に所属している可能性が無い従業員を除外する
+        //指定年度に所属している可能性が無い従業員を除外する（※.NET側でさらに絞り込みあり）
         //年度＝2023ならば、2022/01/02～2024/12/30に所属している従業員を抽出
         //入社日が2024/12/31以降を除外
         //退社日が2022/01/01以前を除外
@@ -452,6 +454,7 @@ SQL;
             'filterUnused' => $criteria['filterUnused'],
             'sortOrder'    => $criteria['sortOrder'],
             'outputBusho'  => $criteria['outputBusho'],
+            'isSysNendo'   => $this->selectSysNendo() == $criteria['nendo'] ? 1 : 0,
         ];
         if ($configurePdfData) {
             $optionCriteria += [
