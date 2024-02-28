@@ -14,7 +14,6 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -23,7 +22,6 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
@@ -49,22 +47,6 @@ class Tmf301Dao extends BaseAspitFoodDao
     }
 
     //region マスタ参照系メソッド
-
-    /**
-     * 「業態」セレクトボックス用リストデータ取得処理
-     *
-     * @returns array 業態CDと業態名称の連想配列
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectGyotaiList(): array
-    {
-        $dao = new selectboxGyotaiDao($this->info);
-        $criteria = [
-            'kigyoCode'  => $this->info->getAspitSession()->workComCode(),
-            'tenpoKubun' => TenpoKubun::TENPO,
-        ];
-        return $dao->selectList($criteria);
-    }
 
     /**
      * メニュー分類の取得処理
@@ -151,21 +133,20 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
-      ,[M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
-      ,[M_ﾒﾆｭｰ分類選択].[Key区分]
-      ,[M_ﾒﾆｭｰ分類選択].[KeyCD]
+SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
       ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
-  FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
-  LEFT JOIN [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
-         ON [M_ﾒﾆｭｰ分類].[企業CD]       = [M_ﾒﾆｭｰ分類選択].[企業CD]
-        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
-        AND [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
- WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
-   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
-   AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
-   AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :keyKubun
-   AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
+  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+ WHERE EXISTS
+      (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
+        WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
+          AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
+          AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
+          AND [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
+          AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
+          AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
+          AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :keyKubun
+          AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
+      )
 SQL;
 
         //プリペアドステートメント
@@ -260,24 +241,45 @@ SELECT メニュー.[企業CD]
       ,メニュー.[包材代]
   FROM VM_ﾒﾆｭｰ_項目追加 AS メニュー
  WHERE メニュー.[企業CD] = :kigyoCode
-   AND メニュー.[業態CD] = :tenpoCode
+   AND メニュー.[業態CD] = :gyotaiCode
    AND メニュー.[ﾒﾆｭｰCD] = :menuCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
 
         //１行の全項目取得
         return $stmt->selectFirstRow();
     }
 
-    //endregion
+    /**
+     * 業態の存在チェック処理
+     *
+     * @returns bool 存在する場合：True
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistGyotai(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [M_業態] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectExistData();
+    }
+
+    // endregion
 
     //region マスタ更新メソッド
-
 
     // endregion
 
