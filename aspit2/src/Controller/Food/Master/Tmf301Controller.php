@@ -132,6 +132,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
+            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeRecipeGenkaReflect');
             $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
@@ -177,15 +178,6 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode' => '',
         ];
         $dao = new Tmf301Dao($this);
-        //バッチ用変数
-//        $SESSIONID = $this->getAspitSession()->aspitId();
-//        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-//        $kigyoCode = $this->getAspitSession()->workComCode();
-//        $derivingUpdateFlg;
-//        $programID = $this->getAspitSession()->menuId();
-//        $syoriId;
-//        $serverName = gethostname();
-
 
         try {
             //設定リスト取得
@@ -218,32 +210,10 @@ class Tmf301Controller extends BaseAspitMasterController
                 //TODO：後で消す（ダミー値）
                 $saleChannelList = [0 => 'a', 1 => 'b'];
                 //$saleChannelList = $dao->saleChannelList();
-//                if ($requestData['mode'] === "showUpdate") {
-//                    //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
-//                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . "TWP320.exe {CalculationGenka_GyotaiMenu} {$SESSIONID} {$createDateTime} {$kigyoCode} {$requestData['gyotaiCode']} {$requestData['menuCode']} {$derivingUpdateFlg} {$programID} {$syoriId} {$serverName}";
-//                    $this->logger->debug('Tjf210Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
-//                    $result = $this->requestBatchCommand($command);
-//                    $batchId = $result['batchId'];
-//                    if ($batchId === '') {
-//                        $resultCode = $result['resultCode'];
-//                        $resultMessage = $result['resultMessage'];
-//                    } else {
-//                        $resultCode = CODE_SUCCESSFUL;
-//                        $resultMessage = '';
-//                    }
-//                    if ($resultCode !== CODE_SUCCESSFUL) {
-//                        //バッチエラー時、ログから削除
-//                        $dao->deleteBatchProgressLog();
-//                    }
-//                } else {
-//                    $resultCode = CODE_SUCCESSFUL;
-//                }
-//            } else {
-//                $resultCode = CODE_SUCCESSFUL;
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
-            //TODO: 後で消すメモ：バッチ処理が完成するまで、全てOK
-            $resultCode = CODE_SUCCESSFUL;
-
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -419,6 +389,69 @@ class Tmf301Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuCategoryName_1', 'menuCategoryName_2', 'saleChannelName'));
     }
 
+    /**
+     * レシピ展開DLLバッチ起動処理
+     *
+     * URL:/ASPIT_BASE/food/master/tmf301/recipeGenkaReflectExe で呼ばれる。
+     */
+    public function kickExeRecipeGenkaReflect()
+    {
+        $this->logger->operation('レシピ展開DLLバッチ起動処理');
+        $this->logger->debug('Tmf301Controller->recipeGenkaReflectExe：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmf301Dao($this);
+        //バッチ用変数
+        $SESSIONID = $this->getAspitSession()->aspitId();
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $kigyoCode = $this->getAspitSession()->workComCode();
+        $gyotaiCode = $requestData['gyotaiCode'];
+        $menuCode = $requestData['menuCode'];
+        $derivingUpdateFlg = 1;
+        $programID = "";
+        $serverName = gethostname();
+
+        try {
+            //トランザクション処理
+            $shoriId = $this->transaction(function () use ($dao, $createDateTime) {
+                //L_原価更新ログFへの登録
+                //処理IDを取得
+                $shoriId = $dao->insertGenkaUpdateLog($createDateTime);
+                return $shoriId;
+            });
+            //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS .
+                'TWP320.exe {"CalculationGenka_GyotaiMenu"}
+                            {"$SESSIONID"}
+                            {"$createDateTime"}
+                            {"$kigyoCode"}
+                            {"$gyotaiCode"}
+                            {"$menuCode"}
+                            {"$derivingUpdateFlg"}
+                            {"$programID"}
+                            {"$shoriId"}
+                            {"$serverName"}';
+            $this->logger->debug('Tjf210Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            }
+            if ($resultCode !== CODE_SUCCESSFUL) {
+                //バッチエラー時、[L_原価更新ログF] の更新
+                $dao->updateGenkaUpdateLog();
+            }
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('Tmf301Controller->delete：削除処理', $e);
+        }
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
