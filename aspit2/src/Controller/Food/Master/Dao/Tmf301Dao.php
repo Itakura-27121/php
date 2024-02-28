@@ -13,7 +13,6 @@ use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -26,9 +25,7 @@ use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use Cake\I18n\FrozenTime;
 use DateTimeImmutable;
-use Exception;
 
 
 /**
@@ -166,7 +163,7 @@ SQL;
 
     /**
      * 「販売チャネル」セレクトボックス用リストデータ取得処理
-     * TODO: 存在チェック処理に変更？
+     *
      * @returns array 販売チャネルCDと販売チャネル名称の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -185,22 +182,6 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         return $stmt->selectKeyValueData();
-    }
-
-    /**
-     * 「メニュー部門」セレクトボックス用リストデータ取得処理
-     * TODO: 存在チェック処理に変更？
-     * @param array $criteria 取得条件
-     *                        [
-     *                        TODO: 共通関数を修正後追記する
-     *                        ]
-     * @returns array メニュー部門CDとメニュー部門名称の連想配列
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectMenuBumonList(array $criteria): array
-    {
-        $dao = new SelectboxMenuBumonDao($this->info);
-        return $dao->selectList($criteria);
     }
 
     /**
@@ -261,41 +242,36 @@ SQL;
     }
 
     /**
-     * 締日と月度フラグ取得処理
-     *
-     * @return array 締日と月度の連想配列
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException データなし時
-     */
-    public function selectShimeDateAndGetsudoFlag(): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT [締日]
-      ,[月度ﾌﾗｸﾞ]
-  FROM [M_企業] WITH (NOLOCK)
- WHERE [企業CD] = :kigyoCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        return $stmt->selectFirstRow();
-    }
-
-    /**
      * 業態の存在チェック処理
      *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'     => 'FcMode'
+     *                        'tenpoKubun' => '抽出店舗区分'
+     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)'
+     *                        ]
      * @returns bool 存在する場合：True
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistGyotai(): bool
+    public function selectExistGyotai(array $criteria): bool
     {
         $dao = new selectboxGyotaiDao($this->info);
-        $criteria = [
-            'kigyoCode' => $this->info->getAspitSession()->workComCode(),
-        ];
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * メニュー部門の存在チェック処理
+     *
+     * @param array $criteria 検索条件 TODO: 仮設定
+     *                        [
+     *                        'gyotaiCode' => '業態CD'
+     *                        ]
+     * @returns bool 存在する場合：True
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistMenuBumon(array $criteria): bool
+    {
+        $dao = new SelectboxMenuBumonDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
@@ -400,34 +376,37 @@ SQL;
      *                        [
      *                        'gyotaiCode' => '業態CD'
      *                        'menuCode'   => 'メニューCD'
+     *                        'fcmode'     => FcMode::NORMAL（FcMode）
+     *                        'tenpoKubun' => '0'（店舗区分：店舗）
+     *                        'baseDate'   => '開店基点日'
      *                        ]
      * @throws AspitException DBエラー発生時
      */
     public function selectExistProductionPlanningByMenu(array $criteria): bool
     {
         //SQL構築
-        $sql = /** @lang text */
-            <<<SQL
+        $sql = <<<SQL
 SELECT TOP 1 *
   FROM [C_日別生産計画F] WITH (NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [ﾒﾆｭｰCD] = :menuCode
    AND NOT EXISTS (
        SELECT *
-         FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
-        WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産実績F.企業CD
-          AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産実績F.店舗CD
-          AND EXISTS ({$this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, '0', $this->calculationBaseDate(), 'selectTenpo')}
+         FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
+        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = [C_日別生産計画F].[企業CD]
+          AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [C_日別生産計画F].[店舗CD]
+          AND EXISTS (SELECT 0 AS 企業CD, 0 AS 店舗CD
                      )
                   )
 SQL;
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
-        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, '0', $criteria['baseDate'], 'selectTenpo');
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
         //１行の全項目取得
         return $stmt->selectExistData();
@@ -438,36 +417,39 @@ SQL;
      * TODO: 閉店判定処理を追加する
      * @param array $criteria 検索条件
      *                        [
-     *                        'tenpoCode' => '店舗CD'
-     *                        'menuCode'  => 'メニューCD'
+     *                        'tenpoCode'  => '店舗CD'
+     *                        'menuCode'   => 'メニューCD'
+     *                        'fcmode'     => FcMode::NORMAL（FcMode）
+     *                        'tenpoKubun' => '0'（店舗区分：店舗）
+     *                        'baseDate'   => '開店基点日'
      *                        ]
      * @throws AspitException DBエラー発生時
      */
     public function selectExistActualProductionByMenu(array $criteria): bool
     {
         //SQL構築
-        $sql = /** @lang text */
-            <<<SQL
+        $sql = <<<SQL
 SELECT TOP 1 *
   FROM [C_日別生産実績F] WITH (NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [ﾒﾆｭｰCD] = :menuCode
    AND NOT EXISTS (
        SELECT *
-         FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
-        WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産実績F.企業CD
-          AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産実績F.店舗CD
-          AND EXISTS ({$this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, '0', $this->calculationBaseDate(), 'selectTenpo')}
+         FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
+        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = [C_日別生産実績F].[企業CD]
+          AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [C_日別生産実績F].[店舗CD]
+          AND EXISTS (SELECT 0 AS 企業CD, 0 AS 店舗CD
                      )
                   )
 SQL;
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
-        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, '0', $criteria['baseDate'], 'selectTenpo');
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
         //１行の全項目取得
         return $stmt->selectExistData();
@@ -489,75 +471,6 @@ SQL;
 
     // endregion
 
-    // region その他のメソッド
-
-    /**
-     * 基点日算出処理
-     *
-     * @return string 基点日（yyyy/MM/dd）
-     * @throws AspitException
-     */
-    public function calculationBaseDate(): string
-    {
-        try {
-            $masterData = $this->selectShimeDateAndGetsudoFlag(); // ['締日' => 1～27, 99（月末）, '月度ﾌﾗｸﾞ' => 0 or 1]
-            $getsudoDateTime = $this->calculationGetsudo($masterData);
-            $shimeDate = $masterData['締日'];
-
-            if ($masterData['締日'] == 99) {
-                // 締日が月末の場合、月度の初日を戻す
-                return $getsudoDateTime->format("Y/m/01");
-            } else {
-                $shimeDateTime = new FrozenTime($getsudoDateTime->format("Y/m/$shimeDate")); // 締日のDateTime
-                if ($masterData['月度ﾌﾗｸﾞ'] == 0) {
-                    // 締日が月末以外 かつ 月度フラグ == 0 の場合、締日の翌日を戻す
-                    return $shimeDateTime->addDay()->format('Y/m/d');
-                } else {
-                    // 締日が月末以外 かつ 月度フラグ == 1 の場合、締日の前日を戻す
-                    return $shimeDateTime->addDays(-1)->format('Y/m/d');
-                }
-            }
-
-        } catch (Exception $e) {
-            throw new AspitException('基点日の算出処理でエラーが発生');
-        }
-    }
-
-    /**
-     * 月度算出処理
-     *
-     * @param array $criteria 算出条件
-     *                        [
-     *                        '締日'     => 1～27, 99：月末
-     *                        '月度ﾌﾗｸﾞ' => 0 or 1
-     *                        ]
-     * @return FrozenTime 月度のFrozenTime
-     */
-    public function calculationGetsudo(array $criteria): FrozenTime
-    {
-        $getsudoDateTime = FrozenTime::now();
-        $date = $getsudoDateTime->format('j');
-
-        if ($criteria['月度ﾌﾗｸﾞ'] == 1) {
-            if ($date <= $criteria['締日']) {
-                // 月度ﾌﾗｸﾞ = 1 かつ 処理日付が締日以前の場合、当月を戻す
-                return $getsudoDateTime;
-            } else {
-                // 月度ﾌﾗｸﾞ = 1 かつ 処理日付が締日より後の場合、翌月を戻す
-                return $getsudoDateTime->addMonth();
-            }
-        } else {
-            if ($date > $criteria['締日'] or $criteria['締日'] == 99) {
-                // 月度ﾌﾗｸﾞ = 0 かつ （処理日付が締日より後 または 締日が月末）の場合、当月を戻す
-                return $getsudoDateTime;
-            } else {
-                // 月度ﾌﾗｸﾞ = 0 かつ 処理日付が締日以前 かつ 締日が月末以外 の場合、前月を戻す
-                return $getsudoDateTime->addMonths(-1);
-            }
-        }
-    }
-
-    // endregion
 
 
 
