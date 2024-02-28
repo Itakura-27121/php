@@ -1473,21 +1473,27 @@ SQLPARTS;
         //以下WHERE句
         if ($isChoai) {
             //帳合先専用ﾓｼﾞｭｰﾙ
-            $sql .= <<<SQLPARTS
+            if ($perTenpoDlFlg) {
+                //店舗毎単価ダウンロードの場合は店舗CDの条件を加える
+                $sql .= <<<SQLPARTS
     WHERE EXISTS (
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
-        __perTenpoFilter__
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
     )
 SQLPARTS;
-            if ($perTenpoDlFlg) {
-                //店舗毎単価ダウンロードの場合は店舗CDの条件を加える
-                $sql = str_replace('__perTenpoFilter__', 'AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]', $sql);
             } else {
                 //明細表示の場合は店舗CDの条件が不要
-                $sql = str_replace('__perTenpoFilter__', '', $sql);
+                $sql .= <<<SQLPARTS
+    WHERE EXISTS (
+        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
+        AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
+    )
+SQLPARTS;
             }
         } else {
             //通常ﾓｼﾞｭｰﾙ
