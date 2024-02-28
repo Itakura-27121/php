@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var string        $gmfd30Url
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -128,5 +129,7 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gmfd30Form', 'type' => 'post', 'target' => 'gmfd30', 'url' => $gmfd30Url]) ?>
+<?= $this->AspitFood->formEnd() ?>
 <?php /* 編集画面用 */ ?>
 <?php $this->addSearchLayerList('gyotai'); ?>
