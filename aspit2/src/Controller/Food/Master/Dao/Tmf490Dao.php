@@ -844,11 +844,22 @@ SQLPARTS;
      :createDateTime_1 AS 作成日時
     ,:aspitId AS AspitID
     ,[M_業者企業食材].[削除予定日付]
+SQLPARTS;
+            // 帳合先の場合は、業者企業食材の承認状況は確認不要
+            if ($isChoai) {
+                $sql .= <<<SQLPARTS
+    ,2 AS 承認区分
+SQLPARTS;
+            } else {
+                $sql .= <<<SQLPARTS
     ,ISNULL(承認履歴.[ステータス]
            ,CASE WHEN ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) > ISNULL([M_業者企業食材].[企業反映日付], '0000/00/00')
             THEN 1
             ELSE 2
             END) AS 承認区分
+SQLPARTS;
+            }
+            $sql .= <<<SQLPARTS
     ,CASE ISNULL(承認履歴.[ステータス], CASE WHEN ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) > ISNULL([M_業者企業食材].[企業反映日付], '0000/00/00') THEN 1 ELSE 2 END)
      WHEN 0 THEN 1
      WHEN 1 THEN 1
@@ -1121,7 +1132,27 @@ SQLPARTS;
 SQLPARTS;
             }
             //・単価アンマッチ区分
-            if ($isUseNPrice) {
+            // 帳合先の場合、自社で取扱のある店舗での単価に差異がある場合のみ適用する
+            if ($isChoai) {
+                $sql .= <<<SQLPARTS
+    ,CASE WHEN EXISTS (
+        SELECT 1 FROM [M_業者企業食材_店舗毎]
+        WHERE [M_業者企業食材].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+        AND (
+        [M_業者企業食材_店舗毎].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[本部旧売価]
+        OR [M_業者企業食材_店舗毎].[業者本部新売価] <> [M_業者企業食材_店舗毎].[本部新売価]
+        OR [M_業者企業食材_店舗毎].[業者店舗旧売価] <> [M_業者企業食材_店舗毎].[店舗旧売価]
+        OR [M_業者企業食材_店舗毎].[業者店舗新売価] <> [M_業者企業食材_店舗毎].[店舗新売価]
+        OR [M_業者企業食材_店舗毎].[業者新単価開始日] <> [M_業者企業食材_店舗毎].[新単価開始日]
+        OR [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分] <> [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+        OR [M_業者企業食材_店舗毎].[業者店舗新単価適用区分] <> [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+        )
+    )
+     THEN 1
+     ELSE 0
+     END AS 単価アンマッチ区分
+SQLPARTS;
+            } elseif ($isUseNPrice) {
                 $sql .= <<<'SQLPARTS'
     ,CASE WHEN
      (
