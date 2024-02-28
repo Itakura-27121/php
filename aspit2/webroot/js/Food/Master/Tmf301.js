@@ -565,14 +565,33 @@ function recalculateTanka(genkaToRate, isNew) {
         }
     }
 
-    //TODO:計算
-    //genkaToRate＝trueの場合
-    //原価計算
-
-    //genkaToRate＝falseの場合
-    //原価率計算
-    //レシピ原価反映の原価計算
-
+    if (genkaToRate) {
+        //原価計算
+        $genka.val("");
+        if ($rate.val() !== "" && (($genka.val() === "") || ($genka.val() === "0"))) {
+            $genka.val(Math.round((baikaCalc * $rate / 100), 2));
+            if ($genka.val() === "NaN") {
+                $genka.val(0);
+            }
+        }
+    } else {
+        //原価率計算
+        $rate.val("");
+        if ($genka.val() !== "" && $baika.val() !== "" && $baika.val() !== "0" && (($rate.val() === "") || ($rate.val() === "0"))) {
+            $rate.val((Math.round(($genka.val() / baikaCalc * 100 * 100), 2)) / 100);
+            if ($rate.val() === "NaN") {
+                $rate.val(0);
+            }
+        }
+        //レシピ原価反映の原価計算
+        if ($recipeGenka.val() !== "" && $baika.val() !== "") {
+            $rate.val((Math.round(($recipeGenka.val() / baikaCalc * 100 * 100), 2)) / 100);
+            if ($rate.val() === "NaN") {
+                $rate.val(0);
+            }
+            $rate.text($rate.val());
+        }
+    }
 }
 
 /**
@@ -638,7 +657,18 @@ function recipeGenkaReflect(isNew) {
  *  現情報を複写ボタン 押下処理
  */
 function asOnClick_oldCopy() {
-    //TODO:現情報の内容を新情報に移す
+    //現情報の内容を新情報に移す
+    $("#reserveDateNew").val($("#reserveDateOld").val());
+    $("#menuNameNew").val($("#menuNameOld").val());
+    $("#menuBumonNew").val($("#menuBumonOld").val("option:selected"));
+    $("#hacchuLeadTimeNew").val($("#hacchuLeadTimeOld").val());
+    $("#baikaNew").val($("#baikaOld").val());
+    $("#genkaNew").val($("#genkaOld").val());
+    $("#genkaRateNew").val($("#genkaRateOld").val());
+    $("#abcKubunNew").val($("#abcKubunOld").val("option:selected"));
+    $("#taxKubunNew").val($("#taxKubunOld").val("option:selected"));
+    $("#taxRateKubunNew").val($("#taxRateKubunOld").val("option:selected"));
+
 }
 
 //endregion
@@ -662,40 +692,56 @@ function asOnClick_loadConfirm() {
     //確認画面/完了画面での名称を取得
     let menuCategoryName1List = [];
     let menuCategoryName2List = [];
+    const $gyotaiName = $("#gyotaiName");
+    const $gyotai = $("#gyotai");
+    const $menuCategory_1 = $("#menuCategory_1");
+    const $menuCategoryName1 = $("#menuCategoryName1");
+    const $menuCategory_2 = $("#menuCategory_2");
+    const $menuCategoryName2 = $("#menuCategoryName2");
+    const $saleChannelName = $("#saleChannelName");
+    const $saleChannel = $("#saleChannel");
+    const $menuBumonOldName = $("#menuBumonOldName");
+    const $menuBumonOld = $("#menuBumonOld");
+    const $abcKubunOldName = $("#abcKubunOldName");
+    const $abcKubunOld = $("#abcKubunOld");
+    const $taxKubunOldName = $("#taxKubunOldName");
+    const $taxKubunOld = $("#taxKubunOld");
     switch (nextMode) {
         case "showRefer":
         case "confimDelete":
             break;
         case "confirmUpdate":
-            $("#gyotaiName").val($("#gyotai").find("option:selected").text());
-            $("#menuCategory_1").find("option:selected").each((index, element) => {
+            $gyotaiName.val($gyotai.find("option:selected").text());
+            $menuCategory_1.find("option:selected").each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
-            $("#menuCategoryName1").val(menuCategoryName1List.join("\n"));
-            $("#menuCategory_2").find("option:selected").each((index, element) => {
+            $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+            $menuCategory_2.find("option:selected").each((index, element) => {
                 menuCategoryName2List.push($(element).text());
             });
-            $("#menuCategoryName2").val(menuCategoryName2List.join("\n"));
-            $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
-            $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
-            $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
-            $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+            $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+            $saleChannelName.val($saleChannel.find("option:selected").text());
+            $menuBumonOldName.val($menuBumonOld.find("option:selected").text());
+            $abcKubunOldName.val($abcKubunOld.find("option:selected").text());
+            $taxKubunOldName.val($taxKubunOld.find("option:selected").text());
             $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
             $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
             $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
             break;
         default:
-            $("#gyotaiName").val($("#gyotai").find("option:selected").text());
-            $("#menuCategory_1").find("option:selected").each((index, element) => {
+            $gyotaiName.val($gyotai.find("option:selected").text());
+            $menuCategory_1.find("option:selected").each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
-            $("#menuCategory_2").find("option:selected").each((index, element) => {
+            $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+            $menuCategory_2.find("option:selected").each((index, element) => {
                 menuCategoryName2List.push($(element).text());
             });
-            $("#saleChannelName").val($("#saleChannel").find("option:selected").text());
-            $("#menuBumonOldName").val($("#menuBumonOld").find("option:selected").text());
-            $("#abcKubunOldName").val($("#abcKubunOld").find("option:selected").text());
-            $("#taxKubunOldName").val($("#taxKubunOld").find("option:selected").text());
+            $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+            $saleChannelName.val($saleChannel.find("option:selected").text());
+            $menuBumonOldName.val($menuBumonOld.find("option:selected").text());
+            $abcKubunOldName.val($abcKubunOld.find("option:selected").text());
+            $taxKubunOldName.val($taxKubunOld.find("option:selected").text());
             break;
     }
 
