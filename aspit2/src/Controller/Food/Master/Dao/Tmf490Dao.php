@@ -1133,8 +1133,6 @@ SQLPARTS;
             }
             //・単価アンマッチ区分
             // 帳合先の場合、自社で取扱のある店舗での単価に差異がある場合のみ適用する
-            // `AND [M_業者企業食材_店舗毎].[店舗CD] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]`の順序を入れ替えると
-            // 後の`$sql = str_replace('AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]', '', $sql);`に巻き込まれて結果が変わる
             if ($isChoai) {
                 $sql .= <<<SQLPARTS
     ,CASE WHEN EXISTS (
@@ -1143,7 +1141,7 @@ SQLPARTS;
         ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_3 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiCode_1
-        AND [M_業者企業食材_店舗毎].[店舗CD] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
         WHERE [M_業者企業食材_店舗毎].[食材ID] = [M_業者企業食材].[食材ID]
         AND (
         [M_業者企業食材_店舗毎].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[本部旧売価]
@@ -1475,7 +1473,9 @@ SQLPARTS;
         //以下WHERE句
         if ($isChoai) {
             //帳合先専用ﾓｼﾞｭｰﾙ
-            $sql .= <<<SQLPARTS
+            if ($perTenpoDlFlg) {
+                //店舗毎単価ダウンロードの場合は店舗CDの条件を加える
+                $sql .= <<<SQLPARTS
     WHERE EXISTS (
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
@@ -1484,9 +1484,16 @@ SQLPARTS;
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
     )
 SQLPARTS;
-            if (!$perTenpoDlFlg) {
-                //明細表示の場合は店舗CDの条件を外す
-                $sql = str_replace('AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]', '', $sql);
+            } else {
+                //明細表示の場合は店舗CDの条件が不要
+                $sql .= <<<SQLPARTS
+    WHERE EXISTS (
+        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
+        AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
+    )
+SQLPARTS;
             }
         } else {
             //通常ﾓｼﾞｭｰﾙ
@@ -1771,9 +1778,12 @@ SQLPARTS;
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         if ($isChoai) {
             //帳合先専用ﾓｼﾞｭｰﾙの場合
-            $stmt->bindIntValue('choaiCode_1', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('createDateTime_2', $createDateTime);
-            $stmt->bindStrValue('createDateTime_3', $createDateTime);
+            if (!$perTenpoDlFlg) {
+                // 明細検索時に設定
+                $stmt->bindIntValue('choaiCode_1', $this->getAspitSession()->workComCode());
+                $stmt->bindStrValue('createDateTime_3', $createDateTime);
+            }
         }
         //--------------------
         // 企業名
