@@ -177,6 +177,15 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode' => '',
         ];
         $dao = new Tmf301Dao($this);
+        //バッチ用変数
+//        $SESSIONID = $this->getAspitSession()->aspitId();
+//        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+//        $kigyoCode = $this->getAspitSession()->workComCode();
+//        $derivingUpdateFlg;
+//        $programID = $this->getAspitSession()->menuId();
+//        $syoriId;
+//        $serverName = gethostname();
+
 
         try {
             //設定リスト取得
@@ -209,10 +218,32 @@ class Tmf301Controller extends BaseAspitMasterController
                 //TODO：後で消す（ダミー値）
                 $saleChannelList = [0 => 'a', 1 => 'b'];
                 //$saleChannelList = $dao->saleChannelList();
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
+//                if ($requestData['mode'] === "showUpdate") {
+//                    //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
+//                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . "TWP320.exe {CalculationGenka_GyotaiMenu} {$SESSIONID} {$createDateTime} {$kigyoCode} {$requestData['gyotaiCode']} {$requestData['menuCode']} {$derivingUpdateFlg} {$programID} {$syoriId} {$serverName}";
+//                    $this->logger->debug('Tjf210Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
+//                    $result = $this->requestBatchCommand($command);
+//                    $batchId = $result['batchId'];
+//                    if ($batchId === '') {
+//                        $resultCode = $result['resultCode'];
+//                        $resultMessage = $result['resultMessage'];
+//                    } else {
+//                        $resultCode = CODE_SUCCESSFUL;
+//                        $resultMessage = '';
+//                    }
+//                    if ($resultCode !== CODE_SUCCESSFUL) {
+//                        //バッチエラー時、ログから削除
+//                        $dao->deleteBatchProgressLog();
+//                    }
+//                } else {
+//                    $resultCode = CODE_SUCCESSFUL;
+//                }
+//            } else {
+//                $resultCode = CODE_SUCCESSFUL;
             }
+            //TODO: 後で消すメモ：バッチ処理が完成するまで、全てOK
+            $resultCode = CODE_SUCCESSFUL;
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
