@@ -149,7 +149,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="criteria-cell-label table-cell-center " colspan="2">
                     <span id="oldCopy"
-                          class="text-button input-button normal-color-button <?= $settingList['mode'] !== "showUpdate" ? 'display-none' : '' ?>">現情報を複写</span>
+                          class="text-button input-button normal-color-button display-none">現情報を複写</span>
                     新情報
                 </td>
             </tr>
@@ -240,7 +240,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <span id="recipeGenkaReflectNew"
-                          class="text-button input-button normal-color-button <?= $settingList['mode'] !== "showUpdate" ? 'display-none' : '' ?>">レシピ原価反映</span>
+                          class="text-button input-button normal-color-button display-none">レシピ原価反映</span>
                 </td>
             </tr>
             <tr>
@@ -273,7 +273,7 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaNew"
-                              class="text-button input-button normal-color-button text-button-size <?= $settingList['mode'] !== "showUpdate" ? 'display-none' : '' ?>">再計算</span>
+                              class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaNew"></td>
@@ -294,7 +294,7 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaRateNew"
-                              class="text-button input-button normal-color-button text-button-size <?= $settingList['mode'] !== "showUpdate" ? 'display-none' : '' ?>">再計算</span>
+                              class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaRateNew"></td>
