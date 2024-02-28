@@ -10,7 +10,6 @@ namespace App\Controller\Food\Master;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
@@ -155,11 +154,6 @@ class Tmf301Controller extends BaseAspitMasterController
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
             }
 
-            //ASP画面の遷移先URL
-            $gmfd30Url = AspitPath::getBaseUrlOfAsp() . '/food/gm/gmfd30/default.asp';
-
-            //・画面固有View変数の初期化
-            $this->set(compact('gmfd30Url'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf301Controller->index：メニュー詳細初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

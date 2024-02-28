@@ -148,6 +148,7 @@ use App\View\AspitFoodView;
                     現情報
                 </td>
                 <td class="criteria-cell-label table-cell-center " colspan="2">
+                    <button id="oldCopy" class="text-button input-button normal-color-button display-none">現情報を複写</button>
                     新情報
                 </td>
             </tr>
@@ -229,7 +230,7 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
                 <td>
-                    <span id="recipiGenkaReflectOld" class="text-button input-button normal-color-button">レシピ原価反映</span>
+                    <span id="recipeGenkaReflectOld" class="text-button input-button normal-color-button">レシピ原価反映</span>
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
@@ -237,7 +238,7 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
                 <td>
-                    <span id="recipiGenkaReflectNew" class="text-button input-button normal-color-button">レシピ原価反映</span>
+                    <span id="recipeGenkaReflectNew" class="text-button input-button normal-color-button">レシピ原価反映</span>
                 </td>
             </tr>
             <tr>
@@ -265,14 +266,14 @@ use App\View\AspitFoodView;
                         <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td id="recipiGenkaOld"></td>
+                <td id="recipeGenkaOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td id="recipiGenkaNew"></td>
+                <td id="recipeGenkaNew"></td>
             </tr>
             <tr>
                 <td class=" criteria-cell-label">
@@ -285,14 +286,14 @@ use App\View\AspitFoodView;
                         <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td id="recipiGenkaRateOld"></td>
+                <td id="recipeGenkaRateOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaRateNew" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
-                <td id="recipiGenkaRateNew"></td>
+                <td id="recipeGenkaRateNew"></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
