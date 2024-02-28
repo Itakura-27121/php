@@ -13,6 +13,7 @@ use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -22,6 +23,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
@@ -162,7 +164,7 @@ SQL;
 
     /**
      * 「販売チャネル」セレクトボックス用リストデータ取得処理
-     *
+     * TODO: 存在チェック処理に変更？
      * @returns array 販売チャネルCDと販売チャネル名称の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -185,6 +187,7 @@ SQL;
 
     /**
      * 「メニュー部門」セレクトボックス用リストデータ取得処理
+     * TODO: 存在チェック処理に変更？
      * @param array $criteria 取得条件
      *                        [
      *                        TODO: 共通関数を修正後追記する
@@ -263,18 +266,11 @@ SQL;
      */
     public function selectExistGyotai(): bool
     {
-        //SQL構築
-        $sql = <<<SQL
-SELECT TOP 1 *
-  FROM [M_業態] WITH (NOLOCK)
- WHERE [企業CD] = :kigyoCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        return $stmt->selectExistData();
+        $dao = new selectboxGyotaiDao($this->info);
+        $criteria = [
+            'kigyoCode' => $this->info->getAspitSession()->workComCode(),
+        ];
+        return $dao->selectExistList($criteria);
     }
 
     /**
@@ -377,28 +373,27 @@ SQL;
      * @param array $criteria 検索条件
      *                        [
      *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'  => 'メニューCD'
+     *                        'menuCode'   => 'メニューCD'
      *                        ]
-     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException DBエラー発生時
      */
     public function selectExistProductionPlanningByMenu(array $criteria): bool
     {
         //SQL構築
-        $sql = <<<SQL
+        $sql = /** @lang text */
+            <<<SQL
 SELECT TOP 1 *
   FROM [C_日別生産計画F] WITH (NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [ﾒﾆｭｰCD] = :menuCode
-   AND [店舗CD] IN (
-       SELECT [M_店舗].[店舗CD]
-         FROM [M_店舗]
-         LEFT JOIN [M_店舗ﾒﾆｭｰ]
-                ON [M_店舗ﾒﾆｭｰ].[企業CD] = [M_店舗].[企業CD]
-               AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [M_店舗].[店舗CD]
-        WHERE [M_店舗].[企業CD] = :kigyoCode
-          AND [M_店舗].[業態CD] = :gyotaiCode
-          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] IS NULL
-                   )
+   AND NOT EXISTS (
+       SELECT *
+         FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
+        WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産実績F.企業CD
+          AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産実績F.店舗CD
+          AND EXISTS ({$this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, '0', $this->calculationBaseDate(), 'selectTenpo')}
+                     )
+                  )
 SQL;
 
         //プリペアドステートメント
@@ -406,6 +401,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, '0', $criteria['baseDate'], 'selectTenpo');
 
         //１行の全項目取得
         return $stmt->selectExistData();
@@ -419,26 +415,25 @@ SQL;
      *                        'tenpoCode' => '店舗CD'
      *                        'menuCode'  => 'メニューCD'
      *                        ]
-     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException DBエラー発生時
      */
     public function selectExistActualProductionByMenu(array $criteria): bool
     {
         //SQL構築
-        $sql = <<<SQL
+        $sql = /** @lang text */
+            <<<SQL
 SELECT TOP 1 *
   FROM [C_日別生産実績F] WITH (NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [ﾒﾆｭｰCD] = :menuCode
-   AND [店舗CD] IN (
-       SELECT [M_店舗].[店舗CD]
-         FROM [M_店舗]
-         LEFT JOIN [M_店舗ﾒﾆｭｰ]
-                ON [M_店舗ﾒﾆｭｰ].[企業CD] = [M_店舗].[企業CD]
-               AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [M_店舗].[店舗CD]
-        WHERE [M_店舗].[企業CD] = :kigyoCode
-          AND [M_店舗].[業態CD] = :gyotaiCode
-          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] IS NULL
-                   )
+   AND NOT EXISTS (
+       SELECT *
+         FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
+        WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産実績F.企業CD
+          AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産実績F.店舗CD
+          AND EXISTS ({$this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, '0', $this->calculationBaseDate(), 'selectTenpo')}
+                     )
+                  )
 SQL;
 
         //プリペアドステートメント
@@ -446,6 +441,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, '0', $criteria['baseDate'], 'selectTenpo');
 
         //１行の全項目取得
         return $stmt->selectExistData();
