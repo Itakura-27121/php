@@ -277,7 +277,181 @@ SQL;
         return $stmt->selectExistData();
     }
 
-    // endregion
+    /**
+     * 指定メニューの存在チェック処理
+     *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'gyotaiCode' => '業態CD'
+     *                        'menuCode'   => 'メニューCD'
+     *                        ]
+     * @return bool 対象のメニューが存在する場合：True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistMenuMaster(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [M_ﾒﾆｭｰ]
+ WHERE [企業CD] = :kigyoCode
+   AND [業態CD] = :gyotaiCode
+   AND [ﾒﾆｭｰCD] = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 指定メニューのレシピ存在チェック処理
+     *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'gyotaiCode' => '業態CD'
+     *                        'menuCode'  => 'メニューCD'
+     *                        ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistTenpoRecipeMasterByMenu(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [M_ﾚｼﾋﾟ] WITH (NOLOCK)
+ WHERE [企業CD]   = :kigyoCode
+   AND [業態CD]   = :gyotaiCode
+   AND [ﾒﾆｭｰCD]   = :menuCode
+   AND [ﾒﾆｭｰ区分] = 0
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        //１行の全項目取得
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 指定メニューの調理工程表存在チェック処理
+     *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'gyotaiCode' => '業態CD'
+     *                        'menuCode'  => 'メニューCD'
+     *                        ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistCookingProcessCartByMenu(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [C_調理工程表] WITH (NOLOCK)
+ WHERE [企業CD]   = :kigyoCode
+   AND [業態CD]   = :gyotaiCode
+   AND [ﾒﾆｭｰCD]   = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        //１行の全項目取得
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 指定メニューの生産計画存在チェック処理
+     * TODO: 閉店判定処理を追加する
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'gyotaiCode' => '業態CD'
+     *                        'menuCode'  => 'メニューCD'
+     *                        ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistProductionPlanningByMenu(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [C_日別生産計画F] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾒﾆｭｰCD] = :menuCode
+   AND [店舗CD] IN (
+       SELECT [M_店舗].[店舗CD]
+         FROM [M_店舗]
+         LEFT JOIN [M_店舗ﾒﾆｭｰ]
+                ON [M_店舗ﾒﾆｭｰ].[企業CD] = [M_店舗].[企業CD]
+               AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [M_店舗].[店舗CD]
+        WHERE [M_店舗].[企業CD] = :kigyoCode
+          AND [M_店舗].[業態CD] = :gyotaiCode
+          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] IS NULL
+                   )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        //１行の全項目取得
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 指定メニューの生産実績存在チェック処理
+     * TODO: 閉店判定処理を追加する
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'tenpoCode' => '店舗CD'
+     *                        'menuCode'  => 'メニューCD'
+     *                        ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistActualProductionByMenu(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [C_日別生産実績F] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾒﾆｭｰCD] = :menuCode
+   AND [店舗CD] IN (
+       SELECT [M_店舗].[店舗CD]
+         FROM [M_店舗]
+         LEFT JOIN [M_店舗ﾒﾆｭｰ]
+                ON [M_店舗ﾒﾆｭｰ].[企業CD] = [M_店舗].[企業CD]
+               AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [M_店舗].[店舗CD]
+        WHERE [M_店舗].[企業CD] = :kigyoCode
+          AND [M_店舗].[業態CD] = :gyotaiCode
+          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] IS NULL
+                   )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('menuCode', $criteria['menuCode']);
+
+        //１行の全項目取得
+        return $stmt->selectExistData();
+    }
+
+    //endregion
 
     //region マスタ更新メソッド
 
