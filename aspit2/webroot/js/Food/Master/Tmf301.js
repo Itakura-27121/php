@@ -489,7 +489,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
-                    //kickExeRecipeGenkaReflect();
+                    //kickExeRecipeGenkaReflect(json.recipeFlg);
                     break;
             }
             break;
@@ -508,20 +508,29 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
 /**
  * レシピ原価反映処理
  *
+ * @param recipeFlg       新情報登録済みの場合true、新情報登録されていない場合false
  */
-function kickExeRecipeGenkaReflect() {
+function kickExeRecipeGenkaReflect(recipeFlg) {
     //バックグラウンドでAjax更新する
     aspit.ajaxJSON({
         name: "kickExeRecipeGenkaReflect"
         , url: URL_KICK_EXE_RECIPE_GENKA_REFLECT
         , data: aspit.getFormData(null, null, null)
         , success: function () {
-            //TODO:レシピ原価反映・現を表示
-            //TODO:レシピ原価・レシピ原価率を画面に表示
-
-            //TODO：M_メニュー新情報にデータがあるか確認
-            //TODO:レシピ原価反映・新を表示
-            //TODO:レシピ原価・レシピ原価率を画面に表示
+            //レシピ原価反映・現を表示
+            if ((json.recipeGenka !== "") || (json.recipeGenkaRate !== "")) {
+                $("#recipeGenkaReflectOld").removeClass("display-none");
+                //レシピ原価・レシピ原価率を画面に表示
+                $("#recipeGenkaOld").text(json.recipeGenka);
+                $("#recipeGenkaRateOld").text(json.recipeGenkaRate);
+                //M_メニュー新情報にデータがあるか確認
+                if (recipeFlg) {
+                    $("#recipeGenkaReflectNew").removeClass("display-none");
+                    //レシピ原価・レシピ原価率を画面に表示
+                    $("#recipeGenkaNew").text(json.recipeGenka);
+                    $("#recipeGenkaRateNew").text(json.recipeGenkaRate);
+                }
+            }
         }
         , error: function () {
         }

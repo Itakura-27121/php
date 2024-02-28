@@ -210,6 +210,8 @@ class Tmf301Controller extends BaseAspitMasterController
                 //TODO：後で消す（ダミー値）
                 $saleChannelList = [0 => 'a', 1 => 'b'];
                 //$saleChannelList = $dao->saleChannelList();
+                //レシピ原価反映フラグを取得
+                $recipeFlg = $menuData['menuNameNew'];
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -220,7 +222,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategory_1', 'menuCategoryList_2', 'menuCategory_2', 'saleChannelList', 'settingList'));
+        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategory_1', 'menuCategoryList_2', 'menuCategory_2', 'saleChannelList', 'settingList', 'recipeFlg'));
     }
 
     /**
@@ -462,7 +464,7 @@ class Tmf301Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'recipeGenka', 'recipeGenkaRate'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'recipeGenka', 'recipeGenkaRate'));
     }
 
     /**
