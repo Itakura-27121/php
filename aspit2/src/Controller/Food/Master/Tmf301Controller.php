@@ -119,7 +119,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $dao = new Tmf301Dao($this);
 
             //M_ｺﾝﾄﾛｰﾙの消費税率を取得
-            //$ControlData = $dao->selectControl();
+            //$controlData = $dao->selectControl();
 
             if (!in_array($requestData['mode'], ['showRefer', 'showInsert'])) {
                 $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
@@ -137,18 +137,19 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
+            $this->addJsStringParameter('TO_DATE', date_create_immutable()->format(DateTimeUtility::DATE));
             //TODO:M_ｺﾝﾄﾛｰﾙ取得後コメントアウト外す
-//            $this->addJsNumberParameter('INITIAL_NEW_STANDARD_TAX_RATE', $ControlData['新消費税率']);
-//            $this->addJsNumberParameter('INITIAL_OLD_STANDARD_TAX_RATE', $ControlData['旧消費税率']);
-//            $this->addJsNumberParameter('INITIAL_NEW_REDUCED_TAX_RATE', $ControlData['新軽減税率']);
-//            $this->addJsNumberParameter('INITIAL_OLD_REDUCED_TAX_RATE', $ControlData['旧軽減税率']);
-//            $this->addJsStringParameter('INITIAL_NEW_TAX_START_DATE', $ControlData['新消費税開始日']);
+//            $this->addJsNumberParameter('STANDARD_TAX_RATE_NEW', $controlData['新消費税率']);
+//            $this->addJsNumberParameter('STANDARD_TAX_RATE_OLD', $controlData['旧消費税率']);
+//            $this->addJsNumberParameter('REDUCED_TAX_RATE_NEW', $controlData['新軽減税率']);
+//            $this->addJsNumberParameter('REDUCED_TAX_RATE_OLD', $controlData['旧軽減税率']);
+//            $this->addJsStringParameter('TAX_START_DATE_NEW', $controlData['新消費税開始日']);
             //M_ｺﾝﾄﾛｰﾙのダミー値
-            $this->addJsNumberParameter('INITIAL_NEW_STANDARD_TAX_RATE', 10.00);
-            $this->addJsNumberParameter('INITIAL_OLD_STANDARD_TAX_RATE', 8.00);
-            $this->addJsNumberParameter('INITIAL_NEW_REDUCED_TAX_RATE', 8.00);
-            $this->addJsNumberParameter('INITIAL_OLD_REDUCED_TAX_RATE', 8.00);
-            $this->addJsStringParameter('INITIAL_NEW_TAX_START_DATE', "2019/10/01");
+            $this->addJsNumberParameter('STANDARD_TAX_RATE_NEW', 10.00);
+            $this->addJsNumberParameter('STANDARD_TAX_RATE_OLD', 8.00);
+            $this->addJsNumberParameter('REDUCED_TAX_RATE_NEW', 8.00);
+            $this->addJsNumberParameter('REDUCED_TAX_RATE_OLD', 8.00);
+            $this->addJsStringParameter('TAX_START_DATE_NEW', "2019/10/01");
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);

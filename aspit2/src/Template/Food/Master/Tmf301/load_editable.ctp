@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td rowspan="2">
                     <div class="flexbox-flex-start">
-                        <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size">設定</span>
+                        <button id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size">設定</button>
                     </div>
                 </td>
             </tr>
@@ -193,13 +193,11 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
                         <?= $this->AspitFood->select('menuBumonOld', [], ['class' => 'width-select', 'multiple' => false, 'value' => 0]) ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
                         <?= $this->AspitFood->select('menuBumonNew', [], ['class' => 'width-select', 'multiple' => false, 'value' => 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
                     </div>
                 </td>
