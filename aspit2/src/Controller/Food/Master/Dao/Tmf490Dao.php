@@ -1133,11 +1133,18 @@ SQLPARTS;
             }
             //・単価アンマッチ区分
             // 帳合先の場合、自社で取扱のある店舗での単価に差異がある場合のみ適用する
+            // `AND [M_業者企業食材_店舗毎].[店舗CD] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]`の順序を入れ替えると
+            // 後の`$sql = str_replace('AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]', '', $sql);`に巻き込まれて結果が変わる
             if ($isChoai) {
                 $sql .= <<<SQLPARTS
     ,CASE WHEN EXISTS (
         SELECT 1 FROM [M_業者企業食材_店舗毎]
-        WHERE [M_業者企業食材].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+        INNER JOIN [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
+        AND :createDateTime_3 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiCode_1
+        AND [M_業者企業食材_店舗毎].[店舗CD] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]
+        WHERE [M_業者企業食材_店舗毎].[食材ID] = [M_業者企業食材].[食材ID]
         AND (
         [M_業者企業食材_店舗毎].[業者本部旧売価] <> [M_業者企業食材_店舗毎].[本部旧売価]
         OR [M_業者企業食材_店舗毎].[業者本部新売価] <> [M_業者企業食材_店舗毎].[本部新売価]
@@ -1764,7 +1771,9 @@ SQLPARTS;
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         if ($isChoai) {
             //帳合先専用ﾓｼﾞｭｰﾙの場合
+            $stmt->bindIntValue('choaiCode_1', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('createDateTime_2', $createDateTime);
+            $stmt->bindStrValue('createDateTime_3', $createDateTime);
         }
         //--------------------
         // 企業名
