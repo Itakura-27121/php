@@ -649,33 +649,19 @@ function recipeGenkaReflect(isNew) {
  *  現情報を複写ボタン 押下処理
  */
 function asOnClick_oldCopy() {
-    //現情報の内容を取得
-    const reserveDateOld_Y = $("#reserveDateOld_Y").val();
-    const reserveDateOld_M = $("#reserveDateOld_M").find("option:selected").val();
-    const reserveDateOld_D = $("#reserveDateOld_D").find("option:selected").val();
-    const menuNameOld = $("#menuNameOld").val();
-    const menuBumonOld = $("#menuBumonOld").find("option:selected").val();
-    const hacchuLeadTimeOld = $("#hacchuLeadTimeOld").val();
-    const baikaOld = $("#baikaOld").val();
-    const genkaOld = $("#genkaOld").val();
-    const genkaRateOld = $("#genkaRateOld").val();
-    const abcKubunOld = $("#abcKubunOld").find("option:selected").val();
-    const taxKubunOld = $("#taxKubunOld").find("option:selected").val();
-    const taxRateKubunOld = $("#taxRateKubunOld").find("option:selected").val();
-
     //現情報の内容を新情報に移す
-    $("#reserveDateNew_Y").val(reserveDateOld_Y);
-    $("#reserveDateNew_M").val(reserveDateOld_M);
-    $("#reserveDateNew_D").val(reserveDateOld_D);
-    $("#menuNameNew").val(menuNameOld);
-    $("#menuBumonNew").val(menuBumonOld);
-    $("#hacchuLeadTimeNew").val(hacchuLeadTimeOld);
-    $("#baikaNew").val(baikaOld);
-    $("#genkaNew").val(genkaOld);
-    $("#genkaRateNew").val(genkaRateOld);
-    $("#abcKubunNew").val(abcKubunOld);
-    $("#taxKubunNew").val(taxKubunOld);
-    $("#taxRateKubunNew").val(taxRateKubunOld);
+    $("#reserveDateNew_Y").val($("#reserveDateOld_Y").val());
+    $("#reserveDateNew_M").val($("#reserveDateOld_M").find("option:selected").val());
+    $("#reserveDateNew_D").val($("#reserveDateOld_D").find("option:selected").val());
+    $("#menuNameNew").val($("#menuNameOld").val());
+    $("#menuBumonNew").val($("#menuBumonOld").find("option:selected").val());
+    $("#hacchuLeadTimeNew").val($("#hacchuLeadTimeOld").val());
+    $("#baikaNew").val($("#baikaOld").val());
+    $("#genkaNew").val($("#genkaOld").val());
+    $("#genkaRateNew").val($("#genkaRateOld").val());
+    $("#abcKubunNew").val($("#abcKubunOld").find("option:selected").val());
+    $("#taxKubunNew").val($("#taxKubunOld").find("option:selected").val());
+    $("#taxRateKubunNew").val($("#taxRateKubunOld").find("option:selected").val());
 
 }
 
