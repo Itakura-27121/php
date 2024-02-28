@@ -445,7 +445,7 @@ function as_loadEditable(vData) {
     //処理フェーズを非表示
     $("#registerStepsConfirm,#deleteStepsConfirm").removeClass("setting-step-current");
     //ボタンを非表示
-    $("#oldCopy,#recipeGenkaReflectNew,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
+    $("#oldCopy,#recipeGenkaReflectOld,#recipeGenkaReflectNew,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -600,7 +600,7 @@ function recalculateTanka(genkaToRate, isNew) {
     }
 
     if (genkaToRate) {
-        //売価と原価から原価率を求める
+        //売価と原価から原価率(%)を求める
         const genka = $genka.val();
         const baika = $baika.val();
         const rate = $rate.val();
@@ -623,7 +623,7 @@ function recalculateTanka(genkaToRate, isNew) {
             $rate.text(xRate);
         }
     } else {
-        //売価と原価率から原価を求める
+        //売価と原価率(%)から原価を求める
         const rate = $rate.val();
         const genka = $genka.val();
         $genka.val("");

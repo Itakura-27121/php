@@ -253,6 +253,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuBunruiSettingName' => $requestData['menuBunruiSetting'] === "1" ? '業態' : '共通',
                 'saleChannel'           => $requestData['saleChannel'],
                 'saleChannelName'       => $requestData['saleChannelName'],
+                'menuDataFlg'           => true,
             ];
 
             // メニュー分類1・2の選択項目取得
@@ -268,7 +269,8 @@ class Tmf301Controller extends BaseAspitMasterController
                 case 'confirmUpdate':
                 case 'confirmDelete':
                     //TODO: 後で消すメモ：参照時・更新時・削除時なのであればＯＫなければＮＧ
-                    if ($menuData) {
+                    //TODO: 後で消すメモ：Daoでフラグを作ってもらう。M_ﾒﾆｭｰにレコードがある場合[true]、ない場合[false]
+                    if ($menuData['menuDataFlg']) {
                         $resultCode = CODE_SUCCESSFUL;
                     } else {
                         $resultCode = CODE_NO_RECORD;
@@ -277,7 +279,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 case 'confirmCopy':
                 case 'confirmInsert':
                     //TODO: 後で消すメモ：複写登録時・新規登録時なのであればNGなければOK
-                    if ($menuData) {
+                    if ($menuData['menuDataFlg']) {
                         //TODO: $menuDataにダミー値が入っているので今は全部ＯＫ
                         //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
                         $resultCode = CODE_SUCCESSFUL;
@@ -439,6 +441,10 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultCode = $result['resultCode'];
                 $resultMessage = $result['resultMessage'];
             } else {
+                //レシピ展開DLLバッチによって計算された原価・原価率を取得する
+                $recipeData = $dao->selectRecipeData();
+                $recipeGenka = $recipeData['recipeGenka'];
+                $recipeGenkaRate = $recipeData['recipeGenka'];
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             }
@@ -451,6 +457,12 @@ class Tmf301Controller extends BaseAspitMasterController
             $resultMessage = $e->getMessage();
             $this->logger->error('Tmf301Controller->delete：削除処理', $e);
         }
+
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'recipeGenka', 'recipeGenkaRate'));
     }
 
     /**
