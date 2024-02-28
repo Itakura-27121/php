@@ -26,7 +26,9 @@ use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use Cake\I18n\FrozenTime;
 use DateTimeImmutable;
+use Exception;
 
 
 /**
@@ -259,6 +261,30 @@ SQL;
     }
 
     /**
+     * 締日と月度フラグ取得処理
+     *
+     * @return array 締日と月度の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     */
+    public function selectShimeDateAndGetsudoFlag(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [締日]
+      ,[月度ﾌﾗｸﾞ]
+  FROM [M_企業] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectFirstRow();
+    }
+
+    /**
      * 業態の存在チェック処理
      *
      * @returns bool 存在する場合：True
@@ -463,7 +489,75 @@ SQL;
 
     // endregion
 
+    // region その他のメソッド
 
+    /**
+     * 基点日算出処理
+     *
+     * @return string 基点日（yyyy/MM/dd）
+     * @throws AspitException
+     */
+    public function calculationBaseDate(): string
+    {
+        try {
+            $masterData = $this->selectShimeDateAndGetsudoFlag(); // ['締日' => 1～27, 99（月末）, '月度ﾌﾗｸﾞ' => 0 or 1]
+            $getsudoDateTime = $this->calculationGetsudo($masterData);
+            $shimeDate = $masterData['締日'];
+
+            if ($masterData['締日'] == 99) {
+                // 締日が月末の場合、月度の初日を戻す
+                return $getsudoDateTime->format("Y/m/01");
+            } else {
+                $shimeDateTime = new FrozenTime($getsudoDateTime->format("Y/m/$shimeDate")); // 締日のDateTime
+                if ($masterData['月度ﾌﾗｸﾞ'] == 0) {
+                    // 締日が月末以外 かつ 月度フラグ == 0 の場合、締日の翌日を戻す
+                    return $shimeDateTime->addDay()->format('Y/m/d');
+                } else {
+                    // 締日が月末以外 かつ 月度フラグ == 1 の場合、締日の前日を戻す
+                    return $shimeDateTime->addDays(-1)->format('Y/m/d');
+                }
+            }
+
+        } catch (Exception $e) {
+            throw new AspitException('基点日の算出処理でエラーが発生');
+        }
+    }
+
+    /**
+     * 月度算出処理
+     *
+     * @param array $criteria 算出条件
+     *                        [
+     *                        '締日'     => 1～27, 99：月末
+     *                        '月度ﾌﾗｸﾞ' => 0 or 1
+     *                        ]
+     * @return FrozenTime 月度のFrozenTime
+     */
+    public function calculationGetsudo(array $criteria): FrozenTime
+    {
+        $getsudoDateTime = FrozenTime::now();
+        $date = $getsudoDateTime->format('j');
+
+        if ($criteria['月度ﾌﾗｸﾞ'] == 1) {
+            if ($date <= $criteria['締日']) {
+                // 月度ﾌﾗｸﾞ = 1 かつ 処理日付が締日以前の場合、当月を戻す
+                return $getsudoDateTime;
+            } else {
+                // 月度ﾌﾗｸﾞ = 1 かつ 処理日付が締日より後の場合、翌月を戻す
+                return $getsudoDateTime->addMonth();
+            }
+        } else {
+            if ($date > $criteria['締日'] or $criteria['締日'] == 99) {
+                // 月度ﾌﾗｸﾞ = 0 かつ （処理日付が締日より後 または 締日が月末）の場合、当月を戻す
+                return $getsudoDateTime;
+            } else {
+                // 月度ﾌﾗｸﾞ = 0 かつ 処理日付が締日以前 かつ 締日が月末以外 の場合、前月を戻す
+                return $getsudoDateTime->addMonths(-1);
+            }
+        }
+    }
+
+    // endregion
 
 
 
