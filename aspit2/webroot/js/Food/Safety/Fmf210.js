@@ -212,6 +212,15 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
+    /*--------------------
+    * このページを離れる場合にはポップアップウィンドウを閉じる
+    */
+    $(window).on("unload", function () {
+        if (windowFmf220 != null && !windowFmf220.closed) {
+            windowFmf220.close();
+        }
+    });
+
     return true;
 }
 
