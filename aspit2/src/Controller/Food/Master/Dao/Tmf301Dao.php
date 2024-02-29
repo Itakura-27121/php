@@ -52,7 +52,7 @@ class Tmf301Dao extends BaseAspitFoodDao
     /**
      * メニュー分類の取得処理
      *
-     * @param int $menuBunruiKubun [ﾒﾆｭｰ分類区分]
+     * @param int $menuBunruiKubun ﾒﾆｭｰ分類区分
      * @return array メニュー分類の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -120,10 +120,10 @@ SQL;
     /**
      * 指定メニューの分類情報取得処理
      *
-     * @param int $menuBunruiKubun （ﾒﾆｭｰ分類区分：0 or 2）
-     * @param int $menuCode        （ﾒﾆｭｰCD）
-     * @param int $keyKubun        （Key区分：分類設定区分）
-     * @param int $gyotaiCode      （業態CD）
+     * @param int $menuBunruiKubun ﾒﾆｭｰ分類区分：0 or 2
+     * @param int $menuCode        ﾒﾆｭｰCD
+     * @param int $keyKubun        Key区分：分類設定区分
+     * @param int $gyotaiCode      業態CD
      * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -248,7 +248,7 @@ SQL;
      *                        [
      *                        'fcmode'     => 'FcMode'
      *                        'tenpoKubun' => '抽出店舗区分'
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)'
+     *                        'baseDate'   => '閉店基点日'（'yyyy/MM/dd'）
      *                        ]
      * @returns bool 存在する場合：True
      * @throws AspitException DBエラー発生時
@@ -312,7 +312,7 @@ SQL;
      * @param array $criteria 検索条件
      *                        [
      *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'  => 'メニューCD'
+     *                        'menuCode'   => 'メニューCD'
      *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -344,7 +344,7 @@ SQL;
      * @param array $criteria 検索条件
      *                        [
      *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'  => 'メニューCD'
+     *                        'menuCode'   => 'メニューCD'
      *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -371,14 +371,14 @@ SQL;
 
     /**
      * 指定メニューの生産計画存在チェック処理
-     * TODO: 閉店判定処理を追加する
+     *
      * @param array $criteria 検索条件
      *                        [
      *                        'gyotaiCode' => '業態CD'
      *                        'menuCode'   => 'メニューCD'
-     *                        'fcmode'     => FcMode::NORMAL（FcMode）
-     *                        'tenpoKubun' => '0'（店舗区分：店舗）
-     *                        'baseDate'   => '開店基点日'
+     *                        'fcmode'     => FcMode::NORMAL（FCモード）
+     *                        'tenpoKubun' => TenpoKubun::TENPO（店舗区分）
+     *                        'baseDate'   => '開店基点日'（'yyyy/MM/dd'）
      *                        ]
      * @throws AspitException DBエラー発生時
      */
@@ -386,25 +386,41 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 1 *
-  FROM [C_日別生産計画F] WITH (NOLOCK)
- WHERE [企業CD] = :kigyoCode
-   AND [ﾒﾆｭｰCD] = :menuCode
-   AND NOT EXISTS (
-       SELECT *
-         FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
-        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = [C_日別生産計画F].[企業CD]
-          AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [C_日別生産計画F].[店舗CD]
-          AND EXISTS (SELECT 0 AS 企業CD, 0 AS 店舗CD
-                     )
-                  )
+ SELECT TOP 1 *
+   FROM C_日別生産計画F WITH(NOLOCK)
+  INNER JOIN M_店舗 WITH(NOLOCK)
+          ON M_店舗.企業CD = C_日別生産計画F.企業CD
+         AND M_店舗.店舗CD = C_日別生産計画F.店舗CD
+         AND M_店舗.業態CD = :gyotaiCode_1
+  WHERE C_日別生産計画F.企業CD = :kigyoCode
+    AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
+    AND NOT EXISTS (
+        SELECT *
+          FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
+         WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産計画F.企業CD
+           AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産計画F.店舗CD
+           AND EXISTS (
+               SELECT *
+                 FROM M_店舗 WITH(NOLOCK)
+                WHERE M_店舗.企業CD = M_店舗ﾒﾆｭｰ.企業CD
+                  AND M_店舗.店舗CD = M_店舗ﾒﾆｭｰ.店舗CD
+                  AND M_店舗.業態CD = :gyotaiCode_2
+                      )
+                   )
+    AND EXISTS (
+        SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD
+          ) AS 店舗サブクエリ
+         WHERE 店舗サブクエリ.企業CD = C_日別生産計画F.企業CD
+           AND 店舗サブクエリ.店舗CD = C_日別生産計画F.店舗CD
+               )
 SQL;
         $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('gyotaiCode_1', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('gyotaiCode_2', $criteria['gyotaiCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
@@ -414,14 +430,14 @@ SQL;
 
     /**
      * 指定メニューの生産実績存在チェック処理
-     * TODO: 閉店判定処理を追加する
+     *
      * @param array $criteria 検索条件
      *                        [
-     *                        'tenpoCode'  => '店舗CD'
+     *                        'gyotaiCode' => '業態CD'
      *                        'menuCode'   => 'メニューCD'
-     *                        'fcmode'     => FcMode::NORMAL（FcMode）
-     *                        'tenpoKubun' => '0'（店舗区分：店舗）
-     *                        'baseDate'   => '開店基点日'
+     *                        'fcmode'     => FcMode::NORMAL（FCモード）
+     *                        'tenpoKubun' => TenpoKubun::TENPO（店舗区分）
+     *                        'baseDate'   => '開店基点日'（'yyyy/MM/dd'）
      *                        ]
      * @throws AspitException DBエラー発生時
      */
@@ -429,25 +445,41 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 1 *
-  FROM [C_日別生産実績F] WITH (NOLOCK)
- WHERE [企業CD] = :kigyoCode
-   AND [ﾒﾆｭｰCD] = :menuCode
-   AND NOT EXISTS (
-       SELECT *
-         FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
-        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = [C_日別生産実績F].[企業CD]
-          AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [C_日別生産実績F].[店舗CD]
-          AND EXISTS (SELECT 0 AS 企業CD, 0 AS 店舗CD
-                     )
-                  )
+ SELECT TOP 1 *
+   FROM C_日別生産実績F WITH(NOLOCK)
+  INNER JOIN M_店舗 WITH(NOLOCK)
+          ON M_店舗.企業CD = C_日別生産実績F.企業CD
+         AND M_店舗.店舗CD = C_日別生産実績F.店舗CD
+         AND M_店舗.業態CD = :gyotaiCode_1
+  WHERE C_日別生産実績F.企業CD = :kigyoCode
+    AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
+    AND NOT EXISTS (
+        SELECT *
+          FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
+         WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産実績F.企業CD
+           AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産実績F.店舗CD
+           AND EXISTS (
+               SELECT *
+                 FROM M_店舗 WITH(NOLOCK)
+                WHERE M_店舗.企業CD = M_店舗ﾒﾆｭｰ.企業CD
+                  AND M_店舗.店舗CD = M_店舗ﾒﾆｭｰ.店舗CD
+                  AND M_店舗.業態CD = :gyotaiCode_2
+                      )
+                   )
+    AND EXISTS (
+        SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD
+          ) AS 店舗サブクエリ
+         WHERE 店舗サブクエリ.企業CD = C_日別生産実績F.企業CD
+           AND 店舗サブクエリ.店舗CD = C_日別生産実績F.店舗CD
+               )
 SQL;
         $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('gyotaiCode_1', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('gyotaiCode_2', $criteria['gyotaiCode']);
         $stmt->bindIntValue('menuCode', $criteria['menuCode']);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
@@ -485,15 +517,14 @@ SQL;
      *                         'hacchuLeadTimeNew' => '新発注リードタイム'
      *                         'abcKubunNew'       => '新ABC区分'
      *                         'taxKubunNew'       => '新消費税区分'
-     *                         'userId'            => 'ユーザーID'
-     *                         'updateDateTime'    => '更新日時'
      *                         'taxRateKubunOld'   => '現消費税率区分'
      *                         'taxRateKubunNew'   => '新消費税率区分'
      *                         ]
+     * @param string $updateDateTime 更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @return int                    マージ件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeTenpoMenuMaster(array $inputData): int
+    public function mergeTenpoMenuMaster(array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -645,8 +676,8 @@ SQL;
         $stmt->bindIntValue('hacchuLeadTimeNew', $inputData['hacchuLeadTimeNew']);
         $stmt->bindDecValue('abcKubunNew', $inputData['abcKubunNew']);
         $stmt->bindIntValue('taxKubunNew', $inputData['taxKubunNew']);
-        $stmt->bindStrValue('userId', $inputData['userId']);
-        $stmt->bindStrValue('updateDateTime', $inputData['updateDateTime']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindIntValue('taxRateKubunOld', $inputData['taxRateKubunOld']);
         $stmt->bindIntValue('taxRateKubunNew', $inputData['taxRateKubunNew']);
 
@@ -656,19 +687,18 @@ SQL;
     /**
      * M_ﾒﾆｭｰ_販売チャネル マージ処理
      *
-     * @param array $inputData マージするデータ（画面からの入力値など）
+     * @param array  $inputData      マージするデータ（画面からの入力値など）
      *                         [
      *                         'gyotaiCode'         => '業態CD'
      *                         'menuCode'           => 'メニューCD'
      *                         'saleChannel'        => '販売チャネルCD'
      *                         'packingMaterialFee' => '包材代'
-     *                         'userId'             => 'ユーザーID'
-     *                         'updateDateTime'     => '更新日時'
      *                         ]
+     * @param string $updateDateTime 更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @return int                    マージ件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeTenpoMenuSalesChannelMaster(array $inputData): int
+    public function mergeTenpoMenuSalesChannelMaster(array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -722,8 +752,8 @@ SQL;
         $stmt->bindIntValue('menuCode', $inputData['menuCode']);
         $stmt->bindIntValue('saleChannel', $inputData['saleChannel']);
         $stmt->bindIntValue('packingMaterialFee', $inputData['packingMaterialFee']);
-        $stmt->bindStrValue('userId', $inputData['userId']);
-        $stmt->bindStrValue('updateDateTime', $inputData['updateDateTime']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
         return $stmt->executeSql();
     }
@@ -733,22 +763,65 @@ SQL;
     //region マスタ登録メソッド
 
     /**
+     * @param string $gyotaiCode
+     * @param string $menuCode
+     * @param int    $menuBunruiKubun
+     * @param int    $keyKubun
+     * @param array  $menuCategoryCodeList
+     * @param string $updateDateTime
+     * @return void
+     * @throws AspitDatabaseException
+     */
+    public function mergeMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun, array $menuCategoryCodeList, string $updateDateTime)
+    {
+        //事前削除
+        $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun);
+
+        //登録処理
+        $this->insertMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, $keyKubun, $menuCategoryCodeList, $updateDateTime);
+    }
+
+    /**
+     * M_ﾒﾆｭｰ分類選択から対象データ削除処理
+     *
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
+     * @param int    $keyKubun   Key区分：分類設定区分
+     * @throws AspitDatabaseException
+     */
+    public function deleteMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $keyKubun)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_ﾒﾆｭｰ分類選択]
+      WHERE [企業CD]  = :kigyoCode
+        AND [ﾒﾆｭｰCD]  = :menuCode
+        AND [Key区分] = :keyKubun
+        AND [KeyCD] = :keyCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('menuCode', $menuCode);
+        $stmt->bindIntValue('keyKubun', $keyKubun);
+        $stmt->bindIntValue('keyCode', $gyotaiCode);
+
+        $stmt->executeSql();
+    }
+
+    /**
      * M_ﾒﾆｭｰ分類選択登録処理
      *
-     * @param array $inputData 登録するデータ（画面からの入力値）
-     *                         [
-     *                         'gyotaiCode'      => '業態CDの配列'
-     *                         'menuBunruiKubun' => 'メニュー分類1' or 'メニュー分類2'
-     *                         'menuCategory'    => 'メニュー分類CD'
-     *                         'keyKubun'        => 0（業態） or 2（共通） 'Key区分：分類設定区分'
-     *                         'menuCode'        => 'ﾒﾆｭｰCD'
-     *                         'userId'          => 'ユーザーID'
-     *                         'createDateTime'  => '作成日時'
-     *                         ]
-     * @return int                    INSERT件数
-     * @throws AspitDatabaseException DBエラー発生時
+     * @param string $gyotaiCode           業態CD
+     * @param string $menuCode             メニューCD
+     * @param int    $menuBunruiKubun      メニュー分類1 or メニュー分類2
+     * @param int    $keyKubun             0（業態） or 2（共通） 'Key区分：分類設定区分'
+     * @param array  $menuCategoryCodeList メニュー分類CDの配列
+     * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
+     * @throws AspitDatabaseException
      */
-    public function insertMenuCategorySelectionMaster(array $inputData): int
+    private function insertMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun, array $menuCategoryCodeList, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -774,24 +847,20 @@ INSERT INTO [M_ﾒﾆｭｰ分類選択]
            )
 SQL;
 
-        $insertCount = 0;
-
-        foreach ($inputData['gyotaiCode'] as $gyotaiCode) {
-
+        foreach ($menuCategoryCodeList as $menuCategoryCode) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('menuBunruiKubun', $inputData['menuBunruiKubun']);
-            $stmt->bindIntValue('menuCategory', $inputData['menuCategory']);
-            $stmt->bindIntValue('keyKubun', $inputData['keyKubun']);
+            $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
+            $stmt->bindIntValue('menuCategory', $menuCategoryCode);
+            $stmt->bindIntValue('keyKubun', $keyKubun);
             $stmt->bindIntValue('keyCode', $gyotaiCode);
-            $stmt->bindIntValue('menuCode', $inputData['menuCode']);
-            $stmt->bindStrValue('userId', $inputData['userId']);
-            $stmt->bindStrValue('createDateTime', $inputData['createDateTime']);
+            $stmt->bindIntValue('menuCode', $menuCode);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('createDateTime', $updateDateTime);
 
-            $insertCount += $stmt->executeSql();
+            $stmt->executeSql();
         }
-        return $insertCount;
     }
 
     // endregion
