@@ -9,6 +9,7 @@ namespace App\Controller\Food\Api\Dao;
 //インポート
 use App\Common\Dao\AspitStatement;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -25,21 +26,17 @@ use App\Common\Item\PagingItem;
  */
 class SelectboxMenuBumonDao extends BaseSelectboxDao
 {
-    // TODO: Enumクラスを用意した方が良い？
-    /**
-     * 業態店舗区分 [
-     *              'UNION'   => 0 業態メニュー部門と店舗メニュー部門のUNION
-     *              'GYOTAI'  => 1 業態メニュー部門
-     *              'TENPO'   => 2 店舗メニュー部門
-     *              'ANALYZE' => 3 業態メニュー使用か店舗メニュー使用かを判断
-     *              ]
-     */
-    const GYOTAI_TENPO_KUBUN = [
-        'UNION'   => 0,
-        'GYOTAI'  => 1,
-        'TENPO'   => 2,
-        'ANALYZE' => 3,
-    ];
+    /** @var int 業態店舗区分：業態メニュー部門と店舗メニュー部門のUNION */
+    const GYOTAI_TENPO_KUBUN_UNION = 0;
+
+    /** @var int 業態店舗区分：業態メニュー部門 */
+    const GYOTAI_TENPO_KUBUN_GYOTAI = 1;
+
+    /** @var int 業態店舗区分：店舗メニュー部門 */
+    const GYOTAI_TENPO_KUBUN_TENPO = 2;
+
+    /** @var int 業態店舗区分：業態メニュー使用か店舗メニュー使用かを判断 */
+    const GYOTAI_TENPO_KUBUN_ANALYZE = 3;
 
     /**
      * コンストラクタ。
@@ -54,11 +51,11 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * 「メニュー部門」リストデータ存在チェック処理。
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'tenpoCode'    => '店舗CD',
-     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用'
-     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効',
+     * @param array $criteria 検索条件<br>
+     *                        [<br>
+     *                        'tenpoCode'    => '店舗CD',<br>
+     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効',<br>
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -75,11 +72,12 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * 「メニュー部門」セレクトボックス用リストデータ取得処理。
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'tenpoCode'    => '店舗CD',
-     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
-     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'
+     * @param array $criteria 検索条件<br>
+     *                        [<br>
+     *                        'tenpoCode'    => '店舗CD',<br>
+     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効',<br>
+     *                        'groupingName' => 0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする<br>
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -95,10 +93,47 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
 
         //結果データ作成
         $data = [];
+
+        // グルーピングを行う場合の処理
+        if ($criteria['groupingName']) {
+
+            $beforeKigyoCode = -1;
+            $beforeBumonCode = -1;
+            $grouping = true;
+
+            foreach ($rows as $row) {
+
+                // 同一のキー（企業CDとメニュー部門CD）を持つデータが複数ある場合
+                if ($row['ﾒﾆｭｰ部門CD'] == $beforeBumonCode &&
+                    $row['企業CD'] == $beforeKigyoCode) {
+
+                    // 2個目の重複データの場合、{$data} の最後の要素のメニュー部門名称に '　他' を付け加える
+                    if ($grouping) {
+                        $data[array_key_last($data)]['ﾒﾆｭｰ部門名称'] .= '　他';
+                        $grouping = false;
+                    }
+                    continue;
+                }
+
+                $item = [
+                    'code'     => $row['ﾒﾆｭｰ部門CD'],
+                    'name'     => $row['ﾒﾆｭｰ部門名称'],
+                    'codeName' => sprintf('%04d', $row['ﾒﾆｭｰ部門CD']) . $row['ﾒﾆｭｰ部門名称'], // 0埋め4桁のﾒﾆｭｰ部門CD + ﾒﾆｭｰ部門名称
+                ];
+                $data[] = $item;
+
+                $beforeKigyoCode = $row['企業CD'];
+                $beforeBumonCode = $row['ﾒﾆｭｰ部門CD'];
+                $grouping = true;
+            }
+            return $data;
+        }
+
         foreach ($rows as $row) {
             $item = [
-                'code' => $row['ﾒﾆｭｰ部門CD'],
-                'name' => $row['ﾒﾆｭｰ部門名称'],
+                'code'     => $row['ﾒﾆｭｰ部門CD'],
+                'name'     => $row['ﾒﾆｭｰ部門名称'],
+                'codeName' => sprintf('%04d', $row['ﾒﾆｭｰ部門CD']) . $row['ﾒﾆｭｰ部門名称'], // 0埋め4桁のﾒﾆｭｰ部門CD + ﾒﾆｭｰ部門名称
             ];
             $data[] = $item;
         }
@@ -108,11 +143,11 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * 「メニュー部門」検索レイヤ用リストデータ取得処理。
      *
-     * @param array      $criteria   検索条件
-     *                               [
-     *                               'tenpoCode'    => '店舗CD',
-     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
-     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'
+     * @param array $criteria        検索条件<br>
+     *                               [<br>
+     *                               'tenpoCode'    => '店舗CD',<br>
+     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -143,11 +178,11 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * プリペアドステートメントの作成処理。
      *
-     * @param array $criteria        検索条件
-     *                               [
-     *                               'tenpoCode'    => '店舗CD',
-     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
-     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'
+     * @param array $criteria        検索条件<br>
+     *                               [<br>
+     *                               'tenpoCode'    => '店舗CD',<br>
+     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                               ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -162,15 +197,81 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'tenpoMenuFlg' => '0'
         ];
 
-        //食の安心機能(FMR060)で使用
         if ($criteria['isSafety']) {
+            // 食の安心用メソッド呼び出し(FMR060で使用)
             return $this->selectSafetyMenuBumon($criteria);
-        } else {
-            return $this->selectMenuBumon($criteria);
+        }
+        // TODO: とりあえずコピペ
+        //ここから標準実装
+
+        //条件のデフォルト値をマージ
+        $criteria += [
+            'fcmode'           => FcMode::NORMAL,
+            'tenpoKubun'       => TenpoKubun::ALL,
+            'baseDate'         => '',
+            'kigyoCode'        => 0,
+            'gyotaiCode'       => 0,
+            'tenpoCode'        => 0,
+            'bumonCode'        => 0,
+            'gyotaiTenpoKubun' => 0,
+        ];
+
+        //利用可否確認
+        $aspitSession = $this->getAspitSession();
+        switch ($aspitSession->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+            case UserType::SVR:
+                //OK（Rev 24.2.29に実装）
+                break;
+            default:
+                //他（仕入先・管理者・メーカー）はサポート無し
+                throw new AspitUnexpectedException();
         }
 
-        //標準実装は未実装
-        throw new AspitUnexpectedException();
+        //SQL構築用の業態店舗区分取得
+        $gyotaiTenpoKubun = $this->getGyotaiTenpoKubun($criteria); // TODO: ANALYZEの場合、店舗メニュー使用有無を判定など
+
+        //SQL構築
+        $parameterInfoList = new ParameterInfoList();
+        $sqlList = [];
+        if (業態メニューの場合) {
+            $sqlGyotai = <<<SQL
+SELECT
+ [企業CD]
+,[ﾒﾆｭｰ部門CD]
+,[ﾒﾆｭｰ部門名称]
+ FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
+SQL;
+            $sqlGyotai .= '・・・';
+            // ・・・TODO: 実装・・・
+            $sqlList[] = $sqlGyoutai;
+        }
+        if (店舗メニューの場合) {
+            $sqlTenpo = <<<SQL
+SELECT
+ [企業CD]
+,[ﾒﾆｭｰ部門CD]
+,[ﾒﾆｭｰ部門名称]
+ FROM [M_店舗ﾒﾆｭｰ部門] WITH(NOLOCK)
+SQL;
+            $sqlTenpo .= '・・・';
+            // ・・・TODO: 実装・・・
+            $sqlList[] = $sqlTenpo;
+        }
+
+        $sql = 'SELECT DISTINCT [企業CD],[ﾒﾆｭｰ部門CD],[ﾒﾆｭｰ部門名称] FROM (' . implode(' UNION ', $sqlList) . ') AS メニュー部門 ORDER BY [企業CD],[ﾒﾆｭｰ部門CD],[ﾒﾆｭｰ部門名称]';
+
+//プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        if (業態メニューの場合) {
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix01');
+        }
+        if (店舗メニューの場合) {
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix02');
+        }
+        return $stmt;
     }
 
     /**
@@ -185,19 +286,20 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     }
 
     /**
-     * 店舗メニューの存在チェック処理。
-     * gyotaiTenpoKubun == GYOTAI_TENPO_KUBUN['ANALYZE'] の場合に使用。
-     * 業態メニュー使用か店舗メニュー使用かを判断。
+     * 店舗メニューの存在チェック処理<br>
+     * gyotaiTenpoKubun == GYOTAI_TENPO_KUBUN['ANALYZE'] の場合に使用<br>
+     * 業態メニュー使用か店舗メニュー使用かを判断
      *
-     * @param array $criteria          検索条件
-     *                                 [
-     *                                 'fcmode'     => 'FCモード' FcModeクラス
-     *                                 'tenpoKubun' => '店舗区分' TenpoKubunクラス
-     *                                 'baseDate'   => '開店基点日'
+     * @param array $criteria          検索条件<br>
+     *                                 [<br>
+     *                                 'fcmode'     => 'FCモード' FcModeクラス,<br>
+     *                                 'tenpoKubun' => '店舗区分' TenpoKubunクラス,<br>
+     *                                 'baseDate'   => '開店基点日',<br>
      *                                 ]
-     * @throws AspitDatabaseException
+     * @return bool 存在する場合：true
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistTenpoMenu(array $criteria)
+    private function selectExistTenpoMenu(array $criteria): bool
     {
         $sql = '';
         if ($criteria['fcmode'] == FcMode::NORMAL && $this->getAspitSession()->workUserType() == UserType::TENPO) {
@@ -232,6 +334,8 @@ SQL;
         }
         return $stmt->selectExistData();
     }
+
+    //region 食の安心用メソッド
 
     /**
      * 食の安心機能(FMR060)用のメニュー部門の取得処理。
@@ -391,4 +495,6 @@ SQL;
         $sql = str_replace("baseDate", "baseDate_" . $suffix, $sql);
         return str_replace("kigyoCode_sub", "kigyoCode_sub_" . $suffix, $sql);
     }
+
+    //endregion
 }
