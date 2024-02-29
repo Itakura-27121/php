@@ -276,14 +276,26 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuDataFlg'           => true,
             ];
 
+            // TMF300→TMF301初期表示時のメニュー分類1・2取得
+//            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1);
+//            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2);
+            //TODO:Dao製造後ダミー値を削除
+            $selectMenuCategoryByMenuCode1 = [0 => '0', 1 => '1'];
+            $selectMenuCategoryByMenuCode2 = [0 => '0', 1 => '2'];
+            $selectMenuCategory1 = "";
+            foreach ($selectMenuCategoryByMenuCode1 as $value) {
+                $selectMenuCategory1 .= $value . "\n";
+            }
+            $selectMenuCategory2 = "";
+            foreach ($selectMenuCategoryByMenuCode2 as $value) {
+                $selectMenuCategory2 .= $value . "\n";
+            }
             // メニュー分類1・2の選択項目取得
             $menuCategory_1 = $requestData['menuCategory_1'];
             $menuCategory_2 = $requestData['menuCategory_2'];
             // メニュー分類1・2の選択項目名称取得
-            $menuCategoryName_1 = "a";
-            $menuCategoryName_2 = "b";
-//            $menuCategoryName_1 = $requestData['menuCategoryName1'];
-//            $menuCategoryName_2 = $requestData['menuCategoryName2'];
+            $menuCategoryName_1 = $requestData['menuCategoryName1'] ?? $selectMenuCategory1;
+            $menuCategoryName_2 = $requestData['menuCategoryName2'] ?? $selectMenuCategory2;
 
 
             switch ($requestData['mode']) {
