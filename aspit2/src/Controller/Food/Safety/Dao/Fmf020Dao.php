@@ -855,73 +855,50 @@ SQL;
             //・商品区分の取得
             //SQL構築
             $sql = <<<SQL
-SELECT [M_企業食材].[商品区分]
+SELECT Max([M_企業食材].[商品区分])
  FROM [M_企業食材] WITH(NOLOCK)
  INNER JOIN [M_業者企業食材] WITH(NOLOCK)
  ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
  AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
- INNER JOIN [M_FDB商品関連_企業] AS 商品関連 WITH(NOLOCK)
- ON [商品関連].[業者CD] = [M_業者企業食材].[業者CD]
- AND [商品関連].[企業CD] = [M_業者企業食材].[企業CD]
- AND [商品関連].[業者食材CD] = [M_業者企業食材].[業者食材CD]
- WHERE [商品関連].[企業CD] = :kigyoCode
- AND [商品関連].[メーカーコード] = :makerCode
- AND [商品関連].[メーカープライベートコード] = :makerPrivateCode
- AND [商品関連].[共通商品コード] = :commonShohinCode
+ WHERE EXISTS
+(SELECT * FROM
+ (SELECT [業者CD],[企業CD],[業者食材CD]
+  FROM [M_FDB商品関連_企業] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCode_1
+  AND [メーカーコード] = :makerCode_1
+  AND [メーカープライベートコード] = :makerPrivateCode_1
+  AND [共通商品コード] = :commonShohinCode_1
+  UNION
+  SELECT TOP 1 [業者CD], :kigyoCode_0 AS [企業CD],[業者食材CD]
+  FROM [M_FDB商品関連] WITH(NOLOCK)
+  WHERE [企業CD] IN (0, :kigyoCode_2)
+  AND [メーカーコード] = :makerCode_2
+  AND [メーカープライベートコード] = :makerPrivateCode_2
+  AND [共通商品コード] = :commonShohinCode_2
+  ORDER BY 企業CD DESC
+ ) AS 商品関連
+ WHERE 商品関連.[企業CD] = [M_企業食材].[企業CD]
+ AND 商品関連.[業者CD] = [M_業者企業食材].[業者CD]
+ AND 商品関連.[業者食材CD] = [M_業者企業食材].[業者食材CD]
+)
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-            //単一項目取得用
+            $stmt->bindIntValue('kigyoCode_0', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+            $stmt->bindStrValue('makerCode_1', $criteria['makerCode']);
+            $stmt->bindStrValue('makerCode_2', $criteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode_1', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('makerPrivateCode_2', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode_1', $criteria['commonShohinCode']);
+            $stmt->bindStrValue('commonShohinCode_2', $criteria['commonShohinCode']);
             try {
+                //単一項目取得
                 $criteria['shohinKubun'] = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
-                //・企業登録商品の場合、M_FDB商品関連に存在することは無いので規定値とする。
-                if ($criteria['kigyoCode'] > '0') {
-                    $criteria['shohinKubun'] = '0';
-                }
-            }
-
-            //・M_FDB商品関連_企業に存在しない場合、M_FDB商品関連を取得
-            if (!$this->notEmpty($criteria['shohinKubun'])) {
-                //SQL構築
-                $sql = <<<SQL
-SELECT [M_企業食材].[商品区分]
- FROM [M_企業食材] WITH(NOLOCK)
- INNER JOIN [M_業者企業食材] WITH(NOLOCK)
- ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
- AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
- INNER JOIN (
-     SELECT TOP 1 [業者食材CD]
-     FROM [M_FDB商品関連] WITH(NOLOCK)
-     WHERE [企業CD] IN (0, :kigyoCode)
-     AND [メーカーコード] = :makerCode
-     AND [メーカープライベートコード] = :makerPrivateCode
-     AND [共通商品コード] = :commonShohinCode
-     ORDER BY [企業CD] DESC
- ) AS [商品関連]
- ON [商品関連].[業者食材CD] = [M_業者企業食材].[業者食材CD]
- AND [M_業者企業食材].[企業CD] = :workComCode
- AND [M_業者企業食材].[業者CD] = :shiiresakiCode
-SQL;
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-                $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
-                $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-                //単一項目取得用
-                try {
-                    $criteria['shohinKubun'] = $stmt->selectFirstData();
-                } catch (AspitNoRecordException $e) {
-                    //M_FDB商品関連_企業、M_FDB商品関連 にどちらにも無い場合規定値とする。
-                    $criteria['shohinKubun'] = '0';
-                }
+                //M_FDB商品関連_企業、M_FDB商品関連 にどちらにも無い場合規定値とする。
+                $criteria['shohinKubun'] = '0';
             }
         }
 
