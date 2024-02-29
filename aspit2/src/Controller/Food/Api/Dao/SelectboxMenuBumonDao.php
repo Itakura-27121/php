@@ -276,13 +276,102 @@ SQL;
 
     /**
      * メニュー部門取得処理。
-     * TODO: 製造予定
+     * TODO: ASPからの移植（とりあえずUNIONの手前まで）
      * @param array $criteria 取得条件
-     * @throws AspitDatabaseException
+     *                        [
+     *                        'gyotaiTenpoKubun' => '業態店舗区分'
+     *
+     *                        ]
+     * @throws AspitDatabaseException プリペアドステートメントクラスのオブジェクト
      */
     private function selectMenuBumon(array $criteria): AspitStatement
     {
-        return $this->prepare('');
+        $sql = <<<SQL
+SELECT DISTINCT
+       [ﾒﾆｭｰ部門CD]
+      ,[ﾒﾆｭｰ部門名称]
+      ,[企業CD]
+  FROM (SELECT 0 AS ﾒﾆｭｰ部門CD, 0 AS ﾒﾆｭｰ部門名称, 0 AS 企業CD
+       ) AS メニュー部門
+ ORDER BY
+       [企業CD]
+      ,[ﾒﾆｭｰ部門CD]
+      ,[ﾒﾆｭｰ部門名称]
+SQL;
+
+        $subQuery = '';
+
+        if ($criteria['gyotaiTenpoKubun'] == self::GYOTAI_TENPO_KUBUN_UNION ||
+            $criteria['gyotaiTenpoKubun'] == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
+
+            $subQuery = <<<SQL
+SELECT [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
+      ,[M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称]
+      ,[M_ﾒﾆｭｰ部門].[企業CD]
+  FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
+ WHERE EXISTS
+      (SELECT *
+         FROM [M_店舗] WITH(NOLOCK)
+        WHERE [M_店舗].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
+          AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
+          AND '追加条件'
+      )
+   AND TRUE -- Option_1
+   AND TRUE -- Option_2
+   AND TRUE -- Option_3
+SQL;
+
+            if ($criteria['fcmode'] == FcMode::NORMAL &&
+                $this->getAspitSession()->workUserType() == UserType::TENPO) {
+
+                $addWhereCriteria = '
+          AND [M_店舗].[企業CD] = :kigyoCode
+          AND [M_店舗].[店舗CD] = :tenpoCode';
+            } else {
+
+                $addWhereCriteria = '
+          AND EXISTS
+             (SELECT * FROM (SELECT 1 AS 企業CD, 1 AS 店舗CD
+                            ) AS WK_店舗
+                           WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
+                             AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
+             )';
+
+                $addWhereCriteria =
+                    str_replace("SELECT 1 AS 企業CD, 1 AS 店舗CD",
+                        $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'],
+                            $criteria['tenpoKubun'],
+                            $criteria['baseDate'],
+                            'prefix_01'),
+                        $addWhereCriteria);
+            }
+
+            $subQuery = str_replace("AND '追加条件'", $addWhereCriteria, $subQuery);
+
+            if ($criteria['gyotaiCode'] != 0) {
+                $subQuery = str_replace("AND TRUE -- Option_1", 'AND [M_ﾒﾆｭｰ部門].[業態CD] = :gyotaiCode', $subQuery);
+            }
+
+            if ($criteria['bumonCode'] != 0) {
+                $addWhereCriteria_2 = '
+   AND EXISTS
+      (SELECT *
+         FROM [M_部門別売上設定] WITH(NOLOCK)
+        WHERE [M_部門別売上設定].[企業CD]     = [M_ﾒﾆｭｰ部門].[企業CD]
+          AND [M_部門別売上設定].[業態CD]     = [M_ﾒﾆｭｰ部門].[業態CD]
+          AND [M_部門別売上設定].[ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
+          AND [M_部門別売上設定].[部門CD]     = :bumonCode
+      )';
+                $subQuery = str_replace("AND TRUE -- Option_2", $addWhereCriteria_2, $subQuery);
+
+            }
+
+            if ($criteria['menuGroupCode'] != 0) {
+                $subQuery = str_replace("AND TRUE -- Option_3", 'AND [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode', $subQuery);
+            }
+        }
+        $sql = str_replace("SELECT 0 AS ﾒﾆｭｰ部門CD, 0 AS ﾒﾆｭｰ部門名称, 0 AS 企業CD", $subQuery, $sql);
+        return $this->prepare($sql);
     }
 
     /**
