@@ -202,6 +202,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('hidITFCode', ['value' => $requestData['ITFCode']]); ?>
 
 <?php // 食の安心情報 （画面初期表示時情報・更新時に変更があったか否かの判断に利用）?>
+<?= $this->AspitFood->hidden('shohinNameOriginal', ['value' => $requestData['txtShohinName']]); ?>
 <?= $this->AspitFood->hidden('makerCodeOriginal', ['value' => $requestData['makerCodeOriginal']]); ?>
 <?= $this->AspitFood->hidden('makerPrivateCodeOriginal', ['value' => $requestData['makerPrivateCodeOriginal']]); ?>
 <?= $this->AspitFood->hidden('commonShohinCodeOriginal', ['value' => $requestData['commonShohinCodeOriginal']]); ?>

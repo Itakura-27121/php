@@ -192,17 +192,20 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "delete_relation_button":
                 // 「関連削除」ボタン
+                if (!aspit.notEmpty($("#hidMakerCd").val())) {
+                    alert("関連食材が選択されていません。");
+                    break;
+                }
                 if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
-                    asDeleteRelation();
+                    asControlRelation(false);
+                    $("input[name=itemInfoKanriKubun]").val(["1"]);
+                    asControlItemInfoKanriKubun();
                 }
                 break;
             case "shokuzai_button":
                 // 「食材選択」ボタン
                 openWindowFmf030();
                 break;
-            case "handlingDateStart_Y":
-            case "handlingDateStart_M":
-            case "handlingDateStart_D":
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -246,15 +249,16 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#handlingDateEnd_Y, #handlingDateEnd_M, #handlingDateEnd_D", handlingDateEnd.setWeekName);
     //商品情報管理区分
     $(document).on("change", "input[name=itemInfoKanriKubun]", function () {
-        const $infoKanriKubun = $("input[name=itemInfoKanriKubun]:checked");
-        if (aspit.notEmpty($("#hidMakerCd").val()) && $infoKanriKubun.val() === "1") {
+        //関連商品表示が無い かつ 「対象外」を選択時
+        if (aspit.notEmpty($("#hidMakerCd").val()) && $("input[name=itemInfoKanriKubun]:checked").val() === "1") {
             if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
-                asDeleteRelation();
+                asControlRelation(false);
             } else {
-                $infoKanriKubun.val("0");
+                //キャンセルされた場合は区分を元に戻す
+                $("input[name=itemInfoKanriKubun]").val(["0"]);
             }
         }
-        asChangeItemInfoKanriKubun();
+        asControlItemInfoKanriKubun();
     });
     //入力チェック
     $(document).on("change", "input, select, textarea", function () {
@@ -278,6 +282,18 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_inputForm = true;
     });
 
+    /*--------------------
+    * このページを離れる場合にはこの画面から開いたポップアップウィンドウを閉じる
+    */
+    $(window).on("unload", function () {
+        if (windowFmf030 != null && !windowFmf030.closed) {
+            windowFmf030.close();
+        }
+        if (windowTmf210 != null && !windowTmf210.closed) {
+            windowTmf210.close();
+        }
+    });
+
     return true;
 }
 
@@ -297,9 +313,11 @@ function asInitialize(vResetFlg) {
         inputForm.reset();
         //添付ファイル名のリセット
         asInitializeAttachmentFile();
-        // エラーメッセージはすべて削除する
+        //エラーメッセージはすべて削除する
         $("#inputForm").find(".validate-alert").remove();
         asShowMainMessage($("#originalMessage").val());
+        //関連商品情報の値を再度セットする
+        asControlRelation(true);
 
         aspit.closeLoadingWait();
     } else {
@@ -455,17 +473,29 @@ function afValidationCheck() {
 }
 
 /**
- * 関連商品情報＞関連削除ボタンの処理
+ * 関連商品情報のセット処理
+ *
+ * @param vResetFlg true:リセット時 false:関連削除ボタン押下時
  */
-function asDeleteRelation() {
-    //関連商品情報をクリア
-    $("#txtShohinName").val("");
-    $("#hidShohinName").val("");
-    $("#hidMakerCd").val("");
-    $("#hidMakerPCd").val("");
-    $("#hidCoShohin").val("");
-    $("#hidFDBFLG").val("");
-    $("#hidITFCode").val("");
+function asControlRelation(vResetFlg) {
+    if (vResetFlg) {
+        //リセットボタン押下時に商品情報を再度格納
+        $("#txtShohinName").val($("#shohinNameOriginal").val());
+        $("#hidMakerCd").val($("#makerCodeOriginal").val());
+        $("#hidMakerPCd").val($("#makerPrivateCodeOriginal").val());
+        $("#hidCoShohin").val($("#commonShohinCodeOriginal").val());
+        $("#hidFDBFLG").val($("#FDBFLGOriginal").val());
+        $("#hidITFCode").val($("#ITFCodeOriginal").val());
+    } else {
+        //関連商品情報をクリア
+        $("#txtShohinName").val("");
+        $("#hidShohinName").val("");
+        $("#hidMakerCd").val("");
+        $("#hidMakerPCd").val("");
+        $("#hidCoShohin").val("");
+        $("#hidFDBFLG").val("");
+        $("#hidITFCode").val("");
+    }
 }
 
 /**
@@ -888,7 +918,7 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
     handlingDateStart.setWeekName();
     handlingDateEnd.setWeekName();
     // 関連商品情報の初期表示制御
-    asChangeItemInfoKanriKubun();
+    asControlItemInfoKanriKubun();
     // 半角ｶﾅ自動入力
     asAutoKanaInput();
 }
@@ -945,9 +975,9 @@ function asSetStepContainer() {
 }
 
 /**
- * 商品情報管理区分の変更に伴う処理
+ * 商品情報管理区分に伴う表示制御処理
  */
-function asChangeItemInfoKanriKubun(){
+function asControlItemInfoKanriKubun(){
     const xItemInfoKanriKubun = $("input[name=itemInfoKanriKubun]:checked").val();
     const $shokuzai_button = $("#shokuzai_button");
     const $delete_relation_button = $("#delete_relation_button");
