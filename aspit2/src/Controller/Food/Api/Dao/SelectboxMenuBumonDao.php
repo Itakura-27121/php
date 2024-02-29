@@ -8,6 +8,7 @@ namespace App\Controller\Food\Api\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatement;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -20,9 +21,26 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.9.26 V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 24.2.29 V2A9-514 メニューマスタ内におけるレシピ原価反映の改修 by 鈴木隆士
  */
 class SelectboxMenuBumonDao extends BaseSelectboxDao
 {
+    // TODO: Enumクラスを用意した方が良い？
+    /**
+     * 業態店舗区分 [
+     *              'UNION'   => 0 業態メニュー部門と店舗メニュー部門のUNION
+     *              'GYOTAI'  => 1 業態メニュー部門
+     *              'TENPO'   => 2 店舗メニュー部門
+     *              'ANALYZE' => 3 業態メニュー使用か店舗メニュー使用かを判断
+     *              ]
+     */
+    const GYOTAI_TENPO_KUBUN = [
+        'UNION'   => 0,
+        'GYOTAI'  => 1,
+        'TENPO'   => 2,
+        'ANALYZE' => 3,
+    ];
+
     /**
      * コンストラクタ。
      *
@@ -125,7 +143,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * プリペアドステートメントの作成処理。
      *
-     * @param array      $criteria   検索条件
+     * @param array $criteria        検索条件
      *                               [
      *                               'tenpoCode'    => '店舗CD',
      *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',
@@ -147,10 +165,72 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         //食の安心機能(FMR060)で使用
         if ($criteria['isSafety']) {
             return $this->selectSafetyMenuBumon($criteria);
+        } else {
+            return $this->selectMenuBumon($criteria);
         }
 
         //標準実装は未実装
         throw new AspitUnexpectedException();
+    }
+
+    /**
+     * メニュー部門取得処理。
+     * TODO: 製造予定
+     * @param array $criteria 取得条件
+     * @throws AspitDatabaseException
+     */
+    private function selectMenuBumon(array $criteria): AspitStatement
+    {
+        return $this->prepare('');
+    }
+
+    /**
+     * 店舗メニューの存在チェック処理。
+     * gyotaiTenpoKubun == GYOTAI_TENPO_KUBUN['ANALYZE'] の場合に使用。
+     * 業態メニュー使用か店舗メニュー使用かを判断。
+     *
+     * @param array $criteria          検索条件
+     *                                 [
+     *                                 'fcmode'     => 'FCモード' FcModeクラス
+     *                                 'tenpoKubun' => '店舗区分' TenpoKubunクラス
+     *                                 'baseDate'   => '開店基点日'
+     *                                 ]
+     * @throws AspitDatabaseException
+     */
+    private function selectExistTenpoMenu(array $criteria)
+    {
+        $sql = '';
+        if ($criteria['fcmode'] == FcMode::NORMAL && $this->getAspitSession()->workUserType() == UserType::TENPO) {
+            $sql .= <<<SQL
+SELECT TOP 1 *
+  FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
+ WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = :kigyoCode
+   AND [M_店舗ﾒﾆｭｰ].[店舗CD] = :tenpoCode
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
+        } else {
+            $sql .= <<<SQL
+SELECT TOP 1 *
+  FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
+ WHERE EXISTS
+       (SELECT *
+          FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD
+               ) AS WK_店舗
+         WHERE WK_店舗.[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]
+           AND WK_店舗.[店舗CD] = [M_店舗ﾒﾆｭｰ].[店舗CD]
+       )
+SQL;
+            $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD",
+                $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+        }
+        return $stmt->selectExistData();
     }
 
     /**
@@ -162,7 +242,8 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSafetyMenuBumon(array $criteria): AspitStatement {
+    private function selectSafetyMenuBumon(array $criteria): AspitStatement
+    {
 
         $aspitSession = $this->getAspitSession();
 
@@ -276,7 +357,8 @@ SQL;
      * @param string $suffix
      * @return string サブクエリ
      */
-    private function createSafetySubQuery(string $suffix): string {
+    private function createSafetySubQuery(string $suffix): string
+    {
 
         $sql = <<<SQL
 SELECT
@@ -306,7 +388,7 @@ GROUP BY
     , [M_店舗].[店舗名称]
     , [M_店舗].[業態CD]
 SQL;
-        $sql = str_replace("baseDate", "baseDate_". $suffix, $sql);
-        return str_replace("kigyoCode_sub", "kigyoCode_sub_". $suffix, $sql);
+        $sql = str_replace("baseDate", "baseDate_" . $suffix, $sql);
+        return str_replace("kigyoCode_sub", "kigyoCode_sub_" . $suffix, $sql);
     }
 }
