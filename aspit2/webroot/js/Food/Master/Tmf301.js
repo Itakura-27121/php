@@ -496,7 +496,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
-                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
+                    //kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
                     break;
             }
             break;
@@ -726,7 +726,7 @@ function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
                 //TODO:待ち合わせ処理実行
                 //待ち合わせ（初回は10秒）
                 setTimeout(function () {
-                    waitRecipeGenkaReflect(json, recipeFlg);
+                    waitRecipeGenkaReflect(json);
                 }, 10000);
             } else {
                 //サーバ処理エラー
@@ -745,15 +745,13 @@ function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
  * レシピ原価反映処理（更新待ち合わせ処理）
  *
  * @param {Object} jsonOfWaiting
- * @param {Object} recipeFlg            新情報登録済みの場合true、新情報登録されていない場合false
- *
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
  * @property {string} resultMessage
  * @property {string} shoriId
  * @property {string} batchId
  */
-function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
+function waitRecipeGenkaReflect(jsonOfWaiting) {
     //待ち合わせ
     const xMergeData = [
         {"name": "shoriId", "value": jsonOfWaiting.shoriId},
@@ -765,27 +763,10 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
         , url: URL_WAIT_RECIPE_GENKA_REFLECT
         , data: aspit.getFormData(null, xMergeData, null)
         , success: function (json) { // 正常系処理
-            if (json.status < 100) {
-                //毎秒更新チェック
-                setTimeout(function () {
-                    as_waitUpdate(jsonOfWaiting);
-                }, 1000);
-            } else {
-                //TODO:終わっていたら、レシピ原価・原価率を画面表示
-                if ((json.recipeGenka !== "") || (json.recipeGenkaRate !== "")) {
-                    $("#recipeGenkaReflectOld").removeClass("display-none");
-                    //レシピ原価・レシピ原価率を画面に表示
-                    $("#recipeGenkaOld").text(json.recipeGenka);
-                    $("#recipeGenkaRateOld").text(json.recipeGenkaRate);
-                    //M_メニュー新情報にデータがあるか確認
-                    if (recipeFlg) {
-                        $("#recipeGenkaReflectNew").removeClass("display-none");
-                        //レシピ原価・レシピ原価率を画面に表示
-                        $("#recipeGenkaNew").text(json.recipeGenka);
-                        $("#recipeGenkaRateNew").text(json.recipeGenkaRate);
-                    }
-                }
-            }
+            //TODO:exeが終わったか確認
+            //TODO:終わっていない場合、１秒程度後に待ち合わせ処理を呼び出し
+
+            //TODO:終わっていたら、レシピ原価・原価率を画面表示
         }
         , error: function () {
         }
@@ -806,11 +787,9 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (mode !== "") {
-        // if (!afValidate_loadConfirm()) {
-        //     return;
-        // }
-    }
+    // if (!afValidate_loadConfirm()) {
+    //     return;
+    // }
 
     //確認画面/完了画面での名称を取得
     let menuCategoryName1List = [];
@@ -1205,10 +1184,16 @@ function as_update(vData) {
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategoryName1ResultTable").html(aspit.lfToBr(json.menuCategoryName_1));
-            $("#menuCategoryName2ResultTable").html(aspit.lfToBr(json.menuCategoryName_2));
-            // $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
-            // $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
+            $menuCategoryName1ResultTable.empty();
+            json.menuCategoryName_1.split("\n").forEach((name) => {
+                $menuCategoryName1ResultTable.append($("<div>").text(name));
+            });
+            const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
+            $menuCategoryName2ResultTable.empty();
+            json.menuCategoryName_2.split("\n").forEach((name) => {
+                $menuCategoryName2ResultTable.append($("<div>").text(name));
+            });
             $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: () => { // Ajaxエラー時処理
@@ -1277,10 +1262,16 @@ function as_delete(vData) {
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategoryName1ResultTable").html(aspit.lfToBr(json.menuCategoryName_1));
-            $("#menuCategoryName2ResultTable").html(aspit.lfToBr(json.menuCategoryName_2));
-            // $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
-            // $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
+            $menuCategoryName1ResultTable.empty();
+            json.menuCategoryName_1.split("\n").forEach((name) => {
+                $menuCategoryName1ResultTable.append($("<div>").text(name));
+            });
+            const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
+            $menuCategoryName2ResultTable.empty();
+            json.menuCategoryName_2.split("\n").forEach((name) => {
+                $menuCategoryName2ResultTable.append($("<div>").text(name));
+            });
             $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: function () { // Ajaxエラー時処理
