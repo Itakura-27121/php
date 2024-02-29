@@ -19,8 +19,6 @@
 /*global TAX_START_DATE_NEW: false */
 /*global TO_DATE: false */
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「メニューマスタ詳細」画面用JavaScriptファイル
  *
@@ -93,7 +91,6 @@ let gmfd30Window;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#resultTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -119,7 +116,6 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadEditable();
                 break;
             case "commandLoadConfirm":
-                //TODO 後で考える「現在の画面のmode」と「押されたボタンに応じて、次の処理に渡すべきmode」
                 //次へ（コマンドリスト）
                 switch (mode) {
                     case "showUpdate":
@@ -241,7 +237,7 @@ function afOnloadOnce() { // jshint ignore:line
     // 終了日
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    baseDate = aspit.getDateObj("endDate", "終了日");
+    endDate = aspit.getDateObj("endDate", "終了日");
     // 予約日（現情報）
     reserveDateOld = aspit.getDateObj("reserveDateOld", "予約日");
     // 予約日（新情報）
@@ -496,7 +492,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
-                    //kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
+                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
                     break;
             }
             break;
@@ -585,13 +581,11 @@ function recalculateTanka(genkaToRate, isNew) {
 
     if (genkaToRate) {
         //売価と原価から原価率(%)を求める
-        $rate.val("");
         const genka = $genka.val();
         const baika = $baika.val();
-        const rate = $rate.val();
         const recipeGenka = $recipeGenka.val();
         let xRate;
-        if (genka !== "" && baika !== "" && baika !== "0" && ((rate === "") || (rate === "0"))) {
+        if (genka !== "" && baika !== "" && baika !== "0") {
             xRate = Math.round((genka / baikaCalc * 100 * 100), 2) / 100;
             if (isNaN(xRate)) {
                 xRate = 0;
@@ -608,10 +602,8 @@ function recalculateTanka(genkaToRate, isNew) {
         }
     } else {
         //売価と原価率(%)から原価を求める
-        $genka.val("");
         const rate = $rate.val();
-        const genka = $genka.val();
-        if (rate !== "" && ((genka === "") || (genka === "0"))) {
+        if (rate !== "") {
             let xGenka = Math.round((baikaCalc * rate / 100), 2);
             if (isNaN(xGenka)) {
                 xGenka = 0;
@@ -629,7 +621,7 @@ function recalculateTanka(genkaToRate, isNew) {
  */
 function asGetTaxRate(isNew) {
     let judgeDate = aspit.getDateByPrefix("reserveDate" + (isNew ? "New" : "Old"));
-    const taxRateKubun = +(isNew ? $("input[name='taxRateKubunNew']:checked").val() : $("input[name='taxRateKubunOld']:checked").val());
+    const taxRateKubun = (isNew ? $("input[name='taxRateKubunNew']:checked").val() : $("input[name='taxRateKubunOld']:checked").val());
     if (judgeDate === "") {
         //予約日が未入力の場合、本日日付で消費税率を判断する
         judgeDate = TO_DATE;
@@ -723,10 +715,9 @@ function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
         , data: aspit.getFormData(null, xMergeData, null)
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //TODO:待ち合わせ処理実行
                 //待ち合わせ（初回は10秒）
                 setTimeout(function () {
-                    waitRecipeGenkaReflect(json);
+                    waitRecipeGenkaReflect(json, recipeFlg);
                 }, 10000);
             } else {
                 //サーバ処理エラー
@@ -745,13 +736,17 @@ function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
  * レシピ原価反映処理（更新待ち合わせ処理）
  *
  * @param {Object} jsonOfWaiting
+ * @param {Object} recipeFlg            新情報登録済みの場合true、新情報登録されていない場合false
+ *
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
  * @property {string} resultMessage
  * @property {string} shoriId
  * @property {string} batchId
+ * @property {string} recipeGenka
+ * @property {string} recipeGenkaRate
  */
-function waitRecipeGenkaReflect(jsonOfWaiting) {
+function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
     //待ち合わせ
     const xMergeData = [
         {"name": "shoriId", "value": jsonOfWaiting.shoriId},
@@ -763,10 +758,35 @@ function waitRecipeGenkaReflect(jsonOfWaiting) {
         , url: URL_WAIT_RECIPE_GENKA_REFLECT
         , data: aspit.getFormData(null, xMergeData, null)
         , success: function (json) { // 正常系処理
-            //TODO:exeが終わったか確認
-            //TODO:終わっていない場合、１秒程度後に待ち合わせ処理を呼び出し
-
-            //TODO:終わっていたら、レシピ原価・原価率を画面表示
+            switch (json.status) {
+                case 100:
+                    //レシピ原価・原価率を画面表示
+                    if ((json.recipeGenka !== "") || (json.recipeGenkaRate !== "")) {
+                        $("#recipeGenkaReflectOld").removeClass("display-none");
+                        //レシピ原価・レシピ原価率を画面に表示
+                        $("#recipeGenkaOld").text(json.recipeGenka);
+                        $("#recipeGenkaRateOld").text(json.recipeGenkaRate);
+                        //M_メニュー新情報にデータがあるか確認
+                        if (recipeFlg) {
+                            $("#recipeGenkaReflectNew").removeClass("display-none");
+                            //レシピ原価・レシピ原価率を画面に表示
+                            $("#recipeGenkaNew").text(json.recipeGenka);
+                            $("#recipeGenkaRateNew").text(json.recipeGenkaRate);
+                        }
+                    }
+                    break;
+                case 0:
+                case 1:
+                    //未処理・処理中
+                    //毎秒更新チェック
+                    setTimeout(function () {
+                        as_waitUpdate(jsonOfWaiting);
+                    }, 1000);
+                    break;
+                default:
+                    //異常終了
+                    break;
+            }
         }
         , error: function () {
         }
@@ -782,14 +802,15 @@ function waitRecipeGenkaReflect(jsonOfWaiting) {
  */
 function asOnClick_loadConfirm() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadConfirm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    // if (!afValidate_loadConfirm()) {
-    //     return;
-    // }
+    if (mode !== "") {
+        if (!afValidate_loadConfirm()) {
+            return;
+        }
+    }
 
     //確認画面/完了画面での名称を取得
     let menuCategoryName1List = [];
@@ -970,60 +991,62 @@ function afValidate_loadConfirm() {
 
     //新情報
     let formElements = document.forms.editableForm;
+    const $reserveDateNew = $("#reserveDateNew_Y");
     const $menuNameNew = $("#menuNameNew");
+    const $hacchuLeadTimeNew = $("#hacchuLeadTimeNew");
+    const $baikaNew = $("#baikaNew");
+    const $genkaNew = $("#genkaNew");
+    const $genkaRateNew = $("#genkaRateNew");
     if (!formElements.menuNameNew.disabled) {
-        // 予約日：入力されている場合、正しい日付
-        const $reserveDateNew = $("#reserveDateNew_Y");
-        if ($reserveDateNew.val() !== "") {
-            //半角変換
-            aspit.modifyZenkakuToHankaku($reserveDateNew);
-            if (!aspit.validateDateByPrefix("reserveDateNew", "予約日", true)) {
+        if ($reserveDateNew.val() !== "" || $menuNameNew.val() !== "" || $hacchuLeadTimeNew.val() !== "" || $baikaNew.val() !== "" || $genkaNew.val() !== "" || $genkaRateNew.val() !== "") {
+            // 予約日：入力されている場合、正しい日付
+            if ($reserveDateNew.val() !== "") {
+                //半角変換
+                aspit.modifyZenkakuToHankaku($reserveDateNew);
+                if (!aspit.validateDateByPrefix("reserveDateNew", "予約日", true)) {
+                    return false;
+                }
+            }
+            // メニュー名称：50桁・必須
+            if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
                 return false;
             }
-        }
-        // メニュー名称：50桁・必須
-        if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
-            return false;
-        }
-        if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
-            return false;
-        }
-        // 発注リードタイム：半角数字・1桁・必須
-        const $hacchuLeadTimeNew = $("#hacchuLeadTimeNew");
-        //半角変換
-        aspit.modifyZenkakuToHankaku($hacchuLeadTimeNew);
-        if (!aspit.validateNotEmpty($hacchuLeadTimeNew, "発注リードタイム")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($hacchuLeadTimeNew, "発注リードタイム", 1)) {
-            return false;
-        }
-        // 売価：半角数字・1桁・必須
-        const $baikaNew = $("#baikaNew");
-        //半角変換
-        aspit.modifyZenkakuToHankaku($baikaNew);
-        if (!aspit.validateNotEmpty($baikaNew, "売価")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($baikaNew, "売価", 8)) {
-            return false;
-        }
-        // 原価：半角数字・8桁・必須
-        const $genkaNew = $("#genkaNew");
-        //半角変換
-        aspit.modifyZenkakuToHankaku($genkaNew);
-        if (!aspit.validateNotEmpty($genkaNew, "原価")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($genkaNew, "原価", 8)) {
-            return false;
-        }
-        // 原価率：半角数字・1桁・必須
-        const $genkaRateNew = $("#genkaRateNew");
-        //半角変換
-        aspit.modifyZenkakuToHankaku($genkaRateNew);
-        if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
-            return false;
+            if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
+                return false;
+            }
+            // 発注リードタイム：半角数字・1桁・必須
+            //半角変換
+            aspit.modifyZenkakuToHankaku($hacchuLeadTimeNew);
+            if (!aspit.validateNotEmpty($hacchuLeadTimeNew, "発注リードタイム")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($hacchuLeadTimeNew, "発注リードタイム", 1)) {
+                return false;
+            }
+            // 売価：半角数字・1桁・必須
+            //半角変換
+            aspit.modifyZenkakuToHankaku($baikaNew);
+            if (!aspit.validateNotEmpty($baikaNew, "売価")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($baikaNew, "売価", 8)) {
+                return false;
+            }
+            // 原価：半角数字・8桁・必須
+            //半角変換
+            aspit.modifyZenkakuToHankaku($genkaNew);
+            if (!aspit.validateNotEmpty($genkaNew, "原価")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($genkaNew, "原価", 8)) {
+                return false;
+            }
+            // 原価率：半角数字・1桁・必須
+            //半角変換
+            aspit.modifyZenkakuToHankaku($genkaRateNew);
+            if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
+                return false;
+            }
         }
     }
 

@@ -17,11 +17,9 @@ use App\View\AspitFoodView;
  * @var string        $menuCategoryName_2
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
 <div id="criteriaAreaLoadConfirm">
-    <? // TODO 処理モードで制御する ?>
     <div id="actionEditDataArea" class="register-information display-none">
         <div id="actionEditData" class="text-button input-button">内容を修正する</div>
     </div>
