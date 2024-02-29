@@ -358,7 +358,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('taxKubunNewName'); ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
 <?php if ($menuData): ?>
-    <?php /* レシピ原価反映処理関連で使う（みたいな何かコメント） */ ?>
+    <?php /* レシピ原価反映処理関連で使う（バッチ起動時の引数） */ ?>
     <input type="hidden" id="recipeFlg" value="<?= h($menuData['menuNameNewFlg'] ? 1 : 0) ?>"/>
     <input type="hidden" id="gyotaiCode" value="<?= h($menuData['gyotaiCode']) ?>"/>
     <input type="hidden" id="menuCode" value="<?= h($menuData['menuCode']) ?>"/>
