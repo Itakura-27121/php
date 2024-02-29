@@ -192,9 +192,13 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "delete_relation_button":
                 // 「関連削除」ボタン
+                if (!aspit.notEmpty($("#hidMakerCd").val())) {
+                    alert("関連食材が選択されていません。");
+                    break;
+                }
                 if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
                     asDeleteRelation();
-                    $("#iteminfokanrikubun-" + "1").prop("checked", true);
+                    $("[name=itemInfoKanriKubun][value='1']").prop("checked", true);
                     asControlItemInfoKanriKubun();
                 }
                 break;
@@ -251,7 +255,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asDeleteRelation();
             } else {
                 //キャンセルされた場合は区分を元に戻す
-                $("#iteminfokanrikubun-" + "0").prop("checked", true);
+                $("[name=itemInfoKanriKubun][value='0']").prop("checked", true);
             }
         }
         asControlItemInfoKanriKubun();
