@@ -21,6 +21,9 @@ use App\Common\Item\PagingItem;
 /**
  * 「メニュー部門」セレクトボックス・検索レイヤ用のDAOクラス。
  *
+ *  このクラスの修正時は以下ファイルも更新すること！！
+ *  ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\menuBumon.md
+ *
  * @category DataAccessObject
  * @version  Rev 23.9.26 V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 24.2.29 V2A9-514 メニューマスタ内におけるレシピ原価反映の改修 by 鈴木隆士
