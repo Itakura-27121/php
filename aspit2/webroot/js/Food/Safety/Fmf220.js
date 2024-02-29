@@ -197,8 +197,8 @@ function afOnloadOnce() { // jshint ignore:line
                     break;
                 }
                 if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
-                    asDeleteRelation();
-                    $("[name=itemInfoKanriKubun][value='1']").prop("checked", true);
+                    asControlRelation(false);
+                    $("input[name=itemInfoKanriKubun]").val(["1"]).prop("checked", true);
                     asControlItemInfoKanriKubun();
                 }
                 break;
@@ -252,10 +252,10 @@ function afOnloadOnce() { // jshint ignore:line
         //関連商品表示が無い かつ 「対象外」を選択時
         if (aspit.notEmpty($("#hidMakerCd").val()) && $("input[name=itemInfoKanriKubun]:checked").val() === "1") {
             if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
-                asDeleteRelation();
+                asControlRelation(false);
             } else {
                 //キャンセルされた場合は区分を元に戻す
-                $("[name=itemInfoKanriKubun][value='0']").prop("checked", true);
+                $("input[name=itemInfoKanriKubun]").val(["0"]).prop("checked", true);
             }
         }
         asControlItemInfoKanriKubun();
@@ -313,9 +313,11 @@ function asInitialize(vResetFlg) {
         inputForm.reset();
         //添付ファイル名のリセット
         asInitializeAttachmentFile();
-        // エラーメッセージはすべて削除する
+        //エラーメッセージはすべて削除する
         $("#inputForm").find(".validate-alert").remove();
         asShowMainMessage($("#originalMessage").val());
+        //関連商品情報の値を再度セットする
+        asControlRelation(true);
 
         aspit.closeLoadingWait();
     } else {
@@ -471,17 +473,29 @@ function afValidationCheck() {
 }
 
 /**
- * 関連商品情報＞関連削除ボタンの処理
+ * 関連商品情報のセット処理
+ *
+ * @param vResetFlg true:リセット時 false:関連削除ボタン押下時
  */
-function asDeleteRelation() {
-    //関連商品情報をクリア
-    $("#txtShohinName").val("");
-    $("#hidShohinName").val("");
-    $("#hidMakerCd").val("");
-    $("#hidMakerPCd").val("");
-    $("#hidCoShohin").val("");
-    $("#hidFDBFLG").val("");
-    $("#hidITFCode").val("");
+function asControlRelation(vResetFlg) {
+    if (vResetFlg) {
+        //リセットボタン押下時に商品情報を再度格納
+        $("#txtShohinName").val($("#shohinNameOriginal").val());
+        $("#hidMakerCd").val($("#makerCodeOriginal").val());
+        $("#hidMakerPCd").val($("#makerPrivateCodeOriginal").val());
+        $("#hidCoShohin").val($("#commonShohinCodeOriginal").val());
+        $("#hidFDBFLG").val($("#FDBFLGOriginal").val());
+        $("#hidITFCode").val($("#ITFCodeOriginal").val());
+    } else {
+        //関連商品情報をクリア
+        $("#txtShohinName").val("");
+        $("#hidShohinName").val("");
+        $("#hidMakerCd").val("");
+        $("#hidMakerPCd").val("");
+        $("#hidCoShohin").val("");
+        $("#hidFDBFLG").val("");
+        $("#hidITFCode").val("");
+    }
 }
 
 /**
