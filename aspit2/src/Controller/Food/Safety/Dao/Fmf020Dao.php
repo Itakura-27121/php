@@ -7521,6 +7521,13 @@ SQL;
     {
         $approvedRequestId = (int)$requestData['approvedRequestId'];
 
+        //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
+        if ($this->notEmpty($requestData['shoninRouteCode'])) {
+            $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
+        }
+
+        //▼▼▼ M_FDB商品情報_承認依頼の承認ルートCDが確定していることが前提 ▼▼▼
+
         //・次の承認依頼情報を取得
         $nextInfo = $this->selectNextApprovedRequestInfo($approvedRequestId);
 
@@ -7543,11 +7550,6 @@ SQL;
         // '---------------------------------------------------
         // ' 承認依頼の登録
         // '---------------------------------------------------
-        //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
-        if ($this->notEmpty($requestData['shoninRouteCode'])) {
-            $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
-        }
-
         //・M_FDB商品情報_承認履歴を更新
         $this->updateFdbShoninHistory($approvedRequestId, $updateDateTime, 1);
 
