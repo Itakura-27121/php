@@ -409,8 +409,8 @@ SQL;
 SELECT Max([M_企業食材].[商品区分])
  FROM [M_企業食材] WITH(NOLOCK)
  INNER JOIN [M_業者企業食材] WITH(NOLOCK)
- ON [M_企業食材].[企業CD] = [M_業者企業食材].[企業CD]
- AND [M_企業食材].[企業食材CD] = [M_業者企業食材].[企業食材CD]
+ ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
+ AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
  WHERE EXISTS
 (SELECT * FROM
  (SELECT [業者CD],[企業CD],[業者食材CD]
