@@ -855,7 +855,8 @@ SQL;
             //・商品区分の取得
             //SQL構築
             $sql = <<<SQL
-SELECT Max([商品区分]) FROM [M_企業食材] WITH(NOLOCK)
+SELECT Max([M_企業食材].[商品区分])
+ FROM [M_企業食材] WITH(NOLOCK)
  INNER JOIN [M_業者企業食材] WITH(NOLOCK)
  ON [M_企業食材].[企業CD] = [M_業者企業食材].[企業CD]
  AND [M_企業食材].[企業食材CD] = [M_業者企業食材].[企業食材CD]
