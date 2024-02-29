@@ -71,7 +71,7 @@ use App\View\AspitFoodView;
                     メニュー分類1
                 </td>
                 <td colspan="2">
-                    <?= h($menuCategoryName_1) ?>
+                    <?= lfToBr(h($menuCategoryName_1)) ?>
                 </td>
             </tr>
             <tr>
@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
                     メニュー分類2
                 </td>
                 <td colspan="2">
-                    <?= h($menuCategoryName_2) ?>
+                    <?= lfToBr(h($menuCategoryName_2)) ?>
                 </td>
             </tr>
             <tr>

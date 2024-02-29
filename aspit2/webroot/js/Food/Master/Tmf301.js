@@ -5,6 +5,7 @@
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
 /*global URL_KICK_EXE_RECIPE_GENKA_REFLECT: false */
+/*global URL_WAIT_RECIPE_GENKA_REFLECT: false */
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
@@ -366,14 +367,14 @@ function asOnClick_Reset() {
     //フォームコンポーネントの初期化
     editableForm.reset();
 
+    asOnChange_menuBunruiSetting();
+
     //セレクトボックス初期化処理
     jQuery.when(dfd_gyotai(), dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {
             asShowCriticalErrorMessage(CODE_DB_ERROR);
         })
         .always(aspit.closeLoadingWait());
-
-    asOnChange_menuBunruiSetting();
 }
 
 /**
@@ -460,8 +461,14 @@ function as_loadEditable(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            switch (mode) {
+                case "showUpdate":
+                    break;
+                default:
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+            }
         }
     });
 }
@@ -489,7 +496,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
-                    //kickExeRecipeGenkaReflect();
+                    //kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
                     break;
             }
             break;
@@ -503,29 +510,6 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-}
-
-/**
- * レシピ原価反映処理
- *
- */
-function kickExeRecipeGenkaReflect() {
-    //バックグラウンドでAjax更新する
-    aspit.ajaxJSON({
-        name: "kickExeRecipeGenkaReflect"
-        , url: URL_KICK_EXE_RECIPE_GENKA_REFLECT
-        , data: aspit.getFormData(null, null, null)
-        , success: function () {
-            //TODO:レシピ原価反映・現を表示
-            //TODO:レシピ原価・レシピ原価率を画面に表示
-
-            //TODO：M_メニュー新情報にデータがあるか確認
-            //TODO:レシピ原価反映・新を表示
-            //TODO:レシピ原価・レシピ原価率を画面に表示
-        }
-        , error: function () {
-        }
-    });
 }
 
 /**
@@ -601,35 +585,35 @@ function recalculateTanka(genkaToRate, isNew) {
 
     if (genkaToRate) {
         //売価と原価から原価率(%)を求める
+        $rate.val("");
         const genka = $genka.val();
         const baika = $baika.val();
         const rate = $rate.val();
         const recipeGenka = $recipeGenka.val();
         let xRate;
-        $rate.val("");
         if (genka !== "" && baika !== "" && baika !== "0" && ((rate === "") || (rate === "0"))) {
-            xRate = Math.round((genka / baikaCalc * 100), 4);
-            if (isNaN($rate.val())) {
+            xRate = Math.round((genka / baikaCalc * 100 * 100), 2) / 100;
+            if (isNaN(xRate)) {
                 xRate = 0;
             }
             $rate.val(xRate);
         }
         //レシピ原価反映の原価計算
         if (recipeGenka !== "" && baika !== "") {
-            xRate = Math.round((recipeGenka / baikaCalc * 100), 4);
-            if (isNaN($rate.val())) {
+            xRate = Math.round((recipeGenka / baikaCalc * 100 * 100), 2) / 100;
+            if (isNaN(xRate)) {
                 xRate = 0;
             }
-            $rate.text(xRate);
+            $rate.val(xRate);
         }
     } else {
         //売価と原価率(%)から原価を求める
+        $genka.val("");
         const rate = $rate.val();
         const genka = $genka.val();
-        $genka.val("");
         if (rate !== "" && ((genka === "") || (genka === "0"))) {
             let xGenka = Math.round((baikaCalc * rate / 100), 2);
-            if (isNaN($genka.val())) {
+            if (isNaN(xGenka)) {
                 xGenka = 0;
             }
             $genka.val(xGenka);
@@ -714,6 +698,79 @@ function asOnClick_oldCopy() {
     $("#taxKubunNew").val($("#taxKubunOld").val());
     $("#taxRateKubunNew").val($("input[name='taxRateKubunOld']:checked").val());
 
+}
+
+//endregion
+
+//region kickExeRecipeGenkaReflect用の関数（バッチ起動処理）
+
+/**
+ * レシピ原価反映処理
+ *
+ * @param recipeFlg       新情報登録済みの場合true、新情報登録されていない場合false
+ * @param gyotaiCode      業態CD
+ * @param menuCode        メニューCD
+ */
+function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
+    const xMergeData = [
+        {"name": "gyotaiCode", "value": gyotaiCode},
+        {"name": "menuCOde", "value": menuCode}
+    ];
+    //バックグラウンドでAjax更新する
+    aspit.ajaxJSON({
+        name: "kickExeTwp320"
+        , url: URL_KICK_EXE_RECIPE_GENKA_REFLECT
+        , data: aspit.getFormData(null, xMergeData, null)
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //TODO:待ち合わせ処理実行
+                //待ち合わせ（初回は10秒）
+                setTimeout(function () {
+                    waitRecipeGenkaReflect(json);
+                }, 10000);
+            } else {
+                //サーバ処理エラー
+            }
+        }
+        , error: function () {
+        }
+    });
+}
+
+//endregion
+
+//region waitRecipeGenkaReflect用の関数（更新待ち合わせ処理）
+
+/**
+ * レシピ原価反映処理（更新待ち合わせ処理）
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} shoriId
+ * @property {string} batchId
+ */
+function waitRecipeGenkaReflect(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId},
+        {"name": "batchId", "value": jsonOfWaiting.batchId}
+    ];
+    //バックグラウンドでAjax更新する
+    aspit.ajaxJSON({
+        name: "waitTwp320"
+        , url: URL_WAIT_RECIPE_GENKA_REFLECT
+        , data: aspit.getFormData(null, xMergeData, null)
+        , success: function (json) { // 正常系処理
+            //TODO:exeが終わったか確認
+            //TODO:終わっていない場合、１秒程度後に待ち合わせ処理を呼び出し
+
+            //TODO:終わっていたら、レシピ原価・原価率を画面表示
+        }
+        , error: function () {
+        }
+    });
 }
 
 //endregion
@@ -848,7 +905,7 @@ function afValidate_loadConfirm() {
     }
     // 終了日：入力されている場合、正しい日付
     const $endDate = $("#endDate_Y");
-    if ($endDate.val() === "") {
+    if ($endDate.val() !== "") {
         //半角変換
         aspit.modifyZenkakuToHankaku($endDate);
         if (!aspit.validateDateByPrefix("endDate", "終了日", true)) {
@@ -858,7 +915,7 @@ function afValidate_loadConfirm() {
     }
     // 予約日：入力されている場合、正しい日付
     const $reserveDateOld = $("#reserveDateOld_Y");
-    if ($reserveDateOld.val() === "") {
+    if ($reserveDateOld.val() !== "") {
         //半角変換
         aspit.modifyZenkakuToHankaku($reserveDateOld);
         if (!aspit.validateDateByPrefix("reserveDateOld", "予約日", true)) {
@@ -913,10 +970,11 @@ function afValidate_loadConfirm() {
 
     //新情報
     let formElements = document.forms.editableForm;
-    if (!formElements.reserveDateNew.disabled) {
+    const $menuNameNew = $("#menuNameNew");
+    if (!formElements.menuNameNew.disabled) {
         // 予約日：入力されている場合、正しい日付
         const $reserveDateNew = $("#reserveDateNew_Y");
-        if ($reserveDateNew.val() === "") {
+        if ($reserveDateNew.val() !== "") {
             //半角変換
             aspit.modifyZenkakuToHankaku($reserveDateNew);
             if (!aspit.validateDateByPrefix("reserveDateNew", "予約日", true)) {
@@ -924,7 +982,6 @@ function afValidate_loadConfirm() {
             }
         }
         // メニュー名称：50桁・必須
-        const $menuNameNew = $("#menuNameNew");
         if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
             return false;
         }
@@ -1127,8 +1184,16 @@ function as_update(vData) {
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
-            $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
+            $menuCategoryName1ResultTable.empty();
+            json.menuCategoryName_1.split("\n").forEach((name) => {
+                $menuCategoryName1ResultTable.append($("<div>").text(name));
+            });
+            const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
+            $menuCategoryName2ResultTable.empty();
+            json.menuCategoryName_2.split("\n").forEach((name) => {
+                $menuCategoryName2ResultTable.append($("<div>").text(name));
+            });
             $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: () => { // Ajaxエラー時処理
@@ -1197,8 +1262,16 @@ function as_delete(vData) {
             $("#gyotaiNameResultTable").text(json.gyotaiName);
             $("#menuCodeResultTable").text(json.menuCode);
             $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-            $("#menuCategoryName1ResultTable").text(json.menuCategoryName_1);
-            $("#menuCategoryName2ResultTable").text(json.menuCategoryName_2);
+            const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
+            $menuCategoryName1ResultTable.empty();
+            json.menuCategoryName_1.split("\n").forEach((name) => {
+                $menuCategoryName1ResultTable.append($("<div>").text(name));
+            });
+            const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
+            $menuCategoryName2ResultTable.empty();
+            json.menuCategoryName_2.split("\n").forEach((name) => {
+                $menuCategoryName2ResultTable.append($("<div>").text(name));
+            });
             $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: function () { // Ajaxエラー時処理
