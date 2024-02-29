@@ -198,7 +198,7 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
                     asControlRelation(false);
-                    $("input[name=itemInfoKanriKubun]").val(["1"]).prop("checked", true);
+                    $("input[name=itemInfoKanriKubun]").val(["1"]);
                     asControlItemInfoKanriKubun();
                 }
                 break;
@@ -255,7 +255,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asControlRelation(false);
             } else {
                 //キャンセルされた場合は区分を元に戻す
-                $("input[name=itemInfoKanriKubun]").val(["0"]).prop("checked", true);
+                $("input[name=itemInfoKanriKubun]").val(["0"]);
             }
         }
         asControlItemInfoKanriKubun();
