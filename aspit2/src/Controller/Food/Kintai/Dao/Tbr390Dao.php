@@ -227,8 +227,7 @@ INSERT INTO [WB_有休管理表]
 ,[氏名]
 ,[社員区分]
 ,[入社年月日]
-,[入社年月日猶予加味]
-,[退社年月日猶予加味]
+,[退社年月日]
 ,[店舗CD]
 ,[店舗名称]
 ,[部署CD]
@@ -239,6 +238,8 @@ INSERT INTO [WB_有休管理表]
 ,[年度フラグ]
 ,[月度フラグ]
 ,[有休管理設定]
+,[入社前猶予日数]
+,[退社後猶予日数]
 ,[初回付与日区分]
 ,[二回目以降付与日区分]
 ,[有休付与基準日]
@@ -256,8 +257,7 @@ SELECT TOP $insertLimitPlus1
 ,[M_社員].[氏名]
 ,[M_社員].[社員区分]
 ,[M_社員].[入社年月日]
-,FORMAT(DATEADD(day, -1 * ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0), [M_社員].[入社年月日]), 'yyyy/MM/dd')  AS 入社年月日猶予加味
-,FORMAT(DATEADD(day, ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0), [M_社員].[退社年月日]), 'yyyy/MM/dd') AS 退社年月日猶予加味
+,[M_社員].[退社年月日]
 ,[M_店舗].[店舗CD]
 ,[M_店舗].[店舗名称]
 ,[M_部署].[部署CD]
@@ -268,6 +268,8 @@ SELECT TOP $insertLimitPlus1
 ,FC企業.[年度ﾌﾗｸﾞ]
 ,CASE WHEN [M_社員].[社員区分] = 0 THEN [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ] ELSE [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA] END AS [月度フラグ]
 ,[TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ] AS [有休管理設定]
+,ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0) AS [入社前猶予日数]
+,ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0) AS [退社後猶予日数]
 ,[M_有休管理ﾊﾟﾀｰﾝ設定].[初回付与日区分]
 ,[M_有休管理ﾊﾟﾀｰﾝ設定].[二回目以降付与日区分]
 ,[M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日] AS 有休付与基準日
@@ -300,8 +302,8 @@ SELECT TOP $insertLimitPlus1
  WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
  AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
 )
- AND FORMAT(DATEADD(day, ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0), [M_社員].[退社年月日]), 'yyyy/MM/dd') > :borderDateFrom
- AND FORMAT(DATEADD(day, -1 * ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0), [M_社員].[入社年月日]), 'yyyy/MM/dd') < :borderDateTo
+ AND [M_社員].[退社年月日] > FORMAT(DATEADD(day, -1 * ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0), :borderDateFrom), 'yyyy/MM/dd')
+ AND [M_社員].[入社年月日] < FORMAT(DATEADD(day, ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0), :borderDateTo), 'yyyy/MM/dd')
 SQL;
         $item = $this->selectReportDisplaySetting();
         $search = "(SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用";
