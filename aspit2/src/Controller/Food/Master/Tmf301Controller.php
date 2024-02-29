@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -132,7 +133,8 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
-            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeRecipeGenkaReflect');
+            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeTwp320');
+            $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf301', 'waitTwp320');
             $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
@@ -191,9 +193,11 @@ class Tmf301Controller extends BaseAspitMasterController
             //$menuData = $dao->selectMenuData($requestData);
             $menuData = [
                 'gyotaiName'        => '業態１',
-                'menuCode'          => $requestData['menuCode'],
+                'gyotaiCode'        => '1',
+                'menuCode'          => '2',
                 'menuBunruiSetting' => $requestData['menuBunruiSetting'],
                 'saleChannel'       => $requestData['saleChannel'],
+                'menuNameNewFlg'    => "aaa"
             ];
             if ($menuData) {
                 // メニュー分類1の取得
@@ -210,8 +214,12 @@ class Tmf301Controller extends BaseAspitMasterController
                 //TODO：後で消す（ダミー値）
                 $saleChannelList = [0 => 'a', 1 => 'b'];
                 //$saleChannelList = $dao->saleChannelList();
-                //レシピ原価反映フラグを取得
-                $recipeFlg = $menuData['menuNameNew'];
+                //レシピ原価反映フラグを取得(TWP320.exe終了後、レシピ原価・原価率表示判定用）
+                $recipeFlg = $menuData['menuNameNewFlg'] !== "";
+                //業態CDを取得
+                $gyotaiCode = $menuData['gyotaiCode'];
+                //メニューCDを取得
+                $menuCode = $menuData['menuCode'];
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -222,7 +230,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategory_1', 'menuCategoryList_2', 'menuCategory_2', 'saleChannelList', 'settingList', 'recipeFlg'));
+        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategory_1', 'menuCategoryList_2', 'menuCategory_2', 'saleChannelList', 'settingList', 'recipeFlg', 'gyotaiCode', 'menuCode'));
     }
 
     /**
@@ -396,9 +404,9 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * レシピ展開DLLバッチ起動処理
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/recipeGenkaReflectExe で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf301/kickExeTwp320 で呼ばれる。
      */
-    public function kickExeRecipeGenkaReflect()
+    public function kickExeTwp320()
     {
         $this->logger->operation('レシピ展開DLLバッチ起動処理');
         $this->logger->debug('Tmf301Controller->recipeGenkaReflectExe：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
@@ -407,14 +415,7 @@ class Tmf301Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
         //バッチ用変数
-        $SESSIONID = $this->getAspitSession()->aspitId();
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        $kigyoCode = $this->getAspitSession()->workComCode();
-        $gyotaiCode = $requestData['gyotaiCode'];
-        $menuCode = $requestData['menuCode'];
-        $derivingUpdateFlg = 1;
-        $programID = "";
-        $serverName = gethostname();
 
         try {
             //トランザクション処理
@@ -425,17 +426,16 @@ class Tmf301Controller extends BaseAspitMasterController
                 return $shoriId;
             });
             //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS .
-                'TWP320.exe {"CalculationGenka_GyotaiMenu"}
-                            {"$SESSIONID"}
-                            {"$createDateTime"}
-                            {"$kigyoCode"}
-                            {"$gyotaiCode"}
-                            {"$menuCode"}
-                            {"$derivingUpdateFlg"}
-                            {"$programID"}
-                            {"$shoriId"}
-                            {"$serverName"}';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . 'TWP320.exe ';
+            $command .= ' "CalculationGenka_GyotaiMenu"'; //起動引数
+            $command .= ' "' . $this->getAspitSession()->aspitId() . '"'; //セッションID（AspitId）
+            $command .= ' "' . $createDateTime . '"'; //作成日時
+            $command .= ' "' . $this->getAspitSession()->workComCode() . '"'; //対象企業CD
+            $command .= ' "' . $requestData['gyotaiCode'] . '"'; //対象業態CD
+            $command .= ' "' . $requestData['menuCode'] . '"'; //対象メニューCD
+            $command .= ' "1"'; //派生更新フラグ
+            $command .= ' "TMF300"'; //プログラムID
+            $command .= ' "' . $shoriId . '"'; //処理ID
             $this->logger->debug('Tjf210Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -443,10 +443,6 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultCode = $result['resultCode'];
                 $resultMessage = $result['resultMessage'];
             } else {
-                //レシピ展開DLLバッチによって計算された原価・原価率を取得する
-                $recipeData = $dao->selectRecipeData();
-                $recipeGenka = $recipeData['recipeGenka'];
-                $recipeGenkaRate = $recipeData['recipeGenka'];
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             }
@@ -464,7 +460,61 @@ class Tmf301Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'recipeGenka', 'recipeGenkaRate'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
+    }
+
+    /**
+     * 更新待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tmf301/waitTwp320 で呼ばれる。
+     */
+    public function waitTwp320()
+    {
+        $this->logger->operation('更新待ち合わせ処理');
+        $this->logger->debug('Tmf301Controller->waitTwp320：更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'batchId' => '',
+            'shoriId' => '',
+        ];
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Tmf301Dao($this);
+
+        //バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    $resultCode = CODE_SUCCESSFUL;
+                    //処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectBatchProgressStatus($shoriId);
+                    //TODO:レシピ展開DLLバッチによって計算された原価・原価率を取得する
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //L_原価更新ログFの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf301Controller->waitTwp320：更新待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
     /**
