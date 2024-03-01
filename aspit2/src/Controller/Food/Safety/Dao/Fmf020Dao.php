@@ -8321,22 +8321,24 @@ SQL;
         $addressList = $stmt->selectArrayData();
 
         //・[L_ﾒｰﾙF]の登録
+        $aspitSession = $this->getAspitSession();
 
         //送信対象者ごとにメール作成処理を行う
         foreach ($addressList as $record) {
 
-            $nameTo = $record['企業名称'];
-            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
-                //自社内での却下時はログオンユーザIDを当てはめる
-                $nameFrom = $this->getAspitSession()->logonUserId();
-            } else {
-                //他社の却下時は却下を実行した企業の名称を当てはめる
-                $nameFrom = $this->getAspitSession()->workComName();
-            }
             if ($record['承認段階'] === '0') {
                 $title = '【食の安心情報】申請中の商品が却下されました';
             } else {
                 $title = '【食の安心情報】承認した商品が却下されました';
+            }
+            $nameTo = $record['企業名称'];
+            $userType = ($aspitSession->workUserType() === UserType::TENPO) ? UserType::HONBU : $aspitSession->workUserType();
+            if ($record['利用者区分'] === $userType) {
+                //承認者と却下者が同じ企業の場合はログオンユーザIDを当てはめる
+                $nameFrom = $aspitSession->logonUserId();
+            } else {
+                //他社の却下時は却下を実行した企業の名称を当てはめる
+                $nameFrom = $aspitSession->workComName();
             }
 
             //メール送信内容構築
@@ -8387,7 +8389,7 @@ SQL;
                 $stmt->bindStrValue('programId', $this->programId);
                 $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
                 $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
-                $stmt->bindStrValue('kigyoName', $this->getAspitSession()->workComName());
+                $stmt->bindStrValue('kigyoName', $aspitSession->workComName());
                 $stmt->bindStrValue('message', $text);
                 $stmt->executeSql();
             }
