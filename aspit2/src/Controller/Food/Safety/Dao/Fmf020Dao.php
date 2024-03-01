@@ -8326,7 +8326,10 @@ SQL;
         foreach ($addressList as $record) {
 
             $nameTo = $record['企業名称'];
-            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
+
+            //作業ユーザが店舗の場合は利用者区分を本部区分に置換
+            $userType = ($this->getAspitSession()->workUserType() === UserType::TENPO) ? UserType::HONBU : $this->getAspitSession()->workUserType();
+            if ($record['利用者区分'] === $userType) {
                 //自社内での却下時はログオンユーザIDを当てはめる
                 $nameFrom = $this->getAspitSession()->logonUserId();
             } else {
