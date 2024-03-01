@@ -225,7 +225,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaOld', 8, ['class' => 'numeric-8', 'val' => $menuData['baikaOld']]); ?>
+                        <?= $this->AspitFood->text('baikaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['baikaOld']]); ?>
                     </div>
                 </td>
                 <td>
@@ -233,7 +233,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['baikaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('baikaNew', 6, ['class' => 'numeric-8', 'val' => $menuData['baikaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                     </div>
                 </td>
                 <td>
@@ -261,14 +261,14 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaOld', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                        <?= $this->AspitFood->text('genkaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
                         <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('genkaNew', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
@@ -282,14 +282,14 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateOld', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld']]); ?>
+                        <?= $this->AspitFood->text('genkaRateOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld']]); ?>
                         <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaRateOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('genkaRateNew', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaRateNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
@@ -358,7 +358,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('taxKubunNewName'); ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
 <?php if ($menuData): ?>
-    <?php /* レシピ原価反映処理関連で使う（バッチ起動時の引数） */ ?>
+    <?php /* レシピ原価反映処理関連で使う（バッチ起動用の引数） */ ?>
     <input type="hidden" id="recipeFlg" value="<?= h($menuData['menuNameNewFlg'] ? 1 : 0) ?>"/>
     <input type="hidden" id="gyotaiCode" value="<?= h($menuData['gyotaiCode']) ?>"/>
     <input type="hidden" id="menuCode" value="<?= h($menuData['menuCode']) ?>"/>
