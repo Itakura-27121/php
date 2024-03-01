@@ -12,7 +12,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -451,7 +450,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 //L_原価更新ログFへの登録
                 //処理IDを取得
                 return $dao->insertGenkaUpdateLog($createDateTime);
-            });
+            }, $dao->getConnectionNo());
             //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . 'TWP320.exe ';
             $command .= ' "CalculationGenka_GyotaiMenu"'; //起動引数
@@ -564,18 +563,14 @@ class Tmf301Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
-        $pagingData = new PagingItem();
 
         try {
-            //・初回は１ページ目を表示
-            //・指定ページへのページネーション
-            $pagingData->limit = $requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit'];
-            $pagingData->page = $requestData['page'] ? (int)$requestData['page'] : 1;
 
-            // TODO:画面で選択済みのメニュー分類1・2取得
             $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー分類]のレコードを取得');
-//            $pagingData = $dao->selectMenuBunrui($requestData, $pagingData);
-            if ($pagingData->total === 0) {
+            // TODO:画面で選択済みのメニュー分類1・2取得
+//            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
+            $settingList = [];
+            if ($settingList) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
@@ -586,7 +581,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'settingList'));
     }
 
     /**
