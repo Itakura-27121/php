@@ -97,7 +97,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">
                         企業名(R)
-                    <td>
+                    </td>
                     <td colspan="3" class="cell-criteria-field">
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']); ?>
                         <input type="hidden" id="kigyoName" name="kigyoName" value=""/>

@@ -132,7 +132,7 @@ function afOnloadOnce() { // jshint ignore:line
         return {};
     };
     if ($kigyo.length) {
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false);
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false);
     } else {
         dfd_kigyo = aspit.createDummyDeferred();
     }
