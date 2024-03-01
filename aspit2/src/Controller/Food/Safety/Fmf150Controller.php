@@ -145,6 +145,7 @@ class Fmf150Controller extends BaseAspitSafetyController
         ];
         $dao = new Fmf150Dao($this);
         $pagingData = new PagingItem();
+        $automaticCalculationShokuzai = [];
         $createDateTime = $requestData['createDateTime'];
 
         try {
