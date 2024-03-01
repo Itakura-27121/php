@@ -488,13 +488,13 @@ class Tmf301Controller extends BaseAspitMasterController
     }
 
     /**
-     * 更新待ち合わせ処理。
+     * Twp320.exe更新待ち合わせ処理。
      *
      * URL:/ASPIT_BASE/food/juchu/tmf301/waitTwp320 で呼ばれる。
      */
     public function waitTwp320()
     {
-        $this->logger->operation('更新待ち合わせ処理');
+        $this->logger->operation('Twp320.exe更新待ち合わせ処理');
         $this->logger->debug('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -631,7 +631,6 @@ class Tmf301Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
             $dao = new MKigyoDao($this);
             try {
                 //締日取得
@@ -641,7 +640,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $this->baseDate = '';
             }
         }
-        return $this->baseDate;
+        return $this->baseDate["from"];
     }
 
     //endregion
