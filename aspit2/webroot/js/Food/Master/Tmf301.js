@@ -280,6 +280,18 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：分類設定区分変更による設定ボタンの活性化
     $(document).on("change", "#editableForm input[name=menuBunruiSetting]", asOnChange_menuBunruiSetting);
 
+    //データフォーム：原価率・現フォーカスロスト
+    $(document).on("blur", "#$genkaRateOld", function () {
+        const $genkaRateOld = $("#genkaRateOld");
+        $genkaRateOld.val(Math.round($genkaRateOld.val() * 100) / 100);
+    });
+
+    //データフォーム：原価率・新フォーカスロスト
+    $(document).on("blur", "#$genkaRateNew", function () {
+        const $genkaRateNew = $("#genkaRateNew");
+        $genkaRateNew.val(Math.round($genkaRateNew.val() * 100) / 100);
+    });
+
     return true;
 }
 
@@ -575,7 +587,7 @@ function recalculateTanka(genkaToRate, isNew) {
             baikaCalc = Math.ceil($baika.val() * 100 / (100 + xTaxRate));
         } else {
             //税込した売価を求める　※切捨て
-            baikaCalc = Math.floor($baika.val() + (($baika.val() * xTaxRate) / 100));
+            baikaCalc = Math.floor($baika.val() + $baika.val() * xTaxRate / 100);
         }
     }
 
@@ -908,7 +920,7 @@ function afValidate_loadConfirm() {
     //現情報
     // メニューコード：半角英数＋一部記号・14桁・必須
     const $menuCode = $("#menuCode");
-    aspit.modifyZenkakuToHankaku($menuCode, "メニューCD");
+    aspit.modifyZenkakuToHankaku($menuCode);
     if (!aspit.validateNotEmpty($menuCode, "メニューCD")) {
         return false;
     }
@@ -973,7 +985,7 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
         return false;
     }
-    if (!aspit.validateNumeric($genkaOld, "原価", 6)) {
+    if (!aspit.validateNumeric($genkaOld, "原価", 6, 0)) {
         return false;
     }
     // 原価率：半角数字・1桁・必須
@@ -982,8 +994,7 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNotEmpty($genkaRateOld, "原価率")) {
         return false;
     }
-    $genkaRateOld.val(Math.round($genkaRateOld.val() * 100) / 100);
-    if (!aspit.validateNumeric($genkaRateOld, "原価率", 4, 2, 0, 999.99)) {
+    if (!aspit.validateNumeric($genkaRateOld, "原価率", 3, 2, 0, 999.99)) {
         return false;
     }
 
@@ -1031,7 +1042,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNotEmpty($genkaNew, "原価")) {
                 return false;
             }
-            if (!aspit.validateNumeric($genkaNew, "原価", 6)) {
+            if (!aspit.validateNumeric($genkaNew, "原価", 6, 0)) {
                 return false;
             }
             // 原価率：半角数字・1桁・必須
@@ -1039,8 +1050,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
                 return false;
             }
-            $genkaRateNew.val(Math.round($genkaRateNew.val() * 100) / 100);
-            if (!aspit.validateNumeric($genkaRateNew, "原価率", 4, 2, 0, 999.99)) {
+            if (!aspit.validateNumeric($genkaRateNew, "原価率", 3, 2, 0, 999.99)) {
                 return false;
             }
         }
