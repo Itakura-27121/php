@@ -44,7 +44,9 @@ class Tzf040Controller extends BaseAspitOtherController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        $this->setIsPopup();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 
