@@ -296,8 +296,8 @@ SQL;
                 $addWhereCriteria = '
           AND [M_店舗].[企業CD] = :kigyoCode_1
           AND [M_店舗].[店舗CD] = :tenpoCode_1';
-                $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyoCode']);
-                $parameterInfoList->addIntValue('tenpoCode_1', $criteria['tenpoCode']);
+                $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+                $parameterInfoList->addIntValue('tenpoCode_1', $this->getAspitSession()->workBrcCode());
             } else {
 
                 $addWhereCriteria = '
@@ -307,6 +307,20 @@ SQL;
                            WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
                              AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
              )';
+
+                //企業・店舗の指定チェック
+                if ($criteria['kigyoCode']) {
+                    $search = 'WK_店舗.企業CD = [M_店舗].[企業CD]';
+                    $replace = 'WK_店舗.企業CD = :kigyoCode_2';
+                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
+                    $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyoCode']);
+                }
+                if ($criteria['tenpoCode']) {
+                    $search = 'WK_店舗.店舗CD = [M_店舗].[店舗CD]';
+                    $replace = 'WK_店舗.店舗CD = :tenpoCode_2';
+                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
+                    $parameterInfoList->addIntValue('tenpoCode_2', $criteria['tenpoCode']);
+                }
 
                 $addWhereCriteria =
                     str_replace("SELECT 1 AS 企業CD, 1 AS 店舗CD",
@@ -361,10 +375,10 @@ SQL;
                 $this->getAspitSession()->workUserType() == UserType::TENPO) {
 
                 $sqlTenpo .= '
- WHERE [M_店舗ﾒﾆｭｰ部門].[企業CD] = :kigyoCode_2
-   AND [M_店舗ﾒﾆｭｰ部門].[店舗CD] = :tenpoCode_2';
-                $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyoCode']);
-                $parameterInfoList->addIntValue('tenpoCode_2', $criteria['tenpoCode']);
+ WHERE [M_店舗ﾒﾆｭｰ部門].[企業CD] = :kigyoCode_3
+   AND [M_店舗ﾒﾆｭｰ部門].[店舗CD] = :tenpoCode_3';
+                $parameterInfoList->addIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
+                $parameterInfoList->addIntValue('tenpoCode_3', $this->getAspitSession()->workBrcCode());
             } else {
 
                 $addWhereCriteria = '
@@ -374,6 +388,20 @@ SQL;
                     WHERE WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]
                       AND WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]
       )';
+
+                //企業・店舗の指定チェック
+                if ($criteria['kigyoCode']) {
+                    $search = 'WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]';
+                    $replace = 'WK_店舗.企業CD = :kigyoCode_4';
+                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
+                    $parameterInfoList->addIntValue('kigyoCode_4', $criteria['kigyoCode']);
+                }
+                if ($criteria['tenpoCode']) {
+                    $search = 'WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]';
+                    $replace = 'WK_店舗.店舗CD = :tenpoCode_4';
+                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
+                    $parameterInfoList->addIntValue('tenpoCode_4', $criteria['tenpoCode']);
+                }
 
                 $sqlTenpo .=
                     str_replace("SELECT 2 AS 企業CD, 2 AS 店舗CD",
