@@ -375,10 +375,14 @@ class Tbr390Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode' => ''];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
+        $monthCount = 3;
         $pageList = [];
         $detailDataList = [];
 
         try {
+            //・有休取得目標警告月数の取得
+            $monthCount = $dao->selectMonthCount();
+
             //・ワークデータのレコードを取得
             $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータからページリストを取得');
             $pageList = $dao->selectPageList($requestData);
@@ -403,7 +407,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageList', 'detailDataList'));
+        $this->set(compact('resultCode', 'requestData', 'monthCount', 'pageList', 'detailDataList'));
     }
 
     /**
