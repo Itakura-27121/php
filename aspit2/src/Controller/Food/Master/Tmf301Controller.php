@@ -12,6 +12,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -548,6 +549,44 @@ class Tmf301Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenka', 'recipeGenkaRate'));
+    }
+
+    /**
+     * メニュー分類選択レイヤーHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tmf301/loadLayerSetMenuBunrui で呼ばれる。
+     */
+    public function loadLayerSetMenuBunrui()
+    {
+        $this->logger->operation('メニュー分類選択レイヤーHTML読み込み処理');
+        $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmf301Dao($this);
+        $pagingData = new PagingItem();
+
+        try {
+            //・初回は１ページ目を表示
+            //・指定ページへのページネーション
+            $pagingData->limit = $requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit'];
+            $pagingData->page = $requestData['page'] ? (int)$requestData['page'] : 1;
+
+            // TODO:画面で選択済みのメニュー分類1・2取得
+            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー分類]のレコードを取得');
+//            $pagingData = $dao->selectMenuBunrui($requestData, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $this->logger->error('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'pagingData'));
     }
 
     /**
