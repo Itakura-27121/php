@@ -777,26 +777,26 @@ SELECT
  ,[調理倍率]
  ,[単価単位]
  ,[計算単位]
- ,ISNULL(convert(varchar, [変換倍率]), '') AS 変換倍率
- ,ISNULL(convert(varchar, [換算係数]), '') AS 換算係数
+ ,[変換倍率]
+ ,[換算係数]
  ,[調理単位]
  ,[カロリー_表示]
- ,ISNULL(convert(varchar, [カロリー_計算]), '') AS カロリー_計算
+ ,[カロリー_計算]
  ,[カロリー_計算用]
  ,[たんぱく質_表示]
- ,ISNULL(convert(varchar, [たんぱく質_計算]), '') AS たんぱく質_計算
+ ,[たんぱく質_計算]
  ,[たんぱく質_計算用]
  ,[脂質_表示]
- ,ISNULL(convert(varchar, [脂質_計算]), '') AS 脂質_計算
+ ,[脂質_計算]
  ,[脂質_計算用]
  ,[炭水化物_表示]
- ,ISNULL(convert(varchar, [炭水化物_計算]), '') AS 炭水化物_計算
+ ,[炭水化物_計算]
  ,[炭水化物_計算用]
  ,[ナトリウム_表示]
- ,ISNULL(convert(varchar, [ナトリウム_計算]), '') AS ナトリウム_計算
+ ,[ナトリウム_計算]
  ,[ナトリウム_計算用]
  ,[食塩相当量_表示]
- ,ISNULL(convert(varchar, [食塩相当量_計算]), '') AS 食塩相当量_計算
+ ,[食塩相当量_計算]
  ,[食塩相当量_計算用]
  ,[不一致フラグ]
  ,[行番号]
@@ -863,7 +863,7 @@ SQL;
                 if ($requestData['conversionFactor_' . $key] !== '') {
                     $parameterInfoList->addDecValue('conversionFactor', $requestData['conversionFactor_' . $key]);
                 } else {
-                    $sql = str_replace(':conversionFactor', 'null ', $sql);
+                    $sql = str_replace(':conversionFactor', '1 ', $sql);
                 }
                 if ($requestData['calories_' . $key] !== '') {
                     $parameterInfoList->addDecValue('calories', $requestData['calories_' . $key]);
@@ -1223,7 +1223,7 @@ SQL;
  ,[計算単位]
  ,[変換倍率]
  ,[換算係数]
- ,[カロリー]
+ ,[ｶﾛﾘｰ]
  ,[たんぱく質]
  ,[脂質]
  ,[炭水化物]
@@ -1262,7 +1262,7 @@ SELECT
   OR [WM_栄養成分計算].[ナトリウム_計算] is not null
   OR [WM_栄養成分計算].[食塩相当量_計算] is not null
   OR [WM_栄養成分計算].[変換倍率] is not null
-  OR [WM_栄養成分計算].[換算係数] is not null
+  OR [WM_栄養成分計算].[換算係数] <> 1
  )
 SQL;
 
