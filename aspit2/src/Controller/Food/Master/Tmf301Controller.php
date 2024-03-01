@@ -569,11 +569,12 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー分類]のレコードを取得');
             // TODO:画面で選択済みのメニュー分類1・2取得
 //            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
-            $settingList = [];
+            // TODO:Dao製造後消す：ダミー値
+            $settingList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
             if ($settingList) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
                 $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
