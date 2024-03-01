@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -440,6 +441,8 @@ class Tmf301Controller extends BaseAspitMasterController
         $dao = new Tmf301Dao($this);
         //バッチ用変数
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $batchId = '';
+        $shoriId = '';
 
         try {
             //トランザクション処理
@@ -480,9 +483,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
 
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
+        //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
     }
 
@@ -494,7 +495,7 @@ class Tmf301Controller extends BaseAspitMasterController
     public function waitTwp320()
     {
         $this->logger->operation('更新待ち合わせ処理');
-        $this->logger->debug('Tmf301Controller->waitTwp320：更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -504,6 +505,9 @@ class Tmf301Controller extends BaseAspitMasterController
         ];
         $batchId = $requestData['batchId'];
         $shoriId = $requestData['shoriId'];
+        $status = '';
+        $recipeGenka = '';
+        $recipeGenkaRate = '';
         $dao = new Tmf301Dao($this);
 
         //バッチ
@@ -536,14 +540,13 @@ class Tmf301Controller extends BaseAspitMasterController
             }
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf301Controller->waitTwp320：更新待ち合わせ処理エラー', $e);
+            $this->logger->error('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             $status = LStatusCode::NG;
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenka', 'recipeGenkaRate'));
     }
 
@@ -595,6 +598,14 @@ class Tmf301Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            $dao = new MKigyoDao($this);
+            try {
+                //締日取得
+                $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
+                $this->baseDate = $dao->getGetsudoDateByDate('today', $kigyoData['締日']);
+            } catch (AspitException $e) {
+                $this->baseDate = '';
+            }
         }
         return $this->baseDate;
     }
