@@ -364,9 +364,10 @@ SQL;
                 $addWhereCriteria = '
  WHERE EXISTS
       (SELECT * FROM (SELECT 2 AS 企業CD, 2 AS 店舗CD
-      ) AS WK_店舗
-     WHERE WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]
-       AND WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]';
+                     ) AS WK_店舗
+                    WHERE WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]
+                      AND WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]
+      )';
 
                 $sqlTenpo .=
                     str_replace("SELECT 2 AS 企業CD, 2 AS 店舗CD",
