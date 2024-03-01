@@ -145,6 +145,7 @@ class Fmf150Controller extends BaseAspitSafetyController
         ];
         $dao = new Fmf150Dao($this);
         $pagingData = new PagingItem();
+        $automaticCalculationShokuzai = [];
         $createDateTime = $requestData['createDateTime'];
 
         try {
@@ -216,20 +217,14 @@ class Fmf150Controller extends BaseAspitSafetyController
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf150Controller->updateRecords：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf150Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Fmf150Controller->updateRecords：更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Fmf150Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
