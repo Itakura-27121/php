@@ -98,7 +98,7 @@ class Tmf301Dao extends BaseAspitFoodDao
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
-    public function selectTenpoMenuMaster(array $criteria): array
+    public function selectMenuMaster(array $criteria): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -347,10 +347,9 @@ SQL;
      *                               'taxRateKubunNew'   => '新消費税率区分'
      *                               ]
      * @param string $updateDateTime 更新日時（'yyyy/MM/dd HH:mm:ss'）
-     * @return int                    マージ件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeTenpoMenuMaster(array $inputData, string $updateDateTime): int
+    public function mergeMenuMaster(array $inputData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -507,7 +506,7 @@ SQL;
         $stmt->bindIntValue('taxRateKubunOld', $inputData['taxRateKubunOld']);
         $stmt->bindIntValue('taxRateKubunNew', $inputData['taxRateKubunNew']);
 
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -521,10 +520,9 @@ SQL;
      *                               'packingMaterialFee' => '包材代'
      *                               ]
      * @param string $updateDateTime 更新日時（'yyyy/MM/dd HH:mm:ss'）
-     * @return int                    マージ件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeTenpoMenuSalesChannelMaster(array $inputData, string $updateDateTime): int
+    public function mergeMenuSalesChannelMaster(array $inputData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -581,17 +579,18 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
-     * @param string $gyotaiCode
-     * @param string $menuCode
-     * @param int    $menuBunruiKubun
-     * @param int    $keyKubun
-     * @param array  $menuCategoryCodeList
-     * @param string $updateDateTime
-     * @return void
+     * M_ﾒﾆｭｰ分類選択 登録処理
+     *
+     * @param string $gyotaiCode           業態CD
+     * @param string $menuCode             メニューCD
+     * @param int    $menuBunruiKubun      メニュー分類区分
+     * @param int    $keyKubun             Key区分：分類設定区分
+     * @param array  $menuCategoryCodeList メニュー分類CDの配列
+     * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @throws AspitDatabaseException
      */
     public function mergeMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun, array $menuCategoryCodeList, string $updateDateTime)
@@ -670,7 +669,7 @@ SQL;
      *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistTenpoRecipeMasterByMenu(array $criteria): bool
+    public function selectExistRecipeMasterByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -702,7 +701,7 @@ SQL;
      *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCookingProcessCartByMenu(array $criteria): bool
+    public function selectExistCookingProcessChartByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
