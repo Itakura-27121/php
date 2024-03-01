@@ -57,9 +57,17 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件<br>
      *                        [<br>
-     *                        'tenpoCode'    => '店舗CD',<br>
-     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
-     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効',<br>
+     *                        'fcmode'           => 'FCMode',<br>
+     *                        'tenpoKubun'       => '抽出店舗区分',<br>
+     *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',<br>
+     *                        'kigyoCode'        => '企業CD',<br>
+     *                        'gyotaiCode'       => '業態CD',<br>
+     *                        'tenpoCode'        => '店舗CD',<br>
+     *                        'bumonCode'        => '部門CD',<br>
+     *                        'gyotaiTenpoKubun' => '業態店舗区分',<br>
+     *                        'menuGroupCode'    => 'メニューグループCD',<br>
+     *                        'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                        'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -77,12 +85,20 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      * 「メニュー部門」セレクトボックス用リストデータ取得処理。
      *
      * @param array $criteria 検索条件<br>
-     *                        [<br>
-     *                        'tenpoCode'    => '店舗CD',<br>
-     *                        'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
-     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効',<br>
-     *                        'groupingName' => 0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする<br>
-     *                        ]
+     *                          [<br>
+     *                          'fcmode'           => 'FCMode',<br>
+     *                          'tenpoKubun'       => '抽出店舗区分',<br>
+     *                          'baseDate'         => '閉店基点日(yyyy/MM/dd)',<br>
+     *                          'kigyoCode'        => '企業CD',<br>
+     *                          'gyotaiCode'       => '業態CD',<br>
+     *                          'tenpoCode'        => '店舗CD',<br>
+     *                          'bumonCode'        => '部門CD',<br>
+     *                          'gyotaiTenpoKubun' => '業態店舗区分',<br>
+     *                          'menuGroupCode'    => 'メニューグループCD',<br>
+     *                          'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                          'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
+     *                          'groupingName'     => 0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする<br>
+     *                          ]
      * @return array
      * @throws AspitException DBエラー発生時
      */
@@ -147,12 +163,21 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * 「メニュー部門」検索レイヤ用リストデータ取得処理。
      *
-     * @param array $criteria        検索条件<br>
-     *                               [<br>
-     *                               'tenpoCode'    => '店舗CD',<br>
-     *                               'isSafety'     => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
-     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
-     *                               ]
+     * @param array $criteria   検索条件<br>
+     *                          [<br>
+     *                          'fcmode'           => 'FCMode',<br>
+     *                          'tenpoKubun'       => '抽出店舗区分',<br>
+     *                          'baseDate'         => '閉店基点日(yyyy/MM/dd)',<br>
+     *                          'kigyoCode'        => '企業CD',<br>
+     *                          'gyotaiCode'       => '業態CD',<br>
+     *                          'tenpoCode'        => '店舗CD',<br>
+     *                          'bumonCode'        => '部門CD',<br>
+     *                          'gyotaiTenpoKubun' => '業態店舗区分',<br>
+     *                          'menuGroupCode'    => 'メニューグループCD',<br>
+     *                          'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                          'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
+     *                          'groupingName'     => 0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする<br>
+     *                          ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
      * @throws AspitException DBエラー発生時
