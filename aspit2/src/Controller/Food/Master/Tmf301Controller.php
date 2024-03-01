@@ -602,20 +602,20 @@ class Tmf301Controller extends BaseAspitMasterController
                 //月度ﾌﾗｸﾞ・締日取得
                 $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
                 //月度算出処理
-                // 月度ﾌﾗｸﾞ = 1 かつ 処理日付が締日より後の場合、翌月を戻す
-                // 月度ﾌﾗｸﾞ = 0 かつ 処理日付が締日以前 かつ 締日が月末以外 の場合、前月を戻す
+                // 月度ﾌﾗｸﾞ = 1 かつ 処理日付が締日より後の場合、翌月
+                // 月度ﾌﾗｸﾞ = 0 かつ 処理日付が締日以前 かつ 締日が月末以外 の場合、前月
                 $getsudoDateTime = $this->getGetsudo('today', $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
 
                 //基点日算出処理
                 if ($kigyoData['締日'] === 99) {
-                    // 締日が月末の場合、月度の初日を戻す
+                    // 締日が月末の場合、月度の初日
                     $this->baseDate = date_create_immutable($getsudoDateTime . '/01')->format(DateTimeUtility::DATE);
                 } else {
                     if ($kigyoData['月度ﾌﾗｸﾞ'] === 0) {
-                        // 締日が月末以外 かつ 月度フラグ == 0 の場合、締日の翌日を戻す
+                        // 締日が月末以外 かつ 月度フラグ == 0 の場合、締日の翌日
                         $this->baseDate = date("Y/m/d", strtotime(date_create_immutable("Y/m/" . $kigyoData['締日']) . " 1 days"));
                     } else {
-                        // 締日が月末以外 かつ 月度フラグ == 1 の場合、締日の前日を戻す
+                        // 締日が月末以外 かつ 月度フラグ == 1 の場合、締日の前日
                         $this->baseDate = date("Y/m/d", strtotime(date_create_immutable("Y/m/" . $kigyoData['締日']) . " -1 days"));
                     }
                 }
