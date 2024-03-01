@@ -453,12 +453,12 @@ SQL;
         //登録処理
         $aspitSession = $this->getAspitSession();
         $optionCriteria = [
-            'nendo'         => $criteria['nendo'],
-            'filterUnused'  => $criteria['filterUnused'],
-            'sortOrder'     => $criteria['sortOrder'],
-            'outputBusho'   => $criteria['outputBusho'],
-            'isSysNendo'    => $this->selectSysNendo() == $criteria['nendo'] ? 1 : 0,
-            'deleteRetiree' => $criteria['employeeCode'] ? 1 : 0,
+            'nendo'        => $criteria['nendo'],
+            'filterUnused' => $criteria['filterUnused'],
+            'sortOrder'    => $criteria['sortOrder'],
+            'outputBusho'  => $criteria['outputBusho'],
+            'isSysNendo'   => $this->selectSysNendo() == $criteria['nendo'] ? 1 : 0,
+            'showRetiree'  => $criteria['employeeCode'] ? 1 : 0,
         ];
         if ($configurePdfData) {
             $optionCriteria += [
