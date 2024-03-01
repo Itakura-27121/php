@@ -575,6 +575,13 @@ function asChangeFilter() {
         $selectTable.find(filterSet).show();
 
     });
+
+    //「食材マスタ情報」の表示制御
+    if ($("input[name=shokuzai]").prop("checked")) {
+        $selectTable.find(".addRow.master_9").show();
+    } else {
+        $selectTable.find(".addRow.master_9").hide();
+    }
 }
 
 /**
