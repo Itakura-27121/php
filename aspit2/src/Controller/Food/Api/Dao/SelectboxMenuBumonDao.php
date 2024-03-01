@@ -129,7 +129,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
 
                     // 2個目の重複データの場合、{$data} の最後の要素のメニュー部門名称に '　他' を付け加える
                     if ($grouping) {
-                        $data[array_key_last($data)]['ﾒﾆｭｰ部門名称'] .= '　他';
+                        $data[array_key_last($data)]['name'] .= '　他';
                         $grouping = false;
                     }
                     continue;
