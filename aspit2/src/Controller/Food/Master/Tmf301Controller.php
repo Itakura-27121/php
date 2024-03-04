@@ -283,7 +283,7 @@ class Tmf301Controller extends BaseAspitMasterController
             } catch (AspitNoRecordException $e) {
                 //指定されたメニューが存在しない
                 $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
-                $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $requestData['menuCode']));
+                $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode));
             }
 
             //[M_メニュー分類].[Key区分]取得
