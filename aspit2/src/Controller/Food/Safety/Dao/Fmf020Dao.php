@@ -8290,29 +8290,40 @@ SQL;
 SELECT
     [M_ユーザ].[利用者区分]
     , [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ]
-    , COALESCE([M_企業].[企業名称], [M_仕入先].[仕入先名称], [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]) AS [企業名称]
+    , COALESCE(TMP_企業.[企業名称], [M_仕入先].[仕入先名称], [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]) AS [企業名称]
     , [M_FDB商品情報_承認履歴].[承認段階]
 FROM
     [M_ユーザ] WITH (NOLOCK)
-    LEFT JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+    INNER JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
         ON CASE WHEN [M_ユーザ].[利用者区分] = 4 THEN 3 ELSE [M_ユーザ].[利用者区分] END = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
         AND [M_ユーザ].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
         AND [M_ユーザ].[ﾕｰｻﾞID] = [M_FDB商品情報_承認履歴].[処理ユーザID]
-    LEFT JOIN [M_店舗] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_店舗].[企業CD]
-        AND [M_ユーザ].[店舗CD] = [M_店舗].[店舗CD]
-    LEFT JOIN [M_企業] WITH (NOLOCK)
-        ON [M_店舗].[企業CD] = [M_企業].[企業CD]
+        AND [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
+        AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
+    LEFT JOIN (
+        SELECT
+            [M_企業].[企業CD]
+            , [M_店舗].[店舗CD]
+            , [M_企業].[企業名称]
+        FROM
+            [M_企業] WITH (NOLOCK)
+            INNER JOIN [M_店舗] WITH (NOLOCK)
+                ON [M_企業].[企業CD] = [M_店舗].[企業CD]
+    ) AS TMP_企業
+        ON [M_ユーザ].[利用者区分] IN (3, 4)
+        AND [M_ユーザ].[企業CD] = TMP_企業.[企業CD]
+        AND [M_ユーザ].[店舗CD] = TMP_企業.[店舗CD]
     LEFT JOIN [M_仕入先] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
+        ON [M_ユーザ].[利用者区分] = 2
+        AND [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
     LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_ﾒｰｶｰ].[ﾒｰｶｰCD]
+        ON [M_ユーザ].[利用者区分] = 6
+        AND [M_ユーザ].[企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
 WHERE
-    [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
-    AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
-    AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] > ''
+    [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] > ''
 ORDER BY
     CASE [M_ユーザ].[利用者区分] WHEN 2 THEN 2 WHEN 3 THEN 3 WHEN 4 THEN 3 WHEN 6 THEN 1 ELSE 4 END
+    , [M_FDB商品情報_承認履歴].[承認段階]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
