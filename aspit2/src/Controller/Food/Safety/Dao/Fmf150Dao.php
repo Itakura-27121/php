@@ -17,10 +17,10 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxChubunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
-use DateTime;
 
 
 /**
@@ -227,106 +227,50 @@ SELECT DISTINCT
 , IsNull(M_FDB商品関連_企業登録.[共通商品コード], M_FDB商品関連_仕入先メーカー.[共通商品コード]) AS 共通商品コード
 , [M_企業食材].[調理倍率] AS 調理倍率
 , [M_単位1].[単位名称] AS 単価単位名称
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：分析・計算単位]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：分析・計算単位])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：分析・計算単位])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：分析・計算単位]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：分析・計算単位])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：分析・計算単位])
-    END)
-  )AS 計算単位
+, COALESCE([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：分析・計算単位]
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：分析・計算単位]
+          ,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：分析・計算単位]
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：分析・計算単位]) AS 計算単位
 , [M_栄養成分計算].[変換倍率]
 , IsNull([M_栄養成分計算].[換算係数], 1) AS  換算係数
 , [M_単位2].[単位名称] AS 調理単位名称
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：エネルギー（ｋｃａｌ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：エネルギー])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：エネルギー（ｋｃａｌ）])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：エネルギー（ｋｃａｌ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：エネルギー])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：エネルギー（ｋｃａｌ）])
-    END)
-  )AS カロリー_表示
+, COALESCE(CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：エネルギー（ｋｃａｌ）])
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：エネルギー]
+          ,CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：エネルギー（ｋｃａｌ）])
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：エネルギー]) AS カロリー_表示
 , [M_栄養成分計算].[ｶﾛﾘｰ] AS カロリー_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：エネルギー（ｋｃａｌ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：エネルギー（ｋｃａｌ）]) AS カロリー_計算用
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：たんぱく質（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：たんぱく質])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：たんぱく質（ｇ）])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：たんぱく質（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：たんぱく質])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：たんぱく質（ｇ）])
-    END)
-  )AS たんぱく質_表示
+, COALESCE(CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：たんぱく質（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：たんぱく質]
+          ,CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：たんぱく質（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：たんぱく質]) AS たんぱく質_表示
 , [M_栄養成分計算].[たんぱく質] AS たんぱく質_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：たんぱく質（ｇ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：たんぱく質（ｇ）]) AS たんぱく質_計算用
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：脂質（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：脂質])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：脂質（ｇ）])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：脂質（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：脂質])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：脂質（ｇ）])
-    END)
-  )AS 脂質_表示
+, COALESCE(CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：脂質（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：脂質]
+          ,CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：脂質（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：脂質]) AS 脂質_表示
 , [M_栄養成分計算].[脂質] AS 脂質_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：脂質（ｇ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：脂質（ｇ）]) AS 脂質_計算用
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：炭水化物（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：炭水化物])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：炭水化物（ｇ）])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：炭水化物（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：炭水化物])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：炭水化物（ｇ）])
-    END)
-  )AS 炭水化物_表示
+, COALESCE(CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：炭水化物（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：炭水化物]
+          ,CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：炭水化物（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：炭水化物]) AS 炭水化物_表示
 , [M_栄養成分計算].[炭水化物] AS 炭水化物_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：炭水化物（ｇ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：炭水化物（ｇ）]) AS 炭水化物_計算用
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：ナトリウム（ｍｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：ナトリウム])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：ナトリウム（ｍｇ）])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：ナトリウム（ｍｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：ナトリウム])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：ナトリウム（ｍｇ）])
-    END)
-  )AS ナトリウム表示
+, COALESCE(CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：ナトリウム（ｍｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：ナトリウム]
+          ,CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：ナトリウム（ｍｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：ナトリウム]) AS ナトリウム_表示
 , [M_栄養成分計算].[ナトリウム] AS ナトリウム_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：ナトリウム（ｍｇ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：ナトリウム（ｍｇ）]) AS ナトリウム_計算用
-, IsNull(
-   (CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：食塩相当量（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：食塩相当量])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：食塩相当量（ｇ）])
-    END)
-  ,(CASE
-    WHEN IsNull(Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：食塩相当量（ｇ）]), '') = ''
-     THEN Convert(Char, [M_FDB商品情報_表示用栄養成分].[表示栄養成分：食塩相当量])
-     ELSE Convert(Char, [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：食塩相当量（ｇ）])
-    END)
-  )AS 食塩相当量_表示
+, COALESCE(CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：食塩相当量（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分_企業].[表示栄養成分：食塩相当量]
+          ,CONVERT(VARCHAR,[M_FDB商品情報_計算用栄養成分].[計算用栄養成分：食塩相当量（ｇ）],2)
+          ,[M_FDB商品情報_表示用栄養成分].[表示栄養成分：食塩相当量]) AS 食塩相当量_表示
 , [M_栄養成分計算].[食塩相当量] AS 食塩相当量_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：食塩相当量（ｇ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：食塩相当量（ｇ）]) AS 食塩相当量_計算用
-, (CASE WHEN IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：分析・計算単位], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：分析・計算単位]) <> [M_栄養成分計算].[計算単位] THEN 1 ELSE 0 END) AS 不一致フラグ
+, CASE WHEN IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：分析・計算単位], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：分析・計算単位]) <> [M_栄養成分計算].[計算単位] THEN 1 ELSE 0 END AS 不一致フラグ
 ,99999 AS 行番号
 FROM [M_業者企業食材] WITH (NOLOCK)
  LEFT JOIN [M_企業食材] WITH (NOLOCK)
@@ -363,46 +307,18 @@ FROM [M_業者企業食材] WITH (NOLOCK)
  ON [M_業者企業食材].食材ID = [M_食材地区店舗単価].[食材ID]
  INNER JOIN [M_仕入先] WITH (NOLOCK)
  ON [M_業者企業食材].[業者CD] = [M_仕入先].[仕入先CD]
-SQLPARTS;
-
-        $createDate = date('Y/m/d', strtotime($createDateTime));
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime_1', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('createDate_1', $createDate);
-        $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyo']);
-        $parameterInfoList->addStrValue('createDate_2', $createDate);
-        $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyo']);
-        $parameterInfoList->addStrValue('createDate_3', $createDate);
-        $parameterInfoList->addIntValue('kigyoCode_3', $criteria['kigyo']);
-
-        $sql .= '
- LEFT JOIN  (' . $this->createSqlJoinTableFdbToFood('0', $criteria['shiiresaki']) . '
+ LEFT JOIN (
+  SELECT 0 AS 企業CD, 0 AS 業者CD, '0' AS 業者食材CD, '0' AS メーカーコード, '0' AS メーカープライベートコード, '0' AS 共通商品コード, 0 AS 変換業者CD
  ) M_FDB商品関連_仕入先メーカー
  ON [M_業者企業食材].[企業CD] = M_FDB商品関連_仕入先メーカー.[企業CD]
  AND [M_業者企業食材].[業者CD] = M_FDB商品関連_仕入先メーカー.[業者CD]
  AND [M_業者企業食材].[業者食材CD] = M_FDB商品関連_仕入先メーカー.[業者食材CD]
- LEFT JOIN  (' . $this->createSqlJoinTableFdbToFood('1', $criteria['shiiresaki']) . '
+ LEFT JOIN (
+  SELECT 1 AS 企業CD, 1 AS 業者CD, '1' AS 業者食材CD, '1' AS メーカーコード, '1' AS メーカープライベートコード, '1' AS 共通商品コード, 1 AS 変換業者CD
  ) M_FDB商品関連_企業登録
  ON [M_業者企業食材].[企業CD] = M_FDB商品関連_企業登録.[企業CD]
  AND [M_業者企業食材].[業者CD] = M_FDB商品関連_企業登録.[業者CD]
- AND [M_業者企業食材].[業者食材CD] = M_FDB商品関連_企業登録.[業者食材CD] ';
-
-        $parameterInfoList->addIntValue('kigyoCode_4', $criteria['kigyo']);
-        $parameterInfoList->addIntValue('kigyoCode_5', $criteria['kigyo']);
-        $parameterInfoList->addIntValue('kigyoCode_6', $criteria['kigyo']);
-        $parameterInfoList->addIntValue('kigyoCode_7', $criteria['kigyo']);
-        $parameterInfoList->addIntValue('kigyoCode_8', $criteria['kigyo']);
-        $parameterInfoList->addIntValue('kigyoCode_9', $criteria['kigyo']);
-
-        //仕入先CDが選択されたの場合、条件追加
-        if ($criteria['shiiresaki']) {
-            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_4', '     WHERE [企業CD] = :kigyoCode_4  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_1', $sql);
-            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_7', '     WHERE [企業CD] = :kigyoCode_7  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_2', $sql);
-            $parameterInfoList->addIntValue('shiiresaki_1', $criteria['shiiresaki']);
-            $parameterInfoList->addIntValue('shiiresaki_2', $criteria['shiiresaki']);
-        }
-        $sql .= <<<SQLPARTS
+ AND [M_業者企業食材].[業者食材CD] = M_FDB商品関連_企業登録.[業者食材CD]
  LEFT JOIN [M_FDB商品情報_計算用栄養成分]
  ON M_FDB商品関連_仕入先メーカー.[変換業者CD] = [M_FDB商品情報_計算用栄養成分].[業者CD]
  AND M_FDB商品関連_仕入先メーカー.[メーカーコード] = [M_FDB商品情報_計算用栄養成分].[メーカーコード]
@@ -423,14 +339,40 @@ SQLPARTS;
  AND M_FDB商品関連_企業登録.[メーカーコード] = [M_FDB商品情報_表示用栄養成分_企業].[メーカーコード]
  AND M_FDB商品関連_企業登録.[メーカープライベートコード] = [M_FDB商品情報_表示用栄養成分_企業].[メーカープライベートコード]
  AND M_FDB商品関連_企業登録.[共通商品コード] = [M_FDB商品情報_表示用栄養成分_企業].[共通商品コード]
- WHERE [M_企業食材].[企業CD] = :kigyoCode
+ WHERE [M_企業食材].[企業CD] = :kigyoCode_900
  AND [M_企業食材].[半製品区分] = 0
 SQLPARTS;
-        $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
 
-        //---------------------------
-        // ここから 検索条件部分
-        //---------------------------
+        $createDate = date('Y/m/d', strtotime($createDateTime));
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime_1', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDate_1', $createDate);
+        $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyo']);
+        $parameterInfoList->addStrValue('createDate_2', $createDate);
+        $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyo']);
+        $parameterInfoList->addStrValue('createDate_3', $createDate);
+        $parameterInfoList->addIntValue('kigyoCode_3', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_900', $criteria['kigyo']);
+
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 業者CD, '0' AS 業者食材CD, '0' AS メーカーコード, '0' AS メーカープライベートコード, '0' AS 共通商品コード, 0 AS 変換業者CD", $this->createSqlJoinTableFdbToFood('0'), $sql);
+        $sql = str_replace("SELECT 1 AS 企業CD, 1 AS 業者CD, '1' AS 業者食材CD, '1' AS メーカーコード, '1' AS メーカープライベートコード, '1' AS 共通商品コード, 1 AS 変換業者CD", $this->createSqlJoinTableFdbToFood('1'), $sql);
+
+        // createSqlJoinTableFdbToFood 用のパラメータバインド
+        $parameterInfoList->addIntValue('kigyoCode_4', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_5', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_6', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_7', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_8', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode_9', $criteria['kigyo']);
+        //※仕入先CDが選択されたの場合、条件追加
+        if ($criteria['shiiresaki']) {
+            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_4', '     WHERE [企業CD] = :kigyoCode_4  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_1', $sql);
+            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_7', '     WHERE [企業CD] = :kigyoCode_7  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_2', $sql);
+            $parameterInfoList->addIntValue('shiiresaki_1', $criteria['shiiresaki']);
+            $parameterInfoList->addIntValue('shiiresaki_2', $criteria['shiiresaki']);
+        }
+
         //--------------------
         // 検索条件
         //--------------------
@@ -686,12 +628,10 @@ SQL;
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $sortKey        並び替えの第一項目（初回ワーク作成時は省略）
-     * @param string $sortSequence   $sortKeyの並び替え方向（初回ワーク作成時は省略）
      * @return void
      * @throws AspitDatabaseException
      */
-    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): void
+    private function updateWorkRowNumber(string $createDateTime): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -830,8 +770,8 @@ SQL;
     public function updateWorkByRequestData(string $createDateTime, array $requestData)
     {
 
-        if (array_key_exists('selectCount', $requestData)) {
-            $maxKey = (int)$requestData['selectCount'];
+        if (array_key_exists('detailCount', $requestData)) {
+            $maxKey = (int)$requestData['detailCount'];
             //行番号の情報があるレコードを１行ずつ更新する
             for ($key = 0; $key < $maxKey; $key++) {
                 //SQL構築
@@ -956,7 +896,8 @@ SQL;
         for ($idx = 0; $idx < 3; $idx++) {
             $parameterInfoList = new ParameterInfoList();
             //SQL構築(表示用リスト取得)
-            $sql = <<<SQL
+            $sql = /** @lang text */
+                <<<SQL
   Select distinct
    M_業者企業食材.企業CD
   , M_業者企業食材.企業食材CD AS 企業食材CD
@@ -1145,8 +1086,7 @@ SQL;
     END >= :createDate_2
 SQL;
             if ($idx <> 2) {
-                $day = new DateTime($createDateTime);
-                $parameterInfoList->addStrValue('createDate_2', $day->modify('-1 year')->format('Y/m/d'));
+                $parameterInfoList->addStrValue('createDate_2', date_create_immutable($createDateTime)->modify('-1 year')->format(DateTimeUtility::DATE));
             } else {
                 $parameterInfoList->addStrValue('createDate_2', $createDate);
             }
