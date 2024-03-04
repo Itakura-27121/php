@@ -285,11 +285,11 @@ class Tmf301Controller extends BaseAspitMasterController
             $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
             $selectMenuCategory1 = "";
             foreach ($selectMenuCategoryByMenuCode1 as $value) {
-                $selectMenuCategory1 .= $value . "\n";
+                $selectMenuCategory1 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
             }
             $selectMenuCategory2 = "";
             foreach ($selectMenuCategoryByMenuCode2 as $value) {
-                $selectMenuCategory2 .= $value . "\n";
+                $selectMenuCategory2 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
             }
             // メニュー分類1・2の選択項目取得
             $menuCategory_1 = $requestData['menuCategory_1'];
