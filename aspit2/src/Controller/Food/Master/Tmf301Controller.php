@@ -12,6 +12,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -117,6 +118,9 @@ class Tmf301Controller extends BaseAspitMasterController
                 'mode'       => '',
                 'menuCode'   => '',
                 'gyotaiCode' => '',
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
             ];
             $dao = new Tmf301Dao($this);
 
@@ -129,20 +133,21 @@ class Tmf301Controller extends BaseAspitMasterController
 
             //・必須マスタ存在チェック
             //M_業態
-//            if (!$dao->selectExistGyotaiList()) {
-//                $this->viewBuilder()->setTemplate('error');
-//                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '業態'));
-//                return;
-//            }
+            if (!$dao->selectExistGyotai($requestData)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '業態'));
+                return;
+            }
             //M_メニュー部門
-//            if (!$dao->selectExistMenuBumonList()) {
+//            if (!$dao->selectExistMenuBumon($requestData)) {
 //                $this->viewBuilder()->setTemplate('error');
 //                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
 //                return;
 //            }
 
             //M_ｺﾝﾄﾛｰﾙの消費税率を取得
-            //$controlData = $dao->selectControl();
+            //TODO：後で消すメモ：Dao未実装
+//            $controlMaster = $dao->selectControlMaster();
 
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -261,28 +266,23 @@ class Tmf301Controller extends BaseAspitMasterController
             'menuCode'   => '',
             'gyotaiCode' => '',
         ];
+        $menuCode = $requestData['menuCode'];
+        $gyotaiCode = $requestData['gyotaiCode'];
         $dao = new Tmf301Dao($this);
 
         try {
             //M_メニューのデータ取得
-            //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
-            //$menuData = $dao->selectMenuData($requestData);
-            $menuData = [
-                'gyotaiName'            => '業態１',
-                'menuCode'              => 'メニューコード_loadConfirm',
-                'menuBunruiSetting'     => $requestData['menuBunruiSetting'],
-                'menuBunruiSettingName' => $requestData['menuBunruiSetting'] === "1" ? '業態' : '共通',
-                'saleChannel'           => $requestData['saleChannel'],
-                'saleChannelName'       => $requestData['saleChannelName'],
-                'menuDataFlg'           => true,
-            ];
+            $menuData = $dao->selectMenuMaster($requestData);
 
+            //[M_メニュー分類].[Key区分]取得
+            //$selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
             // TMF300→TMF301初期表示時のメニュー分類1・2取得
-//            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1);
-//            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2);
-            //TODO:Dao製造後ダミー値を削除
-            $selectMenuCategoryByMenuCode1 = [0 => '0', 1 => '1'];
-            $selectMenuCategoryByMenuCode2 = [0 => '0', 1 => '2'];
+//            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(0, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
+//            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
+            //TODO:Dao修正後上記3メソッドをコメントアウト
+            $selectMenuBunruiKeyKubun = 2;
+            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(0, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
+            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
             $selectMenuCategory1 = "";
             foreach ($selectMenuCategoryByMenuCode1 as $value) {
                 $selectMenuCategory1 .= $value . "\n";
@@ -297,14 +297,16 @@ class Tmf301Controller extends BaseAspitMasterController
             // メニュー分類1・2の選択項目名称取得
             $menuCategoryName_1 = $requestData['menuCategoryName1'] ?? $selectMenuCategory1;
             $menuCategoryName_2 = $requestData['menuCategoryName2'] ?? $selectMenuCategory2;
-
+            //分類設定区分を名称で取得
+            $menuData += [
+                '分類設定区分名称' => $selectMenuBunruiKeyKubun = 1 ? "業態" : "共通",
+            ];
 
             switch ($requestData['mode']) {
                 case 'showRefer':
                 case 'confirmUpdate':
                 case 'confirmDelete':
-                    //TODO: 後で消すメモ：Daoでフラグを作ってもらう。M_ﾒﾆｭｰにレコードがある場合[true]、ない場合[false]
-                    if ($menuData['menuDataFlg']) {
+                    if ($dao->selectExistMenuMaster($requestData)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                     } else {
@@ -313,11 +315,9 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
                 case 'confirmCopy':
                 case 'confirmInsert':
-                    if ($menuData['menuDataFlg']) {
+                    if ($dao->selectExistMenuMaster($requestData)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
-                        //TODO: $menuDataにダミー値が入っているので今は全部ＯＫ
-                        //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
-                        $resultCode = CODE_SUCCESSFUL;
+                        $resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
                     }
@@ -332,6 +332,7 @@ class Tmf301Controller extends BaseAspitMasterController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
         }
     }
 
