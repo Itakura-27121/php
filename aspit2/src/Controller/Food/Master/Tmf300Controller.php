@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -229,7 +230,15 @@ class Tmf300Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            $dao = new MKigyoDao($this);
+            try {
+                //締日取得
+                $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
+                //締日から起点日取得
+                $this->baseDate = $dao->getGetsudoDateByDate('today', $kigyoData['締日'])['from'];
+            } catch (AspitException $e) {
+                $this->baseDate = '';
+            }
         }
         return $this->baseDate;
     }

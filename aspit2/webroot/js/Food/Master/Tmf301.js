@@ -985,7 +985,7 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
         return false;
     }
-    if (!aspit.validateNumeric($genkaOld, "原価", 6, 0)) {
+    if (!aspit.validateNumeric($genkaOld, "原価", 6, 0, 0)) {
         return false;
     }
     // 原価率：半角数字・1桁・必須
@@ -1042,7 +1042,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNotEmpty($genkaNew, "原価")) {
                 return false;
             }
-            if (!aspit.validateNumeric($genkaNew, "原価", 6, 0)) {
+            if (!aspit.validateNumeric($genkaNew, "原価", 6, 0, 0)) {
                 return false;
             }
             // 原価率：半角数字・1桁・必須
