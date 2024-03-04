@@ -275,7 +275,15 @@ class Tmf301Controller extends BaseAspitMasterController
 
         try {
             //M_メニューのデータ取得
-            $menuData = $dao->selectMenuMaster($requestData);
+            try {
+                //$menuData = $dao->selectMenuData($requestData);
+                //TODO: 確認画面表示時対応後↑を有効にして下を消す
+                $menuData = $dao->selectMenuMaster($requestData);
+            } catch (AspitNoRecordException $e) {
+                //指定されたメニューが存在しない
+                $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
+                $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $requestData['menuCode']));
+            }
 
             //[M_メニュー分類].[Key区分]取得
             //$selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
@@ -284,7 +292,7 @@ class Tmf301Controller extends BaseAspitMasterController
 //            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
             //TODO:Dao修正後上記3メソッドをコメントアウト
             $selectMenuBunruiKeyKubun = 2;
-            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(0, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
+            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
             $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
             $selectMenuCategory1 = "";
             foreach ($selectMenuCategoryByMenuCode1 as $value) {
@@ -335,7 +343,6 @@ class Tmf301Controller extends BaseAspitMasterController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        } catch (AspitNoRecordException $e) {
         }
     }
 

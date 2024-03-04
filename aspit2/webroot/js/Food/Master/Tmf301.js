@@ -970,7 +970,7 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNumeric($hacchuLeadTimeOld, "発注リードタイム", 1)) {
         return false;
     }
-    // 売価：半角数字・1桁・必須
+    // 売価：半角変換・必須・数値(整数6桁、最小値0、最大値999.99)
     const $baikaOld = $("#baikaOld");
     aspit.modifyZenkakuToHankaku($baikaOld);
     if (!aspit.validateNotEmpty($baikaOld, "売価")) {
@@ -979,7 +979,7 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNumeric($baikaOld, "売価", 6, 0, 0, 999999)) {
         return false;
     }
-    // 原価：半角数字・8桁・必須
+    // 原価：半角変換・必須・数値(整数6桁、最小値0)
     const $genkaOld = $("#genkaOld");
     aspit.modifyZenkakuToHankaku($genkaOld);
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
@@ -988,7 +988,7 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNumeric($genkaOld, "原価", 6, 0, 0)) {
         return false;
     }
-    // 原価率：半角数字・(整数3桁,小数2桁)・必須
+    // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
     const $genkaRateOld = $("#genkaRateOld");
     aspit.modifyZenkakuToHankaku($genkaRateOld);
     if (!aspit.validateNotEmpty($genkaRateOld, "原価率")) {
@@ -1029,7 +1029,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNumeric($hacchuLeadTimeNew, "発注リードタイム", 1)) {
                 return false;
             }
-            // 売価：半角数字・1桁・必須
+            // 売価：半角変換・必須・数値(整数6桁、最小値0、最大値999.99)
             aspit.modifyZenkakuToHankaku($baikaNew);
             if (!aspit.validateNotEmpty($baikaNew, "売価")) {
                 return false;
@@ -1037,7 +1037,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNumeric($baikaNew, "売価", 6, 0, 0, 999999)) {
                 return false;
             }
-            // 原価：半角数字・8桁・必須
+            // 原価：半角変換・必須・数値(整数6桁、最小値0)
             aspit.modifyZenkakuToHankaku($genkaNew);
             if (!aspit.validateNotEmpty($genkaNew, "原価")) {
                 return false;
@@ -1045,7 +1045,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNumeric($genkaNew, "原価", 6, 0, 0)) {
                 return false;
             }
-            // 原価率：半角数字・(整数3桁,小数2桁)・必須
+            // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
             aspit.modifyZenkakuToHankaku($genkaRateNew);
             if (!aspit.validateNotEmpty($genkaRateNew, "原価率")) {
                 return false;
