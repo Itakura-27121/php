@@ -250,7 +250,7 @@ function afOnloadOnce() { // jshint ignore:line
     const gyotaiCriteriaFactory = function () {
         return {};
     };
-    dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "", false, []);
+    dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
         return {};
@@ -266,7 +266,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
     //業態検索レイヤ
-    aspit.addSearchLayer("gyotai", "#gyotai", 1, "#gyotai", "code", "name", gyotaiCriteriaFactory);
+    aspit.addSearchLayer("gyotai", "#gyotai", 1, "#gyotaiCode", "code", "name", gyotaiCriteriaFactory);
 
 
     /*--------------------
@@ -821,8 +821,14 @@ function asOnClick_loadConfirm() {
 
     //入力検索条件を検証する
     if (mode !== "") {
-        if (!afValidate_loadConfirm()) {
-            return;
+        switch (nextMode) {
+            case "confirmDelete":
+                break;
+            default:
+                if (!afValidate_loadConfirm()) {
+                    return;
+                }
+                break;
         }
     }
 
@@ -889,6 +895,9 @@ function asOnClick_loadConfirm() {
         case "confirmUpdate":  //更新画面→参照画面
         case "confirmCopy":    //複写画面→参照画面
             xForm = editableForm;
+            break;
+        case "confirmDelete":   //参照画面→削除確認画面
+            xForm = confirmForm;
             break;
         default:               //その他
             xForm = null;
