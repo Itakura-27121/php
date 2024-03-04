@@ -89,6 +89,28 @@ class Tmf301Dao extends BaseAspitFoodDao
     //region メニューデータ取得メソッド（[ﾒﾆｭｰCD]に紐づく参照処理）
 
     /**
+     * メニューデータ取得処理
+     *
+     * 登録・更新確認時はリクエストデータを、それ以外の時はデータベースから取得したデータを戻す
+     *
+     * @param array $requestData
+     * @return array メニューデータ
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    public function selectMenuData(array $requestData): array
+    {
+        switch ($requestData['mode']) {
+            case 'confirmUpdate':
+            case 'confirmCopy':
+            case 'confirmInsert':
+                return $this->getMenuDataByRequestData($requestData);
+            default:
+                return $this->selectMenuMaster($requestData);
+        }
+    }
+
+    /**
      * メニューマスタのデータを取得する
      *
      * @param array $criteria 取得条件
@@ -96,10 +118,11 @@ class Tmf301Dao extends BaseAspitFoodDao
      *                        'gyotaiCode' => '業態CD'
      *                        'menuCode'   => 'メニューCD'
      *                        ]
+     * @return array メニューデータ
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
-    public function selectMenuMaster(array $criteria): array
+    private function selectMenuMaster(array $criteria): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -143,6 +166,46 @@ SQL;
 
         //１行の全項目取得
         return $stmt->selectFirstRow();
+    }
+
+    /**
+     * 確認画面表示用データ返却処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array メニューデータ
+     */
+    private function getMenuDataByRequestData(array $requestData): array
+    {
+        // デフォルト値をマージ
+        $requestData += [
+            '企業CD'         => 0,
+            '業態CD'         => 0,
+            'ﾒﾆｭｰ部門CD'     => null,
+            'ﾒﾆｭｰCD'         => '',
+            'ﾒﾆｭｰ名称'       => null,
+            '売価'           => null,
+            '原価'           => null,
+            '原価率'         => null,
+            '発注ﾘｰﾄﾞﾀｲﾑ'    => null,
+            'ABC区分'        => null,
+            '消費税区分'     => null,
+            '消費税率区分'   => null,
+            '終了日'         => null,
+            '予約日'         => null,
+            '新予約日'       => null,
+            '新ﾒﾆｭｰ部門CD'   => null,
+            '新ﾒﾆｭｰ名称'     => null,
+            '新売価'         => null,
+            '新原価'         => null,
+            '新原価率'       => null,
+            '新発注ﾘｰﾄﾞﾀｲﾑ'  => null,
+            '新ABC区分'      => null,
+            '新消費税区分'   => null,
+            '新消費税率区分' => null,
+            '販売チャネルCD' => null,
+            '包材代'         => null,
+        ];
+        return $requestData;
     }
 
     /**
