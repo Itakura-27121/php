@@ -9,79 +9,88 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $menuBunruiList
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 ?>
 
-<div id="layerContainer_loadLayerInsert" class="base-color-border">
+<div id="layerContainer_loadLayerSetMenuBunrui" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerInsert）</div>
+        <div class="title-main">メニュー分類選択レイヤー</div>
         <div>
-            <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
+            <div id="actionCloseLayer_loadLayerSetMenuBunrui" class="layer-closer-1 layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerInsert" class="display-none">
+    <div id="messageContainer_loadLayerSetMenuBunrui" class="display-none">
         <div class="flexbox-center">
-            <span id="messageText_loadLayerInsert" class="notice-message"></span>
+            <span id="messageText_loadLayerSetMenuBunrui" class="notice-message"></span>
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerInsert">
-            <table id="criteriaTable_loadLayerInsert" class="criteria-table">
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerSetMenuBunrui', 'type' => 'post']); ?>
+        <div id="buttonAreaContainer_loadLayerSetMenuBunrui">
+            <div id="buttonArea_loadLayerSetMenuBunrui">
+                <div id="loadLayerSetMenuBunrui_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
+                <div id="loadLayerSetMenuBunrui_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
+            </div>
+        </div>
+        <div id="detailArea_loadLayerSetMenuBunrui">
+            <table id="criteriaTable_loadLayerSetMenuBunrui" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="menu-bunrui-check">選択</td>
+                    <td class="bunrui-code">分類コード</td>
+                    <td class="bunrui-name">分類名称</td>
+                </tr>
+                </thead>
                 <tbody>
-                <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerInsert', 'class' => 'numeric-8']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerInsert', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerInsert', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerInsert', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerInsert', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
+                <?php
+                $groupList = array_reduce($menuBunruiList, function (array $carry, array $row) {
+                    if (!array_key_exists($row['menuBunrui'], $carry)) {
+                        $carry[$row['menuBunrui']] = [];
+                    }
+                    $carry[$row['menuBunrui']][] = $row;
+                    return $carry;
+                }, []);
+                ?>
+                <?php foreach ($groupList as $groupRow): ?>
+                    <tr>
+                        <td class="menu-bunrui"><?= h($groupRow[0]['menuBunrui']); ?></td>
+                        <?php foreach (range(1, 3) as $idx): ?>
+                            <td class="blank"></td>
+                        <?php endforeach; ?>
+                    </tr>
+                    <?php foreach ($groupRow as $row): ?>
+                        <tr>
+                            <td>
+                                <?= $this->AspitFood->checkbox('menuBunruiCheck_' . $row, ['checked' => $row['menuBunruiCheck'],]); ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <?= h($row['bunruiCode']) ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <?= h($row['bunruiName']) ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert">
-                    登録
+                <div class="text-button command-important command-button" id="actionInsert_loadLayerSetMenuBunrui">
+                    更新
                 </div>
             </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
-<input type="hidden" id="resultCode_loadLayerInsert" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadLayerSetMenuBunrui" value="<?= h($resultCode) ?>"/>

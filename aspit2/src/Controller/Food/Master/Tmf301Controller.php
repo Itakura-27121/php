@@ -566,12 +566,12 @@ class Tmf301Controller extends BaseAspitMasterController
 
         try {
 
-            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー分類]のレコードを取得');
+            $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
             // TODO:画面で選択済みのメニュー分類1・2取得
 //            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
             // TODO:Dao製造後消す：ダミー値
-            $settingList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
-            if ($settingList) {
+            $menuBunruiList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
+            if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -582,7 +582,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'menuBunruiList'));
     }
 
     /**
@@ -636,12 +636,13 @@ class Tmf301Controller extends BaseAspitMasterController
             try {
                 //締日取得
                 $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
-                $this->baseDate = $dao->getGetsudoDateByDate('today', $kigyoData['締日']);
+                //締日から起点日取得
+                $this->baseDate = $dao->getGetsudoDateByDate('today', $kigyoData['締日'])['from'];
             } catch (AspitException $e) {
                 $this->baseDate = '';
             }
         }
-        return $this->baseDate["from"];
+        return $this->baseDate;
     }
 
     //endregion
