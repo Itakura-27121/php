@@ -118,9 +118,6 @@ class Tmf301Controller extends BaseAspitMasterController
                 'mode'       => '',
                 'menuCode'   => '',
                 'gyotaiCode' => '',
-                'fcmode'     => $this->getFCMode(),
-                'tenpoKubun' => $this->getTenpoKubun(),
-                'baseDate'   => $this->getBaseDate(),
             ];
             $dao = new Tmf301Dao($this);
 
@@ -132,14 +129,20 @@ class Tmf301Controller extends BaseAspitMasterController
             }
 
             //・必須マスタ存在チェック
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
+                'gyotaiCode' => $requestData['gyotaiCode'],
+            ];
             //M_業態
-            if (!$dao->selectExistGyotai($requestData)) {
+            if (!$dao->selectExistGyotai($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '業態'));
                 return;
             }
             //M_メニュー部門
-//            if (!$dao->selectExistMenuBumon($requestData)) {
+//            if (!$dao->selectExistMenuBumon($criteria)) {
 //                $this->viewBuilder()->setTemplate('error');
 //                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
 //                return;
