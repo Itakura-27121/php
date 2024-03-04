@@ -257,9 +257,15 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         $aspitSession = $this->getAspitSession();
         switch ($aspitSession->workUserType()) {
             case UserType::HONBU:
-            case UserType::TENPO:
             case UserType::SVR:
                 //OK（Rev 24.2.29に実装）
+                break;
+            case UserType::TENPO:
+                //OK（Rev 24.2.29に実装）
+                if ($criteria['fcmode'] == FcMode::NORMAL) {
+                    $criteria['kigyoCode'] = $this->getAspitSession()->workComCode();
+                    $criteria['tenpoCode'] = $this->getAspitSession()->workBrcCode();
+                }
                 break;
             default:
                 //他（仕入先・管理者・メーカー）はサポート無し
@@ -276,70 +282,62 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
 
+            //業態メニュー部門を参照するSQL
             $sqlGyotai = <<<SQL
-SELECT [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
-      ,[M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称]
-      ,[M_ﾒﾆｭｰ部門].[企業CD]
+SELECT [企業CD]
+      ,[ﾒﾆｭｰ部門CD]
+      ,[ﾒﾆｭｰ部門名称]
   FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
  WHERE EXISTS
       (SELECT *
          FROM [M_店舗] WITH(NOLOCK)
         WHERE [M_店舗].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
           AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
-          AND '追加条件'
-      )
-SQL;
-
-            if ($criteria['fcmode'] == FcMode::NORMAL &&
-                $this->getAspitSession()->workUserType() == UserType::TENPO) {
-
-                $addWhereCriteria = '
-          AND [M_店舗].[企業CD] = :kigyoCode_1
-          AND [M_店舗].[店舗CD] = :tenpoCode_1';
-                $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-                $parameterInfoList->addIntValue('tenpoCode_1', $this->getAspitSession()->workBrcCode());
-            } else {
-
-                $addWhereCriteria = '
           AND EXISTS
-             (SELECT * FROM (SELECT 1 AS 企業CD, 1 AS 店舗CD
-                            ) AS WK_店舗
-                           WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
-                             AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
-             )';
+             (SELECT * FROM (SELECT 1 AS 企業CD, 1 AS 店舗CD) AS WK_店舗
+               WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
+                 AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
+             )
+          AND [M_店舗].[企業CD] = :kigyoCode_1
+          AND [M_店舗].[店舗CD] = :tenpoCode_1
+      )
+  AND [業態CD]       = :gyotaiCode_1
+  AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1
+SQL;
+            $search = 'SELECT 1 AS 企業CD, 1 AS 店舗CD';
+            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
 
-                //企業・店舗の指定チェック
-                if ($criteria['kigyoCode']) {
-                    $search = 'WK_店舗.企業CD = [M_店舗].[企業CD]';
-                    $replace = 'WK_店舗.企業CD = :kigyoCode_2';
-                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
-                    $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyoCode']);
-                }
-                if ($criteria['tenpoCode']) {
-                    $search = 'WK_店舗.店舗CD = [M_店舗].[店舗CD]';
-                    $replace = 'WK_店舗.店舗CD = :tenpoCode_2';
-                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
-                    $parameterInfoList->addIntValue('tenpoCode_2', $criteria['tenpoCode']);
-                }
-
-                $addWhereCriteria =
-                    str_replace("SELECT 1 AS 企業CD, 1 AS 店舗CD",
-                        $this->getSelectedTenpoSubQuery_kigyo(
-                            $criteria['fcmode'],
-                            $criteria['tenpoKubun'],
-                            $criteria['baseDate'],
-                            'prefix_01'),
-                        $addWhereCriteria);
+            //企業CD
+            if ($criteria['kigyoCode']) {
+                $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyoCode']);
+            } else {
+                $sqlGyotai = str_replace('AND [M_店舗].[企業CD] = :kigyoCode_1', '', $sqlGyotai);
             }
 
-            $sqlGyotai = str_replace("AND '追加条件'", $addWhereCriteria, $sqlGyotai);
+            //店舗CD
+            if ($criteria['tenpoCode']) {
+                $parameterInfoList->addIntValue('tenpoCode_1', $criteria['tenpoCode']);
+            } else {
+                $sqlGyotai = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_1', '', $sqlGyotai);
+            }
 
-            if ($criteria['gyotaiCode'] != 0) {
-                $sqlGyotai .= '   AND [M_ﾒﾆｭｰ部門].[業態CD] = :gyotaiCode_1';
+            //業態CD
+            if ($criteria['gyotaiCode']) {
                 $parameterInfoList->addIntValue('gyotaiCode_1', $criteria['gyotaiCode']);
+            } else {
+                $sqlGyotai = str_replace('AND [業態CD]       = :gyotaiCode_1', '', $sqlGyotai);
             }
 
-            if ($criteria['bumonCode'] != 0) {
+            //ﾒﾆｭｰｸﾞﾙｰﾌﾟCD
+            if ($criteria['menuGroupCode']) {
+                $parameterInfoList->addIntValue('menuGroupCode_1', $criteria['menuGroupCode']);
+            } else {
+                $sqlGyotai = str_replace('AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1', '', $sqlGyotai);
+            }
+
+            //部門CD
+            if ($criteria['bumonCode']) {
                 $sqlGyotai .= '
    AND EXISTS
       (SELECT *
@@ -347,14 +345,9 @@ SQL;
         WHERE [M_部門別売上設定].[企業CD]     = [M_ﾒﾆｭｰ部門].[企業CD]
           AND [M_部門別売上設定].[業態CD]     = [M_ﾒﾆｭｰ部門].[業態CD]
           AND [M_部門別売上設定].[ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
-          AND [M_部門別売上設定].[部門CD]     = :bumonCode
+          AND [M_部門別売上設定].[部門CD]     = :bumonCode_1
       )';
-                $parameterInfoList->addIntValue('bumonCode', $criteria['bumonCode']);
-            }
-
-            if ($criteria['menuGroupCode'] != 0) {
-                $sqlGyotai .= '   AND [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1';
-                $parameterInfoList->addIntValue('menuGroupCode_1', $criteria['menuGroupCode']);
+                $parameterInfoList->addIntValue('bumonCode_1', $criteria['bumonCode']);
             }
 
             $sqlList[] = $sqlGyotai;
@@ -363,71 +356,44 @@ SQL;
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_TENPO) {
 
+            //店舗メニュー部門を参照するSQL
             $sqlTenpo = <<<SQL
-SELECT [M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
-      ,[M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称]
-      ,[M_店舗ﾒﾆｭｰ部門].[企業CD]
+SELECT [企業CD]
+      ,[ﾒﾆｭｰ部門CD]
+      ,[ﾒﾆｭｰ部門名称]
   FROM [M_店舗ﾒﾆｭｰ部門] WITH(NOLOCK)
-
-SQL;
-
-            if ($criteria['fcmode'] == FcMode::NORMAL &&
-                $this->getAspitSession()->workUserType() == UserType::TENPO) {
-
-                $sqlTenpo .= '
- WHERE [M_店舗ﾒﾆｭｰ部門].[企業CD] = :kigyoCode_3
-   AND [M_店舗ﾒﾆｭｰ部門].[店舗CD] = :tenpoCode_3';
-                $parameterInfoList->addIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
-                $parameterInfoList->addIntValue('tenpoCode_3', $this->getAspitSession()->workBrcCode());
-            } else {
-
-                $addWhereCriteria = '
  WHERE EXISTS
-      (SELECT * FROM (SELECT 2 AS 企業CD, 2 AS 店舗CD
-                     ) AS WK_店舗
-                    WHERE WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]
-                      AND WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]
-      )';
+      (SELECT * FROM (SELECT 2 AS 企業CD, 2 AS 店舗CD) AS WK_店舗
+        WHERE WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]
+          AND WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]
+      )
+  AND [企業CD]       = :kigyoCode_2
+  AND [店舗CD]       = :tenpoCode_2
+  AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_2
+SQL;
+            $search = 'SELECT 2 AS 企業CD, 2 AS 店舗CD';
+            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            $sqlTenpo = str_replace($search, $replace, $sqlTenpo);
 
-                //企業・店舗の指定チェック
-                if ($criteria['kigyoCode']) {
-                    $search = 'WK_店舗.企業CD = [M_店舗ﾒﾆｭｰ部門].[企業CD]';
-                    $replace = 'WK_店舗.企業CD = :kigyoCode_4';
-                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
-                    $parameterInfoList->addIntValue('kigyoCode_4', $criteria['kigyoCode']);
-                }
-                if ($criteria['tenpoCode']) {
-                    $search = 'WK_店舗.店舗CD = [M_店舗ﾒﾆｭｰ部門].[店舗CD]';
-                    $replace = 'WK_店舗.店舗CD = :tenpoCode_4';
-                    $addWhereCriteria = str_replace($search, $replace, $addWhereCriteria);
-                    $parameterInfoList->addIntValue('tenpoCode_4', $criteria['tenpoCode']);
-                }
-
-                $sqlTenpo .=
-                    str_replace("SELECT 2 AS 企業CD, 2 AS 店舗CD",
-                        $this->getSelectedTenpoSubQuery_kigyo(
-                            $criteria['fcmode'],
-                            $criteria['tenpoKubun'],
-                            $criteria['baseDate'],
-                            'prefix_02'),
-                        $addWhereCriteria);
+            //企業CD
+            if ($criteria['kigyoCode']) {
+                $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyoCode']);
+            } else {
+                $sqlTenpo = str_replace('AND [企業CD]       = :kigyoCode_2', '', $sqlTenpo);
             }
 
-            if ($criteria['gyotaiCode'] != 0) {
-                $sqlTenpo .= '
-   AND EXISTS
-      (SELECT *
-         FROM [M_店舗] WITH(NOLOCK)
-        WHERE [M_店舗].[企業CD] = [M_店舗ﾒﾆｭｰ部門].[企業CD]
-          AND [M_店舗].[店舗CD] = [M_店舗ﾒﾆｭｰ部門].[店舗CD]
-          AND [M_店舗].[業態CD] = :gyotaiCode_2
-      )';
-                $parameterInfoList->addIntValue('gyotaiCode_2', $criteria['gyotaiCode']);
+            //店舗CD
+            if ($criteria['tenpoCode']) {
+                $parameterInfoList->addIntValue('tenpoCode_2', $criteria['tenpoCode']);
+            } else {
+                $sqlTenpo = str_replace('AND [店舗CD]       = :tenpoCode_2', '', $sqlTenpo);
             }
 
-            if ($criteria['menuGroupCode'] != 0) {
-                $sqlTenpo .= '   AND [M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_2';
+            //ﾒﾆｭｰｸﾞﾙｰﾌﾟCD
+            if ($criteria['menuGroupCode']) {
                 $parameterInfoList->addIntValue('menuGroupCode_2', $criteria['menuGroupCode']);
+            } else {
+                $sqlTenpo = str_replace('AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_2', '', $sqlTenpo);
             }
 
             $sqlList[] = $sqlTenpo;
@@ -441,16 +407,13 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
 
-        if (!($criteria['fcmode'] == FcMode::NORMAL &&
-            $this->getAspitSession()->workUserType() == UserType::TENPO)) {
-            if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
-                $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
-                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
-            }
-            if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
-                $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_TENPO) {
-                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
-            }
+        if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
+            $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+        }
+        if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
+            $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_TENPO) {
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
         }
         return $stmt;
     }
