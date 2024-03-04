@@ -137,7 +137,7 @@ function afOnloadOnce() { // jshint ignore:line
     //企業セレクト
     const kigyoCriteriaFactory = () => {
         return {
-            "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
+            "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0, "kigyoTenpo": $("#eigyosho").val() === "9999" ? 1 : 5
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -147,7 +147,11 @@ function afOnloadOnce() { // jshint ignore:line
     const tenpoCriteriaFactory = () => {
         const $kigyo = $("#kigyo");
         return {
-            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
+            "kigyoCode": $kigyo.val(),
+            "fixOnly": ($kigyo.val() === "0"),
+            "eigyoshoCode": $("#eigyosho").val(),
+            "isChoai": isChoai ? 1 : 0,
+            "kigyoTenpo": $("#eigyosho").val() === "9999" ? 1 : 5
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{

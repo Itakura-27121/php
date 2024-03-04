@@ -201,7 +201,7 @@ class Tmfm70Controller extends BaseAspitMasterController
             'createDateTime' => '',
             'baseDate'       => $this->getBaseDate(),
             'tenpoKubun'     => $this->getTenpoKubun(),
-            'kigyoTenpo'     => $this->getKigyoTenpo(),
+            'kigyoTenpo'     => $requestData['eigyosho'] === "9999" ? KigyoTenpoSelection::KIGYO_SHIIRESAKI : KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI,
             'kigyo'          => '',
             'checkKigyo'     => '',
             'updateFlg'      => '',
@@ -322,6 +322,7 @@ class Tmfm70Controller extends BaseAspitMasterController
     public function getKigyoTenpo(): string
     {
         return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI;
+
     }
 
     /**
