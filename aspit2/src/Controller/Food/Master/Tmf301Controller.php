@@ -450,7 +450,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 //L_原価更新ログFへの登録
                 //処理IDを取得
                 return $dao->insertGenkaUpdateLog($createDateTime);
-            });
+            }, $dao->getConnectionNo());
             //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . 'TWP320.exe ';
             $command .= ' "CalculationGenka_GyotaiMenu"'; //起動引数
@@ -488,13 +488,13 @@ class Tmf301Controller extends BaseAspitMasterController
     }
 
     /**
-     * 更新待ち合わせ処理。
+     * Twp320.exe更新待ち合わせ処理。
      *
      * URL:/ASPIT_BASE/food/juchu/tmf301/waitTwp320 で呼ばれる。
      */
     public function waitTwp320()
     {
-        $this->logger->operation('更新待ち合わせ処理');
+        $this->logger->operation('Twp320.exe更新待ち合わせ処理');
         $this->logger->debug('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -551,6 +551,41 @@ class Tmf301Controller extends BaseAspitMasterController
     }
 
     /**
+     * メニュー分類選択レイヤーHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tmf301/loadLayerSetMenuBunrui で呼ばれる。
+     */
+    public function loadLayerSetMenuBunrui()
+    {
+        $this->logger->operation('メニュー分類選択レイヤーHTML読み込み処理');
+        $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmf301Dao($this);
+
+        try {
+
+            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー分類]のレコードを取得');
+            // TODO:画面で選択済みのメニュー分類1・2取得
+//            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
+            // TODO:Dao製造後消す：ダミー値
+            $settingList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
+            if ($settingList) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
+            }
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $this->logger->error('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'settingList'));
+    }
+
+    /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
      * @param Event $event The beforeRender event.
@@ -597,7 +632,6 @@ class Tmf301Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
             $dao = new MKigyoDao($this);
             try {
                 //締日取得
@@ -607,7 +641,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $this->baseDate = '';
             }
         }
-        return $this->baseDate;
+        return $this->baseDate["from"];
     }
 
     //endregion
