@@ -161,22 +161,24 @@ SQL;
         $sql = <<<SQL
 SELECT *
   FROM [M_ﾒﾆｭｰ分類選択]
- WHERE [企業CD]  = :kigyoCode
-   AND [ﾒﾆｭｰCD]  = :menuCode
+ WHERE [企業CD]  = :kigyoCode_1
+   AND [ﾒﾆｭｰCD]  = :menuCode_1
    AND [Key区分] = 2
    AND NOT EXISTS
       (SELECT *
          FROM [M_ﾒﾆｭｰ分類選択]
-        WHERE [企業CD]  = :kigyoCode
-          AND [ﾒﾆｭｰCD]  = :menuCode
+        WHERE [企業CD]  = :kigyoCode_2
+          AND [ﾒﾆｭｰCD]  = :menuCode_2
           AND [Key区分] = 0
       )
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('menuCode_1', $menuCode);
+        $stmt->bindStrValue('menuCode_2', $menuCode);
 
         if ($stmt->selectExistData()) {
             return 2;
