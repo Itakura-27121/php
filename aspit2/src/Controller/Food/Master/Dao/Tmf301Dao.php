@@ -113,16 +113,13 @@ class Tmf301Dao extends BaseAspitFoodDao
     /**
      * メニューマスタのデータを取得する
      *
-     * @param array $criteria 取得条件
-     *                        [
-     *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'   => 'メニューCD'
-     *                        ]
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
      * @return array メニューデータ
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
-    private function selectMenuMaster(array $criteria): array
+    private function selectMenuMaster(string $gyotaiCode, string $menuCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -161,8 +158,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
-        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
 
         //１行の全項目取得
         return $stmt->selectFirstRow();
@@ -357,15 +354,12 @@ SQL;
     /**
      * 指定メニューの存在チェック処理
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'   => 'メニューCD'
-     *                        ]
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
      * @return bool 対象のメニューが存在する場合：True
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMenuMaster(array $criteria): bool
+    public function selectExistMenuMaster(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -379,8 +373,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
-        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
 
         return $stmt->selectExistData();
     }
@@ -737,14 +731,11 @@ SQL;
     /**
      * 指定メニューのレシピ存在チェック処理
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'   => 'メニューCD'
-     *                        ]
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistRecipeMasterByMenu(array $criteria): bool
+    public function selectExistRecipeMasterByMenu(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -759,8 +750,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
-        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
 
         //１行の全項目取得
         return $stmt->selectExistData();
@@ -769,14 +760,11 @@ SQL;
     /**
      * 指定メニューの調理工程表存在チェック処理
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'gyotaiCode' => '業態CD'
-     *                        'menuCode'   => 'メニューCD'
-     *                        ]
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCookingProcessChartByMenu(array $criteria): bool
+    public function selectExistCookingProcessChartByMenu(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -790,8 +778,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
-        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
 
         //１行の全項目取得
         return $stmt->selectExistData();
