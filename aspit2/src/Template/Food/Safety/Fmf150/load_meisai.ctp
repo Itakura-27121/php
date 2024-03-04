@@ -27,6 +27,8 @@ function numberFormat(?string $value, int $decimals): string
 {
     if ($value === '' || $value === null) {
         return '';
+    } else if (!preg_match('/^\d+\.?\d*|\.\d+$/', $value)) {
+        return $value;
     } else {
         return number_format_trim_zero($value, $decimals);
     }
@@ -135,17 +137,17 @@ function numberFormat(?string $value, int $decimals): string
                         <?php endif; ?>
                     </td>
                     <td class="table-cell-left"><?= h($row['調理単位']) ?></td>
-                    <td class="table-cell-left"><?= h($row['カロリー_表示']) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['カロリー_表示'], 0)) ?></td>
                     <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories numeric-10', 'val' => numberFormat($row['カロリー_計算'], 3)]); ?></td>
-                    <td class="table-cell-left"><?= h($row['たんぱく質_表示']) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['たんぱく質_表示'], 3)) ?></td>
                     <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'class' => 'protein numeric-10', 'val' => numberFormat($row['たんぱく質_計算'], 3)]); ?></td>
-                    <td class="table-cell-left"><?= h($row['脂質_表示']) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['脂質_表示'], 3)) ?></td>
                     <td><?= $this->AspitFood->text('lipid_' . $key, 10, ['id' => 'lipid_' . $key, 'class' => 'lipid numeric-10', 'val' => numberFormat($row['脂質_計算'], 3)]); ?></td>
-                    <td class="table-cell-left"><?= h($row['炭水化物_表示']) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['炭水化物_表示'], 3)) ?></td>
                     <td><?= $this->AspitFood->text('carbohydrates_' . $key, 10, ['id' => 'carbohydrates_' . $key, 'class' => 'carbohydrates numeric-10', 'val' => numberFormat($row['炭水化物_計算'], 3)]); ?></td>
-                    <td class="table-cell-left"><?= h($row['ナトリウム_表示']) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['ナトリウム_表示'], 3)) ?></td>
                     <td><?= $this->AspitFood->text('sodium_' . $key, 10, ['id' => 'sodium_' . $key, 'class' => 'sodium numeric-10', 'val' => numberFormat($row['ナトリウム_計算'], 3)]); ?></td>
-                    <td class="table-cell-left"><?= h($row['食塩相当量_表示']) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['食塩相当量_表示'], 1)) ?></td>
                     <td><?= $this->AspitFood->text('saltEquivalent_' . $key, 10, ['id' => 'saltEquivalent_' . $key, 'class' => 'saltEquivalent numeric-10', 'val' => numberFormat($row['食塩相当量_計算'], 3)]); ?></td>
                     <?= $this->AspitFood->hidden('kigyoShokuzaiCode_' . $key, ['id' => 'kigyoShokuzaiCode_' . $key, 'val' => $row['企業食材CD']]); ?>
                     <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['id' => 'shiiresakiShokuzaiCode_' . $key, 'val' => $row['業者食材CD']]); ?>
