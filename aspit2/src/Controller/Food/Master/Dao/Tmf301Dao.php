@@ -106,7 +106,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'confirmInsert':
                 return $this->getMenuDataByRequestData($requestData);
             default:
-                return $this->selectMenuMaster($requestData);
+                return $this->selectMenuMaster($requestData['業態CD'], $requestData['ﾒﾆｭｰCD']);
         }
     }
 
@@ -123,36 +123,36 @@ class Tmf301Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT メニュー.[企業CD]
-      ,メニュー.[業態CD]
-      ,メニュー.[ﾒﾆｭｰ部門CD]
-      ,メニュー.[ﾒﾆｭｰCD]
-      ,メニュー.[ﾒﾆｭｰ名称]
-      ,メニュー.[売価]
-      ,メニュー.[原価]
-      ,メニュー.[原価率]
-      ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
-      ,メニュー.[ABC区分]
-      ,メニュー.[消費税区分]
-      ,メニュー.[消費税率区分]
-      ,メニュー.[終了日]
-      ,メニュー.[予約日]
-      ,メニュー.[新予約日]
-      ,メニュー.[新ﾒﾆｭｰ部門CD]
-      ,メニュー.[新ﾒﾆｭｰ名称]
-      ,メニュー.[新売価]
-      ,メニュー.[新原価]
-      ,メニュー.[新原価率]
-      ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
-      ,メニュー.[新ABC区分]
-      ,メニュー.[新消費税区分]
-      ,メニュー.[新消費税率区分]
-      ,メニュー.[販売チャネルCD]
-      ,メニュー.[包材代]
-  FROM VM_ﾒﾆｭｰ_項目追加 AS メニュー
- WHERE メニュー.[企業CD] = :kigyoCode
-   AND メニュー.[業態CD] = :gyotaiCode
-   AND メニュー.[ﾒﾆｭｰCD] = :menuCode
+SELECT [企業CD] AS kigyoCode
+      ,[業態CD] AS gyotaiCode
+      ,[ﾒﾆｭｰ部門CD] AS menuBumonCode
+      ,[ﾒﾆｭｰCD] AS menuCode
+      ,[ﾒﾆｭｰ名称] AS menuNameOld
+      ,[売価] AS baikaOld
+      ,[原価] AS genkaOld
+      ,[原価率] AS genkaRateOld
+      ,[発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeOld
+      ,[ABC区分] AS abcKubunOld
+      ,[消費税区分] AS taxKubunOld
+      ,[消費税率区分] AS taxRateKubunOld
+      ,[終了日] AS endDate
+      ,[予約日] AS reserveDateOld
+      ,[新予約日] AS reserveDateNew
+      ,[新ﾒﾆｭｰ部門CD] AS menuBumonCodeNew
+      ,[新ﾒﾆｭｰ名称] AS menuNameNew
+      ,[新売価] AS baikaNew
+      ,[新原価] AS genkaNew
+      ,[新原価率] AS genkaRateNew
+      ,[新発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeNew
+      ,[新ABC区分] AS abcKubunNew
+      ,[新消費税区分] AS taxKubunNew
+      ,[新消費税率区分] AS taxRateKubunNew
+      ,[販売チャネルCD] AS saleChannel
+      ,[包材代] AS packingMaterialFee
+  FROM [VM_ﾒﾆｭｰ_項目追加]
+ WHERE [VM_ﾒﾆｭｰ_項目追加].[企業CD] = :kigyoCode
+   AND [VM_ﾒﾆｭｰ_項目追加].[業態CD] = :gyotaiCode
+   AND [VM_ﾒﾆｭｰ_項目追加].[ﾒﾆｭｰCD] = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -175,32 +175,32 @@ SQL;
     {
         // デフォルト値をマージ
         $requestData += [
-            '企業CD'         => 0,
-            '業態CD'         => 0,
-            'ﾒﾆｭｰ部門CD'     => null,
-            'ﾒﾆｭｰCD'         => '',
-            'ﾒﾆｭｰ名称'       => null,
-            '売価'           => null,
-            '原価'           => null,
-            '原価率'         => null,
-            '発注ﾘｰﾄﾞﾀｲﾑ'    => null,
-            'ABC区分'        => null,
-            '消費税区分'     => null,
-            '消費税率区分'   => null,
-            '終了日'         => null,
-            '予約日'         => null,
-            '新予約日'       => null,
-            '新ﾒﾆｭｰ部門CD'   => null,
-            '新ﾒﾆｭｰ名称'     => null,
-            '新売価'         => null,
-            '新原価'         => null,
-            '新原価率'       => null,
-            '新発注ﾘｰﾄﾞﾀｲﾑ'  => null,
-            '新ABC区分'      => null,
-            '新消費税区分'   => null,
-            '新消費税率区分' => null,
-            '販売チャネルCD' => null,
-            '包材代'         => null,
+            'kigyoCode'          => 0,
+            'gyotaiCode'         => 0,
+            'menuBumonCode'      => null,
+            'menuCode'           => '',
+            'menuNameOld'        => null,
+            'baikaOld'           => null,
+            'genkaOld'           => null,
+            'genkaRateOld'       => null,
+            'hacchuLeadTimeOld'  => null,
+            'abcKubunOld'        => null,
+            'taxKubunOld'        => null,
+            'taxRateKubunOld'    => null,
+            'endDate'            => null,
+            'reserveDateOld'     => null,
+            'reserveDateNew'     => null,
+            'menuBumonCodeNew'   => null,
+            'menuNameNew'        => null,
+            'baikaNew'           => null,
+            'genkaNew'           => null,
+            'genkaRateNew'       => null,
+            'hacchuLeadTimeNew'  => null,
+            'abcKubunNew'        => null,
+            'taxKubunNew'        => null,
+            'taxRateKubunNew'    => null,
+            'saleChannel'        => null,
+            'packingMaterialFee' => null,
         ];
         return $requestData;
     }
@@ -208,7 +208,7 @@ SQL;
     /**
      * 指定メニューの分類選択区分取得処理
      *
-     * @param string $menuCode  'メニューCD'
+     * @param string $menuCode  メニューCD
      * @return int 分類選択区分（
      *                          Key区分 = 0 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
      *                          上記以外の場合：0
@@ -219,7 +219,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
+SELECT TOP 1 *
   FROM [M_ﾒﾆｭｰ分類選択]
  WHERE [企業CD]  = :kigyoCode_1
    AND [ﾒﾆｭｰCD]  = :menuCode_1
@@ -250,11 +250,9 @@ SQL;
     /**
      * 指定メニューの分類情報取得処理
      *
-     * 分類設定区分：業態 => 0, 共通 => 2
-     *
-     * @param int    $menuBunruiKubun 1 or 2（メニュー分類区分）
-     * @param string $menuCode     ﾒﾆｭｰCD
-     * @param int    $keyKubun        0 or 2（Key区分：分類設定区分）
+     * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
+     * @param string $menuCode        メニューCD
+     * @param int    $keyKubun        Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode      業態CD
      * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
@@ -300,7 +298,7 @@ SQL;
     /**
      * メニュー分類の取得処理
      *
-     * @param int $menuBunruiKubun ﾒﾆｭｰ分類区分
+     * @param int $menuBunruiKubun メニュー分類区分
      * @return array メニュー分類の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -647,17 +645,15 @@ SQL;
     /**
      * M_ﾒﾆｭｰ分類選択 登録処理
      *
-     * 分類設定区分：業態 => 0, 共通 => 2
-     *
+     * @param array $menuCategoryCodeList メニュー分類CDの配列
+     * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
+     * @param int   $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode           業態CD
      * @param string $menuCode             メニューCD
-     * @param int $menuBunruiKubun 1 or 2（メニュー分類区分）
-     * @param int $keyKubun        0 or 2（Key区分：分類設定区分）
-     * @param array  $menuCategoryCodeList メニュー分類CDの配列
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @throws AspitDatabaseException
      */
-    public function mergeMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun, array $menuCategoryCodeList, string $updateDateTime)
+    public function mergeMenuCategorySelectionMaster(array $menuCategoryCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime)
     {
         //事前削除
         $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
@@ -666,23 +662,21 @@ SQL;
         }
 
         //登録処理
-        $this->insertMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, $keyKubun, $menuCategoryCodeList, $updateDateTime);
+        $this->insertMenuCategorySelectionMaster($menuCategoryCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
     }
 
     /**
      * M_ﾒﾆｭｰ分類選択登録処理
      *
-     * 分類設定区分：業態 => 0, 共通 => 2
-     *
+     * @param array $menuCategoryCodeList メニュー分類CDの配列
+     * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
+     * @param int   $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode           業態CD
      * @param string $menuCode             メニューCD
-     * @param int $menuBunruiKubun 1 or 2（メニュー分類区分）
-     * @param int $keyKubun        0 or 2（Key区分：分類設定区分）
-     * @param array  $menuCategoryCodeList メニュー分類CDの配列
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @throws AspitDatabaseException
      */
-    private function insertMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun, array $menuCategoryCodeList, string $updateDateTime)
+    private function insertMenuCategorySelectionMaster(array $menuCategoryCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -894,10 +888,10 @@ SQL;
      *
      * 分類設定区分：業態 => 0, 共通 => 2
      *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
-     * @param int $menuBunruiKubun 1 or 2（メニュー分類区分）
-     * @param int $keyKubun        0 or 2（Key区分：分類設定区分）
+     * @param string $gyotaiCode      業態CD
+     * @param string $menuCode        メニューCD
+     * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
+     * @param int    $keyKubun        Key区分：分類設定区分（0 or 2）
      * @throws AspitDatabaseException
      */
     public function deleteMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun)
