@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var int           $monthCount
  * @var array         $pageList
  * @var array         $detailDataList
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
@@ -94,7 +95,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
     <div id="detailArea_loadMeisai">
         <?php if ($existsUnused): ?>
             <div id="headnote_loadMeisai">
-                ※次回付与日まで残り<?= h(mb_convert_kana($requestData['filterUnused'], 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員
+                ※次回付与日まで残り<?= h(mb_convert_kana($monthCount, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員
             </div>
         <?php endif; ?>
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -168,7 +169,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
         </table>
         <?php if ($existsUnused): ?>
             <div id="footnote_loadMeisai">
-                ※次回付与日まで残り<?= h(mb_convert_kana($requestData['filterUnused'], 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員
+                ※次回付与日まで残り<?= h(mb_convert_kana($monthCount, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員
             </div>
         <?php endif; ?>
     </div>

@@ -23,12 +23,10 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<!-- TODO 処理に応じて.removeClass("display-none")する　-->
 <li id="commandShowCopy" class="text-button command-button display-none">複写登録</li>
 <li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
 <li id="commandLoadConfirm" class="text-button command-button display-none">次へ</li>
@@ -52,7 +50,6 @@ use App\View\AspitFoodView;
 
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
-<? // TODO 処理モードで制御する ?>
 <div id="stepsArea">
     <div id="registerSteps" class="display-none flexbox-center">
         <span id="registerStepsInput" class="setting-step">（１）メニュー情報の入力</span>
@@ -69,7 +66,6 @@ use App\View\AspitFoodView;
 </div>
 <div id="messageThinContainer">
     <div class="flexbox-center">
-        <? // TODO JSでメッセージを制御 ?>
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>

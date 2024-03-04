@@ -406,41 +406,36 @@ SQL;
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-SELECT Max([商品区分]) FROM [VM_企業食材一覧] WITH(NOLOCK)
+SELECT Max([M_企業食材].[商品区分])
+ FROM [M_企業食材] WITH(NOLOCK)
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
+ AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
  WHERE EXISTS
 (SELECT * FROM
- (SELECT * FROM
-  (SELECT [業者CD],[企業CD],[業者食材CD] FROM [M_FDB商品関連_企業]
-   WHERE [企業CD] = :kigyoCode_1
-   AND [メーカーコード] = :makerCode_1
-   AND [メーカープライベートコード] = :makerPrivateCode_1
-   AND [共通商品コード] = :commonItemCode_1
-   UNION
-   SELECT [業者CD],[企業CD],[業者食材CD] FROM [M_FDB商品関連]
-   WHERE [企業CD] = :kigyoCode_2
-   AND [メーカーコード] = :makerCode_2
-   AND [メーカープライベートコード] = :makerPrivateCode_2
-   AND [共通商品コード] = :commonItemCode_2
-  ) AS 商品関連
-  WHERE EXISTS
-  (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
-   WHERE [M_業者企業食材].[業者CD] = 商品関連.[業者CD]
-   AND [M_業者企業食材].[企業CD] = 商品関連.[企業CD]
-   AND [M_業者企業食材].[業者食材CD] = 商品関連.[業者食材CD]
-   AND EXISTS
-   (SELECT * FROM [M_企業食材] WITH(NOLOCK)
-    WHERE [M_企業食材].[企業CD] = [M_業者企業食材].[企業CD]
-    AND [M_企業食材].[企業食材CD] = [M_業者企業食材].[企業食材CD]
-   )
-  )
- ) AS TBL_関連
- WHERE TBL_関連.[業者CD] = [VM_企業食材一覧].[業者CD]
- AND TBL_関連.[企業CD] = [VM_企業食材一覧].[企業CD]
- AND TBL_関連.[業者食材CD] = [VM_企業食材一覧].[業者食材CD]
+ (SELECT [業者CD],[企業CD],[業者食材CD]
+  FROM [M_FDB商品関連_企業] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCode_1
+  AND [メーカーコード] = :makerCode_1
+  AND [メーカープライベートコード] = :makerPrivateCode_1
+  AND [共通商品コード] = :commonItemCode_1
+  UNION
+  SELECT TOP 1 [業者CD], :kigyoCode_0 AS [企業CD],[業者食材CD]
+  FROM [M_FDB商品関連] WITH(NOLOCK)
+  WHERE [企業CD] IN (0, :kigyoCode_2)
+  AND [メーカーコード] = :makerCode_2
+  AND [メーカープライベートコード] = :makerPrivateCode_2
+  AND [共通商品コード] = :commonItemCode_2
+  ORDER BY 企業CD DESC
+ ) AS 商品関連
+ WHERE 商品関連.[企業CD] = [M_企業食材].[企業CD]
+ AND 商品関連.[業者CD] = [M_業者企業食材].[業者CD]
+ AND 商品関連.[業者食材CD] = [M_業者企業食材].[業者食材CD]
 )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_0', $aspitSession->workComCode());
         $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
         $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode_1', $requestData['makerCode']);
@@ -453,7 +448,7 @@ SQL;
             //単一項目取得
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
-            return '';
+            return '0';
         }
     }
 

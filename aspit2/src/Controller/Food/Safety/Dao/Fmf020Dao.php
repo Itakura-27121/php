@@ -855,73 +855,50 @@ SQL;
             //・商品区分の取得
             //SQL構築
             $sql = <<<SQL
-SELECT [M_企業食材].[商品区分]
+SELECT Max([M_企業食材].[商品区分])
  FROM [M_企業食材] WITH(NOLOCK)
  INNER JOIN [M_業者企業食材] WITH(NOLOCK)
  ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
  AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
- INNER JOIN [M_FDB商品関連_企業] AS 商品関連 WITH(NOLOCK)
- ON [商品関連].[業者CD] = [M_業者企業食材].[業者CD]
- AND [商品関連].[企業CD] = [M_業者企業食材].[企業CD]
- AND [商品関連].[業者食材CD] = [M_業者企業食材].[業者食材CD]
- WHERE [商品関連].[企業CD] = :kigyoCode
- AND [商品関連].[メーカーコード] = :makerCode
- AND [商品関連].[メーカープライベートコード] = :makerPrivateCode
- AND [商品関連].[共通商品コード] = :commonShohinCode
+ WHERE EXISTS
+(SELECT * FROM
+ (SELECT [業者CD],[企業CD],[業者食材CD]
+  FROM [M_FDB商品関連_企業] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCode_1
+  AND [メーカーコード] = :makerCode_1
+  AND [メーカープライベートコード] = :makerPrivateCode_1
+  AND [共通商品コード] = :commonShohinCode_1
+  UNION
+  SELECT TOP 1 [業者CD], :kigyoCode_0 AS [企業CD],[業者食材CD]
+  FROM [M_FDB商品関連] WITH(NOLOCK)
+  WHERE [企業CD] IN (0, :kigyoCode_2)
+  AND [メーカーコード] = :makerCode_2
+  AND [メーカープライベートコード] = :makerPrivateCode_2
+  AND [共通商品コード] = :commonShohinCode_2
+  ORDER BY 企業CD DESC
+ ) AS 商品関連
+ WHERE 商品関連.[企業CD] = [M_企業食材].[企業CD]
+ AND 商品関連.[業者CD] = [M_業者企業食材].[業者CD]
+ AND 商品関連.[業者食材CD] = [M_業者企業食材].[業者食材CD]
+)
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-            //単一項目取得用
+            $stmt->bindIntValue('kigyoCode_0', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+            $stmt->bindStrValue('makerCode_1', $criteria['makerCode']);
+            $stmt->bindStrValue('makerCode_2', $criteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode_1', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('makerPrivateCode_2', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode_1', $criteria['commonShohinCode']);
+            $stmt->bindStrValue('commonShohinCode_2', $criteria['commonShohinCode']);
             try {
+                //単一項目取得
                 $criteria['shohinKubun'] = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
-                //・企業登録商品の場合、M_FDB商品関連に存在することは無いので規定値とする。
-                if ($criteria['kigyoCode'] > '0') {
-                    $criteria['shohinKubun'] = '0';
-                }
-            }
-
-            //・M_FDB商品関連_企業に存在しない場合、M_FDB商品関連を取得
-            if (!$this->notEmpty($criteria['shohinKubun'])) {
-                //SQL構築
-                $sql = <<<SQL
-SELECT [M_企業食材].[商品区分]
- FROM [M_企業食材] WITH(NOLOCK)
- INNER JOIN [M_業者企業食材] WITH(NOLOCK)
- ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
- AND [M_業者企業食材].[企業食材CD] = [M_企業食材].[企業食材CD]
- INNER JOIN (
-     SELECT TOP 1 [業者食材CD]
-     FROM [M_FDB商品関連] WITH(NOLOCK)
-     WHERE [企業CD] IN (0, :kigyoCode)
-     AND [メーカーコード] = :makerCode
-     AND [メーカープライベートコード] = :makerPrivateCode
-     AND [共通商品コード] = :commonShohinCode
-     ORDER BY [企業CD] DESC
- ) AS [商品関連]
- ON [商品関連].[業者食材CD] = [M_業者企業食材].[業者食材CD]
- AND [M_業者企業食材].[企業CD] = :workComCode
- AND [M_業者企業食材].[業者CD] = :shiiresakiCode
-SQL;
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-                $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
-                $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-                //単一項目取得用
-                try {
-                    $criteria['shohinKubun'] = $stmt->selectFirstData();
-                } catch (AspitNoRecordException $e) {
-                    //M_FDB商品関連_企業、M_FDB商品関連 にどちらにも無い場合規定値とする。
-                    $criteria['shohinKubun'] = '0';
-                }
+                //M_FDB商品関連_企業、M_FDB商品関連 にどちらにも無い場合規定値とする。
+                $criteria['shohinKubun'] = '0';
             }
         }
 
@@ -7521,6 +7498,13 @@ SQL;
     {
         $approvedRequestId = (int)$requestData['approvedRequestId'];
 
+        //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
+        if ($this->notEmpty($requestData['shoninRouteCode'])) {
+            $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
+        }
+
+        //▼▼▼ M_FDB商品情報_承認依頼の承認ルートCDが確定していることが前提 ▼▼▼
+
         //・次の承認依頼情報を取得
         $nextInfo = $this->selectNextApprovedRequestInfo($approvedRequestId);
 
@@ -7543,11 +7527,6 @@ SQL;
         // '---------------------------------------------------
         // ' 承認依頼の登録
         // '---------------------------------------------------
-        //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
-        if ($this->notEmpty($requestData['shoninRouteCode'])) {
-            $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
-        }
-
         //・M_FDB商品情報_承認履歴を更新
         $this->updateFdbShoninHistory($approvedRequestId, $updateDateTime, 1);
 
@@ -8311,29 +8290,40 @@ SQL;
 SELECT
     [M_ユーザ].[利用者区分]
     , [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ]
-    , COALESCE([M_企業].[企業名称], [M_仕入先].[仕入先名称], [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]) AS [企業名称]
+    , COALESCE(TMP_企業.[企業名称], [M_仕入先].[仕入先名称], [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]) AS [企業名称]
     , [M_FDB商品情報_承認履歴].[承認段階]
 FROM
     [M_ユーザ] WITH (NOLOCK)
-    LEFT JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+    INNER JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
         ON CASE WHEN [M_ユーザ].[利用者区分] = 4 THEN 3 ELSE [M_ユーザ].[利用者区分] END = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
         AND [M_ユーザ].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
         AND [M_ユーザ].[ﾕｰｻﾞID] = [M_FDB商品情報_承認履歴].[処理ユーザID]
-    LEFT JOIN [M_店舗] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_店舗].[企業CD]
-        AND [M_ユーザ].[店舗CD] = [M_店舗].[店舗CD]
-    LEFT JOIN [M_企業] WITH (NOLOCK)
-        ON [M_店舗].[企業CD] = [M_企業].[企業CD]
+        AND [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
+        AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
+    LEFT JOIN (
+        SELECT
+            [M_企業].[企業CD]
+            , [M_店舗].[店舗CD]
+            , [M_企業].[企業名称]
+        FROM
+            [M_企業] WITH (NOLOCK)
+            INNER JOIN [M_店舗] WITH (NOLOCK)
+                ON [M_企業].[企業CD] = [M_店舗].[企業CD]
+    ) AS TMP_企業
+        ON [M_ユーザ].[利用者区分] IN (3, 4)
+        AND [M_ユーザ].[企業CD] = TMP_企業.[企業CD]
+        AND [M_ユーザ].[店舗CD] = TMP_企業.[店舗CD]
     LEFT JOIN [M_仕入先] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
+        ON [M_ユーザ].[利用者区分] = 2
+        AND [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
     LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
-        ON [M_ユーザ].[企業CD] = [M_ﾒｰｶｰ].[ﾒｰｶｰCD]
+        ON [M_ユーザ].[利用者区分] = 6
+        AND [M_ユーザ].[企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
 WHERE
-    [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
-    AND [M_FDB商品情報_承認履歴].[承認ステータス] <> 9
-    AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] > ''
+    [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] > ''
 ORDER BY
     CASE [M_ユーザ].[利用者区分] WHEN 2 THEN 2 WHEN 3 THEN 3 WHEN 4 THEN 3 WHEN 6 THEN 1 ELSE 4 END
+    , [M_FDB商品情報_承認履歴].[承認段階]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -8342,22 +8332,24 @@ SQL;
         $addressList = $stmt->selectArrayData();
 
         //・[L_ﾒｰﾙF]の登録
+        $aspitSession = $this->getAspitSession();
 
         //送信対象者ごとにメール作成処理を行う
         foreach ($addressList as $record) {
 
-            $nameTo = $record['企業名称'];
-            if ($record['利用者区分'] === $this->getAspitSession()->workUserType()) {
-                //自社内での却下時はログオンユーザIDを当てはめる
-                $nameFrom = $this->getAspitSession()->logonUserId();
-            } else {
-                //他社の却下時は却下を実行した企業の名称を当てはめる
-                $nameFrom = $this->getAspitSession()->workComName();
-            }
             if ($record['承認段階'] === '0') {
                 $title = '【食の安心情報】申請中の商品が却下されました';
             } else {
                 $title = '【食の安心情報】承認した商品が却下されました';
+            }
+            $nameTo = $record['企業名称'];
+            $userType = ($aspitSession->workUserType() === UserType::TENPO) ? UserType::HONBU : $aspitSession->workUserType();
+            if ($record['利用者区分'] === $userType) {
+                //承認者と却下者が同じ企業の場合はログオンユーザIDを当てはめる
+                $nameFrom = $aspitSession->logonUserId();
+            } else {
+                //他社の却下時は却下を実行した企業の名称を当てはめる
+                $nameFrom = $aspitSession->workComName();
             }
 
             //メール送信内容構築
@@ -8408,7 +8400,7 @@ SQL;
                 $stmt->bindStrValue('programId', $this->programId);
                 $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
                 $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
-                $stmt->bindStrValue('kigyoName', $this->getAspitSession()->workComName());
+                $stmt->bindStrValue('kigyoName', $aspitSession->workComName());
                 $stmt->bindStrValue('message', $text);
                 $stmt->executeSql();
             }

@@ -24,11 +24,11 @@ use App\View\AspitFoodView;
         </div>
         <div class="color">
             <div class="color-sample checked-color-sample"></div>
-            <span class="color-description">：店舗（参照可否設定）</span>
+            <span class="color-description">：店舗（参照可能）</span>
         </div>
         <div class="color">
             <div class="color-sample tenpo-color-sample"></div>
-            <span class="color-description">：店舗（参照可能設定不可）</span>
+            <span class="color-description">：店舗（参照不可）</span>
         </div>
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadTenpoSetting', 'type' => 'post']); ?>
@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?= $this->AspitFood->hidden('rowKigyo_' . $key, ['value' => h($row['企業CD'])]); ?>
                 <?= $this->AspitFood->hidden('rowTenpo_' . $key, ['value' => h($row['店舗CD'])]); ?>
-                <tr class=<?= $row['店舗CD'] ? ($row['参照可能'] ? 'checked-color' : 'tenpo-color') : 'kigyo-color' ?> id="row_<?= $row['店舗CD'] ."_". $row['企業CD'] ?>">
+                <tr class=<?= $row['店舗CD'] ? ($row['参照可能'] ? 'checked-color' : 'tenpo-color') : 'kigyo-color' ?> id="row_<?= $row['店舗CD'] . "_" . $row['企業CD'] ?>">
                     <td class="check">
                         <?= $this->AspitFood->checkbox('check_' . $key,
                             ['class'           => 'check',
@@ -117,11 +117,11 @@ use App\View\AspitFoodView;
         </div>
         <div class="color">
             <div class="color-sample checked-color-sample"></div>
-            <span class="color-description">：店舗（参照可否設定）</span>
+            <span class="color-description">：店舗（参照可能）</span>
         </div>
         <div class="color">
             <div class="color-sample tenpo-color-sample"></div>
-            <span class="color-description">：店舗（参照可能設定不可）</span>
+            <span class="color-description">：店舗（参照不可）</span>
         </div>
     </div>
     <div class="flexbox-flex-end">

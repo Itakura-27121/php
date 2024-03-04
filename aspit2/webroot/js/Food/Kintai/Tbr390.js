@@ -132,7 +132,7 @@ function afOnloadOnce() { // jshint ignore:line
         return {};
     };
     if ($kigyo.length) {
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false);
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false);
     } else {
         dfd_kigyo = aspit.createDummyDeferred();
     }
@@ -845,7 +845,7 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
  */
 function previewFile(vObj) {
     const xShoriId = $(vObj).data("shoriId");
-    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
+    aspit.showPdfByPreviewLog(xShoriId, "有休管理表");
 }
 
 //endregion

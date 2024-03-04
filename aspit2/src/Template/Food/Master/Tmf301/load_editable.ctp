@@ -18,7 +18,6 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'editableForm', 'type' => 'post']); ?>
 <div id="criteriaAreaEditable">
@@ -113,7 +112,6 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <!--TODO $optionsを設定する-->
                         <?= $this->AspitFood->select('saleChannel', $saleChannelList, ['class' => 'width-select', 'value' => $menuData['saleChannel'] ?? 0]) ?>
                     </div>
                 </td>
@@ -227,7 +225,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaOld', 8, ['class' => 'numeric-8', 'val' => $menuData['baikaOld']]); ?>
+                        <?= $this->AspitFood->text('baikaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['baikaOld']]); ?>
                     </div>
                 </td>
                 <td>
@@ -235,7 +233,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['baikaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('baikaNew', 6, ['class' => 'numeric-8', 'val' => $menuData['baikaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                     </div>
                 </td>
                 <td>
@@ -263,14 +261,14 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaOld', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                        <?= $this->AspitFood->text('genkaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
                         <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('genkaNew', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
@@ -284,14 +282,14 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateOld', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld']]); ?>
+                        <?= $this->AspitFood->text('genkaRateOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld']]); ?>
                         <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaRateOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateNew', 8, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('genkaRateNew', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                         <span id="recalculateGenkaRateNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
@@ -359,4 +357,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('abcKubunNewName'); ?>
 <?= $this->AspitFood->hidden('taxKubunNewName'); ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
+<?php if ($menuData): ?>
+    <?php /* レシピ原価反映処理関連で使う（バッチ起動用の引数） */ ?>
+    <input type="hidden" id="recipeFlg" value="<?= h($menuData['menuNameNewFlg'] ? 1 : 0) ?>"/>
+    <input type="hidden" id="gyotaiCode" value="<?= h($menuData['gyotaiCode']) ?>"/>
+    <input type="hidden" id="menuCode" value="<?= h($menuData['menuCode']) ?>"/>
+<?php endif ?>
 <?= $this->AspitFood->formEnd(); ?>

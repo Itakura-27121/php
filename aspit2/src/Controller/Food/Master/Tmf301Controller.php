@@ -7,9 +7,13 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
@@ -117,9 +121,6 @@ class Tmf301Controller extends BaseAspitMasterController
             ];
             $dao = new Tmf301Dao($this);
 
-            //M_ｺﾝﾄﾛｰﾙの消費税率を取得
-            //$controlData = $dao->selectControl();
-
             if (!in_array($requestData['mode'], ['showRefer', 'showInsert'])) {
                 $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
                 $this->viewBuilder()->setTemplate('error');
@@ -127,12 +128,38 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
 
+            //・必須マスタ存在チェック
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
+                '業態CD'     => $requestData['gyotaiCode'],
+            ];
+            //M_業態
+            if (!$dao->selectExistGyotai($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '業態'));
+                return;
+            }
+            //M_メニュー部門
+//            if (!$dao->selectExistMenuBumon($criteria)) {
+//                $this->viewBuilder()->setTemplate('error');
+//                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
+//                return;
+//            }
+
+            //M_ｺﾝﾄﾛｰﾙの消費税率を取得
+            //TODO：後で消すメモ：Dao未実装
+//            $controlMaster = $dao->selectControlMaster();
+
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_EDITABLE', 'tmf301', 'loadEditable');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
-            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeRecipeGenkaReflect');
+            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeTwp320');
+            $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf301', 'waitTwp320');
             $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
@@ -174,8 +201,11 @@ class Tmf301Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        //TODO：後で消すメモ：menuCode,gyotaiCodeはダミー値。Daoの引数が英語のため。Dao修正後消す
         $requestData += [
-            'mode' => '',
+            'mode'       => '',
+            'menuCode'   => '1014',
+            'gyotaiCode' => '1',
         ];
         $dao = new Tmf301Dao($this);
 
@@ -187,29 +217,26 @@ class Tmf301Controller extends BaseAspitMasterController
                 'mode'     => $requestData['mode'],
             ];
             //M_メニューのデータ取得
-            //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
-            //$menuData = $dao->selectMenuData($requestData);
-            $menuData = [
-                'gyotaiName'        => '業態１',
-                'menuCode'          => $requestData['menuCode'],
-                'menuBunruiSetting' => $requestData['menuBunruiSetting'],
-                'saleChannel'       => $requestData['saleChannel'],
-            ];
+            try {
+                //$menuData = $dao->selectMenuData($requestData);
+                //TODO: 確認画面表示時対応後↑を有効にして下を消す
+                $menuData = $dao->selectMenuMaster($requestData);
+            } catch (AspitNoRecordException $e) {
+                //指定されたメニューが存在しない
+                $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
+                $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $requestData['menuCode']));
+            }
             if ($menuData) {
                 // メニュー分類1の取得
-                $menuCategoryList_1 = [0 => '全てのメニュー分類1'];
-                //TODO：後で消す（ダミー値）
-                $menuCategoryList_1 += [1 => '11', 2 => '22'];
-                //$menuCategoryList_1 += $dao->selectMenuCategoryList(1);
+                $menuCategoryList_1 = [0 => ''];
+                $menuCategoryList_1 += $dao->selectMenuCategoryList(1);
                 $menuCategory_1 = $requestData['menuCategory_1'];
                 // メニュー分類2の取得
-                $menuCategoryList_2 = [0 => '全てのメニュー分類2'];
-                //$menuCategoryList_2 += $dao->selectMenuCategoryList(2);
+                $menuCategoryList_2 = [0 => ''];
+                $menuCategoryList_2 += $dao->selectMenuCategoryList(2);
                 $menuCategory_2 = $requestData['menuCategory_2'];
                 // 販売チャネルの取得
-                //TODO：後で消す（ダミー値）
-                $saleChannelList = [0 => 'a', 1 => 'b'];
-                //$saleChannelList = $dao->saleChannelList();
+                $saleChannelList = $dao->selectSalesChannelList();
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -239,38 +266,60 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode'       => '',
             'menuCode'   => '',
             'gyotaiCode' => '',
+            'ﾒﾆｭｰCD'     => '',
+            '業態CD'     => '',
         ];
+        //編集画面から日本語で取得
+        $menuCode = in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? $requestData['menuCode'] : $requestData['ﾒﾆｭｰCD'];
+        $gyotaiCode = in_array($requestData['mode'], ['showRefer', 'confirmDelete']) ? $requestData['gyotaiCode'] : $requestData['業態CD'];
         $dao = new Tmf301Dao($this);
 
         try {
             //M_メニューのデータ取得
-            //TODO:Dao製造後コメントアウト外す、$menuDateはダミー値
-            //$menuData = $dao->selectMenuData($requestData);
-            $menuData = [
-                'gyotaiName'            => '業態１',
-                'menuCode'              => 'メニューコード_loadConfirm',
-                'menuBunruiSetting'     => $requestData['menuBunruiSetting'],
-                'menuBunruiSettingName' => $requestData['menuBunruiSetting'] === "1" ? '業態' : '共通',
-                'saleChannel'           => $requestData['saleChannel'],
-                'saleChannelName'       => $requestData['saleChannelName'],
-                'menuDataFlg'           => true,
-            ];
+            try {
+                //$menuData = $dao->selectMenuData($requestData);
+                //TODO: 確認画面表示時対応後↑を有効にして下を消す
+                $menuData = $dao->selectMenuMaster($requestData);
+            } catch (AspitNoRecordException $e) {
+                //指定されたメニューが存在しない
+                $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
+                $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode));
+            }
 
+            //[M_メニュー分類].[Key区分]取得
+            //$selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+            // TMF300→TMF301初期表示時のメニュー分類1・2取得
+//            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(0, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
+//            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
+            //TODO:Dao修正後上記3メソッドをコメントアウト
+            $selectMenuBunruiKeyKubun = 2;
+            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
+            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
+            $selectMenuCategory1 = "";
+            foreach ($selectMenuCategoryByMenuCode1 as $value) {
+                $selectMenuCategory1 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
+            }
+            $selectMenuCategory2 = "";
+            foreach ($selectMenuCategoryByMenuCode2 as $value) {
+                $selectMenuCategory2 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
+            }
             // メニュー分類1・2の選択項目取得
             $menuCategory_1 = $requestData['menuCategory_1'];
             $menuCategory_2 = $requestData['menuCategory_2'];
             // メニュー分類1・2の選択項目名称取得
-            $menuCategoryName_1 = $requestData['menuCategoryName1'];
-            $menuCategoryName_2 = $requestData['menuCategoryName2'];
+            $menuCategoryName_1 = $requestData['menuCategoryName1'] ?? $selectMenuCategory1;
+            $menuCategoryName_2 = $requestData['menuCategoryName2'] ?? $selectMenuCategory2;
+            //分類設定区分を名称で取得
+            $menuData += [
+                '分類設定区分名称' => $selectMenuBunruiKeyKubun = 1 ? "業態" : "共通",
+            ];
 
-            //TODO: 後で整理する
             switch ($requestData['mode']) {
                 case 'showRefer':
                 case 'confirmUpdate':
                 case 'confirmDelete':
-                    //TODO: 後で消すメモ：参照時・更新時・削除時なのであればＯＫなければＮＧ
-                    //TODO: 後で消すメモ：Daoでフラグを作ってもらう。M_ﾒﾆｭｰにレコードがある場合[true]、ない場合[false]
-                    if ($menuData['menuDataFlg']) {
+                    if ($dao->selectExistMenuMaster($requestData)) {
+                        //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                     } else {
                         $resultCode = CODE_NO_RECORD;
@@ -278,18 +327,16 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
                 case 'confirmCopy':
                 case 'confirmInsert':
-                    //TODO: 後で消すメモ：複写登録時・新規登録時なのであればNGなければOK
-                    if ($menuData['menuDataFlg']) {
-                        //TODO: $menuDataにダミー値が入っているので今は全部ＯＫ
-                        //$resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
-                        $resultCode = CODE_SUCCESSFUL;
+                    if ($dao->selectExistMenuMaster($requestData)) {
+                        //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
+                        $resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
                     }
                     break;
                 default:
-                    //TODO: それぞれ後から順次個別に考えるので今は全部ＯＫ
-                    $resultCode = CODE_SUCCESSFUL;
+                    //想定しない処理モードの場合
+                    $resultCode = CODE_UNEXPECTED_ERROR;
                     break;
             }
             //・画面固有View変数の初期化
@@ -394,9 +441,9 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * レシピ展開DLLバッチ起動処理
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/recipeGenkaReflectExe で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf301/kickExeTwp320 で呼ばれる。
      */
-    public function kickExeRecipeGenkaReflect()
+    public function kickExeTwp320()
     {
         $this->logger->operation('レシピ展開DLLバッチ起動処理');
         $this->logger->debug('Tmf301Controller->recipeGenkaReflectExe：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
@@ -405,35 +452,28 @@ class Tmf301Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
         //バッチ用変数
-        $SESSIONID = $this->getAspitSession()->aspitId();
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        $kigyoCode = $this->getAspitSession()->workComCode();
-        $gyotaiCode = $requestData['gyotaiCode'];
-        $menuCode = $requestData['menuCode'];
-        $derivingUpdateFlg = 1;
-        $programID = "";
-        $serverName = gethostname();
+        $batchId = '';
+        $shoriId = '';
 
         try {
             //トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $createDateTime) {
                 //L_原価更新ログFへの登録
                 //処理IDを取得
-                $shoriId = $dao->insertGenkaUpdateLog($createDateTime);
-                return $shoriId;
-            });
+                return $dao->insertGenkaUpdateLog($createDateTime);
+            }, $dao->getConnectionNo());
             //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS .
-                'TWP320.exe {"CalculationGenka_GyotaiMenu"}
-                            {"$SESSIONID"}
-                            {"$createDateTime"}
-                            {"$kigyoCode"}
-                            {"$gyotaiCode"}
-                            {"$menuCode"}
-                            {"$derivingUpdateFlg"}
-                            {"$programID"}
-                            {"$shoriId"}
-                            {"$serverName"}';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . 'TWP320.exe ';
+            $command .= ' "CalculationGenka_GyotaiMenu"'; //起動引数
+            $command .= ' "' . $this->getAspitSession()->aspitId() . '"'; //セッションID（AspitId）
+            $command .= ' "' . $createDateTime . '"'; //作成日時
+            $command .= ' "' . $this->getAspitSession()->workComCode() . '"'; //対象企業CD
+            $command .= ' "' . $requestData['gyotaiCode'] . '"'; //対象業態CD
+            $command .= ' "' . $requestData['menuCode'] . '"'; //対象メニューCD
+            $command .= ' "1"'; //派生更新フラグ
+            $command .= ' "TMF300"'; //プログラムID
+            $command .= ' "' . $shoriId . '"'; //処理ID
             $this->logger->debug('Tjf210Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -441,10 +481,6 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultCode = $result['resultCode'];
                 $resultMessage = $result['resultMessage'];
             } else {
-                //レシピ展開DLLバッチによって計算された原価・原価率を取得する
-                $recipeData = $dao->selectRecipeData();
-                $recipeGenka = $recipeData['recipeGenka'];
-                $recipeGenkaRate = $recipeData['recipeGenka'];
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             }
@@ -459,10 +495,106 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
 
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'recipeGenka', 'recipeGenkaRate'));
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
+    }
+
+    /**
+     * Twp320.exe更新待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tmf301/waitTwp320 で呼ばれる。
+     */
+    public function waitTwp320()
+    {
+        $this->logger->operation('Twp320.exe更新待ち合わせ処理');
+        $this->logger->debug('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'batchId' => '',
+            'shoriId' => '',
+        ];
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+        $status = '';
+        $recipeGenka = '';
+        $recipeGenkaRate = '';
+        $dao = new Tmf301Dao($this);
+
+        //バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                    $resultCode = CODE_SUCCESSFUL;
+                    //処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectBatchProgressStatus($shoriId);
+                    if ($status === 100) {
+                        //レシピ展開DLLバッチによって計算された原価・原価率を取得する
+                        $recipeData = $dao->selectRecipeData();
+                        $recipeGenka = $recipeData['recipeGenka'];
+                        $recipeGenkaRate = $recipeData['recipeGenka'];
+                    }
+                    break;
+                case CODE_PROCESSING:
+                    $resultCode = CODE_PROCESSING;
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //L_原価更新ログFの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenka', 'recipeGenkaRate'));
+    }
+
+    /**
+     * メニュー分類選択レイヤーHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tmf301/loadLayerSetMenuBunrui で呼ばれる。
+     */
+    public function loadLayerSetMenuBunrui()
+    {
+        $this->logger->operation('メニュー分類選択レイヤーHTML読み込み処理');
+        $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmf301Dao($this);
+
+        try {
+
+            $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
+            // TODO:画面で選択済みのメニュー分類1・2取得
+//            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
+            // TODO:Dao製造後消す：ダミー値
+            $menuBunruiList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
+            if ($menuBunruiList) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
+            }
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $this->logger->error('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'menuBunruiList'));
     }
 
     /**
@@ -473,32 +605,10 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -508,14 +618,10 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -526,7 +632,6 @@ class Tmf301Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -539,15 +644,13 @@ class Tmf301Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            $dao = new MKigyoDao($this);
+            try {
+                //・決算日・月度フラグから起点日取得
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            } catch (AspitException $e) {
+                $this->baseDate = '';
+            }
         }
         return $this->baseDate;
     }

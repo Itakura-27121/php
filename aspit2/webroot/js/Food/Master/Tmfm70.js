@@ -9,6 +9,8 @@
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerTenpoSetting: false */
 /*global isChoai: false */
+/*global KIGYO_SHIIRESAKI: false */
+/*global TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI: false */
 
 /**
  * 「仕入先ユーザ参照可能店舗設定」画面用JavaScriptファイル
@@ -136,8 +138,11 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //企業セレクト
     const kigyoCriteriaFactory = () => {
+        const $eigyosho = $("#eigyosho");
         return {
-            "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
+            "eigyoshoCode": $eigyosho.val(),
+            "isChoai": isChoai ? 1 : 0,
+            "kigyoTenpo": $eigyosho.val() === "9999" ? KIGYO_SHIIRESAKI : TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -146,8 +151,13 @@ function afOnloadOnce() { // jshint ignore:line
     //企業セレクト
     const tenpoCriteriaFactory = () => {
         const $kigyo = $("#kigyo");
+        const $eigyosho = $("#eigyosho");
         return {
-            "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $("#eigyosho").val(), "isChoai": isChoai ? 1 : 0
+            "kigyoCode": $kigyo.val(),
+            "fixOnly": ($kigyo.val() === "0"),
+            "eigyoshoCode": $eigyosho.val(),
+            "isChoai": isChoai ? 1 : 0,
+            "kigyoTenpo": $eigyosho.val() === "9999" ? KIGYO_SHIIRESAKI : TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{

@@ -74,6 +74,9 @@
     /*table.detail-table 指定*/
 }
 
+#detailTable_loadMeisai tr:nth-child(2n) td {
+    background-color: #FFFFFF;
+}
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
