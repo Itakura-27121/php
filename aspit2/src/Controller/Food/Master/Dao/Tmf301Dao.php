@@ -873,8 +873,8 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @return int 処理ID
-     * @throws AspitNoRecordException
      * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
      */
     public function insertGenkaUpdateLog(string $createDateTime): int
     {
@@ -894,8 +894,7 @@ INSERT INTO [L_原価更新ﾛｸﾞF]
            ,NULL
            ,:batchLatestUpdateDateTime
            ,:userId
-           );
-SELECT IDENT_CURRENT ('[L_原価更新ﾛｸﾞF]') AS 処理ID;
+           )
 SQL;
 
         //プリペアドステートメント
@@ -906,6 +905,27 @@ SQL;
         $stmt->bindStrValue('batchLatestUpdateDateTime', $createDateTime);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
 
+        if ($stmt->executeSql()) {
+            return $this->selectShoriId();
+        } else {
+            return -1;
+        }
+    }
+
+    /**
+     * [L_原価更新ﾛｸﾞF].[処理ID] 取得処理
+     *
+     * @return int 処理ID
+     * @throws AspitNoRecordException
+     * @throws AspitDatabaseException
+     */
+    private function selectShoriId(): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT IDENT_CURRENT ('[L_原価更新ﾛｸﾞF]') AS 処理ID
+SQL;
+        $stmt = $this->prepare($sql);
         return $stmt->selectCaluculateFirst();
     }
 
