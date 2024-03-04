@@ -90,6 +90,8 @@ class Tmfm70Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_TENPO_SETTING', 'tmfm70', 'loadLayerTenpoSetting');
             $this->addJsUrlParameter('URL_LOAD_TENPO_SETTING_MEISAI', 'tmfm70', 'loadTenpoSettingMeisai');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmfm70', 'updateRecords');
+            $this->addJsStringParameter('KIGYO_SHIIRESAKI', KigyoTenpoSelection::KIGYO_SHIIRESAKI);
+            $this->addJsStringParameter('TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI', KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI);
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit'));
