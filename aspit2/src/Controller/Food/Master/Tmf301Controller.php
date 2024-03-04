@@ -634,10 +634,8 @@ class Tmf301Controller extends BaseAspitMasterController
         if ($this->baseDate === NULL) {
             $dao = new MKigyoDao($this);
             try {
-                //締日取得
-                $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
-                //締日から起点日取得
-                $this->baseDate = $dao->getGetsudoDateByDate('today', $kigyoData['締日'])['from'];
+                //・決算日・月度フラグから起点日取得
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
             } catch (AspitException $e) {
                 $this->baseDate = '';
             }

@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerSetMenuBunrui">
+                <div class="text-button command-important command-button" id="actionUpdate_loadLayerSetMenuBunrui">
                     更新
                 </div>
             </div>
