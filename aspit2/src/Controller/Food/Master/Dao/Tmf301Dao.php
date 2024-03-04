@@ -8,6 +8,8 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\LBatchProgressLogDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -69,6 +71,17 @@ class Tmf301Dao extends BaseAspitFoodDao
     {
         $dao = new SelectboxMenuBumonDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * コントロールマスタデータ取得処理
+     *
+     * @throws AspitDatabaseException
+     */
+    public function selectControlMaster(): array
+    {
+        $dao = new MControlDao($this->info);
+        return $dao->selectData();
     }
 
     //endregion
@@ -847,6 +860,108 @@ SQL;
         $stmt->bindIntValue('keyCode', $gyotaiCode);
 
         $stmt->executeSql();
+    }
+
+    //endregion
+
+    //region レシピ展開DLLバッチ起動関連メソッド
+
+    /**
+     * [L_原価更新ﾛｸﾞF] 登録処理
+     *
+     * @param string $createDateTime 作成日時
+     * @return int 処理ID
+     * @throws AspitNoRecordException
+     * @throws AspitDatabaseException
+     */
+    public function insertGenkaUpdateLog(string $createDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_原価更新ﾛｸﾞF]
+           ([企業CD]
+           ,[処理ｽﾃｰﾀｽ]
+           ,[ﾊﾞｯﾁ起動日時]
+           ,[ﾊﾞｯﾁ終了日時]
+           ,[ﾊﾞｯﾁ最新更新日時]
+           ,[実行ﾕｰｻﾞID])
+     VALUES
+           (:kigyoCode
+           ,:shoriStatus
+           ,:batchStartDateTime
+           ,NULL
+           ,:batchLatestUpdateDateTime
+           ,:userId
+           );
+SELECT IDENT_CURRENT ('[L_原価更新ﾛｸﾞF]') AS 処理ID;
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shoriStatus', 1);
+        $stmt->bindStrValue('batchStartDateTime', $createDateTime);
+        $stmt->bindStrValue('batchLatestUpdateDateTime', $createDateTime);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+
+        return $stmt->selectCaluculateFirst();
+    }
+
+    /**
+     * [L_原価更新ﾛｸﾞF] 更新処理
+     *
+     * @param int    $shoriStatus    処理ステータス
+     * @param string $updateDateTime 更新日時
+     * @param int    $shoriId        処理ID
+     * @throws AspitDatabaseException
+     */
+    public function updateGenkaUpdateLog(int $shoriStatus, string $updateDateTime, int $shoriId)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [L_原価更新ﾛｸﾞF]
+   SET [処理ｽﾃｰﾀｽ]        = :shoriStatus
+      ,[ﾊﾞｯﾁ終了日時]     = :batchEndDateTime
+      ,[ﾊﾞｯﾁ最新更新日時] = :batchLatestUpdateDateTime
+ WHERE [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriStatus', $shoriStatus);
+        $stmt->bindStrValue('batchEndDateTime', $updateDateTime);
+        $stmt->bindStrValue('batchLatestUpdateDateTime', $updateDateTime);
+        $stmt->bindIntValue('shoriId', $shoriId);
+
+        $stmt->executeSql();
+    }
+
+    /**
+     * [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ] の取得処理
+     *
+     * @param string $shoriId 処理ID
+     * @return string [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectBatchProgressStatus(string $shoriId): string
+    {
+        $dao = new LBatchProgressLogDao($this->info);
+        return $dao->selectBatchProgressStatus($shoriId);
+    }
+
+    /**
+     * [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理
+     *
+     * バッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する<br>
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない
+     *
+     * @param string $shoriId [L_バッチ実行経過ログF].[処理ID]
+     * @return int 更新行数
+     */
+    public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
+    {
+        $dao = new LBatchProgressLogDao($this->info);
+        return $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
     }
 
     //endregion
