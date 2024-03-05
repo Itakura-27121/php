@@ -1481,6 +1481,8 @@ SQL;
      */
     public function selectShoninRouteListAsNew(array $requestData): array
     {
+        $isPBModule = ($requestData['moduleKubun'] === '2');
+
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -1490,7 +1492,7 @@ SELECT
  WHERE [利用者区分] = :workUserType
  AND [企業CD] = :workComCode
 SQL;
-        if ($requestData['moduleKubun'] === '2') {
+        if ($isPBModule) {
             $sql .= " AND ISNULL([承認依頼先ユーザID], '') > '' ";
         } else {
             $sql .= " AND ISNULL([承認依頼先ユーザID], '') = '' ";
@@ -1499,15 +1501,17 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-
-        //・リスト作成
-        $list = ['' => '選択してください'];
-        if ($requestData['moduleKubun'] !== '2') {
-            //PB以外は「承認機能を使用しない」を選択可
-            $list += ['0' => '承認機能を使用しない'];
-        }
         //key-value取得
-        return $list + $stmt->selectKeyValueData();
+        $data = $stmt->selectKeyValueData();
+        //・リスト作成
+        if (!$isPBModule) {
+            //PB以外は「承認機能を使用しない」を選択可
+            return ['' => '選択してください', '0' => '承認機能を使用しない'] + $data;
+        } else if ($this->notEmpty($data)) {
+            return ['' => '選択してください'] + $data;
+        } else {
+            return ['' => '承認ルートの設定を行ってください'];
+        }
     }
 
     /**
@@ -1611,12 +1615,10 @@ SQL;
             $data = $stmt->selectKeyValueData();
             if ($userOnly) {
                 return $data; //そのまま返却
+            } else if ($this->notEmpty($data)) {
+                return ['' => '選択してください'] + $data;
             } else {
-                if ($this->notEmpty($data)) {
-                    return ['' => '選択してください'] + $data;
-                } else {
-                    return ['' => '承認ルートを登録してください'];
-                }
+                return ['' => '承認ルートの設定を行ってください'];
             }
         } else {
             //・２次承認以降の承認ルートを取得
