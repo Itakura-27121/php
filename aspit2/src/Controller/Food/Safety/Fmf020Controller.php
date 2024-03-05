@@ -182,9 +182,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                     break;
             }
 
-            //・存在チェック以外の新規登録判定
-            $isInsert = false;
-
             //・モード毎に取得値を変更
             switch ($requestData['mode']) {
                 case Fmf020Define::MODE_SHONIN:
@@ -192,6 +189,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
                     //・最新の承認依頼IDの取得
                     $requestData['latestApprovedRequestId'] = $requestData['approvedRequestId'];
+                    //・商品情報の存在チェック
+                    $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
                     break;
                 case Fmf020Define::MODE_REFER:
                     break;
@@ -200,28 +199,29 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $relationData = $dao->selectFdbInfoByShokuzaiCode($requestData);
                     $isInsert = ($this->notEmpty($relationData) && $relationData['kigyoCode'] === '0');
                     $requestData = array_merge($requestData, $relationData);
+
                     //・最新の承認依頼IDの取得
                     $requestData['latestApprovedRequestId'] = $dao->selectLatestApprovedRequestId($requestData);
+
+                    if ($isInsert) {
+                        //・企業食材マスタでメーカー仕入先登録商品が関連付けされている商品が存在する場合は新規登録
+                        $requestData['isUpdate'] = false;
+                    } else {
+                        //・商品情報の存在チェック
+                        $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+
+                        //・企業ログオンの新規登録である場合、FDB商品情報_企業を登録対象にする。
+                        if (!$requestData['isUpdate']) {
+                            if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
+                                $requestData['kigyoCode'] = $aspitSession->workComCode();
+                            }
+                        }
+                    }
                     break;
             }
 
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = ($dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1');
-
-            if ($isInsert) {
-                //・企業食材マスタでメーカー仕入先登録商品が関連付けされている商品が存在する場合は新規登録
-                $requestData['isUpdate'] = false;
-            } else {
-                //・商品情報の存在チェック
-                $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
-
-                //・企業ログオンの新規登録である場合、FDB商品情報_企業を登録対象にする。
-                if (!$requestData['isUpdate']) {
-                    if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
-                        $requestData['kigyoCode'] = $aspitSession->workComCode();
-                    }
-                }
-            }
 
             //・承認機能利用フラグ
             $requestData['existShoninUseFlg'] = $dao->selectExistShoninUseFlg();
