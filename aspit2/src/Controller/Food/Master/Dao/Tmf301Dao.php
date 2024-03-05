@@ -105,7 +105,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'showUpdate':
             case 'showCopy':
                 return $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
-                
+
             default:
                 return $this->getMenuDataByRequestData($requestData);
         }
@@ -159,6 +159,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
         AND [M_業態].[業態CD] = メニュー.[業態CD]
   LEFT JOIN [M_ﾒﾆｭｰ部門]
          ON [M_ﾒﾆｭｰ部門].[企業CD]     = メニュー.[企業CD]
+        AND [M_ﾒﾆｭｰ部門].[業態CD]     = メニュー.[業態CD]
         AND [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD] = メニュー.[ﾒﾆｭｰ部門CD]
   LEFT JOIN [M_販売チャネル]
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
