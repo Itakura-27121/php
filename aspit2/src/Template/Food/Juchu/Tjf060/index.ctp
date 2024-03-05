@@ -454,7 +454,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             case DenpyoShubetsu::DIRECT_KIGYO:
                             case DenpyoShubetsu::DIRECT_SHIIRESAKI:
                                 $colspanDenpyoType = '3';
-                                $denpyoTypeName = '直送';
+                                $denpyoTypeName = 'お客様直送';
                                 break;
                             case DenpyoShubetsu::REBATE:
                                 $colspanDenpyoType = '5';
@@ -479,7 +479,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                         <?php endif; ?>
                     </td>
                     <?php if ($colspanDenpyoType === '3'): ?>
-                        <td class="criteria-cell-label">直送先名</td>
+                        <td class="criteria-cell-label">お客様直送先名</td>
                         <td class="cell-criteria-field">
                             <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                                 <?= h($headerData['直送先名称']) ?>
@@ -508,18 +508,18 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 </tr>
                 <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                     <tr>
-                        <td class="criteria-cell-label">直送先住所</td>
+                        <td class="criteria-cell-label">お客様直送先<br>住所</td>
                         <td class="cell-criteria-field" colspan="3">
                             <?= h($headerData['直送先郵便番号']) ?><br>
                             <?= h($headerData['直送先住所']) ?>
                         </td>
-                        <td class="criteria-cell-label">直送先TEL</td>
+                        <td class="criteria-cell-label">お客様直送先<br>TEL</td>
                         <td class="cell-criteria-field">
                             <?= h($headerData['直送先電話番号']) ?>
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label">直送備考</td>
+                        <td class="criteria-cell-label">お客様直送備考</td>
                         <td class="cell-criteria-field" colspan="5">
                             <?= h($headerData['直送備考']) ?>
                         </td>

@@ -3397,10 +3397,10 @@ function afValidate_update() {
             $obj = $("#directDeliveryList");
             if (!aspit.isSelected($obj, [""])) {
                 $obj = $("#directDelivery");
-                if (!aspit.validateNotEmpty($obj, "直送先名")) {
+                if (!aspit.validateNotEmpty($obj, "お客様直送先名")) {
                     return false;
                 }
-                if (!aspit.validateMaxLength($obj, "直送先名", 54)) {
+                if (!aspit.validateMaxLength($obj, "お客様直送先名", 54)) {
                     return false;
                 }
             }
