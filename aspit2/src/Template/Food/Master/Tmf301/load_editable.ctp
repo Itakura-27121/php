@@ -41,9 +41,9 @@ use App\View\AspitFoodView;
                     <div class="flexbox-flex-start">
                         <?php if ($settingList['mode'] === "showUpdate"): ?>
                             <?= $menuData['gyotaiName'] ?>
-                            <?= $this->AspitFood->hidden('gyotai', ['val' => $menuData['gyotaiCode']]) ?>
+                            <?= $this->AspitFood->hidden('gyotaiCode', ['val' => $menuData['gyotaiCode']]) ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-select']) ?>
+                            <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select']) ?>
                         <?php endif ?>
                     </div>
                 </td>
