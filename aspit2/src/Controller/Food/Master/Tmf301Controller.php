@@ -196,17 +196,15 @@ class Tmf301Controller extends BaseAspitMasterController
         $requestData += [
             'mode' => '',
         ];
+        $resultCode = -1;
+        $settingList = [
+            'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
+            'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
+            'mode'     => $requestData['mode'],
+        ];
         $dao = new Tmf301Dao($this);
 
         try {
-            //M_ﾒﾆｭｰ取得結果判定初期化
-            $resultCode = -1;
-            //設定リスト取得
-            $settingList = [
-                'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
-                'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
-                'mode'     => $requestData['mode'],
-            ];
             //M_メニューのデータ取得
             if ($requestData['mode'] !== "showInsert") {
                 try {
@@ -285,12 +283,12 @@ class Tmf301Controller extends BaseAspitMasterController
             //名称を取得
             $menuData += [
                 'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 0 ? "業態" : "共通",
-                'abcKubunOldName'       => $menuCode['abcKubunOld'] === 0 ? "商品別集計" : "単価別集計",
-                'abcKubunNewName'       => $menuCode['abcKubunNew'] === 0 ? "商品別集計" : "単価別集計",
-                'taxKubunOldName'       => $menuCode['taxKubunOld'] === 0 ? "外税" : $menuCode['taxKubunOld'] === 1 ? "内税" : "非課税",
-                'taxKubunNewName'       => $menuCode['taxKubunNew'] === 0 ? "外税" : $menuCode['taxKubunNew'] === 1 ? "内税" : "非課税",
-                'taxRateKubunOldName'   => $menuCode['taxRateKubunOld'] === 0 ? "軽減税率" : "標準税率",
-                'taxRateKubunNewName'   => $menuCode['taxRateKubunNew'] === 0 ? "軽減税率" : "標準税率",
+                'abcKubunOldName'       => $menuData['abcKubunOld'] === 0 ? "商品別集計" : "単価別集計",
+                'abcKubunNewName'       => $menuData['abcKubunNew'] === 0 ? "商品別集計" : "単価別集計",
+                'taxKubunOldName'       => $menuData['taxKubunOld'] === 0 ? "外税" : $menuData['taxKubunOld'] === 1 ? "内税" : "非課税",
+                'taxKubunNewName'       => $menuData['taxKubunNew'] === 0 ? "外税" : $menuData['taxKubunNew'] === 1 ? "内税" : "非課税",
+                'taxRateKubunOldName'   => $menuData['taxRateKubunOld'] === 0 ? "軽減税率" : "標準税率",
+                'taxRateKubunNewName'   => $menuData['taxRateKubunNew'] === 0 ? "軽減税率" : "標準税率",
             ];
 
             switch ($requestData['mode']) {
@@ -573,9 +571,9 @@ class Tmf301Controller extends BaseAspitMasterController
 //            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
             // TODO:Dao製造後消す：ダミー値
             $menuBunruiList = [
-                0 => ["menuBunrui" => "メニュー分類1", 1 => "1-1"],
-                1 => ["menuBunrui" => "メニュー分類1", 1 => "1-2"],
-                2 => ["menuBunrui" => "メニュー分類2", 1 => "2-1"],
+                ["menuBunrui" => "メニュー分類1", 1 => "1-1"],
+                ["menuBunrui" => "メニュー分類1", 1 => "1-2"],
+                ["menuBunrui" => "メニュー分類2", 1 => "2-1"],
             ];
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
@@ -602,7 +600,7 @@ class Tmf301Controller extends BaseAspitMasterController
         return parent::beforeRender($event);
     }
 
-//region 画面の仕様に合わせて実装が必要な３～４メソッド
+    //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
     /**
      * FCModeの返却。
@@ -649,5 +647,5 @@ class Tmf301Controller extends BaseAspitMasterController
         return $this->baseDate;
     }
 
-//endregion
+    //endregion
 }

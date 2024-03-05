@@ -32,8 +32,8 @@ use App\View\AspitFoodView;
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerSetMenuBunrui', 'type' => 'post']); ?>
-        <div id="buttonAreaContainer_loadLayerSetMenuBunrui">
-            <div id="buttonArea_loadLayerSetMenuBunrui">
+        <div id="buttonAreaContainer_loadLayerSetMenuBunrui" class="flexbox-space-between">
+            <div id="buttonArea_loadLayerSetMenuBunrui" class="flexbox-flex-start">
                 <div id="loadLayerSetMenuBunrui_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
                 <div id="loadLayerSetMenuBunrui_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
             </div>
@@ -58,11 +58,8 @@ use App\View\AspitFoodView;
                 }, []);
                 ?>
                 <?php foreach ($groupList as $groupRow): ?>
-                    <tr>
-                        <td class="menu-bunrui"><?= h($groupRow[0]['menuBunrui']); ?></td>
-                        <?php foreach (range(1, 2) as $idx): ?>
-                            <td class="blank"></td>
-                        <?php endforeach; ?>
+                    <tr class="menu-bunrui-area">
+                        <td class="menu-bunrui" colspan="3"><?= h($groupRow[0]['menuBunrui']); ?></td>
                     </tr>
                     <?php foreach ($groupRow as $row): ?>
                         <tr>

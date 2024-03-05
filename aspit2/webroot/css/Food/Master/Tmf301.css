@@ -123,3 +123,17 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 }
 
 /*endregion*/
+
+/*region layerForm_loadLayerSetMenuBunrui用 */
+
+table.criteriaTable_loadLayerSetMenuBunrui thead tr td {
+    color: white;
+    background-color: #ea5c52;
+}
+
+table.criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
+    color: white;
+    background-color: orange;
+}
+
+/*endregion*/

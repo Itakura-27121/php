@@ -253,12 +253,16 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
-        return {};
+        return {
+            "gyotaiTenpoKubun": 1,
+        };
     };
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, true, "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
-        return {};
+        return {
+            "gyotaiTenpoKubun": 1,
+        };
     };
     dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonNewCriteriaFactory, true, "0", []);
 
@@ -1146,20 +1150,16 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                     break;
             }
             break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(resultMessage);
-            break;
         case CODE_TMF301_ERROR_REGISTERED_MENU:
             asShowMainMessage(resultMessage);
             $("#commandBackChange").removeClass("display-none");
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(resultMessage);
             break;
         case CODE_DELETED:
             asShowMainMessage(resultMessage);
             $("#criteriaAreaLoadConfirm").addClass("display-none");
             break;
+        case CODE_SQL_TIMEOUT:
+        case CODE_NO_RECORD:
         default: //CODE_DB_ERROR
             asShowMainMessage(resultMessage);
             break;
@@ -1335,9 +1335,9 @@ function as_delete(vData) {
 /**
  * メニュー分類選択レイヤ入力リセット処理
  *
- * @param vResetFlg リセット時のみtrue
+ * @param vResetFlg リセット時true
  */
-function asInitialize_loadLayerSetMenuBunrui(vResetFlg) {
+function asOnClick_loadLayerSetMenuBunrui(vResetFlg) {
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
@@ -1375,7 +1375,11 @@ function as_loadLayerSetMenuBunrui(vData) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container", name: "as_loadLayerSetMenuBunrui", url: URL_LOAD_LAYER_SET_MENU_BUNRUI, data: vData, success: () => {
+        selector: "#layerLevel1Container",
+        name: "as_loadLayerSetMenuBunrui",
+        url: URL_LOAD_LAYER_SET_MENU_BUNRUI,
+        data: vData,
+        success: () => {
             const resultCode = +$("#resultCode_loadLayerSetMenuBunrui").val();
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤ表示
@@ -1385,12 +1389,14 @@ function as_loadLayerSetMenuBunrui(vData) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
-        }, error: () => {
+        },
+        error: () => {
             //Ajaxエラー
             asShowMainMessage_loadLayerSetMenuBunrui(getAspitMessage(CODE_DB_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
-        }, complete: () => {
+        },
+        complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
