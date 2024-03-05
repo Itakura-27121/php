@@ -12,6 +12,7 @@ use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -142,6 +143,11 @@ SQL;
      */
     private function selectKigyoTenpoList(array $criteria): array
     {
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            //店舗ユーザの場合、自店舗固定
+            return [$aspitSession->workComCode() => [$aspitSession->workBrcCode()]];
+        }
         //SQL構築（対象の企業店舗取得・insertWBPaidHolidayKanriHyo()と一部共通）
         $sql = "SELECT 企業CD,店舗CD FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
@@ -215,6 +221,7 @@ SQL;
      */
     private function insertWBPaidHolidayKanriHyo(array $criteria): int
     {
+        $aspitSession = $this->getAspitSession();
         //SQL構築
         $insertLimitPlus1 = Tbr390Controller::INSERT_LIMIT + 1;
         $sql = <<<SQL
@@ -321,29 +328,40 @@ SQL;
         //---------------------------------------------------------
         $conditionList = [];
 
-        //--------------------
-        // 企業名(R)
-        //--------------------
-        if ($criteria['kigyo'] > 0) {
-            $conditionList[] = "[M_社員].[企業CD] = :kigyoCode";
-            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
-        }
 
-        //--------------------
-        // 店舗名
-        //--------------------
-        if (!in_array('0', $criteria['tenpo'])) {
-            $tenpoSqlList = [];
-            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
-                $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
-                $tenpoCode = $criteria['tenpo'][$idx] % 10000;
-                $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $tenpoSqlList[] = "([M_店舗].[企業CD] = :$parameterKigyo AND [M_店舗].[店舗CD] = :$parameterTenpo)";
-                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
-                $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            //--------------------
+            // 店舗ユーザ
+            //--------------------
+            $conditionList[] = "[M_社員].[企業CD] = :kigyoCode";
+            $conditionList[] = "[M_社員].[店舗CD] = :tenpoCode";
+            $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //--------------------
+            // 企業名(R)
+            //--------------------
+            if ($criteria['kigyo'] > 0) {
+                $conditionList[] = "[M_社員].[企業CD] = :kigyoCode";
+                $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
             }
-            $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+
+            //--------------------
+            // 店舗名
+            //--------------------
+            if (!in_array('0', $criteria['tenpo'])) {
+                $tenpoSqlList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
+                    $tenpoCode = $criteria['tenpo'][$idx] % 10000;
+                    $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $tenpoSqlList[] = "([M_店舗].[企業CD] = :$parameterKigyo AND [M_店舗].[店舗CD] = :$parameterTenpo)";
+                    $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                    $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+                }
+                $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+            }
         }
 
         //--------------------
@@ -632,7 +650,7 @@ SQL;
         }
 
         //店舗名
-        if (!$requestData['isTenpo']) {
+        if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
             if ($requestData['selectedTenpoName']) {
                 $tenpoOutputText = $requestData['selectedTenpoName'];
             } else {

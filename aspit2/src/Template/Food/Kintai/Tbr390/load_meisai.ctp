@@ -51,12 +51,14 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                         <td><?= h($requestData['kigyoName']) ?></td>
                     <?php endif; ?>
                 </tr>
-                <tr>
-                    <td>店舗名：</td>
-                    <td>
-                        <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $pageCode]); ?>
-                    </td>
-                </tr>
+                <?php if ($this->getAspitSession()->workUserType() !== UserType::TENPO): ?>
+                    <tr>
+                        <td>店舗名：</td>
+                        <td>
+                            <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $pageCode]); ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <?php if ($requestData['outputBusho']): ?>
                     <tr>
                         <td>部署名：</td>
@@ -79,7 +81,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
         </div>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <?php if ($pagingData->maxpage > 1): ?>
+        <?php if ($pagingData->maxpage > 1 || count($bushoList) > 1): ?>
             <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">全データ出力</div>
             <div id="previewPage_loadMeisai" class="preview-pdf-button text-button">選択データ出力</div>
         <?php else: ?>
