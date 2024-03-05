@@ -106,7 +106,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'confirmInsert':
                 return $this->getMenuDataByRequestData($requestData);
             default:
-                return $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
+                return $this->selectMenuMaster($requestData['業態CD'], $requestData['ﾒﾆｭｰCD']);
         }
     }
 
