@@ -61,9 +61,11 @@ class Tmf301Dao extends BaseAspitFoodDao
     /**
      * メニュー部門の存在チェック処理
      *
-     * @param array $criteria 検索条件 TODO: 仮設定
-     *                        [
-     *                        'gyotaiCode' => '業態CD'
+     * @param array $criteria 検索条件<br>
+     *                        [<br>
+     *                        'fcmode'           => 'FCMode',<br>
+     *                        'tenpoKubun'       => '抽出店舗区分',<br>
+     *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',<br>
      *                        ]
      * @returns bool 存在する場合：True
      * @throws AspitException DBエラー発生時
@@ -71,6 +73,12 @@ class Tmf301Dao extends BaseAspitFoodDao
     public function selectExistMenuBumon(array $criteria): bool
     {
         $dao = new SelectboxMenuBumonDao($this->info);
+
+        // 検索条件不足分を追加
+        $criteria += [
+            'kigyoCode'        => $this->getAspitSession()->workComCode(),
+            'gyotaiTenpoKubun' => $dao::GYOTAI_TENPO_KUBUN_GYOTAI,
+        ];
         return $dao->selectExistList($criteria);
     }
 
