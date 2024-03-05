@@ -97,6 +97,10 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     width: 20em;
 }
 
+.criteria-table tr td select.width-auto {
+    width: 10em;
+}
+
 .message-text {
     text-align: center;
     color: #ea5c52;

@@ -402,20 +402,23 @@ function asOnClick_Reset() {
 
     asOnChange_menuBunruiSetting();
 
-    //新情報を初期化
+    //新情報のテキストボックスを空に変更
+    //新情報のセレクトボックスをダミーに変更
     switch (mode) {
         case "showCopy":
-            $("#reserveDateNew_Y").val("");
-            $("#reserveDateNew_M").empty();
-            $("#reserveDateNew_D").empty();
+            $("#reserveDateNewArea").addClass("display-none");
+            $("#reserveDateNewDummyArea").removeClass("display-none");
             $("#menuNameNew").val("");
-            $("#menuBumonNew").empty();
+            $("#menuBumonNew").addClass("display-none");
+            $("#menuBumonNewDummy").removeClass("display-none");
             $("#hacchuLeadTimeNew").val("");
             $("#baikaNew").val("");
             $("#genkaNew").val("");
             $("#genkaRateNew").val("");
-            $("#abcKubunNew").empty();
-            $("#taxKubunNew").empty();
+            $("#abcKubunNew").addClass("display-none");
+            $("#abcKubunNewDummy").removeClass("display-none");
+            $("#taxKubunNew").addClass("display-none");
+            $("#taxKubunNewDummy").removeClass("display-none");
             $("#taxRateKubunNew").val(1);
             break;
         default:
