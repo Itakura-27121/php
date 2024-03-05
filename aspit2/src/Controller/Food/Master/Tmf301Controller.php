@@ -141,15 +141,14 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
             //M_メニュー部門
-//            if (!$dao->selectExistMenuBumon($criteria)) {
-//                $this->viewBuilder()->setTemplate('error');
-//                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
-//                return;
-//            }
+            if (!$dao->selectExistMenuBumon($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
+                return;
+            }
 
             //M_ｺﾝﾄﾛｰﾙの消費税率を取得
-            //TODO：後で消すメモ：Dao未実装
-//            $controlMaster = $dao->selectControlMaster();
+            $controlMaster = $dao->selectControlMaster();
 
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -164,18 +163,11 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
             $this->addJsStringParameter('TO_DATE', date_create_immutable()->format(DateTimeUtility::DATE));
-            //TODO:M_ｺﾝﾄﾛｰﾙ取得後コメントアウト外す
-//            $this->addJsNumberParameter('STANDARD_TAX_RATE_NEW', $controlData['新消費税率']);
-//            $this->addJsNumberParameter('STANDARD_TAX_RATE_OLD', $controlData['旧消費税率']);
-//            $this->addJsNumberParameter('REDUCED_TAX_RATE_NEW', $controlData['新軽減税率']);
-//            $this->addJsNumberParameter('REDUCED_TAX_RATE_OLD', $controlData['旧軽減税率']);
-//            $this->addJsStringParameter('TAX_START_DATE_NEW', $controlData['新消費税開始日']);
-            //M_ｺﾝﾄﾛｰﾙのダミー値
-            $this->addJsNumberParameter('STANDARD_TAX_RATE_NEW', 10.00);
-            $this->addJsNumberParameter('STANDARD_TAX_RATE_OLD', 8.00);
-            $this->addJsNumberParameter('REDUCED_TAX_RATE_NEW', 8.00);
-            $this->addJsNumberParameter('REDUCED_TAX_RATE_OLD', 8.00);
-            $this->addJsStringParameter('TAX_START_DATE_NEW', "2019/10/01");
+            $this->addJsNumberParameter('STANDARD_TAX_RATE_NEW', $controlMaster['新消費税率']);
+            $this->addJsNumberParameter('STANDARD_TAX_RATE_OLD', $controlMaster['旧消費税率']);
+            $this->addJsNumberParameter('REDUCED_TAX_RATE_NEW', $controlMaster['新軽減税率']);
+            $this->addJsNumberParameter('REDUCED_TAX_RATE_OLD', $controlMaster['旧軽減税率']);
+            $this->addJsStringParameter('TAX_START_DATE_NEW', $controlMaster['新消費税開始日']);
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
@@ -212,32 +204,26 @@ class Tmf301Controller extends BaseAspitMasterController
                 'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
                 'mode'     => $requestData['mode'],
             ];
-            if ($requestData['mode'] !== "showInsert") {
-                //M_メニューのデータ取得
-                try {
-                    //$menuData = $dao->selectMenuData($requestData);
-                    //TODO: 確認画面表示時対応後↑を有効にして下を消す
-                    $menuData = $dao->selectMenuMaster($requestData);
-                } catch (AspitNoRecordException $e) {
-                    //指定されたメニューが存在しない
-                    $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
-                    $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $requestData['menuCode']));
-                }
+            //M_メニューのデータ取得
+            $menuData = $dao->selectMenuData($requestData);
+            if ($menuData) {
+                // メニュー分類1、メニュー分類2の取得
+                $menuCategoryList_1 = [0 => ''] + $dao->selectMenuCategoryList(1);
+                $menuCategoryList_2 = [0 => ''] + $dao->selectMenuCategoryList(2);
+                $menuCategory_1 = $requestData['menuCategory_1'];
+                $menuCategory_2 = $requestData['menuCategory_2'];
+                // 販売チャネルの取得
+                $saleChannelList = $dao->selectSalesChannelList();
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
-            // メニュー分類1の取得
-            $menuCategoryList_1 = [0 => ''];
-            $menuCategoryList_1 += $dao->selectMenuCategoryList(1);
-            $menuCategory_1 = $requestData['menuCategory_1'];
-            // メニュー分類2の取得
-            $menuCategoryList_2 = [0 => ''];
-            $menuCategoryList_2 += $dao->selectMenuCategoryList(2);
-            $menuCategory_2 = $requestData['menuCategory_2'];
-            // 販売チャネルの取得
-            $saleChannelList = $dao->selectSalesChannelList();
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
+            $resultCode = CODE_NO_RECORD;
         }
 
         //・画面固有View変数の初期化
@@ -269,24 +255,18 @@ class Tmf301Controller extends BaseAspitMasterController
         try {
             //M_メニューのデータ取得
             try {
-                //$menuData = $dao->selectMenuData($requestData);
-                //TODO: 確認画面表示時対応後↑を有効にして下を消す
-                $menuData = $dao->selectMenuMaster($requestData);
+                $menuData = $dao->selectMenuData($requestData);
             } catch (AspitNoRecordException $e) {
                 //指定されたメニューが存在しない
                 $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
                 $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode));
             }
 
-            //[M_メニュー分類].[Key区分]取得
-            //$selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+            //[M_メニュー分類選択].[Key区分]取得
+            $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
             // TMF300→TMF301初期表示時のメニュー分類1・2取得
-//            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(0, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
-//            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun['Key区分'], $gyotaiCode);
-            //TODO:Dao修正後上記3メソッドをコメントアウト
-            $selectMenuBunruiKeyKubun = 2;
-            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
-            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, (int)$gyotaiCode);
+            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
             $selectMenuCategory1 = "";
             foreach ($selectMenuCategoryByMenuCode1 as $value) {
                 $selectMenuCategory1 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
@@ -303,14 +283,20 @@ class Tmf301Controller extends BaseAspitMasterController
             $menuCategoryName_2 = $requestData['menuCategoryName2'] ?? $selectMenuCategory2;
             //分類設定区分を名称で取得
             $menuData += [
-                'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 1 ? "業態" : "共通",
+                'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 0 ? "業態" : "共通",
+                'abcKubunOldName'       => $menuCode['abcKubunOldName'] === 0 ? "商品別集計" : "単価別集計",
+                'abcKubunNewName'       => $menuCode['abcKubunNewName'] === 0 ? "商品別集計" : "単価別集計",
+                'taxKubunOldName'       => $menuCode['taxKubunOldName'] === 0 ? "外税" : $menuCode['taxKubunOldName'] === 1 ? "内税" : "非課税",
+                'taxKubunNewName'       => $menuCode['taxKubunNewName'] === 0 ? "外税" : $menuCode['taxKubunNewName'] === 1 ? "内税" : "非課税",
+                'taxRateKubunOldName'   => $menuCode['taxRateKubunOldName'] === 0 ? "軽減税率" : "標準税率",
+                'taxRateKubunNewName'   => $menuCode['taxRateKubunNewName'] === 0 ? "軽減税率" : "標準税率",
             ];
 
             switch ($requestData['mode']) {
                 case 'showRefer':
                 case 'confirmUpdate':
                 case 'confirmDelete':
-                    if ($dao->selectExistMenuMaster($requestData)) {
+                    if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                     } else {
@@ -319,7 +305,7 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
                 case 'confirmCopy':
                 case 'confirmInsert':
-                    if ($dao->selectExistMenuMaster($requestData)) {
+                    if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
                         $resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
                     } else {

@@ -71,7 +71,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('menuBunruiSetting', [1 => '業態', 2 => '共通'], ['val' => $menuData['menuBunruiSetting'] != "" ? $menuData['menuBunruiSetting'] : 1]); ?>
+                        <?= $this->AspitFood->radio('menuBunruiSetting', [0 => '業態', 2 => '共通'], ['val' => $menuData['menuBunruiSetting'] != "" ? $menuData['menuBunruiSetting'] : 0]); ?>
                     </div>
                 </td>
             </tr>
@@ -332,12 +332,12 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('taxRateKubunOld', [1 => '標準税率', 2 => '軽減税率'], ['val' => $menuData['taxRateKubunOld'] ?? 1]); ?>
+                        <?= $this->AspitFood->radio('taxRateKubunOld', [1 => '標準税率', 0 => '軽減税率'], ['val' => $menuData['taxRateKubunOld'] ?? 1]); ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 2 => '軽減税率'], ['val' => $menuData['taxRateKubunNew'] ?? 1, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['val' => $menuData['taxRateKubunNew'] ?? 1, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                     </div>
                 </td>
             </tr>

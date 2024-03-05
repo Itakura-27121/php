@@ -825,9 +825,9 @@ function asOnClick_loadConfirm() {
             case "confirmDelete":
                 break;
             default:
-                if (!afValidate_loadConfirm()) {
-                    return;
-                }
+                // if (!afValidate_loadConfirm()) {
+                //     return;
+                // }
                 break;
         }
     }
