@@ -835,8 +835,14 @@ SQL;
         // 削除処理
         $this->deleteMenuFromMaster($gyotaiCode, $menuCode);
         $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
-        $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $criteria['menuBunruiKubun'], $criteria['menuBunruiSetting']);
+        $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, 1, 0);
+        $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, 2, 0);
 
+        // メニュー分類選択（共通）を使用する店舗メニューが存在しない場合
+        if ($this->isDeletableCommonMenuBunruiSetting($menuCode)) {
+            $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, 1, 2);
+            $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, 2, 2);
+        }
     }
 
     /**
@@ -864,7 +870,6 @@ SQL;
         $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
         $stmt->bindStrValue('menuCode', $menuCode);
 
-        //１行の全項目取得
         return $stmt->selectExistData();
     }
 
@@ -892,7 +897,6 @@ SQL;
         $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
         $stmt->bindStrValue('menuCode', $menuCode);
 
-        //１行の全項目取得
         return $stmt->selectExistData();
     }
 
@@ -944,7 +948,6 @@ SQL;
         $stmt->bindStrValue('menuCode', $criteria['menuCode']);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
-        //１行の全項目取得
         return $stmt->selectExistData();
     }
 
@@ -996,8 +999,53 @@ SQL;
         $stmt->bindStrValue('menuCode', $criteria['menuCode']);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
-        //１行の全項目取得
         return $stmt->selectExistData();
+    }
+
+    /**
+     * メニュー分類選択（共通）の削除可否判別処理
+     *
+     * 店舗メニューが存在しない場合：true<br>
+     * 店舗メニューは存在するが、[ﾒﾆｭｰ分類選択].[Key区分] = 1 のレコードが存在する場合：true<br>
+     * その他の場合：false
+     *
+     * @param string $menuCode メニューCD
+     * @return string 削除可能な場合：'1', 不可能な場合：'0'
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException 発生しない例外
+     */
+    private function isDeletableCommonMenuBunruiSetting(string $menuCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT CASE
+       WHEN NOT EXISTS (SELECT *
+                         FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
+                        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = :kigyoCode_1
+                          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCode_1
+                      )
+       THEN 1
+       ELSE CASE
+            WHEN EXISTS (SELECT *
+                          FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+                         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]  = :kigyoCode_2
+                           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]  = :menuCode_2
+                           AND [M_ﾒﾆｭｰ分類選択].[key区分] = 1
+                       )
+            THEN 1
+            ELSE 0
+             END
+        END AS 削除可否
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('menuCode_1', $menuCode);
+        $stmt->bindStrValue('menuCode_2', $menuCode);
+
+        return $stmt->selectFirstData();
     }
 
     /**
