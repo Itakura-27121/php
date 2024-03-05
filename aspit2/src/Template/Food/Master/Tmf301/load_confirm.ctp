@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var array         $menuData
  * @var array         $menuCategory_1
@@ -229,6 +230,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultMessage_loadConfirm" value="<?= h($resultMessage) ?>"/>
 <input type="hidden" name="menuCategoryName_1" value="<?= h($menuCategoryName_1) ?>"/>
 <input type="hidden" name="menuCategoryName_2" value="<?= h($menuCategoryName_2) ?>"/>
 <?php foreach ($menuCategory_1 as $value): ?>
@@ -238,6 +240,10 @@ use App\View\AspitFoodView;
     <input type="hidden" name="menuCategory_2[]" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?php foreach ($menuData as $name => $value): ?>
-    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php if ($name !== 'menuCategory_1'): ?>
+        <?php if ($name !== 'menuCategory_2'): ?>
+            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+        <?php endif; ?>
+    <?php endif; ?>
 <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
