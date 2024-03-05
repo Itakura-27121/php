@@ -702,27 +702,9 @@ if (typeof (window.Aspit) === "undefined") {
         }
     };
     /**
-     * 指定レイヤ背景のサイズ設定処理（※内部処理）。
-     *
-     * aspit.resizeLayerBackground($vLayerBackground)
-     *
-     * @param {object} $vLayerBackground レイヤ背景のjQueryオブジェクト。
+     * 何もしない。互換の為、メソッド定義は残置する。
      */
-    Aspit.prototype.resizeLayerBackground = function ($vLayerBackground) {
-        if (aspit.existScrollVertical()) {
-            //縦スクロールあり
-            $vLayerBackground.css("height", $(document).height());
-        } else {
-            //縦スクロール無し
-            $vLayerBackground.css("height", "100%");
-        }
-        if (aspit.existScrollHorizontal()) {
-            //横スクロールあり
-            $vLayerBackground.css("width", $(document).width());
-        } else {
-            //横スクロール無し
-            $vLayerBackground.css("width", "100%");
-        }
+    Aspit.prototype.resizeLayerBackground = function () {
     };
     //endregion
 
