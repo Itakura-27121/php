@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\View\AspitFoodView;
+use App\Common\Enum\UserType;
 
 /**
  * 「商品情報条件設定」のDL/ULパターン項目選択のCTPファイル。
@@ -130,24 +131,26 @@ use App\View\AspitFoodView;
                         </div>
                     </td>
                 </tr>
-                <tr class="shokuzaiArea">
-                    <td class="light-color">食材情報</td>
-                </tr>
-                <tr class="shokuzaiArea">
-                    <td class="innerArea">
-                        <div class="border">
-                            <div id="shokuzai_header" class="bg_color_9 criteria-group-header">
-                                <span id="toggleIcons_shokuzai" class="image-button"><?= $this->AspitFood->toggleIcons('shokuzaiGroup'); ?></span>
-                                <label>食材マスタ情報</label>
-                            </div>
-                            <div id="shokuzaiGroup">
-                                <div><?= $this->AspitFood->checkbox('shokuzai', ['id' => 'shokuzai', 'class' => 'master_9']); ?>
-                                    <label for="shokuzai">企業食材情報</label>
+                <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
+                    <tr class="shokuzaiArea">
+                        <td class="light-color">食材情報</td>
+                    </tr>
+                    <tr class="shokuzaiArea">
+                        <td class="innerArea">
+                            <div class="border">
+                                <div id="shokuzai_header" class="bg_color_9 criteria-group-header">
+                                    <span id="toggleIcons_shokuzai" class="image-button"><?= $this->AspitFood->toggleIcons('shokuzaiGroup'); ?></span>
+                                    <label>食材マスタ情報</label>
+                                </div>
+                                <div id="shokuzaiGroup">
+                                    <div><?= $this->AspitFood->checkbox('shokuzai', ['id' => 'shokuzai', 'class' => 'master_9']); ?>
+                                        <label for="shokuzai">企業食材情報</label>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -217,32 +220,34 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                 <?php endforeach; ?>
-                <?php foreach ($shokuzaiListData as $key => $row): ?>
-                    <tr class="addRow bg_color_9 master_9" style="display:none;">
-                        <td class="order" style="display:none;">
-                            <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
-                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
-                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
-                        </td>
-                        <td>
-                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                <span class="description" data-title="<?= h($row['項目名']) ?>"
-                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                    <?= h($row['項目名']) ?>
-                                    <input type="hidden" class="id" value="">
-                                </span>
-                            <?php else: ?>
-                                <span><?= h($row['項目名']) ?></span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="center">
-                            <div class="text-button select-button normal-color-button"
-                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
-                            </div>
-                            <span style="display:none;">済</span>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
+                <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
+                    <?php foreach ($shokuzaiListData as $key => $row): ?>
+                        <tr class="addRow bg_color_9 master_9" style="display:none;">
+                            <td class="order" style="display:none;">
+                                <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
+                                <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                                <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            </td>
+                            <td>
+                                <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                    <span class="description" data-title="<?= h($row['項目名']) ?>"
+                                          data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                        <?= h($row['項目名']) ?>
+                                        <input type="hidden" class="id" value="">
+                                    </span>
+                                <?php else: ?>
+                                    <span><?= h($row['項目名']) ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="center">
+                                <div class="text-button select-button normal-color-button"
+                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
+                                </div>
+                                <span style="display:none;">済</span>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
                 </tbody>
 
             </table>

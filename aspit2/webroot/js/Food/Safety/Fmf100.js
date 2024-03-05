@@ -544,43 +544,44 @@ function asChangeFilter() {
 
     let $selectTable = $("#selectTable");
 
-    //カテゴリーでチェックのある項目を取得
-    let filterArr = $("input[name=shohinFilter]:checked").map(function () {
-        return $(this).val();
-    }).get();
+    //常時表示項目以外の項目を一度全て非表示化
+    $selectTable.find(".addRow:not(.always)").hide();
 
-    let filterSet = "";
-    let categoryList = ["#shohinGroup", "#itfGroup", "#breakdownGroup", "#attachedGroup"];
-    let cls = "";
-
-    $.each(categoryList, function (index, value) {
-
-        //グループのチェック状態を取得
-        let classList = $(value + " input[type=checkbox]:checked").map(function () {
-            cls = "." + $(this).attr("class").replace(" ", ".");
-            return cls;
-        }).get();
-
-        $.each(classList, function (index2, value2) {
-            $.each(filterArr, function (index3, value3) {
-                if (index2 === 0 && index3 === 0) {
-                    filterSet += "." + value3 + value2;
-                } else {
-                    filterSet += ",." + value3 + value2;
-                }
-            });
-        });
-
-        $selectTable.find(".addRow:not(.always)").hide();
-        $selectTable.find(filterSet).show();
-
+    //項目配列の作成
+    let xShohinFilterList = [];
+    $("input[name=shohinFilter]:checked").each(function(){
+        xShohinFilterList.push(".addRow" + "." + $(this).val());
     });
 
+    //カテゴリー配列の作成
+    const xCategoryList = ["#shohinGroup", "#itfGroup", "#breakdownGroup", "#attachedGroup"];
+    let xGroupFilterList = [];
+    //4つのグループごとに処理する
+    $.each(xCategoryList, function (index, xCategory) {
+        $(xCategory + " :checked").each(function(){
+            xGroupFilterList.push("." + $(this).attr("class").replace(" ", "."));
+        });
+    });
+
+    //表示処理
+    let xSelectorText = "";
+    $.each(xShohinFilterList, function (index1, value1) {
+        $.each(xGroupFilterList, function (index2, value2) {
+            if (index1 > 0 || index2 > 0) {
+                xSelectorText += ",";
+            }
+            xSelectorText += value1 + value2;
+        });
+    });
+    $selectTable.find(xSelectorText).show();
+
     //「食材マスタ情報」の表示制御
-    if ($("input[name=shokuzai]").prop("checked")) {
-        $selectTable.find(".addRow.master_9").show();
-    } else {
-        $selectTable.find(".addRow.master_9").hide();
+    if ($("#userType").val() !== "6") {
+        if ($("input[name=shokuzai]").prop("checked")) {
+            $selectTable.find(".addRow.master_9").show();
+        } else {
+            $selectTable.find(".addRow.master_9").hide();
+        }
     }
 }
 
