@@ -93,10 +93,11 @@ class Tmf301Dao extends BaseAspitFoodDao
      *
      * 登録・更新確認時はリクエストデータを、それ以外の時はデータベースから取得したデータを戻す
      *
-     * @param array $requestData
+     * @param array $requestData 編集画面表示時：業態CD、メニューCD<br>
+     *                           確認画面表示時：画面から取得したデータ
      * @return array メニューデータ
-     * @throws AspitDatabaseException
-     * @throws AspitNoRecordException
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
     public function selectMenuData(array $requestData): array
     {
@@ -106,7 +107,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'confirmInsert':
                 return $this->getMenuDataByRequestData($requestData);
             default:
-                return $this->selectMenuMaster($requestData['業態CD'], $requestData['ﾒﾆｭｰCD']);
+                return $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
         }
     }
 
@@ -123,36 +124,48 @@ class Tmf301Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [企業CD] AS kigyoCode
-      ,[業態CD] AS gyotaiCode
-      ,[ﾒﾆｭｰ部門CD] AS menuBumonCode
-      ,[ﾒﾆｭｰCD] AS menuCode
-      ,[ﾒﾆｭｰ名称] AS menuNameOld
-      ,[売価] AS baikaOld
-      ,[原価] AS genkaOld
-      ,[原価率] AS genkaRateOld
-      ,[発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeOld
-      ,[ABC区分] AS abcKubunOld
-      ,[消費税区分] AS taxKubunOld
-      ,[消費税率区分] AS taxRateKubunOld
-      ,[終了日] AS endDate
-      ,[予約日] AS reserveDateOld
-      ,[新予約日] AS reserveDateNew
-      ,[新ﾒﾆｭｰ部門CD] AS menuBumonCodeNew
-      ,[新ﾒﾆｭｰ名称] AS menuNameNew
-      ,[新売価] AS baikaNew
-      ,[新原価] AS genkaNew
-      ,[新原価率] AS genkaRateNew
-      ,[新発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeNew
-      ,[新ABC区分] AS abcKubunNew
-      ,[新消費税区分] AS taxKubunNew
-      ,[新消費税率区分] AS taxRateKubunNew
-      ,[販売チャネルCD] AS saleChannel
-      ,[包材代] AS packingMaterialFee
-  FROM [VM_ﾒﾆｭｰ_項目追加]
- WHERE [VM_ﾒﾆｭｰ_項目追加].[企業CD] = :kigyoCode
-   AND [VM_ﾒﾆｭｰ_項目追加].[業態CD] = :gyotaiCode
-   AND [VM_ﾒﾆｭｰ_項目追加].[ﾒﾆｭｰCD] = :menuCode
+SELECT メニュー.[企業CD] AS kigyoCode
+      ,メニュー.[業態CD] AS gyotaiCode
+      ,[M_業態].[業態名称] AS gyotaiName
+      ,メニュー.[ﾒﾆｭｰ部門CD] AS menuBumonCode
+      ,[M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称] AS menuBumonName
+      ,メニュー.[ﾒﾆｭｰCD] AS menuCode
+      ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
+      ,メニュー.[売価] AS baikaOld
+      ,メニュー.[原価] AS genkaOld
+      ,メニュー.[原価率] AS genkaRateOld
+      ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeOld
+      ,メニュー.[ABC区分] AS abcKubunOld
+      ,メニュー.[消費税区分] AS taxKubunOld
+      ,メニュー.[消費税率区分] AS taxRateKubunOld
+      ,メニュー.[終了日] AS endDate
+      ,メニュー.[予約日] AS reserveDateOld
+      ,メニュー.[新予約日] AS reserveDateNew
+      ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonCodeNew
+      ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
+      ,メニュー.[新売価] AS baikaNew
+      ,メニュー.[新原価] AS genkaNew
+      ,メニュー.[新原価率] AS genkaRateNew
+      ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeNew
+      ,メニュー.[新ABC区分] AS abcKubunNew
+      ,メニュー.[新消費税区分] AS taxKubunNew
+      ,メニュー.[新消費税率区分] AS taxRateKubunNew
+      ,メニュー.[販売チャネルCD] AS saleChannel
+      ,[M_販売チャネル].[販売チャネル名称] AS saleChannelName
+      ,メニュー.[包材代] AS packingMaterialFee
+  FROM [VM_ﾒﾆｭｰ_項目追加] AS メニュー
+  LEFT JOIN [M_業態]
+         ON [M_業態].[企業CD] = メニュー.[企業CD]
+        AND [M_業態].[業態CD] = メニュー.[業態CD]
+  LEFT JOIN [M_ﾒﾆｭｰ部門]
+         ON [M_ﾒﾆｭｰ部門].[企業CD]     = メニュー.[企業CD]
+        AND [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD] = メニュー.[ﾒﾆｭｰ部門CD]
+  LEFT JOIN [M_販売チャネル]
+         ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
+        AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
+ WHERE メニュー.[企業CD] = :kigyoCode
+   AND メニュー.[業態CD] = :gyotaiCode
+   AND メニュー.[ﾒﾆｭｰCD] = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -175,11 +188,13 @@ SQL;
     {
         // デフォルト値をマージ
         $requestData += [
-            'kigyoCode'          => 0,
-            'gyotaiCode'         => 0,
-            'menuBumonCode'      => null,
+            'kigyoCode'          => $this->getAspitSession()->workComCode(),
+            'gyotaiCode'         => null,
+            'gyotaiName'         => '',
+            'menuBumonCode'      => '',
+            'menuBumonName'      => '',
             'menuCode'           => '',
-            'menuNameOld'        => null,
+            'menuNameOld'        => '',
             'baikaOld'           => null,
             'genkaOld'           => null,
             'genkaRateOld'       => null,
@@ -187,11 +202,11 @@ SQL;
             'abcKubunOld'        => null,
             'taxKubunOld'        => null,
             'taxRateKubunOld'    => null,
-            'endDate'            => null,
-            'reserveDateOld'     => null,
-            'reserveDateNew'     => null,
+            'endDate'            => '',
+            'reserveDateOld'     => '',
+            'reserveDateNew'     => '',
             'menuBumonCodeNew'   => null,
-            'menuNameNew'        => null,
+            'menuNameNew'        => '',
             'baikaNew'           => null,
             'genkaNew'           => null,
             'genkaRateNew'       => null,
@@ -200,6 +215,7 @@ SQL;
             'taxKubunNew'        => null,
             'taxRateKubunNew'    => null,
             'saleChannel'        => null,
+            'saleChannelName'    => '',
             'packingMaterialFee' => null,
         ];
         return $requestData;
