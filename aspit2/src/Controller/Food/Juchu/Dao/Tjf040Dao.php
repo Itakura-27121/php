@@ -444,7 +444,7 @@ SELECT TOP (1000)
        ELSE ''
   END AS [帳合先名]
 , CASE WHEN :existDenpyoShubetsu = 1
-       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuDirectKigyo} THEN '直送'
+       THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$denpyoShubetsuDirectKigyo} THEN 'お客様直送'
                  ELSE '通常'
             END
        ELSE ''

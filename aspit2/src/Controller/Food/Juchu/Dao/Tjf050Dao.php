@@ -412,7 +412,7 @@ SELECT TOP (1000)
   END AS [帳合先名]
 , CASE WHEN :existDenpyoShubetsu = 1
        THEN CASE WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectKigyo}
-                   OR [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectShiiresaki} THEN '直送'
+                   OR [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuDirectShiiresaki} THEN 'お客様直送'
                  WHEN [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別] = {$const_denpyoShubetsuRebate} THEN 'リベート'
                  ELSE '通常'
             END
@@ -889,7 +889,7 @@ PARTS;
         if ($criteria['existDenpyoShubetsu'] && $criteria['denpyoShubetsu'] !== ExistsFilter::ALL) {
             $const_denpyoShubetsuNormal = DenpyoShubetsu::NORMAL;
             if ($criteria['denpyoShubetsu'] === $const_denpyoShubetsuDirectKigyo) {
-                //「直送」選択時、直送（企業登録）の値で送られてくるが、直送（企業登録）と直送（仕入先登録）どちらも抽出する
+                //「お客様直送」選択時、直送（企業登録）の値で送られてくるが、直送（企業登録）と直送（仕入先登録）どちらも抽出する
                 $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) IN({$const_denpyoShubetsuDirectKigyo}, {$const_denpyoShubetsuDirectShiiresaki}) ";
             } else {
                 $sql .= " AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票種別], {$const_denpyoShubetsuNormal}) = :denpyoShubetsu ";

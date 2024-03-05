@@ -267,7 +267,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                     <?php
                     $denpyoShubetsuList = [
                         DenpyoShubetsu::NORMAL       => '通常',
-                        DenpyoShubetsu::DIRECT_KIGYO => '直送',
+                        DenpyoShubetsu::DIRECT_KIGYO => 'お客様直送',
                         ExistsFilter::ALL            => '全て',
                     ];
                     ?>
