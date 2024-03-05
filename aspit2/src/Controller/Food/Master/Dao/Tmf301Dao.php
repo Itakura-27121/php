@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LBatchProgressLogDao;
 use App\Common\Dao\Food\MControlDao;
+use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -367,6 +368,46 @@ SQL;
     //region メニュー登録・更新用メソッド
 
     /**
+     * メニュー登録・更新処理
+     *
+     * [M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]に対してリクエストデータをマージする
+     *
+     * @param array  $requestData    リクエストデータ
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitArgumentException メニューCD重複エラー時
+     */
+    public function mergeMenuData(array $requestData, string $updateDateTime)
+    {
+        // 登録時の排他制御
+        if ($requestData['mode'] == 'insert' &&
+            $this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
+            throw new AspitArgumentException('メニューCD重複エラー');
+        }
+
+        $this->mergeMenuMaster($requestData, $updateDateTime);
+
+        $this->mergeMenuSalesChannelMaster($requestData, $updateDateTime);
+
+        $this->mergeMenuCategorySelectionMaster(
+            $requestData['menuCategory_1'],
+            1,
+            $requestData['menuBunruiSetting'],
+            $requestData['gyotaiCode'],
+            $requestData['menuCode'],
+            $updateDateTime
+        );
+        $this->mergeMenuCategorySelectionMaster(
+            $requestData['menuCategory_2'],
+            2,
+            $requestData['menuBunruiSetting'],
+            $requestData['gyotaiCode'],
+            $requestData['menuCode'],
+            $updateDateTime
+        );
+    }
+
+    /**
      * 指定メニューの存在チェック処理
      *
      * @param string $gyotaiCode 業態CD
@@ -374,7 +415,7 @@ SQL;
      * @return bool 対象のメニューが存在する場合：True
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMenuMaster(string $gyotaiCode, string $menuCode): bool
+    private function selectExistMenuMaster(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -426,7 +467,7 @@ SQL;
      * @param string $updateDateTime 更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeMenuMaster(array $inputData, string $updateDateTime)
+    private function mergeMenuMaster(array $inputData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -599,7 +640,7 @@ SQL;
      * @param string $updateDateTime 更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeMenuSalesChannelMaster(array $inputData, string $updateDateTime)
+    private function mergeMenuSalesChannelMaster(array $inputData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -670,16 +711,19 @@ SQL;
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @throws AspitDatabaseException
      */
-    public function mergeMenuCategorySelectionMaster(array $menuCategoryCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime)
+    private function mergeMenuCategorySelectionMaster(array $menuCategoryCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime)
     {
-        //事前削除
+        // 事前削除
         $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
         if ($keyKubun === 2) {
             $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 2);
         }
 
-        //登録処理
-        $this->insertMenuCategorySelectionMaster($menuCategoryCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
+        // 登録処理
+        // {選択なし｜共通に準ずる} が選択されていない場合のみ登録を行う
+        if (!in_array('0', $menuCategoryCodeList)) {
+            $this->insertMenuCategorySelectionMaster($menuCategoryCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
+        }
     }
 
     /**
