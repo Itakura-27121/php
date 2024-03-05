@@ -57,13 +57,13 @@ class DenpyoShubetsu
         if ($isHenpin) {
             return [
                 self::NORMAL            => '通常',
-                self::DIRECT_SHIIRESAKI => '直送',
+                self::DIRECT_SHIIRESAKI => 'お客様直送',
                 self::REBATE            => 'リベート',
             ];
         } else {
             return [
                 self::NORMAL            => '通常',
-                self::DIRECT_SHIIRESAKI => '直送',
+                self::DIRECT_SHIIRESAKI => 'お客様直送',
             ];
         }
     }

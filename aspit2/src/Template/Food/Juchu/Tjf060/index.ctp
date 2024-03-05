@@ -454,7 +454,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             case DenpyoShubetsu::DIRECT_KIGYO:
                             case DenpyoShubetsu::DIRECT_SHIIRESAKI:
                                 $colspanDenpyoType = '3';
-                                $denpyoTypeName = '直送';
+                                $denpyoTypeName = 'お客様直送';
                                 break;
                             case DenpyoShubetsu::REBATE:
                                 $colspanDenpyoType = '5';
