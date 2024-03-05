@@ -45,7 +45,7 @@ use App\View\AspitFoodView;
                     業態名称
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['業態名称']) ?>
+                    <?= h($menuData['gyotaiName']) ?>
                 </td>
             </tr>
             <tr>
@@ -53,7 +53,7 @@ use App\View\AspitFoodView;
                     メニューコード
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['ﾒﾆｭｰCD']) ?>
+                    <?= h($menuData['menuCode']) ?>
                 </td>
             </tr>
             <tr>
@@ -61,7 +61,7 @@ use App\View\AspitFoodView;
                     分類設定区分
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['分類設定区分名称']) ?>
+                    <?= h($menuData['menuBunruiSettingName']) ?>
                 </td>
             </tr>
             <tr>
@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['販売ﾁｬﾈﾙ名称']) ?>
+                    <?= h($menuData['saleChannelName']) ?>
                 </td>
             </tr>
             <tr>
@@ -93,7 +93,7 @@ use App\View\AspitFoodView;
                     包材代
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['包材代']) ?>
+                    <?= h($menuData['packingMaterialFee']) ?>
                 </td>
             </tr>
             <tr>
@@ -101,7 +101,7 @@ use App\View\AspitFoodView;
                     終了日
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['終了日']) ?>
+                    <?= h($menuData['endDate']) ?>
                 </td>
             </tr>
             <tr>
@@ -119,10 +119,10 @@ use App\View\AspitFoodView;
                     予約日
                 </td>
                 <td>
-                    <?= h($menuData['予約日']) ?>
+                    <?= h($menuData['reserveDateOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新予約日']) ?>
+                    <?= h($menuData['reserveDateNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -130,10 +130,10 @@ use App\View\AspitFoodView;
                     メニュー名称
                 </td>
                 <td>
-                    <?= h($menuData['ﾒﾆｭｰ名称']) ?>
+                    <?= h($menuData['menuNameOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新ﾒﾆｭｰ名称']) ?>
+                    <?= h($menuData['menuNameNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -141,10 +141,10 @@ use App\View\AspitFoodView;
                     メニュー部門名称
                 </td>
                 <td>
-                    <?= h($menuData['ﾒﾆｭｰ部門名称']) ?>
+                    <?= h($menuData['menuBumonOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新ﾒﾆｭｰ部門名称']) ?>
+                    <?= h($menuData['menuBumonNewName']) ?>
                 </td>
             </tr>
             <tr>
@@ -152,10 +152,10 @@ use App\View\AspitFoodView;
                     発注リードタイム
                 </td>
                 <td>
-                    <?= h($menuData['発注ﾘｰﾄﾞﾀｲﾑ']) ?>
+                    <?= h($menuData['hacchuLeadTimeOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新発注ﾘｰﾄﾞﾀｲﾑ']) ?>
+                    <?= h($menuData['hacchuLeadTimeNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -163,10 +163,10 @@ use App\View\AspitFoodView;
                     売価
                 </td>
                 <td>
-                    <?= h($menuData['売価']) ?>
+                    <?= h($menuData['baikaOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新売価']) ?>
+                    <?= h($menuData['baikaNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -174,10 +174,10 @@ use App\View\AspitFoodView;
                     原価
                 </td>
                 <td>
-                    <?= h($menuData['原価']) ?>
+                    <?= h($menuData['genkaOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新原価']) ?>
+                    <?= h($menuData['genkaNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -185,10 +185,10 @@ use App\View\AspitFoodView;
                     原価率
                 </td>
                 <td>
-                    <?= h($menuData['原価率']) ?>
+                    <?= h($menuData['genkaRateOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新原価率']) ?>
+                    <?= h($menuData['genkaRateNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -196,10 +196,10 @@ use App\View\AspitFoodView;
                     ABC区分
                 </td>
                 <td>
-                    <?= h($menuData['ABC区分']) ?>
+                    <?= h($menuData['abcKubunOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新ABC区分']) ?>
+                    <?= h($menuData['abcKubunNewName']) ?>
                 </td>
             </tr>
             <tr>
@@ -207,10 +207,10 @@ use App\View\AspitFoodView;
                     消費税区分
                 </td>
                 <td>
-                    <?= h($menuData['消費税区分']) ?>
+                    <?= h($menuData['taxKubunOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新消費税区分']) ?>
+                    <?= h($menuData['taxKubunNewName']) ?>
                 </td>
             </tr>
             <tr>
@@ -218,10 +218,10 @@ use App\View\AspitFoodView;
                     消費税率区分
                 </td>
                 <td>
-                    <?= h($menuData['消費税率区分']) ?>
+                    <?= h($menuData['taxRateKubunOldName']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['新消費税率区分']) ?>
+                    <?= h($menuData['taxRateKubunNewName']) ?>
                 </td>
             </tr>
             </tbody>
