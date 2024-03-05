@@ -12,6 +12,7 @@ use App\Common\Enum\Food\DenpyoKubun;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Master\DenpyoMeisaiInputTargetKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
@@ -188,6 +189,15 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', 'マスタに必要なデータが存在しませんでした。');
                     return;
+                }
+
+                //発注Noの登録が存在する伝票の場合、出荷明細備考が未入力状態であれば画面表示時に自動で発注Noの値を出荷明細備考テキストボックスにセットする
+                if ($requestMode->isEditHeader() && $headerData['発注NO'] <> '') {
+                    foreach ($meisaiDataList as $meisaiData) {
+                        if (empty($meisaiData['明細備考']) && $meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET) {
+                            $meisaiData['明細備考'] = $headerData['発注NO'];
+                        }
+                    }
                 }
 
                 if (!$headerData['帳合仕入先CD']) {
