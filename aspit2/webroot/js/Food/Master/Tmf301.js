@@ -6,6 +6,7 @@
 /*global URL_DELETE: false */
 /*global URL_KICK_EXE_RECIPE_GENKA_REFLECT: false */
 /*global URL_WAIT_RECIPE_GENKA_REFLECT: false */
+/*global URL_LOAD_LAYER_SET_MENU_BUNRUI: false */
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
@@ -72,6 +73,7 @@ let reserveDateOld;
 let reserveDateNew;
 //編集フラグ
 let isModified_dataForm;
+let isModified_loadLayerSetMenuBunrui;
 //セレクトボックス用のDeferredインタフェース
 let dfd_gyotai;
 let dfd_menuBumonOld;
@@ -214,9 +216,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "setMenuBunruiSetting":
                 //設定ボタン（編集画面コンテンツ）
-                //gmfd30_メニュー分類選択マスタをポップアップで表示
-                gmfd30Window = aspit.openWindow(URL_BLANK, "gmfd30", 1250, 550);
-                gmfd30Form.submit();
+                asOnClick_loadLayerSetMenuBunrui();
                 break;
             case "oldCopy":
                 //現情報を複写ボタン（編集画面コンテンツ）
@@ -1113,7 +1113,7 @@ function as_loadConfirm(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
-    const xMenuCode = $("#menuCode").val();
+    const resultMessage = $("#resultMessage_loadConfirm").val();
     mode = nextMode;
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
@@ -1147,17 +1147,21 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             }
             break;
         case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            asShowMainMessage(resultMessage);
             break;
         case CODE_TMF301_ERROR_REGISTERED_MENU:
-            asShowMainMessage("メニューコード「" + xMenuCode + "」は、他のユーザーにより登録済みです。");
+            asShowMainMessage(resultMessage);
             $("#commandBackChange").removeClass("display-none");
             break;
         case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            asShowMainMessage(resultMessage);
+            break;
+        case CODE_DELETED:
+            asShowMainMessage(resultMessage);
+            $("#criteriaAreaLoadConfirm").addClass("display-none");
             break;
         default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage(resultMessage);
             break;
     }
 }
@@ -1322,6 +1326,93 @@ function as_delete(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region loadLayerSetMenuBunrui用の関数（メニュー分類選択レイヤー）
+
+/**
+ * メニュー分類選択レイヤ入力リセット処理
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerSetMenuBunrui(vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerSetMenuBunrui.reset();
+    }
+
+    //編集フラグの初期化
+    isModified_loadLayerSetMenuBunrui = false;
+}
+
+/**
+ * setMenuBunruiSettingボタン押下時処理。
+ */
+function asOnClick_loadLayerSetMenuBunrui() {
+    asHideMainMessage_loadLayerSetMenuBunrui();
+    //レイヤ編集フラグ初期化
+    isModified_loadLayerSetMenuBunrui = false;
+
+    //レイヤ表示
+    as_loadLayerSetMenuBunrui(aspit.getFormData(editableForm, null, null));
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerSetMenuBunrui(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage_loadLayerSetMenuBunrui();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container", name: "as_loadLayerSetMenuBunrui", url: URL_LOAD_LAYER_SET_MENU_BUNRUI, data: vData, success: () => {
+            const resultCode = +$("#resultCode_loadLayerSetMenuBunrui").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤ表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage_loadLayerSetMenuBunrui(getAspitMessage(resultCode));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }, error: () => {
+            //Ajaxエラー
+            asShowMainMessage_loadLayerSetMenuBunrui(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }, complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * メニュー分類選択レイヤメッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerSetMenuBunrui(vMessage) {
+    $("#messageText_loadLayerSetMenuBunrui").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerSetMenuBunrui").removeClass("display-none");
+}
+
+/**
+ * メニュー分類選択レイヤメッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerSetMenuBunrui() {
+    $("#messageText_loadLayerSetMenuBunrui").empty();
+    $("#messageContainer_loadLayerSetMenuBunrui").addClass("display-none");
 }
 
 //endregion

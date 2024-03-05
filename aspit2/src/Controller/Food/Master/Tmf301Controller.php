@@ -158,6 +158,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
             $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeTwp320');
             $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf301', 'waitTwp320');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf301', 'loadLayerSetMenuBunrui');
             $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
@@ -207,17 +208,15 @@ class Tmf301Controller extends BaseAspitMasterController
                 'mode'     => $requestData['mode'],
             ];
             //M_メニューのデータ取得
-            if ($requestData['mode'] === "showInsert") {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
+            if ($requestData['mode'] !== "showInsert") {
                 try {
                     $menuData = $dao->selectMenuData($requestData);
-                    $resultCode = CODE_SUCCESSFUL;
                 } catch (AspitNoRecordException $e) {
                     $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
+                    $resultCode = CODE_NO_RECORD;
                 }
             }
-            if ($resultCode >= 0) {
+            if ($resultCode < 0) {
                 // メニュー分類1、メニュー分類2の取得
                 $menuCategoryList_1 = [0 => ''] + $dao->selectMenuCategoryList(1);
                 $menuCategoryList_2 = [0 => ''] + $dao->selectMenuCategoryList(2);
@@ -226,8 +225,6 @@ class Tmf301Controller extends BaseAspitMasterController
                 // 販売チャネルの取得
                 $saleChannelList = $dao->selectSalesChannelList();
                 $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
@@ -258,6 +255,8 @@ class Tmf301Controller extends BaseAspitMasterController
         //編集画面から日本語で取得
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
+        $menuCategoryName_1 = "";
+        $menuCategoryName_2 = "";
         $dao = new Tmf301Dao($this);
 
         try {
@@ -286,12 +285,12 @@ class Tmf301Controller extends BaseAspitMasterController
             //名称を取得
             $menuData += [
                 'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 0 ? "業態" : "共通",
-                'abcKubunOldName'       => $menuCode['abcKubunOldName'] === 0 ? "商品別集計" : "単価別集計",
-                'abcKubunNewName'       => $menuCode['abcKubunNewName'] === 0 ? "商品別集計" : "単価別集計",
-                'taxKubunOldName'       => $menuCode['taxKubunOldName'] === 0 ? "外税" : $menuCode['taxKubunOldName'] === 1 ? "内税" : "非課税",
-                'taxKubunNewName'       => $menuCode['taxKubunNewName'] === 0 ? "外税" : $menuCode['taxKubunNewName'] === 1 ? "内税" : "非課税",
-                'taxRateKubunOldName'   => $menuCode['taxRateKubunOldName'] === 0 ? "軽減税率" : "標準税率",
-                'taxRateKubunNewName'   => $menuCode['taxRateKubunNewName'] === 0 ? "軽減税率" : "標準税率",
+                'abcKubunOldName'       => $menuCode['abcKubunOld'] === 0 ? "商品別集計" : "単価別集計",
+                'abcKubunNewName'       => $menuCode['abcKubunNew'] === 0 ? "商品別集計" : "単価別集計",
+                'taxKubunOldName'       => $menuCode['taxKubunOld'] === 0 ? "外税" : $menuCode['taxKubunOld'] === 1 ? "内税" : "非課税",
+                'taxKubunNewName'       => $menuCode['taxKubunNew'] === 0 ? "外税" : $menuCode['taxKubunNew'] === 1 ? "内税" : "非課税",
+                'taxRateKubunOldName'   => $menuCode['taxRateKubunOld'] === 0 ? "軽減税率" : "標準税率",
+                'taxRateKubunNewName'   => $menuCode['taxRateKubunNew'] === 0 ? "軽減税率" : "標準税率",
             ];
 
             switch ($requestData['mode']) {
@@ -301,8 +300,10 @@ class Tmf301Controller extends BaseAspitMasterController
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
+                        $resultMessage = '';
                     } else {
                         $resultCode = CODE_NO_RECORD;
+                        $resultMessage = $this->getMessage(CODE_NO_RECORD);
                     }
                     break;
                 case 'confirmCopy':
@@ -310,25 +311,30 @@ class Tmf301Controller extends BaseAspitMasterController
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
                         $resultCode = Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU;
+                        $resultMessage = "メニューコード「" . $menuCode . "」は、他のユーザーにより登録済みです。";
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
+                        $resultMessage = '';
                     }
                     break;
                 default:
                     //想定しない処理モードの場合
                     $resultCode = CODE_UNEXPECTED_ERROR;
+                    $resultMessage = $this->getMessage(CODE_UNEXPECTED_ERROR);
                     break;
             }
-            //・画面固有View変数の初期化
-            $this->set(compact('resultCode', 'requestData', 'menuData', 'menuCategory_1', 'menuCategory_2', 'menuCategoryName_1', 'menuCategoryName_2'));
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         } catch (AspitNoRecordException $e) {
             //指定されたメニューが存在しない
             $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
-            $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode));
+            $resultCode = CODE_DELETED;
+            $resultMessage = $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode);
         }
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuCategory_1', 'menuCategory_2', 'menuCategoryName_1', 'menuCategoryName_2'));
     }
 
     /**
@@ -517,7 +523,7 @@ class Tmf301Controller extends BaseAspitMasterController
                     $resultCode = CODE_SUCCESSFUL;
                     //処理IDをもとに処理ステータスを取得
                     $status = $dao->selectBatchProgressStatus($shoriId);
-                    if ($status === 100) {
+                    if ($status === "100") {
                         //レシピ展開DLLバッチによって計算された原価・原価率を取得する
                         $recipeData = $dao->selectRecipeData();
                         $recipeGenka = $recipeData['recipeGenka'];
@@ -566,7 +572,11 @@ class Tmf301Controller extends BaseAspitMasterController
             // TODO:画面で選択済みのメニュー分類1・2取得
 //            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
             // TODO:Dao製造後消す：ダミー値
-            $menuBunruiList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
+            $menuBunruiList = [
+                0 => ["menuBunrui" => "メニュー分類1", 1 => "1-1"],
+                1 => ["menuBunrui" => "メニュー分類1", 1 => "1-2"],
+                2 => ["menuBunrui" => "メニュー分類2", 1 => "2-1"],
+            ];
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
@@ -592,7 +602,7 @@ class Tmf301Controller extends BaseAspitMasterController
         return parent::beforeRender($event);
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+//region 画面の仕様に合わせて実装が必要な３～４メソッド
 
     /**
      * FCModeの返却。
@@ -639,5 +649,5 @@ class Tmf301Controller extends BaseAspitMasterController
         return $this->baseDate;
     }
 
-    //endregion
+//endregion
 }
