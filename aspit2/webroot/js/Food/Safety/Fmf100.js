@@ -567,7 +567,7 @@ function asChangeFilter() {
     let xSelectorText = "";
     $.each(xShohinFilterList, function (index1, value1) {
         $.each(xGroupFilterList, function (index2, value2) {
-            if (index1 > 0) {
+            if (index1 > 0 || index2 > 0) {
                 xSelectorText += ",";
             }
             xSelectorText += value1 + value2;
