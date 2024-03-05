@@ -257,9 +257,9 @@ SQL;
      * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategoryByMenuCode(int    $menuBunruiKubun,
+    public function selectMenuCategoryByMenuCode(int $menuBunruiKubun,
                                                  string $menuCode,
-                                                 int    $keyKubun,
+                                                 int $keyKubun,
                                                  string $gyotaiCode): array
     {
         //SQL構築
@@ -645,9 +645,9 @@ SQL;
     /**
      * M_ﾒﾆｭｰ分類選択 登録処理
      *
-     * @param array  $menuCategoryCodeList メニュー分類CDの配列
-     * @param int    $menuBunruiKubun      メニュー分類区分（1 or 2）
-     * @param int    $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param array $menuCategoryCodeList メニュー分類CDの配列
+     * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
+     * @param int   $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode           業態CD
      * @param string $menuCode             メニューCD
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
@@ -668,9 +668,9 @@ SQL;
     /**
      * M_ﾒﾆｭｰ分類選択登録処理
      *
-     * @param array  $menuCategoryCodeList メニュー分類CDの配列
-     * @param int    $menuBunruiKubun      メニュー分類区分（1 or 2）
-     * @param int    $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param array $menuCategoryCodeList メニュー分類CDの配列
+     * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
+     * @param int   $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode           業態CD
      * @param string $menuCode             メニューCD
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
