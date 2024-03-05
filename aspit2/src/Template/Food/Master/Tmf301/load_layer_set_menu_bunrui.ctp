@@ -37,6 +37,9 @@ use App\View\AspitFoodView;
                 <div id="loadLayerSetMenuBunrui_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
                 <div id="loadLayerSetMenuBunrui_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
             </div>
+            <div id="actionReset_loadLayerSetMenuBunrui" class="reset-criteria-button text-button flexbox-flex-end">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <div id="detailArea_loadLayerSetMenuBunrui">
             <table id="criteriaTable_loadLayerSetMenuBunrui" class="criteria-table">
@@ -63,13 +66,13 @@ use App\View\AspitFoodView;
                     </tr>
                     <?php foreach ($groupRow as $row): ?>
                         <tr>
-                            <td>
-                                <?= $this->AspitFood->checkbox('menuBunruiCheck_' . $row, ['checked' => $row['menuBunruiCheck'],]); ?>
+                            <td class="menu-bunrui-check">
+                                <?= $this->AspitFood->checkbox('menuBunruiCheck', ['checked' => $row['menuBunruiCheck'],]); ?>
                             </td>
-                            <td>
+                            <td class="bunrui-code">
                                 <?= h($row['bunruiCode']) ?>
                             </td>
-                            <td>
+                            <td class="bunrui-name">
                                 <?= h($row['bunruiName']) ?>
                             </td>
                         </tr>

@@ -126,14 +126,29 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 
 /*region layerForm_loadLayerSetMenuBunrui用 */
 
-table.criteriaTable_loadLayerSetMenuBunrui thead tr td {
+#criteriaTable_loadLayerSetMenuBunrui thead tr td {
     color: white;
     background-color: #ea5c52;
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
 }
 
-table.criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
+#criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
     color: white;
     background-color: orange;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-check {
+    width: 30px;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-code {
+    width: 100px;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-name {
+    width: 150px;
 }
 
 /*endregion*/

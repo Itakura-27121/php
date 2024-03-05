@@ -78,8 +78,6 @@ let isModified_loadLayerSetMenuBunrui;
 let dfd_gyotai;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
-//ポップアップウィンドウ
-let gmfd30Window;
 
 //region 共通定義の上書き関数
 
@@ -222,6 +220,22 @@ function afOnloadOnce() { // jshint ignore:line
                 //現情報を複写ボタン（編集画面コンテンツ）
                 asOnClick_oldCopy();
                 break;
+            case "actionReset_loadLayerSetMenuBunrui":
+                //入力リセット（メニュー分類選択レイヤー）
+                asReset_loadLayerSetMenuBunrui();
+                break;
+            case "loadLayerSetMenuBunrui_toggleOn":
+                //全選択（メニュー分類選択レイヤー）
+                checkboxToggle("on");
+                break;
+            case "loadLayerSetMenuBunrui_toggleOff":
+                //選択解除（メニュー分類選択レイヤー）
+                checkboxToggle("off");
+                break;
+            case "actionUpdate_loadLayerSetMenuBunrui":
+                //更新（メニュー分類選択レイヤー）
+                asOnClick_updateMenuBunrui();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -341,6 +355,13 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_loadLayerSetMenuBunrui) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+
+        isModified_loadLayerSetMenuBunrui = false;
+    }
     return true;
 }
 
@@ -380,6 +401,26 @@ function asOnClick_Reset() {
     editableForm.reset();
 
     asOnChange_menuBunruiSetting();
+
+    //新情報を初期化
+    switch (mode) {
+        case "showCopy":
+            $("#reserveDateNew_Y").val("");
+            $("#reserveDateNew_M").empty();
+            $("#reserveDateNew_D").empty();
+            $("#menuNameNew").val("");
+            $("#menuBumonNew").empty();
+            $("#hacchuLeadTimeNew").val("");
+            $("#baikaNew").val("");
+            $("#genkaNew").val("");
+            $("#genkaRateNew").val("");
+            $("#abcKubunNew").empty();
+            $("#taxKubunNew").empty();
+            $("#taxRateKubunNew").val(1);
+            break;
+        default:
+            break;
+    }
 
     //セレクトボックス初期化処理
     jQuery.when(dfd_gyotai(), dfd_menuBumonOld(), dfd_menuBumonNew())
@@ -1331,22 +1372,34 @@ function as_delete(vData) {
 //endregion
 
 //region loadLayerSetMenuBunrui用の関数（メニュー分類選択レイヤー）
+/**
+ * 全選択・全選択解除
+ *
+ * @param type on:全選択 off:全選択解除
+ */
+function checkboxToggle(type) {
+    if (type === "on") {
+        $(layerForm_loadLayerSetMenuBunrui).find("input[type=checkbox]").prop("checked", true);
+    } else {
+        $(layerForm_loadLayerSetMenuBunrui).find("input[type=checkbox]").prop("checked", false);
+    }
+    isModified_loadLayerSetMenuBunrui = true;
+}
 
 /**
  * メニュー分類選択レイヤ入力リセット処理
  *
- * @param vResetFlg リセット時true
  */
-function asOnClick_loadLayerSetMenuBunrui(vResetFlg) {
-    if (vResetFlg) {
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        layerForm_loadLayerSetMenuBunrui.reset();
-    }
+function asReset_loadLayerSetMenuBunrui() {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //フォームコンポーネントの初期化
+    layerForm_loadLayerSetMenuBunrui.reset();
 
     //編集フラグの初期化
     isModified_loadLayerSetMenuBunrui = false;
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 /**
@@ -1419,6 +1472,22 @@ function asShowMainMessage_loadLayerSetMenuBunrui(vMessage) {
 function asHideMainMessage_loadLayerSetMenuBunrui() {
     $("#messageText_loadLayerSetMenuBunrui").empty();
     $("#messageContainer_loadLayerSetMenuBunrui").addClass("display-none");
+}
+
+/**
+ * 更新ボタン押下処理。
+ * 編集画面に選択内容を反映する
+ */
+function asOnClick_updateMenuBunrui() {
+    //TODO：選択内容を編集画面に反映
+    //チェックのついているメニュー分類CDを取得
+    //menuCategory_1・2のvalue値に入れる
+
+    //レイヤ編集フラグ初期化
+    isModified_loadLayerSetMenuBunrui = false;
+
+    //レイヤーを閉じる
+    aspit.closeLayer(1);
 }
 
 //endregion
