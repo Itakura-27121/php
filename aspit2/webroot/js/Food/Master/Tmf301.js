@@ -903,11 +903,19 @@ function asOnClick_loadConfirm() {
             $menuCategory_1.each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
-            $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+            if (menuCategoryName1List.includes("選択なし") || menuCategoryName1List.includes("共通に準ずる")) {
+                $menuCategoryName1.val(menuCategoryName1List[0]);
+            } else {
+                $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+            }
             $menuCategory_2.each((index, element) => {
                 menuCategoryName2List.push($(element).text());
             });
-            $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+            if (menuCategoryName2List.includes("選択なし") || menuCategoryName2List.includes("共通に準ずる")) {
+                $menuCategoryName2.val(menuCategoryName2List[0]);
+            } else {
+                $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+            }
             $saleChannelName.val($saleChannel.text());
             $menuBumonOldName.val($menuBumonOld.text());
             $abcKubunOldName.val($abcKubunOld.text());
@@ -921,11 +929,19 @@ function asOnClick_loadConfirm() {
             $menuCategory_1.each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
-            $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+            if (menuCategoryName1List.includes("選択なし") || menuCategoryName1List.includes("共通に準ずる")) {
+                $menuCategoryName1.val(menuCategoryName1List[0]);
+            } else {
+                $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+            }
             $menuCategory_2.each((index, element) => {
                 menuCategoryName2List.push($(element).text());
             });
-            $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+            if (menuCategoryName2List.includes("選択なし") || menuCategoryName2List.includes("共通に準ずる")) {
+                $menuCategoryName2.val(menuCategoryName2List[0]);
+            } else {
+                $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+            }
             $saleChannelName.val($saleChannel.text());
             $menuBumonOldName.val($menuBumonOld.text());
             $abcKubunOldName.val($abcKubunOld.text());
