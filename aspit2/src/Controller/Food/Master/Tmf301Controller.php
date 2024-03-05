@@ -198,6 +198,8 @@ class Tmf301Controller extends BaseAspitMasterController
         $dao = new Tmf301Dao($this);
 
         try {
+            //M_ﾒﾆｭｰ取得結果判定初期化
+            $resultCode = -1;
             //設定リスト取得
             $settingList = [
                 'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
@@ -205,8 +207,17 @@ class Tmf301Controller extends BaseAspitMasterController
                 'mode'     => $requestData['mode'],
             ];
             //M_メニューのデータ取得
-            $menuData = $dao->selectMenuData($requestData);
-            if ($menuData) {
+            if ($requestData['mode'] === "showInsert") {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                try {
+                    $menuData = $dao->selectMenuData($requestData);
+                    $resultCode = CODE_SUCCESSFUL;
+                } catch (AspitNoRecordException $e) {
+                    $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
+                }
+            }
+            if ($resultCode >= 0) {
                 // メニュー分類1、メニュー分類2の取得
                 $menuCategoryList_1 = [0 => ''] + $dao->selectMenuCategoryList(1);
                 $menuCategoryList_2 = [0 => ''] + $dao->selectMenuCategoryList(2);
@@ -221,9 +232,6 @@ class Tmf301Controller extends BaseAspitMasterController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
-            $resultCode = CODE_NO_RECORD;
         }
 
         //・画面固有View変数の初期化
@@ -254,13 +262,7 @@ class Tmf301Controller extends BaseAspitMasterController
 
         try {
             //M_メニューのデータ取得
-            try {
-                $menuData = $dao->selectMenuData($requestData);
-            } catch (AspitNoRecordException $e) {
-                //指定されたメニューが存在しない
-                $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
-                $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode));
-            }
+            $menuData = $dao->selectMenuData($requestData);
 
             //[M_メニュー分類選択].[Key区分]取得
             $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
@@ -281,7 +283,7 @@ class Tmf301Controller extends BaseAspitMasterController
             // メニュー分類1・2の選択項目名称取得
             $menuCategoryName_1 = $requestData['menuCategoryName1'] ?? $selectMenuCategory1;
             $menuCategoryName_2 = $requestData['menuCategoryName2'] ?? $selectMenuCategory2;
-            //分類設定区分を名称で取得
+            //名称を取得
             $menuData += [
                 'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 0 ? "業態" : "共通",
                 'abcKubunOldName'       => $menuCode['abcKubunOldName'] === 0 ? "商品別集計" : "単価別集計",
@@ -307,7 +309,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 case 'confirmInsert':
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
-                        $resultCode = CODE_TMF301_ERROR_REGISTERED_MENU;
+                        $resultCode = Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU;
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
                     }
@@ -322,6 +324,10 @@ class Tmf301Controller extends BaseAspitMasterController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
+            //指定されたメニューが存在しない
+            $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
+            $this->set('resultMessage', $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode));
         }
     }
 

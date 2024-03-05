@@ -393,7 +393,7 @@ function asOnChange_menuBunruiSetting() {
     const $menuCategory_1 = $("#menuCategory_1");
     const $menuCategory_2 = $("#menuCategory_2");
     switch ($("input[name='menuBunruiSetting']:checked").val()) {
-        case "1":
+        case "0":
             //業態
             $setMenuBunruiSetting.addClass("display-none");
             $menuCategory_1.find("option[value=0]").text("選択なし");
@@ -1114,9 +1114,9 @@ function as_loadConfirm(vData) {
  */
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     const xMenuCode = $("#menuCode").val();
+    mode = nextMode;
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
-            mode = nextMode;
             const $registerStepsConfirm = $("#registerStepsConfirm");
             //コマンドボタン・メッセージ・進歩バーを表示
             switch (mode) {
@@ -1151,7 +1151,7 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_TMF301_ERROR_REGISTERED_MENU:
             asShowMainMessage("メニューコード「" + xMenuCode + "」は、他のユーザーにより登録済みです。");
-            $("#commandBack").removeClass("display-none");
+            $("#commandBackChange").removeClass("display-none");
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
