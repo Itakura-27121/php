@@ -415,7 +415,7 @@ SQL;
      * @return bool 対象のメニューが存在する場合：True
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistMenuMaster(string $gyotaiCode, string $menuCode): bool
+    public function selectExistMenuMaster(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -784,13 +784,61 @@ SQL;
     //region メニュー削除用メソッド
 
     /**
+     * メニュー削除処理
+     *
+     * 削除対象メニューが下記テーブルのいずれかに登録されている場合、削除不可<br>
+     * [M_ﾚｼﾋﾟ]<br>
+     * [C_調理工程表]<br>
+     * [C_日別生産計画F]<br>
+     * [C_日別生産実績F]
+     *
+     * @param array $criteria  削除条件<br>
+     *                         [<br>
+     *                         'gyotaiCode'        => '業態CD',<br>
+     *                         'menuCode'          => 'メニューCD',<br>
+     *                         'menuBunruiKubun'   => 'メニュー分類区分',<br>
+     *                         'menuBunruiSetting' => '分類設定区分：Key区分',<br>
+     *                         'fcmode'            => FcMode::NORMAL（FCモード）,<br>
+     *                         'tenpoKubun'        => TenpoKubun::TENPO（店舗区分）,<br>
+     *                         'baseDate'          => '開店基点日'（'yyyy/MM/dd'）,<br>
+     *                         ]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException 削除可能条件違反時
+     */
+    public function deleteMenu(array $criteria)
+    {
+        $gyotaiCode = $criteria['gyotaiCode'];
+        $menuCode = $criteria['menuCode'];
+
+        // 削除可否チェック
+        if ($this->selectExistRecipeMasterByMenu($gyotaiCode, $menuCode)) {
+            throw new AspitException('レシピが存在するため削除できません');
+        }
+        if ($this->selectExistCookingProcessChartByMenu($gyotaiCode, $menuCode)) {
+            throw new AspitException('調理工程表が存在するため削除できません');
+        }
+        if ($this->selectExistProductionPlanningByMenu($criteria)) {
+            throw new AspitException('生産計画が存在するため削除できません');
+        }
+        if ($this->selectExistActualProductionByMenu($criteria)) {
+            throw new AspitException('生産実績が存在するため削除できません');
+        }
+
+        // 削除処理
+        $this->deleteMenuFromMaster($gyotaiCode, $menuCode);
+        $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
+        $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $criteria['menuBunruiKubun'], $criteria['menuBunruiSetting']);
+
+    }
+
+    /**
      * 指定メニューのレシピ存在チェック処理
      *
      * @param string $gyotaiCode 業態CD
      * @param string $menuCode   メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistRecipeMasterByMenu(string $gyotaiCode, string $menuCode): bool
+    private function selectExistRecipeMasterByMenu(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -819,7 +867,7 @@ SQL;
      * @param string $menuCode   メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCookingProcessChartByMenu(string $gyotaiCode, string $menuCode): bool
+    private function selectExistCookingProcessChartByMenu(string $gyotaiCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -853,7 +901,7 @@ SQL;
      *                        ]
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistProductionPlanningByMenu(array $criteria): bool
+    private function selectExistProductionPlanningByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -905,7 +953,7 @@ SQL;
      *                        ]
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistActualProductionByMenu(array $criteria): bool
+    private function selectExistActualProductionByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -945,6 +993,58 @@ SQL;
     }
 
     /**
+     * M_ﾒﾆｭｰから対象データ削除処理
+     *
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMenuFromMaster(string $gyotaiCode, string $menuCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_ﾒﾆｭｰ]
+      WHERE [企業CD]     = :kigyoCode
+        AND [業態CD]     = :gyotaiCode
+        AND [ﾒﾆｭｰCD]     = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
+
+        $stmt->executeSql();
+    }
+
+    /**
+     * M_ﾒﾆｭｰ_販売チャネルから対象データ削除処理
+     *
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
+     * @throws AspitDatabaseException
+     */
+    private function deleteTenpoMenuSalesChannelFromMaster(string $gyotaiCode, string $menuCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_ﾒﾆｭｰ_販売チャネル]
+      WHERE [企業CD]     = :kigyoCode
+        AND [業態CD]     = :gyotaiCode
+        AND [ﾒﾆｭｰCD]     = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
+
+        $stmt->executeSql();
+    }
+
+    /**
      * M_ﾒﾆｭｰ分類選択から対象データ削除処理
      *
      * 分類設定区分：業態 => 0, 共通 => 2
@@ -955,7 +1055,7 @@ SQL;
      * @param int    $keyKubun        Key区分：分類設定区分（0 or 2）
      * @throws AspitDatabaseException
      */
-    public function deleteMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun)
+    private function deleteMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun)
     {
         //SQL構築
         $sql = <<<SQL
