@@ -93,8 +93,8 @@ class Tmf301Dao extends BaseAspitFoodDao
      *
      * 登録・更新確認時はリクエストデータを、それ以外の時はデータベースから取得したデータを戻す
      *
-     * @param array $requestData 編集画面表示時：業態CD、メニューCD<br>
-     *                           確認画面表示時：画面から取得したデータ
+     * @param array $requestData 参照画面表示時：業態CD、メニューCD<br>
+     *                           編集・確認画面表示時：画面から取得したデータ
      * @return array メニューデータ
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
@@ -102,12 +102,12 @@ class Tmf301Dao extends BaseAspitFoodDao
     public function selectMenuData(array $requestData): array
     {
         switch ($requestData['mode']) {
-            case 'confirmUpdate':
-            case 'confirmCopy':
-            case 'confirmInsert':
-                return $this->getMenuDataByRequestData($requestData);
-            default:
+            case 'showUpdate':
+            case 'showCopy':
                 return $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
+                
+            default:
+                return $this->getMenuDataByRequestData($requestData);
         }
     }
 
