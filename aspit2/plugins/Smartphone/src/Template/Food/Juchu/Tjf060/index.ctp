@@ -404,7 +404,7 @@ use App\View\AspitFoodView;
                         case DenpyoShubetsu::DIRECT_KIGYO:
                         case DenpyoShubetsu::DIRECT_SHIIRESAKI:
                             $colspanDenpyoType = '1';
-                            $denpyoTypeName = '直送';
+                            $denpyoTypeName = 'お客様直送';
                             break;
                         case DenpyoShubetsu::REBATE:
                             $colspanDenpyoType = '3';
