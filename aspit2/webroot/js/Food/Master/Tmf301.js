@@ -216,9 +216,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "setMenuBunruiSetting":
                 //設定ボタン（編集画面コンテンツ）
-                //gmfd30_メニュー分類選択マスタをポップアップで表示
-                gmfd30Window = aspit.openWindow(URL_BLANK, "gmfd30", 1250, 550);
-                gmfd30Form.submit();
+                asOnClick_loadLayerSetMenuBunrui();
                 break;
             case "oldCopy":
                 //現情報を複写ボタン（編集画面コンテンツ）
@@ -1352,7 +1350,7 @@ function asInitialize_loadLayerSetMenuBunrui(vResetFlg) {
 }
 
 /**
- * loadLayerTenpoSettingボタン押下時処理。
+ * setMenuBunruiSettingボタン押下時処理。
  */
 function asOnClick_loadLayerSetMenuBunrui() {
     asHideMainMessage_loadLayerSetMenuBunrui();
@@ -1393,7 +1391,8 @@ function as_loadLayerSetMenuBunrui(vData) {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }, complete: () => {
-
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }

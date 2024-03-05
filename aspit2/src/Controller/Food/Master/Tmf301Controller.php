@@ -572,7 +572,11 @@ class Tmf301Controller extends BaseAspitMasterController
             // TODO:画面で選択済みのメニュー分類1・2取得
 //            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
             // TODO:Dao製造後消す：ダミー値
-            $menuBunruiList = [0 => "メニュー分類1", 1 => "1-1", 2 => "1-2", 3 => "メニュー分類2", 4 => "2-1"];
+            $menuBunruiList = [
+                0 => ["menuBunrui" => "メニュー分類1", 1 => "1-1"],
+                1 => ["menuBunrui" => "メニュー分類1", 1 => "1-2"],
+                2 => ["menuBunrui" => "メニュー分類2", 1 => "2-1"],
+            ];
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
