@@ -5427,13 +5427,16 @@ SQL;
      * @param array  $fromCriteria  参照元抽出条件
      * @param string $toTableType   登録先テーブル区分
      * @param array  $toCriteria    登録先抽出条件
+     * @param string $userType      利用者区分
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbPublishSettingAsCopy(string $fromTableType, array $fromCriteria, string $toTableType, array $toCriteria): int
+    private function updateFdbPublishSettingAsCopy(string $fromTableType, array $fromCriteria, string $toTableType, array $toCriteria, string $userType = ''): int
     {
-        $aspitSession = $this->getAspitSession();
-        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
+        if (!$this->notEmpty($userType)) {
+            $userType = $this->getAspitSession()->workUserType();
+        }
+        $isMakerLogin = $userType === UserType::MAKER;
 
         //・事前削除
         //参照先がWMの場合、WMを削除する。
@@ -6032,12 +6035,15 @@ SQL;
      * @param array  $fromCriteria  参照元抽出条件
      * @param string $mainTableType マスタテーブル区分
      * @param array  $mainCriteria  マスタ抽出条件
+     * @param string $userType      利用者区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFdbPublishHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria)
+    private function insertFdbPublishHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria, string $userType = '')
     {
-        $aspitSession = $this->getAspitSession();
-        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
+        if (!$this->notEmpty($userType)) {
+            $userType = $this->getAspitSession()->workUserType();
+        }
+        $isMakerLogin = $userType === UserType::MAKER;
 
         //・登録先がマスタでない場合、履歴は登録しない
         if ($mainTableType !== self::FDB_TABLE_TYPE_MAIN) {
@@ -7567,12 +7573,12 @@ SQL;
         } else {
             //・公開設定テーブルの更新を行う
             //※※承認前の登録：承認依頼時のユーザがPB商品登録用モジュールを使用している場合、承認依頼に関わる仕入先・企業を登録する。
-            [$aspitMakerCode, $shiiresakiCode] = $this->insertUnapprovedPublishToPBModule($approvedRequestId, $toCriteria);
+            [$userType, $aspitMakerCode, $shiiresakiCode] = $this->insertUnapprovedPublishToPBModule($approvedRequestId, $toCriteria);
 
             //・PB商品登録用モジュール用でない場合、承認前から取得
             if (!$this->notEmpty($aspitMakerCode) && !$this->notEmpty($shiiresakiCode)) {
                 //承認依頼時のASPITメーカーCDと仕入先CDを取得
-                [$aspitMakerCode, $shiiresakiCode] = $this->selectAspitMakerCodeAndShiiresakiCodeByUnapproved($approvedRequestId);
+                [$userType, $aspitMakerCode, $shiiresakiCode] = $this->selectAspitMakerCodeAndShiiresakiCodeByUnapproved($approvedRequestId);
             }
 
             //参照元：承認前
@@ -7584,10 +7590,10 @@ SQL;
             $toCriteria['aspitMakerCode'] = $aspitMakerCode;
 
             //・公開設定の履歴テーブル登録
-            $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+            $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $userType);
 
             //・公開設定を複写
-            $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+            $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria, $userType);
             $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
             //[最終承認フラグ=true, 企業商品フラグ=false]
@@ -7985,7 +7991,7 @@ SQL;
      * [M_FDB商品情報_承認依頼]を元にASPITﾒｰｶｰCDと仕入先CD取得処理。
      *
      * @param int $requestId 承認依頼ID
-     * @return array [ASPITﾒｰｶｰCD, 仕入先CD]
+     * @return array [利用者区分, ASPITﾒｰｶｰCD, 仕入先CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectAspitMakerCodeAndShiiresakiCodeByUnapproved(int $requestId): array
@@ -7993,7 +7999,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD] ELSE 0 END AS [メーカーCD]
+ [M_FDB商品情報_承認履歴].[承認担当利用者区分]
+,CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD] ELSE 0 END AS [メーカーCD]
 ,CASE WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN 0 ELSE [M_FDB商品情報_承認依頼].[仕入先CD] END AS [仕入先CD]
  FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
  INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
@@ -8007,7 +8014,7 @@ SQL;
         //１行の全項目取得
         try {
             $data = $stmt->selectFirstRow();
-            return [$data['メーカーCD'], $data['仕入先CD']];
+            return [$data['承認担当利用者区分'], $data['メーカーCD'], $data['仕入先CD']];
         } catch (AspitNoRecordException $e) {
             //あり得ない
             throw new AspitDatabaseUnexpectedException();
@@ -8025,7 +8032,7 @@ SQL;
      *
      * @param int   $requestId 承認依頼ID
      * @param array $criteria  抽出条件
-     * @return array [メーカーCD, 仕入先CD]
+     * @return array [利用者区分, メーカーCD, 仕入先CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertUnapprovedPublishToPBModule(int $requestId, array $criteria): array
@@ -8154,6 +8161,7 @@ SQL;
         }
         //・公開設定テーブルの登録に利用
         return [
+            $data['承認担当利用者区分'],
             $data['メーカーCD'],
             $data['仕入先CD'],
         ];
