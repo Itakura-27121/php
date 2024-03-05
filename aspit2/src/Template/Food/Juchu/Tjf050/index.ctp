@@ -289,10 +289,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
                 <td>
                     <?php
-                    //「直送」は直送（企業登録）と直送（仕入先登録）どちらも対象だが、ここではいったん直送（企業登録）として送信される
+                    //「お客様直送」は直送（企業登録）と直送（仕入先登録）どちらも対象だが、ここではいったん直送（企業登録）として送信される
                     $denpyoShubetsuList = [
                         DenpyoShubetsu::NORMAL       => '通常',
-                        DenpyoShubetsu::DIRECT_KIGYO => '直送',
+                        DenpyoShubetsu::DIRECT_KIGYO => 'お客様直送',
                         DenpyoShubetsu::REBATE       => 'リベート',
                         ExistsFilter::ALL            => '全て',
                     ];

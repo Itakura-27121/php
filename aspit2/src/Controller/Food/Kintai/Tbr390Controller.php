@@ -136,8 +136,8 @@ class Tbr390Controller extends BaseAspitKintaiController
                 'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS),
                 'nendo'          => '',
                 'kigyo'          => '0',
-                'tenpo'          => '',
-                'busho'          => '',
+                'tenpo'          => [],
+                'busho'          => [],
                 'employeeKubun'  => '9',
                 'employeeCode'   => '',
                 'filterUnused'   => '0',
@@ -232,8 +232,8 @@ class Tbr390Controller extends BaseAspitKintaiController
                 'kigyoName'          => '',
                 'tenpo'              => [],
                 'tenpoFirstSelected' => '',
-                'busho'              => '',
-                'bushoFirstSelected' => [],
+                'busho'              => [],
+                'bushoFirstSelected' => '',
                 'employeeKubun'      => '9',
                 'employeeCode'       => '',
                 'filterUnused'       => '0',
@@ -372,7 +372,20 @@ class Tbr390Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr390Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'employeeCode' => '', 'filterUnused' => '0', 'sortOrder' => '', 'outputBusho' => '', 'pageCode' => ''];
+        $requestData = $this->request->getData() +
+            [
+                'createDateTime' => '',
+                'nendo'          => '',
+                'kigyo'          => '0',
+                'tenpo'          => [],
+                'busho'          => [],
+                'employeeKubun'  => '9',
+                'employeeCode'   => '',
+                'filterUnused'   => '0',
+                'sortOrder'      => Tbr390Controller::SORT_ORDER_EMPLOYEE,
+                'outputBusho'    => '0',
+                'pageCode'       => '',
+            ];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
         $monthCount = 3;

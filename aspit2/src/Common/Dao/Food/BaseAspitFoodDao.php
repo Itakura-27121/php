@@ -44,6 +44,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） getSelectedKigyoSubQuery_kigyo()とbindSelectedKigyoValue()に$option['includeOwner']を追加 by 吉村
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 帳票表示用セレクトのサブクエリ用のメソッド３つを作成 by 吉村
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ） 帳合先用Select処理、bind関数を追加（s-1263） by 廣瀬
+ * @version  Rev 24.3.5   V2A9-276 有休管理新機能の追加（s-1106） getReportDisplaySubQuery()のバグ修正 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -284,8 +285,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
 
         //条件のデフォルト値をマージ
         $option += [
-            'maintenanceOnly'  => 0,
-            'eigyoshoCode'     => '',
+            'maintenanceOnly'    => 0,
+            'eigyoshoCode'       => '',
             'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
@@ -569,8 +570,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
     {
         //条件のデフォルト値をマージ
         $option += [
-            'includeOwner'     => 0,
-            'isChoai'          => 0,
+            'includeOwner'       => 0,
+            'isChoai'            => 0,
             'excludeUnavailable' => 0,
         ];
         //・ログオン情報
@@ -645,9 +646,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $workComCode  仕入先CD
      * @param string         $eigyoshoCode 指定営業所CD（0:営業所未設定、9999:全ての営業所）
      * @param array          $option       追加オプション。現在有効なのは、以下の通り。
-     *                                    [
-     *                                    'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
-     *                                    ]
+     *                                     [
+     *                                     'excludeUnavailable' => 0 or 1（参照不可店舗除外フラグ 参照不可店舗を省く場合1）
+     *                                     ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
     protected function bindSelectedKigyoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $eigyoshoCode, array $option = []): void
@@ -978,8 +979,8 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
 
         //条件のデフォルト値をマージ
         $option += [
-            'maintenanceOnly'  => 0,
-            'eigyoshoCode'     => '',
+            'maintenanceOnly'    => 0,
+            'eigyoshoCode'       => '',
             'excludeUnavailable' => 0,
         ];
         if ($option['eigyoshoCode'] === '') {
@@ -1401,7 +1402,7 @@ SQL;
 
         //呼出条件に応じた設定
         $fcTenpoType = '';
-        $xRLabel = '';
+        $xRLabel = "''";
         if ($aspitSession->workUserType() == UserType::TENPO) {
             $sql = <<<SQL
 SELECT
@@ -1426,6 +1427,7 @@ SQL;
                 }
             } catch (AspitNoRecordException $e) {
                 $fcTenpoType = '通常';
+                $item['表示ﾌﾗｸﾞR'] = 0;
             }
         } else {
             if ($fcmode === FcMode::NORMAL || $fcmode === FcMode::SVR) {
