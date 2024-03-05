@@ -1,4 +1,5 @@
 /*以下、グローバル変数定義 */
+/*global URL_BLANK: false */
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI_SHONIN: false */
@@ -352,6 +353,15 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
+    /*--------------------
+    * このページを離れる場合にはポップアップウィンドウを閉じる
+    */
+    $(window).on("unload", function () {
+        if (windowFmf020 != null && !windowFmf020.closed) {
+            windowFmf020.close();
+        }
+    });
+
     return true;
 }
 
@@ -459,7 +469,7 @@ function asOpenWindow($vObject) {
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    var $autoSearchFlag = $("#autoSearchFlag");
+    const $autoSearchFlag = $("#autoSearchFlag");
     if ($autoSearchFlag.val() === "1") {
         //検索実行
         asOnClick_loadMeisai();
