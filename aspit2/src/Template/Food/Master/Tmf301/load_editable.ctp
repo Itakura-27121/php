@@ -162,9 +162,13 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
+                    <div id="reserveDateNewArea" class="flexbox-flex-start">
                         <?= $this->AspitFood->nengappi('reserveDateNew', $settingList['MIN_YEAR'], $settingList['MAX_YEAR'],
                             $menuData['reserveDateNew'] ?? '', ['prependBlank' => true, 'unlimitedYear' => true, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                    </div>
+                    <div id="reserveDateNewDummyArea" class="flexbox-flex-start display-none">
+                        <?= $this->AspitFood->nengappi('reserveDateNewDummy', $settingList['MIN_YEAR'], $settingList['MAX_YEAR'],
+                            '', ['prependBlank' => true, 'unlimitedYear' => true, 'disabled' => true]); ?>
                     </div>
                 </td>
             </tr>
@@ -199,6 +203,7 @@ use App\View\AspitFoodView;
                 <td colspan="2">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('menuBumonNew', [], ['class' => 'width-select', 'multiple' => false, 'value' => 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
+                        <?= $this->AspitFood->select('menuBumonNewDummy', [], ['class' => 'width-select display-none', 'multiple' => false, 'value' => 0, 'disabled' => true]) ?>
                     </div>
                 </td>
             </tr>
@@ -308,6 +313,7 @@ use App\View\AspitFoodView;
                 <td colspan="2">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('abcKubunNew', [0 => '商品別集計', 1 => '単価別集計'], ['class' => 'width-select', 'value' => $menuData['abcKubunNew'] ?? 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
+                        <?= $this->AspitFood->select('abcKubunNewDummy', [], ['class' => 'width-select display-none', 'disabled' => true]) ?>
                     </div>
                 </td>
             </tr>
@@ -323,6 +329,7 @@ use App\View\AspitFoodView;
                 <td colspan="2">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('taxKubunNew', [0 => '外税', 1 => '内税', 2 => '非課税'], ['class' => 'width-auto', 'value' => $menuData['taxKubunNew'] ?? 1, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
+                        <?= $this->AspitFood->select('taxKubunNewDummy', [], ['class' => 'width-auto', 'disabled' => true]) ?>
                     </div>
                 </td>
             </tr>

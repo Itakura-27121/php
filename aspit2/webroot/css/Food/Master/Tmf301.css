@@ -97,6 +97,10 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     width: 20em;
 }
 
+.criteria-table tr td select.width-auto {
+    width: 10em;
+}
+
 .message-text {
     text-align: center;
     color: #ea5c52;
@@ -120,6 +124,35 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     color: white;
     border: 1px solid #cccccc;
     border-radius: 5px;
+}
+
+/*endregion*/
+
+/*region layerForm_loadLayerSetMenuBunrui用 */
+
+#criteriaTable_loadLayerSetMenuBunrui thead tr td {
+    color: white;
+    background-color: #ea5c52;
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
+    color: white;
+    background-color: orange;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-check {
+    width: 30px;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-code {
+    width: 100px;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-name {
+    width: 150px;
 }
 
 /*endregion*/
