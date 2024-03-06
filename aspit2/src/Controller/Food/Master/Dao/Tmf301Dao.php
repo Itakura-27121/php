@@ -138,7 +138,7 @@ class Tmf301Dao extends BaseAspitFoodDao
 SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[業態CD] AS gyotaiCode
       ,[M_業態].[業態名称] AS gyotaiName
-      ,メニュー.[ﾒﾆｭｰ部門CD] AS menuBumonCode
+      ,メニュー.[ﾒﾆｭｰ部門CD] AS menuBumonOld
       ,現メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameOld
       ,メニュー.[ﾒﾆｭｰCD] AS menuCode
       ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
@@ -152,7 +152,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[終了日] AS endDate
       ,メニュー.[予約日] AS reserveDateOld
       ,メニュー.[新予約日] AS reserveDateNew
-      ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonCodeNew
+      ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonNew
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameNew
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
       ,メニュー.[新売価] AS baikaNew
@@ -208,7 +208,7 @@ SQL;
             'kigyoCode'          => $this->getAspitSession()->workComCode(),
             'gyotaiCode'         => null,
             'gyotaiName'         => '',
-            'menuBumonCode'      => '',
+            'menuBumonOld'       => '',
             'menuBumonNameOld'   => '',
             'menuCode'           => '',
             'menuNameOld'        => '',
@@ -222,7 +222,7 @@ SQL;
             'endDate'            => '',
             'reserveDateOld'     => '',
             'reserveDateNew'     => '',
-            'menuBumonCodeNew'   => null,
+            'menuBumonNew'       => null,
             'menuBumonNameNew'   => '',
             'menuNameNew'        => '',
             'baikaNew'           => null,
