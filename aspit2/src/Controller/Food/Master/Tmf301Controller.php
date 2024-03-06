@@ -413,7 +413,12 @@ class Tmf301Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $requestData) {
                 //[M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]を削除
-                return $dao->delete($requestData);
+                $requestData += [
+                    'fcmode' => $this->getFCMode(),
+                    'tenpoKubun'=>$this->getTenpoKubun(),
+                    'baseDate'=>$this->getBaseDate(),
+                ];
+                $dao->deleteMenu($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;

@@ -818,7 +818,6 @@ SQL;
      *                         [<br>
      *                         'gyotaiCode'        => '業態CD',<br>
      *                         'menuCode'          => 'メニューCD',<br>
-     *                         'menuBunruiKubun'   => 'メニュー分類区分',<br>
      *                         'menuBunruiSetting' => '分類設定区分：Key区分',<br>
      *                         'fcmode'            => FcMode::NORMAL（FCモード）,<br>
      *                         'tenpoKubun'        => TenpoKubun::TENPO（店舗区分）,<br>
