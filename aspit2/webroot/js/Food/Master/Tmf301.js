@@ -301,7 +301,7 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：原価・現フォーカスロスト
     $(document).on("blur", "#genkaOld", function () {
         const $genkaOld = $("#genkaOld");
-        $genkaOld.val(Math.round($genkaOld.val()));
+        $genkaOld.val(Math.floor($genkaOld.val()));
     });
 
     //データフォーム：原価・新フォーカスロスト
@@ -417,11 +417,7 @@ function asOnClick_Reset() {
     switch (mode) {
         case "showCopy":
             //新情報のテキストボックスを空に変更
-            $("#menuNameNew").val("");
-            $("#hacchuLeadTimeNew").val("");
-            $("#baikaNew").val("");
-            $("#genkaNew").val("");
-            $("#genkaRateNew").val("");
+            $("#menuNameNew,#hacchuLeadTimeNew,#baikaNew,#genkaNew,#genkaRateNew").val("");
             //新情報のセレクトボックスをダミーに変更
             $("#reserveDateNewArea,#menuBumonNew,#abcKubunNew,#taxKubunNew,#taxRateKubunNewArea").addClass("display-none");
             $("#reserveDateNewDummyArea,#menuBumonNewDummy,#abcKubunNewDummy,#taxKubunNewDummy,#taxRateKubunNewDummyArea").removeClass("display-none");
@@ -642,50 +638,37 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             baikaCalc = Math.ceil($baika.val() * 100 / (100 + xTaxRate));
         } else {
             //税込した売価を求める　※切捨て
-            baikaCalc = Math.floor($baika.val() + $baika.val() * xTaxRate / 100);
+            baikaCalc = Math.floor($baika.val() * (1 + xTaxRate / 100));
         }
     }
 
     if (genkaToRate) {
+        const baika = $baika.val();
+        const genka = $genka.val();
+        const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();
+        const $recipeGenkaValue = $("#recipeGenka" + (isNew ? "New" : "Old") + "Value");
         if (recipeGenkaValue !== "") {
-            const baika = $baika.val();
-            let xRate;
-            if (recipeGenkaValue !== "" && baika !== "" && baika !== "0") {
-                xRate = Math.round(recipeGenkaValue / baikaCalc * 100 * 100) / 100;
-                if (isNaN(xRate)) {
-                    xRate = 0;
-                }
-                $recipeGenkaRate.text(xRate);
-            }
+            //レシピ原価反映の原価計算
+            const recipeGenkaRate = calculateBaikaAndRecipeGenkaToRecipeRate(baika, recipeGenka, baikaCalc);
+            $recipeGenkaRate.text(recipeGenkaRate);
+            $recipeGenkaValue.val(recipeGenkaRate);
         } else {
             //売価と原価から原価率(%)を求める
             $rate.val("");
-            const genka = $genka.val();
-            const baika = $baika.val();
-            const recipeGenka = $recipeGenka.val();
-            let xRate;
-            if (genka !== "" && baika !== "" && baika !== "0") {
-                xRate = Math.round(genka / baikaCalc * 100 * 100) / 100;
-                if (isNaN(xRate)) {
-                    xRate = 0;
-                }
-                $rate.val(xRate);
-            }
+            const genkaRate = calculateBaikaAndGenkaToRate(baika, genka, baikaCalc);
+            $rate.val(genkaRate);
+
             //レシピ原価反映の原価計算
-            if (recipeGenka !== "" && baika !== "") {
-                xRate = Math.round(recipeGenka / baikaCalc * 100 * 100) / 100;
-                if (isNaN(xRate)) {
-                    xRate = 0;
-                }
-                $recipeGenkaRate.val(xRate);
-            }
+            const recipeGenkaRate = calculateBaikaAndRecipeGenkaToRecipeRate(baika, recipeGenka, baikaCalc);
+            $recipeGenkaRate.text(recipeGenkaRate);
+            $recipeGenkaValue.val(recipeGenkaRate);
         }
     } else {
         //売価と原価率(%)から原価を求める
         $genka.val("");
         const rate = $rate.val();
         if (rate !== "") {
-            let xGenka = Math.round(baikaCalc * rate / 100);
+            let xGenka = Math.floor(baikaCalc * rate / 100);
             if (isNaN(xGenka)) {
                 xGenka = 0;
             }
@@ -725,6 +708,44 @@ function asGetTaxRate(isNew) {
 }
 
 /**
+ * 売価（値）と原価（値）から原価率（％）を求める
+ *
+ * @param {string} baika        売価（値）
+ * @param {string} genka        原価（値）
+ * @param {string} baikaCalc    計算用売価
+ * @return {number}             計算された原価率
+ */
+function calculateBaikaAndGenkaToRate(baika, genka, baikaCalc) {
+    let xRate;
+    if (genka !== "" && baika !== "" && baika !== "0") {
+        xRate = Math.round(genka / baikaCalc * 100 * 100) / 100;
+        if (isNaN(xRate)) {
+            xRate = 0;
+        }
+        return xRate;
+    }
+}
+
+/**
+ * 売価（値）とﾚｼﾋﾟ原価（値）からﾚｼﾋﾟ原価率（％）を求める
+ *
+ * @param {string} baika        売価（値）
+ * @param {string} recipeGenka  ﾚｼﾋﾟ原価（値）
+ * @param {string} baikaCalc    計算用売価
+ * @return {number}             計算されたﾚｼﾋﾟ原価率
+ */
+function calculateBaikaAndRecipeGenkaToRecipeRate(baika, recipeGenka, baikaCalc) {
+    let xRate;
+    if (recipeGenka !== "" && baika !== "") {
+        xRate = Math.round(recipeGenka / baikaCalc * 100 * 100) / 100;
+        if (isNaN(xRate)) {
+            xRate = 0;
+        }
+        return xRate;
+    }
+}
+
+/**
  * レシピ単価反映ボタン・現　押下処理
  */
 function asOnClick_recipeGenkaReflectOld() {
@@ -744,8 +765,8 @@ function asOnClick_recipeGenkaReflectNew() {
  * @param {boolean} isNew       新の場合true、現の場合false
  */
 function recipeGenkaReflect(isNew) {
-    const recipeGenka = $("#recipeGenka" + (isNew ? "New" : "Old")).text();
-    const recipeGenkaRate = $("#recipeGenkaRate" + (isNew ? "New" : "Old")).text();
+    const recipeGenka = $("#recipeGenka" + (isNew ? "New" : "Old") + "Value").val();
+    const recipeGenkaRate = $("#recipeGenkaRate" + (isNew ? "New" : "Old") + "Value").val();
     const $genka = $("#genka" + (isNew ? "New" : "Old"));
     const $genkaRate = $("#genkaRate" + (isNew ? "New" : "Old"));
 
@@ -846,6 +867,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                         $("#recipeGenkaReflectOld").removeClass("display-none");
                         //レシピ原価を画面に表示
                         $("#recipeGenkaOld").text(json.recipeGenkaOld);
+                        $("#recipeGenkaOldValue").val(json.recipeGenkaOld);
                         //レシピ原価率を計算し画面に表示
                         recalculateTanka(true, false, json.recipeGenkaOld);
                     }
@@ -855,6 +877,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                             $("#recipeGenkaReflectNew").removeClass("display-none");
                             //レシピ原価・レシピ原価率を画面に表示
                             $("#recipeGenkaNew").text(json.recipeGenkaNew);
+                            $("#recipeGenkaNewValue").val(json.recipeGenkaNew);
                             //レシピ原価率を計算し画面に表示
                             recalculateTanka(true, true, json.recipeGenkaNew);
                         }
@@ -1422,11 +1445,8 @@ function as_delete(vData) {
  * @param {boolean} on true:全選択、false:全選択解除
  */
 function toggleMenuBunruiCheck(on) {
-    if (on) {
-        $(layerForm_loadLayerSetMenuBunrui).find("#criteriaTable_loadLayerSetMenuBunrui .menu-bunrui-check").prop("checked", true);
-    } else {
-        $(layerForm_loadLayerSetMenuBunrui).find("#criteriaTable_loadLayerSetMenuBunrui .menu-bunrui-check").prop("checked", false);
-    }
+
+    $("#criteriaTable_loadLayerSetMenuBunrui .menu-bunrui-check").prop("checked", on);
     isModified_loadLayerSetMenuBunrui = true;
 }
 
@@ -1526,6 +1546,8 @@ function asOnClick_updateMenuBunrui() {
     //TODO：選択内容を編集画面に反映
     //チェックのついているメニュー分類CDを取得
     //menuCategory_1・2のvalue値に入れる
+    $("#criteriaTable_loadLayerSetMenuBunrui input.menu-bunrui-check").val();
+    $("#criteriaTable_loadLayerSetMenuBunrui .bunrui-code");
 
     //レイヤ編集フラグ初期化
     isModified_loadLayerSetMenuBunrui = false;
