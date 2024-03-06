@@ -1141,28 +1141,35 @@ SQL;
     /**
      * レシピ展開DLLバッチ（TWP320）で計算された原価取得処理
      *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
+     * @param string $createDateTime 作成日時
+     * @param string $gyotaiCode     業態CD
+     * @param string $menuCode       メニューCD
      * @return array 原価と新原価の連想配列
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
-    public function selectCalculatedGenka(string $gyotaiCode, string $menuCode): array
+    public function selectCalculatedGenka(string $createDateTime, string $gyotaiCode, string $menuCode): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT [原価]
       ,[新原価]
   FROM [WM_原価更新対象]
-      WHERE [SESSIONID]  = :aspitId
-        AND [企業CD]     = :kigyoCode
-        AND [業態CD]     = :gyotaiCode
-        AND [メニューCD] = :menuCode
+      WHERE [SESSIONID]      = :aspitId
+        AND [作成日時]       = :createDateTime
+        AND [企業CD]         = :kigyoCode
+        AND [業態CD]         = :gyotaiCode
+        AND [店舗CD]         = 0
+        AND [メニューCD]     = :menuCode
+        AND [メニュー区分]   = 0
+        AND [事前登録フラグ] = 0
+        AND [サーバー名]     = ''
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
         $stmt->bindStrValue('menuCode', $menuCode);
