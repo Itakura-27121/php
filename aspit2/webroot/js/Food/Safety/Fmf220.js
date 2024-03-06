@@ -965,6 +965,8 @@ function asSetStepContainer() {
             //ステップ表示文言制御
             $idStep2Label.text("（１）食材情報の確認");
             $idStep3Label.text("（２）削除完了");
+            //ステップ表示
+            $stepContainer.removeClass("display-none");
             break;
     }
 
@@ -1001,10 +1003,6 @@ function asControlItemInfoKanriKubun(){
 function as_updateShokuzai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //データエリアをクリア
-    if ($("#shoriMode").val() === DELETE_SHOKUZAI) {
-        $("#dataArea").empty();
-    }
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1035,23 +1033,28 @@ function as_updateShokuzai(vData) {
  * @param {Object} json 返却データ
  */
 function asUpdateShokuzai_success(json) {
+
     const $shoriMode = $("#shoriMode");
-    const xShoriMode = $shoriMode.val();
-    const xShoriPhase = $("#shoriPhase").val();
 
     asShowMainMessage(json.resultMessage);
 
     // ステップ表示制御
-    asSetStepContainer(xShoriMode, xShoriPhase);
+    asSetStepContainer();
+    //削除完了時はデータエリアをクリア
+    if ($shoriMode.val() === DELETE_SHOKUZAI) {
+        $("#dataArea").remove();
+    }
     // 「登録内容の確認」ボタン表示
-    if ($shoriMode.length > 0) {
+    if ($shoriMode.length > 0 && $shoriMode.val() !== DELETE_SHOKUZAI) {
         $("#completeContainer").removeClass("display-none");
     } else {
         $("#completeContainer").addClass("display-none");
     }
-    // FMF210の検索実行
+    // FMF210の検索実行(既に検索がされている場合のみ)
     windowFmf210 = window.opener;
-    windowFmf210.$("#actionSearch").trigger("click");
+    if (windowFmf210.$("#resultContainer").children().length) {
+        windowFmf210.$("#actionSearch").trigger("click");
+    }
 }
 
 //endregion
