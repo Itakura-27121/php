@@ -1166,8 +1166,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [原価]
-      ,[新原価]
+SELECT [原価] AS recipeGenkaOld
+      ,[新原価] AS recipeGenkaNew
   FROM [WM_原価更新対象]
       WHERE [SESSIONID]      = :aspitId
         AND [作成日時]       = :createDateTime
