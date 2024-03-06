@@ -1139,6 +1139,38 @@ SQL;
     //region レシピ展開DLLバッチ起動関連メソッド
 
     /**
+     * レシピ展開DLLバッチ（TWP320）で計算された原価取得処理
+     *
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
+     * @return array 原価と新原価の連想配列
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
+     */
+    public function selectCalculatedGenka(string $gyotaiCode, string $menuCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [原価]
+      ,[新原価]
+  FROM [WM_原価更新対象]
+      WHERE [SESSIONID]  = :aspitId
+        AND [企業CD]     = :kigyoCode
+        AND [業態CD]     = :gyotaiCode
+        AND [メニューCD] = :menuCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
+        $stmt->bindStrValue('menuCode', $menuCode);
+
+        return $stmt->selectFirstRow();
+    }
+
+    /**
      * [L_原価更新ﾛｸﾞF] 登録処理
      *
      * @param string $createDateTime 作成日時
