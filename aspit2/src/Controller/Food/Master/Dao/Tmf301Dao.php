@@ -390,25 +390,34 @@ SQL;
      *
      * @param array  $requestData    リクエストデータ
      * @param string $updateDateTime 更新日時
-     * @return int 影響を受けたレコード件数
+     * @return int 登録／更新レコード件数
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitArgumentException メニューCD重複エラー時
      */
     public function mergeMenuData(array $requestData, string $updateDateTime): int
     {
-        $affectedRecordsCount = 0;
+        // 排他制御
+        switch ($requestData['mode']) {
+            case 'insert':
+                if ($this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
+                    throw new AspitArgumentException('メニューCD重複エラー');
+                }
+                break;
 
-        // 登録時の排他制御
-        if ($requestData['mode'] == 'insert' &&
-            $affectedRecordsCount += $this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
-            throw new AspitArgumentException('メニューCD重複エラー');
+            case 'update':
+                if (!$this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
+                    return 0;
+                }
+                break;
         }
 
-        $affectedRecordsCount += $this->mergeMenuMaster($requestData, $updateDateTime);
+        // 登録／更新件数のカウンター
+        $count = 0;
 
-        $affectedRecordsCount += $this->mergeMenuSalesChannelMaster($requestData, $updateDateTime);
-
-        $affectedRecordsCount += $this->mergeMenuCategorySelectionMaster(
+        // 登録／更新処理
+        $count += $this->mergeMenuMaster($requestData, $updateDateTime);
+        $count += $this->mergeMenuSalesChannelMaster($requestData, $updateDateTime);
+        $count += $this->mergeMenuCategorySelectionMaster(
             $requestData['menuCategory_1'],
             1,
             $requestData['menuBunruiSetting'],
@@ -416,7 +425,7 @@ SQL;
             $requestData['menuCode'],
             $updateDateTime
         );
-        $affectedRecordsCount += $this->mergeMenuCategorySelectionMaster(
+        $count += $this->mergeMenuCategorySelectionMaster(
             $requestData['menuCategory_2'],
             2,
             $requestData['menuBunruiSetting'],
@@ -424,7 +433,7 @@ SQL;
             $requestData['menuCode'],
             $updateDateTime
         );
-        return $affectedRecordsCount;
+        return $count;
     }
 
     /**
@@ -736,24 +745,22 @@ SQL;
      */
     private function mergeMenuCategorySelectionMaster(array $menuCategoryCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
     {
-        $affectedRecordsCount = 0;
-
         // 事前削除
-        $affectedRecordsCount += $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
+        $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
         if ($keyKubun === 2) {
-            $affectedRecordsCount += $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 2);
+            $this->deleteMenuCategorySelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 2);
         }
 
         // 登録処理
-        // {選択なし｜共通に準ずる} が選択されていない場合のみ登録を行う
+        // {選択なし／共通に準ずる} が選択されていない場合のみ登録を行う
         if (!in_array('0', $menuCategoryCodeList)) {
-            $affectedRecordsCount += $this->insertMenuCategorySelectionMaster($menuCategoryCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
+            return $this->insertMenuCategorySelectionMaster($menuCategoryCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
         }
-        return $affectedRecordsCount;
+        return 0;
     }
 
     /**
-     * M_ﾒﾆｭｰ分類選択登録処理
+     * M_ﾒﾆｭｰ分類選択 登録処理
      *
      * @param array $menuCategoryCodeList メニュー分類CDの配列
      * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
@@ -1124,16 +1131,13 @@ SQL;
     /**
      * M_ﾒﾆｭｰ分類選択から対象データ削除処理
      *
-     * 分類設定区分：業態 => 0, 共通 => 2
-     *
      * @param string $gyotaiCode      業態CD
      * @param string $menuCode        メニューCD
      * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
      * @param int    $keyKubun        Key区分：分類設定区分（0 or 2）
-     * @return int 削除件数
      * @throws AspitDatabaseException
      */
-    private function deleteMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun): int
+    private function deleteMenuCategorySelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1153,7 +1157,7 @@ SQL;
         $stmt->bindIntValue('keyKubun', $keyKubun);
         $stmt->bindIntValue('keyCode', $gyotaiCode);
 
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     //endregion
