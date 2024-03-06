@@ -61,6 +61,9 @@ const SHORI_PHASE_COMPLETE = "3";
 let handlingDateStart;
 let handlingDateEnd;
 
+// 呼び出し元画面
+let windowFmf210;
+
 // ポップアップウィンドウ
 let windowTmf210;
 let windowFmf030;
@@ -747,10 +750,6 @@ function asValidateInput(vObj) {
         case "handlingDateEnd_Y":
         case "handlingDateEnd_M":
         case "handlingDateEnd_D":
-            //新単価開始日との相関チェック
-            if (xId.indexOf("DateStart") !== -1) {
-                $("#newTankaBeginDate_Y").trigger("change");
-            }
             //開始日終了日の範囲チェック
             const xHandlingDateStart = aspit.getDateByPrefix("handlingDateStart");
             const xHandlingDateEnd = aspit.getDateByPrefix("handlingDateEnd");
@@ -1050,6 +1049,9 @@ function asUpdateShokuzai_success(json) {
     } else {
         $("#completeContainer").addClass("display-none");
     }
+    // FMF210の検索実行
+    windowFmf210 = window.opener;
+    windowFmf210.$("#actionSearch").trigger("click");
 }
 
 //endregion
