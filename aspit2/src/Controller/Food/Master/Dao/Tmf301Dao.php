@@ -400,7 +400,7 @@ SQL;
         switch ($requestData['mode']) {
             case 'insert':
                 if ($this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
-                    throw new AspitArgumentException('メニューCD重複エラー');
+                    throw new AspitArgumentException("メニューCD重複エラー：業態CD「{$requestData['gyotaiCode']}」、メニューCD「{$requestData['menuCode']}」");
                 }
                 break;
 
