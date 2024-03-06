@@ -527,10 +527,10 @@ class Tmf301Controller extends BaseAspitMasterController
                     //処理IDをもとに処理ステータスを取得
                     $status = $dao->selectBatchProgressStatus($shoriId);
                     if ($status === "100") {
-                        //レシピ展開DLLバッチによって計算された原価・原価率を取得する
+                        //レシピ展開DLLバッチによって計算された原価を取得する
                         $recipeData = $dao->selectRecipeData();
-                        $recipeGenka = $recipeData['recipeGenka'];
-                        $recipeGenkaRate = $recipeData['recipeGenka'];
+                        $recipeGenkaOld = $recipeData['recipeGenkaOld'];
+                        $recipeGenkaNew = $recipeData['recipeGenkaNew'];
                     }
                     break;
                 case CODE_PROCESSING:
@@ -552,7 +552,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenka', 'recipeGenkaRate'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenkaOld', 'recipeGenkaNew'));
     }
 
     /**
