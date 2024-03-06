@@ -111,8 +111,10 @@ class Tmf301Dao extends BaseAspitFoodDao
     public function selectMenuData(array $requestData): array
     {
         switch ($requestData['mode']) {
+            case 'showRefer':
             case 'showUpdate':
             case 'showCopy':
+            case 'confirmDelete':
                 return $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
 
             default:
@@ -137,7 +139,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[業態CD] AS gyotaiCode
       ,[M_業態].[業態名称] AS gyotaiName
       ,メニュー.[ﾒﾆｭｰ部門CD] AS menuBumonCode
-      ,[M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称] AS menuBumonName
+      ,現メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameOld
       ,メニュー.[ﾒﾆｭｰCD] AS menuCode
       ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
       ,メニュー.[売価] AS baikaOld
@@ -151,6 +153,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[予約日] AS reserveDateOld
       ,メニュー.[新予約日] AS reserveDateNew
       ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonCodeNew
+      ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameNew
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
       ,メニュー.[新売価] AS baikaNew
       ,メニュー.[新原価] AS genkaNew
@@ -166,10 +169,14 @@ SELECT メニュー.[企業CD] AS kigyoCode
   LEFT JOIN [M_業態]
          ON [M_業態].[企業CD] = メニュー.[企業CD]
         AND [M_業態].[業態CD] = メニュー.[業態CD]
-  LEFT JOIN [M_ﾒﾆｭｰ部門]
-         ON [M_ﾒﾆｭｰ部門].[企業CD]     = メニュー.[企業CD]
-        AND [M_ﾒﾆｭｰ部門].[業態CD]     = メニュー.[業態CD]
-        AND [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD] = メニュー.[ﾒﾆｭｰ部門CD]
+  LEFT JOIN [M_ﾒﾆｭｰ部門] AS 現メニュー部門
+         ON 現メニュー部門.[企業CD]     = メニュー.[企業CD]
+        AND 現メニュー部門.[業態CD]     = メニュー.[業態CD]
+        AND 現メニュー部門.[ﾒﾆｭｰ部門CD] = メニュー.[ﾒﾆｭｰ部門CD]
+       LEFT JOIN [M_ﾒﾆｭｰ部門] AS 新メニュー部門
+         ON 新メニュー部門.[企業CD]     = メニュー.[企業CD]
+        AND 新メニュー部門.[業態CD]     = メニュー.[業態CD]
+        AND 新メニュー部門.[ﾒﾆｭｰ部門CD] = メニュー.[新ﾒﾆｭｰ部門CD]
   LEFT JOIN [M_販売チャネル]
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
         AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
