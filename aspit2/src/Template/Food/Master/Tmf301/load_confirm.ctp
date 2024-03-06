@@ -240,10 +240,8 @@ use App\View\AspitFoodView;
     <input type="hidden" name="menuCategory_2[]" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?php foreach ($menuData as $name => $value): ?>
-    <?php if ($name !== 'menuCategory_1'): ?>
-        <?php if ($name !== 'menuCategory_2'): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
+    <?php if ($name !== 'menuCategory_1' && $name !== 'menuCategory_2'): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endif; ?>
 <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>

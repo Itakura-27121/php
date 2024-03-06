@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
 /**
@@ -125,7 +124,5 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gmfd30Form', 'type' => 'post', 'target' => 'gmfd30', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/gm/gmfd30/default.asp']) ?>
-<?= $this->AspitFood->formEnd() ?>
 <?php /* 編集画面用 */ ?>
 <?php $this->addSearchLayerList('gyotai'); ?>
