@@ -363,7 +363,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //[M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]に画面入力内容を登録更新
-                return $dao->mergeMenuData($requestData, $updateDateTime);
+                return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -411,12 +411,7 @@ class Tmf301Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $requestData) {
                 //[M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]を削除
-                $requestData += [
-                    'fcmode' => $this->getFCMode(),
-                    'tenpoKubun'=>$this->getTenpoKubun(),
-                    'baseDate'=>$this->getBaseDate(),
-                ];
-                $dao->deleteMenu($requestData);
+                return $dao->delete($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
