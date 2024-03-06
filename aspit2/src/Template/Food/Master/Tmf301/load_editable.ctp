@@ -214,12 +214,12 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeOld', 8, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeOld']]); ?>
+                        <?= $this->AspitFood->text('hacchuLeadTimeOld', 8, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeOld'] ?? 0]); ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 8, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 8, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeNew'] ?? 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                     </div>
                 </td>
             </tr>
@@ -366,6 +366,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('menuBumonNewName'); ?>
 <?= $this->AspitFood->hidden('abcKubunNewName'); ?>
 <?= $this->AspitFood->hidden('taxKubunNewName'); ?>
+<?= $this->AspitFood->hidden('recipeGenkaOldValue'); ?>
+<?= $this->AspitFood->hidden('recipeGenkaRateOldValue'); ?>
+<?= $this->AspitFood->hidden('recipeGenkaNewValue'); ?>
+<?= $this->AspitFood->hidden('recipeGenkaRateNewValue'); ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
 <?php if ($menuData): ?>
     <?php /* レシピ原価反映処理関連で使う（バッチ起動用の引数） */ ?>

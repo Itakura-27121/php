@@ -67,7 +67,7 @@ use App\View\AspitFoodView;
                     <?php foreach ($groupRow as $row): ?>
                         <tr>
                             <td class="menu-bunrui-check">
-                                <?= $this->AspitFood->checkbox('menuBunruiCheck', ['class' => 'menu-bunrui-check', 'checked' => $row['menuBunruiCheck'],]); ?>
+                                <?= $this->AspitFood->checkbox('menuBunruiCheck', ['class' => 'menu-bunrui-check', 'checked' => $row['menuBunruiCheck'], 'data-menu-bunrui' => $row['menuBunrui'], 'data-bunrui-code' => $row['bunruiCode']]); ?>
                             </td>
                             <td class="bunrui-code">
                                 <?= h($row['bunruiCode']) ?>
