@@ -226,6 +226,15 @@ function afOnloadOnce() { // jshint ignore:line
         asOpenWindow($(this));
     });
 
+    /*--------------------
+    * このページを離れる場合にはポップアップウィンドウを閉じる
+    */
+    $(window).on("unload", function () {
+        if (windowFmf251 != null && !windowFmf251.closed) {
+            windowFmf251.close();
+        }
+    });
+
     return true;
 }
 
