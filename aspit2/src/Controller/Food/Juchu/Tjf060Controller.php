@@ -191,15 +191,6 @@ class Tjf060Controller extends BaseAspitJuchuController
                     return;
                 }
 
-                //発注Noの登録が存在する伝票の場合、出荷明細備考が未入力状態であれば画面表示時に自動で発注Noの値を出荷明細備考テキストボックスにセットする
-                if ($requestMode->isEditHeader() && $headerData['発注NO'] <> '') {
-                    foreach ($meisaiDataList as $meisaiData) {
-                        if (empty($meisaiData['明細備考']) && $meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET) {
-                            $meisaiData['明細備考'] = $headerData['発注NO'];
-                        }
-                    }
-                }
-
                 if (!$headerData['帳合仕入先CD']) {
                     //訂正モードの場合、帳合先無しの伝票ならば帳合先名非表示
                     $showChoaiSaki = false;
@@ -346,6 +337,15 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $requestMode->setEditKubun(Tjf060RequestData::EDIT_KUBUN_SUCCESS);
                 $isShowIsanInfo = false;
                 $isShowResetDenpyo = false;
+            }
+
+            //発注Noの登録が存在する伝票の場合、出荷明細備考が未入力状態であれば画面表示時に自動で発注Noの値を出荷明細備考テキストボックスにセットする
+            if ($requestMode->isEditHeader() && $headerData['発注NO'] <> '') {
+                foreach ($meisaiDataList as &$meisaiData) {
+                    if (empty($meisaiData['明細備考']) && $meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET) {
+                        $meisaiData['明細備考'] = $headerData['発注NO'];
+                    }
+                }
             }
 
             //＝＝＝＝＝＝＝＝＝＝＝＝＝
