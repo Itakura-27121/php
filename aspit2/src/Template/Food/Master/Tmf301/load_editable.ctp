@@ -329,7 +329,7 @@ use App\View\AspitFoodView;
                 <td colspan="2">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('taxKubunNew', [0 => '外税', 1 => '内税', 2 => '非課税'], ['class' => 'width-auto', 'value' => $menuData['taxKubunNew'] ?? 1, 'disabled' => ($settingList['mode'] !== "showUpdate")]) ?>
-                        <?= $this->AspitFood->select('taxKubunNewDummy', [], ['class' => 'width-auto', 'disabled' => true]) ?>
+                        <?= $this->AspitFood->select('taxKubunNewDummy', [], ['class' => 'width-auto display-none', 'disabled' => true]) ?>
                     </div>
                 </td>
             </tr>
@@ -343,8 +343,11 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
+                    <div id="taxRateKubunNewArea" class="flexbox-flex-start">
                         <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['val' => $menuData['taxRateKubunNew'] ?? 1, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                    </div>
+                    <div id="taxRateKubunNewDummyArea" class="flexbox-flex-start">
+                        <?= $this->AspitFood->radio('taxRateKubunNewDummy', [1 => '標準税率', 0 => '軽減税率'], ['disabled' => true]); ?>
                     </div>
                 </td>
             </tr>

@@ -226,11 +226,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadLayerSetMenuBunrui_toggleOn":
                 //全選択（メニュー分類選択レイヤー）
-                checkboxToggle("on");
+                toggleMenuBunruiCheck(true);
                 break;
             case "loadLayerSetMenuBunrui_toggleOff":
                 //選択解除（メニュー分類選択レイヤー）
-                checkboxToggle("off");
+                toggleMenuBunruiCheck(false);
                 break;
             case "actionUpdate_loadLayerSetMenuBunrui":
                 //更新（メニュー分類選択レイヤー）
@@ -402,24 +402,17 @@ function asOnClick_Reset() {
 
     asOnChange_menuBunruiSetting();
 
-    //新情報のテキストボックスを空に変更
-    //新情報のセレクトボックスをダミーに変更
     switch (mode) {
         case "showCopy":
-            $("#reserveDateNewArea").addClass("display-none");
-            $("#reserveDateNewDummyArea").removeClass("display-none");
+            //新情報のテキストボックスを空に変更
             $("#menuNameNew").val("");
-            $("#menuBumonNew").addClass("display-none");
-            $("#menuBumonNewDummy").removeClass("display-none");
             $("#hacchuLeadTimeNew").val("");
             $("#baikaNew").val("");
             $("#genkaNew").val("");
             $("#genkaRateNew").val("");
-            $("#abcKubunNew").addClass("display-none");
-            $("#abcKubunNewDummy").removeClass("display-none");
-            $("#taxKubunNew").addClass("display-none");
-            $("#taxKubunNewDummy").removeClass("display-none");
-            $("#taxRateKubunNew").val(1);
+            //新情報のセレクトボックスをダミーに変更
+            $("#reserveDateNewArea,#menuBumonNew,#abcKubunNew,#taxKubunNew,#taxRateKubunNewArea").addClass("display-none");
+            $("#reserveDateNewDummyArea,#menuBumonNewDummy,#abcKubunNewDummy,#taxKubunNewDummy,#taxRateKubunNewDummyArea").removeClass("display-none");
             break;
         default:
             break;
@@ -1220,6 +1213,8 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_SQL_TIMEOUT:
         case CODE_NO_RECORD:
+            asShowMainMessage(resultMessage);
+            break;
         default: //CODE_DB_ERROR
             asShowMainMessage(resultMessage);
             break;
@@ -1394,13 +1389,13 @@ function as_delete(vData) {
 /**
  * 全選択・全選択解除
  *
- * @param type on:全選択 off:全選択解除
+ * @param {boolean} on true:全選択、false:全選択解除
  */
-function checkboxToggle(type) {
-    if (type === "on") {
-        $(layerForm_loadLayerSetMenuBunrui).find("input[type=checkbox]").prop("checked", true);
+function toggleMenuBunruiCheck(on) {
+    if (on) {
+        $(layerForm_loadLayerSetMenuBunrui).find("#criteriaTable_loadLayerSetMenuBunrui .menu-bunrui-check").prop("checked", true);
     } else {
-        $(layerForm_loadLayerSetMenuBunrui).find("input[type=checkbox]").prop("checked", false);
+        $(layerForm_loadLayerSetMenuBunrui).find("#criteriaTable_loadLayerSetMenuBunrui .menu-bunrui-check").prop("checked", false);
     }
     isModified_loadLayerSetMenuBunrui = true;
 }
