@@ -365,7 +365,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //[M_ﾒﾆｭｰ]、[M_ﾒﾆｭｰ_販売チャネル]、[M_ﾒﾆｭｰ分類選択]に画面入力内容を登録更新
-                return $dao->updateRecord($requestData, $updateDateTime);
+                return $dao->mergeMenuData($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
