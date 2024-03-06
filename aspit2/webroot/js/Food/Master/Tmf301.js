@@ -1543,11 +1543,21 @@ function asHideMainMessage_loadLayerSetMenuBunrui() {
  * 編集画面に選択内容を反映する
  */
 function asOnClick_updateMenuBunrui() {
-    //TODO：選択内容を編集画面に反映
-    //チェックのついているメニュー分類CDを取得
-    //menuCategory_1・2のvalue値に入れる
-    $("#criteriaTable_loadLayerSetMenuBunrui input.menu-bunrui-check").val();
-    $("#criteriaTable_loadLayerSetMenuBunrui .bunrui-code");
+    //選択内容を取得
+    const $check = $("#criteriaTable_loadLayerSetMenuBunrui input.menu-bunrui-check:checked");
+    let menuCategory1List = [];
+    let menuCategory2List = [];
+    $check.each((index, element) => {
+        if ($(element).data("menuBunrui") === "メニュー分類1") {
+            menuCategory1List.push($(element).data("bunruiCode"));
+        } else {
+            menuCategory2List.push($(element).data("bunruiCode"));
+        }
+    });
+
+    //選択内容を編集画面に反映
+    $("#menuCategory_1").val(menuCategory1List);
+    $("#menuCategory_2").val(menuCategory2List);
 
     //レイヤ編集フラグ初期化
     isModified_loadLayerSetMenuBunrui = false;
