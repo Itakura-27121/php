@@ -1344,7 +1344,6 @@ SQL;
      *
      * @param string $shoriId [L_原価更新ﾛｸﾞF].[処理ID]
      * @return int 更新成功時：1、失敗時：0
-     * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
     {
