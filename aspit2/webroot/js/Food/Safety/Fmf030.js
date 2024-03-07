@@ -239,13 +239,13 @@ function afOnloadOnce() { // jshint ignore:line
         [{value: "0", text: "全ての仕入先"}]
     );
     /*--------------------
-     * 検索レイヤ表示用
-     */
+    * 検索レイヤ表示用
+    */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyoCode", "pkey", "name", kigyoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory);
     /*--------------------
-     * 検索フォームイベント割り当て
-     */
+    * 検索フォームイベント割り当て
+    */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=shokuzaiCodeMethod]", asChangeShiiresakiShokuzaiCodeMethod);
 
@@ -265,8 +265,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#updateDate_Y, #updateDate_M, #updateDate_D", targetDate.setWeekName);
 
     /*--------------------
-     * 明細部イベント割り当て
-     */
+    * 明細部イベント割り当て
+    */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         asStartPagination_loadMeisai(this, this.name);
@@ -317,8 +317,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * 商品情報選択レイヤイベント割り当て
-     */
+    * 商品情報選択レイヤイベント割り当て
+    */
     $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
         asOnClick_kickExeFmp080();
     });
@@ -340,8 +340,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * 商品情報選択レイヤ明細イベント割り当て
-     */
+    * 商品情報選択レイヤ明細イベント割り当て
+    */
     $(document).on("change", "#loadLayerShohinInfoMeisai_page, #loadLayerShohinInfoMeisai_limit", function () {
         asStartPagination_layerForm_loadLayerShohinInfoSelect(this, this.name);
     });
