@@ -10,10 +10,10 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $menuData
- * @var array         $menuCategoryList_1
- * @var array         $menuCategory_1
- * @var array         $menuCategoryList_2
- * @var array         $menuCategory_2
+ * @var array         $menuBunruiList_1
+ * @var array         $menuBunrui_1
+ * @var array         $menuBunruiList_2
+ * @var array         $menuBunrui_2
  * @var array         $saleChannelList
  * @var array         $settingList
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
@@ -81,10 +81,10 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="3">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1,
+                        <?= $this->AspitFood->select('menuBunrui_1', $menuBunruiList_1,
                             ['class'    => 'width-select',
                              'multiple' => true,
-                             'value'    => $menuCategory_1 ?? 0]) ?>
+                             'value'    => $menuBunrui_1 ?? 0]) ?>
                     </div>
                 </td>
                 <td rowspan="2">
@@ -99,10 +99,10 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="3">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('menuCategory_2', $menuCategoryList_2,
+                        <?= $this->AspitFood->select('menuBunrui_2', $menuBunruiList_2,
                             ['class'    => 'width-select',
                              'multiple' => true,
-                             'value'    => $menuCategory_2 ?? 0]) ?>
+                             'value'    => $menuBunrui_2 ?? 0]) ?>
                     </div>
                 </td>
             </tr>
@@ -357,8 +357,8 @@ use App\View\AspitFoodView;
 </div>
 <?php /* 確認画面/完了画面での名称表示用 */ ?>
 <?= $this->AspitFood->hidden('gyotaiName'); ?>
-<?= $this->AspitFood->hidden('menuCategoryName1'); ?>
-<?= $this->AspitFood->hidden('menuCategoryName2'); ?>
+<?= $this->AspitFood->hidden('menuBunruiName1'); ?>
+<?= $this->AspitFood->hidden('menuBunruiName2'); ?>
 <?= $this->AspitFood->hidden('saleChannelName'); ?>
 <?= $this->AspitFood->hidden('menuBumonOldName'); ?>
 <?= $this->AspitFood->hidden('abcKubunOldName'); ?>

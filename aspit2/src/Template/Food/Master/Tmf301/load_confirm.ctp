@@ -12,10 +12,10 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @var array         $requestData
  * @var array         $menuData
- * @var array         $menuCategory_1
- * @var array         $menuCategory_2
- * @var string        $menuCategoryName_1
- * @var string        $menuCategoryName_2
+ * @var array         $menuBunrui_1
+ * @var array         $menuBunrui_2
+ * @var string        $menuBunruiName_1
+ * @var string        $menuBunruiName_2
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 ?>
@@ -70,7 +70,7 @@ use App\View\AspitFoodView;
                     メニュー分類1
                 </td>
                 <td colspan="2">
-                    <?= lfToBr(h($menuCategoryName_1) === "" ? "選択なし" : h($menuCategoryName_1)) ?>
+                    <?= lfToBr(h($menuBunruiName_1) ?: "選択なし") ?>
                 </td>
             </tr>
             <tr>
@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
                     メニュー分類2
                 </td>
                 <td colspan="2">
-                    <?= lfToBr(h($menuCategoryName_2) === "" ? "選択なし" : h($menuCategoryName_2)) ?>
+                    <?= lfToBr(h($menuBunruiName_2) ?: "選択なし") ?>
                 </td>
             </tr>
             <tr>
@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['saleChannelName']) === "" ? "選択なし" : h($menuData['saleChannelName']) ?>
+                    <?= h($menuData['saleChannelName']) ?: "選択なし" ?>
                 </td>
             </tr>
             <tr>
@@ -231,16 +231,16 @@ use App\View\AspitFoodView;
 </div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="resultMessage_loadConfirm" value="<?= h($resultMessage) ?>"/>
-<input type="hidden" name="menuCategoryName_1" value="<?= h($menuCategoryName_1) ?>"/>
-<input type="hidden" name="menuCategoryName_2" value="<?= h($menuCategoryName_2) ?>"/>
-<?php foreach ($menuCategory_1 as $value): ?>
-    <input type="hidden" name="menuCategory_1[]" value="<?= h($value) ?>"/>
+<input type="hidden" name="menuBunruiName_1" value="<?= h($menuBunruiName_1) ?>"/>
+<input type="hidden" name="menuBunruiName_2" value="<?= h($menuBunruiName_2) ?>"/>
+<?php foreach ($menuBunrui_1 as $value): ?>
+    <input type="hidden" name="menuBunrui_1[]" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
-<?php foreach ($menuCategory_2 as $value): ?>
-    <input type="hidden" name="menuCategory_2[]" value="<?= h($value) ?>"/>
+<?php foreach ($menuBunrui_2 as $value): ?>
+    <input type="hidden" name="menuBunrui_2[]" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?php foreach ($menuData as $name => $value): ?>
-    <?php if ($name !== 'menuCategory_1' && $name !== 'menuCategory_2'): ?>
+    <?php if ($name !== 'menuBunrui_1' && $name !== 'menuBunrui_2'): ?>
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endif; ?>
 <?php endforeach; ?>

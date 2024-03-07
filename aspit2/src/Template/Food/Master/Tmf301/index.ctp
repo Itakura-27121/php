@@ -91,11 +91,11 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類1</td>
-            <td id="menuCategoryName1ResultTable"></td>
+            <td id="menuBunruiName1ResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニュー分類2</td>
-            <td id="menuCategoryName2ResultTable"></td>
+            <td id="menuBunruiName2ResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">販売チャネル</td>

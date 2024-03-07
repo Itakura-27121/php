@@ -176,10 +176,10 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode'     => $requestData['mode'],
         ];
         $menuData = [];
-        $menuCategoryList_1 = [];
-        $menuCategoryList_2 = [];
-        $menuCategory_1 = [];
-        $menuCategory_2 = [];
+        $menuBunruiList_1 = [];
+        $menuBunruiList_2 = [];
+        $menuBunrui_1 = [];
+        $menuBunrui_2 = [];
         $saleChannelList = [];
         $dao = new Tmf301Dao($this);
 
@@ -195,10 +195,10 @@ class Tmf301Controller extends BaseAspitMasterController
             }
             if ($resultCode < 0) {
                 // メニュー分類1、メニュー分類2の取得
-                $menuCategoryList_1 = [0 => ''] + $dao->selectMenuCategoryList(1);
-                $menuCategoryList_2 = [0 => ''] + $dao->selectMenuCategoryList(2);
-                $menuCategory_1 = $requestData['menuCategory_1'];
-                $menuCategory_2 = $requestData['menuCategory_2'];
+                $menuBunruiList_1 = [0 => ''] + $dao->selectMenuBunruiList(1);
+                $menuBunruiList_2 = [0 => ''] + $dao->selectMenuBunruiList(2);
+                $menuBunrui_1 = $requestData['menuBunrui_1'];
+                $menuBunrui_2 = $requestData['menuBunrui_2'];
                 // 販売チャネルの取得
                 $saleChannelList = $dao->selectSalesChannelList();
                 $resultCode = CODE_SUCCESSFUL;
@@ -209,7 +209,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'menuData', 'menuCategoryList_1', 'menuCategory_1', 'menuCategoryList_2', 'menuCategory_2', 'saleChannelList', 'settingList'));
+        $this->set(compact('resultCode', 'menuData', 'menuBunruiList_1', 'menuBunrui_1', 'menuBunruiList_2', 'menuBunrui_2', 'saleChannelList', 'settingList'));
     }
 
     /**
@@ -232,10 +232,10 @@ class Tmf301Controller extends BaseAspitMasterController
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
         $menuData = [];
-        $menuCategoryName_1 = "";
-        $menuCategoryName_2 = "";
-        $menuCategory_1 = [];
-        $menuCategory_2 = [];
+        $menuBunruiName_1 = "";
+        $menuBunruiName_2 = "";
+        $menuBunrui_1 = [];
+        $menuBunrui_2 = [];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -245,22 +245,22 @@ class Tmf301Controller extends BaseAspitMasterController
             //[M_メニュー分類選択].[Key区分]取得
             $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
             // TMF300→TMF301初期表示時のメニュー分類1・2取得
-            $selectMenuCategoryByMenuCode1 = $dao->selectMenuCategoryByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
-            $selectMenuCategoryByMenuCode2 = $dao->selectMenuCategoryByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
-            $selectMenuCategory1 = "";
-            foreach ($selectMenuCategoryByMenuCode1 as $value) {
-                $selectMenuCategory1 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
+            $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+            $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+            $selectMenuBunrui1 = "";
+            foreach ($selectMenuBunruiByMenuCode1 as $value) {
+                $selectMenuBunrui1 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
             }
-            $selectMenuCategory2 = "";
-            foreach ($selectMenuCategoryByMenuCode2 as $value) {
-                $selectMenuCategory2 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
+            $selectMenuBunrui2 = "";
+            foreach ($selectMenuBunruiByMenuCode2 as $value) {
+                $selectMenuBunrui2 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
             }
             // メニュー分類1・2の選択項目取得
-            $menuCategory_1 = $requestData['menuCategory_1'];
-            $menuCategory_2 = $requestData['menuCategory_2'];
+            $menuBunrui_1 = $requestData['menuBunrui_1'];
+            $menuBunrui_2 = $requestData['menuBunrui_2'];
             // メニュー分類1・2の選択項目名称取得
-            $menuCategoryName_1 = $requestData['menuCategoryName1'] ?? $selectMenuCategory1;
-            $menuCategoryName_2 = $requestData['menuCategoryName2'] ?? $selectMenuCategory2;
+            $menuBunruiName_1 = $requestData['menuBunruiName1'] ?? $selectMenuBunrui1;
+            $menuBunruiName_2 = $requestData['menuBunruiName2'] ?? $selectMenuBunrui2;
             //名称を取得
             $menuData += [
                 'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 0 ? "業態" : "共通",
@@ -313,7 +313,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode);
         }
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuCategory_1', 'menuCategory_2', 'menuCategoryName_1', 'menuCategoryName_2'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuBunrui_1', 'menuBunrui_2', 'menuBunruiName_1', 'menuBunruiName_2'));
     }
 
     /**
@@ -334,8 +334,8 @@ class Tmf301Controller extends BaseAspitMasterController
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
         $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuCategoryName_1 = $requestData['menuCategoryName_1'];
-        $menuCategoryName_2 = $requestData['menuCategoryName_2'];
+        $menuBunruiName_1 = $requestData['menuBunruiName_1'];
+        $menuBunruiName_2 = $requestData['menuBunruiName_2'];
         $saleChannelName = $requestData['saleChannelName'];
 
         //・更新処理
@@ -363,7 +363,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuCategoryName_1', 'menuCategoryName_2', 'saleChannelName'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName'));
     }
 
     /**
@@ -389,8 +389,8 @@ class Tmf301Controller extends BaseAspitMasterController
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
         $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuCategoryName_1 = $requestData['menuCategoryName_1'];
-        $menuCategoryName_2 = $requestData['menuCategoryName_2'];
+        $menuBunruiName_1 = $requestData['menuBunruiName_1'];
+        $menuBunruiName_2 = $requestData['menuBunruiName_2'];
         $saleChannelName = $requestData['saleChannelName'];
 
         //・削除処理
@@ -409,7 +409,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuCategoryName_1', 'menuCategoryName_2', 'saleChannelName'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName'));
     }
 
     /**
@@ -555,7 +555,7 @@ class Tmf301Controller extends BaseAspitMasterController
         try {
 
             $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
-            $menuBunruiList = $dao->selectMenuCategoryListForLayer($requestData);
+            $menuBunruiList = $dao->selectMenuBunruiListForLayer($requestData);
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {

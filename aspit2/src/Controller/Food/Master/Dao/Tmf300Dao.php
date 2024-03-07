@@ -86,7 +86,7 @@ SQL;
      * @return array メニュー分類のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategoryList(int $menuKubun): array
+    public function selectMenuBunruiList(int $menuKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -97,7 +97,7 @@ FROM
     [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
 WHERE
     [企業CD] = :kigyoCode
-    AND [ﾒﾆｭｰ分類区分] = :categoryKubun
+    AND [ﾒﾆｭｰ分類区分] = :BunruiKubun
 ORDER BY
     [ﾒﾆｭｰ分類CD]
 SQL;
@@ -105,7 +105,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('categoryKubun', $menuKubun);
+        $stmt->bindIntValue('BunruiKubun', $menuKubun);
 
         return $stmt->selectKeyValueData();
     }
@@ -180,44 +180,44 @@ SQL;
         //---------------------------------------------------------
 
         // 「メニュー分類1」に選択値がある場合
-        if ($criteria['menuCategory_1'] && $criteria['menuCategory_1'][0] !== '0') {
+        if ($criteria['menuBunrui_1'] && $criteria['menuBunrui_1'][0] !== '0') {
             $sql .= ' AND EXISTS';
             $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuCaregory_1_001)';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_1_001)';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2)';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[業態CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD])';
             $parameterList = [];
-            foreach ($criteria['menuCategory_1'] as $key => $menuCategory_1) {
+            foreach ($criteria['menuBunrui_1'] as $key => $menuBunrui_1) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $parameterList[] = ':menuCategory_1_' . $suffix;
-                $parameterInfoList->addIntValue('menuCategory_1_' . $suffix, $menuCategory_1);
+                $parameterList[] = ':menuBunrui_1_' . $suffix;
+                $parameterInfoList->addIntValue('menuBunrui_1_' . $suffix, $menuBunrui_1);
             }
             $replace = ' (' . implode(',', $parameterList) . ')';
-            $sql = str_replace(' (:menuCaregory_1_001)', $replace, $sql);
+            $sql = str_replace(' (:menuBunrui_1_001)', $replace, $sql);
         }
         // 「メニュー分類1」に選択値がある場合 ここまで
 
         // 「メニュー分類2」に選択値がある場合
-        if ($criteria['menuCategory_2'] && $criteria['menuCategory_2'][0] !== '0') {
+        if ($criteria['menuBunrui_2'] && $criteria['menuBunrui_2'][0] !== '0') {
             $sql .= ' AND EXISTS';
             $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuCaregory_2_001)';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_2_001)';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2)';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[業態CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD])';
             $parameterList = [];
-            foreach ($criteria['menuCategory_2'] as $key => $menuCategory_1) {
+            foreach ($criteria['menuBunrui_2'] as $key => $menuBunrui_1) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $parameterList[] = ':menuCategory_2_' . $suffix;
-                $parameterInfoList->addIntValue('menuCategory_2_' . $suffix, $menuCategory_1);
+                $parameterList[] = ':menuBunrui_2_' . $suffix;
+                $parameterInfoList->addIntValue('menuBunrui_2_' . $suffix, $menuBunrui_1);
             }
             $replace = ' (' . implode(',', $parameterList) . ')';
-            $sql = str_replace(' (:menuCaregory_2_001)', $replace, $sql);
+            $sql = str_replace(' (:menuBunrui_2_001)', $replace, $sql);
         }
         // 「メニュー分類2」に選択値がある場合 ここまで
 
