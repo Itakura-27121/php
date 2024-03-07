@@ -535,6 +535,8 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
                 case CODE_PROCESSING:
                     $resultCode = CODE_PROCESSING;
+                    //処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectBatchProgressStatus($shoriId);
                     break;
                 default:
                     //・バッチ起動時に異常終了
