@@ -8,7 +8,6 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LBatchProgressLogDao;
 use App\Common\Dao\Food\MControlDao;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
@@ -1337,31 +1336,53 @@ SQL;
     }
 
     /**
-     * [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ] の取得処理
+     * [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ] の取得処理
      *
-     * @param string $shoriId 処理ID
-     * @return string [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ]
+     * @param int $shoriId 処理ID
+     * @return int [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
-    public function selectBatchProgressStatus(string $shoriId): string
+    public function selectBatchProgressStatus(int $shoriId): int
     {
-        $dao = new LBatchProgressLogDao($this->info);
-        return $dao->selectBatchProgressStatus($shoriId);
+        //SQL構築
+        $sql = <<<SQL
+SELECT [処理ｽﾃｰﾀｽ]
+  FROM [L_原価更新ﾛｸﾞF] WITH (NOLOCK)
+ WHERE [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+
+        return $stmt->selectCaluculateFirst();
     }
 
     /**
-     * [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理
+     * [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理
      *
      * バッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する<br>
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない
      *
-     * @param string $shoriId [L_バッチ実行経過ログF].[処理ID]
-     * @return int 更新行数
+     * @param int $shoriId [L_原価更新ﾛｸﾞF].[処理ID]
+     * @return int 更新成功時：1、失敗時：0
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
+    public function updateBatchProgressLogStatus_ProcessingToFailed(int $shoriId): int
     {
-        $dao = new LBatchProgressLogDao($this->info);
-        return $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [L_原価更新ﾛｸﾞF]
+   SET [処理ｽﾃｰﾀｽ] = 999
+ WHERE [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+
+        return $stmt->executeSql();
     }
 
     //endregion
