@@ -9,6 +9,7 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\MControlDao;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -1311,12 +1312,11 @@ SQL;
     /**
      * [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ] の取得処理
      *
-     * @param int $shoriId 処理ID
-     * @return int [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]
+     * @param string $shoriId 処理ID
+     * @return string [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException データなし時
      */
-    public function selectBatchProgressStatus(int $shoriId): int
+    public function selectBatchProgressStatus(string $shoriId): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1329,7 +1329,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
 
-        return $stmt->selectCaluculateFirst();
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
     }
 
     /**
@@ -1338,17 +1342,19 @@ SQL;
      * バッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する<br>
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない
      *
-     * @param int $shoriId [L_原価更新ﾛｸﾞF].[処理ID]
+     * @param string $shoriId [L_原価更新ﾛｸﾞF].[処理ID]
      * @return int 更新成功時：1、失敗時：0
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateBatchProgressLogStatus_ProcessingToFailed(int $shoriId): int
+    public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
     {
+        try {
         //SQL構築
         $sql = <<<SQL
 UPDATE [L_原価更新ﾛｸﾞF]
    SET [処理ｽﾃｰﾀｽ] = 999
  WHERE [処理ID] = :shoriId
+   AND [処理ｽﾃｰﾀｽ] < 100
 SQL;
 
         //プリペアドステートメント
@@ -1356,6 +1362,9 @@ SQL;
         $stmt->bindIntValue('shoriId', $shoriId);
 
         return $stmt->executeSql();
+        } catch (AspitDatabaseException $e) {
+            return 0;
+        }
     }
 
     //endregion
