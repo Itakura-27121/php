@@ -325,6 +325,53 @@ SQL;
         return $stmt->selectArrayData();
     }
 
+    /**
+     * 指定メニューの分類情報（レイヤー用）の取得処理
+     *
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
+     * @return array メニュー分類情報の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMenuCategoryListForLayer(string $gyotaiCode, string $menuCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT CASE WHEN [ﾒﾆｭｰ分類区分] = 1
+            THEN 'メニュー分類1'
+            ELSE 'メニュー分類2'
+        END AS menuBunrui
+      ,CASE WHEN EXISTS (SELECT *
+                           FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
+                          WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
+                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
+                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
+                            AND [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
+                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
+                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
+                            AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = 2
+                            AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
+                        )
+            THEN 1
+            ELSE 0
+        END AS menuBunruiCheck
+      ,[ﾒﾆｭｰ分類CD]   AS bunruiCode
+      ,[ﾒﾆｭｰ分類名称] AS bunruiName
+  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ ORDER BY menuBunrui
+         ,bunruiCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('keyCode', $gyotaiCode);
+
+        return $stmt->selectArrayData();
+    }
+
     //endregion
 
     //region その他 編集画面表示用メソッド（[ﾒﾆｭｰCD]に紐づかない参照処理）
@@ -343,7 +390,7 @@ SQL;
 SELECT [ﾒﾆｭｰ分類CD]
       ,[ﾒﾆｭｰ分類名称]
   FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ WHERE [企業CD]       = :kigyoCode
    AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
  ORDER BY [ﾒﾆｭｰ分類CD]
 SQL;
