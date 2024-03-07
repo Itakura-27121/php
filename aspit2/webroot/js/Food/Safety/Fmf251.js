@@ -243,6 +243,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     const $shoninStepArea = $(".shoninStepArea");
     let num = $shoninStepArea.length;
     let $targetArea;
+    let xNoneUserNameFlg;
 
     //メッセージを非表示
     asHideMainMessage();
@@ -251,8 +252,19 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
         $userInfo = $(this).find(".userInfo");
         $userText = $(this).find(".userText");
         $userId = $(this).find(".shonintantoUserId");
+        xNoneUserNameFlg = !aspit.notEmpty($userInfo.html()) && aspit.notEmpty($userId.val());
+
+        if (xNoneUserNameFlg) {
+            //ユーザ名が無い場合は比較用で一時的にラベルを当てはめる
+            $userInfo.html($userId.val());
+        }
 
         if ($userText.val() !== $userInfo.html()) {
+
+            if (xNoneUserNameFlg) {
+                //一時的に当てはめたラベルを削除する
+                $userInfo.html("");
+            }
 
             //ユーザID重複チェック
             rowNum = asUserDuplicateCheck(index + 1);
@@ -518,27 +530,39 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate , #commandDelete").addClass("display-none");
+    $("#commandUpdate, #commandDelete, #commandWindowClose").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_update", url: URL_UPDATE, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @typedef {int} resultCode
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
 
-            //fmf250の検索実行
+            if (json.resultCode === CODE_INSERT_SUCCESSFUL) {
+                //新規登録時は完了メッセージの表示のみとする
+                $("#dataForm").remove();
+            } else {
+                //コマンドボタン表示
+                $("#commandUpdate, #commandDelete").removeClass("display-none");
+            }
+
+            // FMF250の検索実行(検索明細が表示されている場合のみ)
             windowFmf250 = window.opener;
-            windowFmf250.$("#actionSearch").trigger("click");
+            if (windowFmf250.$("#resultContainer").children().length) {
+                windowFmf250.$("#actionSearch").trigger("click");
+            }
 
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#dataForm").remove();
         }, complete: () => { // 共通後処理
-            //コマンドボタン表示
-            $("#commandUpdate , #commandDelete").removeClass("display-none");
+            //「閉じる」コマンドボタン表示
+            $("#commandWindowClose").removeClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -574,7 +598,8 @@ function asOnClick_delete() {
 function as_delete(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-
+    //コマンドボタンを非表示
+    $("#commandUpdate, #commandDelete, #commandWindowClose").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -602,7 +627,7 @@ function as_delete(vData) {
             $("#dataForm").remove();
             $("#commandDelete").remove();
             $("#commandUpdate").remove();
-
+            $("#commandWindowClose").removeClass("display-none");
         }
     });
 }
