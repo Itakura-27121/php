@@ -31,11 +31,11 @@ use App\View\AspitFoodView;
         <table id="criteriaTableEditable" class="criteria-table">
             <tbody>
             <tr>
-                <td class="criteria-cell-label">
-            <span class="description">
-                業態名称
-                <?= $this->AspitFood->loupeIcon(); ?>
-            </span>
+                <td id="idGyotaiSearch" class="criteria-cell-label-search">
+                    <span>
+                        業態名称
+                        <?= $this->AspitFood->loupeIcon(); ?>
+                    </span>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
@@ -179,13 +179,13 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('menuNameOld', 8, ['class' => 'width-full', 'val' => $menuData['menuNameOld']]); ?>
+                        <?= $this->AspitFood->text('menuNameOld', 50, ['class' => 'width-full', 'val' => $menuData['menuNameOld']]); ?>
                     </div>
                     <div class="form-input-validation">（全角25文字以内）</div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('menuNameNew', 8, ['class' => 'width-full', 'val' => $menuData['menuNameNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'width-full', 'val' => $menuData['menuNameNew'], 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                     </div>
                     <div class="form-input-validation">（全角25文字以内）</div>
                 </td>
@@ -214,12 +214,12 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeOld', 8, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeOld'] ?? 0]); ?>
+                        <?= $this->AspitFood->text('hacchuLeadTimeOld', 1, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeOld'] ?? 0]); ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 8, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeNew'] ?? 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
+                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 1, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeNew'] ?? 0, 'disabled' => ($settingList['mode'] !== "showUpdate")]); ?>
                     </div>
                 </td>
             </tr>

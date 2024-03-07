@@ -26,33 +26,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/master/tmf301/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tmf301Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
@@ -202,6 +175,12 @@ class Tmf301Controller extends BaseAspitMasterController
             'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
             'mode'     => $requestData['mode'],
         ];
+        $menuData = [];
+        $menuCategoryList_1 = [];
+        $menuCategoryList_2 = [];
+        $menuCategory_1 = [];
+        $menuCategory_2 = [];
+        $saleChannelList = [];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -250,11 +229,13 @@ class Tmf301Controller extends BaseAspitMasterController
             'menuCode'   => '',
             'gyotaiCode' => '',
         ];
-        //編集画面から日本語で取得
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
+        $menuData = [];
         $menuCategoryName_1 = "";
         $menuCategoryName_2 = "";
+        $menuCategory_1 = [];
+        $menuCategory_2 = [];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -478,8 +459,8 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、[L_原価更新ログF] の更新
-                $dao->updateGenkaUpdateLog();
+                //バッチエラー時、[L_原価更新ログF] の削除
+                $dao->deleteGenkaUpdateLog($shoriId);
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
@@ -510,9 +491,8 @@ class Tmf301Controller extends BaseAspitMasterController
         ];
         $batchId = $requestData['batchId'];
         $shoriId = $requestData['shoriId'];
-        $status = '';
-        $recipeGenka = '';
-        $recipeGenkaRate = '';
+        $recipeGenkaOld = '';
+        $recipeGenkaNew = '';
         $dao = new Tmf301Dao($this);
 
         //バッチ
@@ -569,19 +549,13 @@ class Tmf301Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        $menuBunruiList = [];
         $dao = new Tmf301Dao($this);
 
         try {
 
             $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
-            // TODO:画面で選択済みのメニュー分類1・2取得
-//            $settingList = $dao->selectMenuBunrui($requestData, $pagingData);
-            // TODO:Dao製造後消す：ダミー値
-            $menuBunruiList = [
-                ["menuBunrui" => "メニュー分類1", "menuBunruiCheck" => true, "bunruiCode" => "1", "bunruiName" => "分類名称1"],
-                ["menuBunrui" => "メニュー分類1", "menuBunruiCheck" => false, "bunruiCode" => "2", "bunruiName" => "分類名称2"],
-                ["menuBunrui" => "メニュー分類2", "menuBunruiCheck" => true, "bunruiCode" => "3", "bunruiName" => "分類名称3"],
-            ];
+            $menuBunruiList = $dao->selectMenuCategoryListForLayer($requestData);
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
