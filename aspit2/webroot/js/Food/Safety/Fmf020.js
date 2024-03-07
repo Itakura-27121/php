@@ -4392,10 +4392,10 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                // 待ち合わせ（初回は7秒）
+                // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitDownload(json);
-                }, 7000);
+                }, 10000);
             } else {
                 $("#messageContainer_loadOutputLayer").removeClass("display-none");
                 $("#messageText_loadOutputLayer").html(aspit.lfToBr(getAspitMessage(CODE_DB_ERROR)));
