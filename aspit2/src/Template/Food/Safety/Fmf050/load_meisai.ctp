@@ -149,7 +149,8 @@ use App\Controller\Food\Safety\Fmf050Controller;
                                         <?php /* ▲▲▲ 企業ログオン時の画像読込ココまで ▲▲▲ */?>
                                     <?php case UserType::SHIIRE:?>
                                         <?php /* ▼▼▼ 仕入先ログオン時の画像読込ココから ▼▼▼ */?>
-                                        <?= $this->AspitFood->fdbImage($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', '', ['class' => 'imageContent'])?>
+                                        <?= $this->AspitFood->fdbImage(($bgColor === 'shiiresakiRegistered') ? $row['商品情報業者CD'] : '0'
+                                            , $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', '', ['class' => 'imageContent'])?>
                                         <?php break;?>
                                         <?php /* ▲▲▲ 仕入先ログオン時の画像読込ココまで ▲▲▲ */?>
                                     <?php case UserType::MAKER:?>
