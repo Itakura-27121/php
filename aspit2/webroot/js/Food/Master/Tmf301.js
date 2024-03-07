@@ -429,7 +429,7 @@ function asOnClick_Reset() {
     //セレクトボックス初期化処理
     jQuery.when(dfd_gyotai(), dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {
-            asShowCriticalErrorMessage(CODE_DB_ERROR);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait());
 }
@@ -719,6 +719,7 @@ function calculateBaikaAndGenkaToRate(baika, genka, recipeGenka, baikaCalc, isRe
         }
         return xRate;
     }
+    return 0;
 }
 
 /**
