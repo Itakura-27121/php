@@ -24,8 +24,8 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var int           $pageLimit
- * @var array         $menuCategoryList_1
- * @var array         $menuCategoryList_2
+ * @var array         $menuBunruiList_1
+ * @var array         $menuBunruiList_2
  * @var array         $searchFormData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
@@ -108,13 +108,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 メニュー分類1
             </td>
             <td>
-                <?= $this->AspitFood->select('menuCategory_1', $menuCategoryList_1, ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                <?= $this->AspitFood->select('menuBunrui_1', $menuBunruiList_1, ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
             </td>
             <td class="criteria-cell-label">
                 メニュー分類2
             </td>
             <td>
-                <?= $this->AspitFood->select('menuCategory_2', $menuCategoryList_2, ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                <?= $this->AspitFood->select('menuBunrui_2', $menuBunruiList_2, ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
             </td>
         </tr>
         <tr>

@@ -34,10 +34,10 @@
  * @property {Object} menuCode
  * @property {Object} menuBunruiSetting
  * @property {Object} menuBunruiSettingName
- * @property {Object} menuCategory_1
- * @property {Object} menuCategoryName_1
- * @property {Object} menuCategory_2
- * @property {Object} menuCategoryName_2
+ * @property {Object} menuBunrui_1
+ * @property {Object} menuBunruiName_1
+ * @property {Object} menuBunrui_2
+ * @property {Object} menuBunruiName_2
  * @property {Object} saleChannel
  * @property {Object} saleChannelName
  * @property {Object} packingMaterialFee
@@ -440,20 +440,20 @@ function asOnClick_Reset() {
  */
 function asOnChange_menuBunruiSetting() {
     const $setMenuBunruiSetting = $("#setMenuBunruiSetting");
-    const $menuCategory_1 = $("#menuCategory_1");
-    const $menuCategory_2 = $("#menuCategory_2");
+    const $menuBunrui_1 = $("#menuBunrui_1");
+    const $menuBunrui_2 = $("#menuBunrui_2");
     switch ($("input[name='menuBunruiSetting']:checked").val()) {
         case "0":
             //業態
             $setMenuBunruiSetting.addClass("display-none");
-            $menuCategory_1.find("option[value=0]").text("選択なし");
-            $menuCategory_2.find("option[value=0]").text("選択なし");
+            $menuBunrui_1.find("option[value=0]").text("選択なし");
+            $menuBunrui_2.find("option[value=0]").text("選択なし");
             break;
         case "2":
             //共通
             $setMenuBunruiSetting.removeClass("display-none");
-            $menuCategory_1.find("option[value=0]").text("共通に準ずる");
-            $menuCategory_2.find("option[value=0]").text("共通に準ずる");
+            $menuBunrui_1.find("option[value=0]").text("共通に準ずる");
+            $menuBunrui_2.find("option[value=0]").text("共通に準ずる");
             break;
     }
 }
@@ -894,22 +894,22 @@ function asOnClick_loadConfirm() {
             case "confirmDelete":
                 break;
             default:
-                // if (!afValidate_loadConfirm()) {
-                //     return;
-                // }
+                if (!afValidate_loadConfirm()) {
+                    return;
+                }
                 break;
         }
     }
 
     //確認画面/完了画面での名称を取得
-    let menuCategoryName1List = [];
-    let menuCategoryName2List = [];
+    let menuBunruiName1List = [];
+    let menuBunruiName2List = [];
     const $gyotaiName = $("#gyotaiName");
     const selectedGyotaiName = $("#gyotaiCode").find("option:selected").text();
-    const $menuCategory_1 = $("#menuCategory_1").find("option:selected");
-    const $menuCategoryName1 = $("#menuCategoryName1");
-    const $menuCategory_2 = $("#menuCategory_2").find("option:selected");
-    const $menuCategoryName2 = $("#menuCategoryName2");
+    const $menuBunrui_1 = $("#menuBunrui_1").find("option:selected");
+    const $menuBunruiName1 = $("#menuBunruiName1");
+    const $menuBunrui_2 = $("#menuBunrui_2").find("option:selected");
+    const $menuBunruiName2 = $("#menuBunruiName2");
     const $saleChannelName = $("#saleChannelName");
     const selectedSaleChannelName = $("#saleChannel").find("option:selected").text();
     const $menuBumonOldName = $("#menuBumonOldName");
@@ -921,21 +921,21 @@ function asOnClick_loadConfirm() {
     switch (nextMode) {
         case "confirmUpdate":
             $gyotaiName.val(selectedGyotaiName);
-            $menuCategory_1.each((index, element) => {
-                menuCategoryName1List.push($(element).text());
+            $menuBunrui_1.each((index, element) => {
+                menuBunruiName1List.push($(element).text());
             });
-            if (menuCategoryName1List.includes("選択なし") || menuCategoryName1List.includes("共通に準ずる")) {
-                $menuCategoryName1.val(menuCategoryName1List[0]);
+            if (menuBunruiName1List.includes("選択なし") || menuBunruiName1List.includes("共通に準ずる")) {
+                $menuBunruiName1.val(menuBunruiName1List[0]);
             } else {
-                $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+                $menuBunruiName1.val(menuBunruiName1List.join("\n"));
             }
-            $menuCategory_2.each((index, element) => {
-                menuCategoryName2List.push($(element).text());
+            $menuBunrui_2.each((index, element) => {
+                menuBunruiName2List.push($(element).text());
             });
-            if (menuCategoryName2List.includes("選択なし") || menuCategoryName2List.includes("共通に準ずる")) {
-                $menuCategoryName2.val(menuCategoryName2List[0]);
+            if (menuBunruiName2List.includes("選択なし") || menuBunruiName2List.includes("共通に準ずる")) {
+                $menuBunruiName2.val(menuBunruiName2List[0]);
             } else {
-                $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+                $menuBunruiName2.val(menuBunruiName2List.join("\n"));
             }
             $saleChannelName.val(selectedSaleChannelName);
             $menuBumonOldName.val(selectedMenuBumonOldName);
@@ -948,21 +948,21 @@ function asOnClick_loadConfirm() {
         case "confirmInsert":
         case "confirmCopy":
             $gyotaiName.val(selectedGyotaiName);
-            $menuCategory_1.each((index, element) => {
-                menuCategoryName1List.push($(element).text());
+            $menuBunrui_1.each((index, element) => {
+                menuBunruiName1List.push($(element).text());
             });
-            if (menuCategoryName1List.includes("選択なし") || menuCategoryName1List.includes("共通に準ずる")) {
-                $menuCategoryName1.val(menuCategoryName1List[0]);
+            if (menuBunruiName1List.includes("選択なし") || menuBunruiName1List.includes("共通に準ずる")) {
+                $menuBunruiName1.val(menuBunruiName1List[0]);
             } else {
-                $menuCategoryName1.val(menuCategoryName1List.join("\n"));
+                $menuBunruiName1.val(menuBunruiName1List.join("\n"));
             }
-            $menuCategory_2.each((index, element) => {
-                menuCategoryName2List.push($(element).text());
+            $menuBunrui_2.each((index, element) => {
+                menuBunruiName2List.push($(element).text());
             });
-            if (menuCategoryName2List.includes("選択なし") || menuCategoryName2List.includes("共通に準ずる")) {
-                $menuCategoryName2.val(menuCategoryName2List[0]);
+            if (menuBunruiName2List.includes("選択なし") || menuBunruiName2List.includes("共通に準ずる")) {
+                $menuBunruiName2.val(menuBunruiName2List[0]);
             } else {
-                $menuCategoryName2.val(menuCategoryName2List.join("\n"));
+                $menuBunruiName2.val(menuBunruiName2List.join("\n"));
             }
             $saleChannelName.val(selectedSaleChannelName);
             $menuBumonOldName.val(selectedMenuBumonOldName);
@@ -1314,15 +1314,15 @@ function as_update(vData) {
                     $("#gyotaiNameResultTable").text(json.gyotaiName);
                     $("#menuCodeResultTable").text(json.menuCode);
                     $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-                    const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
-                    $menuCategoryName1ResultTable.empty();
-                    json.menuCategoryName_1.split("\n").forEach((name) => {
-                        $menuCategoryName1ResultTable.append($("<div>").text(name));
+                    const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
+                    $menuBunruiName1ResultTable.empty();
+                    json.menuBunruiName_1.split("\n").forEach((name) => {
+                        $menuBunruiName1ResultTable.append($("<div>").text(name));
                     });
-                    const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
-                    $menuCategoryName2ResultTable.empty();
-                    json.menuCategoryName_2.split("\n").forEach((name) => {
-                        $menuCategoryName2ResultTable.append($("<div>").text(name));
+                    const $menuBunruiName2ResultTable = $("#menuBunruiName2ResultTable");
+                    $menuBunruiName2ResultTable.empty();
+                    json.menuBunruiName_2.split("\n").forEach((name) => {
+                        $menuBunruiName2ResultTable.append($("<div>").text(name));
                     });
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
                     break;
@@ -1400,15 +1400,15 @@ function as_delete(vData) {
                     $("#gyotaiNameResultTable").text(json.gyotaiName);
                     $("#menuCodeResultTable").text(json.menuCode);
                     $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-                    const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
-                    $menuCategoryName1ResultTable.empty();
-                    json.menuCategoryName_1.split("\n").forEach((name) => {
-                        $menuCategoryName1ResultTable.append($("<div>").text(name));
+                    const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
+                    $menuBunruiName1ResultTable.empty();
+                    json.menuBunruiName_1.split("\n").forEach((name) => {
+                        $menuBunruiName1ResultTable.append($("<div>").text(name));
                     });
-                    const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
-                    $menuCategoryName2ResultTable.empty();
-                    json.menuCategoryName_2.split("\n").forEach((name) => {
-                        $menuCategoryName2ResultTable.append($("<div>").text(name));
+                    const $menuBunruiName2ResultTable = $("#menuBunruiName2ResultTable");
+                    $menuBunruiName2ResultTable.empty();
+                    json.menuBunruiName_2.split("\n").forEach((name) => {
+                        $menuBunruiName2ResultTable.append($("<div>").text(name));
                     });
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
                     break;
@@ -1537,25 +1537,25 @@ function asHideMainMessage_loadLayerSetMenuBunrui() {
 function asOnClick_updateMenuBunrui() {
     //選択内容を取得
     const $check = $("#criteriaTable_loadLayerSetMenuBunrui input.menu-bunrui-check:checked");
-    let menuCategory1List = [];
-    let menuCategory2List = [];
+    let menuBunrui1List = [];
+    let menuBunrui2List = [];
     $check.each((index, element) => {
         if ($(element).data("menuBunrui") === "メニュー分類1") {
-            menuCategory1List.push($(element).data("bunruiCode"));
+            menuBunrui1List.push($(element).data("bunruiCode"));
         } else {
-            menuCategory2List.push($(element).data("bunruiCode"));
+            menuBunrui2List.push($(element).data("bunruiCode"));
         }
     });
 
     //選択内容を編集画面に反映
-    if (menuCategory1List.length === 0) {
-        menuCategory1List = [0];
+    if (menuBunrui1List.length === 0) {
+        menuBunrui1List = [0];
     }
-    if (menuCategory2List.length === 0) {
-        menuCategory2List = [0];
+    if (menuBunrui2List.length === 0) {
+        menuBunrui2List = [0];
     }
-    $("#menuCategory_1").val(menuCategory1List);
-    $("#menuCategory_2").val(menuCategory2List);
+    $("#menuBunrui_1").val(menuBunrui1List);
+    $("#menuBunrui_2").val(menuBunrui2List);
 
     //レイヤ編集フラグ初期化
     isModified_loadLayerSetMenuBunrui = false;

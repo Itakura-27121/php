@@ -178,9 +178,9 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
     ?>
     <?php foreach ($requestData as $name => $value): ?>
         <?php if (!$includeFormName($name)): ?>
-            <?php if (($name === 'menuCategory_1') || ($name === 'menuCategory_2')): ?>
-                <?php foreach ($value as $menuCategoryValue): ?>
-                    <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($menuCategoryValue) ?>"/>
+            <?php if (($name === 'menuBunrui_1') || ($name === 'menuBunrui_2')): ?>
+                <?php foreach ($value as $menuBunruiValue): ?>
+                    <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($menuBunruiValue) ?>"/>
                 <?php endforeach; ?>
             <?php else: ?>
                 <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>

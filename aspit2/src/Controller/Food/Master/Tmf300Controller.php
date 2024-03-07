@@ -93,11 +93,11 @@ class Tmf300Controller extends BaseAspitMasterController
 
             //・設定リストの取得
             // メニュー分類1の取得
-            $menuCategoryList_1 = [0 => '全てのメニュー分類1'];
-            $menuCategoryList_1 += $dao->selectMenuCategoryList(1);
+            $menuBunruiList_1 = [0 => '全てのメニュー分類1'];
+            $menuBunruiList_1 += $dao->selectMenuBunruiList(1);
             // メニュー分類2の取得
-            $menuCategoryList_2 = [0 => '全てのメニュー分類2'];
-            $menuCategoryList_2 += $dao->selectMenuCategoryList(2);
+            $menuBunruiList_2 = [0 => '全てのメニュー分類2'];
+            $menuBunruiList_2 += $dao->selectMenuBunruiList(2);
 
             //・最大年・最小年を取得
             $minYear = DateTimeUtility::MIN_YEAR;
@@ -118,7 +118,7 @@ class Tmf300Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
-            $this->set(compact('pageLimit', 'menuCategoryList_1', 'menuCategoryList_2', 'searchFormData'));
+            $this->set(compact('pageLimit', 'menuBunruiList_1', 'menuBunruiList_2', 'searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf300Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -139,8 +139,8 @@ class Tmf300Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'menuCategory_1'    => [],
-            'menuCategory_2'    => [],
+            'menuBunrui_1'      => [],
+            'menuBunrui_2'      => [],
             'baseDate'          => '',
             'gyotai'            => '0',
             'menuCodeMethod'    => '',
