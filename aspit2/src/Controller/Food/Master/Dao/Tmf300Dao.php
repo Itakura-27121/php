@@ -97,7 +97,7 @@ FROM
     [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
 WHERE
     [企業CD] = :kigyoCode
-    AND [ﾒﾆｭｰ分類区分] = :BunruiKubun
+    AND [ﾒﾆｭｰ分類区分] = :bunruiKubun
 ORDER BY
     [ﾒﾆｭｰ分類CD]
 SQL;
@@ -105,7 +105,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('BunruiKubun', $menuKubun);
+        $stmt->bindIntValue('bunruiKubun', $menuKubun);
 
         return $stmt->selectKeyValueData();
     }
