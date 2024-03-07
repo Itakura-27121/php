@@ -245,11 +245,11 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'fcmode'           => FcMode::NORMAL,
             'tenpoKubun'       => TenpoKubun::ALL,
             'baseDate'         => '',
-            'kigyoCode'        => '0',
-            'gyotaiCode'       => '0',
-            'bumonCode'        => '0',
-            'gyotaiTenpoKubun' => '0',
-            'menuGroupCode'    => '0',
+            'kigyoCode'        => 0,
+            'gyotaiCode'       => 0,
+            'bumonCode'        => 0,
+            'gyotaiTenpoKubun' => self::GYOTAI_TENPO_KUBUN_UNION,
+            'menuGroupCode'    => 0,
         ];
 
         //利用可否確認
