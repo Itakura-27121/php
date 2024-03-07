@@ -308,10 +308,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             }
         }
 
-        if (!aspit.notEmpty($userInfo.html()) && aspit.notEmpty($userId.val())) {
-            $userInfo.html("[" + $userId.val() + "]");
-        }
-
     });
 
     return true;
