@@ -70,7 +70,7 @@ use App\View\AspitFoodView;
                     メニュー分類1
                 </td>
                 <td colspan="2">
-                    <?= lfToBr(h($menuCategoryName_1)) ?>
+                    <?= lfToBr(h($menuCategoryName_1) === "" ? "選択なし" : h($menuCategoryName_1)) ?>
                 </td>
             </tr>
             <tr>
@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
                     メニュー分類2
                 </td>
                 <td colspan="2">
-                    <?= lfToBr(h($menuCategoryName_2)) ?>
+                    <?= lfToBr(h($menuCategoryName_2) === "" ? "選択なし" : h($menuCategoryName_2)) ?>
                 </td>
             </tr>
             <tr>
@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
                     販売チャネル
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['saleChannelName']) ?>
+                    <?= h($menuData['saleChannelName']) === "" ? "選択なし" : h($menuData['saleChannelName']) ?>
                 </td>
             </tr>
             <tr>
