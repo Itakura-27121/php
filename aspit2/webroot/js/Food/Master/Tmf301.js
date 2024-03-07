@@ -783,7 +783,7 @@ function asOnClick_oldCopy() {
 function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
     const xMergeData = [
         {"name": "gyotaiCode", "value": gyotaiCode},
-        {"name": "menuCOde", "value": menuCode}
+        {"name": "menuCode", "value": menuCode}
     ];
     //バックグラウンドでAjax更新する
     aspit.ajaxJSON({
