@@ -1413,9 +1413,6 @@ function as_delete(vData) {
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
                     break;
                 default:
-                    nextMode = "confirmDelete";
-                    //削除確認画面に戻る
-                    asOnClick_loadConfirm();
                     asShowMainMessage(json.resultMessage);
                     break;
             }
