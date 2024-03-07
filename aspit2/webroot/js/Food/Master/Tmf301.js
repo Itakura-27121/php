@@ -640,7 +640,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             baikaCalc = Math.ceil(baika * 100 / (100 + xTaxRate));
         } else {
             //税込した売価を求める　※切捨て
-            baikaCalc = Math.floor(baika * 1 + baika * xTaxRate / 100);
+            baikaCalc = Math.floor(+baika + baika * xTaxRate / 100);
         }
     }
 
@@ -650,13 +650,16 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
         const $recipeGenkaValue = $("#recipeGenka" + (isNew ? "New" : "Old") + "Value");
         if (recipeGenkaValue === "") {
             //売価と原価から原価率(%)を求める
-            const genkaRate = calculateBaikaAndGenkaToRate(baika, genka, recipeGenka, baikaCalc, false);
-            $rate.val(genkaRate);
+            if (genka !== "" && baika !== "" && baika !== "0") {
+                $rate.val(calculateBaikaAndGenkaToRate(+baika, +genka, baikaCalc));
+            }
         }
         //レシピ原価反映の原価計算
-        const recipeGenkaRate = calculateBaikaAndGenkaToRate(baika, genka, recipeGenka, baikaCalc, true);
-        $recipeGenkaRate.text(recipeGenkaRate);
-        $recipeGenkaValue.val(recipeGenkaRate);
+        if (recipeGenka !== "" && baika !== "") {
+            const recipeGenkaRate = calculateBaikaAndGenkaToRate(+baika, +recipeGenka, baikaCalc);
+            $recipeGenkaRate.text(recipeGenkaRate);
+            $recipeGenkaValue.val(recipeGenkaRate);
+        }
     } else {
         //売価と原価率(%)から原価を求める
         $genka.val("");
@@ -704,22 +707,17 @@ function asGetTaxRate(isNew) {
 /**
  * 売価（値）と原価（値）から原価率（％）を求める
  *
- * @param {string} baika        売価（値）
- * @param {string} genka        原価（値）
- * @param {string} recipeGenka  レシピ原価（値）
- * @param {string} baikaCalc    計算用売価
- * @param {boolean} isRecipe    レシピ原価率計算の場合true、原価率計算の場合false
- * @return {number}             計算された原価率
+ * @param {number} baika     売価（値）
+ * @param {number} genka     原価（値）
+ * @param {number} baikaCalc 計算用売価
+ * @return {number}          計算された原価率
  */
-function calculateBaikaAndGenkaToRate(baika, genka, recipeGenka, baikaCalc, isRecipe) {
-    let xRate;
-    if ((isRecipe ? recipeGenka : genka) !== "" && baika !== "" && baika !== "0") {
-        xRate = Math.round((isRecipe ? recipeGenka : genka) * 10000 / baikaCalc) / 100;
-        if (isNaN(xRate)) {
-            xRate = 0;
-        }
-        return xRate;
+function calculateBaikaAndGenkaToRate(baika, genka, baikaCalc) {
+    let xRate = Math.round(genka * 10000 / baikaCalc) / 100;
+    if (isNaN(xRate)) {
+        xRate = 0;
     }
+    return xRate;
 }
 
 /**
@@ -907,25 +905,22 @@ function asOnClick_loadConfirm() {
     let menuCategoryName1List = [];
     let menuCategoryName2List = [];
     const $gyotaiName = $("#gyotaiName");
-    const $gyotai = $("#gyotai").find("option:selected");
+    const selectedGyotaiName = $("#gyotaiCode").find("option:selected").text();
     const $menuCategory_1 = $("#menuCategory_1").find("option:selected");
     const $menuCategoryName1 = $("#menuCategoryName1");
     const $menuCategory_2 = $("#menuCategory_2").find("option:selected");
     const $menuCategoryName2 = $("#menuCategoryName2");
     const $saleChannelName = $("#saleChannelName");
-    const $saleChannel = $("#saleChannel").find("option:selected");
+    const selectedSaleChannelName = $("#saleChannel").find("option:selected").text();
     const $menuBumonOldName = $("#menuBumonOldName");
-    const $menuBumonOld = $("#menuBumonOld").find("option:selected");
+    const selectedMenuBumonOldName = $("#menuBumonOld").find("option:selected").text();
     const $abcKubunOldName = $("#abcKubunOldName");
-    const $abcKubunOld = $("#abcKubunOld").find("option:selected");
+    const selectedAbcKubunOldName = $("#abcKubunOld").find("option:selected").text();
     const $taxKubunOldName = $("#taxKubunOldName");
-    const $taxKubunOld = $("#taxKubunOld").find("option:selected");
+    const selectedTaxKubunOldName = $("#taxKubunOld").find("option:selected").text();
     switch (nextMode) {
-        case "showRefer":
-        case "confirmDelete":
-            break;
         case "confirmUpdate":
-            $gyotaiName.val($gyotai.text());
+            $gyotaiName.val(selectedGyotaiName);
             $menuCategory_1.each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
@@ -942,16 +937,17 @@ function asOnClick_loadConfirm() {
             } else {
                 $menuCategoryName2.val(menuCategoryName2List.join("\n"));
             }
-            $saleChannelName.val($saleChannel.text());
-            $menuBumonOldName.val($menuBumonOld.text());
-            $abcKubunOldName.val($abcKubunOld.text());
-            $taxKubunOldName.val($taxKubunOld.text());
+            $saleChannelName.val(selectedSaleChannelName);
+            $menuBumonOldName.val(selectedMenuBumonOldName);
+            $abcKubunOldName.val(selectedAbcKubunOldName);
+            $taxKubunOldName.val(selectedTaxKubunOldName);
             $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
             $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
             $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
             break;
-        default:
-            $gyotaiName.val($gyotai.text());
+        case "confirmInsert":
+        case "confirmCopy":
+            $gyotaiName.val(selectedGyotaiName);
             $menuCategory_1.each((index, element) => {
                 menuCategoryName1List.push($(element).text());
             });
@@ -968,10 +964,15 @@ function asOnClick_loadConfirm() {
             } else {
                 $menuCategoryName2.val(menuCategoryName2List.join("\n"));
             }
-            $saleChannelName.val($saleChannel.text());
-            $menuBumonOldName.val($menuBumonOld.text());
-            $abcKubunOldName.val($abcKubunOld.text());
-            $taxKubunOldName.val($taxKubunOld.text());
+            $saleChannelName.val(selectedSaleChannelName);
+            $menuBumonOldName.val(selectedMenuBumonOldName);
+            $abcKubunOldName.val(selectedAbcKubunOldName);
+            $taxKubunOldName.val(selectedTaxKubunOldName);
+            break;
+        case "showRefer":
+        case "confirmDelete":
+            break;
+        default:
             break;
     }
 
@@ -982,9 +983,6 @@ function asOnClick_loadConfirm() {
         case "confirmUpdate":  //更新画面→参照画面
         case "confirmCopy":    //複写画面→参照画面
             xForm = editableForm;
-            break;
-        case "confirmDelete":   //参照画面→削除確認画面
-            xForm = confirmForm;
             break;
         default:               //その他
             xForm = null;
@@ -1269,7 +1267,8 @@ function asOnClick_update() {
     isModified_dataForm = false;
 
     //更新実行
-    as_update(aspit.getFormData(confirmForm, null, null));
+    const xMergeData = [{"name": "mode", "value": nextMode}];
+    as_update(aspit.getFormData(confirmForm, xMergeData, null));
 }
 
 /**
@@ -1297,32 +1296,40 @@ function as_update(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            mode = nextMode;
-            switch (mode) {
-                case "update":
-                    asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+            switch (json.resultCode - 0) {
+                case CODE_SUCCESSFUL:
+                    mode = nextMode;
+                    switch (mode) {
+                        case "update":
+                            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                            break;
+                        case "insert":
+                            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                            break;
+                    }
+                    $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
+                    $("#registerStepsComplete").addClass("setting-step-current");
+                    //結果画面に更新したメニューの情報を表示する
+                    //（業態名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
+                    $("#gyotaiNameResultTable").text(json.gyotaiName);
+                    $("#menuCodeResultTable").text(json.menuCode);
+                    $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
+                    const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
+                    $menuCategoryName1ResultTable.empty();
+                    json.menuCategoryName_1.split("\n").forEach((name) => {
+                        $menuCategoryName1ResultTable.append($("<div>").text(name));
+                    });
+                    const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
+                    $menuCategoryName2ResultTable.empty();
+                    json.menuCategoryName_2.split("\n").forEach((name) => {
+                        $menuCategoryName2ResultTable.append($("<div>").text(name));
+                    });
+                    $("#saleChannelNameResultTable").text(json.saleChannelName);
                     break;
-                case "insert":
-                    asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                default:
+                    asShowMainMessage(json.resultMessage);
                     break;
             }
-            $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
-            $("#registerStepsComplete").addClass("setting-step-current");
-            //結果画面に更新したメニューの情報を表示する
-            $("#gyotaiNameResultTable").text(json.gyotaiName);
-            $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-            const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
-            $menuCategoryName1ResultTable.empty();
-            json.menuCategoryName_1.split("\n").forEach((name) => {
-                $menuCategoryName1ResultTable.append($("<div>").text(name));
-            });
-            const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
-            $menuCategoryName2ResultTable.empty();
-            json.menuCategoryName_2.split("\n").forEach((name) => {
-                $menuCategoryName2ResultTable.append($("<div>").text(name));
-            });
-            $("#saleChannelNameResultTable").text(json.saleChannelName);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1382,25 +1389,33 @@ function as_delete(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            $("#resultTableArea,#messageConfirmArea").removeClass("display-none");
-            //処理フェーズを表示
-            $("#deleteStepsComplete").addClass("setting-step-current");
-            //結果画面に削除されたメニューの情報を表示する
-            $("#gyotaiNameResultTable").text(json.gyotaiName);
-            $("#menuCodeResultTable").text(json.menuCode);
-            $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-            const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
-            $menuCategoryName1ResultTable.empty();
-            json.menuCategoryName_1.split("\n").forEach((name) => {
-                $menuCategoryName1ResultTable.append($("<div>").text(name));
-            });
-            const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
-            $menuCategoryName2ResultTable.empty();
-            json.menuCategoryName_2.split("\n").forEach((name) => {
-                $menuCategoryName2ResultTable.append($("<div>").text(name));
-            });
-            $("#saleChannelNameResultTable").text(json.saleChannelName);
+            switch (json.resultCode - 0) {
+                case CODE_SUCCESSFUL:
+                    asShowMainMessage(json.resultMessage);
+                    $("#resultTableArea,#messageConfirmArea").removeClass("display-none");
+                    //処理フェーズを表示
+                    $("#deleteStepsComplete").addClass("setting-step-current");
+                    //結果画面に削除されたメニューの情報を表示する
+                    //（業態名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
+                    $("#gyotaiNameResultTable").text(json.gyotaiName);
+                    $("#menuCodeResultTable").text(json.menuCode);
+                    $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
+                    const $menuCategoryName1ResultTable = $("#menuCategoryName1ResultTable");
+                    $menuCategoryName1ResultTable.empty();
+                    json.menuCategoryName_1.split("\n").forEach((name) => {
+                        $menuCategoryName1ResultTable.append($("<div>").text(name));
+                    });
+                    const $menuCategoryName2ResultTable = $("#menuCategoryName2ResultTable");
+                    $menuCategoryName2ResultTable.empty();
+                    json.menuCategoryName_2.split("\n").forEach((name) => {
+                        $menuCategoryName2ResultTable.append($("<div>").text(name));
+                    });
+                    $("#saleChannelNameResultTable").text(json.saleChannelName);
+                    break;
+                default:
+                    asShowMainMessage(json.resultMessage);
+                    break;
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

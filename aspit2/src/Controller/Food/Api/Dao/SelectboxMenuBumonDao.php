@@ -31,16 +31,16 @@ use App\Common\Item\PagingItem;
 class SelectboxMenuBumonDao extends BaseSelectboxDao
 {
     /** @var int 業態店舗区分：業態メニュー部門と店舗メニュー部門のUNION */
-    const GYOTAI_TENPO_KUBUN_UNION = 0;
+    const GYOTAI_TENPO_KUBUN_UNION = '0';
 
     /** @var int 業態店舗区分：業態メニュー部門 */
-    const GYOTAI_TENPO_KUBUN_GYOTAI = 1;
+    const GYOTAI_TENPO_KUBUN_GYOTAI = '1';
 
     /** @var int 業態店舗区分：店舗メニュー部門 */
-    const GYOTAI_TENPO_KUBUN_TENPO = 2;
+    const GYOTAI_TENPO_KUBUN_TENPO = '2';
 
     /** @var int 業態店舗区分：業態メニュー使用か店舗メニュー使用かを判断 */
-    const GYOTAI_TENPO_KUBUN_ANALYZE = 3;
+    const GYOTAI_TENPO_KUBUN_ANALYZE = '3';
 
     /**
      * コンストラクタ。
@@ -228,9 +228,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'tenpoCode'    => '0',
-            'isSafety'     => '0',
-            'tenpoMenuFlg' => '0'
+            'isSafety' => '0',
         ];
 
         // 食の安心フラグが立っている場合、専用メソッドを呼び出す(FMR060で使用)
@@ -249,7 +247,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'gyotaiCode'       => 0,
             'tenpoCode'        => 0,
             'bumonCode'        => 0,
-            'gyotaiTenpoKubun' => 0,
+            'gyotaiTenpoKubun' => self::GYOTAI_TENPO_KUBUN_UNION,
             'menuGroupCode'    => 0,
         ];
 
@@ -431,13 +429,13 @@ SQL;
      *                                 'bumonCode'        => '部門CD',<br>
      *                                 'gyotaiTenpoKubun' => '業態店舗区分',<br>
      *                                 ]
-     * @return int 業態店舗区分<br>
+     * @return string 業態店舗区分<br>
      *                                 業態メニューと店舗メニューのUNION：0<br>
      *                                 業態メニュー：1<br>
      *                                 店舗メニュー：2
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getGyotaiTenpoKubun(array $criteria): int
+    private function getGyotaiTenpoKubun(array $criteria): string
     {
         if ($criteria['bumonCode'] != 0 && $criteria['gyotaiTenpoKubun'] != self::GYOTAI_TENPO_KUBUN_GYOTAI) {
             return self::GYOTAI_TENPO_KUBUN_GYOTAI;
@@ -510,6 +508,12 @@ SQL;
      */
     private function selectSafetyMenuBumon(array $criteria): AspitStatement
     {
+
+        //条件のデフォルト値をマージ
+        $criteria += [
+            'tenpoCode'    => '0',
+            'tenpoMenuFlg' => '0'
+        ];
 
         $aspitSession = $this->getAspitSession();
 
