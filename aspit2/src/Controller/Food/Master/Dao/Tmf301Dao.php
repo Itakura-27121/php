@@ -149,9 +149,18 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[ABC区分] AS abcKubunOld
       ,メニュー.[消費税区分] AS taxKubunOld
       ,メニュー.[消費税率区分] AS taxRateKubunOld
-      ,メニュー.[終了日] AS endDate
-      ,メニュー.[予約日] AS reserveDateOld
-      ,メニュー.[新予約日] AS reserveDateNew
+      ,CASE WHEN メニュー.[終了日] = '9999/99/99'
+            THEN NULL
+            ELSE メニュー.[終了日]
+        END AS endDate
+      ,CASE WHEN メニュー.[予約日] = '0000/00/00'
+            THEN NULL
+            ELSE メニュー.[予約日]
+        END AS reserveDateOld
+      ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+            THEN NULL
+            ELSE メニュー.[新予約日]
+        END AS reserveDateNew
       ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonNew
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameNew
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
@@ -219,9 +228,9 @@ SQL;
             'abcKubunOld'        => null,
             'taxKubunOld'        => null,
             'taxRateKubunOld'    => null,
-            'endDate'            => '',
-            'reserveDateOld'     => '',
-            'reserveDateNew'     => '',
+            'endDate'            => null,
+            'reserveDateOld'     => null,
+            'reserveDateNew'     => null,
             'menuBumonNew'       => null,
             'menuBumonNameNew'   => '',
             'menuNameNew'        => '',
@@ -291,9 +300,9 @@ SQL;
      * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuCategoryByMenuCode(int $menuBunruiKubun,
+    public function selectMenuCategoryByMenuCode(int    $menuBunruiKubun,
                                                  string $menuCode,
-                                                 int $keyKubun,
+                                                 int    $keyKubun,
                                                  string $gyotaiCode): array
     {
         //SQL構築
@@ -760,9 +769,9 @@ SQL;
     /**
      * M_ﾒﾆｭｰ分類選択 登録処理
      *
-     * @param array $menuCategoryCodeList メニュー分類CDの配列
-     * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
-     * @param int   $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param array  $menuCategoryCodeList メニュー分類CDの配列
+     * @param int    $menuBunruiKubun      メニュー分類区分（1 or 2）
+     * @param int    $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode           業態CD
      * @param string $menuCode             メニューCD
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
@@ -788,9 +797,9 @@ SQL;
     /**
      * M_ﾒﾆｭｰ分類選択 登録処理
      *
-     * @param array $menuCategoryCodeList メニュー分類CDの配列
-     * @param int   $menuBunruiKubun      メニュー分類区分（1 or 2）
-     * @param int   $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param array  $menuCategoryCodeList メニュー分類CDの配列
+     * @param int    $menuBunruiKubun      メニュー分類区分（1 or 2）
+     * @param int    $keyKubun             Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode           業態CD
      * @param string $menuCode             メニューCD
      * @param string $updateDateTime       更新日時（'yyyy/MM/dd HH:mm:ss'）
@@ -1291,7 +1300,7 @@ SQL;
     /**
      * [L_原価更新ﾛｸﾞF] 削除処理
      *
-     * @param int    $shoriId        処理ID
+     * @param int $shoriId 処理ID
      * @throws AspitDatabaseException
      */
     public function deleteGenkaUpdateLog(int $shoriId)
@@ -1348,19 +1357,19 @@ SQL;
     public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
     {
         try {
-        //SQL構築
-        $sql = <<<SQL
+            //SQL構築
+            $sql = <<<SQL
 UPDATE [L_原価更新ﾛｸﾞF]
    SET [処理ｽﾃｰﾀｽ] = 999
  WHERE [処理ID] = :shoriId
    AND [処理ｽﾃｰﾀｽ] < 100
 SQL;
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
 
-        return $stmt->executeSql();
+            return $stmt->executeSql();
         } catch (AspitDatabaseException $e) {
             return 0;
         }
