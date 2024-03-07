@@ -8,7 +8,6 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LBatchProgressLogDao;
 use App\Common\Dao\Food\MControlDao;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
@@ -325,51 +324,6 @@ SQL;
         return $stmt->selectArrayData();
     }
 
-    /**
-     * 指定メニューの分類情報（レイヤー用）の取得処理
-     *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
-     * @return array メニュー分類情報の配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectMenuCategoryListForLayer(string $gyotaiCode, string $menuCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT CASE WHEN [ﾒﾆｭｰ分類区分] = 1
-            THEN 'メニュー分類1'
-            ELSE 'メニュー分類2'
-        END AS menuBunrui
-      ,CASE WHEN EXISTS (SELECT *
-                           FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
-                          WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
-                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
-                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
-                            AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
-                            AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = 2
-                            AND [M_ﾒﾆｭｰ分類選択].[KeyCD]        = :keyCode
-                        )
-            THEN 1
-            ELSE 0
-        END AS menuBunruiCheck
-      ,[ﾒﾆｭｰ分類CD]   AS bunruiCode
-      ,[ﾒﾆｭｰ分類名称] AS bunruiName
-  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
- WHERE [企業CD] = :kigyoCode
- ORDER BY menuBunrui
-         ,bunruiCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('menuCode', $menuCode);
-        $stmt->bindIntValue('keyCode', $gyotaiCode);
-
-        return $stmt->selectArrayData();
-    }
-
     //endregion
 
     //region その他 編集画面表示用メソッド（[ﾒﾆｭｰCD]に紐づかない参照処理）
@@ -399,6 +353,32 @@ SQL;
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
 
         return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * メニュー分類（レイヤー用）の取得処理
+     *
+     * 'menuBunruiCheck' => リクエストデータで受け取った選択済みメニュー分類の場合：true
+     *
+     * @param array $requestData リクエストデータ
+     * @return array メニュー分類情報の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMenuCategoryListForLayer(array $requestData): array
+    {
+        $array = [];
+
+        for ($index = 1; $index <= 2; $index++) {
+            foreach ($this->selectMenuCategoryList($index) as $key => $value) {
+                $array[] = [
+                    'menuBunrui'      => "メニュー分類$index",
+                    'menuBunruiCheck' => in_array($key, $requestData["menuCategory_$index"]),
+                    'bunruiCode'      => $key,
+                    'bunruiName'      => $value,
+                ];
+            }
+        }
+        return $array;
     }
 
     /**
@@ -1308,60 +1288,74 @@ SQL;
     }
 
     /**
-     * [L_原価更新ﾛｸﾞF] 更新処理
+     * [L_原価更新ﾛｸﾞF] 削除処理
      *
-     * @param int    $shoriStatus    処理ステータス
-     * @param string $updateDateTime 更新日時
      * @param int    $shoriId        処理ID
      * @throws AspitDatabaseException
      */
-    public function updateGenkaUpdateLog(int $shoriStatus, string $updateDateTime, int $shoriId)
+    public function deleteGenkaUpdateLog(int $shoriId)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [L_原価更新ﾛｸﾞF]
-   SET [処理ｽﾃｰﾀｽ]        = :shoriStatus
-      ,[ﾊﾞｯﾁ終了日時]     = :batchEndDateTime
-      ,[ﾊﾞｯﾁ最新更新日時] = :batchLatestUpdateDateTime
+DELETE FROM [L_原価更新ﾛｸﾞF]
  WHERE [処理ID] = :shoriId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriStatus', $shoriStatus);
-        $stmt->bindStrValue('batchEndDateTime', $updateDateTime);
-        $stmt->bindStrValue('batchLatestUpdateDateTime', $updateDateTime);
         $stmt->bindIntValue('shoriId', $shoriId);
 
         $stmt->executeSql();
     }
 
     /**
-     * [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ] の取得処理
+     * [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ] の取得処理
      *
-     * @param string $shoriId 処理ID
-     * @return string [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ]
+     * @param int $shoriId 処理ID
+     * @return int [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
-    public function selectBatchProgressStatus(string $shoriId): string
+    public function selectBatchProgressStatus(int $shoriId): int
     {
-        $dao = new LBatchProgressLogDao($this->info);
-        return $dao->selectBatchProgressStatus($shoriId);
+        //SQL構築
+        $sql = <<<SQL
+SELECT [処理ｽﾃｰﾀｽ]
+  FROM [L_原価更新ﾛｸﾞF] WITH (NOLOCK)
+ WHERE [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+
+        return $stmt->selectCaluculateFirst();
     }
 
     /**
-     * [L_バッチ実行経過ログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理
+     * [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理
      *
      * バッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する<br>
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない
      *
-     * @param string $shoriId [L_バッチ実行経過ログF].[処理ID]
-     * @return int 更新行数
+     * @param int $shoriId [L_原価更新ﾛｸﾞF].[処理ID]
+     * @return int 更新成功時：1、失敗時：0
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
+    public function updateBatchProgressLogStatus_ProcessingToFailed(int $shoriId): int
     {
-        $dao = new LBatchProgressLogDao($this->info);
-        return $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [L_原価更新ﾛｸﾞF]
+   SET [処理ｽﾃｰﾀｽ] = 999
+ WHERE [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+
+        return $stmt->executeSql();
     }
 
     //endregion
