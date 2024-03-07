@@ -138,7 +138,7 @@ SELECT
 ,メニュー.[包材代]
 ,メニュー.[終了日]
 ,メニュー.[予約日]
-,CASE WHEN メニュー.[メニュー部門CD] IS NULL
+,CASE WHEN メニュー.[メニュー部門CD] IS NOT NULL
     THEN [M_ﾒﾆｭｰ部門_現].[メニュー部門名称]
     ELSE null
     END as [メニュー部門名称]
@@ -151,7 +151,7 @@ SELECT
 ,メニュー.[消費税率区分]
 ,メニュー.[新予約日]
 ,メニュー.[新メニュー名称]
-,CASE WHEN メニュー.[新メニュー部門CD] IS NULL
+,CASE WHEN メニュー.[新メニュー部門CD] IS NOT NULL
     THEN [M_ﾒﾆｭｰ部門_新].[メニュー部門名称]
     ELSE null
     END as [新メニュー部門名称]
