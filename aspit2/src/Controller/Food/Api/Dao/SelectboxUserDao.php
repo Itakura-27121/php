@@ -208,7 +208,7 @@ SQL;
                 $sql = <<<SQL
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
-,ISNULL([M_ﾒｰｶｰ].[ﾒｰｶｰ名称], '') AS [ﾕｰｻﾞ名]
+,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
   ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ユーザ].[企業CD]
