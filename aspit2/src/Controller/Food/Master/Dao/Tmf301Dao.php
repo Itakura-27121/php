@@ -873,16 +873,16 @@ SQL;
 
         // 削除可否チェック
         if ($this->selectExistRecipeMasterByMenu($gyotaiCode, $menuCode)) {
-            throw new AspitException('レシピが存在するため削除できません');
+            throw new AspitException('レシピが存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistCookingProcessChartByMenu($gyotaiCode, $menuCode)) {
-            throw new AspitException('調理工程表が存在するため削除できません');
+            throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistProductionPlanningByMenu($criteria)) {
-            throw new AspitException('生産計画が存在するため削除できません');
+            throw new AspitException('生産計画が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistActualProductionByMenu($criteria)) {
-            throw new AspitException('生産実績が存在するため削除できません');
+            throw new AspitException('生産実績が存在するため削除できません', CODE_DELETE_FAILED);
         }
 
         // 削除処理
@@ -975,7 +975,7 @@ SQL;
   INNER JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = C_日別生産計画F.企業CD
          AND M_店舗.店舗CD = C_日別生産計画F.店舗CD
-         AND M_店舗.業態CD = :gyotaiCode_1
+         AND M_店舗.業態CD = :gyotaiCode
   WHERE C_日別生産計画F.企業CD = :kigyoCode
     AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
     AND NOT EXISTS (
@@ -996,8 +996,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode_1', $criteria['gyotaiCode']);
-        $stmt->bindIntValue('gyotaiCode_2', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
         $stmt->bindStrValue('menuCode', $criteria['menuCode']);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
@@ -1026,7 +1025,7 @@ SQL;
   INNER JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = C_日別生産実績F.企業CD
          AND M_店舗.店舗CD = C_日別生産実績F.店舗CD
-         AND M_店舗.業態CD = :gyotaiCode_1
+         AND M_店舗.業態CD = :gyotaiCode
   WHERE C_日別生産実績F.企業CD = :kigyoCode
     AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
     AND NOT EXISTS (
@@ -1047,8 +1046,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode_1', $criteria['gyotaiCode']);
-        $stmt->bindIntValue('gyotaiCode_2', $criteria['gyotaiCode']);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
         $stmt->bindStrValue('menuCode', $criteria['menuCode']);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
 
