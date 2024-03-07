@@ -893,16 +893,16 @@ SQL;
 
         // 削除可否チェック
         if ($this->selectExistRecipeMasterByMenu($gyotaiCode, $menuCode)) {
-            throw new AspitException('レシピが存在するため削除できません');
+            throw new AspitException('レシピが存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistCookingProcessChartByMenu($gyotaiCode, $menuCode)) {
-            throw new AspitException('調理工程表が存在するため削除できません');
+            throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistProductionPlanningByMenu($criteria)) {
-            throw new AspitException('生産計画が存在するため削除できません');
+            throw new AspitException('生産計画が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistActualProductionByMenu($criteria)) {
-            throw new AspitException('生産実績が存在するため削除できません');
+            throw new AspitException('生産実績が存在するため削除できません', CODE_DELETE_FAILED);
         }
 
         // 削除処理
