@@ -416,6 +416,7 @@ function asOnClick_Reset() {
 
     switch (mode) {
         case "showCopy":
+        case "showInsert":
             //新情報のテキストボックスを空に変更
             $("#menuNameNew,#hacchuLeadTimeNew,#baikaNew,#genkaNew,#genkaRateNew").val("");
             //新情報のセレクトボックスをダミーに変更
@@ -639,7 +640,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             baikaCalc = Math.ceil(baika * 100 / (100 + xTaxRate));
         } else {
             //税込した売価を求める　※切捨て
-            baikaCalc = Math.floor(baika + baika * xTaxRate / 100);
+            baikaCalc = Math.floor(baika * 1 + baika * xTaxRate / 100);
         }
     }
 
@@ -719,7 +720,6 @@ function calculateBaikaAndGenkaToRate(baika, genka, recipeGenka, baikaCalc, isRe
         }
         return xRate;
     }
-    return 0;
 }
 
 /**
