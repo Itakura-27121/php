@@ -31,11 +31,11 @@ use App\View\AspitFoodView;
         <table id="criteriaTableEditable" class="criteria-table">
             <tbody>
             <tr>
-                <td class="criteria-cell-label">
-            <span class="description">
-                業態名称
-                <?= $this->AspitFood->loupeIcon(); ?>
-            </span>
+                <td id="idGyotaiSearch" class="criteria-cell-label-search">
+                    <span>
+                        業態名称
+                        <?= $this->AspitFood->loupeIcon(); ?>
+                    </span>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">

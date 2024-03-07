@@ -284,7 +284,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
     //業態検索レイヤ
-    aspit.addSearchLayer("gyotai", "#gyotai", 1, "#gyotaiCode", "code", "name", gyotaiCriteriaFactory);
+    aspit.addSearchLayer("gyotai", "#idGyotaiSearch", 1, "#gyotaiCode", "code", "name", gyotaiCriteriaFactory);
 
 
     /*--------------------
