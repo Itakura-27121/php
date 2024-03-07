@@ -211,8 +211,10 @@ class Fmf251Controller extends BaseAspitSafetyController
                     }, $dao->getConnectionNo());
 
                     if (!$requestData["initialShoninRouteCode"]) {
+                        $resultCode = CODE_INSERT_SUCCESSFUL;
                         $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
                     } else {
+                        $resultCode = CODE_UPDATE_SUCCESSFUL;
                         $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
                     }
 
