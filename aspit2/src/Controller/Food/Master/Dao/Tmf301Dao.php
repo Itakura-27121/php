@@ -1303,7 +1303,6 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('batchLatestUpdateDateTime', $updateDateTime);
         $stmt->bindIntValue('shoriId', $shoriId);
 
         $stmt->executeSql();
