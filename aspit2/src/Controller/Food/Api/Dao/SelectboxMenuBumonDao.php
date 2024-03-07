@@ -228,9 +228,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'tenpoCode'    => '0',
-            'isSafety'     => '0',
-            'tenpoMenuFlg' => '0'
+            'isSafety' => '0',
         ];
 
         // 食の安心フラグが立っている場合、専用メソッドを呼び出す(FMR060で使用)
@@ -246,6 +244,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'tenpoKubun'       => TenpoKubun::ALL,
             'baseDate'         => '',
             'kigyoCode'        => 0,
+            'tenpoCode'        => 0,
             'gyotaiCode'       => 0,
             'bumonCode'        => 0,
             'gyotaiTenpoKubun' => self::GYOTAI_TENPO_KUBUN_UNION,
@@ -509,6 +508,12 @@ SQL;
      */
     private function selectSafetyMenuBumon(array $criteria): AspitStatement
     {
+
+        //条件のデフォルト値をマージ
+        $criteria += [
+            'tenpoCode'    => '0',
+            'tenpoMenuFlg' => '0'
+        ];
 
         $aspitSession = $this->getAspitSession();
 
