@@ -555,7 +555,7 @@ class Tmf301Controller extends BaseAspitMasterController
         try {
 
             $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
-            $settingList = $dao->selectMenuCategoryListForLayer($requestData);
+            $menuBunruiList = $dao->selectMenuCategoryListForLayer($requestData);
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
