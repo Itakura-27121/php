@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global meisaiForm_loadLayerShohinInfoMeisai: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_LOAD_AUTO_RELATION_RESULT: false */
@@ -35,12 +36,40 @@
  * @property {Object} shokuzaiCodeList
  * @property {Object} shokuzaiCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} shokuzaiKbn
+ * @property {Object} shohinUmu
+ * @property {Object} shohinRequest
  */
 
 /**
  * 商品情報選択フォームの要素定義
  *
+ * @typedef {Object} layerForm_loadLayerShohinInfoSelect
  * @property {Object} pageLimit_loadLayerShohinInfoSelect
+ */
+
+/**
+ * Tmf210フォームの要素定義
+ *
+ * @typedef {Object} openWindowTmf210Form
+ * @property {Object} defaultShokuzaiCode
+ * @property {Object} defaultShokuzaiName
+ * @property {Object} selectedKigyoCode
+ */
+
+/**
+ * Fmf020フォームの要素定義
+ *
+ * @typedef {Object} openWindowFmf020Form
+ * @property {Object} mode
+ * @property {Object} gyoshaCode
+ * @property {Object} kigyoCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
+ * @property {Object} itfCode
+ * @property {Object} hideQualityFlg
+ * @property {Object} hidePriceFlg
  */
 
 //DateObj
@@ -288,8 +317,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
- * 商品情報選択レイヤイベント割り当て
- */
+     * 商品情報選択レイヤイベント割り当て
+     */
     $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
         asOnClick_kickExeFmp080();
     });
@@ -311,8 +340,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
- * 商品情報選択レイヤ明細イベント割り当て
- */
+     * 商品情報選択レイヤ明細イベント割り当て
+     */
     $(document).on("change", "#loadLayerShohinInfoMeisai_page, #loadLayerShohinInfoMeisai_limit", function () {
         asStartPagination_layerForm_loadLayerShohinInfoSelect(this, this.name);
     });
@@ -330,7 +359,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //関連付け処理開始
-    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text,#actionInsert_loadLayerItfCodeSelect", function () {
+    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text,#actionInsert_loadLayerItfCodeSelect", function (event) {
         const titleKey = $("#titleKey_loadLayerShohinInfoSelect").val();
         const shokuzaiKbn = $("input[type=hidden][name='shokuzaiKbn']").val();
 
@@ -438,24 +467,34 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_openWindowFmf020(xData);
     });
 
-
     /*--------------------
-* 自動関連付け結果画面イベント割り当て
-*/
+    * 自動関連付け結果画面イベント割り当て
+    */
     $(document).on("click", "#actionSearch_ReSearch", function () {
         asOnClick_ReSearch();
     });
 
+    /*--------------------
+    * 商品情報登録依頼レイヤイベント割り当て
+    */
+    $(document).on("click", "#actionDownloadPdf", function () {
+        downloadPDF();
+    });
+
+    /*--------------------
+    * このページを離れる場合にはポップアップウィンドウを閉じる
+    */
+    $(window).on("unload", function () {
+        if (windowTmf210 != null && !windowTmf210.closed) {
+            windowTmf210.close();
+        }
+        if (windowFmf020 != null && !windowFmf020.closed) {
+            windowFmf020.close();
+        }
+    });
+
     return true;
 }
-
-/*--------------------
-* 商品情報登録依頼レイヤイベント割り当て
-*/
-$(document).on("click", "#actionDownloadPdf", function () {
-
-    downloadPDF();
-});
 
 /**
  * 表示初期処理。
@@ -1602,6 +1641,20 @@ function asOnClick_openWindowTmf210(obj) {
  * 遷移元画面に食材名を返却
  */
 function asOnClick_returnTrans(vData) {
+    /**
+     * ★ポップアップ元画面の関数が見つからない警告を抑止する★
+     * @typedef {Object} window.opener.inputForm
+     * @property {Object} txtShohinName
+     * @property {Object} hidShohinName
+     * @property {Object} hidMakerCd
+     * @property {Object} hidMakerPCd
+     * @property {Object} hidCoShohin
+     * @property {Object} hidFDBFLG
+     * @property {Object} hidITFCode
+     * @property {function} asSetKigyoShokuzaiName
+     * @property {function} asSetKigyoShokuzaiKanaName
+     *
+     */
     window.opener.inputForm.txtShohinName.value = vData.shohinName;
     window.opener.inputForm.hidShohinName.value = vData.shohinName;
     window.opener.inputForm.hidMakerCd.value = vData.makerCode;
@@ -1862,6 +1915,10 @@ function downloadFileCSV() {
         url: URL_DOWNLOAD_FILE_CSV,
         data: xData,
         success: function (response) {
+            /**
+             * @typedef {Object} response
+             * @property {Object} csvData
+             */
             const data = response.csvData;
             //Excel文字化け対策
             const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
