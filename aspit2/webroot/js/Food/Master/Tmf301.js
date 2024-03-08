@@ -412,6 +412,9 @@ function asOnClick_Reset() {
     //フォームコンポーネントの初期化
     editableForm.reset();
 
+    //編集フラグの無効化
+    isModified_dataForm = false;
+
     asOnChange_menuBunruiSetting();
 
     switch (mode) {
@@ -465,13 +468,6 @@ function asOnClick_loadEditable() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
 
     //検索実行
     let xForm;
@@ -901,6 +897,15 @@ function asOnClick_loadConfirm() {
                 break;
         }
     }
+
+    //編集確認メッセージ表示
+    if (isModified_dataForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    //編集フラグの無効化
+    isModified_dataForm = false;
 
     //確認画面/完了画面での名称を取得
     let menuBunruiName1List = [];
