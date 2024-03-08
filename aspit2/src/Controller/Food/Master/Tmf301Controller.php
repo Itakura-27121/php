@@ -201,7 +201,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $menuBunrui_1 = $requestData['menuBunrui_1'];
                 $menuBunrui_2 = $requestData['menuBunrui_2'];
                 // 販売チャネルの取得
-                $saleChannelList = $dao->selectSalesChannelList();
+                $saleChannelList = [0 => '選択なし'] + $dao->selectSalesChannelList();
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
