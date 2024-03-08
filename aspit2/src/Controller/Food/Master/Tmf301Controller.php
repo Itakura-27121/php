@@ -338,6 +338,9 @@ class Tmf301Controller extends BaseAspitMasterController
         $menuBunruiName_2 = $requestData['menuBunruiName_2'];
         $saleChannelName = $requestData['saleChannelName'];
 
+        //登録内容の確認画面表示用
+        $gyotaiCode = $requestData['gyotaiCode'];
+
         //・更新処理
         try {
             //・トランザクションテーブルの更新
@@ -363,7 +366,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName'));
+        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName', 'gyotaiCode'));
     }
 
     /**

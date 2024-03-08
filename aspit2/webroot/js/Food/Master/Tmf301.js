@@ -31,6 +31,7 @@
  *
  * @typedef {Object} editableForm
  * @property {string} gyotaiName
+ * @property {Object} gyotaiCode
  * @property {Object} menuCode
  * @property {Object} menuBunruiSetting
  * @property {Object} menuBunruiSettingName
@@ -78,9 +79,9 @@ let isModified_loadLayerSetMenuBunrui;
 let dfd_gyotai;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
-//内容確認画面用のバックアップ
-let gyotaiCodeBackUpData;
-let menuCodeBackUpData;
+//登録/更新成功したメニューの情報
+let updatedGyotaiCode = null;
+let updatedMenuCode = null;
 
 //region 共通定義の上書き関数
 
@@ -511,6 +512,9 @@ function as_loadEditable(vData) {
     $("#oldCopy,#recipeGenkaReflectOld,#recipeGenkaReflectNew,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
+    //登録内容の確認画面用変数をクリア
+    updatedGyotaiCode = null;
+    updatedMenuCode = null;
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -915,8 +919,7 @@ function asOnClick_loadConfirm() {
     let menuBunruiName1List = [];
     let menuBunruiName2List = [];
     const $gyotaiName = $("#gyotaiName");
-    const $gyotaiCode = $("#gyotaiCode");
-    const selectedGyotaiName = $gyotaiCode.find("option:selected").text();
+    const selectedGyotaiName = $("#gyotaiCode").find("option:selected").text();
     const $menuBunrui_1 = $("#menuBunrui_1").find("option:selected");
     const $menuBunruiName1 = $("#menuBunruiName1");
     const $menuBunrui_2 = $("#menuBunrui_2").find("option:selected");
@@ -994,9 +997,6 @@ function asOnClick_loadConfirm() {
         case "confirmUpdate":  //更新画面→参照画面
         case "confirmCopy":    //複写画面→参照画面
             xForm = editableForm;
-            //業態CDとメニューCDのバックアップ
-            gyotaiCodeBackUpData = $gyotaiCode.val();
-            menuCodeBackUpData = $("#menuCode").val();
             break;
         default:               //その他
             xForm = null;
@@ -1013,8 +1013,8 @@ function asOnClick_loadConfirm() {
             break;
         case "confirmData":
             xMergeData = [
-                {"name": "menuCode", "value": menuCodeBackUpData},
-                {"name": "gyotaiCode", "value": gyotaiCodeBackUpData},
+                {"name": "menuCode", "value": updatedMenuCode},
+                {"name": "gyotaiCode", "value": updatedGyotaiCode},
                 {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
@@ -1195,6 +1195,9 @@ function as_loadConfirm(vData) {
     $("#dataArea").empty();
     asHideMainMessage();
     $("#messageConfirmArea").addClass("display-none");
+    //登録内容の確認画面用変数をクリア
+    updatedGyotaiCode = null;
+    updatedMenuCode = null;
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -1351,6 +1354,10 @@ function as_update(vData) {
                         $menuBunruiName2ResultTable.append($("<div>").text(name));
                     });
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
+
+                    //業態CDとメニューCDのバックアップ
+                    updatedGyotaiCode = json.gyotaiCode;
+                    updatedMenuCode = json.menuCode;
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
