@@ -174,6 +174,7 @@ class Tmf301Controller extends BaseAspitMasterController
             'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
             'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
             'mode'     => $requestData['mode'],
+            'nextMode' => $requestData['nextMode'],
         ];
         $menuData = [];
         $menuBunruiList_1 = [];
@@ -185,7 +186,7 @@ class Tmf301Controller extends BaseAspitMasterController
 
         try {
             //M_メニューのデータ取得
-            if ($requestData['mode'] !== "showInsert") {
+            if ($requestData['nextMode'] !== "showInsert") {
                 try {
                     $menuData = $dao->selectMenuData($requestData);
                 } catch (AspitNoRecordException $e) {
@@ -263,16 +264,16 @@ class Tmf301Controller extends BaseAspitMasterController
             $menuBunruiName_2 = $requestData['menuBunruiName2'] ?? $selectMenuBunrui2;
             //名称を取得
             $menuData += [
-                'menuBunruiSettingName' => $selectMenuBunruiKeyKubun === 0 ? "業態" : "共通",
-                'abcKubunOldName'       => $menuData['abcKubunOld'] === 0 ? "商品別集計" : "単価別集計",
-                'abcKubunNewName'       => $menuData['abcKubunNew'] === 0 ? "商品別集計" : "単価別集計",
-                'taxKubunOldName'       => $menuData['taxKubunOld'] === 0 ? "外税" : $menuData['taxKubunOld'] === 1 ? "内税" : "非課税",
-                'taxKubunNewName'       => $menuData['taxKubunNew'] === 0 ? "外税" : $menuData['taxKubunNew'] === 1 ? "内税" : "非課税",
-                'taxRateKubunOldName'   => $menuData['taxRateKubunOld'] === 0 ? "軽減税率" : "標準税率",
-                'taxRateKubunNewName'   => $menuData['taxRateKubunNew'] === 0 ? "軽減税率" : "標準税率",
+                'menuBunruiSettingName' => $requestData['menuBunruiSetting'] ?? $selectMenuBunruiKeyKubun === "0" ? "業態" : "共通",
+                'abcKubunOldName'       => $requestData['abcKubunOld'] ?? $menuData['abcKubunOld'] === "0" ? "商品別集計" : "単価別集計",
+                'abcKubunNewName'       => $requestData['abcKubunNew'] ?? $menuData['abcKubunNew'] === "0" ? "商品別集計" : $menuData['abcKubunNew'] !== null ? "単価別集計" : "",
+                'taxKubunOldName'       => $requestData['taxKubunOld'] ?? $menuData['taxKubunOld'] === "0" ? "外税" : $menuData['taxKubunOld'] === "1" ? "内税" : "非課税",
+                'taxKubunNewName'       => $requestData['taxKubunNew'] ?? $menuData['taxKubunNew'] === "0" ? "外税" : $menuData['taxKubunNew'] === "1" ? "内税" : $menuData['taxKubunNew'] !== null ? "非課税" : "",
+                'taxRateKubunOldName'   => $requestData['taxRateKubunOld'] ?? $menuData['taxRateKubunOld'] === "0" ? "軽減税率" : "標準税率",
+                'taxRateKubunNewName'   => $requestData['taxRateKubunNew'] ?? $menuData['taxRateKubunNew'] === "0" ? "軽減税率" : $menuData['taxRateKubunNew'] !== null ? "標準税率" : "",
             ];
 
-            switch ($requestData['mode']) {
+            switch ($requestData['nextMode']) {
                 case 'showRefer':
                 case 'confirmUpdate':
                 case 'confirmDelete':

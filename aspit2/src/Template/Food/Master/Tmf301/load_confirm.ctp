@@ -28,7 +28,7 @@ use App\View\AspitFoodView;
         以下の内容で登録します。<br>
         入力内容を確認ください。<br>
         入力内容に誤りがなければ「
-        <?= $requestData['mode'] === 'confirmUpdate' ? '更新' : '登録' ?>
+        <?= $requestData['nextMode'] === 'confirmUpdate' ? '更新' : '登録' ?>
         」ボタンを押してください。<br>
         修正を行う場合は、「入力内容の修正」ボタンを押してください。
     </div>
