@@ -150,18 +150,9 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[ABC区分] AS abcKubunOld
       ,メニュー.[消費税区分] AS taxKubunOld
       ,メニュー.[消費税率区分] AS taxRateKubunOld
-      ,CASE WHEN メニュー.[終了日] = '9999/99/99'
-            THEN NULL
-            ELSE メニュー.[終了日]
-        END AS endDate
-      ,CASE WHEN メニュー.[予約日] = '0000/00/00'
-            THEN NULL
-            ELSE メニュー.[予約日]
-        END AS reserveDateOld
-      ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
-            THEN NULL
-            ELSE メニュー.[新予約日]
-        END AS reserveDateNew
+      ,NULLIF(メニュー.[終了日], '9999/99/99') AS endDate
+      ,NULLIF(メニュー.[予約日], '0000/00/00') AS reserveDateOld
+      ,NULLIF(メニュー.[新予約日], '9999/99/99') AS reserveDateNew
       ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonNew
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameNew
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
