@@ -165,7 +165,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             // 新情報が設定されていない場合、空文字で上書きする
             $menuData['reserveDateNew'] = '';
             $menuData['menuBumonNew'] = '';
-            $menuData['menuBumonNameNew'] = '';
+            $menuData['menuBumonNewName'] = '';
             $menuData['baikaNew'] = '';
             $menuData['genkaNew'] = '';
             $menuData['genkaRateNew'] = '';
@@ -198,7 +198,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[業態CD] AS gyotaiCode
       ,[M_業態].[業態名称] AS gyotaiName
       ,メニュー.[ﾒﾆｭｰ部門CD] AS menuBumonOld
-      ,現メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameOld
+      ,現メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonOldName
       ,メニュー.[ﾒﾆｭｰCD] AS menuCode
       ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
       ,メニュー.[売価] AS baikaOld
@@ -212,7 +212,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,NULLIF(メニュー.[予約日], '0000/00/00') AS reserveDateOld
       ,NULLIF(メニュー.[新予約日], '9999/99/99') AS reserveDateNew
       ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonNew
-      ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameNew
+      ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNewName
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
       ,メニュー.[新売価] AS baikaNew
       ,メニュー.[新原価] AS genkaNew
@@ -268,7 +268,7 @@ SQL;
                 'gyotaiCode'            => null,
                 'gyotaiName'            => '',
                 'menuBumonOld'          => '',
-                'menuBumonNameOld'      => '',
+                'menuBumonOldName'      => '',
                 'menuCode'              => '',
                 'menuNameOld'           => '',
                 'baikaOld'              => null,
@@ -282,7 +282,6 @@ SQL;
                 'reserveDateOld'        => null,
                 'reserveDateNew'        => null,
                 'menuBumonNew'          => null,
-                'menuBumonNameNew'      => '',
                 'menuNameNew'           => '',
                 'baikaNew'              => null,
                 'genkaNew'              => null,
