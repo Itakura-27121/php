@@ -692,21 +692,9 @@ SQL;
         $stmt->bindIntValue('hacchuLeadTimeOld', $inputData['hacchuLeadTimeOld']);
         $stmt->bindIntValue('abcKubunOld', $inputData['abcKubunOld']);
         $stmt->bindIntValue('taxKubunOld', $inputData['taxKubunOld']);
-        if ($inputData['endDate'] == '') {
-            $stmt->bindStrValue('endDate', '9999/99/99');
-        } else {
-            $stmt->bindStrValue('endDate', $inputData['endDate']);
-        }
-        if ($inputData['reserveDateOld'] == '') {
-            $stmt->bindStrValue('reserveDateOld', '0000/00/00');
-        } else {
-            $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld']);
-        }
-        if ($inputData['reserveDateNew'] == '') {
-            $stmt->bindStrValue('reserveDateNew', '9999/99/99');
-        } else {
-            $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew']);
-        }
+        $stmt->bindStrValue('endDate', $inputData['endDate'] ?: '9999/99/99');
+        $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld'] ?: '0000/00/00');
+        $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew'] ?: '9999/99/99');
         if ($inputData['menuBumonNew'] == '') {
             $stmt->getPDOStatement()->bindValue('menuBumonNew', null, PDO::PARAM_NULL);
         } else {
