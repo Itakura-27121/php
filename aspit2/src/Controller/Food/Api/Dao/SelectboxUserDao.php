@@ -207,7 +207,8 @@ SQL;
                 //（Rev 23.7.11に実装）
                 $sql = <<<SQL
 SELECT
-[M_ユーザ].[ﾕｰｻﾞID]
+ [M_ユーザ].[ﾕｰｻﾞID]
+,[M_ﾒｰｶｰ].[ﾒｰｶｰ名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
@@ -215,7 +216,7 @@ INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
 WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 6
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
-  AND [M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :userNameLike
+  AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
@@ -228,7 +229,6 @@ SQL;
         }
         if ($criteria['searchUser_userName'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike', '', $sql);
-            $sql = str_replace(' AND [M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :userNameLike', '', $sql);
         }
         if ($criteria['searchUser_belongName'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[店舗名称] LIKE :belongNameLike', '', $sql);
