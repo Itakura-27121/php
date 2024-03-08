@@ -898,12 +898,6 @@ function asOnClick_loadConfirm() {
         }
     }
 
-    //編集確認メッセージ表示
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
     //編集フラグの無効化
     isModified_dataForm = false;
 
