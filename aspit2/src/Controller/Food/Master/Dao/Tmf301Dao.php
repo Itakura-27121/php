@@ -693,17 +693,17 @@ SQL;
         $stmt->bindIntValue('abcKubunOld', $inputData['abcKubunOld']);
         $stmt->bindIntValue('taxKubunOld', $inputData['taxKubunOld']);
         if ($inputData['endDate'] == '') {
-            $stmt->getPDOStatement()->bindValue('endDate', null, PDO::PARAM_NULL);
+            $stmt->bindStrValue('endDate', '9999/99/99');
         } else {
             $stmt->bindStrValue('endDate', $inputData['endDate']);
         }
         if ($inputData['reserveDateOld'] == '') {
-            $stmt->getPDOStatement()->bindValue('reserveDateOld', null, PDO::PARAM_NULL);
+            $stmt->bindStrValue('reserveDateOld', '0000/00/00');
         } else {
             $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld']);
         }
         if ($inputData['reserveDateNew'] == '') {
-            $stmt->getPDOStatement()->bindValue('reserveDateNew', null, PDO::PARAM_NULL);
+            $stmt->bindStrValue('reserveDateNew', '9999/99/99');
         } else {
             $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew']);
         }
