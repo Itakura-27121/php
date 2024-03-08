@@ -151,7 +151,17 @@ class Tmf301Dao extends BaseAspitFoodDao
         $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "1" ? "標準税率" : "軽減税率";
 
         // 新情報が設定されていない場合、空文字で上書きする
-        if (is_null($menuData['menuNameNew'])) {
+        if ($menuData['menuNameNew'] == '') {
+            $menuData['reserveDateNew'] = '';
+            $menuData['menuBumonNew'] = '';
+            $menuData['menuBumonNameNew'] = '';
+            $menuData['baikaNew'] = '';
+            $menuData['genkaNew'] = '';
+            $menuData['genkaRateNew'] = '';
+            $menuData['hacchuLeadTimeNew'] = '';
+            $menuData['abcKubunNew'] = '';
+            $menuData['taxKubunNew'] = '';
+            $menuData['taxRateKubunNew'] = '';
             $menuData['abcKubunNewName'] = '';
             $menuData['taxKubunNewName'] = '';
             $menuData['taxRateKubunNewName'] = '';
