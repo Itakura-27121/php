@@ -111,15 +111,24 @@ class Tmf301Dao extends BaseAspitFoodDao
      */
     public function selectMenuData(array $requestData): array
     {
-        switch ($requestData['mode']) {
+        switch ($requestData['nextMode']) {
             case 'showRefer':
             case 'showUpdate':
             case 'showCopy':
             case 'confirmDelete':
+            case 'confirmData':
                 $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
                 break;
             default:
                 $menuData = $this->getMenuDataByRequestData($requestData);
+        }
+
+        // 原価、原価率を小数点2桁に修正
+        $menuData['genkaOld'] = round($menuData['genkaOld'], 2);
+        $menuData['genkaRateOld'] = round($menuData['genkaRateOld'], 2);
+        if (!is_null(['menuNameNew'])) {
+            $menuData['genkaNew'] = round($menuData['genkaNew'], 2);
+            $menuData['genkaRateNew'] = round($menuData['genkaRateNew'], 2);
         }
 
         // 名称を設定
@@ -151,7 +160,17 @@ class Tmf301Dao extends BaseAspitFoodDao
         $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "1" ? "標準税率" : "軽減税率";
 
         // 新情報が設定されていない場合、空文字で上書きする
-        if (is_null($menuData['menuNameNew'])) {
+        if ($menuData['menuNameNew'] == '') {
+            $menuData['reserveDateNew'] = '';
+            $menuData['menuBumonNew'] = '';
+            $menuData['menuBumonNameNew'] = '';
+            $menuData['baikaNew'] = '';
+            $menuData['genkaNew'] = '';
+            $menuData['genkaRateNew'] = '';
+            $menuData['hacchuLeadTimeNew'] = '';
+            $menuData['abcKubunNew'] = '';
+            $menuData['taxKubunNew'] = '';
+            $menuData['taxRateKubunNew'] = '';
             $menuData['abcKubunNewName'] = '';
             $menuData['taxKubunNewName'] = '';
             $menuData['taxRateKubunNewName'] = '';
@@ -495,7 +514,7 @@ SQL;
 
 
         // 排他制御
-        switch ($requestData['mode']) {
+        switch ($requestData['nextMode']) {
             case 'insert':
                 if ($this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
                     throw new AspitArgumentException("メニューCD重複エラー：業態CD「{$requestData['gyotaiCode']}」、メニューCD「{$requestData['menuCode']}」");
