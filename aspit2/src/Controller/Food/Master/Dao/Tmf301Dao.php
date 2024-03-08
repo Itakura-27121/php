@@ -123,6 +123,14 @@ class Tmf301Dao extends BaseAspitFoodDao
                 $menuData = $this->getMenuDataByRequestData($requestData);
         }
 
+        // 原価、原価率を小数点2桁に修正
+        $menuData['genkaOld'] = round($menuData['genkaOld'], 2);
+        $menuData['genkaRateOld'] = round($menuData['genkaRateOld'], 2);
+        if (!is_null(['menuNameNew'])) {
+            $menuData['genkaNew'] = round($menuData['genkaNew'], 2);
+            $menuData['genkaRateNew'] = round($menuData['genkaRateNew'], 2);
+        }
+
         // 名称を設定
         $menuData['abcKubunOldName'] = $menuData['abcKubunOld'] === "1" ? "単価別集計" : "商品別集計";
         $menuData['abcKubunNewName'] = $menuData['abcKubunNew'] === "1" ? "単価別集計" : "商品別集計";
