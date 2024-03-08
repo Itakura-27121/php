@@ -486,7 +486,8 @@ function asOnClick_loadEditable() {
             break;
     }
     const xMergeData = [
-        {"name": "mode", "value": nextMode},
+        {"name": "mode", "value": mode},
+        {"name": "nextMode", "value": nextMode}
     ];
     as_loadEditable(aspit.getFormData(xForm, xMergeData, null));
 }
@@ -890,7 +891,8 @@ function asOnClick_loadConfirm() {
     //入力検索条件を検証する
     if (mode !== "") {
         switch (nextMode) {
-            case "confirmDelete":
+            case "confirmDelete":  //参照画面→削除確認画面
+            case "confirmDate":    //登録更新・削除→登録内容確認
                 break;
             default:
                 if (!afValidate_loadConfirm()) {
@@ -993,11 +995,13 @@ function asOnClick_loadConfirm() {
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
-                {"name": "mode", "value": nextMode}];
+                {"name": "mode", "value": mode},
+                {"name": "nextMode", "value": nextMode}];
             break;
         default:
             xMergeData = [
-                {"name": "mode", "value": nextMode},
+                {"name": "mode", "value": mode},
+                {"name": "nextMode", "value": nextMode},
             ];
             break;
     }
@@ -1266,7 +1270,10 @@ function asOnClick_update() {
     isModified_dataForm = false;
 
     //更新実行
-    const xMergeData = [{"name": "mode", "value": nextMode}];
+    const xMergeData = [
+        {"name": "mode", "value": mode},
+        {"name": "nextMode", "value": nextMode}
+    ];
     as_update(aspit.getFormData(confirmForm, xMergeData, null));
 }
 
