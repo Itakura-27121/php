@@ -116,7 +116,16 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'showUpdate':
             case 'showCopy':
             case 'confirmDelete':
-                return $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
+                $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
+
+                // 名称を設定
+                $menuData['abcKubunOldName'] = $menuData['abcKubunOld'] === "0" ? "商品別集計" : "単価別集計";
+                $menuData['abcKubunNewName'] = $menuData['abcKubunNew'] === "0" ? "商品別集計" : $menuData['abcKubunNew'] !== null ? "単価別集計" : "";
+                $menuData['taxKubunOldName'] = $menuData['taxKubunOld'] === "0" ? "外税" : $menuData['taxKubunOld'] === "1" ? "内税" : "非課税";
+                $menuData['taxKubunNewName'] = $menuData['taxKubunNew'] === "0" ? "外税" : $menuData['taxKubunNew'] === "1" ? "内税" : $menuData['taxKubunNew'] !== null ? "非課税" : "";
+                $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "0" ? "軽減税率" : "標準税率";
+                $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "0" ? "軽減税率" : $menuData['taxRateKubunNew'] !== null ? "標準税率" : "";
+                return $menuData;
 
             default:
                 return $this->getMenuDataByRequestData($requestData);
@@ -206,36 +215,43 @@ SQL;
     {
         // デフォルト値をマージ
         $requestData += [
-            'kigyoCode'          => $this->getAspitSession()->workComCode(),
-            'gyotaiCode'         => null,
-            'gyotaiName'         => '',
-            'menuBumonOld'       => '',
-            'menuBumonNameOld'   => '',
-            'menuCode'           => '',
-            'menuNameOld'        => '',
-            'baikaOld'           => null,
-            'genkaOld'           => null,
-            'genkaRateOld'       => null,
-            'hacchuLeadTimeOld'  => null,
-            'abcKubunOld'        => null,
-            'taxKubunOld'        => null,
-            'taxRateKubunOld'    => null,
-            'endDate'            => null,
-            'reserveDateOld'     => null,
-            'reserveDateNew'     => null,
-            'menuBumonNew'       => null,
-            'menuBumonNameNew'   => '',
-            'menuNameNew'        => '',
-            'baikaNew'           => null,
-            'genkaNew'           => null,
-            'genkaRateNew'       => null,
-            'hacchuLeadTimeNew'  => null,
-            'abcKubunNew'        => null,
-            'taxKubunNew'        => null,
-            'taxRateKubunNew'    => null,
-            'saleChannel'        => null,
-            'saleChannelName'    => '',
-            'packingMaterialFee' => null,
+            'kigyoCode'             => $this->getAspitSession()->workComCode(),
+            'gyotaiCode'            => null,
+            'gyotaiName'            => '',
+            'menuBumonOld'          => '',
+            'menuBumonNameOld'      => '',
+            'menuCode'              => '',
+            'menuNameOld'           => '',
+            'baikaOld'              => null,
+            'genkaOld'              => null,
+            'genkaRateOld'          => null,
+            'hacchuLeadTimeOld'     => null,
+            'abcKubunOld'           => null,
+            'taxKubunOld'           => null,
+            'taxRateKubunOld'       => null,
+            'endDate'               => null,
+            'reserveDateOld'        => null,
+            'reserveDateNew'        => null,
+            'menuBumonNew'          => null,
+            'menuBumonNameNew'      => '',
+            'menuNameNew'           => '',
+            'baikaNew'              => null,
+            'genkaNew'              => null,
+            'genkaRateNew'          => null,
+            'hacchuLeadTimeNew'     => null,
+            'abcKubunNew'           => null,
+            'taxKubunNew'           => null,
+            'taxRateKubunNew'       => null,
+            'saleChannel'           => null,
+            'saleChannelName'       => '',
+            'packingMaterialFee'    => null,
+            'menuBunruiSettingName' => null,
+            'abcKubunOldName'       => null,
+            'abcKubunNewName'       => null,
+            'taxKubunOldName'       => null,
+            'taxKubunNewName'       => null,
+            'taxRateKubunOldName'   => null,
+            'taxRateKubunNewName'   => null,
         ];
         return $requestData;
     }
@@ -287,14 +303,14 @@ SQL;
      *
      * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
      * @param string $menuCode        メニューCD
-     * @param int    $keyKubun        Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param string $keyKubun        Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode      業態CD
      * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMenuBunruiByMenuCode(int    $menuBunruiKubun,
                                                string $menuCode,
-                                               int    $keyKubun,
+                                               string $keyKubun,
                                                string $gyotaiCode): array
     {
         //SQL構築
@@ -692,21 +708,9 @@ SQL;
         $stmt->bindIntValue('hacchuLeadTimeOld', $inputData['hacchuLeadTimeOld']);
         $stmt->bindIntValue('abcKubunOld', $inputData['abcKubunOld']);
         $stmt->bindIntValue('taxKubunOld', $inputData['taxKubunOld']);
-        if ($inputData['endDate'] == '') {
-            $stmt->bindStrValue('endDate', '9999/99/99');
-        } else {
-            $stmt->bindStrValue('endDate', $inputData['endDate']);
-        }
-        if ($inputData['reserveDateOld'] == '') {
-            $stmt->bindStrValue('reserveDateOld', '0000/00/00');
-        } else {
-            $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld']);
-        }
-        if ($inputData['reserveDateNew'] == '') {
-            $stmt->bindStrValue('reserveDateNew', '9999/99/99');
-        } else {
-            $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew']);
-        }
+        $stmt->bindStrValue('endDate', $inputData['endDate'] ?: '9999/99/99');
+        $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld'] ?: '0000/00/00');
+        $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew'] ?: '9999/99/99');
         if ($inputData['menuBumonNew'] == '') {
             $stmt->getPDOStatement()->bindValue('menuBumonNew', null, PDO::PARAM_NULL);
         } else {
@@ -848,9 +852,9 @@ SQL;
     private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
     {
         // 事前削除
-        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
+        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, '0');
         if ($keyKubun == 2) {
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 2);
+            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, '2');
         }
 
         // 登録処理
@@ -965,13 +969,13 @@ SQL;
         // 削除処理
         $this->deleteMenuFromMaster($gyotaiCode, $menuCode);
         $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
-        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, 0);
-        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, 0);
+        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '0');
+        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '0');
 
         // メニュー分類選択（共通）を使用する店舗メニューが存在しない場合
         if ($this->isDeletableCommonMenuBunruiSetting($menuCode)) {
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, 2);
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, 2);
+            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '2');
+            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '2');
         }
     }
 
@@ -1234,10 +1238,10 @@ SQL;
      * @param string $gyotaiCode      業態CD
      * @param string $menuCode        メニューCD
      * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
-     * @param int    $keyKubun        Key区分：分類設定区分（0 or 2）
+     * @param string $keyKubun        Key区分：分類設定区分（0 or 2）
      * @throws AspitDatabaseException
      */
-    private function deleteMenuBunruiSelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun)
+    private function deleteMenuBunruiSelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, string $keyKubun)
     {
         //SQL構築
         $sql = <<<SQL
