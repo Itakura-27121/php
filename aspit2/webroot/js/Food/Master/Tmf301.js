@@ -651,12 +651,12 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
         if (recipeGenkaValue === "") {
             //売価と原価から原価率(%)を求める
             if (genka !== "" && baika !== "" && baika !== "0") {
-                $rate.val(calculateBaikaAndGenkaToRate(+baika, +genka, baikaCalc));
+                $rate.val(calculateBaikaAndGenkaToRate(+genka, baikaCalc));
             }
         }
         //レシピ原価反映の原価計算
         if (recipeGenka !== "" && baika !== "") {
-            const recipeGenkaRate = calculateBaikaAndGenkaToRate(+baika, +recipeGenka, baikaCalc);
+            const recipeGenkaRate = calculateBaikaAndGenkaToRate(+recipeGenka, baikaCalc);
             $recipeGenkaRate.text(recipeGenkaRate);
             $recipeGenkaValue.val(recipeGenkaRate);
         }
@@ -707,13 +707,12 @@ function asGetTaxRate(isNew) {
 /**
  * 売価（値）と原価（値）から原価率（％）を求める
  *
- * @param {number} baika     売価（値）
  * @param {number} genka     原価（値）
- * @param {number} baikaCalc 計算用売価
+ * @param {number} baika     売価（計算用）
  * @return {number}          計算された原価率
  */
-function calculateBaikaAndGenkaToRate(baika, genka, baikaCalc) {
-    let xRate = Math.round(genka * 10000 / baikaCalc) / 100;
+function calculateBaikaAndGenkaToRate(genka, baika) {
+    let xRate = Math.round(genka * 10000 / baika) / 100;
     if (isNaN(xRate)) {
         xRate = 0;
     }
