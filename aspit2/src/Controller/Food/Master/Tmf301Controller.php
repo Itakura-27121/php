@@ -292,6 +292,10 @@ class Tmf301Controller extends BaseAspitMasterController
                         $resultMessage = '';
                     }
                     break;
+                case "confirmData":
+                    $resultCode = CODE_SUCCESSFUL;
+                    $resultMessage = '';
+                    break;
                 default:
                     //想定しない処理モードの場合
                     $resultCode = CODE_UNEXPECTED_ERROR;
@@ -306,7 +310,7 @@ class Tmf301Controller extends BaseAspitMasterController
             //指定されたメニューが存在しない
             $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
             $resultCode = CODE_DELETED;
-            $resultMessage = $this->getMessage(CODE_DELETED, 'M_ﾒﾆｭｰ', $menuCode);
+            $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
         }
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuBunrui_1', 'menuBunrui_2', 'menuBunruiName_1', 'menuBunruiName_2'));

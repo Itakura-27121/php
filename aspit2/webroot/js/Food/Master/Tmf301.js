@@ -78,6 +78,9 @@ let isModified_loadLayerSetMenuBunrui;
 let dfd_gyotai;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
+//内容確認画面用のバックアップ
+let gyotaiCodeBackUpData;
+let menuCodeBackUpData;
 
 //region 共通定義の上書き関数
 
@@ -912,7 +915,8 @@ function asOnClick_loadConfirm() {
     let menuBunruiName1List = [];
     let menuBunruiName2List = [];
     const $gyotaiName = $("#gyotaiName");
-    const selectedGyotaiName = $("#gyotaiCode").find("option:selected").text();
+    const $gyotaiCode = $("#gyotaiCode");
+    const selectedGyotaiName = $gyotaiCode.find("option:selected").text();
     const $menuBunrui_1 = $("#menuBunrui_1").find("option:selected");
     const $menuBunruiName1 = $("#menuBunruiName1");
     const $menuBunrui_2 = $("#menuBunrui_2").find("option:selected");
@@ -990,6 +994,9 @@ function asOnClick_loadConfirm() {
         case "confirmUpdate":  //更新画面→参照画面
         case "confirmCopy":    //複写画面→参照画面
             xForm = editableForm;
+            //業態CDとメニューCDのバックアップ
+            gyotaiCodeBackUpData = $gyotaiCode.val();
+            menuCodeBackUpData = $("#menuCode").val();
             break;
         default:               //その他
             xForm = null;
@@ -1001,6 +1008,13 @@ function asOnClick_loadConfirm() {
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
+                {"name": "mode", "value": mode},
+                {"name": "nextMode", "value": nextMode}];
+            break;
+        case "confirmData":
+            xMergeData = [
+                {"name": "menuCode", "value": menuCodeBackUpData},
+                {"name": "gyotaiCode", "value": gyotaiCodeBackUpData},
                 {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
