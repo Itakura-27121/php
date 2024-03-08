@@ -827,7 +827,10 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
     //待ち合わせ
     const xMergeData = [
         {"name": "shoriId", "value": jsonOfWaiting.shoriId},
-        {"name": "batchId", "value": jsonOfWaiting.batchId}
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+        {"name": "gyotaiCode", "value": jsonOfWaiting.gyotaiCode},
+        {"name": "menuCode", "value": jsonOfWaiting.menuCode}
     ];
     //バックグラウンドでAjax更新する
     aspit.ajaxJSON({
