@@ -14,3 +14,9 @@ $sessionData = $session->read();
 <pre>
 <?php var_dump($sessionData); ?>
 </pre>
+
+サーバー情報のダンプ
+<pre>
+<?php var_dump($_SERVER); ?>
+</pre>
+
