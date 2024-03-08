@@ -253,13 +253,13 @@ SQL;
      * 指定メニューの分類選択区分取得処理
      *
      * @param string $menuCode  メニューCD
-     * @return int 分類選択区分（
+     * @return string 分類選択区分（
      *                          Key区分 = 0 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
      *                          上記以外の場合：0
      *                          ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuBunruiSettingByMenuCode(string $menuCode): int
+    public function selectMenuBunruiSettingByMenuCode(string $menuCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -285,9 +285,9 @@ SQL;
         $stmt->bindStrValue('menuCode_2', $menuCode);
 
         if ($stmt->selectExistData()) {
-            return 2;
+            return '2';
         } else {
-            return 0;
+            return '0';
         }
     }
 
