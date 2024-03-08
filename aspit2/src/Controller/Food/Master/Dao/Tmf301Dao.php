@@ -303,14 +303,14 @@ SQL;
      *
      * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
      * @param string $menuCode        メニューCD
-     * @param int    $keyKubun        Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param string $keyKubun        Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode      業態CD
      * @return array メニュー分類情報の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMenuBunruiByMenuCode(int    $menuBunruiKubun,
                                                string $menuCode,
-                                               int    $keyKubun,
+                                               string $keyKubun,
                                                string $gyotaiCode): array
     {
         //SQL構築
@@ -852,9 +852,9 @@ SQL;
     private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
     {
         // 事前削除
-        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
+        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, '0');
         if ($keyKubun == 2) {
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 2);
+            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, '2');
         }
 
         // 登録処理
@@ -969,13 +969,13 @@ SQL;
         // 削除処理
         $this->deleteMenuFromMaster($gyotaiCode, $menuCode);
         $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
-        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, 0);
-        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, 0);
+        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '0');
+        $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '0');
 
         // メニュー分類選択（共通）を使用する店舗メニューが存在しない場合
         if ($this->isDeletableCommonMenuBunruiSetting($menuCode)) {
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, 2);
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, 2);
+            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '2');
+            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '2');
         }
     }
 
@@ -1238,10 +1238,10 @@ SQL;
      * @param string $gyotaiCode      業態CD
      * @param string $menuCode        メニューCD
      * @param int    $menuBunruiKubun メニュー分類区分（1 or 2）
-     * @param int    $keyKubun        Key区分：分類設定区分（0 or 2）
+     * @param string $keyKubun        Key区分：分類設定区分（0 or 2）
      * @throws AspitDatabaseException
      */
-    private function deleteMenuBunruiSelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, int $keyKubun)
+    private function deleteMenuBunruiSelectionMaster(string $gyotaiCode, string $menuCode, int $menuBunruiKubun, string $keyKubun)
     {
         //SQL構築
         $sql = <<<SQL
