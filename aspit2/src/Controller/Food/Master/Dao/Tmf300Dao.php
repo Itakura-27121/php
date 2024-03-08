@@ -143,9 +143,19 @@ SELECT
 ,メニュー.[売価]
 ,メニュー.[原価]
 ,メニュー.[原価率]
-,メニュー.[ABC区分]
-,メニュー.[消費税区分]
-,メニュー.[消費税率区分]
+,CASE メニュー.[ABC区分]
+    WHEN 0 THEN '商品別集計'
+    ELSE '単価別集計'
+    END AS [ABC区分]
+,CASE メニュー.[消費税区分]
+    WHEN 0 THEN '外税'
+    WHEN 1 THEN '内税'
+    ELSE '非課税'
+    END AS [消費税区分]
+,CASE メニュー.[消費税率区分]
+    WHEN 0 THEN '軽減税率'
+    ELSE '標準税率'
+    END AS [消費税率区分]
 ,メニュー.[新予約日]
 ,メニュー.[新メニュー名称]
 ,IsNull([M_ﾒﾆｭｰ部門_新].[メニュー部門名称], '') AS [新メニュー部門名称]
@@ -153,9 +163,19 @@ SELECT
 ,メニュー.[新売価]
 ,メニュー.[新原価]
 ,メニュー.[新原価率]
-,メニュー.[新ABC区分]
-,メニュー.[新消費税区分]
-,メニュー.[新消費税率区分]
+,IsNull(CASE メニュー.[新ABC区分]
+            WHEN 0 THEN '商品別集計'
+            WHEN 1 THEN '単価別集計'
+            END, '') AS [新ABC区分]
+,IsNull(CASE メニュー.[新消費税区分]
+            WHEN 0 THEN '外税'
+            WHEN 1 THEN '内税'
+            WHEN 2 THEN '非課税'
+            END, '') AS [新消費税区分]
+,IsNull(CASE メニュー.[新消費税率区分]
+            WHEN 0 THEN '軽減税率'
+            WHEN 1 THEN '標準税率'
+            END, '') AS [新消費税率区分]
  FROM [VM_ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
  INNER JOIN [M_業態]
  ON メニュー.[企業CD] = [M_業態].[企業CD]

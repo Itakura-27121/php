@@ -167,7 +167,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionConfirmData":
                 //登録内容の確認
-                nextMode = "confirmDate";
+                nextMode = "confirmData";
                 asOnClick_loadConfirm();
                 break;
             case "actionResetCriteriaBase":
@@ -888,7 +888,7 @@ function asOnClick_loadConfirm() {
     if (mode !== "") {
         switch (nextMode) {
             case "confirmDelete":  //参照画面→削除確認画面
-            case "confirmDate":    //登録更新・削除→登録内容確認
+            case "confirmData":    //登録更新・削除→登録内容確認
                 break;
             default:
                 if (!afValidate_loadConfirm()) {
