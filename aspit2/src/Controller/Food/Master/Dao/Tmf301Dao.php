@@ -116,6 +116,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'showUpdate':
             case 'showCopy':
             case 'confirmDelete':
+            case 'confirmData':
                 $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
                 break;
             default:
