@@ -126,7 +126,7 @@ class Tmf301Dao extends BaseAspitFoodDao
         // 原価、原価率を小数点2桁に修正
         $menuData['genkaOld'] = round($menuData['genkaOld'], 2);
         $menuData['genkaRateOld'] = round($menuData['genkaRateOld'], 2);
-        if (!is_null(['menuNameNew'])) {
+        if ($this->notEmpty($menuData['menuNameNew'])) {
             $menuData['genkaNew'] = round($menuData['genkaNew'], 2);
             $menuData['genkaRateNew'] = round($menuData['genkaRateNew'], 2);
         }
@@ -159,8 +159,10 @@ class Tmf301Dao extends BaseAspitFoodDao
         $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "1" ? "標準税率" : "軽減税率";
         $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "1" ? "標準税率" : "軽減税率";
 
-        // 新情報が設定されていない場合、空文字で上書きする
-        if ($menuData['menuNameNew'] == '') {
+        if ($this->notEmpty($menuData['menuNameNew'])) {
+            // 新情報設定ありのためそのまま
+        } else {
+            // 新情報が設定されていない場合、空文字で上書きする
             $menuData['reserveDateNew'] = '';
             $menuData['menuBumonNew'] = '';
             $menuData['menuBumonNameNew'] = '';
