@@ -30,16 +30,16 @@ use App\Common\Item\PagingItem;
  */
 class SelectboxMenuBumonDao extends BaseSelectboxDao
 {
-    /** @var int 業態店舗区分：業態メニュー部門と店舗メニュー部門のUNION */
+    /** @var string 業態店舗区分：業態メニュー部門と店舗メニュー部門のUNION */
     const GYOTAI_TENPO_KUBUN_UNION = '0';
 
-    /** @var int 業態店舗区分：業態メニュー部門 */
+    /** @var string 業態店舗区分：業態メニュー部門 */
     const GYOTAI_TENPO_KUBUN_GYOTAI = '1';
 
-    /** @var int 業態店舗区分：店舗メニュー部門 */
+    /** @var string 業態店舗区分：店舗メニュー部門 */
     const GYOTAI_TENPO_KUBUN_TENPO = '2';
 
-    /** @var int 業態店舗区分：業態メニュー使用か店舗メニュー使用かを判断 */
+    /** @var string 業態店舗区分：業態メニュー使用か店舗メニュー使用かを判断 */
     const GYOTAI_TENPO_KUBUN_ANALYZE = '3';
 
     /**
