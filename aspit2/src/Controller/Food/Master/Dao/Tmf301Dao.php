@@ -117,19 +117,47 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'showCopy':
             case 'confirmDelete':
                 $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
-
-                // 名称を設定
-                $menuData['abcKubunOldName'] = $menuData['abcKubunOld'] === "0" ? "商品別集計" : "単価別集計";
-                $menuData['abcKubunNewName'] = $menuData['abcKubunNew'] === "0" ? "商品別集計" : $menuData['abcKubunNew'] !== null ? "単価別集計" : "";
-                $menuData['taxKubunOldName'] = $menuData['taxKubunOld'] === "0" ? "外税" : $menuData['taxKubunOld'] === "1" ? "内税" : "非課税";
-                $menuData['taxKubunNewName'] = $menuData['taxKubunNew'] === "0" ? "外税" : $menuData['taxKubunNew'] === "1" ? "内税" : $menuData['taxKubunNew'] !== null ? "非課税" : "";
-                $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "0" ? "軽減税率" : "標準税率";
-                $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "0" ? "軽減税率" : $menuData['taxRateKubunNew'] !== null ? "標準税率" : "";
-                return $menuData;
-
+                break;
             default:
-                return $this->getMenuDataByRequestData($requestData);
+                $menuData = $this->getMenuDataByRequestData($requestData);
         }
+
+        // 名称を設定
+        $menuData['abcKubunOldName'] = $menuData['abcKubunOld'] === "1" ? "単価別集計" : "商品別集計";
+        $menuData['abcKubunNewName'] = $menuData['abcKubunNew'] === "1" ? "単価別集計" : "商品別集計";
+        switch ($menuData['taxKubunOld']) {
+            case "0":
+                $menuData['taxKubunOldName'] = "外税";
+                break;
+            case "1":
+                $menuData['taxKubunOldName'] = "内税";
+                break;
+            case "2":
+                $menuData['taxKubunOldName'] = "非課税";
+                break;
+        }
+        switch ($menuData['taxKubunNew']) {
+            case "0":
+                $menuData['taxKubunNewName'] = "外税";
+                break;
+            case "1":
+                $menuData['taxKubunNewName'] = "内税";
+                break;
+            case "2":
+                $menuData['taxKubunNewName'] = "非課税";
+                break;
+        }
+        $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "1" ? "標準税率" : "軽減税率";
+        $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "1" ? "標準税率" : "軽減税率";
+
+        // 新情報が設定されていない場合、空文字で上書きする
+        if (is_null($menuData['menuNameNew'])) {
+            $menuData['abcKubunNewName'] = '';
+            $menuData['taxKubunNewName'] = '';
+            $menuData['taxRateKubunNewName'] = '';
+        }
+
+        return $menuData;
     }
 
     /**
@@ -213,47 +241,46 @@ SQL;
      */
     private function getMenuDataByRequestData(array $requestData): array
     {
-        // デフォルト値をマージ
-        $requestData += [
-            'kigyoCode'             => $this->getAspitSession()->workComCode(),
-            'gyotaiCode'            => null,
-            'gyotaiName'            => '',
-            'menuBumonOld'          => '',
-            'menuBumonNameOld'      => '',
-            'menuCode'              => '',
-            'menuNameOld'           => '',
-            'baikaOld'              => null,
-            'genkaOld'              => null,
-            'genkaRateOld'          => null,
-            'hacchuLeadTimeOld'     => null,
-            'abcKubunOld'           => null,
-            'taxKubunOld'           => null,
-            'taxRateKubunOld'       => null,
-            'endDate'               => null,
-            'reserveDateOld'        => null,
-            'reserveDateNew'        => null,
-            'menuBumonNew'          => null,
-            'menuBumonNameNew'      => '',
-            'menuNameNew'           => '',
-            'baikaNew'              => null,
-            'genkaNew'              => null,
-            'genkaRateNew'          => null,
-            'hacchuLeadTimeNew'     => null,
-            'abcKubunNew'           => null,
-            'taxKubunNew'           => null,
-            'taxRateKubunNew'       => null,
-            'saleChannel'           => null,
-            'saleChannelName'       => '',
-            'packingMaterialFee'    => null,
-            'menuBunruiSettingName' => null,
-            'abcKubunOldName'       => null,
-            'abcKubunNewName'       => null,
-            'taxKubunOldName'       => null,
-            'taxKubunNewName'       => null,
-            'taxRateKubunOldName'   => null,
-            'taxRateKubunNewName'   => null,
-        ];
-        return $requestData;
+        // $requestDataにデフォルト値をマージしたものを作成
+        return $requestData + [
+                'kigyoCode'             => $this->getAspitSession()->workComCode(),
+                'gyotaiCode'            => null,
+                'gyotaiName'            => '',
+                'menuBumonOld'          => '',
+                'menuBumonNameOld'      => '',
+                'menuCode'              => '',
+                'menuNameOld'           => '',
+                'baikaOld'              => null,
+                'genkaOld'              => null,
+                'genkaRateOld'          => null,
+                'hacchuLeadTimeOld'     => null,
+                'abcKubunOld'           => null,
+                'taxKubunOld'           => null,
+                'taxRateKubunOld'       => null,
+                'endDate'               => null,
+                'reserveDateOld'        => null,
+                'reserveDateNew'        => null,
+                'menuBumonNew'          => null,
+                'menuBumonNameNew'      => '',
+                'menuNameNew'           => '',
+                'baikaNew'              => null,
+                'genkaNew'              => null,
+                'genkaRateNew'          => null,
+                'hacchuLeadTimeNew'     => null,
+                'abcKubunNew'           => null,
+                'taxKubunNew'           => null,
+                'taxRateKubunNew'       => null,
+                'saleChannel'           => null,
+                'saleChannelName'       => '',
+                'packingMaterialFee'    => null,
+                'menuBunruiSettingName' => null,
+                'abcKubunOldName'       => null,
+                'abcKubunNewName'       => null,
+                'taxKubunOldName'       => null,
+                'taxKubunNewName'       => null,
+                'taxRateKubunOldName'   => null,
+                'taxRateKubunNewName'   => null,
+            ];
     }
 
     /**
