@@ -301,24 +301,28 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：原価・現フォーカスロスト
     $(document).on("blur", "#genkaOld", function () {
         const $genkaOld = $("#genkaOld");
+        aspit.modifyZenkakuToHankaku($genkaOld);
         $genkaOld.val(Math.floor($genkaOld.val()));
     });
 
     //データフォーム：原価・新フォーカスロスト
     $(document).on("blur", "#genkaNew", function () {
         const $genkaNew = $("#genkaNew");
+        aspit.modifyZenkakuToHankaku($genkaNew);
         $genkaNew.val(Math.floor($genkaNew.val()));
     });
 
     //データフォーム：原価率・現フォーカスロスト
     $(document).on("blur", "#genkaRateOld", function () {
         const $genkaRateOld = $("#genkaRateOld");
+        aspit.modifyZenkakuToHankaku($genkaRateOld);
         $genkaRateOld.val(Math.round($genkaRateOld.val() * 100) / 100);
     });
 
     //データフォーム：原価率・新フォーカスロスト
     $(document).on("blur", "#genkaRateNew", function () {
         const $genkaRateNew = $("#genkaRateNew");
+        aspit.modifyZenkakuToHankaku($genkaRateNew);
         $genkaRateNew.val(Math.round($genkaRateNew.val() * 100) / 100);
     });
 
