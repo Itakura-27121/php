@@ -111,7 +111,7 @@ class Tmf301Dao extends BaseAspitFoodDao
      */
     public function selectMenuData(array $requestData): array
     {
-        switch ($requestData['mode']) {
+        switch ($requestData['nextMode']) {
             case 'showRefer':
             case 'showUpdate':
             case 'showCopy':
@@ -514,7 +514,7 @@ SQL;
 
 
         // 排他制御
-        switch ($requestData['mode']) {
+        switch ($requestData['nextMode']) {
             case 'insert':
                 if ($this->selectExistMenuMaster($requestData['gyotaiCode'], $requestData['menuCode'])) {
                     throw new AspitArgumentException("メニューCD重複エラー：業態CD「{$requestData['gyotaiCode']}」、メニューCD「{$requestData['menuCode']}」");
