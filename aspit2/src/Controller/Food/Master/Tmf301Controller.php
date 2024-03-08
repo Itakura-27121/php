@@ -244,7 +244,12 @@ class Tmf301Controller extends BaseAspitMasterController
             $menuData = $dao->selectMenuData($requestData);
 
             //[M_メニュー分類選択].[Key区分]取得
-            $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+            if ($requestData['menuBunruiSetting'] > '') {
+                $selectMenuBunruiKeyKubun = $requestData['menuBunruiSetting'];
+            } else {
+                $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+            }
+            $menuData['menuBunruiSettingName'] = $selectMenuBunruiKeyKubun === '2' ? "共通" : "業態";
             // TMF300→TMF301初期表示時のメニュー分類1・2取得
             $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
             $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
@@ -262,16 +267,6 @@ class Tmf301Controller extends BaseAspitMasterController
             // メニュー分類1・2の選択項目名称取得
             $menuBunruiName_1 = $requestData['menuBunruiName1'] ?? $selectMenuBunrui1;
             $menuBunruiName_2 = $requestData['menuBunruiName2'] ?? $selectMenuBunrui2;
-            //名称を取得
-            $menuData += [
-                'menuBunruiSettingName' => $requestData['menuBunruiSetting'] ?? $selectMenuBunruiKeyKubun === "0" ? "業態" : "共通",
-                'abcKubunOldName'       => $requestData['abcKubunOld'] ?? $menuData['abcKubunOld'] === "0" ? "商品別集計" : "単価別集計",
-                'abcKubunNewName'       => $requestData['abcKubunNew'] ?? $menuData['abcKubunNew'] === "0" ? "商品別集計" : $menuData['abcKubunNew'] !== null ? "単価別集計" : "",
-                'taxKubunOldName'       => $requestData['taxKubunOld'] ?? $menuData['taxKubunOld'] === "0" ? "外税" : $menuData['taxKubunOld'] === "1" ? "内税" : "非課税",
-                'taxKubunNewName'       => $requestData['taxKubunNew'] ?? $menuData['taxKubunNew'] === "0" ? "外税" : $menuData['taxKubunNew'] === "1" ? "内税" : $menuData['taxKubunNew'] !== null ? "非課税" : "",
-                'taxRateKubunOldName'   => $requestData['taxRateKubunOld'] ?? $menuData['taxRateKubunOld'] === "0" ? "軽減税率" : "標準税率",
-                'taxRateKubunNewName'   => $requestData['taxRateKubunNew'] ?? $menuData['taxRateKubunNew'] === "0" ? "軽減税率" : $menuData['taxRateKubunNew'] !== null ? "標準税率" : "",
-            ];
 
             switch ($requestData['nextMode']) {
                 case 'showRefer':
