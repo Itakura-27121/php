@@ -17,6 +17,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
+use PDO;
 
 
 /**
@@ -149,18 +150,9 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[ABC区分] AS abcKubunOld
       ,メニュー.[消費税区分] AS taxKubunOld
       ,メニュー.[消費税率区分] AS taxRateKubunOld
-      ,CASE WHEN メニュー.[終了日] = '9999/99/99'
-            THEN NULL
-            ELSE メニュー.[終了日]
-        END AS endDate
-      ,CASE WHEN メニュー.[予約日] = '0000/00/00'
-            THEN NULL
-            ELSE メニュー.[予約日]
-        END AS reserveDateOld
-      ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
-            THEN NULL
-            ELSE メニュー.[新予約日]
-        END AS reserveDateNew
+      ,NULLIF(メニュー.[終了日], '9999/99/99') AS endDate
+      ,NULLIF(メニュー.[予約日], '0000/00/00') AS reserveDateOld
+      ,NULLIF(メニュー.[新予約日], '9999/99/99') AS reserveDateNew
       ,メニュー.[新ﾒﾆｭｰ部門CD] AS menuBumonNew
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNameNew
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
@@ -252,13 +244,13 @@ SQL;
      * 指定メニューの分類選択区分取得処理
      *
      * @param string $menuCode  メニューCD
-     * @return int 分類選択区分（
+     * @return string 分類選択区分（
      *                          Key区分 = 0 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
      *                          上記以外の場合：0
      *                          ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuBunruiSettingByMenuCode(string $menuCode): int
+    public function selectMenuBunruiSettingByMenuCode(string $menuCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -284,9 +276,9 @@ SQL;
         $stmt->bindStrValue('menuCode_2', $menuCode);
 
         if ($stmt->selectExistData()) {
-            return 2;
+            return '2';
         } else {
-            return 0;
+            return '0';
         }
     }
 
@@ -431,6 +423,34 @@ SQL;
      */
     public function mergeMenuData(array $requestData, string $updateDateTime): int
     {
+        // 初期値をマージ
+        $requestData += [
+            'gyotaiCode'        => '0',
+            'menuCode'          => '',
+            'menuBumonOld'      => '0',
+            'menuNameOld'       => '',
+            'baikaOld'          => '0',
+            'genkaOld'          => '0',
+            'genkaRateOld'      => '0',
+            'hacchuLeadTimeOld' => '0',
+            'abcKubunOld'       => '0',
+            'taxKubunOld'       => '0',
+            'endDate'           => '9999/99/99',
+            'reserveDateOld'    => '0000/00/00',
+            'reserveDateNew'    => '9999/99/99',
+            'menuBumonNew'      => null,
+            'menuNameNew'       => null,
+            'baikaNew'          => null,
+            'genkaNew'          => null,
+            'genkaRateNew'      => null,
+            'hacchuLeadTimeNew' => null,
+            'abcKubunNew'       => null,
+            'taxKubunNew'       => null,
+            'taxRateKubunOld'   => 1,
+            'taxRateKubunNew'   => 1,
+        ];
+
+
         // 排他制御
         switch ($requestData['mode']) {
             case 'insert':
@@ -505,7 +525,6 @@ SQL;
      *                               [
      *                               'gyotaiCode'        => '業態CD'
      *                               'menuCode'          => 'メニューCD'
-     *                               'menuCodeX'         => 'メニューCDX'
      *                               'menuBumonOld'      => '現メニュー部門CD'
      *                               'menuNameOld'       => '現メニュー名称'
      *                               'baikaOld'          => '現売価'
@@ -551,7 +570,7 @@ SQL;
        ,:abcKubunOld        AS ABC区分
        ,:taxKubunOld        AS 消費税区分
        ,:endDate            AS 終了日
-       ,:reservationDateOld AS 予約日
+       ,:reserveDateOld     AS 予約日
        ,:reserveDateNew     AS 新予約日
        ,:menuBumonNew       AS 新ﾒﾆｭｰ部門CD
        ,:menuNameNew        AS 新ﾒﾆｭｰ名称
@@ -563,7 +582,7 @@ SQL;
        ,:taxKubunNew        AS 新消費税区分
        ,:userId             AS ﾕｰｻﾞID
        ,:updateDateTime     AS 更新日付
-       ,:taxRateKubun       AS 消費税率区分
+       ,:taxRateKubunOld    AS 消費税率区分
        ,:taxRateKubunNew    AS 新消費税率区分
        ) AS WORK
      ON WORK.[企業CD] = [M_ﾒﾆｭｰ].[企業CD]
@@ -664,30 +683,78 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyotaiCode', $inputData['gyotaiCode']);
         $stmt->bindStrValue('menuCode', $inputData['menuCode']);
-        $stmt->bindIntValue('menuCodeX', $inputData['menuCodeX']);
+        $stmt->bindStrValue('menuCodeX', $inputData['menuCode']);
         $stmt->bindIntValue('menuBumonOld', $inputData['menuBumonOld']);
         $stmt->bindStrValue('menuNameOld', $inputData['menuNameOld']);
         $stmt->bindIntValue('baikaOld', $inputData['baikaOld']);
-        $stmt->bindIntValue('genkaOld', $inputData['genkaOld']);
+        $stmt->bindDecValue('genkaOld', $inputData['genkaOld']);
         $stmt->bindDecValue('genkaRateOld', $inputData['genkaRateOld']);
         $stmt->bindIntValue('hacchuLeadTimeOld', $inputData['hacchuLeadTimeOld']);
-        $stmt->bindDecValue('abcKubunOld', $inputData['abcKubunOld']);
+        $stmt->bindIntValue('abcKubunOld', $inputData['abcKubunOld']);
         $stmt->bindIntValue('taxKubunOld', $inputData['taxKubunOld']);
-        $stmt->bindStrValue('endDate', $inputData['endDate'] == '9999/99/99' ? null : $inputData['endDate']);
-        $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld'] == '0000/00/00' ? null : $inputData['reserveDateOld']);
-        $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew'] == '9999/99/99' ? null : $inputData['reserveDateNew']);
-        $stmt->bindIntValue('menuBumonNew', $inputData['menuBumonNew']);
-        $stmt->bindStrValue('menuNameNew', $inputData['menuNameNew']);
-        $stmt->bindIntValue('baikaNew', $inputData['baikaNew']);
-        $stmt->bindIntValue('genkaNew', $inputData['genkaNew']);
-        $stmt->bindDecValue('genkaRateNew', $inputData['genkaRateNew']);
-        $stmt->bindIntValue('hacchuLeadTimeNew', $inputData['hacchuLeadTimeNew']);
-        $stmt->bindDecValue('abcKubunNew', $inputData['abcKubunNew']);
-        $stmt->bindIntValue('taxKubunNew', $inputData['taxKubunNew']);
+        if ($inputData['endDate'] == '') {
+            $stmt->bindStrValue('endDate', '9999/99/99');
+        } else {
+            $stmt->bindStrValue('endDate', $inputData['endDate']);
+        }
+        if ($inputData['reserveDateOld'] == '') {
+            $stmt->bindStrValue('reserveDateOld', '0000/00/00');
+        } else {
+            $stmt->bindStrValue('reserveDateOld', $inputData['reserveDateOld']);
+        }
+        if ($inputData['reserveDateNew'] == '') {
+            $stmt->bindStrValue('reserveDateNew', '9999/99/99');
+        } else {
+            $stmt->bindStrValue('reserveDateNew', $inputData['reserveDateNew']);
+        }
+        if ($inputData['menuBumonNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('menuBumonNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindIntValue('menuBumonNew', $inputData['menuBumonNew']);
+        }
+        if ($inputData['menuNameNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('menuNameNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindStrValue('menuNameNew', $inputData['menuNameNew']);
+        }
+        if ($inputData['baikaNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('baikaNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindIntValue('baikaNew', $inputData['baikaNew']);
+        }
+        if ($inputData['genkaNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('genkaNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindDecValue('genkaNew', $inputData['genkaNew']);
+        }
+        if ($inputData['genkaRateNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('genkaRateNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindDecValue('genkaRateNew', $inputData['genkaRateNew']);
+        }
+        if ($inputData['hacchuLeadTimeNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('hacchuLeadTimeNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindIntValue('hacchuLeadTimeNew', $inputData['hacchuLeadTimeNew']);
+        }
+        if ($inputData['abcKubunNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('abcKubunNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindIntValue('abcKubunNew', $inputData['abcKubunNew']);
+        }
+        if ($inputData['taxKubunNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('taxKubunNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindIntValue('taxKubunNew', $inputData['taxKubunNew']);
+        }
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindIntValue('taxRateKubunOld', $inputData['taxRateKubunOld']);
-        $stmt->bindIntValue('taxRateKubunNew', $inputData['taxRateKubunNew']);
+        if ($inputData['taxRateKubunNew'] == '') {
+            $stmt->getPDOStatement()->bindValue('taxRateKubunNew', null, PDO::PARAM_NULL);
+        } else {
+            $stmt->bindIntValue('taxRateKubunNew', $inputData['taxRateKubunNew']);
+        }
 
         return $stmt->executeSql();
     }
@@ -771,18 +838,18 @@ SQL;
      *
      * @param array  $menuBunruiCodeList メニュー分類CDの配列
      * @param int    $menuBunruiKubun    メニュー分類区分（1 or 2）
-     * @param int    $keyKubun           Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param string $keyKubun           Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode         業態CD
      * @param string $menuCode           メニューCD
      * @param string $updateDateTime     更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
+    private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
     {
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 0);
-        if ($keyKubun === 2) {
+        if ($keyKubun == 2) {
             $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, 2);
         }
 
@@ -799,14 +866,14 @@ SQL;
      *
      * @param array  $menuBunruiCodeList メニュー分類CDの配列
      * @param int    $menuBunruiKubun    メニュー分類区分（1 or 2）
-     * @param int    $keyKubun           Key区分：分類設定区分（0：業態 or 2：共通）
+     * @param string $keyKubun           Key区分：分類設定区分（0：業態 or 2：共通）
      * @param string $gyotaiCode         業態CD
      * @param string $menuCode           メニューCD
      * @param string $updateDateTime     更新日時（'yyyy/MM/dd HH:mm:ss'）
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    private function insertMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, int $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
+    private function insertMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
