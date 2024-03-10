@@ -41,12 +41,12 @@ use Cake\Event\Event;
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version  Rev 22.10.5  【保守対応】V2A9-440 7/12に打刻したのに7/11に実績が出来ている件（help-8262） by 松尾
  * @version  Rev 24.1.16 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
- * @version  Rev 24.3.10 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） pacageid200番台対応 5641、2250304企業は更新時L_タイムレコーダー打刻管理に参照登録しない by tamura
+ * @version  Rev 24.3.10 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） pacageid200番台対応 5641、2250304企業は更新時L_タイムレコーダー打刻管理に参照更新しない by tamura
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.1.16';
+    const REVISION = '24.3.10';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
