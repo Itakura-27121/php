@@ -265,6 +265,7 @@ class Tmf301Controller extends BaseAspitMasterController
 
             switch ($requestData['nextMode']) {
                 case 'showRefer':
+                case 'cancelDelete':
                 case 'confirmUpdate':
                 case 'confirmDelete':
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
