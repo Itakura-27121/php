@@ -100,6 +100,8 @@
  * @property {Object} eigyoshoCode
  * @property {Object} juchuShiiresakiCode
  * @property {Object} juchuEigyoshoCode
+ * @property {Object} denpyoType
+ * @property {Object} directDelivery
  *
  * 〇tmfk20ポップアップ用フォームの要素定義
  * @typedef {Object} openTmfk20Form
@@ -3895,6 +3897,23 @@ function gotoTjf060_afterUpdated(vIsModify) {
         gotoTjf060Form.bumonCode.value = $("#bumon").val();
         gotoTjf060Form.kamokuCode.value = $("#kamoku").val();
         gotoTjf060Form.shiiresakiDeliveryPatternCode.value = $("#shiiresakiDeliveryPattern").val();
+        const $eigyosho = $("#eigyosho");
+        if ($eigyosho.length && !$eigyosho.hasClass("display-none")) {
+            gotoTjf060Form.eigyoshoCode.value = $eigyosho.val();
+        } else {
+            gotoTjf060Form.eigyoshoCode.value = "-1";
+        }
+        const denpyoType = afGetDenpyoType();
+        gotoTjf060Form.denpyoType.value = denpyoType;
+        const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
+        if (denpyoType === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+            const $directDeliveryList = $("#directDeliveryList");
+            if (aspit.isSelected($directDeliveryList, [""])) {
+                gotoTjf060Form.directDelivery.value = $directDeliveryList.val();
+            } else {
+                gotoTjf060Form.directDelivery.value = $("#directDelivery").val();
+            }
+        }
         gotoTjf060Form.denpyoKubun.value = REQUEST_DATA_DENPYO_KUBUN;
         gotoTjf060Form.denpyoNumber.value = "0";
         gotoTjf060Form.paymentKubun.value = $("#paymentKubun").val();

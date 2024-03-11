@@ -185,10 +185,14 @@ class Tjf060RequestData
             'denpyoType'                    => DenpyoShubetsu::NORMAL,
             'directDelivery'                => '',
         ];
-        if ($this->aspitSession->workUserType() === UserType::HONBU) {
-            $requestData['kigyoCode'] = $this->aspitSession->workComCode();
+        $aspitSession = $this->aspitSession;
+        if ($aspitSession->workUserType() === UserType::HONBU) {
+            $requestData['kigyoCode'] = $aspitSession->workComCode();
         } else {
-            $requestData['shiiresakiCode'] = $this->aspitSession->workComCode();
+            $requestData['shiiresakiCode'] = $aspitSession->workComCode();
+            if ($requestData['eigyoshoCode'] === '-1') {
+                $requestData['eigyoshoCode'] = $aspitSession->workBrcCode();
+            }
         }
         $this->isModify = $requestData['isModify'] === '1';
         $this->motoProgramId = $requestData['motoProgramId'];
