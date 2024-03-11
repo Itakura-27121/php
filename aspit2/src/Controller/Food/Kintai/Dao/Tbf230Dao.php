@@ -22,6 +22,7 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @version  Rev 21.12.9 【保守対応】 No.311 タイムレコーダー B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 キー違反対応(help-7219) by tamura
  * @version  Rev 22.11.8 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
+ * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
  */
 class Tbf230Dao extends TimeRecorderDao
 {
@@ -630,28 +631,45 @@ SQL;
      * @param string $kigyoCode              作業ユーザ企業CD
      * @param string $employeeCode           選択した従業員の社員CD
      * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
-     * @return bool 処理済みフラグ＝0のデータが存在すればTrue
+     * @throws AspitNoRecordException レコードなしの場合
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectProcessedFlg(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): bool
+    public function selectProcessedFlg(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): string
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
  [処理済みフラグ]
  FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [処理開始日時] = :selectDateTime
- AND [処理済みフラグ] = 0
+ WHERE [企業CD] = :kigyoCode1
+ AND [社員CD] = :employeeCode1
+ AND [処理開始日時] = :selectDateTime1
+ UNION
+ SELECT DISTINCT
+ 99 AS [処理済みフラグ]
+ FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
+ WHERE NOT EXISTS (
+     SELECT [処理済みフラグ]
+     FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
+     WHERE [企業CD] = :kigyoCode2
+     AND [社員CD] = :employeeCode2
+     AND [処理開始日時] = :selectDateTime2
+ )
+ AND [企業CD] = :kigyoCode3
+ AND [社員CD] = :employeeCode3
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
+        $stmt->bindIntValue('kigyoCode1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode3', $kigyoCode);
+        $stmt->bindIntValue('employeeCode1', $employeeCode);
+        $stmt->bindIntValue('employeeCode2', $employeeCode);
+        $stmt->bindIntValue('employeeCode3', $employeeCode);
+        $stmt->bindStrValue('selectDateTime1', $selectEmployeeDateTime);
+        $stmt->bindStrValue('selectDateTime2', $selectEmployeeDateTime);
 
-        return $stmt->selectExistData();
+        return $stmt->selectFirstData();
     }
 
     /**
