@@ -1012,7 +1012,7 @@ function asOnClick_loadConfirm() {
                 {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
-        case "confirmData":
+        case "confirmData":　　　//完了画面→登録内容の確認
             xMergeData = [
                 {"name": "menuCode", "value": updatedMenuCode},
                 {"name": "gyotaiCode", "value": updatedGyotaiCode},
@@ -1356,7 +1356,7 @@ function as_update(vData) {
                     });
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
 
-                    //業態CDとメニューCDのバックアップ
+                    //「登録内容の確認」ボタン押下時用に、登録/更新成功したメニューの情報を保持しておく
                     updatedGyotaiCode = json.gyotaiCode;
                     updatedMenuCode = json.menuCode;
                     break;
