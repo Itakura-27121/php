@@ -139,10 +139,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //入力内容の修正（コマンドリスト）
                 switch (nextMode) {
                     case "confirmUpdate":
-                        nextMode = "backToCopy";
+                        nextMode = "backToUpdate";
                         break;
                     case "confirmCopy":
-                        nextMode = "backToUpdate";
+                        nextMode = "backToCopy";
                         break;
                     case "confirmInsert":
                         nextMode = "backToInsert";
