@@ -163,7 +163,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             $requestData['nextMode'] != 'showCopy') {
             // 新情報設定ありのためそのまま
         } else {
-            // 新情報が設定されていない場合、空文字で上書きする
+            // 新情報が設定されていない場合、または複写登録する場合、空文字で上書きする
             $menuData['reserveDateNew'] = '';
             $menuData['menuBumonNew'] = '';
             $menuData['menuBumonNewName'] = '';
