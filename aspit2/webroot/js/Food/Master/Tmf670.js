@@ -6,11 +6,13 @@
 /*global pageMoveToTbf321Form: false */
 /*global UPLOAD_FLG: false */
 /*global UPLOAD_MESSAGE: false */
+/*global URL_LOAD_HISTORY_LAYER: false */
 
 /**
  * 「従業員アップロード」画面用JavaScriptファイル
  *
  * @version Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ * @version Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106） by 吉田
  */
 
 /**
@@ -69,6 +71,10 @@ function afOnloadOnce() { // jshint ignore:line
                     pageMoveToTbf321Form.submit();
                 }
                 break;
+            case "commandLoadHistoryLayer":
+                //履歴レイヤ（コマンドリスト）
+                asOnClick_loadHistoryLayer();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -76,6 +82,9 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
+    $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
+        asOnClick_loadHistoryLayer_tab(this);
+    });
     return true;
 }
 
@@ -102,7 +111,10 @@ function asInitialize(vResetFlg) {
     } else {
         asToggleSearchBlock(true);
     }
-
+    if (!vResetFlg) {
+        //コマンドボタンの表示制御
+        $("#commandLoadHistoryLayer").removeClass("display-none");
+    }
     //セレクトボックス初期化処理
     aspit.closeLoadingWait();
 }
@@ -217,3 +229,139 @@ function afValidateSearchForm() {
 }
 
 //endregion
+
+
+//region loadHistoryLayer用の関数（履歴レイヤ）
+
+/**
+ * loadHistoryLayerボタン押下時処理。
+ */
+function asOnClick_loadHistoryLayer() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //レイヤ表示
+    as_loadHistoryLayer(aspit.getFormData(),"upload");
+}
+
+/**
+ * 履歴レイヤ表示処理。
+ *
+ * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string} open         初期表示タブ
+ * @param {bool}   isProcessing 処理中フラグ
+ */
+function as_loadHistoryLayer(vData, open, isProcessing) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadHistoryLayer"
+        , url: URL_LOAD_HISTORY_LAYER
+        , data: vData
+        , success: () => {
+            const resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
+            initialize_loadHistoryLayer(resultCode, open, isProcessing);
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 履歴レイヤの初期化処理。
+ *
+ * @param {numeric} resultCode   結果コード
+ * @param {string}  open         初期表示タブ
+ * @param {bool}    isProcessing 処理中フラグ
+ */
+function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
+    const xLayerLevel = 1;
+    switch (resultCode) {
+        case CODE_SUCCESSFUL:
+        case CODE_PROCESSING:
+            //グローバル変数に格納
+            const xExistsProcessing = $("#existsProcessing_loadHistoryLayer").val();
+
+            //レイヤを初期化して表示
+            const $progressMessage = $("#progressMessage_loadHistoryLayer");
+            if (isProcessing) {
+                $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
+                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
+                $progressMessage.removeClass("display-none");
+            } else {
+                $progressMessage.empty().addClass("display-none");
+            }
+            aspit.openLayer(xLayerLevel);
+            //初期表示タブを指定
+            asSwitch_loadHistoryLayer_tab(open);
+
+            // 処理中データが存在する場合１分毎に再表示
+            if (xExistsProcessing) {
+                const openTimestamp = $("#openTimestamp_loadHistoryLayer").val();
+                setTimeout((vTimeStamp => () => {
+                    // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
+                    if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
+                        const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
+                        const progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
+                        as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
+                    }
+                })(openTimestamp), 60000);
+            }
+            break;
+        default:
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+    }
+}
+
+/**
+ * 履歴レイヤのタブ押下時処理。
+ *
+ * @param {object} obj 押下されたタブのオブジェクト
+ */
+function asOnClick_loadHistoryLayer_tab(obj) {
+    asSwitch_loadHistoryLayer_tab($(obj).data("tabType"));
+}
+
+/**
+ * 履歴レイヤのタブ切り替え処理。
+ *
+ * @param {string} open "download" or "upload"
+ */
+function asSwitch_loadHistoryLayer_tab(open) {
+    const $criteriaTab_download = $("#criteriaTab_download");
+    const $criteriaTab_upload = $("#criteriaTab_upload");
+    const $criteriaTabContent_download = $("#criteriaTabContent_download");
+    const $criteriaTabContent_upload = $("#criteriaTabContent_upload");
+    switch (open) {
+        case "download":
+            //ダウンロード
+            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_download.removeClass("display-none");
+            $criteriaTabContent_upload.addClass("display-none");
+            break;
+        case "upload":
+            //アップロード
+            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_upload.removeClass("display-none");
+            $criteriaTabContent_download.addClass("display-none");
+            break;
+    }
+}
+
+//endregion
+
