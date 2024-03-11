@@ -379,7 +379,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
 <?php if ($menuData): ?>
     <?php /* レシピ原価反映処理関連で使う（バッチ起動用の引数） */ ?>
     <input type="hidden" id="recipeFlg" value="<?= h($menuData['menuNameNewFlg'] ? 1 : 0) ?>"/>
-    <input type="hidden" id="recipeGyotaiCode" value="<?= h($menuData['gyotaiCode']) ?>"/>
-    <input type="hidden" id="recipeMenuCode" value="<?= h($menuData['menuCode']) ?>"/>
+    <input type="hidden" id="gyotaiCode" value="<?= h($menuData['gyotaiCode']) ?>"/>
+    <input type="hidden" id="menuCode" value="<?= h($menuData['menuCode']) ?>"/>
 <?php endif ?>
 <?= $this->AspitFood->formEnd(); ?>

@@ -573,7 +573,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
-                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#recipeGyotaiCode").val(), $("#recipeMenuCode").val());
+                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
                     break;
             }
             break;
