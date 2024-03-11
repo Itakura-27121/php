@@ -273,8 +273,14 @@ class Tmf301Controller extends BaseAspitMasterController
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
                     } else {
-                        $resultCode = CODE_NO_RECORD;
-                        $resultMessage = $this->getMessage(CODE_NO_RECORD);
+                        if ($requestData['nextMode'] === 'showRefer') {
+                            $resultCode = CODE_NO_RECORD;
+                            $resultMessage = $this->getMessage(CODE_NO_RECORD);
+                        } else {
+                            //「メニューコード「$menuCode」は、他のユーザによりデータが削除されています。」
+                            $resultCode = CODE_DELETED;
+                            $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
+                        }
                     }
                     break;
                 case 'confirmCopy':
