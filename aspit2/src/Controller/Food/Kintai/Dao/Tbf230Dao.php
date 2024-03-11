@@ -631,45 +631,28 @@ SQL;
      * @param string $kigyoCode              作業ユーザ企業CD
      * @param string $employeeCode           選択した従業員の社員CD
      * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
-     * @throws AspitNoRecordException レコードなしの場合
+     * @return bool 処理済みフラグ＝0のデータが存在すればTrue
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectProcessedFlg(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): string
+    public function selectProcessedFlg(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
  [処理済みフラグ]
  FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode1
- AND [社員CD] = :employeeCode1
- AND [処理開始日時] = :selectDateTime1
- UNION
- SELECT DISTINCT
- 99 AS [処理済みフラグ]
- FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
- WHERE NOT EXISTS (
-     SELECT [処理済みフラグ]
-     FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
-     WHERE [企業CD] = :kigyoCode2
-     AND [社員CD] = :employeeCode2
-     AND [処理開始日時] = :selectDateTime2
- )
- AND [企業CD] = :kigyoCode3
- AND [社員CD] = :employeeCode3
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [処理開始日時] = :selectDateTime
+ AND [処理済みフラグ] = 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode1', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode3', $kigyoCode);
-        $stmt->bindIntValue('employeeCode1', $employeeCode);
-        $stmt->bindIntValue('employeeCode2', $employeeCode);
-        $stmt->bindIntValue('employeeCode3', $employeeCode);
-        $stmt->bindStrValue('selectDateTime1', $selectEmployeeDateTime);
-        $stmt->bindStrValue('selectDateTime2', $selectEmployeeDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
 
-        return $stmt->selectFirstData();
+        return $stmt->selectExistData();
     }
 
     /**

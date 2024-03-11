@@ -346,11 +346,11 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         try {
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            $processedFlg = $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
-            if ($processedFlg <> 1) {
-                //[L_タイムレコーダー打刻管理]の更新処理
-                $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
-
+            if ($request["hidSelectedEmployeeDateTime"] === "" || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
+                if ($request["hidSelectedEmployeeDateTime"] !== "") {
+                    //[L_タイムレコーダー打刻管理]の更新処理
+                    $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
+                }
                 //サーバー時間取得
                 $now = date_create()->format("Y/m/d H:i:s");
                 $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
@@ -806,7 +806,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             . $existsBusho . ', '
             . $request['hidBushoCode'] . ', '
             . $request['hidChangeBushoCode'] . ', '
-            . $displayData["bushoCode"]); 
+            . $displayData["bushoCode"]);
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
