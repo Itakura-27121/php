@@ -3881,28 +3881,16 @@ function gotoTjf060_afterUpdated(vIsModify) {
     gotoTjf060Form.reset();
     if (!vIsModify) {
         //続けて新規伝票登録を行う
-        //・セレクトボックス：納品日、売上日、ﾋﾟｯｷﾝｸﾞ日、使用日、企業名、店舗名、部門名、科目名、配送ﾊﾟﾀｰﾝ
+        //・納品日、売上日、ピッキング日、使用日、仕入先、企業名、店舗名、部門名、科目名、配送パターン
+        // 営業所名、受注仕入先名、受注営業所名、伝票種別、直送先名
         gotoTjf060Form.nouhinDate.value = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
         gotoTjf060Form.uriageDate.value = aspit.getDateByPrefix("uriageDate");
         gotoTjf060Form.pickingDate.value = aspit.getDateByPrefix("pickingDate");
         gotoTjf060Form.usefulDate.value = aspit.getDateByPrefix("usefulDate");
-        if (isKigyo) {
-            gotoTjf060Form.kigyoCode.value = "0";
-            gotoTjf060Form.shiiresakiCode.value = $("#shiiresaki").val();
-        } else {
-            gotoTjf060Form.kigyoCode.value = $("#kigyo").val();
-            gotoTjf060Form.shiiresakiCode.value = "0";
-        }
         gotoTjf060Form.tenpoCode.value = $("#tenpo").val();
         gotoTjf060Form.bumonCode.value = $("#bumon").val();
         gotoTjf060Form.kamokuCode.value = $("#kamoku").val();
         gotoTjf060Form.shiiresakiDeliveryPatternCode.value = $("#shiiresakiDeliveryPattern").val();
-        const $eigyosho = $("#eigyosho");
-        if ($eigyosho.length && !$eigyosho.hasClass("display-none")) {
-            gotoTjf060Form.eigyoshoCode.value = $eigyosho.val();
-        } else {
-            gotoTjf060Form.eigyoshoCode.value = "-1";
-        }
         const denpyoType = afGetDenpyoType();
         gotoTjf060Form.denpyoType.value = denpyoType;
         const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
@@ -3914,38 +3902,38 @@ function gotoTjf060_afterUpdated(vIsModify) {
                 gotoTjf060Form.directDelivery.value = $("#directDelivery").val();
             }
         }
-        gotoTjf060Form.denpyoKubun.value = REQUEST_DATA_DENPYO_KUBUN;
         gotoTjf060Form.denpyoNumber.value = "0";
         gotoTjf060Form.paymentKubun.value = $("#paymentKubun").val();
         gotoTjf060Form.oldTaxRateFlag.value = $("#oldTaxRateFlag").prop("checked") ? "1" : "0";
     } else {
         // 修正を行う
         gotoTjf060Form.motoProgramId.value = "tjf050"; //出荷確定したので、売上伝票を参照できるようにする。
-        gotoTjf060Form.denpyoKubun.value = REQUEST_DATA_DENPYO_KUBUN;
-        if (isKigyo) {
-            gotoTjf060Form.kigyoCode.value = "0";
-            gotoTjf060Form.shiiresakiCode.value = $("#shiiresaki").val();
+    }
+    //↓共通
+    gotoTjf060Form.denpyoKubun.value = REQUEST_DATA_DENPYO_KUBUN;
+    if (isKigyo) {
+        gotoTjf060Form.kigyoCode.value = "0";
+        gotoTjf060Form.shiiresakiCode.value = $("#shiiresaki").val();
+    } else {
+        gotoTjf060Form.kigyoCode.value = $("#kigyo").val();
+        gotoTjf060Form.shiiresakiCode.value = "0";
+        const $eigyosho = $("#eigyosho");
+        if ($eigyosho.length && !$eigyosho.hasClass("display-none")) {
+            gotoTjf060Form.eigyoshoCode.value = $eigyosho.val();
         } else {
-            gotoTjf060Form.kigyoCode.value = $("#kigyo").val();
-            gotoTjf060Form.shiiresakiCode.value = "0";
-            const $eigyosho = $("#eigyosho");
-            if ($eigyosho.length) {
-                gotoTjf060Form.eigyoshoCode.value = $eigyosho.val();
-            } else {
-                gotoTjf060Form.eigyoshoCode.value = "-1";
-            }
-            const $juchuShiiresaki = $("#juchuShiiresaki");
-            if ($juchuShiiresaki.length) {
-                gotoTjf060Form.juchuShiiresakiCode.value = $juchuShiiresaki.val();
-            } else {
-                gotoTjf060Form.juchuShiiresakiCode.value = "0";
-            }
-            const $juchuEigyosho = $("#juchuEigyosho");
-            if ($juchuEigyosho.length) {
-                gotoTjf060Form.juchuEigyoshoCode.value = $juchuEigyosho.val();
-            } else {
-                gotoTjf060Form.juchuEigyoshoCode.value = "-1";
-            }
+            gotoTjf060Form.eigyoshoCode.value = "-1";
+        }
+        const $juchuShiiresaki = $("#juchuShiiresaki");
+        if ($juchuShiiresaki.length) {
+            gotoTjf060Form.juchuShiiresakiCode.value = $juchuShiiresaki.val();
+        } else {
+            gotoTjf060Form.juchuShiiresakiCode.value = "0";
+        }
+        const $juchuEigyosho = $("#juchuEigyosho");
+        if ($juchuEigyosho.length) {
+            gotoTjf060Form.juchuEigyoshoCode.value = $juchuEigyosho.val();
+        } else {
+            gotoTjf060Form.juchuEigyoshoCode.value = "-1";
         }
     }
     gotoTjf060Form.isModify.value = vIsModify;
