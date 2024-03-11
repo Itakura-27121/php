@@ -114,16 +114,10 @@ class Tmf301Dao extends BaseAspitFoodDao
         switch ($requestData['nextMode']) {
             case 'confirmDelete':
             case 'confirmData':
-                $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
-                break;
             case 'showRefer':
             case 'showUpdate':
             case 'showCopy':
-                if ($requestData['mode'] == '') {
-                    $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
-                } else {
-                    $menuData = $this->getMenuDataByRequestData($requestData);
-                }
+                $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
                 break;
             default:
                 $menuData = $this->getMenuDataByRequestData($requestData);
