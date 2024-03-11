@@ -1017,6 +1017,7 @@ function asOnClick_loadConfirm() {
     switch (nextMode) {
         case "showRefer":      //TMF300→TMF301（参照画面）
         case "confirmDelete":  //参照画面→確認画面(削除)
+        case "cancelDelete":   //確認画面(削除)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
