@@ -19,11 +19,13 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $searchFormData
  * @version Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ * @version Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106） by 吉田
  */
 ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<li id="commandLoadHistoryLayer" class="text-button command-button display-none">履歴<br>レイヤ</li>
 <li id="commandMoveToTmf610" class="text-button command-button">従業員<br>マスタ</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

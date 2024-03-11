@@ -8,7 +8,9 @@ namespace App\Controller\Food\Master;
 
 //インポート
 use App\Common\Enum\ConnectionNo;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -26,13 +28,16 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ * @version  Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106） by 吉田
  */
 class Tmf670Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.11.30';
+    const REVISION = '24.3.8';
     /** アップロードファイル名。 */
     const UPLOAD_FILE_NAME = 'jugyoin.csv';
+    /** アップロード履歴表示件数　直近30件 */
+    const UPLOAD_HISTORY_LIMIT_COUNT = 30;
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -167,11 +172,55 @@ class Tmf670Controller extends BaseAspitMasterController
         }
 
         //・画面JavaScriptの変数初期化用配列への追加
+        $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmf670', 'loadHistoryLayer');
         $this->addJsStringParameter('UPLOAD_FLG', $searchFormData['uploadFlg']);
         $this->addJsStringParameter('UPLOAD_MESSAGE', $searchFormData['uploadMessage']);
 
         //・画面固有View変数の初期化
         $this->set(compact('searchFormData'));
+    }
+
+    /**
+     * 履歴レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf670/loadHistoryLayer で呼ばれる。
+     */
+    public function loadHistoryLayer()
+    {
+        $this->logger->operation('履歴レイヤHTML読み込み処理');
+        $this->logger->debug('Tmf670Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Tmf670Dao($this);
+        $uploadLogList = [];
+        $limitCount = Tmf670Controller::UPLOAD_HISTORY_LIMIT_COUNT;
+        $openTimestamp = date_create_immutable()->getTimestamp();
+        $existsProcessing = false;
+
+        try {
+            //・アップロードログテーブルのレコード取得
+            $this->logger->debug('Tmf670Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
+            $uploadLogList = $dao->selectUploadHistory($limitCount);
+
+            //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
+            $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
+            foreach ($uploadLogList as $uploadLog) {
+                if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
+                    $existsProcessing = true;
+                    break;
+                }
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf670Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'limitCount'));
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
