@@ -1012,7 +1012,7 @@ function asOnClick_loadConfirm() {
                 {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
-        case "confirmData":
+        case "confirmData":　　　//完了画面→登録内容の確認
             xMergeData = [
                 {"name": "menuCode", "value": updatedMenuCode},
                 {"name": "gyotaiCode", "value": updatedGyotaiCode},
