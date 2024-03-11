@@ -31,6 +31,7 @@
  *
  * @typedef {Object} editableForm
  * @property {string} gyotaiName
+ * @property {Object} gyotaiCode
  * @property {Object} menuCode
  * @property {Object} menuBunruiSetting
  * @property {Object} menuBunruiSettingName
@@ -78,6 +79,9 @@ let isModified_loadLayerSetMenuBunrui;
 let dfd_gyotai;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
+//登録/更新成功したメニューの情報
+let updatedGyotaiCode = null;
+let updatedMenuCode = null;
 
 //region 共通定義の上書き関数
 
@@ -508,6 +512,9 @@ function as_loadEditable(vData) {
     $("#oldCopy,#recipeGenkaReflectOld,#recipeGenkaReflectNew,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
+    //登録内容の確認画面用変数をクリア
+    updatedGyotaiCode = null;
+    updatedMenuCode = null;
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -997,10 +1004,18 @@ function asOnClick_loadConfirm() {
     }
     let xMergeData;
     switch (nextMode) {
-        case "showRefer":  //TMF300→TMF301（参照画面）
+        case "showRefer":      //TMF300→TMF301（参照画面）
+        case "confirmDelete":  //参照画面→削除確認画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
+                {"name": "mode", "value": mode},
+                {"name": "nextMode", "value": nextMode}];
+            break;
+        case "confirmData":
+            xMergeData = [
+                {"name": "menuCode", "value": updatedMenuCode},
+                {"name": "gyotaiCode", "value": updatedGyotaiCode},
                 {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
@@ -1181,6 +1196,9 @@ function as_loadConfirm(vData) {
     $("#dataArea").empty();
     asHideMainMessage();
     $("#messageConfirmArea").addClass("display-none");
+    //登録内容の確認画面用変数をクリア
+    updatedGyotaiCode = null;
+    updatedMenuCode = null;
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -1337,6 +1355,10 @@ function as_update(vData) {
                         $menuBunruiName2ResultTable.append($("<div>").text(name));
                     });
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
+
+                    //業態CDとメニューCDのバックアップ
+                    updatedGyotaiCode = json.gyotaiCode;
+                    updatedMenuCode = json.menuCode;
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
