@@ -437,6 +437,11 @@ function asOnClick_Reset() {
             $("#reserveDateNewArea,#menuBumonNew,#abcKubunNew,#taxKubunNew,#taxRateKubunNewArea").addClass("display-none");
             $("#reserveDateNewDummyArea,#menuBumonNewDummy,#abcKubunNewDummy,#taxKubunNewDummy,#taxRateKubunNewDummyArea").removeClass("display-none");
             break;
+        case "showUpdate":
+        case "backToUpdate":
+            //編集画面(更新)を表示の場合
+            $("#criteriaTableEditable").find(".new-items").prop("disabled", false);
+            break;
         default:
             break;
     }
