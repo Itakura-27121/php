@@ -772,7 +772,7 @@ function asOnClick_oldCopy() {
     $("#genkaRateNew").val($("#genkaRateOld").val());
     $("#abcKubunNew").val($("#abcKubunOld").val());
     $("#taxKubunNew").val($("#taxKubunOld").val());
-    $("#taxRateKubunNew").val($("input[name='taxRateKubunOld']:checked").val());
+    $("input[name='taxRateKubunNew']").val([$("input[name='taxRateKubunOld']:checked").val()]);
 
 }
 
