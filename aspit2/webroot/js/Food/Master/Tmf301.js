@@ -64,8 +64,6 @@
  * @property {Object} taxRateKubunNew
  */
 
-//現在の画面のmode
-let mode;
 //押されたボタンに応じて、次の処理に渡すべきmode
 let nextMode;
 //DateObj
@@ -121,14 +119,17 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
-                switch (mode) {
+                switch (nextMode) {
                     case "showUpdate":
+                    case "backToCopy":
                         nextMode = "confirmUpdate";
                         break;
                     case "showCopy":
+                    case "backToUpdate":
                         nextMode = "confirmCopy";
                         break;
                     case "showInsert":
+                    case "backToInsert":
                         nextMode = "confirmInsert";
                         break;
                 }
@@ -136,15 +137,15 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandBackChange":
                 //入力内容の修正（コマンドリスト）
-                switch (mode) {
+                switch (nextMode) {
                     case "confirmUpdate":
-                        nextMode = "showUpdate";
+                        nextMode = "backToCopy";
                         break;
                     case "confirmCopy":
-                        nextMode = "showCopy";
+                        nextMode = "backToUpdate";
                         break;
                     case "confirmInsert":
-                        nextMode = "showInsert";
+                        nextMode = "backToInsert";
                         break;
                 }
                 asOnClick_loadEditable();
@@ -162,11 +163,12 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）
-                nextMode = "showRefer";
+                nextMode = "cancelDelete";
                 asOnClick_loadConfirm();
                 break;
             case "commandDelete":
                 //削除（コマンドリスト）
+                nextMode = "delete";
                 asOnClick_delete();
                 break;
             case "actionConfirmData":
@@ -341,7 +343,6 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //初期画面表示制御
-    mode = "";
     nextMode = INITIAL_MODE;
     if (INITIAL_MODE === "showRefer") {
         asOnClick_loadConfirm();
@@ -425,9 +426,11 @@ function asOnClick_Reset() {
 
     asOnChange_menuBunruiSetting();
 
-    switch (mode) {
+    switch (nextMode) {
         case "showCopy":
         case "showInsert":
+        case "backToCopy":
+        case "backToInsert":
             //新情報のテキストボックスを空に変更
             $("#menuNameNew,#hacchuLeadTimeNew,#baikaNew,#genkaNew,#genkaRateNew").val("");
             //新情報のセレクトボックスをダミーに変更
@@ -480,9 +483,11 @@ function asOnClick_loadEditable() {
     //検索実行
     let xForm;
     switch (true) {
-        case nextMode === "showUpdate":                   //参照画面→更新画面
-        case nextMode === "showCopy":                     //参照画面→複写画面
-        case nextMode === "showInsert" && mode !== "":    //入力内容の確認画面→新規登録画面
+        case nextMode === "showUpdate":        //参照画面→編集画面(更新)
+        case nextMode === "showCopy":          //参照画面→編集画面(複写)
+        case nextMode === "backToUpdate":      //入力内容の確認画面→編集画面(更新)
+        case nextMode === "backToCopy":        //入力内容の確認画面→編集画面(複写)
+        case nextMode === "backToInsert":      //入力内容の確認画面→編集画面(新規)
             xForm = confirmForm;
             break;
         default:               //その他
@@ -490,7 +495,6 @@ function asOnClick_loadEditable() {
             break;
     }
     const xMergeData = [
-        {"name": "mode", "value": mode},
         {"name": "nextMode", "value": nextMode}
     ];
     as_loadEditable(aspit.getFormData(xForm, xMergeData, null));
@@ -527,8 +531,9 @@ function as_loadEditable(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => {
-            switch (mode) {
+            switch (nextMode) {
                 case "showUpdate":
+                case "backToUpdate":
                     break;
                 default:
                     //処理待ち画像非表示化
@@ -549,7 +554,6 @@ function as_loadEditable(vData) {
 function as_loadEditable_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadEditable").val() - 0) {
         case CODE_SUCCESSFUL:
-            mode = nextMode;
             //業態・メニュー分類セレクトボックス初期化
             asOnClick_Reset();
             //コマンドボタンを表示
@@ -557,8 +561,9 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
             $("#registerSteps").removeClass("display-none");
             //処理フェーズを表示
             $("#registerStepsInput").addClass("setting-step-current");
-            switch (mode) {
+            switch (nextMode) {
                 case "showUpdate":
+                case "backToUpdate":
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
@@ -899,18 +904,16 @@ function asOnClick_loadConfirm() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (mode !== "") {
-        switch (nextMode) {
-            case "confirmDelete":  //参照画面→削除確認画面
-            case "confirmData":    //登録更新・削除→登録内容確認
-            case "showRefer":      //削除確認画面→参照画面に戻る
-                break;
-            default:
-                if (!afValidate_loadConfirm()) {
-                    return;
-                }
-                break;
-        }
+    switch (nextMode) {
+        case "confirmDelete":  //参照画面→確認画面(削除)
+        case "confirmData":    //完了画面(登録/更新)→参照画面
+        case "cancelDelete":   //確認画面(削除)→参照画面
+            break;
+        default:
+            if (!afValidate_loadConfirm()) {
+                return;
+            }
+            break;
     }
 
     //編集フラグの無効化
@@ -994,9 +997,9 @@ function asOnClick_loadConfirm() {
     //検索実行
     let xForm;
     switch (nextMode) {
-        case "confirmInsert":  //新規登録画面→参照画面
-        case "confirmUpdate":  //更新画面→参照画面
-        case "confirmCopy":    //複写画面→参照画面
+        case "confirmInsert":  //編集画面(登録)→確認画面(登録)
+        case "confirmUpdate":  //編集画面(更新)→確認画面(更新)
+        case "confirmCopy":    //編集画面(複写)→確認画面(複写)
             xForm = editableForm;
             break;
         default:               //その他
@@ -1006,23 +1009,20 @@ function asOnClick_loadConfirm() {
     let xMergeData;
     switch (nextMode) {
         case "showRefer":      //TMF300→TMF301（参照画面）
-        case "confirmDelete":  //参照画面→削除確認画面
+        case "confirmDelete":  //参照画面→確認画面(削除)
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
-                {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
-        case "confirmData":　　　//完了画面→登録内容の確認
+        case "confirmData":　　　//完了画面(登録/更新)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": updatedMenuCode},
                 {"name": "gyotaiCode", "value": updatedGyotaiCode},
-                {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode}];
             break;
         default:
             xMergeData = [
-                {"name": "mode", "value": mode},
                 {"name": "nextMode", "value": nextMode},
             ];
             break;
@@ -1227,26 +1227,27 @@ function as_loadConfirm(vData) {
  */
 function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     const resultMessage = $("#resultMessage_loadConfirm").val();
-    mode = nextMode;
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             const $registerStepsConfirm = $("#registerStepsConfirm");
             //コマンドボタン・メッセージ・進歩バーを表示
-            switch (mode) {
+            switch (nextMode) {
                 case "showRefer":
+                case "cancelDelete":
                     //TMF300→TMF301（参照画面）
+                    //確認画面(削除)→参照画面
                     $("#commandShowCopy, #commandConfirmDelete,#actionEditDataArea").removeClass("display-none");
                     asShowMainMessage("修正を行う場合は、以下の「内容を修正する」ボタンを押してください。");
                     break;
                 case "confirmUpdate":
-                    //更新画面→確認画面(更新)
+                    //編集画面(更新)→確認画面(更新)
                     $("#commandBackChange, #commandUpdate,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
                     //処理フェーズを表示
                     $registerStepsConfirm.addClass("setting-step-current");
                     break;
                 case "confirmInsert":
                 case "confirmCopy":
-                    //複写画面→確認画面(登録),新規登録画面→確認画面(登録)
+                    //編集画面(登録)→確認画面(登録),編集画面(複写)→確認画面(複写)
                     $("#commandBackChange, #commandInsert,#registerSteps,#messageTextConfirmUpdate").removeClass("display-none");
                     //処理フェーズを表示
                     $registerStepsConfirm.addClass("setting-step-current");
@@ -1296,7 +1297,6 @@ function asOnClick_update() {
 
     //更新実行
     const xMergeData = [
-        {"name": "mode", "value": mode},
         {"name": "nextMode", "value": nextMode}
     ];
     as_update(aspit.getFormData(confirmForm, xMergeData, null));
@@ -1329,8 +1329,7 @@ function as_update(vData) {
              */
             switch (json.resultCode - 0) {
                 case CODE_SUCCESSFUL:
-                    mode = nextMode;
-                    switch (mode) {
+                    switch (nextMode) {
                         case "update":
                             asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
                             break;
