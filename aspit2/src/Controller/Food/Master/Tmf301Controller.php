@@ -278,7 +278,7 @@ class Tmf301Controller extends BaseAspitMasterController
                             $resultMessage = $this->getMessage(CODE_NO_RECORD);
                         } else {
                             //「メニューコード「$menuCode」は、他のユーザによりデータが削除されています。」
-                            $resultCode = Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU;
+                            $resultCode = CODE_DELETED;
                             $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
                         }
                     }
@@ -288,7 +288,7 @@ class Tmf301Controller extends BaseAspitMasterController
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
                         $resultCode = Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU;
-                        $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
+                        $resultMessage = "メニューコード「" . $menuCode . "」は、他のユーザーにより登録済みです。";
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
