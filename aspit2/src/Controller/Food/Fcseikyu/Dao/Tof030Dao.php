@@ -153,7 +153,7 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[伝票単位計算]
 ,[請求書出力単位]
 )
-SELECT
+SELECT DISTINCT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,マスタ.[企業CD] AS [請求元企業CD]
@@ -195,7 +195,7 @@ SELECT
 ,マスタ.[請求書出力方法]
 ,マスタ.[仕入分消費税計算単位]
 ,0 AS [伝票単位計算]
-,マスタ.[請求書出力単位]
+,0 AS [請求書出力単位]
  FROM (
 SELECT
  [企業CD]
@@ -210,7 +210,6 @@ SELECT
 ,[仕入分消費税計算単位]
 ,[請求書出力単位]
  FROM [M_FC管理2023] WITH(NOLOCK)
- WHERE [M_FC管理2023].[請求書出力単位] = 0
 ) AS マスタ
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
@@ -222,6 +221,8 @@ SELECT
  ON [M_店舗].[企業CD] = [O_FC請求書2023].[FCｵｰﾅｰ企業CD]
  AND [M_店舗].[店舗CD] = [O_FC請求書2023].[店舗CD]
  WHERE マスタ.[企業CD] = :workComCode
+ AND CASE WHEN [O_FC請求書2023].[請求書番号] IS NULL THEN マスタ.[請求書出力単位]
+ ELSE [O_FC請求書2023].[店舗CD] END = 0
 
 SQL;
         $aspitSession = $this->getAspitSession();
@@ -337,7 +338,7 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[伝票単位計算]
 ,[請求書出力単位]
 )
-SELECT
+SELECT DISTINCT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,マスタ.[企業CD] AS [請求元企業CD]
@@ -381,7 +382,7 @@ SELECT
 ,マスタ.[請求書出力方法]
 ,マスタ.[仕入分消費税計算単位]
 ,0 AS [伝票単位計算]
-,マスタ.[請求書出力単位]
+,1 AS [請求書出力単位]
  FROM (
 SELECT
  [M_FC管理2023].[企業CD]
@@ -403,7 +404,6 @@ ON ([M_FC管理2023].[企業CD] = [M_店舗].[企業CD]
     AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD])
 OR ([M_FC管理2023].[企業CD] = [M_店舗].[FCｻﾞｰ企業CD]
     AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD])
-WHERE [M_FC管理2023].[請求書出力単位] = 1
 ) AS マスタ
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
@@ -416,6 +416,8 @@ WHERE [M_FC管理2023].[請求書出力単位] = 1
  ON [M_店舗].[企業CD] = [O_FC請求書2023].[FCｵｰﾅｰ企業CD]
  AND [M_店舗].[店舗CD] = [O_FC請求書2023].[店舗CD]
  WHERE マスタ.[企業CD] = :workComCode
+ AND CASE WHEN [O_FC請求書2023].[請求書番号] IS NULL THEN マスタ.[請求書出力単位]
+ ELSE [O_FC請求書2023].[店舗CD] END != 0
 
 SQL;
         $aspitSession = $this->getAspitSession();
@@ -1227,7 +1229,7 @@ SELECT
 ,[M_FC管理2023].[合計端数処理]
 ,[M_FC管理2023].[請求消費税端数処理]
 ,[M_FC管理2023].[仕入分消費税計算単位]
-,[M_FC管理2023].[請求書出力単位]
+,[WO_FC請求処理2023].[請求書出力単位]
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  INNER JOIN [O_FC請求書2023] WITH(NOLOCK)
  ON [O_FC請求書2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
