@@ -905,6 +905,7 @@ function asOnClick_loadConfirm() {
 
     //入力検索条件を検証する
     switch (nextMode) {
+        case "showRefer":      //一覧画面（TMF300）→参照画面
         case "confirmDelete":  //参照画面→確認画面(削除)
         case "confirmData":    //完了画面(登録/更新)→参照画面
         case "cancelDelete":   //確認画面(削除)→参照画面

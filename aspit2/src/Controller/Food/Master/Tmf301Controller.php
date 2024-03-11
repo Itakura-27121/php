@@ -170,12 +170,7 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode' => '',
         ];
         $resultCode = -1;
-        $settingList = [
-            'MIN_YEAR' => DateTimeUtility::MIN_YEAR,
-            'MAX_YEAR' => DateTimeUtility::MAX_YEAR,
-            'mode'     => $requestData['mode'],
-            'nextMode' => $requestData['nextMode'],
-        ];
+        $nextMode = $requestData['nextMode'];
         $menuData = [];
         $menuBunruiList_1 = [];
         $menuBunruiList_2 = [];
@@ -210,7 +205,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'menuData', 'menuBunruiList_1', 'menuBunrui_1', 'menuBunruiList_2', 'menuBunrui_2', 'saleChannelList', 'settingList'));
+        $this->set(compact('resultCode', 'menuData', 'menuBunruiList_1', 'menuBunrui_1', 'menuBunruiList_2', 'menuBunrui_2', 'saleChannelList', 'nextMode'));
     }
 
     /**
