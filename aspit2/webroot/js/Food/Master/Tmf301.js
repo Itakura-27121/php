@@ -416,6 +416,7 @@ function asHideMainMessage() {
 
 /**
  * 入力リセット押下時処理。
+ * as_loadEditableの成功時にも呼ばれる。
  */
 function asOnClick_Reset() {
     //フォームコンポーネントの初期化
@@ -559,7 +560,7 @@ function as_loadEditable(vData) {
 function as_loadEditable_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadEditable").val() - 0) {
         case CODE_SUCCESSFUL:
-            //業態・メニュー分類セレクトボックス初期化
+            //業態・メニュー分類セレクトボックス等、編集画面の初期化
             asOnClick_Reset();
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
