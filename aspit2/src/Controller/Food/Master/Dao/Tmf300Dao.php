@@ -141,8 +141,8 @@ SELECT
 ,IsNull([M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門名称], '') AS [メニュー部門名称]
 ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
 ,メニュー.[売価]
-,メニュー.[原価]
-,メニュー.[原価率]
+,CAST(ROUND(メニュー.[原価], 2) AS VARCHAR(MAX)) AS [原価]
+,CAST(ROUND(メニュー.[原価率], 2) AS VARCHAR(MAX)) AS [原価率]
 ,CASE メニュー.[ABC区分]
     WHEN 0 THEN '商品別集計'
     ELSE '単価別集計'
@@ -161,8 +161,8 @@ SELECT
 ,IsNull([M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門名称], '') AS [新メニュー部門名称]
 ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
 ,メニュー.[新売価]
-,メニュー.[新原価]
-,メニュー.[新原価率]
+,CAST(ROUND(メニュー.[新原価], 2) AS VARCHAR(MAX)) AS [新原価]
+,CAST(ROUND(メニュー.[新原価率], 2) AS VARCHAR(MAX)) AS [新原価率]
 ,IsNull(CASE メニュー.[新ABC区分]
             WHEN 0 THEN '商品別集計'
             WHEN 1 THEN '単価別集計'
