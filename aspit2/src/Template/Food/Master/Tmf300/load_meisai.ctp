@@ -74,15 +74,15 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <?php foreach ($groupRow as $row): ?>
                     <tr>
                         <td class="menu-code">
-                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"
-                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['メニューCD']); ?></span>
+                            <span class="link-text" data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
+                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['ﾒﾆｭｰCD']); ?></span>
                         </td>
                         <td class="menu-name">
-                            <span class="link-text" data-menu-cd="<?= h($row['メニューCD']); ?>"
-                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['メニュー名称']); ?></span>
+                            <span class="link-text" data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
+                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['ﾒﾆｭｰ名称']); ?></span>
                         </td>
                         <td class="sale-channel">
-                            <?= h($row['販売チャネルCD']) ?>
+                            <?= h($row['販売ﾁｬﾈﾙCD']) ?>
                         </td>
                         <td class="packing-material-fee">
                             <?= h($row['包材代']) ?>
@@ -94,10 +94,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['予約日']) ?>
                         </td>
                         <td class="menu-bumon-name">
-                            <?= h($row['メニュー部門名称']) ?>
+                            <?= h($row['ﾒﾆｭｰ部門名称']) ?>
                         </td>
                         <td class="hacchu-lead-time">
-                            <?= h($row['発注リードタイム']) ?>
+                            <?= h($row['発注ﾘｰﾄﾞﾀｲﾑ']) ?>
                         </td>
                         <td class="baika">
                             <?= h($row['売価']) ?>
@@ -121,13 +121,13 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['新予約日']) ?>
                         </td>
                         <td class="menu-name-new">
-                            <?= h($row['新メニュー名称']) ?>
+                            <?= h($row['新ﾒﾆｭｰ名称']) ?>
                         </td>
                         <td class="menu-bumon-name-new">
-                            <?= h($row['新メニュー部門名称']) ?>
+                            <?= h($row['新ﾒﾆｭｰ部門名称']) ?>
                         </td>
                         <td class="hacchu-lead-time-new">
-                            <?= h($row['新発注リードタイム']) ?>
+                            <?= h($row['新発注ﾘｰﾄﾞﾀｲﾑ']) ?>
                         </td>
                         <td class="baika-new">
                             <?= h($row['新売価']) ?>

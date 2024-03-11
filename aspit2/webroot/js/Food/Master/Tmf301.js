@@ -772,7 +772,7 @@ function asOnClick_oldCopy() {
     $("#genkaRateNew").val($("#genkaRateOld").val());
     $("#abcKubunNew").val($("#abcKubunOld").val());
     $("#taxKubunNew").val($("#taxKubunOld").val());
-    $("#taxRateKubunNew").val($("input[name='taxRateKubunOld']:checked").val());
+    $("input[name='taxRateKubunNew']").val([$("input[name='taxRateKubunOld']:checked").val()]);
 
 }
 
@@ -903,6 +903,7 @@ function asOnClick_loadConfirm() {
         switch (nextMode) {
             case "confirmDelete":  //参照画面→削除確認画面
             case "confirmData":    //登録更新・削除→登録内容確認
+            case "showRefer":      //削除確認画面→参照画面に戻る
                 break;
             default:
                 if (!afValidate_loadConfirm()) {
