@@ -1356,7 +1356,7 @@ function as_update(vData) {
                     });
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
 
-                    //業態CDとメニューCDのバックアップ
+                    //「登録内容の確認」ボタン押下時用に、登録/更新成功したメニューの情報を保持しておく
                     updatedGyotaiCode = json.gyotaiCode;
                     updatedMenuCode = json.menuCode;
                     break;
