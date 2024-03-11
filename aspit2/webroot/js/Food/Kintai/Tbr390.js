@@ -137,12 +137,12 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_kigyo = aspit.createDummyDeferred();
     }
     //店舗セレクト用
-    const kigyoCodeCriteriaFactory = () => {
+    const tenpoCriteriaFactory = () => {
         const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
         return {"kigyoCode": kigyoCode};
     };
     if ($tenpo.length) {
-        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", kigyoCodeCriteriaFactory, "0", false, [{
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての店舗"
         }]);
@@ -150,7 +150,12 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_tenpo = aspit.createDummyDeferred();
     }
     //部署セレクト用
-    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", kigyoCodeCriteriaFactory, "0", false, [{
+    const bushoCriteriaFactory = () => {
+        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
+        const tenpoKey = $tenpo.val();
+        return {"kigyoCode": kigyoCode, "tenpoPkey": ((tenpoKey) ? tenpoKey.join(",") : "")};
+    };
+    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", bushoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての部署"
     }]);
@@ -161,7 +166,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($tenpo.length) {
         aspit.apiSearch["tenpo"] = new AspitSearchTenpo();
         $(document).on("click", "#tenpoSearchContainer", () => {
-            aspit.openSearchLayer(1, "tenpo", "#tenpo", "pkey", "name", kigyoCodeCriteriaFactory);
+            aspit.openSearchLayer(1, "tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory);
         });
     }
     //従業員検索レイヤ表示
@@ -189,12 +194,17 @@ function afOnloadOnce() { // jshint ignore:line
             aspit.openLoadingWait();
             $("#kigyoName").val($kigyo.find("option:selected").text());
             $("#displayEmployeeName").empty();
-            $.when(dfd_tenpo(), dfd_busho())
+            dfd_tenpo()
+                .then(dfd_busho)
                 .fail(() => {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
         });
+    }
+    if ($tenpo.length) {
+        //店舗セレクトの変更イベント
+        $(document).on("change", "#tenpo", dfd_busho);
     }
     //表示順セレクト変更時、出力単位チェックボックスの活性状態変更
     $(document).on("change", "#sortOrder", (event) => {
@@ -262,7 +272,8 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
-        .then(() => $.when(dfd_tenpo(), dfd_busho()))
+        .then(dfd_tenpo)
+        .then(dfd_busho)
         .fail(() => {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
