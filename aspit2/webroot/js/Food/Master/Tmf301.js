@@ -1004,7 +1004,8 @@ function asOnClick_loadConfirm() {
     }
     let xMergeData;
     switch (nextMode) {
-        case "showRefer":  //TMF300→TMF301（参照画面）
+        case "showRefer":      //TMF300→TMF301（参照画面）
+        case "confirmDelete":  //参照画面→削除確認画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
