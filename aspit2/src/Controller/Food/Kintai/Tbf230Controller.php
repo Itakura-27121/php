@@ -346,8 +346,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         try {
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($request["hidSelectedEmployeeDateTime"] === "" || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
-                if ($request["hidSelectedEmployeeDateTime"] !== "") {
+            if (is_null($request["hidSelectedEmployeeDateTime"]) || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
+                if (!is_null($request["hidSelectedEmployeeDateTime"])) {
                     //[L_タイムレコーダー打刻管理]の更新処理
                     $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
                 }
