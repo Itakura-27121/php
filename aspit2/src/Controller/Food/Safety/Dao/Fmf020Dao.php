@@ -2996,18 +2996,21 @@ SQL;
         $toCriteria = [
             'createDateTime' => $createDateTime,
             'aspitId'        => $this->getAspitID(),
-            'gyoshaCode'     => $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode(),
+            'gyoshaCode'     => $requestData['isUpdate'] ? $requestData['gyoshaCode'] : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()),
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
         ];
         //・FDB情報を登録
         $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
-        //・FDB情報を初期値で登録（直前の登録処理で参照元が存在しない場合の対応）
         if ($count === 0) {
+            //・FDB情報を初期値で登録（直前の登録処理で参照元が存在しない場合の対応）
             $insertValues = $toCriteria + [
                     'moduleKubun' => $requestData['moduleKubun']
                 ];
             $this->insertWorkFdbInfoAsDefaultValue($insertValues, $makerInfo);
+        } else if (!$requestData['isUpdate']) {
+            //・FDB情報を初期値で更新（複写登録時の対応）
+            $this->updateWorkFdbInfoAsDefaultValue($toCriteria['createDateTime']);
         }
 
         //・FDB商品情報登録を登録
@@ -3066,6 +3069,7 @@ INSERT INTO [WM_FDB商品情報_商品基本他] (
 ,[同一JAN存在数]
 ,[単品（個装）入数]
 ,[PB/NB分類コード]
+,[基本情報の更新日]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 ) VALUES (
@@ -3083,6 +3087,7 @@ INSERT INTO [WM_FDB商品情報_商品基本他] (
 ,1
 ,1
 ,:moduleKubun
+,:updateDate
 ,:userId
 ,:updateDateTime
 )
@@ -3099,6 +3104,7 @@ SQL;
         $stmt->bindStrValue('shohinName', $makerInfo['ﾒｰｶｰ略称']);
         $stmt->bindStrValue('shohinKanaName', $makerInfo['ﾒｰｶｰ略称ｶﾅ名称']);
         $stmt->bindStrValue('moduleKubun', $insertValues['moduleKubun']);
+        $stmt->bindStrValue('updateDate', $nowDate);
         $stmt->bindStrValue('userId', $insertValues['userId']);
         $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
         //INSERT実行
@@ -3277,6 +3283,50 @@ SQL;
         $stmt->bindStrValue('userId', $insertValues['userId']);
         $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
         //INSERT実行
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * 初期値でのFDB情報ワーク更新処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkFdbInfoAsDefaultValue(string $createDateTime)
+    {
+        //・WM_FDB商品情報_商品基本他
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報_商品基本他] SET
+ [最新変更日付] = NULL
+,[新規登録日付] = NULL
+,[確認ﾕｰｻﾞID] = NULL
+,[最新確認日付] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //INSERT実行
+        $stmt->executeSql();
+
+        //・WM_FDBITF情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBITF情報] SET
+ [最新変更日付] = NULL
+,[新規登録日付] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
         $stmt->executeSql();
     }
 
@@ -3647,7 +3697,7 @@ SQL;
         $criteria = [
             'createDateTime' => $requestData['createDateTime'],
             'aspitId'        => $this->getAspitID(),
-            'gyoshaCode'     => $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode(),
+            'gyoshaCode'     => $requestData['isUpdate'] ? $requestData['gyoshaCode'] : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()),
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
             'isPreDelete'    => !$this->notEmpty($requestData['masterKeyCode']), //次へ押下時は事前削除
         ];
@@ -4970,7 +5020,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('gyoshaCode', $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode());
+        $stmt->bindIntValue('gyoshaCode', $requestData['isUpdate'] ? $requestData['gyoshaCode'] : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()));
         $stmt->bindStrValue('makerCode', $requestData['fdbInput_0_0_2']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['fdbInput_0_0_3']);
         $stmt->bindStrValue('commonShohinCode', $requestData['fdbInput_0_0_4']);
