@@ -50,12 +50,13 @@ use Cake\Http\Response;
  * @version  Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  * @version  Rev 23.12.26 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
+ * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.12.28';
+    const REVISION = '24.3.11';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -345,10 +346,11 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         try {
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
-                //[L_タイムレコーダー打刻管理]の更新処理
-                $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
-
+            if ($request["hidSelectedEmployeeDateTime"] === "" || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
+                if ($request["hidSelectedEmployeeDateTime"] !== "") {
+                    //[L_タイムレコーダー打刻管理]の更新処理
+                    $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
+                }
                 //サーバー時間取得
                 $now = date_create()->format("Y/m/d H:i:s");
                 $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
@@ -804,7 +806,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             . $existsBusho . ', '
             . $request['hidBushoCode'] . ', '
             . $request['hidChangeBushoCode'] . ', '
-            . $displayData["bushoCode"]); 
+            . $displayData["bushoCode"]);
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
