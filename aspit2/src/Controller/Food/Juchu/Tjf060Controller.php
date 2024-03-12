@@ -378,9 +378,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             $this->addJsNumberParameter('DEFAULT_BUMON_CODE', $headerData['部門CD']);
             $this->addJsNumberParameter('DEFAULT_KAMOKU_CODE', $headerData['科目CD']);
             $this->addJsNumberParameter('DEFAULT_SHIIRESAKI_DELIVERY_PATTERN_CODE', $headerData['配送ﾊﾟﾀｰﾝCD']);
-            if ($existHacchuGroup) {
-                $this->addJsNumberParameter('DEFAULT_EIGYOSHO_CODE', $headerData['仕入先営業所CD']);
-            }
+            $this->addJsNumberParameter('DEFAULT_EIGYOSHO_CODE', $headerData['仕入先営業所CD']);
             if ($this->isChoai()) {
                 $this->addJsNumberParameter('DEFAULT_JUCHU_SHIIRESAKI_CODE', $headerData['仕入先CD']);
                 $this->addJsNumberParameter('DEFAULT_JUCHU_EIGYOSHO_CODE', $headerData['仕入先営業所CD']);

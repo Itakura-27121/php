@@ -475,7 +475,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => DenpyoShubetsu::NORMAL, 'disabled' => !$isTohoTradeKigyo]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isTohoTradeKigyo]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($colspanDenpyoType === '3'): ?>
@@ -1277,6 +1277,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 <input type="hidden" name="oldTaxRateFlag" value="">
 <input type="hidden" name="tempMotoProgramId" value="<?= h($requestMode->tempMotoProgramId()); ?>">
 <input type="hidden" name="eigyoshoCode" value="-1">
+<input type="hidden" name="denpyoType" value="<?= DenpyoShubetsu::NORMAL; ?>">
+<input type="hidden" name="directDelivery" value="">
 <input type="hidden" name="juchuShiiresakiCode" value="0">
 <input type="hidden" name="juchuEigyoshoCode" value="-1">
 <input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
