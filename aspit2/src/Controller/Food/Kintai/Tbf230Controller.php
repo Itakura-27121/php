@@ -346,8 +346,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         try {
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if (is_null($request["hidSelectedEmployeeDateTime"]) || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
-                if (!is_null($request["hidSelectedEmployeeDateTime"])) {
+            if ($request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"]) || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
+                if ($request["hidSelectedEmployeeDateTime"] !== "" && !is_null($request["hidSelectedEmployeeDateTime"])) {
                     //[L_タイムレコーダー打刻管理]の更新処理
                     $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
                 }
@@ -721,7 +721,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             //選択した従業員情報の登録
             $dao->insertEmployeeTimeRecorder($request["hidKigyoCode"], $realEmployeeCode, $request['hidSeverNowTime']);
             //従業員選択時のシステム日時を保持
-            $selectedEmployeeDateTime = $request['hidSeverNowTime'];
+            //$selectedEmployeeDateTime = $request['hidSeverNowTime'];
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["isError"] = "1";
@@ -802,11 +802,11 @@ class Tbf230Controller extends BaseAspitKintaiController
             );
 
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
-            . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
-            . $existsBusho . ', '
-            . $request['hidBushoCode'] . ', '
-            . $request['hidChangeBushoCode'] . ', '
-            . $displayData["bushoCode"]);
+                . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
+                . $existsBusho . ', '
+                . $request['hidBushoCode'] . ', '
+                . $request['hidChangeBushoCode'] . ', '
+                . $displayData["bushoCode"]);
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
