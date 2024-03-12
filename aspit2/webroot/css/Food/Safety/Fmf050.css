@@ -110,9 +110,24 @@
     width: 100px;
 }
 
+.criteria-group-header {
+    cursor: pointer;
+}
+
+.criteria-group-header div {
+    position: relative;
+}
+
+.criteria-group-header div .image-button {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+}
+
 .nameLabel {
     display: inline-block;
-    width: 120px;
+    width: 150px;
+    cursor: pointer;
 }
 
 #divRequiredItemSelect {
