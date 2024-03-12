@@ -53,11 +53,12 @@ use Exception;
  * @version  Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version  Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
+ * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '23.9.29';
+    const REVISION = '24.3.12';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
