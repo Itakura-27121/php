@@ -181,6 +181,20 @@ class Tmf670Controller extends BaseAspitMasterController
     }
 
     /**
+     * アップロードフォーム。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf670/uploadForm で呼ばれる。
+     */
+    public function uploadForm()
+    {
+        $this->logger->operation('アップロードフォーム');
+        //・iFrame専用の共通初期化処理を実施
+        $this->initializeForIFrame();
+        //・画面固有View変数の初期化
+        $this->set('fcmode', $this->getFCMode());
+    }
+
+    /**
      * 履歴レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmf670/loadHistoryLayer で呼ばれる。

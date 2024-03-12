@@ -17,10 +17,12 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
+ * @var array         $searchFormData
  * @version Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106） by 吉田
  */
+
+$URL_UPLOAD_FORM = $this->Url->build(['controller' => 'tmf670', 'action' => 'uploadForm']);
 ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -47,48 +49,10 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
-<!--抽出条件コンテンツ-->
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'name' => 'searchForm', 'enctype' => 'multipart/form-data', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
-</div>
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                送信ファイル
-            </td>
-            <td>
-                <input type="file" id="uploadFile" name="uploadFile" alt="参照" class="width-full">
-            </td>
-        </tr>
-    </table>
-</div>
-<?= $this->AspitFood->hidden('fcmode', ['val' => h($fcmode)]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf610Form', 'type' => 'post', 'url' => '/food/master/tmf610' . ($isPopup ? '?popup=1' : '')]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf611Form', 'type' => 'post', 'url' => '/food/master/tmf610?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf321Form', 'type' => 'post', 'url' => '/food/kintai/tbf320?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
-<?= $this->AspitFood->formEnd(); ?>
+<iframe id="iframeUpload" name="iframeUpload" src="<?= $URL_UPLOAD_FORM ?>" class="width-full"></iframe>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
-<div id="requestAdditionFlexContainer" class="flexbox-space-between">
-    <div id="requestAdditionFlexLeft"></div>
-    <div id="actionUpload" class="request-action-button text-button">
-        送信
-    </div>
-    <div id="requestAdditionFlexRight"></div>
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
@@ -100,3 +64,18 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf610Form', 'type' => 'post', 'url' => '/food/master/tmf610' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf611Form', 'type' => 'post', 'url' => '/food/master/tmf610?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf321Form', 'type' => 'post', 'url' => '/food/kintai/tbf320?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>

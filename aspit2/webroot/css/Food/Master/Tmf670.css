@@ -47,6 +47,35 @@
     margin: 10px;
 }
 
+#iframeUpload {
+    height: 200px;
+}
+
+/*endregion*/
+
+
+/*region uploadForm用 */
+#iframeUploadBody {
+    background-color: white;
+    overflow: hidden;
+}
+
+#detailTable_uploadForm {
+    box-shadow: none;
+    margin: 30px 0 10px;
+}
+
+#detailTable_uploadForm .criteria-cell-label {
+    width: 80px;
+    min-width: 80px;
+}
+
+#actionUploadFile {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
 /*endregion*/
 
 /*region loadHistoryLayer用 */
