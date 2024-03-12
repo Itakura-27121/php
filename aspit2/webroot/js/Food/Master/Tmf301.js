@@ -859,7 +859,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
             switch (json.status) {
                 case "100":
                     //レシピ原価・原価率を画面表示
-                    if (json.recipeGenkaOld > "") {
+                    if (json.recipeGenkaOld > "0") {
                         $("#recipeGenkaReflectOld").removeClass("display-none");
                         //レシピ原価を画面に表示
                         $("#recipeGenkaOld").text(json.recipeGenkaOld);
@@ -867,7 +867,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                         //レシピ原価率を計算し画面に表示
                         recalculateTanka(true, false, json.recipeGenkaOld);
                     }
-                    if (json.recipeGenkaNew > "") {
+                    if (json.recipeGenkaNew > "0") {
                         //M_メニュー新情報にデータがあるか確認
                         if (recipeFlg) {
                             $("#recipeGenkaReflectNew").removeClass("display-none");
