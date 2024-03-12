@@ -117,6 +117,7 @@ class Tmf301Dao extends BaseAspitFoodDao
             case 'showRefer':
             case 'showUpdate':
             case 'showCopy':
+            case 'cancelDelete':
                 $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
                 break;
             default:
@@ -1344,7 +1345,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
