@@ -1344,7 +1344,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
