@@ -503,6 +503,7 @@ class Tmf301Controller extends BaseAspitMasterController
         $menuCode = $requestData['menuCode'];
         $recipeGenkaOld = '';
         $recipeGenkaNew = '';
+        $status = '';
         $dao = new Tmf301Dao($this);
 
         //バッチ
