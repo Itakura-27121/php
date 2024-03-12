@@ -258,14 +258,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //最終確認日付（終了日）（抽出条件コンテンツ・カレンダー）
                 lastConfirmDateTo.openCalendar();
                 break;
-            case "allergen_on":
-                //アレルゲン情報タブ表示制御（閉じる）
-                asDisplayTabControl(true, "allergen");
-                break;
-            case "allergen_off":
-                //アレルゲン情報タブ表示制御（開く）
-                asDisplayTabControl(false ,"allergen");
-                break;
             case "selectAll_allergen":
                 //アレルゲン情報全選択
                 $allergenCheckBox.prop("checked", true);
@@ -273,14 +265,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "removeAll_allergen":
                 //アレルゲン情報全選択解除
                 $allergenCheckBox.prop("checked", false);
-                break;
-            case "nutrition_on":
-                //計算用栄養成分タブ表示制御（閉じる）
-                asDisplayTabControl(true, "nutrition");
-                break;
-            case "nutrition_off":
-                //計算用栄養成分タブ表示制御（開く）
-                asDisplayTabControl(false, "nutrition");
                 break;
             case "selectAll_nutrition":
                 //栄養成分全選択
@@ -613,6 +597,21 @@ function afOnloadOnce() { // jshint ignore:line
             case "noSelectConfirmDate_to":
                 asClearDateBaseDate("lastConfirmDateTo", "最終確認日付（終了日）");
                 break;
+        }
+    });
+
+    //カテゴリ開閉
+    $(document).on("click", ".criteria-group-header", function () {
+        const xValue = $(this).find("div").attr("id").replace("_header", "");
+        const $selector = $("#" + xValue + "_on");
+        if ($selector.hasClass("display-none")) {
+            $selector.removeClass("display-none");
+            $("#" + xValue + "_off").addClass("display-none");
+            $("." + xValue + "Contents").removeClass("display-none");
+        } else {
+            $selector.addClass("display-none");
+            $("#" + xValue + "_off").removeClass("display-none");
+            $("." + xValue + "Contents").addClass("display-none");
         }
     });
 
@@ -988,22 +987,6 @@ function asClearDateBaseDate(vPrefix, vName) {
     $("#" + vPrefix + "_D").val("");
     const $obj = aspit.getDateObj(vPrefix, vName);
     $obj.setWeekName();
-}
-
-/**
- * アレルゲン情報タブの表示制御
- *
- */
-function asDisplayTabControl(vFlg, vMode) {
-    if (vFlg) {
-        $("#" + vMode + "_on").addClass("display-none");
-        $("#" + vMode + "_off").removeClass("display-none");
-        $("." + vMode + "Contents").addClass("display-none");
-    } else {
-        $("#" + vMode + "_off").addClass("display-none");
-        $("#" + vMode + "_on").removeClass("display-none");
-        $("." + vMode + "Contents").removeClass("display-none");
-    }
 }
 
 /**
