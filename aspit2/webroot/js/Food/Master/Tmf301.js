@@ -121,11 +121,11 @@ function afOnloadOnce() { // jshint ignore:line
                 //次へ（コマンドリスト）
                 switch (nextMode) {
                     case "showUpdate":
-                    case "backToCopy":
+                    case "backToUpdate":
                         nextMode = "confirmUpdate";
                         break;
                     case "showCopy":
-                    case "backToUpdate":
+                    case "backToCopy":
                         nextMode = "confirmCopy";
                         break;
                     case "showInsert":

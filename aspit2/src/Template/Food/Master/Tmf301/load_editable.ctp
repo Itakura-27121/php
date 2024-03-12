@@ -45,10 +45,10 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <?php if (in_array($nextMode, ['showUpdate', 'backToUpdate'])): ?>
-                            <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select']) ?>
-                        <?php else: ?>
                             <?= $menuData['gyotaiName'] ?>
                             <?= $this->AspitFood->hidden('gyotaiCode', ['val' => $menuData['gyotaiCode']]) ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select']) ?>
                         <?php endif ?>
                     </div>
                 </td>
@@ -61,11 +61,11 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <?php if (in_array($nextMode, ['showUpdate', 'backToUpdate'])): ?>
-                            <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['menuCode']]); ?>
-                            <span class="form-input-validation">（半角14文字以内）</span>
-                        <?php else: ?>
                             <?= $menuData['menuCode'] ?>
                             <?= $this->AspitFood->hidden('menuCode', ['val' => $menuData['menuCode']]) ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['menuCode']]); ?>
+                            <span class="form-input-validation">（半角14文字以内）</span>
                         <?php endif; ?>
                     </div>
                 </td>
