@@ -4530,6 +4530,55 @@ SQL;
     }
 
     /**
+     * [B_勤怠実績F]レコード取得処理。(再計算対象ﾌﾗｸﾞ取得用)
+     *
+     * @param string $kigyoCode  [B_勤怠実績F].[企業CD]
+     * @param string $tenpoCode  [B_勤怠実績F].[店舗CD]
+     * @param string $checkKubun 確認区分
+     * @param string $nengappiF  検索開始日
+     * @param string $nengappiT  検索終了日
+     * @return string
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectKintaiResultDataForReCalculationFlg(string $kigyoCode, string $tenpoCode, string $checkKubun, string $nengappiF, string $nengappiT): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CASE WHEN ISNULL(SUM([B_勤怠実績F].再計算対象ﾌﾗｸﾞ), 0) > 0
+    THEN 1
+    ELSE 0
+    END
+FROM [B_勤怠実績F] WITH (NOLOCK)
+INNER JOIN [M_社員] WITH(NOLOCK)
+ON [B_勤怠実績F].企業CD = [M_社員].企業CD
+AND [B_勤怠実績F].社員CD = [M_社員].社員CD
+WHERE [B_勤怠実績F].企業CD = :kigyoCode
+    AND [B_勤怠実績F].店舗CD = :tenpoCode
+    AND [B_勤怠実績F].年月日 >= :nengappiF
+    AND [B_勤怠実績F].年月日 <= :nengappiT
+SQL;
+        switch ($checkKubun) {
+            case '1':
+                //社員
+                $sql .= ' AND [M_社員].社員区分 = 0';
+                break;
+            case '2':
+                //PA
+                $sql .= ' AND [M_社員].社員区分 IN (1, 2)';
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('nengappiF', $nengappiF);
+        $stmt->bindStrValue('nengappiT', $nengappiT);
+
+        return $stmt->selectFirstData();
+    }
+
+    /**
      * [B_勤怠実績確認F]登録処理。
      *
      * @param string $kigyoCode     企業CD

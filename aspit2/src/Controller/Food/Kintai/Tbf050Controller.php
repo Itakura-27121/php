@@ -1505,15 +1505,23 @@ class Tbf050Controller extends BaseAspitKintaiController
             switch ($checkKubun) {
                 case '0': //確認
                     $result = $dao->selectKintaiResultErrorExist($kigyoCode, $tenpoCode, $checkKubun, $getsudoDate['from'], $getsudoDate['to']);
+                    //[B_勤怠実績F].[再計算対象ﾌﾗｸﾞ]取得
+                    $reCalculation = $dao->selectKintaiResultDataForReCalculationFlg($kigyoCode, $tenpoCode, $checkKubun, $getsudoDate['from'], $getsudoDate['to']);
                     if (!$result) {
                         $result = $dao->selectKintaiResultErrorExist($kigyoCode, $tenpoCode, $checkKubun, $getsudoDatePa['from'], $getsudoDatePa['to']);
+                        //[B_勤怠実績F].[再計算対象ﾌﾗｸﾞ]取得
+                        $reCalculation = $dao->selectKintaiResultDataForReCalculationFlg($kigyoCode, $tenpoCode, $checkKubun, $getsudoDatePa['from'], $getsudoDatePa['to']);
                     }
                     break;
                 case '1': //社員確認
                     $result = $dao->selectKintaiResultErrorExist($kigyoCode, $tenpoCode, $checkKubun, $getsudoDate['from'], $getsudoDate['to']);
+                    //[B_勤怠実績F].[再計算対象ﾌﾗｸﾞ]取得
+                    $reCalculation = $dao->selectKintaiResultDataForReCalculationFlg($kigyoCode, $tenpoCode, $checkKubun, $getsudoDate['from'], $getsudoDate['to']);
                     break;
                 case '2': //PA確認
                     $result = $dao->selectKintaiResultErrorExist($kigyoCode, $tenpoCode, $checkKubun, $getsudoDatePa['from'], $getsudoDatePa['to']);
+                    //[B_勤怠実績F].[再計算対象ﾌﾗｸﾞ]取得
+                    $reCalculation = $dao->selectKintaiResultDataForReCalculationFlg($kigyoCode, $tenpoCode, $checkKubun, $getsudoDatePa['from'], $getsudoDatePa['to']);
                     break;
             }
             if ($result) {
@@ -1533,7 +1541,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'errorExist', 'kintaiCheckErrFlg'));
+        $this->set(compact('resultCode', 'resultMessage', 'errorExist', 'kintaiCheckErrFlg', 'reCalculation'));
     }
 
     /**
