@@ -3094,6 +3094,7 @@ function as_updateRecord(vData) {
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
                     //・次回の取得データを登録したキーにする
+                    $(inputForm.gyoshaCode).val(json.primaryKeys["gyoshaCode"]);
                     $(inputForm.makerCode).val(json.primaryKeys["makerCode"]);
                     $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
                     $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
