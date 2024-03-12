@@ -10,13 +10,15 @@ namespace App\Controller\Food\Master;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnexpectedException;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\master\Dao\Tmf670Dao;
-use Cake\Core\Configure;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -68,7 +70,7 @@ class Tmf670Controller extends BaseAspitMasterController
      * @return Response|null
      * @throws AspitException DBエラー発生時
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         //・DB接続（勤怠DB接続）
         $this->connectDatabase(ConnectionNo::KINTAI);
@@ -85,99 +87,30 @@ class Tmf670Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        if (!$_FILES) {
-            //【画面ロード時】
-            $this->logger->operation('「従業員アップロード」画面初期表示');
-            $this->logger->debug('Tmf670Controller->index：アップロード画面');
-        }
+        $this->logger->operation('「従業員アップロード」画面初期表示');
+        $this->logger->debug('Tmf670Controller->index：アップロード画面');
+
         //・業務基盤コントローラーの初期表示用処理を呼ぶ
         //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
         parent::initializeForIndexPage(13063, 0);
 
         //・変数初期化処理
         $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-        $searchFormData = [
-            'uploadFlg'     => '0',
-            'uploadMessage' => '',
-        ];
         $dao = new Tmf670Dao($this);
 
-        if ($_FILES) {
-            //【送信ボタン押下時(ファイルアップロード)】
-            $this->logger->operation('アップロード処理');
-            $this->logger->debug('Tmf670Controller->index：アップロード処理：' . var_export($this->request->getData(), TRUE));
-
-            //・変数初期化処理
-            $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
-
-            try {
-                //アップロードフォルダ作成
-                $uploadFolder = self::getUploadFolderPath();
-                if (!file_exists($uploadFolder)) {
-                    mkdir($uploadFolder);
-                }
-
-                //一時ファイルをアップロードフォルダに移動
-                $uploadFilePath = $uploadFolder . self::UPLOAD_FILE_NAME;
-                move_uploaded_file($_FILES['uploadFile']['tmp_name'], $uploadFilePath);
-
-                //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録
-                $this->logger->debug('Tmf670Controller->index：[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録');
-                $shoriId = $dao->insertUploadLogForEmployee($createDateTime, $uploadFilePath);
-
-                //バッチ起動
-                $command = Configure::read('Aspit.path.batch.dotNet') . '\TMP671\TMP671.exe ' . $shoriId;
-                $result = $this->requestBatchCommand($command);
-
-                $resultCode = $result['resultCode'];
-                $resultMessage = $result['resultMessage'];
-
-                if ($resultCode === 0) {
-                    $resultMessage = '正常に送信されました。<br>';
-                    $resultMessage .= '<div class="line-space">';
-                    $resultMessage .= '所属区分、または人件費項目(交通費区分含む)、単価項目を変更された場合は<br>';
-                    $resultMessage .= '変更前に人件費に関わるメニューにて更新処理を行っている場合など、<br>';
-                    $resultMessage .= '計算結果が異なってくる場合がありますので、<br>';
-                    $resultMessage .= '必要に応じて「違算人件費チェック/再計算」で再計算処理を行ってください。<br>';
-                    $resultMessage .= '<div class="line-space">';
-                    $resultMessage .= '<div class="flexbox-space-between">';
-                    $resultMessage .= '<div class="flexbox-flex-start"></div>';
-                    $resultMessage .= '<div class="flexbox-center">';
-                    $resultMessage .= '<div id="actionMoveToTbf320" class="reset-criteria-button text-button">';
-                    $resultMessage .= '違算人件費チェック/再計算へ';
-                    $resultMessage .= '</div>';
-                    $resultMessage .= '</div>';
-                    $resultMessage .= '<div class="flexbox-flex-end"></div>';
-                    $resultMessage .= '</div>';
-                }
-            } catch (AspitException $e) {
-                $resultMessage = $e->getMessage();
-                $this->logger->error('Tmf670Controller->index：アップロード失敗：' . strval($e));
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $resultMessage);
-                return;
-            }
-
-            $searchFormData['uploadFlg'] = '1';
-            $searchFormData['uploadMessage'] = $resultMessage;
-        } else {
-            //[M_勤怠基本]データ取得
-            $this->logger->debug('Tmf670Controller->index：[M_勤怠基本]データ取得');
-            $kintaiBase = $dao->selectExistKintaiMaster($this->getWorkComCode());
-            if (!$kintaiBase) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
-                return;
-            }
+        //[M_勤怠基本]データ取得
+        $this->logger->debug('Tmf670Controller->index：[M_勤怠基本]データ取得');
+        $kintaiBase = $dao->selectExistKintaiMaster($this->getWorkComCode());
+        if (!$kintaiBase) {
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
+            return;
         }
 
         //・画面JavaScriptの変数初期化用配列への追加
+        $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tmf670', 'uploadForm');
+        $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmf670', 'waitUpload');
         $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmf670', 'loadHistoryLayer');
-        $this->addJsStringParameter('UPLOAD_FLG', $searchFormData['uploadFlg']);
-        $this->addJsStringParameter('UPLOAD_MESSAGE', $searchFormData['uploadMessage']);
-
-        //・画面固有View変数の初期化
-        $this->set(compact('searchFormData'));
     }
 
     /**
@@ -192,6 +125,165 @@ class Tmf670Controller extends BaseAspitMasterController
         $this->initializeForIFrame();
         //・画面固有View変数の初期化
         $this->set('fcmode', $this->getFCMode());
+    }
+
+    /**
+     * ファイルアップロード処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf670/uploadFile で呼ばれる。
+     */
+    public function uploadFile()
+    {
+        $this->logger->operation('ファイルアップロード処理');
+        $this->logger->debug('Tmf670Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dataType = $requestData['dataType'];
+        $dao = new Tmf670Dao($this);
+        $shoriId = '';
+        $batchId = '';
+
+        try {
+            //・トランザクション処理
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $dataType) {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
+                $fileName = '';
+                //・アップロードフォルダパスを準備
+                $uploadFolder = self::getUploadFolderPath();
+                if (!file_exists($uploadFolder)) {
+                    mkdir($uploadFolder, 0777, TRUE);
+                }
+                $uploadFile = $requestData['uploadFile'];
+                switch ($dataType) {
+                    case 1: //従業員マスタ
+                        $uploadFilePath = $uploadFolder . self::UPLOAD_FILE_NAME;
+                        break;
+                    case 2: //有休情報
+                        $fileName = $uploadFile['name'];
+                        if ($uploadFile['size'] === 0) {
+                            throw new AspitUnexpectedException();
+                        }
+                        $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
+                        break;
+                    default:
+                        throw new AspitArgumentException($dataType);
+                }
+
+                //・一時ファイルをアップロードフォルダへ移動する
+                move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
+
+                switch ($dataType) {
+                    case 1: //従業員マスタ
+                        //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録
+                        $this->logger->debug('Tmf670Controller->index：[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録');
+                        return $dao->insertUploadLogForEmployee($createDateTime, $uploadFilePath);
+                    case 2: //有休情報
+                        //・アップロードログテーブルに保存 //TODO テーブルを変える
+                        return $dao->insertUploadLog($fileName, $uploadFilePath);
+                    default:
+                        throw new AspitArgumentException($dataType);
+                }
+
+            }, $dao->getConnectionNo());
+            //バッチ起動
+            switch ($dataType) {
+                case 1: //従業員マスタ
+                    //・従業員アップロードバッチを起動： TMP671/TMP671.exe 処理ID
+                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe ' . $shoriId;
+                    $result = $this->requestBatchCommand($command);
+                    $resultCode = $result['resultCode'];
+                    $resultMessage = $result['resultMessage'];
+                    break;
+                case 2: //有休情報
+                    //・ダミーバッチを起動： Dummy/Dummy.exe 処理ID //TODO ダミーでなくする
+                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'Dummy' . DS . 'Dummy.exe ' . $shoriId;
+                    $this->logger->debug('Tmf670Controller->uploadFile：バッチ起動：' . $command);
+                    $result = $this->requestBatchCommand($command);
+                    if ($result['batchId'] === '') {
+                        $this->logger->debug('Tmf670Controller->uploadFile：バッチ起動エラー');
+                        $resultCode = $result['resultCode'];
+                        $resultMessage = $result['resultMessage'];
+                    } else {
+                        $batchId = $result['batchId'];
+                        $resultCode = CODE_SUCCESSFUL;
+                        $resultMessage = '';
+                    }
+                    if ($resultCode !== CODE_SUCCESSFUL) {
+                        //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
+                        $dao->updateUploadLogStatusFailed($shoriId);
+                    }
+                    break;
+                default:
+                    throw new AspitArgumentException($dataType);
+            }
+        } catch (AspitArgumentException $e) {
+            $resultCode = CODE_INVALID_ARGUMENT;
+            $resultMessage = $this->getMessage(CODE_INVALID_ARGUMENT);
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf670Controller->uploadFile：ファイルアップロード処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・iFrame専用の共通初期化処理を実施
+        parent::initializeForIFrame();
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'dataType'));
+    }
+
+    /**
+     * アップロード待ち合わせ処理。
+     *
+     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf670/waitUpload で呼ばれる。
+     */
+    public function waitUpload()
+    {
+        $this->logger->operation('アップロード待ち合わせ処理');
+        $this->logger->debug('Tmf670Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'batchId' => '',
+            'shoriId' => '',
+        ];
+        $dao = new Tmf670Dao($this);
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得　//TODO テーブル見直し
+                    $status = $dao->selectUploadLogStatus($shoriId);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・アップロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新　//TODO テーブル見直し
+                    $dao->updateUploadLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf670Controller->waitUpload：アップロード待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
     /**

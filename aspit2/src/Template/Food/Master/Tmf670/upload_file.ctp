@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @var string        $batchId
  * @var string        $shoriId
+ * @var string        $dataType
  * @version Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -57,10 +58,27 @@ use App\View\AspitFoodView;
         <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
     </div>
 <?php endif; ?>
+<?php if ($dataType === '1' && $resultCode === CODE_SUCCESSFUL): ?>
+    正常に送信されました。<br>
+    <div class="line-space">
+        所属区分、または人件費項目(交通費区分含む)、単価項目を変更された場合は<br>
+        変更前に人件費に関わるメニューにて更新処理を行っている場合など、<br>
+        計算結果が異なってくる場合がありますので、<br>
+        必要に応じて「違算人件費チェック/再計算」で再計算処理を行ってください。<br>
+        <div class="line-space">
+            <div class="flexbox-center">
+                <div id="actionMoveToTbf320" class="reset-criteria-button text-button">
+                    違算人件費チェック/再計算へ
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
 <input type="hidden" id="uploadMode" value="uploadFile">
 <?= $this->AspitFood->hidden("resultCode", ["value" => $resultCode]) ?>
 <?= $this->AspitFood->hidden("uploadBatchId", ["value" => $batchId]) ?>
 <?= $this->AspitFood->hidden("uploadShoriId", ["value" => $shoriId]) ?>
+<?= $this->AspitFood->hidden("dataType", ["value" => $dataType]) ?>
 
 </body>
 </html>

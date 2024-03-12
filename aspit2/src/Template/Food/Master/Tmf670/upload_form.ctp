@@ -81,7 +81,7 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 <?= $this->AspitFood->hidden('fcmode', ['val' => h($fcmode)]); ?>
 
 <div class="flexbox-center">
-    <div id="actionUpload" class="request-action-button text-button">
+    <div id="actionUploadFile" class="request-action-button text-button">
         送信
     </div>
 </div>

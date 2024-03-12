@@ -16,13 +16,9 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * ・コントローラーで設定したView変数
- * @var array         $searchFormData
  * @version Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106） by 吉田
  */
-
-$URL_UPLOAD_FORM = $this->Url->build(['controller' => 'tmf670', 'action' => 'uploadForm']);
 ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -49,7 +45,7 @@ $URL_UPLOAD_FORM = $this->Url->build(['controller' => 'tmf670', 'action' => 'upl
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
-<iframe id="iframeUpload" name="iframeUpload" src="<?= $URL_UPLOAD_FORM ?>" class="width-full"></iframe>
+<iframe id="iframeUpload" name="iframeUpload" class="width-full"></iframe>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
