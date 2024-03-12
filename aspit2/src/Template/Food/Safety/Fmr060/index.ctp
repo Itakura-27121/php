@@ -279,7 +279,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-group-header" colspan="4">
-                <div id="allergen_header" class="criteria-group-header flexbox-space-between">
+                <div id="allergen_header">
                     <label>≪アレルゲン情報の絞込条件≫</label>
                     <span id="toggleIcons_allergen" class="image-button"><?= $this->AspitFood->toggleIcons('allergen'); ?></span>
                 </div>
@@ -292,8 +292,10 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <?= $this->AspitFood->select('allergenSelect', $settingList['allergenKubunList'],
                     ['multiple' => false, 'val' => h($searchFormData['allergenSelect']), 'class' => 'selectList']) ?>
-                <?= $this->AspitFood->checkbox('allergenIncluded', ['disabled' => true]); ?>
-                アレルゲンコンタミ注意喚起を含む
+                <label>
+                    <?= $this->AspitFood->checkbox('allergenIncluded', ['disabled' => true]); ?>
+                    アレルゲンコンタミ注意喚起を含む
+                </label>
             </td>
         </tr>
         <tr>
@@ -303,9 +305,10 @@ use App\View\AspitFoodView;
                 <?php $count = 0;?>
                 <?php foreach ($settingList['allergenList'] as $name):?>
                     <?php if ($count % 5 === 0):?><br><?php endif;?>
-                    <?= $this->AspitFood->checkbox('allergenName[]'
-                        ,['class' => 'allergenCheckBox', 'value' => $name]); ?>
-                    <label class="nameLabel"><?= h($name)?></label>
+                    <label class="nameLabel">
+                        <?= $this->AspitFood->checkbox('allergenName[]', ['class' => 'allergenCheckBox', 'value' => $name]); ?>
+                        <?= h($name);?>
+                    </label>
                     <?php $count++; ?>
                 <?php endforeach; ?>
             </td>

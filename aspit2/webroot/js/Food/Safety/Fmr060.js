@@ -88,14 +88,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //基準日（抽出条件コンテンツ・カレンダー）
                 baseDate.openCalendar();
                 break;
-            case "allergen_on":
-                //アレルゲン情報タブ表示制御（閉じる）
-                asDisplayTabControl(true);
-                break;
-            case "allergen_off":
-                //アレルゲン情報タブ表示制御（開く）
-                asDisplayTabControl(false);
-                break;
             case "selectAll_allergen":
                 //アレルゲン情報全選択
                 $allergenCheckBox.prop("checked", true);
@@ -206,6 +198,22 @@ function afOnloadOnce() { // jshint ignore:line
     //メーカー名およびJICFSカテゴリの削除ボタン押下時処理
     $(document).on("click", "div.sf-maker-name-area div.delete, div.sf-jicfs-area div.delete", (event) => {
         $(event.target).parent().remove();
+    });
+
+    //カテゴリ開閉
+    $(document).on("click", ".criteria-group-header", function () {
+        const $allergenOn = $("#allergen_on");
+        const $allergenOff = $("#allergen_off");
+        const $allergenContents = $(".allergenContents");
+        if ($allergenOn.hasClass("display-none")) {
+            $allergenOn.removeClass("display-none");
+            $allergenOff.addClass("display-none");
+            $allergenContents.removeClass("display-none");
+        } else {
+            $allergenOn.addClass("display-none");
+            $allergenOff.removeClass("display-none");
+            $allergenContents.addClass("display-none");
+        }
     });
 
     //「アレルゲンコンタミを含む」チェックボックスの表示制御
@@ -386,22 +394,6 @@ function asChangeMenuCodeMethod() {
             $menuCodeListArea.hide();
             $menuCodeRangeArea.show();
             break;
-    }
-}
-
-/**
- * アレルゲン情報タブの表示制御
- *
- */
-function asDisplayTabControl(vFlg) {
-    if (vFlg) {
-        $("#allergen_on").addClass("display-none");
-        $("#allergen_off").removeClass("display-none");
-        $(".allergenContents").addClass("display-none");
-    } else {
-        $("#allergen_off").addClass("display-none");
-        $("#allergen_on").removeClass("display-none");
-        $(".allergenContents").removeClass("display-none");
     }
 }
 
