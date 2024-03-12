@@ -22,7 +22,6 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @version  Rev 21.12.9 【保守対応】 No.311 タイムレコーダー B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 キー違反対応(help-7219) by tamura
  * @version  Rev 22.11.8 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
- * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
  */
 class Tbf230Dao extends TimeRecorderDao
 {
