@@ -274,6 +274,9 @@ function asInitialize(vResetFlg) {
     dfd_kigyo()
         .then(dfd_tenpo)
         .then(dfd_busho)
+        .then(() => {
+            $("#kigyoName").val($("#kigyo").find("option:selected").text());
+        })
         .fail(() => {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })

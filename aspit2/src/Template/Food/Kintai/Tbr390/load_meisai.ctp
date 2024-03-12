@@ -46,7 +46,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                 <tr>
                     <td>対象年度：</td>
                     <td><?= h($requestData['nendo']) ?>年度</td>
-                    <?php if ($requestData['fcMode'] === FcMode::FC_SEE): ?>
+                    <?php if ($requestData['fcmode'] === FcMode::FC_SEE): ?>
                         <td>企業名(R)：</td>
                         <td><?= h($requestData['kigyoName']) ?></td>
                     <?php endif; ?>
