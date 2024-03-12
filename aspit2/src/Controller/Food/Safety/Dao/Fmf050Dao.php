@@ -1652,7 +1652,7 @@ SELECT
     , [価格非公開ﾌﾗｸﾞ]
     , [最新確認日付更新ﾌﾗｸﾞ]
     , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
-    , COALESCE(TMP_承認ｽﾃｰﾀｽ.承認ステータス, 10) AS [承認ステータス]
+    , COALESCE(TMP_承認ｽﾃｰﾀｽ.[承認ステータス], 10) AS [承認ステータス]
     , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
@@ -1682,7 +1682,20 @@ FROM
             INNER JOIN (
                 SELECT
                     [承認依頼ID]
-                    , MAX([承認ステータス]) AS [承認ステータス]
+                    , CASE
+                        WHEN EXISTS (
+                            SELECT
+                                TMP.[承認依頼ID]
+                            FROM
+                                [M_FDB商品情報_承認履歴] TMP WITH (NOLOCK)
+                            WHERE
+                                TMP.[承認ステータス] = 0
+                                AND [M_FDB商品情報_承認履歴].[承認依頼ID] = TMP.[承認依頼ID]
+                            GROUP BY
+                                TMP.[承認依頼ID]
+                        ) THEN 0
+                        ELSE MAX([承認ステータス])
+                        END AS [承認ステータス]
                 FROM
                     [M_FDB商品情報_承認履歴] WITH (NOLOCK)
                 WHERE
