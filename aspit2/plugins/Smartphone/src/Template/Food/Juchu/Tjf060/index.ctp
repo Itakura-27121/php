@@ -427,7 +427,7 @@ use App\View\AspitFoodView;
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => DenpyoShubetsu::NORMAL, 'disabled' => true]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => true]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -437,6 +437,7 @@ use App\View\AspitFoodView;
                         <td class="cell-criteria-field">
                             <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                                 <?= h($headerData['直送先名称']) ?>
+                                <?= $this->AspitFood->hidden('directDelivery', ['val' => $headerData['直送先名称']]); ?>
                             <?php else: ?>
                                 <?php
                                 if (in_array($headerData['直送先名称'], $directDeliveryList)) {
@@ -1070,6 +1071,12 @@ use App\View\AspitFoodView;
 <input type="hidden" name="paymentKubun" value="">
 <input type="hidden" name="oldTaxRateFlag" value="">
 <input type="hidden" name="tempMotoProgramId" value="<?= h($requestMode->tempMotoProgramId()); ?>">
+<input type="hidden" name="eigyoshoCode" value="-1">
+<input type="hidden" name="denpyoType" value="<?= DenpyoShubetsu::NORMAL; ?>">
+<input type="hidden" name="directDelivery" value="">
+<input type="hidden" name="juchuShiiresakiCode" value="0">
+<input type="hidden" name="juchuEigyoshoCode" value="-1">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 
