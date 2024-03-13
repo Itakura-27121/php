@@ -1249,10 +1249,12 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 <?php /*▼▼▼ 以降はform定義など ▼▼▼*/ ?>
 <?php /*▼▼▼ Tjf040遷移画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTjf040Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tjf040', 'prefix' => 'food/juchu', '_base' => false])]); ?>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf040遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tjf050遷移画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTjf050Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tjf050', 'prefix' => 'food/juchu', '_base' => false])]); ?>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf050遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tjf060遷移画面用フォーム ▼▼▼*/ ?>
@@ -1288,6 +1290,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 <?php /*▼▼▼ Tmfk20ポップアップ画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmfk20Form', 'type' => 'post', 'target' => 'windowTmfk20', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm_order/tmfk20/default.asp']); ?>
 <input type="hidden" name="hidStartMode" value="2">
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tmfk20ポップアップ画面用フォーム ▲▲▲*/ ?>
 
