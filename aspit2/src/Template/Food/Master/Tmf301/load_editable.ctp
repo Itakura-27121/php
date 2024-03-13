@@ -36,10 +36,11 @@ $maxYear = DateTimeUtility::MAX_YEAR;
         <table id="criteriaTableEditable" class="criteria-table">
             <tbody>
             <tr>
-                <td id="idGyotaiSearch" class="criteria-cell-label-search">
+                <td id="<?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? "idGyotaiSearchDummy" : "idGyotaiSearch" ?>"
+                    class="criteria-cell-label-search">
                     <span>
                         業態名称
-                        <?= $this->AspitFood->loupeIcon(); ?>
+                        <?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? '' : $this->AspitFood->loupeIcon(); ?>
                     </span>
                 </td>
                 <td colspan="4">

@@ -441,7 +441,10 @@ function asOnClick_Reset() {
         case "showUpdate":
         case "backToUpdate":
             //編集画面(更新)を表示の場合
+            const $idGyotaiSearchDummy = $("#idGyotaiSearchDummy");
             $("#criteriaTableEditable").find(".new-items").prop("disabled", false);
+            $idGyotaiSearchDummy.removeClass("criteria-cell-label-search");
+            $idGyotaiSearchDummy.addClass("criteria-cell-label");
             break;
         default:
             break;
