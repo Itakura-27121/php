@@ -65,7 +65,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             }, []);
             ?>
             <?php foreach ($groupList as $groupRow): ?>
-                <tr>
+                <tr class="gyotai-row">
                     <td class="gyotai-name"><?= h($groupRow[0]['業態名称']); ?></td>
                     <?php foreach (range(1, 23) as $idx): ?>
                         <td class="blank"></td>
