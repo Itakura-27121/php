@@ -16,7 +16,7 @@ $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLa
 <div class="layer-search">
     <div class="flexbox-flex-end">
         <div>
-            <div class="<?= h($layerCloserClass) ?> layer-close-button text-button">
+            <div id="searchTenpo_actionClose" class="<?= h($layerCloserClass) ?> layer-close-button text-button">
                 閉じる
             </div>
         </div>

@@ -89,6 +89,10 @@ if (typeof(window.AspitSearchEigyosho) === "undefined") {
         /*--------------------
          * イベントのアクション割り当て
          */
+        //閉じるボタン押下時処理
+        $("#searchEigyosho_actionClose").on("click", function() {
+            aspit.closeLayer(vLayerLevel);
+        });
         //クリアボタン押下時処理
         $("#searchEigyosho_actionClearCriteria").on("click", function () {
             xLockButtons();
