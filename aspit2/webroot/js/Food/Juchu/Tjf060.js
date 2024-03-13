@@ -3891,9 +3891,9 @@ function gotoTjf060_afterUpdated(vIsModify) {
         gotoTjf060Form.bumonCode.value = $("#bumon").val();
         gotoTjf060Form.kamokuCode.value = $("#kamoku").val();
         gotoTjf060Form.shiiresakiDeliveryPatternCode.value = $("#shiiresakiDeliveryPattern").val();
+        const denpyoType = afGetDenpyoType();
         const DENPYO_TYPE_DIRECT_KIGYO = "1";
         const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
-        const denpyoType = afGetDenpyoType();
         if (denpyoType === DENPYO_TYPE_DIRECT_KIGYO) {
             gotoTjf060Form.denpyoType.value = DENPYO_TYPE_DIRECT_SHIIRESAKI;
             gotoTjf060Form.directDelivery.value = $("#directDelivery").val();
