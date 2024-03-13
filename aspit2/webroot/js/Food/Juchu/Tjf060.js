@@ -3891,20 +3891,21 @@ function gotoTjf060_afterUpdated(vIsModify) {
         gotoTjf060Form.bumonCode.value = $("#bumon").val();
         gotoTjf060Form.kamokuCode.value = $("#kamoku").val();
         gotoTjf060Form.shiiresakiDeliveryPatternCode.value = $("#shiiresakiDeliveryPattern").val();
-        const DENPYO_TYPE_NORMAL = "0";
         const DENPYO_TYPE_DIRECT_KIGYO = "1";
         const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
-        let denpyoType = afGetDenpyoType();
+        const denpyoType = afGetDenpyoType();
         if (denpyoType === DENPYO_TYPE_DIRECT_KIGYO) {
-            denpyoType = DENPYO_TYPE_NORMAL;
-        }
-        gotoTjf060Form.denpyoType.value = denpyoType;
-        if (denpyoType === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
-            const $directDeliveryList = $("#directDeliveryList");
-            if (aspit.isSelected($directDeliveryList, [""])) {
-                gotoTjf060Form.directDelivery.value = $directDeliveryList.val();
-            } else {
-                gotoTjf060Form.directDelivery.value = $("#directDelivery").val();
+            gotoTjf060Form.denpyoType.value = DENPYO_TYPE_DIRECT_SHIIRESAKI;
+            gotoTjf060Form.directDelivery.value = $("#directDelivery").val();
+        } else {
+            gotoTjf060Form.denpyoType.value = denpyoType;
+            if (denpyoType === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+                const $directDeliveryList = $("#directDeliveryList");
+                if (aspit.isSelected($directDeliveryList, [""])) {
+                    gotoTjf060Form.directDelivery.value = $directDeliveryList.val();
+                } else {
+                    gotoTjf060Form.directDelivery.value = $("#directDelivery").val();
+                }
             }
         }
         gotoTjf060Form.denpyoNumber.value = "0";
