@@ -483,6 +483,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                         <td class="cell-criteria-field">
                             <?php if ($headerData['伝票種別'] === DenpyoShubetsu::DIRECT_KIGYO): ?>
                                 <?= h($headerData['直送先名称']) ?>
+                                <?= $this->AspitFood->hidden('directDelivery', ['val' => $headerData['直送先名称']]); ?>
                             <?php else: ?>
                                 <?php
                                 if (in_array($headerData['直送先名称'], $directDeliveryList)) {
