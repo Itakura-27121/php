@@ -6,6 +6,7 @@
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
+ * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  */
 
 /*region 伝票ヘッダ情報用 */
@@ -388,8 +389,8 @@ div.denpyo-sample {
 }
 
 .continue-button {
-    width: 190px;
-    min-width: 190px;
+    width: 260px;
+    min-width: 240px;
     height: 20px;
     margin: 2px;
     border: 1px solid #cacaca;

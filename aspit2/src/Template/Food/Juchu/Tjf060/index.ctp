@@ -48,6 +48,7 @@ use App\View\AspitFoodView;
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
+ * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  */
 
 //タイトルの変更
@@ -1238,6 +1239,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
             <div id="actionGotoTjf060_ModifyDenpyo" class="continue-button text-button">修正を行う</div>
             <div id="actionPreviewPdf" class="continue-button text-button">納品明細書を出力する</div>
             <div id="actionGotoTjf060_UriageDenpyoContinue" class="continue-button text-button">続けて新規伝票登録を行う</div>
+            <div id="actionGotoTjf060_UriageMeisaiContinue" class="continue-button text-button">明細を保持して新規伝票登録を行う</div>
             <?php if ($requestMode->showActionGoBack()): ?>
                 <div id="actionGoBack" class="continue-button text-button">一覧に戻る</div>
             <?php endif; ?>
