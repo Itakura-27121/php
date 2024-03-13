@@ -333,8 +333,8 @@ SQL;
             //--------------------
             // 店舗ユーザ
             //--------------------
-            $conditionList[] = "[M_社員].[企業CD] = :kigyoCode";
-            $conditionList[] = "[M_社員].[店舗CD] = :tenpoCode";
+            $conditionList[] = "[M_店舗].[企業CD] = :kigyoCode";
+            $conditionList[] = "[M_店舗].[店舗CD] = :tenpoCode";
             $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
             $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
         } else {

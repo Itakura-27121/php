@@ -24,12 +24,16 @@ $pagingData = new PagingItem();
 $pagingData->data = $pageList;
 $pagingData->page = array_search($pageCode, $pageCodeList) + 1;
 $pagingData->maxpage = count($pageCodeList);
-$bushoList = array_reduce($detailDataList, function (array $carry, array $detailData) {
-    if (!array_key_exists($detailData['部署CD'], $carry)) {
-        $carry[$detailData['部署CD']] = $detailData['部署名称'];
-    }
-    return $carry;
-}, [0 => '全ての部署']);
+if ($requestData['outputBusho']) {
+    $bushoList = array_reduce($detailDataList, function (array $carry, array $detailData) {
+        if (!array_key_exists($detailData['部署CD'], $carry)) {
+            $carry[$detailData['部署CD']] = $detailData['部署名称'];
+        }
+        return $carry;
+    }, [0 => '全ての部署']);
+} else {
+    $bushoList = [];
+}
 $existsUnused = array_reduce($detailDataList, function (bool $carry, array $detailData) {
     if ($detailData['有休取得目標未達']) {
         return true;

@@ -1425,6 +1425,7 @@ SQL;
                 } else {
                     $fcTenpoType = 'FCザー企業あり';
                 }
+                $xRLabel = "'企業(R)'";
             } catch (AspitNoRecordException $e) {
                 $fcTenpoType = '通常';
                 $item['表示ﾌﾗｸﾞR'] = 0;
