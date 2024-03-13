@@ -321,6 +321,8 @@ function asInitialize(vResetFlg) {
         asShowMainMessage($("#originalMessage").val());
         //関連商品情報の値を再度セットする
         asControlRelation(true);
+        //関連商品情報ボタン表示制御
+        asControlItemInfoKanriKubun();
 
         aspit.closeLoadingWait();
     } else {
