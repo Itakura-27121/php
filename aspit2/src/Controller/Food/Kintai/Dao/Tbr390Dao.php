@@ -645,7 +645,7 @@ SQL;
         $criteriaList[] = ['name' => '対象年度', 'value' => $requestData['nendo']];
 
         //企業名
-        if ($requestData['fcMode'] === FcMode::FC_SEE) {
+        if ($requestData['fcmode'] === FcMode::FC_SEE) {
             $criteriaList[] = ['name' => '企業名', 'value' => $requestData['kigyoName']];
         }
 
