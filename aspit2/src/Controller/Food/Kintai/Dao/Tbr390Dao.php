@@ -69,7 +69,7 @@ class Tbr390Dao extends BaseKintaiDao
 SELECT
  [M_勤怠基本].[締日]
 ,[M_勤怠基本].[月度ﾌﾗｸﾞ]
-,[M_企業].[決算月]
+,CASE WHEN [M_勤怠基本].[人件費累計開始日] = 1 THEN 12 ELSE [M_勤怠基本].[人件費累計開始日] - 1 END AS 締月
 ,[M_企業].[年度ﾌﾗｸﾞ]
  FROM [M_勤怠基本] WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
@@ -82,7 +82,7 @@ SQL;
         try {
             //１行の全項目取得
             $data = $stmt->selectFirstRow();
-            return (int)$this->getNendoByDate(date_create()->format(DateTimeUtility::DATE), $data['決算月'], $data['締日'], $data['年度ﾌﾗｸﾞ'], $data['月度ﾌﾗｸﾞ']);
+            return (int)$this->getNendoByDate(date_create()->format(DateTimeUtility::DATE), $data['締月'], $data['締日'], $data['年度ﾌﾗｸﾞ'], $data['月度ﾌﾗｸﾞ']);
         } catch (AspitNoRecordException $e) {
             return (int)date_create()->format('Y');
         }
