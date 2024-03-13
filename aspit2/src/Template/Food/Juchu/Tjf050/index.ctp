@@ -46,7 +46,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if (!$settingList['isKigyo']): ?>
+<?php if (!$settingList['isKigyo'] && !$isChoai): ?>
     <li id="commandGotoTjr080" class="text-button command-button">納品<br/>明細書</li>
 <?php endif; ?>
 <li id="commandGotoTjf060UriageDenpyo" class="text-button command-button">売上伝票<br/>登録</li>
