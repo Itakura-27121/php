@@ -25,7 +25,7 @@ use App\View\AspitFoodView;
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead id="loadMeisai_table_header">
-                <tr>
+                <tr id="meisaiHeaderArea">
                     <td class="shokuzai-code">自社管理食材コード</td>
                     <td class="shokuzai-name">食材名称</td>
                     <td class="shokuzai-kana-name">食材ｶﾅ名称</td>

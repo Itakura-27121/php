@@ -94,6 +94,10 @@
     white-space: nowrap;
 }
 
+#meisaiHeaderArea td {
+    cursor: pointer;
+}
+
 /*endregion*/
 
 /*region loadUploadLayer用 */
