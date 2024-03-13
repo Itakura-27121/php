@@ -267,7 +267,7 @@ SQL;
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['menuCodeFrom'])) {
                     $sql .= ' AND メニュー.[メニューCD] = :menuCodeFrom';
-                    $parameterInfoList->addIntValue('menuCodeFrom', $criteria['menuCodeFrom']);
+                    $parameterInfoList->addStrValue('menuCodeFrom', $criteria['menuCodeFrom']);
                 }
                 break;
             case CodeMethod::MULTIPLE:
@@ -279,7 +279,7 @@ SQL;
                     for ($idx = 0; $idx < count($menuCodeList); $idx++) {
                         $parameter = 'menuCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                         $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $menuCodeList[$idx]);
+                        $parameterInfoList->addStrValue($parameter, $menuCodeList[$idx]);
                     }
                     $sql .= ' AND メニュー.[メニューCD] IN (' . implode(',', $parameterList) . ')';
                 }
@@ -294,11 +294,11 @@ SQL;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['menuCodeFrom'])) {
                     $sql .= ' AND メニュー.[メニューCD] >= :menuCodeFrom';
-                    $parameterInfoList->addIntValue('menuCodeFrom', $criteria['menuCodeFrom']);
+                    $parameterInfoList->addStrValue('menuCodeFrom', $criteria['menuCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['menuCodeTo'])) {
                     $sql .= ' AND メニュー.[メニューCD] <= :menuCodeTo';
-                    $parameterInfoList->addIntValue('menuCodeTo', $criteria['menuCodeTo']);
+                    $parameterInfoList->addStrValue('menuCodeTo', $criteria['menuCodeTo']);
                 }
                 break;
         }
@@ -311,9 +311,8 @@ SQL;
             return $this->notEmpty($var);
         });
         if ($menuNameList) {
-            $sql .= ' AND (';
             switch ($criteria['menuNameMethod']) {
-                case "0": // 全て含む
+                case "1": // 全て含む
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
@@ -323,7 +322,7 @@ SQL;
                     }
                     $sql .= ' AND (' . implode(' AND ', $sqlPartsList) . ')';
                     break;
-                case "1": // いずれかを含む
+                case "2": // いずれかを含む
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
@@ -334,7 +333,6 @@ SQL;
                     $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
                     break;
             }
-            $sql .= ' )';
         }
 
         //--------------------
@@ -345,9 +343,8 @@ SQL;
             return $this->notEmpty($var);
         });
         if ($menuNameNewList) {
-            $sql .= ' AND (';
             switch ($criteria['menuNameNewMethod']) {
-                case "0": // 全て含む
+                case "1": // 全て含む
                     $sqlPartsList = [];
                     foreach ($menuNameNewList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
@@ -357,7 +354,7 @@ SQL;
                     }
                     $sql .= ' AND (' . implode(' AND ', $sqlPartsList) . ')';
                     break;
-                case "1": // いずれかを含む
+                case "2": // いずれかを含む
                     $sqlPartsList = [];
                     foreach ($menuNameList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
@@ -368,7 +365,6 @@ SQL;
                     $sql .= ' AND (' . implode(' OR ', $sqlPartsList) . ')';
                     break;
             }
-            $sql .= ' )';
         }
 
         //プリペアドステートメント
