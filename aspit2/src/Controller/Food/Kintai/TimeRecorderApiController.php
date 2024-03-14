@@ -707,8 +707,8 @@ class TimeRecorderApiController extends BaseAspitKintaiController
         $resultMessage = "";
         try {
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($requestData["hidSelectedEmployeeDateTime"] === "" || $tbf230Dao->selectProcessedFlg($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"])) {
-                if ($requestData["hidSelectedEmployeeDateTime"] !== "") {
+            if ($requestData["hidSelectedEmployeeDateTime"] === "" || is_null($requestData["hidSelectedEmployeeDateTime"]) || $tbf230Dao->selectProcessedFlg($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"])) {
+                if ($requestData["hidSelectedEmployeeDateTime"] !== "" && !is_null($requestData["hidSelectedEmployeeDateTime"])) {
                     //[L_タイムレコーダー打刻管理]の更新処理
                     $tbf230Dao->updateEmployeeTimeRecorder($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"]);
                 }
