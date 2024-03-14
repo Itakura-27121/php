@@ -41,7 +41,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.19.d';
+    const REVISION = '23.9.19.e';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -228,9 +228,6 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・モジュール区分
             $requestData['moduleKubun'] = $dao->selectModuleKubun();
-
-            //・レシピマスタ遷移用の業者食材CD
-            $requestData['shokuzaiCodeAsRecipe'] = $dao->selectShiiresakiShokuzaiCodeAsRecipe($requestData);
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
@@ -438,9 +435,14 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
             }
 
+            //・レシピマスタ遷移用の業者食材CD
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER) {
+                $requestData['shokuzaiCodeAsRecipe'] = $dao->selectShiiresakiShokuzaiCodeAsRecipe($requestData);
+            }
+
             //・最終承認却下理由の取得
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT
-                || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
+            if ($requestData['isUpdate']
+                && ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM)) {
                 $latestRejectReason = $dao->selectLatestRejectReason($requestData);
             }
 

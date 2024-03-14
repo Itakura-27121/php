@@ -43,9 +43,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if ($requestData['shokuzaiCodeAsRecipe'] > ''): ?>
-    <li id="commandOpenWindowTmf310" class="text-button command-button display-none">レシピ<br>マスタ</li>
-<?php endif; ?>
+<li id="commandOpenWindowTmf310" class="text-button command-button display-none">レシピ<br>マスタ</li>
 <li id="commandLoadOutputLayer" class="text-button command-button display-none">規格書<br>出力</li>
 <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE || $this->getAspitSession()->workUserType() === UserType::MAKER): ?>
     <li id="commandLoadPublish" class="text-button command-button display-none">公開<br>設定</li>
@@ -146,7 +144,7 @@ use App\View\AspitFoodView;
 <?php /* レシピマスタ遷移Form */ ?>
 <?php /* 「seniSyokuzaiCodeFrom」：ASP基準なので特例。カンマ区切り可。*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
-<input type="hidden" name="seniSyokuzaiCodeFrom" value="<?= h($requestData['shokuzaiCodeAsRecipe']) ?>">
+<input type="hidden" name="seniSyokuzaiCodeFrom" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 企業食材マスタ遷移Form */ ?>
