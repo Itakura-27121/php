@@ -296,10 +296,6 @@ SELECT TOP $insertLimitPlus1
  AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
  LEFT JOIN [M_企業] AS FC企業 WITH(NOLOCK)
  ON FC企業.[企業CD] = ISNULL(NULLIF([TMP_店舗別勤怠基本].[FC企業CD],0), [M_社員].[企業CD])
- LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
- ON [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD] = FC企業.[企業CD]
- AND [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD] = [M_社員].[有休ﾊﾟﾀｰﾝCD]
- AND [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] IN (1, CASE WHEN [M_社員].[社員区分] = 0 THEN 2 ELSE 3 END)
  LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] AS 個別有休パターン設定 WITH(NOLOCK)
  ON 個別有休パターン設定.[企業CD] = FC企業.[企業CD]
  AND 個別有休パターン設定.[有給ﾊﾟﾀｰﾝCD] = [M_社員].[有休ﾊﾟﾀｰﾝCD]
