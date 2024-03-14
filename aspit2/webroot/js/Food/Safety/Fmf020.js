@@ -86,6 +86,7 @@
  * @property {Object} viewType
  * @property {Object} currentStep
  * @property {Object} showItfChoiceLayer
+ * @property {Object} shokuzaiCodeAsRecipe
  */
 
 /**
@@ -134,6 +135,13 @@
  * @property {Object} defaultShokuzaiName
  * @property {Object} shohinNameLong
  * @property {Object} shohinNameKana
+ */
+
+/**
+ * Tmf310フォームの要素定義
+ *
+ * @typedef {Object} openWindowTmf310Form
+ * @property {Object} seniSyokuzaiCodeFrom
  */
 
 /**
@@ -2471,6 +2479,7 @@ function asInitialize_commandList() {
     const xIsMaker = $(requestForm.isMaker).val();
     const xEnableApprove = $(requestForm.enableApprove).val();
     const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
+    const xIsShowRecipe = $(inputForm.shokuzaiCodeAsRecipe).val() > "";
     const xCurrentStep = $(inputForm.currentStep).val();
 
     //コマンドボタンの表示制御
@@ -2478,7 +2487,9 @@ function asInitialize_commandList() {
         case VIEW_TYPE_REFER: //参照画面
             $("#commandOpenWindowTmf210").removeClass("display-none");
             $("#commandOpenWindowTmf430").removeClass("display-none");
-            $("#commandOpenWindowTmf310").removeClass("display-none");
+            if (xIsShowRecipe) {
+                $("#commandOpenWindowTmf310").removeClass("display-none");
+            }
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");
             if (!xIsPBModule) {
@@ -4546,6 +4557,8 @@ function asOnClick_openWindowTmf310() {
         windowTmf310.close();
     }
     windowTmf310 = aspit.openWindow("", "windowTmf310", 1100, 600);
+
+    openWindowTmf310Form.seniSyokuzaiCodeFrom.value = $(inputForm.shokuzaiCodeAsRecipe).val();
 
     openWindowTmf310Form.submit();
 }

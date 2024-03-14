@@ -229,9 +229,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・モジュール区分
             $requestData['moduleKubun'] = $dao->selectModuleKubun();
 
-            //・レシピマスタ遷移用の業者食材CD
-            $requestData['shokuzaiCodeAsRecipe'] = $dao->selectShiiresakiShokuzaiCodeAsRecipe($requestData);
-
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
 
@@ -436,6 +433,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                 if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
                     $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1;
                 }
+            }
+
+            //・レシピマスタ遷移用の業者食材CD
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER) {
+                $requestData['shokuzaiCodeAsRecipe'] = $dao->selectShiiresakiShokuzaiCodeAsRecipe($requestData);
             }
 
             //・最終承認却下理由の取得
