@@ -402,7 +402,8 @@ function afValidate_loadMeisai() {
                         aspit.setFocus($menuCodeList);
                         return false;
                     }
-                    if (!aspit.isValidMaxLength(xTempValue, "メニューコード", 70)) {
+                    if (!aspit.isValidMaxLength(xTempValue, 14)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "メニューコード", "半角14文字"));
                         aspit.setFocus($menuCodeList);
                         return false;
                     }
