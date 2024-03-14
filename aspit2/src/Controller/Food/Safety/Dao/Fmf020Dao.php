@@ -2996,7 +2996,7 @@ SQL;
         $toCriteria = [
             'createDateTime' => $createDateTime,
             'aspitId'        => $this->getAspitID(),
-            'gyoshaCode'     => $requestData['isUpdate'] ? $requestData['gyoshaCode'] : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()),
+            'gyoshaCode'     => $requestData['isUpdate'] ? ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']) : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()),
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
         ];
         //・FDB情報を登録
@@ -3697,7 +3697,7 @@ SQL;
         $criteria = [
             'createDateTime' => $requestData['createDateTime'],
             'aspitId'        => $this->getAspitID(),
-            'gyoshaCode'     => $requestData['isUpdate'] ? $requestData['gyoshaCode'] : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()),
+            'gyoshaCode'     => $requestData['isUpdate'] ? ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']) : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()),
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
             'isPreDelete'    => !$this->notEmpty($requestData['masterKeyCode']), //次へ押下時は事前削除
         ];
@@ -5020,7 +5020,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('gyoshaCode', $requestData['isUpdate'] ? $requestData['gyoshaCode'] : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()));
+        $stmt->bindIntValue('gyoshaCode', $requestData['isUpdate'] ? ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']) : ($requestData['isMaker'] ? '0' : $aspitSession->workComCode()));
         $stmt->bindStrValue('makerCode', $requestData['fdbInput_0_0_2']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['fdbInput_0_0_3']);
         $stmt->bindStrValue('commonShohinCode', $requestData['fdbInput_0_0_4']);
