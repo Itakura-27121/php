@@ -1826,6 +1826,7 @@ function asOnClick_loadDataCopy() {
 
     //・新規登録で開く
     $(inputForm.isUpdate).val("");
+    $(inputForm.latestApprovedRequestId).val("0");
 
     const xMergeData = [
         {"name": "command", "value": "copy"}

@@ -41,7 +41,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.19.d';
+    const REVISION = '23.9.19.e';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -439,8 +439,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・最終承認却下理由の取得
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT
-                || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
+            if ($requestData['isUpdate']
+                && ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM)) {
                 $latestRejectReason = $dao->selectLatestRejectReason($requestData);
             }
 
