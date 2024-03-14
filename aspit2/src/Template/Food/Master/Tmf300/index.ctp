@@ -130,7 +130,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                         <?= $this->AspitFood->text('menuCodeTo', 14, ['class' => 'alphabet']); ?>
                     </div>
                     <div id="menuCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('menuCodeList', 5, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->textarea('menuCodeList', 5, ['class' => 'alphabet', 'maxlength' => 70]); ?>
                     </div>
                     <div id="menuCodeMethodArea">
                         <?= $this->AspitFood->radio('menuCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>

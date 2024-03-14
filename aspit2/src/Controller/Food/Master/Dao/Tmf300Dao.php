@@ -161,8 +161,8 @@ SELECT
 ,IsNull([M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門名称], '') AS [新メニュー部門名称]
 ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
 ,メニュー.[新売価]
-,CONVERT(VARCHAR, ROUND(メニュー.[原価], 2)) AS [新原価]
-,CONVERT(VARCHAR, ROUND(メニュー.[原価率], 2)) AS [新原価率]
+,CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2)) AS [新原価]
+,CONVERT(VARCHAR, ROUND(メニュー.[新原価率], 2)) AS [新原価率]
 ,IsNull(CASE メニュー.[新ABC区分]
             WHEN 0 THEN '商品別集計'
             WHEN 1 THEN '単価別集計'

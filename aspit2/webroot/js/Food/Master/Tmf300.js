@@ -30,7 +30,7 @@
 //DateObj
 let baseDate;
 //編集フラグ
-let isModified_meisaiForm;
+let isModified_searchForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_gyotai;
 // ポップアップウィンドウ
@@ -167,8 +167,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
-        isModified_meisaiForm = true;
+    $(document).on("change", "#searchForm input", () => {
+        isModified_searchForm = true;
     });
 
     //明細部：リンク押下
@@ -221,7 +221,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
+    if (isModified_searchForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "メニューマスタ"))) {
             return false;
         }
@@ -328,12 +328,12 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
+    if (isModified_searchForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
         }
     }
-    isModified_meisaiForm = false;
+    isModified_searchForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
@@ -403,7 +403,7 @@ function afValidate_loadMeisai() {
                         return false;
                     }
                     if (!aspit.isValidMaxLength(xTempValue, 14)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角14文字"));
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "メニューコード", "半角14文字"));
                         aspit.setFocus($menuCodeList);
                         return false;
                     }
