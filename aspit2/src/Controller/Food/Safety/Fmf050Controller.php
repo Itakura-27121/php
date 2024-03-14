@@ -918,7 +918,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・処理IDをもとにファイル名・保存先ファイルパスを取得
             switch ($sourceType) {
                 case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode());
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId);
                     break;
                 case 'upload':
                     list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
