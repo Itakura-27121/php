@@ -8,7 +8,7 @@
 
 
 /**
- * 「店舗メニューマスタ」画面用JavaScriptファイル
+ * 「メニューマスタ」画面用JavaScriptファイル
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
@@ -222,7 +222,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_searchForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "店舗メニューマスタ"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "メニューマスタ"))) {
             return false;
         }
     }
@@ -521,7 +521,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 }
 
 /**
- * 新規作成ボタン・リンク押下時、店舗メニューマスタ詳細をポップアップ起動する処理。
+ * 新規作成ボタン・リンク押下時、メニューマスタ詳細をポップアップ起動する処理。
  *
  * @param menuCd 新規登録押下時はNULL、リンク押下時は選択メニューコード
  * @param gyotaiCd 新規登録押下時はNULL、リンク押下時は選択業態コード
