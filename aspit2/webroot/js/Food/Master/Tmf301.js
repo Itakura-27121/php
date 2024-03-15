@@ -677,6 +677,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();
         const $recipeGenkaRateValue = $("#recipeGenkaRate" + (isNew ? "New" : "Old") + "Value");
         if (recipeGenkaValue === "") {
+            $rate.val("");
             //売価と原価から原価率(%)を求める
             if (genka !== "" && baika !== "" && baika !== "0") {
                 $rate.val(calculateBaikaAndGenkaToRate(+genka, baikaCalc));
