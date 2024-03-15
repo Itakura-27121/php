@@ -1416,27 +1416,6 @@ SQL;
     }
 
     /**
-     * [L_原価更新ﾛｸﾞF] 削除処理
-     *
-     * @param int $shoriId 処理ID
-     * @throws AspitDatabaseException
-     */
-    public function deleteGenkaUpdateLog(int $shoriId)
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM [L_原価更新ﾛｸﾞF]
- WHERE [処理ID] = :shoriId
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-
-        $stmt->executeSql();
-    }
-
-    /**
      * [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ] の取得処理
      *
      * @param string $shoriId 処理ID
