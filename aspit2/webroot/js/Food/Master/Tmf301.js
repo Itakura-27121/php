@@ -578,6 +578,12 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //レシピ原価反映処理
                     kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
                     break;
+                case "showInsert":
+                case "backToInsert":
+                    //進捗バーの文言変更
+                    $("#registerStepsUpdateComplete").addClass("display-none");
+                    $("#registerStepsInsertComplete").removeClass("display-none");
+                    break;
             }
             break;
         case CODE_NO_RECORD:
@@ -669,7 +675,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     if (genkaToRate) {
         const genka = $genka.val();
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();
-        const $recipeGenkaValue = $("#recipeGenka" + (isNew ? "New" : "Old") + "Value");
+        const $recipeGenkaRateValue = $("#recipeGenkaRate" + (isNew ? "New" : "Old") + "Value");
         if (recipeGenkaValue === "") {
             //売価と原価から原価率(%)を求める
             if (genka !== "" && baika !== "" && baika !== "0") {
@@ -680,7 +686,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
         if (recipeGenka !== "" && baika !== "") {
             const recipeGenkaRate = calculateBaikaAndGenkaToRate(+recipeGenka, baikaCalc);
             $recipeGenkaRate.text(recipeGenkaRate);
-            $recipeGenkaValue.val(recipeGenkaRate);
+            $recipeGenkaRateValue.val(recipeGenkaRate);
         }
     } else {
         //売価と原価率(%)から原価を求める
