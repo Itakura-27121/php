@@ -466,8 +466,8 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、[L_原価更新ログF] の削除
-                $dao->deleteGenkaUpdateLog($shoriId);
+                //バッチエラー時、[L_原価更新ログF] の更新
+                $dao->genkaUpdateLog($shoriId);
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
