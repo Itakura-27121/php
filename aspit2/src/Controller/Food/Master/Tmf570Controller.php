@@ -85,11 +85,10 @@ class Tmf570Controller extends BaseAspitMasterController
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'メニュー部門マスタを登録してください');
             }
-            //TODO:後でselectExistGyotaiMasterDataを消す
-            // 業態マスタの存在チェック
-            if (!$dao->selectExistGyotaiMasterData()) {
+            // 店舗マスタの存在チェック
+            if (!$dao->selectExistTenpoMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '業態マスタを登録してください');
+                $this->set('resultMessage', '店舗マスタを登録してください');
             }
 
             //・設定リストの取得
