@@ -33,6 +33,11 @@
     width: 650px;
 }
 
+/*業態名称*/
+#gyotaiLabel {
+    color: black;
+}
+
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
