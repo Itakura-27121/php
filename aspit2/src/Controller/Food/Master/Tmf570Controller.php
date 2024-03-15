@@ -15,7 +15,7 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
-use App\Controller\Food\Master\Dao\Tmf570Dao;
+use App\Controller\Food\Master\Dao\tmf570Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -23,7 +23,7 @@ use Cake\Http\Response;
 /**
  * 「店舗メニューマスタ」画面の業務画面コントローラー。
  *
- * URL:/ASPIT_BASE/food/master/Tmf570/ と対応。
+ * URL:/ASPIT_BASE/food/master/tmf570/ と対応。
  *
  *
  *
@@ -62,7 +62,7 @@ class Tmf570Controller extends BaseAspitMasterController
     /**
      * 検索条件画面初期表示。
      *
-     * URL:/ASPIT_BASE/food/master/Tmf570/index で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf570/index で呼ばれる。
      */
     public function index()
     {
@@ -85,6 +85,7 @@ class Tmf570Controller extends BaseAspitMasterController
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'メニュー部門マスタを登録してください');
             }
+            //TODO:後でselectExistGyotaiMasterDataを消す
             // 業態マスタの存在チェック
             if (!$dao->selectExistGyotaiMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
@@ -113,7 +114,7 @@ class Tmf570Controller extends BaseAspitMasterController
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'Tmf570', 'loadMeisai');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf570', 'loadMeisai');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
@@ -129,7 +130,7 @@ class Tmf570Controller extends BaseAspitMasterController
     /**
      * ﾒﾆｭｰ明細画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/master/Tmf570/loadMeisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf570/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
     {
