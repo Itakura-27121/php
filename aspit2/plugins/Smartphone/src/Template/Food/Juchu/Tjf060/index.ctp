@@ -1043,10 +1043,12 @@ use App\View\AspitFoodView;
 <?php /*▼▼▼ 以降はform定義など ▼▼▼*/ ?>
 <?php /*▼▼▼ Tjf040遷移画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTjf040Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tjf040', 'prefix' => 'food/juchu', '_base' => false])]); ?>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf040遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tjf050遷移画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTjf050Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'tjf050', 'prefix' => 'food/juchu', '_base' => false])]); ?>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf050遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tjf060遷移画面用フォーム ▼▼▼*/ ?>
