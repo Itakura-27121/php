@@ -17,13 +17,13 @@ use App\Common\Item\PagingItem;
 
 
 /**
- * 「メニューマスタ」画面のDAOクラス。
+ * 「店舗メニューマスタ」画面のDAOクラス。
  *
  *
  * @category DataAccessObject
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-class Tmf300Dao extends BaseAspitFoodDao
+class Tmf570Dao extends BaseAspitFoodDao
 {
     /**
      * コンストラクタ。

@@ -15,22 +15,22 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
-use App\Controller\Food\Master\Dao\Tmf300Dao;
+use App\Controller\Food\Master\Dao\Tmf570Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
 
 /**
- * 「メニューマスタ」画面の業務画面コントローラー。
+ * 「店舗メニューマスタ」画面の業務画面コントローラー。
  *
- * URL:/ASPIT_BASE/food/master/tmf300/ と対応。
+ * URL:/ASPIT_BASE/food/master/Tmf570/ と対応。
  *
  *
  *
  * @category Controller
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-class Tmf300Controller extends BaseAspitMasterController
+class Tmf570Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
@@ -62,12 +62,12 @@ class Tmf300Controller extends BaseAspitMasterController
     /**
      * 検索条件画面初期表示。
      *
-     * URL:/ASPIT_BASE/food/master/tmf300/index で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/Tmf570/index で呼ばれる。
      */
     public function index()
     {
         $this->logger->operation('検索条件画面初期表示');
-        $this->logger->debug('Tmf300Controller->index：検索条件画面初期表示');
+        $this->logger->debug('Tmf570Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -75,7 +75,7 @@ class Tmf300Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13079, 0);
 
             //・変数初期化処理
-            $dao = new Tmf300Dao($this);
+            $dao = new Tmf570Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
 
@@ -113,14 +113,14 @@ class Tmf300Controller extends BaseAspitMasterController
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf300', 'loadMeisai');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'Tmf570', 'loadMeisai');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit', 'menuBunruiList_1', 'menuBunruiList_2', 'searchFormData'));
         } catch (AspitException $e) {
-            $this->logger->error('Tmf300Controller->index：検索条件画面初期表示エラー', $e);
+            $this->logger->error('Tmf570Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
@@ -129,12 +129,12 @@ class Tmf300Controller extends BaseAspitMasterController
     /**
      * ﾒﾆｭｰ明細画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf300/loadMeisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/Tmf570/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
     {
         $this->logger->operation('ﾒﾆｭｰ明細画面HTML読み込み処理');
-        $this->logger->debug('Tmf300Controller->loadMeisai：ﾒﾆｭｰ明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf570Controller->loadMeisai：ﾒﾆｭｰ明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -154,7 +154,7 @@ class Tmf300Controller extends BaseAspitMasterController
             'limit'             => '',
             'page'              => '',
         ];
-        $dao = new Tmf300Dao($this);
+        $dao = new Tmf570Dao($this);
         $pagingData = new PagingItem();
 
         try {
@@ -166,7 +166,7 @@ class Tmf300Controller extends BaseAspitMasterController
 
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf300Controller->loadMeisai：[M_メニュー]のレコードを取得');
+            $this->logger->debug('Tmf570Controller->loadMeisai：[M_メニュー]のレコードを取得');
             $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -174,7 +174,7 @@ class Tmf300Controller extends BaseAspitMasterController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf300Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmf570Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 

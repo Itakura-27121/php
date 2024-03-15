@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「メニューマスタ」のエラー画面のCTPファイル。
+ * 「店舗メニューマスタ」のエラー画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
