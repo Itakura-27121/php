@@ -58,6 +58,28 @@ SQL;
         return $stmt->selectExistData();
     }
 
+    //TODO:後で消す
+    /**
+     * 業態マスタの存在チェック。
+     *
+     * @return bool true:存在する false:存在しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistGyotaiMasterData(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_業態] WITH (NOLOCK)
+WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectExistData();
+    }
+
     /**
      * 店舗マスタの存在チェック。
      *
