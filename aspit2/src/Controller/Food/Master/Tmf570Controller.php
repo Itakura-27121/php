@@ -72,7 +72,7 @@ class Tmf570Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(13079, 0);
+            parent::initializeForIndexPage(13081, 0);
 
             //・変数初期化処理
             $dao = new Tmf570Dao($this);
