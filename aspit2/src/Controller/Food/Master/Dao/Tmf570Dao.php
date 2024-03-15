@@ -17,7 +17,7 @@ use App\Common\Item\PagingItem;
 
 
 /**
- * 「店舗メニューマスタ」画面のDAOクラス。
+ * 「メニューマスタ」画面のDAOクラス。
  *
  *
  * @category DataAccessObject
