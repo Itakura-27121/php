@@ -356,7 +356,7 @@ SQL;
                     break;
                 case "2": // いずれかを含む
                     $sqlPartsList = [];
-                    foreach ($menuNameList as $key => $name) {
+                    foreach ($menuNameNewList as $key => $name) {
                         $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                         $sqlPartsList[] = ' メニュー.[新ﾒﾆｭｰ名称] LIKE :menuNameNew_' . $suffix;
                         $name = $this->formatToFuzzySearch($name);
