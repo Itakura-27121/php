@@ -59,16 +59,16 @@ SQL;
     }
 
     /**
-     * 業態マスタの存在チェック。
+     * 店舗マスタの存在チェック。
      *
      * @return bool true:存在する false:存在しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistGyotaiMasterData(): bool
+    public function selectExistTenpoMasterData(): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [M_業態] WITH (NOLOCK)
+SELECT * FROM [M_店舗] WITH (NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
 
