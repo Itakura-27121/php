@@ -193,6 +193,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
                     break;
                 case Fmf020Define::MODE_REFER:
+                    //参照時は、更新モードしかありえない。
+                    $requestData['isUpdate'] = true;
                     break;
                 default:
                     //・業者食材CDから最新の商品情報を取得
