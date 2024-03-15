@@ -467,7 +467,7 @@ class Tmf301Controller extends BaseAspitMasterController
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
                 //バッチエラー時、[L_原価更新ログF] の更新
-                $dao->genkaUpdateLog($shoriId);
+                $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId, 998);
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
@@ -530,10 +530,10 @@ class Tmf301Controller extends BaseAspitMasterController
                     $status = $dao->selectBatchProgressStatus($shoriId);
                     break;
                 default:
-                    //・バッチ起動時に異常終了
+                    //・バッチで異常終了
                     $status = LStatusCode::NG;
                     //L_原価更新ログFの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
-                    $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
+                    $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId, 999);
                     break;
             }
 
