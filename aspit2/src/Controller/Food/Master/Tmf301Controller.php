@@ -455,7 +455,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $command .= ' "1"'; //派生更新フラグ
             $command .= ' "TMF300"'; //プログラムID
             $command .= ' "' . $shoriId . '"'; //処理ID
-            $this->logger->debug('Tjf210Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
+            $this->logger->debug('Tmf301Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
@@ -466,7 +466,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                $this->logger->debug('Tjf210Controller->loadEditable：バッチ起動要求失敗エラー');
+                $this->logger->debug('Tmf301Controller->loadEditable：バッチ起動要求失敗エラー');
                 //バッチ起動処理エラー時、[L_原価更新ログF] の更新
                 $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
             }
