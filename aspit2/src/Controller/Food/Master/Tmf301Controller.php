@@ -425,7 +425,7 @@ class Tmf301Controller extends BaseAspitMasterController
     public function kickExeTwp320()
     {
         $this->logger->operation('レシピ展開DLLバッチ起動処理');
-        $this->logger->debug('Tmf301Controller->recipeGenkaReflectExe：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf301Controller->kickExeTwp320：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -455,7 +455,7 @@ class Tmf301Controller extends BaseAspitMasterController
             $command .= ' "1"'; //派生更新フラグ
             $command .= ' "TMF300"'; //プログラムID
             $command .= ' "' . $shoriId . '"'; //処理ID
-            $this->logger->debug('Tmf301Controller->loadEditable：レシピ展開DLLバッチ起動：' . $command);
+            $this->logger->debug('Tmf301Controller->kickExeTwp320：レシピ展開DLLバッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
@@ -466,14 +466,14 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                $this->logger->debug('Tmf301Controller->loadEditable：バッチ起動要求失敗エラー');
+                $this->logger->debug('Tmf301Controller->kickExeTwp320：バッチ起動要求失敗エラー');
                 //バッチ起動処理エラー時、[L_原価更新ログF] の更新
                 $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf301Controller->delete：削除処理', $e);
+            $this->logger->error('Tmf301Controller->kickExeTwp320：削除処理', $e);
         }
 
 
