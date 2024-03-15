@@ -167,16 +167,23 @@ class Tmf301Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'mode' => '',
+            'mode'              => '',
+            'menuCode'          => '',
+            'gyotaiCode'        => '',
+            'menuBunruiSetting' => '',
         ];
         $resultCode = -1;
         $nextMode = $requestData['nextMode'];
         $menuData = [];
         $menuBunruiList_1 = [];
         $menuBunruiList_2 = [];
+        $selectMenuBunruiByMenuCode1 = [];
+        $selectMenuBunruiByMenuCode2 = [];
         $menuBunrui_1 = [];
         $menuBunrui_2 = [];
         $saleChannelList = [];
+        $menuCode = $requestData['menuCode'];
+        $gyotaiCode = $requestData['gyotaiCode'];
         $dao = new Tmf301Dao($this);
 
         try {
@@ -193,8 +200,28 @@ class Tmf301Controller extends BaseAspitMasterController
                 // メニュー分類1、メニュー分類2の取得
                 $menuBunruiList_1 = [0 => ''] + $dao->selectMenuBunruiList(1);
                 $menuBunruiList_2 = [0 => ''] + $dao->selectMenuBunruiList(2);
-                $menuBunrui_1 = $requestData['menuBunrui_1'];
-                $menuBunrui_2 = $requestData['menuBunrui_2'];
+                if (!in_array($requestData['nextMode'], ['showInsert', 'backToInsert'])) {
+                    //[M_メニュー分類選択].[Key区分]取得
+                    if ($requestData['menuBunruiSetting'] > '') {
+                        $selectMenuBunruiKeyKubun = $requestData['menuBunruiSetting'];
+                    } else {
+                        $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+                        $menuData['menuBunruiSetting'] = $selectMenuBunruiKeyKubun;
+                    }
+                    // TMF300→TMF301初期表示時のメニュー分類1・2取得
+                    $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+                    $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+                }
+                $selectMenuBunrui1 = [];
+                foreach ($selectMenuBunruiByMenuCode1 as $value) {
+                    $selectMenuBunrui1[] = $value['ﾒﾆｭｰ分類CD'];
+                }
+                $selectMenuBunrui2 = [];
+                foreach ($selectMenuBunruiByMenuCode2 as $value) {
+                    $selectMenuBunrui1[] = $value['ﾒﾆｭｰ分類CD'];
+                }
+                $menuBunrui_1 = $requestData['menuBunrui_1'] ?? $selectMenuBunrui1;
+                $menuBunrui_2 = $requestData['menuBunrui_2'] ?? $selectMenuBunrui2;
                 // 販売チャネルの取得
                 $saleChannelList = [0 => '選択なし'] + $dao->selectSalesChannelList();
                 $resultCode = CODE_SUCCESSFUL;

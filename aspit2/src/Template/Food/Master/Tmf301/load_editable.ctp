@@ -90,7 +90,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                         <?= $this->AspitFood->select('menuBunrui_1', $menuBunruiList_1,
                             ['class'    => 'width-select',
                              'multiple' => true,
-                             'value'    => $menuBunrui_1 ?? 0]) ?>
+                             'value'    => $menuBunrui_1 !== [] ? $menuBunrui_1 : 0]) ?>
                     </div>
                 </td>
                 <td rowspan="2">
@@ -108,7 +108,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                         <?= $this->AspitFood->select('menuBunrui_2', $menuBunruiList_2,
                             ['class'    => 'width-select',
                              'multiple' => true,
-                             'value'    => $menuBunrui_2 ?? 0]) ?>
+                             'value'    => $menuBunrui_2 !== [] ? $menuBunrui_2 : 0]) ?>
                     </div>
                 </td>
             </tr>
@@ -129,7 +129,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $menuData['包材代']]); ?>
+                        <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $menuData['包材代'] ?? 0]); ?>
                     </div>
                 </td>
             </tr>
