@@ -473,7 +473,7 @@ class Tmf301Controller extends BaseAspitMasterController
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf301Controller->kickExeTwp320：削除処理', $e);
+            $this->logger->error('Tmf301Controller->kickExeTwp320：処理ID取得エラー', $e);
         }
 
 
