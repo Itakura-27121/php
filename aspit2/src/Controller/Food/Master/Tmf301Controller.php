@@ -466,8 +466,9 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、[L_原価更新ログF] の削除
-                $dao->deleteGenkaUpdateLog($shoriId);
+                $this->logger->debug('Tjf210Controller->loadEditable：バッチ起動失敗エラー');
+                //バッチエラー時、[L_原価更新ログF] の更新
+                $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
@@ -530,8 +531,9 @@ class Tmf301Controller extends BaseAspitMasterController
                     $status = $dao->selectBatchProgressStatus($shoriId);
                     break;
                 default:
-                    //・バッチ起動時に異常終了
+                    //・バッチで異常終了
                     $status = LStatusCode::NG;
+                    $this->logger->debug('Tmf301Controller->waitTwp320：バッチ側エラー');
                     //L_原価更新ログFの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
                     $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
                     break;
