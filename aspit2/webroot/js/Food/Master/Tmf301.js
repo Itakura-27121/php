@@ -654,6 +654,23 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     const baika = $baika.val();
     let baikaCalc;
 
+    //売価・原価・原価率の入力チェック
+    // 売価：半角変換・必須・数値(整数6桁、最小値0、最大値999.99)
+    aspit.modifyZenkakuToHankaku($baika);
+    if (!aspit.validateNumeric($baika, "売価", 6, 0, 0, 999999)) {
+        return false;
+    }
+    // 原価：半角変換・必須・数値(整数6桁、最小値0)
+    aspit.modifyZenkakuToHankaku($genka);
+    if (!aspit.validateNumeric($genka, "原価", 6, 0, 0)) {
+        return false;
+    }
+    // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
+    aspit.modifyZenkakuToHankaku($rate);
+    if (!aspit.validateNumeric($rate, "原価率", 3, 2, 0, 999.99)) {
+        return false;
+    }
+
     if (((genkaAgainCalcTaxKubun === "2") && ((taxKubun === "0") || (taxKubun === "2"))) || ((genkaAgainCalcTaxKubun === "1") && (taxKubun === "1"))) {
         //税の考え方が同じ組み合わせの場合(原価：税抜　かつ　消費税区分：外税または非課税、原価：税込　かつ　消費税区分：内税)
         //そのまま売価を使用
