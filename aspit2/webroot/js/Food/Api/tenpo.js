@@ -89,6 +89,10 @@ if ( typeof(window.AspitSearchTenpo) === "undefined" ) {
         /*--------------------
          * イベントのアクション割り当て
          */
+        //閉じるボタン押下時処理
+        $("#searchTenpo_actionClose").on("click", function() {
+            aspit.closeLayer(vLayerLevel);
+        });
         //クリアボタン押下時処理
         $("#searchTenpo_actionClearCriteria").on("click", function() {
             xLockButtons();
