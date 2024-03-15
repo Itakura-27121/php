@@ -328,11 +328,7 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_searchForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
+
     isModified_searchForm = false;
 
     //クッキー値保存
