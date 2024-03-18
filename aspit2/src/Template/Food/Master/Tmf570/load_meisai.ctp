@@ -39,7 +39,6 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <td class="baika">売価</td>
                 <td class="genka">原価</td>
                 <td class="genka-rate">原価率</td>
-                <td class="abc-kubun">ABC区分</td>
                 <td class="tax-kubun">消費税区分</td>
                 <td class="tax-rate-kubun">消費税率区分</td>
                 <td class="start-date-new">新開始日</td>
@@ -49,7 +48,6 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <td class="baika-new">新売価</td>
                 <td class="genka-new">新原価</td>
                 <td class="genka-rate-new">新原価率</td>
-                <td class="abc-kubun-new">新ABC区分</td>
                 <td class="tax-kubun-new">新消費税区分</td>
                 <td class="tax-rate-kubun-new">新消費税率区分</td>
             </tr>
@@ -108,9 +106,6 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                         <td class="genka-rate">
                             <?= h($row['原価率']) ?>
                         </td>
-                        <td class="abc-kubun">
-                            <?= h($row['ABC区分']) ?>
-                        </td>
                         <td class="tax-kubun">
                             <?= h($row['消費税区分']) ?>
                         </td>
@@ -137,9 +132,6 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                         </td>
                         <td class="genka-rate-new">
                             <?= h($row['新原価率']) ?>
-                        </td>
-                        <td class="abc-kubun-new">
-                            <?= h($row['新ABC区分']) ?>
                         </td>
                         <td class="tax-kubun-new">
                             <?= h($row['新消費税区分']) ?>

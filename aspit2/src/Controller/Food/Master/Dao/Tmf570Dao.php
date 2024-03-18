@@ -12,8 +12,10 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
@@ -59,24 +61,17 @@ SQL;
     }
 
     /**
-     * 店舗マスタの存在チェック。
+     * 店舗リストの存在チェック処理。
      *
-     * @return bool true:存在する false:存在しない
-     * @throws AspitDatabaseException DBエラー発生時
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoMasterData(): bool
+    public function selectExistTenpoList(array $criteria): bool
     {
-        //SQL構築
-        $sql = <<<SQL
-SELECT * FROM [M_店舗] WITH (NOLOCK)
-WHERE [企業CD] = :kigyoCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        return $stmt->selectExistData();
+        $dao = new SelectboxTenpoDao($this->info);
+        return $dao->selectExistList($criteria);
     }
 
     /**
