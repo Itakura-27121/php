@@ -112,8 +112,6 @@ class Tmf570Controller extends BaseAspitMasterController
                 'minYear'        => $minYear,
                 'maxYear'        => $maxYear,
                 'menuCodeMethod' => 1,
-                'gyotaiCode'     => $gyotaiName['業態CD'] ?? 0,
-                'gyotaiName'     => $gyotaiName['業態名称'] ?? ''
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -146,7 +144,7 @@ class Tmf570Controller extends BaseAspitMasterController
             'menuBunrui_1'      => [],
             'menuBunrui_2'      => [],
             'baseDate'          => '',
-            'gyotai'            => '0',
+            'tenpo'             => '0',
             'menuCodeMethod'    => '',
             'menuCodeFrom'      => '',
             'menuCodeTo'        => '',
@@ -170,7 +168,7 @@ class Tmf570Controller extends BaseAspitMasterController
 
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf570Controller->loadMeisai：[M_メニュー]のレコードを取得');
+            $this->logger->debug('Tmf570Controller->loadMeisai：[M_店舗メニュー]のレコードを取得');
             $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
