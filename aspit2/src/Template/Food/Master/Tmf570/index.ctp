@@ -6,7 +6,7 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
- * 「メニューマスタ」の検索条件画面のCTPファイル。
+ * 「店舗メニューマスタ」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

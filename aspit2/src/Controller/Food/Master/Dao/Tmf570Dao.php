@@ -19,7 +19,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
- * 「メニューマスタ」画面のDAOクラス。
+ * 「店舗メニューマスタ」画面のDAOクラス。
  *
  *
  * @category DataAccessObject
