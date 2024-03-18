@@ -197,6 +197,7 @@ class Tjf040Controller extends BaseAspitJuchuController
             'display_uchizeiIncluded'   => '',
             'display_taxExcluded'       => '',
             'existIsanData'             => '',
+            'isChoai'                   => '0',
         ];
         $dao = new Tjf040Dao($this);
         $pagingData = new PagingItem();
