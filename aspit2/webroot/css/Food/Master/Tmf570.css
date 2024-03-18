@@ -34,7 +34,7 @@
 }
 
 /*業態名称*/
-#gyotaiLabel {
+#tenpoLabel {
     color: black;
 }
 
@@ -89,11 +89,11 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr.gyotai-row td {
+#detailTable_loadMeisai tbody tr.tenpo-row td {
     background-color: lightsalmon;
 }
 
-#detailTable_loadMeisai tbody tr td.gyotai-name {
+#detailTable_loadMeisai tbody tr td.tenpo-name {
     text-align: left;
 }
 

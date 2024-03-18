@@ -55,16 +55,16 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             <tbody>
             <?php
             $groupList = array_reduce($pagingData->data, function (array $carry, array $row) {
-                if (!array_key_exists($row['業態CD'], $carry)) {
-                    $carry[$row['業態CD']] = [];
+                if (!array_key_exists($row['店舗CD'], $carry)) {
+                    $carry[$row['店舗CD']] = [];
                 }
-                $carry[$row['業態CD']][] = $row;
+                $carry[$row['店舗CD']][] = $row;
                 return $carry;
             }, []);
             ?>
             <?php foreach ($groupList as $groupRow): ?>
-                <tr class="gyotai-row">
-                    <td class="gyotai-name"><?= h($groupRow[0]['業態名称']); ?></td>
+                <tr class="tenpo-row">
+                    <td class="tenpo-name"><?= h($groupRow[0]['店舗名称']); ?></td>
                     <?php foreach (range(1, 23) as $idx): ?>
                         <td class="blank"></td>
                     <?php endforeach; ?>

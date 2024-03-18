@@ -32,7 +32,7 @@ let baseDate;
 //編集フラグ
 let isModified_searchForm;
 //セレクトボックス用のDeferredインタフェース
-let dfd_gyotai;
+let dfd_tenpo;
 // ポップアップウィンドウ
 let windowTmf571;
 
@@ -130,20 +130,20 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
 
-    //業態セレクト用
-    const gyotaiCriteriaFactory = function () {
+    //店舗セレクト用
+    const tenpoCriteriaFactory = function () {
         return {};
     };
-    dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "0", false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0",
-        text: "全ての業態"
+        text: "全ての店舗"
     }]);
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    //業態検索レイヤ
-    aspit.addSearchLayer("gyotai", "#gyotaiLabel", 1, "#gyotai", "code", "name", gyotaiCriteriaFactory);
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#tenpoLabel", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -208,7 +208,7 @@ function asInitialize(vResetFlg) {
     baseDate.setWeekName();
 
     //セレクトボックス初期化処理
-    dfd_gyotai()
+    dfd_tenpo()
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })

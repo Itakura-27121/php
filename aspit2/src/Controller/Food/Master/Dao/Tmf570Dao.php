@@ -51,13 +51,11 @@ class Tmf570Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH (NOLOCK)
 WHERE [企業CD] = :kigyoCode
- AND [店舗CD] = :tenpoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
 
         return $stmt->selectExistData();
     }

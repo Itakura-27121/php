@@ -94,13 +94,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </td>
         </tr>
         <tr>
-            <td id="gyotaiLabel" class="criteria-cell-label link-text criteria-cell-label-search">
-                業態名称
+            <td id="tenpoLabel" class="criteria-cell-label link-text criteria-cell-label-search">
+                店舗名称
                 <?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('gyotai'); ?>
+                <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]) ?>
             </td>
         </tr>
         <tr>
