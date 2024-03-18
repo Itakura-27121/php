@@ -11,7 +11,6 @@ use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
@@ -95,80 +94,79 @@ SQL;
 
 
     //region uploadFileメソッドでの利用を想定したサンプルメソッド
+
     /**
-     * [L_アップロードログF] への登録処理。
+     * [L_アップロードログF_社員有休] への登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $targetFileName 処理対象ファイル名
-     * @param string $targetFilePath 処理対象のファイルパス
-     * @return string [L_アップロードログF].[処理ID]
+     * @param string $createDateTime [L_アップロードログF_社員有休].[実行日時]
+     * @param string $uploadFilePath [L_アップロードログF_社員有休].[アップロードファイルパス]
+     * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog(string $targetFileName, string $targetFilePath): string
+    public function insertUploadLogForEmployeePaidHoliday(string $createDateTime, string $uploadFilePath): string
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [L_アップロードログF]
-([実行日時]
-,[ProgramId]
-,[実行ユーザID]
-,[ログオン利用者区分]
-,[作業ユーザ企業CD]
-,[作業ユーザ店舗CD]
-,[ファイル名]
-,[処理対象ファイルパス]
+INSERT INTO [L_アップロードログF_社員有休]
+(実行日時
+,AspitID
+,実行ユーザID
+,企業CD
+,店舗CD
+,利用者区分
+,処理ステータス
+,処理終了日時
+,アップロードファイルパス
+,アップロード履歴表示区分
 )
 VALUES
-(replace(CONVERT(varchar, getdate(), 121), '-', '/')
-,:programId
-,:logonUserId
-,:logonUserType
+(:createDateTime
+,:aspitId
+,:userId
 ,:kigyoCode
 ,:tenpoCode
-,CONVERT(varchar(200), :targetFileName)
-,:targetFilePath
+,:userType
+,0
+,''
+,:uploadFilePath
+,:uploadHistoryDisplayKubun
 )
 SQL;
         $aspitSession = $this->getAspitSession();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('logonUserType', $aspitSession->logonUserType());
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
-        $stmt->bindStrValue('targetFileName', $targetFileName);
-        $stmt->bindStrValue('targetFilePath', $targetFilePath);
-        //INSERT実行
-        $rowCount = $stmt->executeSql();
-        if ($rowCount > 0) {
-            //処理IDの取得
-            $shoriId = $this->conn->lastInsertId();
-            if (is_numeric($shoriId)) {
-                return $shoriId;
-            } else {
-                throw new AspitDatabaseUnexpectedException();
-            }
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
+        $stmt->bindIntValue('userType', $this->getAspitSession()->logonUserType());
+        $stmt->bindStrValue('uploadFilePath', $uploadFilePath);
+        if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
+            $stmt->bindIntValue('uploadHistoryDisplayKubun', '2');
         } else {
-            throw new AspitDatabaseUnexpectedException();
+            $stmt->bindIntValue('uploadHistoryDisplayKubun', '1');
         }
+
+        //INSERT実行
+        $stmt->executeSql();
+
+        //処理ID取得
+        return $this->conn->lastInsertId();
     }
 
     /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
+     * [L_アップロードログF_社員有休].[処理ステータス]を異常終了に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId [L_アップロードログF].[処理ID]
+     * @param string $shoriId [L_アップロードログF_社員有休].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateUploadLogStatusFailed(string $shoriId)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [L_アップロードログF] SET
- [処理ｽﾃｰﾀｽ] = 999
+UPDATE [L_アップロードログF_社員有休] SET
+ [処理ステータス] = 999
  WHERE [処理ID] = :shoriId
 SQL;
         //プリペアドステートメント
@@ -181,18 +179,16 @@ SQL;
 
     //region waitUploadメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_アップロードログF_社員有休].[処理ｽﾃｰﾀｽ] の取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
+     * @return string [L_アップロードログF_社員有休].[処理ステータス]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectUploadLogStatus(string $shoriId): string
     {
         //SQL構築
-        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_アップロードログF] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        $sql = 'SELECT [処理ステータス] FROM [L_アップロードログF_社員有休] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
@@ -205,9 +201,7 @@ SQL;
     }
 
     /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_アップロードログF_社員有休].[処理ステータス]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -220,10 +214,10 @@ SQL;
         try {
             //SQL構築
             $sql = <<<SQL
-UPDATE [L_アップロードログF] SET
- [処理ｽﾃｰﾀｽ] = 999
+UPDATE [L_アップロードログF_社員有休] SET
+ [処理ステータス] = 999
  WHERE [処理ID] = :shoriId
-   AND [処理ｽﾃｰﾀｽ] < 100
+   AND [処理ステータス] < 100
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -237,11 +231,11 @@ SQL;
     //endregion
 
     /**
-     * [L_アップロードログF] の取得処理。
+     * [L_アップロードログF_社員有休] の取得処理。
      *
      *
      * @param int $limitCount 抽出件数
-     * @return array [L_アップロードログF]の２次元配列
+     * @return array [L_アップロードログF_社員有休]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectUploadHistory(int $limitCount): array

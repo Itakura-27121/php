@@ -148,7 +148,7 @@ class Tmf670Controller extends BaseAspitMasterController
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData, $dataType) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
-                $fileName = '';
+                $fileName = ''; //TODO:$fileNameが不要ならば削除
                 //・アップロードフォルダパスを準備
                 $uploadFolder = self::getUploadFolderPath();
                 if (!file_exists($uploadFolder)) {
@@ -160,7 +160,7 @@ class Tmf670Controller extends BaseAspitMasterController
                         $uploadFilePath = $uploadFolder . self::UPLOAD_FILE_NAME;
                         break;
                     case 2: //有休情報
-                        $fileName = $uploadFile['name'];
+                        $fileName = $uploadFile['name']; //TODO:$fileNameが不要ならば削除
                         if ($uploadFile['size'] === 0) {
                             throw new AspitUnexpectedException();
                         }
@@ -179,8 +179,9 @@ class Tmf670Controller extends BaseAspitMasterController
                         $this->logger->debug('Tmf670Controller->index：[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録');
                         return $dao->insertUploadLogForEmployee($createDateTime, $uploadFilePath);
                     case 2: //有休情報
-                        //・アップロードログテーブルに保存 //TODO テーブルを変える
-                        return $dao->insertUploadLog($fileName, $uploadFilePath);
+                        //[L_アップロードログF_社員有休]登録
+                        $this->logger->debug('Tmf670Controller->index：[L_アップロードログF_社員有休]登録');
+                        return $dao->insertUploadLogForEmployeePaidHoliday($createDateTime, $uploadFilePath);
                     default:
                         throw new AspitArgumentException($dataType);
                 }
@@ -196,12 +197,12 @@ class Tmf670Controller extends BaseAspitMasterController
                     $resultMessage = $result['resultMessage'];
                     break;
                 case 2: //有休情報
-                    //・ダミーバッチを起動： Dummy/Dummy.exe 処理ID //TODO ダミーでなくする
-                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'Dummy' . DS . 'Dummy.exe ' . $shoriId;
-                    $this->logger->debug('Tmf670Controller->uploadFile：バッチ起動：' . $command);
+                    //・有休アップロードバッチを起動： TMP680/TMP680.exe 処理ID
+                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP680' . DS . 'TMP680.exe ' . $shoriId;
+                    $this->logger->debug('Tmf670Controller->uploadFile：TMP680バッチ起動：' . $command);
                     $result = $this->requestBatchCommand($command);
                     if ($result['batchId'] === '') {
-                        $this->logger->debug('Tmf670Controller->uploadFile：バッチ起動エラー');
+                        $this->logger->debug('Tmf670Controller->uploadFile：TMP680バッチ起動エラー');
                         $resultCode = $result['resultCode'];
                         $resultMessage = $result['resultMessage'];
                     } else {
@@ -236,8 +237,6 @@ class Tmf670Controller extends BaseAspitMasterController
     /**
      * アップロード待ち合わせ処理。
      *
-     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/master/tmf670/waitUpload で呼ばれる。
      */
     public function waitUpload()
@@ -264,13 +263,13 @@ class Tmf670Controller extends BaseAspitMasterController
             switch ($resultCode) {
                 case CODE_SUCCESSFUL:
                 case CODE_PROCESSING:
-                    //・処理IDをもとに処理ステータスを取得　//TODO テーブル見直し
+                    //・処理IDをもとに処理ステータスを取得
                     $status = $dao->selectUploadLogStatus($shoriId);
                     break;
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
-                    //・アップロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新　//TODO テーブル見直し
+                    //・アップロードログテーブルの[処理ステータス]を999(異常終了)に更新
                     $dao->updateUploadLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
