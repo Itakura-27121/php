@@ -35,6 +35,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 22.4.28  No.364 【保守対応】勤怠入力でシフト反映がされない不具合対応(help-7762) by 西野
  * @version  Rev 23.5.19  No.743 【保守対応】交通費が反映されていない(help-9508) by 松尾
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
+ * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -4527,6 +4528,55 @@ SQL;
         $stmt->bindStrValue('nengappiT', $nengappiT);
 
         return $stmt->selectExistData();
+    }
+
+    /**
+     * [B_勤怠実績F]レコード取得処理。(再計算対象ﾌﾗｸﾞ取得用)
+     *
+     * @param string $kigyoCode  [B_勤怠実績F].[企業CD]
+     * @param string $tenpoCode  [B_勤怠実績F].[店舗CD]
+     * @param string $checkKubun 確認区分
+     * @param string $nengappiF  検索開始日
+     * @param string $nengappiT  検索終了日
+     * @return string
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectKintaiResultDataForReCalculationFlg(string $kigyoCode, string $tenpoCode, string $checkKubun, string $nengappiF, string $nengappiT): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CASE WHEN ISNULL(SUM([B_勤怠実績F].再計算対象ﾌﾗｸﾞ), 0) > 0
+    THEN 1
+    ELSE 0
+    END
+FROM [B_勤怠実績F] WITH (NOLOCK)
+INNER JOIN [M_社員] WITH(NOLOCK)
+ON [B_勤怠実績F].企業CD = [M_社員].企業CD
+AND [B_勤怠実績F].社員CD = [M_社員].社員CD
+WHERE [B_勤怠実績F].企業CD = :kigyoCode
+    AND [B_勤怠実績F].店舗CD = :tenpoCode
+    AND [B_勤怠実績F].年月日 >= :nengappiF
+    AND [B_勤怠実績F].年月日 <= :nengappiT
+SQL;
+        switch ($checkKubun) {
+            case '1':
+                //社員
+                $sql .= ' AND [M_社員].社員区分 = 0';
+                break;
+            case '2':
+                //PA
+                $sql .= ' AND [M_社員].社員区分 IN (1, 2)';
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('nengappiF', $nengappiF);
+        $stmt->bindStrValue('nengappiT', $nengappiT);
+
+        return $stmt->selectFirstData();
     }
 
     /**

@@ -128,6 +128,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
+ * @version Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  */
 
 /**
@@ -2390,21 +2391,56 @@ function asGetKintaiErrorData(vData) {
              * @property {string} resultMessage
              * @property {string} errorExist
              * @property {string} kintaiCheckErrFlg
+             * @property {string} reCalculation
              */
             if (json.resultMessage !== "") {
                 asShowView04Message(json.resultMessage);
             } else {
-                if (json.errorExist === "1") {
-                    if (json.kintaiCheckErrFlg === "0") {
-                        if (confirm("対象データにエラーデータが含まれています。確認処理を続行しますか？")) {
-                            asInsertDataView04(vData);
-                        }
-                    } else if (json.kintaiCheckErrFlg === "1") {
-                        asShowView04Message("確認対象にエラーデータが含まれているため処理を中断しました");
+                if (json.kintaiCheckErrFlg === "0") {
+                    //エラーデータがある場合、確認可
+                    switch (true) {
+                        case json.errorExist === "0" && json.reCalculation === "0":
+                            //エラーデータ無、かつ、再計算対象無
+                            if (confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+                                asInsertDataView04(vData);
+                            }
+                            break;
+                        case json.errorExist === "1" && json.reCalculation === "0":
+                            //エラーデータ有、かつ、再計算対象無
+                            if (confirm("対象データにエラーデータが含まれています。確認処理を続行しますか？")) {
+                                asInsertDataView04(vData);
+                            }
+                            break;
+                        case json.errorExist === "0" && json.reCalculation === "1":
+                            //エラーデータ無、かつ、再計算対象有
+                            asShowView04Message("確認対象に再計算対象データが含まれているため処理を中断しました");
+                            break;
+                        case json.errorExist === "1" && json.reCalculation === "1":
+                            //エラーデータ有、かつ、再計算対象有
+                            asShowView04Message("確認対象に再計算対象データが含まれているため処理を中断しました");
+                            break;
                     }
-                } else {
-                    if (confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-                        asInsertDataView04(vData);
+                } else if (json.kintaiCheckErrFlg === "1") {
+                    //エラーデータがある場合、確認不可
+                    switch (true) {
+                        case json.errorExist === "0" && json.reCalculation === "0":
+                            //エラーデータ無、かつ、再計算対象無
+                            if (confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+                                asInsertDataView04(vData);
+                            }
+                            break;
+                        case json.errorExist === "1" && json.reCalculation === "0":
+                            //エラーデータ有、かつ、再計算対象無
+                            asShowView04Message("確認対象にエラーデータが含まれているため処理を中断しました");
+                            break;
+                        case json.errorExist === "0" && json.reCalculation === "1":
+                            //エラーデータ無、かつ、再計算対象有
+                            asShowView04Message("確認対象に再計算対象データが含まれているため処理を中断しました");
+                            break;
+                        case json.errorExist === "1" && json.reCalculation === "1":
+                            //エラーデータ有、かつ、再計算対象有
+                            asShowView04Message("確認対象にエラーデータ・再計算対象データが含まれているため処理を中断しました");
+                            break;
                     }
                 }
             }
