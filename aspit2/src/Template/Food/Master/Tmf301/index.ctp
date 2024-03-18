@@ -55,11 +55,11 @@ use App\View\AspitFoodView;
         <span class="setting-step-arrow"></span>
         <span id="registerStepsConfirm" class="setting-step">（２）入力内容の確認</span>
         <span class="setting-step-arrow"></span>
-        <span id="registerStepsInsertComplete" class="setting-step display-none">（３）登録完了</span>
-        <span id="registerStepsUpdateComplete" class="setting-step">（３）更新完了</span>
+        <span id="registerStepsInsertComplete" class="setting-step">（３）登録完了</span>
+        <span id="registerStepsUpdateComplete" class="setting-step display-none">（３）更新完了</span>
     </div>
     <div id="deleteSteps" class="display-none flexbox-center">
-        <span id="deleteStepsConfirm" class="setting-step">（１）食材情報の確認</span>
+        <span id="deleteStepsConfirm" class="setting-step">（１）メニュー情報の確認</span>
         <span class="setting-step-arrow"></span>
         <span id="deleteStepsComplete" class="setting-step">（２）削除完了</span>
     </div>
