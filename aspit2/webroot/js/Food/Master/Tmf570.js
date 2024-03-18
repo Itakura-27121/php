@@ -32,7 +32,7 @@ let baseDate;
 //編集フラグ
 let isModified_searchForm;
 //セレクトボックス用のDeferredインタフェース
-let dfd_gyotai;
+let dfd_tenpo;
 // ポップアップウィンドウ
 let windowTmf571;
 
@@ -134,7 +134,7 @@ function afOnloadOnce() { // jshint ignore:line
     const tenpoCriteriaFactory = function () {
         return {};
     };
-    dfd_gyotai = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての店舗"
     }]);
@@ -208,7 +208,7 @@ function asInitialize(vResetFlg) {
     baseDate.setWeekName();
 
     //セレクトボックス初期化処理
-    dfd_gyotai()
+    dfd_tenpo()
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
