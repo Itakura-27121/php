@@ -125,7 +125,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  メニュー.[企業CD]
-,メニュー.[業態CD]
+,メニュー.[店舗CD]
 ,[M_店舗].[店舗名称]
 ,メニュー.[ﾒﾆｭｰCD]
 ,メニュー.[ﾒﾆｭｰ名称]
@@ -193,71 +193,51 @@ SQL;
 
         // 「メニュー分類1」に選択値がある場合
         if ($criteria['menuBunrui_1'] && $criteria['menuBunrui_1'][0] !== '0') {
-            $sql .= ' AND (EXISTS';
+            $sql .= ' AND EXISTS';
             $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_1_1_001)';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] = 1';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[店舗CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD])';
-            $sql .= ' OR EXISTS';
-            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
-            $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_1_2_001)';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] = 2';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[業態CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD])';
-            $sql .= ' )';
-            $parameterList_1 = [];
-            $parameterList_2 = [];
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_1_001)';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD]';
+            $sql .= ' AND (';
+            $sql .= ' ([M_ﾒﾆｭｰ分類選択].[Key区分] = 1';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[店舗CD])';
+            $sql .= ' OR ([M_ﾒﾆｭｰ分類選択].[Key区分] = 2';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[業態CD])';
+            $sql .= ' ))';
+            $parameterList = [];
             foreach ($criteria['menuBunrui_1'] as $key => $menuBunrui_1) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $parameterList_1[] = ':menuBunrui_1_1_' . $suffix;
-                $parameterList_2[] = ':menuBunrui_1_2_' . $suffix;
-                $parameterInfoList->addIntValue('menuBunrui_1_1_' . $suffix, $menuBunrui_1);
-                $parameterInfoList->addIntValue('menuBunrui_1_2_' . $suffix, $menuBunrui_1);
+                $parameterList[] = ':menuBunrui_1_' . $suffix;
+                $parameterInfoList->addIntValue('menuBunrui_1_' . $suffix, $menuBunrui_1);
             }
-            $replace = ' (' . implode(',', $parameterList_1) . ')';
-            $sql = str_replace(' (:menuBunrui_1_1_001)', $replace, $sql);
-            $replace = ' (' . implode(',', $parameterList_2) . ')';
-            $sql = str_replace(' (:menuBunrui_1_2_001)', $replace, $sql);
+            $replace = ' (' . implode(',', $parameterList) . ')';
+            $sql = str_replace(' (:menuBunrui_1_001)', $replace, $sql);
         }
         // 「メニュー分類1」に選択値がある場合 ここまで
 
         // 「メニュー分類2」に選択値がある場合
         if ($criteria['menuBunrui_2'] && $criteria['menuBunrui_2'][0] !== '0') {
-            $sql .= ' AND (EXISTS';
+            $sql .= ' AND EXISTS';
             $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_2_1_001)';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] =1';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[店舗CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD])';
-            $sql .= ' OR EXISTS';
-            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
-            $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_2_2_001)';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[Key区分] =2';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[業態CD]';
-            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD])';
-            $sql .= ' )';
-            $parameterList_1 = [];
-            $parameterList_2 = [];
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_2_001)';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = メニュー.[ﾒﾆｭｰCD]';
+            $sql .= ' AND (';
+            $sql .= ' ([M_ﾒﾆｭｰ分類選択].[Key区分] = 1';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[店舗CD])';
+            $sql .= ' OR ([M_ﾒﾆｭｰ分類選択].[Key区分] = 2';
+            $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[KeyCd] = メニュー.[業態CD])';
+            $sql .= ' ))';
+            $parameterList = [];
             foreach ($criteria['menuBunrui_2'] as $key => $menuBunrui_1) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $parameterList_1[] = ':menuBunrui_2_1_' . $suffix;
-                $parameterList_2[] = ':menuBunrui_2_2_' . $suffix;
-                $parameterInfoList->addIntValue('menuBunrui_2_1_' . $suffix, $menuBunrui_1);
-                $parameterInfoList->addIntValue('menuBunrui_2_2_' . $suffix, $menuBunrui_1);
+                $parameterList[] = ':menuBunrui_2_' . $suffix;
+                $parameterInfoList->addIntValue('menuBunrui_2_' . $suffix, $menuBunrui_1);
             }
-            $replace = ' (' . implode(',', $parameterList_1) . ')';
-            $sql = str_replace(' (:menuBunrui_2_1_001)', $replace, $sql);
-            $replace = ' (' . implode(',', $parameterList_2) . ')';
-            $sql = str_replace(' (:menuBunrui_2_2_001)', $replace, $sql);
+            $replace = ' (' . implode(',', $parameterList) . ')';
+            $sql = str_replace(' (:menuBunrui_2_001)', $replace, $sql);
         }
         // 「メニュー分類2」に選択値がある場合 ここまで
 
