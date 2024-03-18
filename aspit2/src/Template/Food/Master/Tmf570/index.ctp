@@ -95,7 +95,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         </tr>
         <tr>
             <td id="gyotaiLabel" class="criteria-cell-label link-text criteria-cell-label-search">
-                業態名称
+                店舗名称
                 <?= $this->AspitFood->loupeIcon(); ?>
                 <?php $this->addSearchLayerList('gyotai'); ?>
             </td>
