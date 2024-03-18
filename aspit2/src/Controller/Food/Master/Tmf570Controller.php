@@ -21,7 +21,7 @@ use Cake\Http\Response;
 
 
 /**
- * 「メニューマスタ」画面の業務画面コントローラー。
+ * 「店舗メニューマスタ」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/master/tmf570/ と対応。
  *
