@@ -40,22 +40,24 @@ class Tmf570Dao extends BaseAspitFoodDao
     //region index用メソッド
 
     /**
-     * メニュー部門マスタの存在チェック。
+     * 店舗メニュー部門マスタの存在チェック。
      *
      * @return bool true:存在する false:存在しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMenuBumonMasterData(): bool
+    public function selectExistTenpoMenuBumonMasterData(): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [M_ﾒﾆｭｰ部門] WITH (NOLOCK)
+SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH (NOLOCK)
 WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
 
         return $stmt->selectExistData();
     }

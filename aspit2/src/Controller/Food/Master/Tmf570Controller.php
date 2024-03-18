@@ -80,12 +80,13 @@ class Tmf570Controller extends BaseAspitMasterController
 
 
             //・必須マスタ存在チェック
-            // メニュー部門マスタの存在チェック
-            if (!$dao->selectExistMenuBumonMasterData()) {
+            // 店舗メニュー部門マスタの存在チェック
+            if (!$dao->selectExistTenpoMenuBumonMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'メニュー部門マスタを登録してください');
+                $this->set('resultMessage', '店舗メニュー部門マスタを登録してください');
+                return;
             }
-            // 店舗マスタの存在チェック
+
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             //-->店舗リストの存在チェック
             if (!$dao->selectExistTenpoList($criteria)) {
