@@ -1,7 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global openTmf301Form: false */
+/*global openTmf571Form: false */
 /*global URL_LOAD_MEISAI: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -23,7 +23,7 @@
  * @property {Object} menuCodeMethod
  * @property {Object} pageLimit
  *
- * @typedef {Object} openTmf301Form
+ * @typedef {Object} openTmf571Form
  * @property {Object} mode
  */
 
@@ -34,7 +34,7 @@ let isModified_searchForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_gyotai;
 // ポップアップウィンドウ
-let windowTmf301;
+let windowTmf571;
 
 //region 共通定義の上書き関数
 
@@ -60,7 +60,7 @@ function afOnloadOnce() { // jshint ignore:line
 
             case "commandShowInsert":
                 //新規登録
-                openWindowTmf301();
+                openWindowTmf571();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -175,7 +175,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
         const menuCd = $(this).data("menuCd");
         const gyotaiCd = $(this).data("gyotaiCd");
-        openWindowTmf301(menuCd, gyotaiCd);
+        const tenpoCd = $(this).data("tenpoCd");
+        const menuBumonCd = $(this).data("menuBumonCd");
+        openWindowTmf571(menuCd, gyotaiCd, tenpoCd, menuBumonCd);
     });
 
     return true;
@@ -523,25 +525,29 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * 新規作成ボタン・リンク押下時、メニューマスタ詳細をポップアップ起動する処理。
  *
- * @param menuCd 新規登録押下時はNULL、リンク押下時は選択メニューコード
- * @param gyotaiCd 新規登録押下時はNULL、リンク押下時は選択業態コード
+ * @param menuCd       新規登録押下時はNULL、リンク押下時は選択メニューコード
+ * @param gyotaiCd     新規登録押下時はNULL、リンク押下時は選択業態コード
+ * @param tenpoCd      新規登録押下時はNULL、リンク押下時は選択店舗コード
+ * @param menuBumonCd  新規登録押下時はNULL、リンク押下時は選択メニュー分類コード
  */
-function openWindowTmf301(menuCd, gyotaiCd) {
-    if (windowTmf301 != null && !windowTmf301.closed) {
-        windowTmf301.close();
+function openWindowTmf571(menuCd, gyotaiCd, tenpoCd, menuBumonCd) {
+    if (windowTmf571 != null && !windowTmf571.closed) {
+        windowTmf571.close();
     }
-    windowTmf301 = aspit.openWindow(URL_BLANK, "windowTmf301", 1250, 550);
-    openTmf301Form.reset();
+    windowTmf571 = aspit.openWindow(URL_BLANK, "windowTmf571", 1250, 550);
+    openTmf571Form.reset();
     if (menuCd) {
         //参照画面：処理モード＝showRefer
-        openTmf301Form.mode.value = "showRefer";
-        openTmf301Form.menuCode.value = menuCd;
-        openTmf301Form.gyotaiCode.value = gyotaiCd;
+        openTmf571Form.mode.value = "showRefer";
+        openTmf571Form.menuCode.value = menuCd;
+        openTmf571Form.gyotaiCode.value = gyotaiCd;
+        openTmf571Form.tenpoCode.value = tenpoCd;
+        openTmf571Form.menuBumonCode.value = menuBumonCd;
     } else {
         //新規登録：処理モード＝showInsert
-        openTmf301Form.mode.value = "showInsert";
+        openTmf571Form.mode.value = "showInsert";
     }
-    openTmf301Form.submit();
+    openTmf571Form.submit();
 }
 
 //endregion

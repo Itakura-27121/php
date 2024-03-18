@@ -194,8 +194,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf301Form', 'type' => 'post', 'target' => 'windowTmf301', 'url' => $this->Url->build(['controller' => 'tmf301', 'prefix' => 'food/master', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf571Form', 'type' => 'post', 'target' => 'windowTmf571', 'url' => $this->Url->build(['controller' => 'tmf571', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="mode">
-<input type="hidden" name="gyotaiCode">
 <input type="hidden" name="menuCode">
+<input type="hidden" name="gyotaiCode">
+<input type="hidden" name="tenpoCode">
+<input type="hidden" name="menuBumonCode">
 <?= $this->AspitFood->formEnd(); ?>

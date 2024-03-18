@@ -72,12 +72,18 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                 <?php foreach ($groupRow as $row): ?>
                     <tr>
                         <td class="menu-code">
-                            <span class="link-text" data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
-                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['ﾒﾆｭｰCD']); ?></span>
+                            <span class="link-text"
+                                  data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
+                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"
+                                  data-tenpo-cd="<?= h($row['店舗CD']); ?>"
+                                  data-menu-bumon-cd="<?= h($row['メニュー部門CD']); ?>"><?= h($row['ﾒﾆｭｰCD']); ?></span>
                         </td>
                         <td class="menu-name">
-                            <span class="link-text" data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
-                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"><?= h($row['ﾒﾆｭｰ名称']); ?></span>
+                            <span class="link-text"
+                                  data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
+                                  data-gyotai-cd="<?= h($row['業態CD']); ?>"
+                                  data-tenpo-cd="<?= h($row['店舗CD']); ?>"
+                                  data-menu-bumon-cd="<?= h($row['メニュー部門CD']); ?>"><?= h($row['ﾒﾆｭｰ名称']); ?></span>
                         </td>
                         <td class="sale-channel">
                             <?= h($row['販売チャネルCD']) ?>
