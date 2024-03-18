@@ -580,8 +580,8 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                 case "showInsert":
                 case "backToInsert":
                     //進捗バーの文言変更
-                    $("#registerStepsUpdateComplete").addClass("display-none");
-                    $("#registerStepsInsertComplete").removeClass("display-none");
+                    $("#registerStepsInsertComplete").addClass("display-none");
+                    $("#registerStepsUpdateComplete").removeClass("display-none");
                     break;
             }
             break;
