@@ -65,7 +65,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
             <?php foreach ($groupList as $groupRow): ?>
                 <tr class="tenpo-row">
                     <td class="tenpo-name"><?= h($groupRow[0]['店舗名称']); ?></td>
-                    <?php foreach (range(1, 23) as $idx): ?>
+                    <?php foreach (range(1, 21) as $idx): ?>
                         <td class="blank"></td>
                     <?php endforeach; ?>
                 </tr>
@@ -76,14 +76,14 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                                   data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
                                   data-gyotai-cd="<?= h($row['業態CD']); ?>"
                                   data-tenpo-cd="<?= h($row['店舗CD']); ?>"
-                                  data-menu-bumon-cd="<?= h($row['メニュー部門CD']); ?>"><?= h($row['ﾒﾆｭｰCD']); ?></span>
+                                  data-menu-bumon-cd="<?= h($row['ﾒﾆｭｰ部門CD']); ?>"><?= h($row['ﾒﾆｭｰCD']); ?></span>
                         </td>
                         <td class="menu-name">
                             <span class="link-text"
                                   data-menu-cd="<?= h($row['ﾒﾆｭｰCD']); ?>"
                                   data-gyotai-cd="<?= h($row['業態CD']); ?>"
                                   data-tenpo-cd="<?= h($row['店舗CD']); ?>"
-                                  data-menu-bumon-cd="<?= h($row['メニュー部門CD']); ?>"><?= h($row['ﾒﾆｭｰ名称']); ?></span>
+                                  data-menu-bumon-cd="<?= h($row['ﾒﾆｭｰ部門CD']); ?>"><?= h($row['ﾒﾆｭｰ名称']); ?></span>
                         </td>
                         <td class="sale-channel">
                             <?= h($row['販売チャネルCD']) ?>
