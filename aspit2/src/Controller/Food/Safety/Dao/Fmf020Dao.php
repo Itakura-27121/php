@@ -869,15 +869,15 @@ SELECT Max([M_企業食材].[商品区分])
   AND [メーカープライベートコード] = :makerPrivateCode_1
   AND [共通商品コード] = :commonShohinCode_1
   UNION
-  SELECT TOP 1 [業者CD], :kigyoCode_0 AS [企業CD],[業者食材CD]
+  SELECT [業者CD], :kigyoCode_0 AS 企業CD, [業者食材CD]
   FROM [M_FDB商品関連] WITH(NOLOCK)
   WHERE [企業CD] IN (0, :kigyoCode_2)
   AND [メーカーコード] = :makerCode_2
   AND [メーカープライベートコード] = :makerPrivateCode_2
   AND [共通商品コード] = :commonShohinCode_2
-  ORDER BY 企業CD DESC
+  GROUP BY [業者CD], [業者食材CD]
  ) AS 商品関連
- WHERE 商品関連.[企業CD] = [M_企業食材].[企業CD]
+ WHERE 商品関連.[企業CD] = [M_業者企業食材].[企業CD]
  AND 商品関連.[業者CD] = [M_業者企業食材].[業者CD]
  AND 商品関連.[業者食材CD] = [M_業者企業食材].[業者食材CD]
 )
