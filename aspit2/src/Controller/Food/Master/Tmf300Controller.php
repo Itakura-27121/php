@@ -84,11 +84,13 @@ class Tmf300Controller extends BaseAspitMasterController
             if (!$dao->selectExistMenuBumonMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'メニュー部門マスタを登録してください');
+                return;
             }
             // 業態マスタの存在チェック
             if (!$dao->selectExistGyotaiMasterData()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '業態マスタを登録してください');
+                return;
             }
 
             //・設定リストの取得
