@@ -141,10 +141,6 @@
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.abc-kubun {
-    text-align: left;
-}
-
 #detailTable_loadMeisai tbody tr td.tax-kubun {
     text-align: left;
 }
@@ -179,10 +175,6 @@
 
 #detailTable_loadMeisai tbody tr td.genka-rate-new {
     text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.abc-kubun-new {
-    text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.tax-kubun-new {
