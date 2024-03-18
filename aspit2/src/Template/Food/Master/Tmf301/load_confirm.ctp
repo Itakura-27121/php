@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
     <div id="messageTextConfirmDelete" class="message-text display-none">
         以下のメニューを削除します。<br>
         メニュー内容を確認ください。<br>
-        入力内容に誤りがなければ「削除」ボタンを押してください。<br>
+        誤りがなければ「削除」ボタンを押してください。<br>
         削除しない場合は、「戻る」ボタンを押してください。
     </div>
     <div id="criteriaTabContentBaseLoadConfirm">
