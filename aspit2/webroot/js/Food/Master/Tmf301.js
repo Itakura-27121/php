@@ -119,20 +119,6 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
-                switch (nextMode) {
-                    case "showUpdate":
-                    case "backToUpdate":
-                        nextMode = "confirmUpdate";
-                        break;
-                    case "showCopy":
-                    case "backToCopy":
-                        nextMode = "confirmCopy";
-                        break;
-                    case "showInsert":
-                    case "backToInsert":
-                        nextMode = "confirmInsert";
-                        break;
-                }
                 asOnClick_loadConfirm();
                 break;
             case "commandBackChange":
@@ -152,14 +138,12 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpdate":
                 //更新（コマンドリスト）
-                nextMode = "update";
-                asOnClick_update();
+                asOnClick_update(true);
                 break;
             case "commandInsert":
             case "confirmCopy":
                 //登録（コマンドリスト）
-                nextMode = "insert";
-                asOnClick_update();
+                asOnClick_update(false);
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）
@@ -168,7 +152,6 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandDelete":
                 //削除（コマンドリスト）
-                nextMode = "delete";
                 asOnClick_delete();
                 break;
             case "actionConfirmData":
@@ -654,6 +637,12 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     const baika = $baika.val();
     let baikaCalc;
 
+    // 売価入力チェック：半角変換・必須・数値(整数6桁、最小値0、最大値999.99)
+    aspit.modifyZenkakuToHankaku($baika);
+    if (!aspit.validateNumeric($baika, "売価", 6, 0, 0, 999999)) {
+        return false;
+    }
+
     if (((genkaAgainCalcTaxKubun === "2") && ((taxKubun === "0") || (taxKubun === "2"))) || ((genkaAgainCalcTaxKubun === "1") && (taxKubun === "1"))) {
         //税の考え方が同じ組み合わせの場合(原価：税抜　かつ　消費税区分：外税または非課税、原価：税込　かつ　消費税区分：内税)
         //そのまま売価を使用
@@ -673,10 +662,16 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     }
 
     if (genkaToRate) {
+        // 原価入力チェック：半角変換・必須・数値(整数6桁、最小値0)
+        aspit.modifyZenkakuToHankaku($genka);
+        if (!aspit.validateNumeric($genka, "原価", 6, 0, 0)) {
+            return false;
+        }
         const genka = $genka.val();
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();
         const $recipeGenkaRateValue = $("#recipeGenkaRate" + (isNew ? "New" : "Old") + "Value");
         if (recipeGenkaValue === "") {
+            $rate.val("");
             //売価と原価から原価率(%)を求める
             if (genka !== "" && baika !== "" && baika !== "0") {
                 $rate.val(calculateBaikaAndGenkaToRate(+genka, baikaCalc));
@@ -689,6 +684,11 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             $recipeGenkaRateValue.val(recipeGenkaRate);
         }
     } else {
+        // 原価率入力チェック：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
+        aspit.modifyZenkakuToHankaku($rate);
+        if (!aspit.validateNumeric($rate, "原価率", 3, 2, 0, 999.99)) {
+            return false;
+        }
         //売価と原価率(%)から原価を求める
         $genka.val("");
         const rate = $rate.val();
@@ -929,6 +929,22 @@ function asOnClick_loadConfirm() {
             if (!afValidate_loadConfirm()) {
                 return;
             }
+            break;
+    }
+
+    //モードを設定
+    switch (nextMode) {
+        case "showUpdate":
+        case "backToUpdate":
+            nextMode = "confirmUpdate";
+            break;
+        case "showCopy":
+        case "backToCopy":
+            nextMode = "confirmCopy";
+            break;
+        case "showInsert":
+        case "backToInsert":
+            nextMode = "confirmInsert";
             break;
     }
 
@@ -1301,14 +1317,22 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
 
 /**
  * updateボタン押下時処理。
+ *
+ * @param {boolean} isUpdate     更新時はtrue、登録時はfalse
  */
-function asOnClick_update() {
+function asOnClick_update(isUpdate) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
+    }
+
+    if (isUpdate) {
+        nextMode = "update";
+    } else {
+        nextMode = "insert";
     }
     isModified_dataForm = false;
 
@@ -1407,6 +1431,7 @@ function asOnClick_delete() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
+    nextMode = "delete";
 
     //削除実行
     as_delete(aspit.getFormData(confirmForm, null, null));
@@ -1545,7 +1570,8 @@ function as_loadLayerSetMenuBunrui(vData) {
                 //レイヤ表示
                 aspit.openLayer(xLayerLevel);
             } else {
-                asShowMainMessage_loadLayerSetMenuBunrui(getAspitMessage(resultCode));
+                aspit.openLayer(xLayerLevel);
+                asShowMainMessage_loadLayerSetMenuBunrui("メニュー分類マスタが存在しません。");
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }

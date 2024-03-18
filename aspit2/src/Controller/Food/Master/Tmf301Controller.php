@@ -218,7 +218,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 }
                 $selectMenuBunrui2 = [];
                 foreach ($selectMenuBunruiByMenuCode2 as $value) {
-                    $selectMenuBunrui1[] = $value['ﾒﾆｭｰ分類CD'];
+                    $selectMenuBunrui2[] = $value['ﾒﾆｭｰ分類CD'];
                 }
                 $menuBunrui_1 = $requestData['menuBunrui_1'] ?? $selectMenuBunrui1;
                 $menuBunrui_2 = $requestData['menuBunrui_2'] ?? $selectMenuBunrui2;
