@@ -251,20 +251,27 @@ function afOnloadOnce() { // jshint ignore:line
 
     //業態セレクト用
     const gyotaiCriteriaFactory = function () {
-        return {};
+        const gyotaiCode = $("#gyotaiCode_loadEditable").val();
+        return {
+            "defaultValue": gyotaiCode,
+        };
     };
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
+        const menuBumonOld = $("#menuBumonOld_loadEditable").val();
         return {
             "gyotaiTenpoKubun": 1,
+            "defaultValue": menuBumonOld,
         };
     };
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, true, "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
+        const menuBumonNew = $("#menuBumonNew_loadEditable").val();
         return {
             "gyotaiTenpoKubun": 1,
+            "defaultValue": menuBumonNew,
         };
     };
     dfd_menuBumonNew = aspit.createSelectboxDeferred("menuBumon", "#menuBumonNew", "code", "name", menuBumonNewCriteriaFactory, true, "0", []);
