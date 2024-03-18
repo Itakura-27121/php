@@ -13,6 +13,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\UnauthorizedAccessException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -99,6 +100,11 @@ class Tmf301Controller extends BaseAspitMasterController
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
                 return;
+            }
+
+            if ($this->isTenpo()) {
+                //本部ユーザ以外は利用不可
+                throw new UnauthorizedAccessException('');
             }
 
             //・必須マスタ存在チェック
