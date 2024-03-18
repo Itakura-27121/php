@@ -56,6 +56,7 @@
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
+ * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  */
 
 /**
@@ -207,6 +208,10 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionGotoTjf060_UriageDenpyoContinue":
                 //続けて新規伝票登録を行う
+                gotoTjf060_afterUpdated(0);
+                break;
+            case "actionGotoTjf060_UriageMeisaiContinue":
+                //明細を保持して新規伝票登録を行う
                 gotoTjf060_afterUpdated(0);
                 break;
             case "actionGoBack":
