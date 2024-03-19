@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.4.24  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.4.22  No.18_015 業態検索レイヤの実装 by 松尾
+ * @version  Rev 24.3.19  V2A9-514 メニューマスタ内におけるレシピ原価反映の改修 by 松尾
  */
 class SelectboxGyotaiDao extends BaseSelectboxDao
 {
@@ -52,7 +53,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                        'tenpoKubun'     => '抽出店舗区分',
      *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
      *                        'kigyoCode'      => '企業CD',
-     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む）',
+     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -75,7 +76,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                        'tenpoKubun'     => '抽出店舗区分',
      *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
      *                        'kigyoCode'      => '企業CD',
-     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む）',
+     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -115,7 +116,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                               'codeFrom'       => '業態CD(From)',
      *                               'codeTo'         => '業態CD(To)',
      *                               'name'           => '業態名称',
-     *                               'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む）',
+     *                               'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -160,7 +161,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                         'codeFrom'       => '業態CD(From)',
      *                         'codeTo'         => '業態CD(To)',
      *                         'name'           => '業態名称',
-     *                         'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む',
+     *                         'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
