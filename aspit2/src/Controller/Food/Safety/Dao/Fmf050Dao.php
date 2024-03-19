@@ -1658,8 +1658,51 @@ SELECT
     , [価格非公開ﾌﾗｸﾞ]
     , [最新確認日付更新ﾌﾗｸﾞ]
     , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
-    , COALESCE(TMP_承認ｽﾃｰﾀｽ.[承認ステータス], 10) AS [承認ステータス]
+    , 10 AS [承認ステータス]
     , [行番号]
+FROM
+    [WM_FDB商品情報] WITH (NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ORDER BY [行番号]
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            // 仕入先ログインの場合はログインユーザに関連付けられたメーカーの商品は更新モードとなる
+            $replace = <<< PARTS
+CASE
+    WHEN EXISTS (
+        SELECT
+            *
+        FROM
+            [M_ﾒｰｶｰ] WITH (NOLOCK)
+            LEFT JOIN [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
+                ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+        WHERE
+            [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = [WM_FDB商品情報].[メーカーコード]
+            AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
+            AND [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :logonUserId
+    )
+        THEN 1
+    ELSE 0
+    END AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
+PARTS;
+            $sql = str_replace('0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]', $replace, $sql);
+        }
+
+        //承認機能を使用している場合は承認ステータス取得処理を追加する
+        if ($this->selectIsUseShonin()) {
+
+            $search = '10 AS [承認ステータス]';
+            $replace = 'COALESCE(TMP_承認ｽﾃｰﾀｽ.[承認ステータス], 10) AS [承認ステータス]';
+            $sql = str_replace($search, $replace, $sql);
+
+            $search = <<< SEARCH
+FROM
+    [WM_FDB商品情報] WITH (NOLOCK)
+SEARCH;
+            $replace = <<< REPLACE
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
     LEFT JOIN (
@@ -1739,33 +1782,8 @@ FROM
         AND [WM_FDB商品情報].[メーカープライベートコード] = TMP_承認ｽﾃｰﾀｽ.[メーカープライベートコード]
         AND [WM_FDB商品情報].[共通商品コード] = TMP_承認ｽﾃｰﾀｽ.[共通商品コード]
         AND CASE WHEN [WM_FDB商品情報].[FDBFLG] <> 1 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
-WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitId
-  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
-ORDER BY [行番号]
-SQL;
-
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            // 仕入先ログインの場合はログインユーザに関連付けられたメーカーの商品は更新モードとなる
-            $replace = <<< PARTS
-CASE
-    WHEN EXISTS (
-        SELECT
-            *
-        FROM
-            [M_ﾒｰｶｰ] WITH (NOLOCK)
-            LEFT JOIN [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
-                ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
-        WHERE
-            [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = [WM_FDB商品情報].[メーカーコード]
-            AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
-            AND [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :logonUserId
-    )
-        THEN 1
-    ELSE 0
-    END AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
-PARTS;
-            $sql = str_replace('0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]', $replace, $sql);
+REPLACE;
+            $sql = str_replace($search, $replace, $sql);
         }
 
         //プリペアドステートメント
