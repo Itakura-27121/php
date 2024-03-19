@@ -120,7 +120,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
             //M_メニュー部門
-            if (!$dao->selectExistMenuBumon($criteria)) {
+            if (!$dao->selectExistMenuBumon($criteria,$requestData)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
                 return;

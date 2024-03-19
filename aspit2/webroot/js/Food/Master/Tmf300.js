@@ -540,6 +540,7 @@ function openWindowTmf301(menuCd, gyotaiCd) {
     } else {
         //新規登録：処理モード＝showInsert
         openTmf301Form.mode.value = "showInsert";
+        openTmf301Form.gyotaiCode.value = '';
     }
     openTmf301Form.submit();
 }
