@@ -37,6 +37,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」「excludeUnavailable」を追加 by 廣瀬
  * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  * @version  Rev 24.3.19  V2A9-861 業態・地区に「全て」が選択されたときの考慮漏れを対応 by 廣瀬
+ * @version  Rev 24.3.19  V2A9-514 メニューマスタ内におけるレシピ原価反映の改修 by 山下
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -58,6 +59,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'           => 'FCMode',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                        'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -95,6 +97,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'chikuCode'        => '地区CD',
      *                        'shiiresakiCode'   => '仕入先CD',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                        'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -146,6 +149,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                               'chikuCode'        => '地区CD',
      *                               'shiiresakiCode'   => '仕入先CD',
      *                               'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                               'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
      *                               ]
      *                               仕入先ユーザログオン時：
      *                               [
@@ -211,6 +215,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        'fcSeikyuTenpo'    => '0 or 1（M_FC管理2023.請求書出力単位が店舗単位の店舗のみ表示する場合1）',
      *                        'fcKigyoCode'      => 'FC企業CD（※カンマ区切りで複数指定可）',
+     *                        'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -256,6 +261,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'isChoai'            => 0,
             'excludeUnavailable' => 0,
             'fcKigyoCode'        => '0',
+            'hasMenuBumon'       => False,
         ];
         $option = [
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
@@ -310,6 +316,7 @@ SELECT
  AND '__shiiresakiFilter__'
  AND '__fcSeikyuTenpoFilter__'
  AND '__fcKigyoCodeFilter__'
+ AND '__hasMenuBumon__'
  ORDER BY
  抽出店舗.[ソート用企業]
 ,抽出店舗.[店舗CD]
@@ -440,6 +447,19 @@ PARTS;
             }
         }
         $sql = str_replace(" AND '__chikuCode__'", $replace, $sql);
+
+        $replace = '';
+        if ($criteria['hasMenuBumon']) {
+            $replace = <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH(NOLOCK)
+ WHERE [M_店舗ﾒﾆｭｰ部門].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗ﾒﾆｭｰ部門].[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+        }
+        $sql = str_replace(" AND '__hasMenuBumon__'", $replace, $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         switch ($aspitSession->workUserType()) {
