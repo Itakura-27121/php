@@ -902,25 +902,32 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
         , success: function (json) { // 正常系処理
             switch (json.status) {
                 case "100":
-                    //レシピ原価・原価率を画面表示
-                    if (json.recipeGenkaOld > "0") {
-                        $("#recipeGenkaReflectOld").removeClass("display-none");
-                        //レシピ原価を画面に表示
-                        $("#recipeGenkaOld").text(json.recipeGenkaOld);
-                        $("#recipeGenkaOldValue").val(json.recipeGenkaOld);
-                        //レシピ原価率を計算し画面に表示
-                        recalculateTanka(true, false, json.recipeGenkaOld);
-                    }
-                    if (json.recipeGenkaNew > "0") {
-                        //M_メニュー新情報にデータがあるか確認
-                        if (recipeFlg) {
-                            $("#recipeGenkaReflectNew").removeClass("display-none");
-                            //レシピ原価・レシピ原価率を画面に表示
-                            $("#recipeGenkaNew").text(json.recipeGenkaNew);
-                            $("#recipeGenkaNewValue").val(json.recipeGenkaNew);
-                            //レシピ原価率を計算し画面に表示
-                            recalculateTanka(true, true, json.recipeGenkaNew);
-                        }
+                    switch (nextMode) {
+                        //編集画面（更新）時のみ処理続行
+                        case "showUpdate":
+                        case "backToUpdate":
+                            //レシピ原価・原価率を画面表示
+                            if (json.recipeGenkaOld > "0") {
+                                $("#recipeGenkaReflectOld").removeClass("display-none");
+                                //レシピ原価を画面に表示
+                                $("#recipeGenkaOld").text(json.recipeGenkaOld);
+                                $("#recipeGenkaOldValue").val(json.recipeGenkaOld);
+                                //レシピ原価率を計算し画面に表示
+                                recalculateTanka(true, false, json.recipeGenkaOld);
+
+                            }
+                            if (json.recipeGenkaNew > "0") {
+                                //M_メニュー新情報にデータがあるか確認
+                                if (recipeFlg) {
+                                    $("#recipeGenkaReflectNew").removeClass("display-none");
+                                    //レシピ原価・レシピ原価率を画面に表示
+                                    $("#recipeGenkaNew").text(json.recipeGenkaNew);
+                                    $("#recipeGenkaNewValue").val(json.recipeGenkaNew);
+                                    //レシピ原価率を計算し画面に表示
+                                    recalculateTanka(true, true, json.recipeGenkaNew);
+                                }
+                            }
+                            break;
                     }
                     break;
                 case "0":
