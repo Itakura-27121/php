@@ -1748,47 +1748,63 @@ SQL;
     /**
      * 最終承認却下理由の取得処理。
      *
-     * ・最新の承認依頼に対して却下されていた場合、却下理由を取得する。
-     *
      * @param array $requestData 画面からのリクエストデータ
      * @return string 最終承認却下理由
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectLatestRejectReason(array $requestData): string
     {
-        //SQL構築
-        $sql = <<<SQL
+        if ($requestData['isUpdate']) {
+            //・最新の承認依頼を取得
+            //SQL構築
+            $sql = <<<SQL
 SELECT [却下理由]
  FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
  INNER JOIN (
-     SELECT MAX([承認依頼ID]) AS 承認依頼ID
-     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
-     WHERE [業者CD] = :comCode
-     AND [メーカーコード] = :makerCode
-     AND [メーカープライベートコード] = :makerPrivateCode
-     AND [共通商品コード] = :commonShohinCode
-     GROUP BY
-      [業者CD]
-     ,[メーカーコード]
-     ,[メーカープライベートコード]
-     ,[共通商品コード]
-) AS 承認依頼
-ON 承認依頼.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
-WHERE [承認ステータス] = 9
+  SELECT MAX([承認依頼ID]) AS 承認依頼ID
+  FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+  WHERE [業者CD] = :comCode
+  AND [メーカーコード] = :makerCode
+  AND [メーカープライベートコード] = :makerPrivateCode
+  AND [共通商品コード] = :commonShohinCode
+  GROUP BY [業者CD],[メーカーコード],[メーカープライベートコード],[共通商品コード]
+ ) AS 承認依頼
+ ON 承認依頼.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
+ WHERE [承認ステータス] = 9
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('comCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
-        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        //単一項目取得
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //却下されていない
-            return '';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('comCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+            $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+            //単一項目取得
+            try {
+                return $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //却下されていない
+            }
+        } else if ($requestData['approvedRequestId'] > '0') {
+            //・新規登録の承認依頼に対して取得
+            //SQL構築
+            $sql = <<<SQL
+SELECT [却下理由]
+ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ WHERE [承認依頼ID] = :requestId
+ AND [承認ステータス] = 9
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('requestId', $requestData['approvedRequestId']);
+            //単一項目取得
+            try {
+                return $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //却下されていない
+            }
         }
+
+        return '';
     }
     //endregion
 
