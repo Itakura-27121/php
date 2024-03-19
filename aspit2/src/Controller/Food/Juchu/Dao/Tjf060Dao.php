@@ -50,6 +50,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version  Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
  * @version  Rev 24.3.11  V2A9-935 適格請求書発行事業者情報 登録仕様の変更（s-1285）by 伊藤
+ * @version  Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -182,6 +183,32 @@ SQL;
         //存在チェック
         return $stmt->selectExistData();
     }
+
+    /**
+     * 帳合先名取得
+     *
+     * @param int $choaiSakiCode 帳合仕入先CD
+     * @return string 帳合先名
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectChoaiSakiName(int $choaiSakiCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 仕入先略称
+  FROM [M_仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :choaiSakiCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('choaiSakiCode', $choaiSakiCode);
+        try {
+            return $stmt->selectFirstData();
+        }catch (AspitNoRecordException $e){
+            return '帳合先無し' ;
+        }
+    }
+
     //endregion
 
     //region トーホー企業と取引があるかどうか関連

@@ -22,6 +22,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 村井
  * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
+ * @version  Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  */
 class Tjf060RequestData
 {
@@ -113,6 +114,8 @@ class Tjf060RequestData
     private $requireTohoAdditionalInformation;
     /** @var array 明細データリスト */
     private $meisaiDataList;
+    /** @var bool 明細ﾃﾞｰﾀ保持フラグ */
+    private $meisaiKeepFlag;
     //endregion
 
     //region 訂正可否判断用
@@ -184,6 +187,7 @@ class Tjf060RequestData
             'choaiSakiCode'                 => '0',
             'denpyoType'                    => DenpyoShubetsu::NORMAL,
             'directDelivery'                => '',
+            'meisaiKeepFlag'                => '0',
         ];
         $aspitSession = $this->aspitSession;
         if ($aspitSession->workUserType() === UserType::HONBU) {
@@ -220,6 +224,7 @@ class Tjf060RequestData
         $this->paymentKubun = $requestData['paymentKubun'];
         $this->oldTaxRateFlag = $requestData['oldTaxRateFlag'];
         $this->tempMotoProgramId = $requestData['tempMotoProgramId'] ?: $this->motoProgramId();
+        $this->meisaiKeepFlag = $requestData['meisaiKeepFlag'] === '0';
     }
 
     /**
@@ -259,6 +264,7 @@ class Tjf060RequestData
             'directDeliveryList'            => '',
             'directDelivery'                => '',
             'popup'                         => '0',
+            'meisaiKeepFlag'                => '0',
         ];
         if ($this->aspitSession->workUserType() === UserType::HONBU) {
             $requestData['kigyo'] = $this->aspitSession->workComCode();
@@ -298,6 +304,7 @@ class Tjf060RequestData
         $this->kamokuCheckedFlag = $requestData['kamokuCheckedFlag'];
         $this->isIsanClearing = $requestData['isIsanClearing'];
         $this->requireTohoAdditionalInformation = $requestData['requireTohoAdditionalInformation'];
+        $this->meisaiKeepFlag = $requestData['meisaiKeepFlag'] === '0';
 
         //明細データのセット（不足分は後ほどDBから取得して setMeisaiDataList() でセット）
         $meisaiDataList = [];
@@ -1167,6 +1174,16 @@ class Tjf060RequestData
     public function setEditKubun($editKubun)
     {
         $this->editKubun = $editKubun;
+    }
+
+    /**
+     * 明細保持フラグ を返却する。
+     *
+     * @return  bool $meisaiKeepFlag 明細保持フラグ
+     */
+    public function meisaiKeepFlag(): bool
+    {
+        return $this->meisaiKeepFlag;
     }
 
     //endregion
