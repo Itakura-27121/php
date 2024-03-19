@@ -1126,6 +1126,7 @@ function asOnClick_loadConfirm() {
  */
 function afValidate_loadConfirm() {
     //現情報
+    const $gyotai = $("#gyotaiCode");
     // メニューコード：半角英数＋一部記号・14桁・必須
     const $menuCode = $("#menuCode");
     aspit.modifyZenkakuToHankaku($menuCode);
@@ -1167,6 +1168,12 @@ function afValidate_loadConfirm() {
         return false;
     }
     if (!aspit.validateMaxLength($menuNameOld, "メニュー名称", 50)) {
+        return false;
+    }
+    // メニュー部門名称：存在必須
+    const $menuBumonOld = $("#menuBumonOld");
+    if (!aspit.validateSelected($menuBumonOld, "メニュー部門が登録されている業態")) {
+        aspit.setFocus($gyotai);
         return false;
     }
     // 発注リードタイム：半角数字・1桁・必須
@@ -1227,6 +1234,12 @@ function afValidate_loadConfirm() {
                 return false;
             }
             if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
+                return false;
+            }
+            // メニュー部門名称：存在必須
+            const $menuBumonNew = $("#menuBumonNew");
+            if (!aspit.validateSelected($menuBumonNew, "メニュー部門が登録されている業態")) {
+                aspit.setFocus($gyotai);
                 return false;
             }
             // 発注リードタイム：半角数字・1桁・必須
@@ -1710,7 +1723,7 @@ function asChange_gyotai(vObj) {
     //     -> メニュー部門名称・新、
     jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {
-            asShowMainMessage("メニュー部門が登録されている業態を選択して下さい");
+            alert("メニュー部門が登録されている業態を選択して下さい");
         })
         .always(aspit.closeLoadingWait);
 }
