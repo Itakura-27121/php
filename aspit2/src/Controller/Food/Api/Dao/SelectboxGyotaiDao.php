@@ -71,10 +71,11 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'fcmode'     => 'FCMode',
-     *                        'tenpoKubun' => '抽出店舗区分',
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'  => '企業CD',
+     *                        'fcmode'         => 'FCMode',
+     *                        'tenpoKubun'     => '抽出店舗区分',
+     *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'      => '企業CD',
+     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む）',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -107,13 +108,14 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'fcmode'     => 'FCMode',
-     *                               'tenpoKubun' => '抽出店舗区分',
-     *                               'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                               'kigyoCode'  => '企業CD',
-     *                               'codeFrom'   => '業態CD(From)',
-     *                               'codeTo'     => '業態CD(To)',
-     *                               'name'       => '業態名称',
+     *                               'fcmode'         => 'FCMode',
+     *                               'tenpoKubun'     => '抽出店舗区分',
+     *                               'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                               'kigyoCode'      => '企業CD',
+     *                               'codeFrom'       => '業態CD(From)',
+     *                               'codeTo'         => '業態CD(To)',
+     *                               'name'           => '業態名称',
+     *                               'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む）',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -151,14 +153,14 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array $criteria  検索条件
      *                         [
-     *                         'fcmode'     => 'FCMode',
-     *                         'tenpoKubun' => '抽出店舗区分',
-     *                         'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                         'kigyoCode'  => '企業CD',
-     *                         'codeFrom'   => '業態CD(From)',
-     *                         'codeTo'     => '業態CD(To)',
-     *                         'name'       => '業態名称',
-     *                         'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む）',
+     *                         'fcmode'         => 'FCMode',
+     *                         'tenpoKubun'     => '抽出店舗区分',
+     *                         'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                         'kigyoCode'      => '企業CD',
+     *                         'codeFrom'       => '業態CD(From)',
+     *                         'codeTo'         => '業態CD(To)',
+     *                         'name'           => '業態名称',
+     *                         'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]あり業態に絞り込む',
      *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
