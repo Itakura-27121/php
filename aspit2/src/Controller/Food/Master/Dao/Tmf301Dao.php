@@ -103,9 +103,15 @@ class Tmf301Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [業態CD] FROM [M_業態] WITH(NOLOCK)
+SELECT [業態CD]
+ FROM [M_業態] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
- ORDER BY [業態CD]
+ AND EXISTS
+ (SELECT * FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
+  WHERE [M_ﾒﾆｭｰ部門].[企業CD] = [M_業態].[企業CD]
+    AND [M_ﾒﾆｭｰ部門].[業態CD] = [M_業態].[業態CD]
+ )
+ ORDER BY [M_業態].[業態CD]
 SQL;
 
         //プリペアドステートメント
