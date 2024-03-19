@@ -567,8 +567,8 @@ function as_loadEditable(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadEditable_success(responseText, textStatus, jqXHR) {
-    const resultCode = $("#resultCode_loadEditable").val();
-    switch (resultCode - 0) {
+    const resultCode = ($("#resultCode_loadEditable").val() - 0);
+    switch (resultCode) {
         case CODE_SUCCESSFUL:
             //業態・メニュー分類セレクトボックス等、編集画面の初期化
             asOnClick_Reset();
@@ -597,6 +597,8 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(resultCode));
             //データエリアをクリア
             $("#dataArea").empty();
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
     }
 }
