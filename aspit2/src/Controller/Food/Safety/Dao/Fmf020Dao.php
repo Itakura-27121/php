@@ -1409,7 +1409,7 @@ SQL;
      * @return array [WM_FDB商品情報登録]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWMShoninInfoEntry(array $requestData): array
+    public function selectWMShohinInfoEntry(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -2272,6 +2272,16 @@ SELECT
      AND MASTER.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
      AND MASTER.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+ )
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報登録_承認前] AS SUB WITH(NOLOCK)
+     WHERE SUB.[承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND SUB.[業者CD] = [M_FDB商品情報_商品基本他_承認前].[業者CD]
+     AND SUB.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+     AND SUB.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+     AND SUB.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+     AND SUB.[削除フラグ] = 1
  )
  ORDER BY 承認履歴.[処理日時] DESC
     ,[M_FDB商品情報_商品基本他_承認前].[メーカーコード]
@@ -3392,7 +3402,7 @@ SQL;
         $this->updateWorkRecordsByInputValue($requestData);
 
         //・[WM_FDB商品情報登録]のマージ
-        $this->mergeWMShohinInfoEntry($requestData, $makerInfo, $updateDateTime);
+        $this->mergeWMShohinInfoEntry($requestData, $updateDateTime);
     }
 
     /**
@@ -4855,6 +4865,8 @@ SQL;
      */
     private function insertShohinInfoEntry(string $fromTableType, array $fromCriteria, string $toTableType, array $toCriteria)
     {
+        $aspitSession = $this->getAspitSession();
+
         //・WM,TMPを許容
         if ($fromTableType !== self::FDB_TABLE_TYPE_WORK && $fromTableType !== self::FDB_TABLE_TYPE_TEMP
             || $toTableType !== self::FDB_TABLE_TYPE_WORK && $toTableType !== self::FDB_TABLE_TYPE_TEMP) {
@@ -4902,7 +4914,7 @@ SQL;
             $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
             $parameterInfoList->addStrValue('aspitId', $toCriteria['aspitId']);
             $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
-            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
         } else {
             $toSelectList = array_merge($selectList, [
                 '[作成日時]',
@@ -4922,7 +4934,7 @@ SQL;
             $parameterInfoList->addStrValue('createDateTime', $toCriteria['createDateTime']);
             $parameterInfoList->addIntValue('gyoshaCode', $toCriteria['gyoshaCode']);
             $parameterInfoList->addIntValue('kigyoCode', $toCriteria['kigyoCode']);
-            $parameterInfoList->addStrValue('userId', $toCriteria['userId']);
+            $parameterInfoList->addStrValue('userId', $aspitSession->logonUserId());
             $parameterInfoList->addStrValue('updateDateTime', $toCriteria['createDateTime']);
         }
 
@@ -4973,14 +4985,12 @@ SQL;
      * [WM_FDB商品情報登録]のマージ処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $makerInfo      メーカー情報
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeWMShohinInfoEntry(array $requestData, array $makerInfo, string $updateDateTime)
+    private function mergeWMShohinInfoEntry(array $requestData, string $updateDateTime)
     {
         $aspitSession = $this->getAspitSession();
-        $userId = $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId();
 
         //SQL構築
         $sql = <<<SQL
@@ -5044,8 +5054,8 @@ SQL;
             $stmt->bindIntValue('shoninRouteCode_1', $requestData['shoninRouteCode']);
             $stmt->bindIntValue('shoninRouteCode_2', $requestData['shoninRouteCode']);
         }
-        $stmt->bindStrValue('userId_1', $userId);
-        $stmt->bindStrValue('userId_2', $userId);
+        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
+        $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
         $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
         //更新実行
@@ -8496,11 +8506,79 @@ SQL;
     {
         //・却下処理
         $this->updateFdbShohinHistoryByReject($criteria['approvedRequestId'], $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
-        //・承認前を削除
-        $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-        $this->deleteFdbInfo($fdbTableType, $criteria);
-        $this->deleteFdbPublishSetting($fdbTableType, $criteria);
-        $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
+        //・M_FDB商品情報登録_承認前のマージ
+        $this->mergeUnapprovedShohinInfoEntry($criteria, $updateDateTime);
+    }
+
+    /**
+     * [M_FDB商品情報登録_承認前]のマージ処理。
+     *
+     * @param array  $criteria       抽出条件
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeUnapprovedShohinInfoEntry(array $criteria, string $updateDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //・SQL
+        $sql = <<<SQL
+MERGE INTO [M_FDB商品情報登録_承認前] AS [WM] USING (
+ SELECT
+ :requestId AS [承認依頼ID]
+,:gyoshaCode AS [業者CD]
+,:makerCode AS [メーカーコード]
+,:makerPrivateCode AS [メーカープライベートコード]
+,:commonShohinCode AS [共通商品コード]
+ ) AS [SUB] ON (
+     [SUB].[承認依頼ID] = [WM].[承認依頼ID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [削除フラグ] = :deleteFlg_1
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [承認依頼ID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[削除フラグ]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ ) VALUES (
+ [SUB].[承認依頼ID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,:deleteFlg_2
+,:userId_2
+,:updateDateTime_2
+ )
+;
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('requestId', $criteria['approvedRequestId']);
+        $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+        $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+        $stmt->bindBoolValue('deleteFlg_1', true);
+        $stmt->bindBoolValue('deleteFlg_2', true);
+        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
+        $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
+        $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
+        //更新実行
+        $stmt->executeSql();
     }
 
     //endregion
