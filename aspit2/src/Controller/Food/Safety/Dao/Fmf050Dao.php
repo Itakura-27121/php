@@ -1568,7 +1568,7 @@ INNER JOIN
             , [メーカープライベートコード]
             , [共通商品コード]
         FROM
-            [WM_FDB商品情報]
+            [WM_FDB商品情報] WITH (NOLOCK)
         WHERE
             [作成日時] = :createDateTime
             AND [AspitID] = :aspitId
@@ -1580,18 +1580,24 @@ INNER JOIN
     AND TMP.[共通商品コード] = [M_FDB商品情報_商品基本他_企業].[共通商品コード]
 SQL;
 
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE || $this->getAspitSession()->workUserType() === UserType::MAKER) {
-            $sql = str_replace('[M_FDB商品情報_商品基本他_企業]', '[M_FDB商品情報_商品基本他]', $sql);
-            $sql = str_replace('[企業CD]', '[業者CD]', $sql);
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+                break;
+            case UserType::SHIIRE:
+                $sql = str_replace('[M_FDB商品情報_商品基本他_企業]', '[M_FDB商品情報_商品基本他]', $sql);
+                $sql = str_replace('[企業CD]', '[業者CD]', $sql);
+                //ログイン仕入先ユーザがメーカーユーザと関連付けされている場合(なりすまし)を考慮
+                $sql = str_replace(':kigyoCode', 'CASE WHEN [WM_FDB商品情報].[商品情報業者CD] = 0 THEN 0 ELSE :kigyoCode END', $sql);
+                break;
+            default: //メーカー
+                $sql = str_replace('[M_FDB商品情報_商品基本他_企業]', '[M_FDB商品情報_商品基本他]', $sql);
+                $sql = str_replace('[企業CD]', '[業者CD]', $sql);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-            $stmt->bindIntValue('kigyoCode', 0);
-        } else {
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workUserType() === UserType::MAKER ? 0 : $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
