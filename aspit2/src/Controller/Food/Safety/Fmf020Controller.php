@@ -443,8 +443,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・最終承認却下理由の取得
-            if ($requestData['isUpdate']
-                && ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM)) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT || $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
                 $latestRejectReason = $dao->selectLatestRejectReason($requestData);
             }
 
