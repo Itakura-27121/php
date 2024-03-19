@@ -174,12 +174,12 @@ function afOnloadOnce() { // jshint ignore:line
     }
     //従業員検索レイヤ表示
     const employeeCriteriaFactory = () => {
-        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
-        if (($kigyo.length) && kigyoCode === 0) {
-            //企業CDは必須選択
-            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業"));
-            return false;
+        if ($kigyo.length) {
+            if (!aspit.validateSelected($kigyo, "企業")) {
+                return false;
+            }
         }
+        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
         return {"kigyoCode": kigyoCode};
     };
     aspit.addTextSearchLayer("employee", "#employeeSearchContainer", 1, "#employeeCode", "#displayEmployeeName", employeeCriteriaFactory);
