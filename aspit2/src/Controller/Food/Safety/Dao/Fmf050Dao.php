@@ -1706,82 +1706,86 @@ SEARCH;
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
     LEFT JOIN (
+REPLACE;
+            $replace .= <<< REPLACE
+SELECT
+    TMP_承認依頼.[業者CD]
+    , TMP_承認依頼.[メーカーコード]
+    , TMP_承認依頼.[メーカープライベートコード]
+    , TMP_承認依頼.[共通商品コード]
+    , TMP_承認履歴.[承認ステータス]
+    , TMP_承認依頼.[企業登録商品ﾌﾗｸﾞ]
+FROM
+    (
         SELECT
-            TMP_承認依頼.[業者CD]
-            , TMP_承認依頼.[メーカーコード]
-            , TMP_承認依頼.[メーカープライベートコード]
-            , TMP_承認依頼.[共通商品コード]
-            , TMP_承認履歴.[承認ステータス]
-            , TMP_承認依頼.[企業登録商品ﾌﾗｸﾞ]
+            MAX([承認依頼ID]) AS [承認依頼ID]
+            , [業者CD]
+            , [メーカーコード]
+            , [メーカープライベートコード]
+            , [共通商品コード]
+            , 0 AS [企業登録商品ﾌﾗｸﾞ]
         FROM
-            (
-                SELECT
-                    MAX([承認依頼ID]) AS [承認依頼ID]
-                    , [業者CD]
-                    , [メーカーコード]
-                    , [メーカープライベートコード]
-                    , [共通商品コード]
-                    , 0 AS 企業登録商品ﾌﾗｸﾞ
-                FROM
-                    [M_FDB商品情報_承認依頼] WITH (NOLOCK)
-                WHERE
-                    ([メーカーCD] IS NOT NULL OR [仕入先CD] IS NOT NULL)
-                GROUP BY
-                    [業者CD]
-                    , [メーカーコード]
-                    , [メーカープライベートコード]
-                    , [共通商品コード]
-                UNION
-                SELECT
-                    MAX([承認依頼ID]) AS [承認依頼ID]
-                    , [業者CD]
-                    , [メーカーコード]
-                    , [メーカープライベートコード]
-                    , [共通商品コード]
-                    , 1 AS 企業登録商品ﾌﾗｸﾞ
-                FROM
-                    [M_FDB商品情報_承認依頼] WITH (NOLOCK)
-                WHERE
-                    [業者CD] > 0
-                    AND [メーカーCD] IS NULL
-                    AND [仕入先CD] IS NULL
-                GROUP BY
-                    [業者CD]
-                    , [メーカーコード]
-                    , [メーカープライベートコード]
-                    , [共通商品コード]
-            ) AS [TMP_承認依頼]
-            INNER JOIN (
-                SELECT
-                    [承認依頼ID]
-                    , CASE
-                        WHEN EXISTS (
-                            SELECT
-                                TMP.[承認依頼ID]
-                            FROM
-                                [M_FDB商品情報_承認履歴] TMP WITH (NOLOCK)
-                            WHERE
-                                TMP.[承認ステータス] = 0
-                                AND [M_FDB商品情報_承認履歴].[承認依頼ID] = TMP.[承認依頼ID]
-                            GROUP BY
-                                TMP.[承認依頼ID]
-                        ) THEN 0
-                        ELSE MAX([承認ステータス])
-                        END AS [承認ステータス]
-                FROM
-                    [M_FDB商品情報_承認履歴] WITH (NOLOCK)
-                WHERE
-                    [承認段階] > 0
-                GROUP BY
-                    [承認依頼ID]
-            ) AS TMP_承認履歴
-                ON TMP_承認依頼.[承認依頼ID] = TMP_承認履歴.[承認依頼ID]
-    ) AS TMP_承認ｽﾃｰﾀｽ
-        ON [WM_FDB商品情報].[商品情報業者CD] = TMP_承認ｽﾃｰﾀｽ.[業者CD]
-        AND [WM_FDB商品情報].[メーカーコード] = TMP_承認ｽﾃｰﾀｽ.[メーカーコード]
-        AND [WM_FDB商品情報].[メーカープライベートコード] = TMP_承認ｽﾃｰﾀｽ.[メーカープライベートコード]
-        AND [WM_FDB商品情報].[共通商品コード] = TMP_承認ｽﾃｰﾀｽ.[共通商品コード]
-        AND CASE WHEN [WM_FDB商品情報].[FDBFLG] <> 1 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
+            [M_FDB商品情報_承認依頼] WITH (NOLOCK)
+        WHERE
+            ([メーカーCD] IS NOT NULL OR [仕入先CD] IS NOT NULL)
+        GROUP BY
+            [業者CD]
+            , [メーカーコード]
+            , [メーカープライベートコード]
+            , [共通商品コード]
+        UNION
+        SELECT
+            MAX([承認依頼ID]) AS [承認依頼ID]
+            , [業者CD]
+            , [メーカーコード]
+            , [メーカープライベートコード]
+            , [共通商品コード]
+            , 1 AS 企業登録商品ﾌﾗｸﾞ
+        FROM
+            [M_FDB商品情報_承認依頼] WITH (NOLOCK)
+        WHERE
+            [業者CD] > 0
+            AND [メーカーCD] IS NULL
+            AND [仕入先CD] IS NULL
+        GROUP BY
+            [業者CD]
+            , [メーカーコード]
+            , [メーカープライベートコード]
+            , [共通商品コード]
+    ) AS TMP_承認依頼
+    INNER JOIN (
+        SELECT
+            [承認依頼ID]
+            , CASE
+                WHEN EXISTS (
+                    SELECT
+                        TMP.[承認依頼ID]
+                    FROM
+                        [M_FDB商品情報_承認履歴] TMP WITH (NOLOCK)
+                    WHERE
+                        TMP.[承認ステータス] = 0
+                        AND [M_FDB商品情報_承認履歴].[承認依頼ID] = TMP.[承認依頼ID]
+                    GROUP BY
+                        TMP.[承認依頼ID]
+                ) THEN 0
+                ELSE MAX([承認ステータス])
+                END AS [承認ステータス]
+        FROM
+            [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+        WHERE
+            [承認段階] > 0
+        GROUP BY
+            [承認依頼ID]
+    ) AS TMP_承認履歴
+        ON TMP_承認依頼.[承認依頼ID] = TMP_承認履歴.[承認依頼ID]
+REPLACE;
+            $replace .= <<< REPLACE
+) AS TMP_承認ｽﾃｰﾀｽ
+    ON [WM_FDB商品情報].[商品情報業者CD] = TMP_承認ｽﾃｰﾀｽ.[業者CD]
+    AND [WM_FDB商品情報].[メーカーコード] = TMP_承認ｽﾃｰﾀｽ.[メーカーコード]
+    AND [WM_FDB商品情報].[メーカープライベートコード] = TMP_承認ｽﾃｰﾀｽ.[メーカープライベートコード]
+    AND [WM_FDB商品情報].[共通商品コード] = TMP_承認ｽﾃｰﾀｽ.[共通商品コード]
+    AND CASE WHEN [WM_FDB商品情報].[FDBFLG] <> 1 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
 REPLACE;
             $sql = str_replace($search, $replace, $sql);
         }
