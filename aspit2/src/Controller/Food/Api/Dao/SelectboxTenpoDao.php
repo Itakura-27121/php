@@ -411,11 +411,10 @@ PARTS;
         }
         $sql = str_replace($search, $replace, $sql);
 
+        $replace = '';
         if ($criteria['gyotaiCode'] !== '') {
             $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
-            if (in_array('0', $gyotaiCodeList)) {
-                $replace = '';
-            } else {
+            if (!in_array('0', $gyotaiCodeList)) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($gyotaiCodeList); $idx++) {
                     $parameter = 'gyotaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
@@ -424,16 +423,13 @@ PARTS;
                 }
                 $replace = ' AND [M_店舗].[業態CD] IN (' . implode(',', $parameterList) . ')';
             }
-        } else {
-            $replace = '';
         }
         $sql = str_replace(" AND '__gyotaiCode__'", $replace, $sql);
 
+        $replace = '';
         if ($criteria['chikuCode'] !== '') {
             $chikuCodeList = explode(',', $criteria['chikuCode']);
-            if (in_array('0', $chikuCodeList)) {
-                $replace = '';
-            } else {
+            if (!in_array('0', $chikuCodeList)) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($chikuCodeList); $idx++) {
                     $parameter = 'chikuCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
@@ -442,8 +438,6 @@ PARTS;
                 }
                 $replace = ' AND [M_店舗].[地区CD] IN (' . implode(',', $parameterList) . ')';
             }
-        } else {
-            $replace = '';
         }
         $sql = str_replace(" AND '__chikuCode__'", $replace, $sql);
         //プリペアドステートメント
