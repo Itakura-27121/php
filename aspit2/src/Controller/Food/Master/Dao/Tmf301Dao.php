@@ -94,6 +94,28 @@ class Tmf301Dao extends BaseAspitFoodDao
         return $dao->selectData();
     }
 
+    /**
+     * 業態マスタデータ取得処理
+     *
+     * @throws AspitDatabaseException|AspitNoRecordException
+     */
+    public function selectFirstGyotai(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [業態CD] FROM [M_業態] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ ORDER BY [業態CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        //１行の全項目取得
+        return $stmt->selectFirstData();
+    }
+
     //endregion
 
     //region メニューデータ取得メソッド（[ﾒﾆｭｰCD]に紐づく参照処理）
