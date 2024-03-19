@@ -36,6 +36,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 23.10.19 V2A9-98 食の安心情報サービス リニューアル(s-1162) 「gyotaiCode、chikuCode」の複数指定に対応 by 村山
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」「excludeUnavailable」を追加 by 廣瀬
  * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
+ * @version  Rev 24.3.19  V2A9-861 業態・地区に「全て」が選択されたときの考慮漏れを対応 by 廣瀬
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -410,9 +411,10 @@ PARTS;
         }
         $sql = str_replace($search, $replace, $sql);
 
+        $replace = '';
         if ($criteria['gyotaiCode'] !== '') {
             $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
-            if ($gyotaiCodeList) {
+            if (!in_array('0', $gyotaiCodeList)) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($gyotaiCodeList); $idx++) {
                     $parameter = 'gyotaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
@@ -421,14 +423,13 @@ PARTS;
                 }
                 $replace = ' AND [M_店舗].[業態CD] IN (' . implode(',', $parameterList) . ')';
             }
-        } else {
-            $replace = '';
         }
         $sql = str_replace(" AND '__gyotaiCode__'", $replace, $sql);
 
+        $replace = '';
         if ($criteria['chikuCode'] !== '') {
             $chikuCodeList = explode(',', $criteria['chikuCode']);
-            if ($chikuCodeList) {
+            if (!in_array('0', $chikuCodeList)) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($chikuCodeList); $idx++) {
                     $parameter = 'chikuCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
@@ -437,8 +438,6 @@ PARTS;
                 }
                 $replace = ' AND [M_店舗].[地区CD] IN (' . implode(',', $parameterList) . ')';
             }
-        } else {
-            $replace = '';
         }
         $sql = str_replace(" AND '__chikuCode__'", $replace, $sql);
         //プリペアドステートメント
