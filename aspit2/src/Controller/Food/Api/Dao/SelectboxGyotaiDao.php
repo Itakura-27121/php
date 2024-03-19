@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.4.24  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.4.22  No.18_015 業態検索レイヤの実装 by 松尾
+ * @version  Rev 24.3.19  V2A9-514 メニューマスタ内におけるレシピ原価反映の改修 by 山下
  */
 class SelectboxGyotaiDao extends BaseSelectboxDao
 {
@@ -48,10 +49,11 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'fcmode'     => 'FCMode',
-     *                        'tenpoKubun' => '抽出店舗区分',
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'  => '企業CD',
+     *                        'fcmode'         => 'FCMode',
+     *                        'tenpoKubun'     => '抽出店舗区分',
+     *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'      => '企業CD',
+     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -70,10 +72,11 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'fcmode'     => 'FCMode',
-     *                        'tenpoKubun' => '抽出店舗区分',
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'  => '企業CD',
+     *                        'fcmode'         => 'FCMode',
+     *                        'tenpoKubun'     => '抽出店舗区分',
+     *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'      => '企業CD',
+     *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -106,13 +109,14 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'fcmode'     => 'FCMode',
-     *                               'tenpoKubun' => '抽出店舗区分',
-     *                               'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                               'kigyoCode'  => '企業CD',
-     *                               'codeFrom'   => '業態CD(From)',
-     *                               'codeTo'     => '業態CD(To)',
-     *                               'name'       => '業態名称',
+     *                               'fcmode'         => 'FCMode',
+     *                               'tenpoKubun'     => '抽出店舗区分',
+     *                               'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                               'kigyoCode'      => '企業CD',
+     *                               'codeFrom'       => '業態CD(From)',
+     *                               'codeTo'         => '業態CD(To)',
+     *                               'name'           => '業態名称',
+     *                               'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -150,13 +154,14 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *
      * @param array $criteria  検索条件
      *                         [
-     *                         'fcmode'     => 'FCMode',
-     *                         'tenpoKubun' => '抽出店舗区分',
-     *                         'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                         'kigyoCode'  => '企業CD',
-     *                         'codeFrom'   => '業態CD(From)',
-     *                         'codeTo'     => '業態CD(To)',
-     *                         'name'       => '業態名称',
+     *                         'fcmode'         => 'FCMode',
+     *                         'tenpoKubun'     => '抽出店舗区分',
+     *                         'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+     *                         'kigyoCode'      => '企業CD',
+     *                         'codeFrom'       => '業態CD(From)',
+     *                         'codeTo'         => '業態CD(To)',
+     *                         'name'           => '業態名称',
+     *                         'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
      *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -167,13 +172,14 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'fcmode'     => FcMode::NORMAL,
-            'tenpoKubun' => TenpoKubun::ALL,
-            'baseDate'   => '',
-            'kigyoCode'  => 0,
-            'codeFrom'   => 0,
-            'codeTo'     => 9999,
-            'name'       => '',
+            'fcmode'       => FcMode::NORMAL,
+            'tenpoKubun'   => TenpoKubun::ALL,
+            'baseDate'     => '',
+            'kigyoCode'    => 0,
+            'codeFrom'     => 0,
+            'codeTo'       => 9999,
+            'name'         => '',
+            'hasMenuBumon' => False,
         ];
 
         //利用可否確認
@@ -207,13 +213,14 @@ SELECT
 ,[M_業態].[企業CD]
 ,抽出企業.ソート用企業
  FROM [M_業態] WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS ソート用企業) AS 抽出企業
  ON 抽出企業.[企業CD] = [M_業態].[企業CD]
  WHERE [M_業態].[業態CD] BETWEEN :codeFrom AND :codeTo
  AND [M_業態].[業態名称] LIKE :nameLike
  AND [M_業態].[企業CD] = :kigyoCode
  AND 'FC向け店舗条件' = ''
+ AND 'M_メニュー部門絞込条件' = ''
  ORDER BY
  抽出企業.ソート用企業
 ,[M_業態].[業態CD]
@@ -235,7 +242,7 @@ SQL;
         if ($criteria['fcmode'] === FcMode::NORMAL) {
             $replace = '';
         } else {
-            $replace = ' AND EXISTS 
+            $replace = ' AND EXISTS
  (SELECT * FROM [M_店舗] WITH(NOLOCK)
   INNER JOIN (' . $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'tenpo_') . ') AS 抽出店舗
      ON 抽出店舗.企業CD = [M_店舗].[企業CD]
@@ -243,6 +250,21 @@ SQL;
   WHERE [M_店舗].[企業CD] = [M_業態].[企業CD]
     AND [M_店舗].[業態CD] = [M_業態].[業態CD]
  )';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        //[M_メニュー部門]に存在する業態のみ抽出
+        $search = "AND 'M_メニュー部門絞込条件' = ''";
+        if ($criteria['hasMenuBumon']) {
+            $replace = <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
+ WHERE [M_ﾒﾆｭｰ部門].[企業CD] = [M_業態].[企業CD]
+ AND [M_ﾒﾆｭｰ部門].[業態CD] = [M_業態].[業態CD]
+)
+PARTS;
+        } else {
+            $replace = '';
         }
         $sql = str_replace($search, $replace, $sql);
 

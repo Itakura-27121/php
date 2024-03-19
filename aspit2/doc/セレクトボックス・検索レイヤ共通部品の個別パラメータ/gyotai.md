@@ -13,14 +13,15 @@
 ### ・企業ユーザ
 
     [
-    'fixOnly'    => 'true時、サーバ問い合わせせずに固定項目のみ表示',
-    'fcmode'     => 'FCMode',
-    'tenpoKubun' => '抽出店舗区分',
-    'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-    'kigyoCode'  => '企業CD',
-    'codeFrom'   => '業態CD(From)',
-    'codeTo'     => '業態CD(To)',
-    'name'       => '業態名称',
+    'fixOnly'        => 'true時、サーバ問い合わせせずに固定項目のみ表示',
+    'fcmode'         => 'FCMode',
+    'tenpoKubun'     => '抽出店舗区分',
+    'baseDate'       => '閉店基点日(yyyy/MM/dd)',
+    'kigyoCode'      => '企業CD',
+    'codeFrom'       => '業態CD(From)',
+    'codeTo'         => '業態CD(To)',
+    'name'           => '業態名称',
+    'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出'
     ]
 
 Rev 18.4.24現在、以下の条件は未サポートです。
