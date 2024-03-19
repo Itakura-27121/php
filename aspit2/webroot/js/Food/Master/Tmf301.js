@@ -567,7 +567,8 @@ function as_loadEditable(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadEditable_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadEditable").val() - 0) {
+    const resultCode = $("#resultCode_loadEditable").val();
+    switch (resultCode - 0) {
         case CODE_SUCCESSFUL:
             //業態・メニュー分類セレクトボックス等、編集画面の初期化
             asOnClick_Reset();
@@ -592,14 +593,10 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     break;
             }
             break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        default: //CODE_NO_RECORD,CODE_SQL_TIMEOUT,CODE_DB_ERROR
+            asShowMainMessage(getAspitMessage(resultCode));
+            //データエリアをクリア
+            $("#dataArea").empty();
             break;
     }
 }
@@ -1339,12 +1336,10 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(resultMessage);
             $("#criteriaAreaLoadConfirm").addClass("display-none");
             break;
-        case CODE_SQL_TIMEOUT:
-        case CODE_NO_RECORD:
+        default: //CODE_SQL_TIMEOUT,CODE_NO_RECORD,CODE_DB_ERROR
             asShowMainMessage(resultMessage);
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(resultMessage);
+            //データエリアをクリア・メッセージを非表示
+            $("#dataArea").empty();
             break;
     }
 }
