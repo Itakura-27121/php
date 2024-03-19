@@ -219,6 +219,10 @@ SELECT
  AND [M_業態].[業態名称] LIKE :nameLike
  AND [M_業態].[企業CD] = :kigyoCode
  AND 'FC向け店舗条件' = ''
+ AND 'M_メニュー部門絞込条件' = ''
+ ORDER BY
+ 抽出企業.ソート用企業
+,[M_業態].[業態CD]
 SQL;
         $search = '(SELECT 0 AS 企業CD, 0 AS ソート用企業) AS 抽出企業';
         $replace = '(' . $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'kigyo_') . ') AS 抽出企業';
@@ -248,20 +252,20 @@ SQL;
         }
         $sql = str_replace($search, $replace, $sql);
 
+        //[M_メニュー部門]に存在する業態のみ抽出
+        $search = "AND 'M_メニュー部門絞込条件' = ''";
         if ($criteria['hasMenuBumon']) {
-            //[M_メニュー部門]あり業態に絞り込む
-            $sql .= <<<PARTS
+            $replace = <<<PARTS
  AND EXISTS
 (SELECT * FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
  WHERE [M_ﾒﾆｭｰ部門].[企業CD] = [M_業態].[企業CD]
  AND [M_ﾒﾆｭｰ部門].[業態CD] = [M_業態].[業態CD]
 )
 PARTS;
+        } else {
+            $replace = '';
         }
-
-        $sql .= ' ORDER BY';
-        $sql .= ' 抽出企業.ソート用企業';
-        $sql .= ' ,[M_業態].[業態CD]';
+        $sql = str_replace($search, $replace, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
