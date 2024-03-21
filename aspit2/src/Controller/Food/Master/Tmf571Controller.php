@@ -589,40 +589,7 @@ class Tmf571Controller extends BaseAspitMasterController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenkaOld', 'recipeGenkaNew'));
     }
-
-    /**
-     * メニュー分類選択レイヤーHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/juchu/tmf571/loadLayerSetMenuBunrui で呼ばれる。
-     */
-    public function loadLayerSetMenuBunrui()
-    {
-        $this->logger->operation('メニュー分類選択レイヤーHTML読み込み処理');
-        $this->logger->debug('Tmf571Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $menuBunruiList = [];
-        $dao = new Tmf571Dao($this);
-
-        try {
-
-            $this->logger->debug('Tmf571Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
-            $menuBunruiList = $dao->selectMenuBunruiListForLayer($requestData);
-            if ($menuBunruiList) {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
-            }
-        } catch (AspitException $e) {
-            $resultCode = $e->getCode();
-            $this->logger->error('Tmf571Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'menuBunruiList'));
-    }
-
+    
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
