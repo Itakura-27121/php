@@ -122,7 +122,7 @@ class Tmf571Controller extends BaseAspitMasterController
             //M_店舗メニュー部門
             if (!$dao->selectExistTenpoMenuBumon($criteria, $requestData)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗メニュー部門'));
                 return;
             }
 
