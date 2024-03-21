@@ -1144,24 +1144,23 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT CASE
-       WHEN (NOT EXISTS (SELECT [M_ﾒﾆｭｰ].[企業CD]
+       WHEN NOT EXISTS (SELECT *
                          FROM [M_ﾒﾆｭｰ] WITH (NOLOCK)
-                        WHERE [M_ﾒﾆｭｰ].[企業CD] = :kigyoCode_1
-                          AND [M_ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCode_1
+                         WHERE [企業CD] = :kigyoCode_1
+                          AND [ﾒﾆｭｰCD] = :menuCode_1
                         )
-            AND NOT EXISTS (SELECT [M_店舗ﾒﾆｭｰ].[企業CD]
-                         FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
-                        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = :kigyoCode_2
-                          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCode_2
+            AND NOT EXISTS (SELECT *
+                            FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
+                            WHERE [企業CD] = :kigyoCode_2
+                             AND [ﾒﾆｭｰCD] = :menuCode_2
                           )
-           )
        THEN 1
        ELSE CASE
             WHEN EXISTS (SELECT *
                           FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
-                         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]  = :kigyoCode_3
-                           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]  = :menuCode_3
-                           AND [M_ﾒﾆｭｰ分類選択].[key区分] = 1
+                         WHERE [企業CD]  = :kigyoCode_3
+                           AND [ﾒﾆｭｰCD]  = :menuCode_3
+                           AND [key区分] = 1
                        )
             THEN 1
             ELSE 0

@@ -152,7 +152,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
             } else {
-                $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $dao->selectFirstGyotai());
+                $this->addJsStringParameter('INITIAL_GYOTAI_CODE', '');
             }
 
         } catch (AspitException $e) {
