@@ -17,6 +17,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use PDO;
 
 
@@ -42,20 +43,16 @@ class Tmf571Dao extends BaseAspitFoodDao
     //region 画面初期表示用 存在チェックメソッド
 
     /**
-     * 業態の存在チェック処理
+     * 店舗リストの存在チェック処理。
+     *
      *
      * @param array $criteria 検索条件
-     *                        [
-     *                        'fcmode'     => 'FcMode'
-     *                        'tenpoKubun' => '抽出店舗区分'
-     *                        'baseDate'   => '閉店基点日'（'yyyy/MM/dd'）
-     *                        ]
-     * @returns bool 存在する場合：True
+     * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistGyotai(array $criteria): bool
+    public function selectExistTenpoList(array $criteria): bool
     {
-        $dao = new selectboxGyotaiDao($this->info);
+        $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
