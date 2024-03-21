@@ -44,7 +44,6 @@ class Tmf571Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     *
      * @param array $criteria 検索条件
      *                        [
      *                        'fcmode'     => 'FcMode'
