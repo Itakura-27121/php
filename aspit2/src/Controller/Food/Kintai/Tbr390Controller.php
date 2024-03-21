@@ -208,6 +208,9 @@ class Tbr390Controller extends BaseAspitKintaiController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
         $status = +$batchStatus['processingRate'];
+        if ($status > 100 && empty($resultMessage)) {
+            $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
+        }
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'status'));
