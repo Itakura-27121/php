@@ -71,15 +71,15 @@ class Tmf571Dao extends BaseAspitFoodDao
      * @returns bool 存在する場合：True
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistMenuBumon(array $criteria, array $requestData): bool
+    public function selectExistTenpoMenuBumon(array $criteria, array $requestData): bool
     {
         $dao = new SelectboxMenuBumonDao($this->info);
 
         // 検索条件不足分を追加
         $criteria += [
             'kigyoCode'        => $this->getAspitSession()->workComCode(),
-            'gyotaiTenpoKubun' => $dao::GYOTAI_TENPO_KUBUN_GYOTAI,
-            'gyotaiCode'       => $requestData['gyotaiCode'],
+            'gyotaiTenpoKubun' => $dao::GYOTAI_TENPO_KUBUN_TENPO,
+            'tenpoCode'       => $requestData['tenpoCode'],
         ];
         return $dao->selectExistList($criteria);
     }
