@@ -255,34 +255,31 @@ function afOnloadOnce() { // jshint ignore:line
 
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
-        const $tenpoCode = $("#tenpoCode_loadEditable");
-        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
+        const xTenpoCode = $("#tenpoCode").val();
         return {
             "defaultValue": xTenpoCode,
             "hasMenuBumon": 1,
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, INITIAL_TENPO_CODE, false, []);
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
-        const xMenuBumonOld = $("#menuBumonOld_loadEditable").val();
-        const $tenpoCode = $("#tenpoCode_loadEditable");
-        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
+        const xMenuBumonOld = $("#menuBumonOld").val();
+        const xTenpoCode = $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 1,
-            "tenpoCode": xTenpoCode ? xTenpoCode : INITIAL_TENPO_CODE,
+            "tenpoCode": xTenpoCode,
             "defaultValue": xMenuBumonOld,
         };
     };
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, "", "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
-        const xMenuBumonNew = $("#menuBumonNew_loadEditable").val();
-        const $tenpoCode = $("#tenpoCode_loadEditable");
-        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
+        const xMenuBumonNew = $("#menuBumonNew").val();
+        const xTenpoCode = $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 1,
-            "tenpoCode": xTenpoCode ? xTenpoCode : INITIAL_TENPO_CODE,
+            "tenpoCode": xTenpoCode,
             "defaultValue": xMenuBumonNew,
         };
     };
@@ -474,7 +471,7 @@ function asOnClick_Reset() {
     }
 
     //セレクトボックス初期化処理
-    jQuery.when(dfd_tenpo(), dfd_menuBumonOld(), dfd_menuBumonNew())
+    jQuery.when(dfd_tenpo().then(dfd_menuBumonOld), dfd_tenpo().then(dfd_menuBumonNew))
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
