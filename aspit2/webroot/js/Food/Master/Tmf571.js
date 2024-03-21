@@ -9,7 +9,9 @@
 /*global URL_LOAD_LAYER_SET_MENU_BUNRUI: false */
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
+/*global INITIAL_GYOTAI_CODE: false */
 /*global INITIAL_TENPO_CODE: false */
+/*global INITIAL_MENU_BUMON_CODE: false */
 /*global CODE_TMF571_ERROR_REGISTERED_MENU: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -80,6 +82,8 @@ let dfd_menuBumonNew;
 //登録/更新成功したメニューの情報
 let updatedTenpoCode = null;
 let updatedMenuCode = null;
+let updatedGyotaiCode = null;
+let updatedMenuBumonCode = null;
 
 //region 共通定義の上書き関数
 
@@ -1097,13 +1101,17 @@ function asOnClick_loadConfirm() {
         case "cancelDelete":   //確認画面(削除)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
+                {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
                 {"name": "tenpoCode", "value": INITIAL_TENPO_CODE},
+                {"name": "menuBumonCode", "value": INITIAL_MENU_BUMON_CODE},
                 {"name": "nextMode", "value": nextMode}];
             break;
         case "confirmData":　　　//完了画面(登録/更新)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": updatedMenuCode},
+                {"name": "gyotaiCode", "value": updatedGyotaiCode},
                 {"name": "tenpoCode", "value": updatedTenpoCode},
+                {"name": "menuBumonCode", "value": updatedMenuBumonCode},
                 {"name": "nextMode", "value": nextMode}];
             break;
         default:
@@ -1285,6 +1293,8 @@ function as_loadConfirm(vData) {
     //登録内容の確認画面用変数をクリア
     updatedTenpoCode = null;
     updatedMenuCode = null;
+    updatedGyotaiCode = null;
+    updatedMenuBumonCode = null;
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -1448,8 +1458,10 @@ function as_update(vData) {
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
 
                     //「登録内容の確認」ボタン押下時用に、登録/更新成功したメニューの情報を保持しておく
-                    updatedtenpoCode = json.tenpoCode;
+                    updatedTenpoCode = json.tenpoCode;
                     updatedMenuCode = json.menuCode;
+                    updatedGyotaiCode = json.gyotaiCode;
+                    updatedMenuBumonCode = json.menuBumonCode;
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
