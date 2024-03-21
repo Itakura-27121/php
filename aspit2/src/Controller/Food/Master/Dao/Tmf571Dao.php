@@ -79,7 +79,7 @@ class Tmf571Dao extends BaseAspitFoodDao
         $criteria += [
             'kigyoCode'        => $this->getAspitSession()->workComCode(),
             'gyotaiTenpoKubun' => $dao::GYOTAI_TENPO_KUBUN_TENPO,
-            'tenpoCode'       => $requestData['tenpoCode'],
+            'tenpoCode'        => $requestData['tenpoCode'],
         ];
         return $dao->selectExistList($criteria);
     }
