@@ -546,6 +546,7 @@ function openWindowTmf571(menuCd, gyotaiCd, tenpoCd, menuBumonCd) {
     } else {
         //新規登録：処理モード＝showInsert
         openTmf571Form.mode.value = "showInsert";
+        openTmf571Form.tenpoCode.value = "";
     }
     openTmf571Form.submit();
 }
