@@ -1,65 +1,247 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「店舗メニューマスタ詳細」の参照確認画面のCTPファイル。
+ * 「メニューマスタ詳細」の参照確認画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
- * @version  Rev 24.3.15  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @var string        $resultMessage
+ * @var array         $requestData
+ * @var array         $menuData
+ * @var array         $menuBunrui_1
+ * @var array         $menuBunrui_2
+ * @var string        $menuBunruiName_1
+ * @var string        $menuBunruiName_2
+ * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<table id="criteriaTable" class="criteria-table">
-    <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                名称検索可否
-                <input type="hidden" class="id" value="description_enableSearchName">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-                <?= h(EnableFilter::getText($requestData['enableSearchName'])) ?>
-                <?= $this->AspitFood->hidden('enableSearchName', ['val' => $requestData['enableSearchName']]); ?>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                数量最小値
-                <input type="hidden" class="id" value="description_minAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-                <?= h(number_format($requestData['minAmount'])) ?>
-                <?= $this->AspitFood->hidden('minAmount', ['val' => $requestData['minAmount']]); ?>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                数量最大値
-                <input type="hidden" class="id" value="description_maxAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-                <?= h(number_format($requestData['maxAmount'])) ?>
-                <?= $this->AspitFood->hidden('maxAmount', ['val' => $requestData['maxAmount']]); ?>
-            </div>
-        </td>
-    </tr>
-</table>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
+<div id="criteriaAreaLoadConfirm">
+    <div id="actionEditDataArea" class="register-information display-none">
+        <div id="actionEditData" class="text-button input-button">内容を修正する</div>
+    </div>
+    <div id="messageTextConfirmUpdate" class="message-text display-none">
+        以下の内容で登録します。<br>
+        入力内容を確認ください。<br>
+        入力内容に誤りがなければ「
+        <?= $requestData['nextMode'] === 'confirmUpdate' ? '更新' : '登録' ?>
+        」ボタンを押してください。<br>
+        修正を行う場合は、「入力内容の修正」ボタンを押してください。
+    </div>
+    <div id="messageTextConfirmDelete" class="message-text display-none">
+        以下のメニューを削除します。<br>
+        メニュー内容を確認ください。<br>
+        誤りがなければ「削除」ボタンを押してください。<br>
+        削除しない場合は、「戻る」ボタンを押してください。
+    </div>
+    <div id="criteriaTabContentBaseLoadConfirm">
+        <table id="criteriaTableLoadConfirm" class="criteria-table">
+            <tbody>
+            <tr>
+                <td class="criteria-cell-label">
+                    業態名称
+                </td>
+                <td colspan="2">
+                    <?= h($menuData['gyotaiName']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    メニューコード
+                </td>
+                <td colspan="2">
+                    <?= h($menuData['menuCode']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    分類設定区分
+                </td>
+                <td colspan="2">
+                    <?= h($menuData['menuBunruiSettingName']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    メニュー分類1
+                </td>
+                <td colspan="2">
+                    <?= lfToBr(h($menuBunruiName_1) ?: "選択なし") ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    メニュー分類2
+                </td>
+                <td colspan="2">
+                    <?= lfToBr(h($menuBunruiName_2) ?: "選択なし") ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    販売チャネル
+                </td>
+                <td colspan="2">
+                    <?= h($menuData['saleChannelName']) ?: "選択なし" ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    包材代
+                </td>
+                <td colspan="2">
+                    <?= h($menuData['packingMaterialFee']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    終了日
+                </td>
+                <td colspan="2">
+                    <?= h($menuData['endDate']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                </td>
+                <td class="criteria-cell-label table-cell-center">
+                    現情報
+                </td>
+                <td class="criteria-cell-label table-cell-center">
+                    新情報
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    予約日
+                </td>
+                <td>
+                    <?= h($menuData['reserveDateOld']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['reserveDateNew']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    メニュー名称
+                </td>
+                <td>
+                    <?= h($menuData['menuNameOld']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['menuNameNew']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    メニュー部門名称
+                </td>
+                <td>
+                    <?= h($menuData['menuBumonOldName']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['menuBumonNewName']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    発注リードタイム
+                </td>
+                <td>
+                    <?= h($menuData['hacchuLeadTimeOld']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['hacchuLeadTimeNew']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    売価
+                </td>
+                <td>
+                    <?= h($menuData['baikaOld']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['baikaNew']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    原価
+                </td>
+                <td>
+                    <?= h($menuData['genkaOld']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['genkaNew']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    原価率
+                </td>
+                <td>
+                    <?= h($menuData['genkaRateOld']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['genkaRateNew']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    ABC区分
+                </td>
+                <td>
+                    <?= h($menuData['abcKubunOldName']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['abcKubunNewName']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    消費税区分
+                </td>
+                <td>
+                    <?= h($menuData['taxKubunOldName']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['taxKubunNewName']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    消費税率区分
+                </td>
+                <td>
+                    <?= h($menuData['taxRateKubunOldName']) ?>
+                </td>
+                <td>
+                    <?= h($menuData['taxRateKubunNewName']) ?>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 <input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultMessage_loadConfirm" value="<?= h($resultMessage) ?>"/>
+<input type="hidden" name="menuBunruiName_1" value="<?= h($menuBunruiName_1) ?>"/>
+<input type="hidden" name="menuBunruiName_2" value="<?= h($menuBunruiName_2) ?>"/>
+<?php foreach ($menuBunrui_1 as $value): ?>
+    <input type="hidden" name="menuBunrui_1[]" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
+<?php foreach ($menuBunrui_2 as $value): ?>
+    <input type="hidden" name="menuBunrui_2[]" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
+<?php foreach ($menuData as $name => $value): ?>
+    <?php if ($name !== 'menuBunrui_1' && $name !== 'menuBunrui_2'): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?= $this->AspitFood->formEnd(); ?>

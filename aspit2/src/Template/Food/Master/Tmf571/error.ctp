@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「店舗メニューマスタ詳細」のエラー画面のCTPファイル。
+ * 「メニューマスタ詳細」のエラー画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var string        $resultMessage
- * @version  Rev 24.3.15  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 ?>
 

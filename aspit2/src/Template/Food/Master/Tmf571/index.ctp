@@ -1,10 +1,9 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「店舗メニューマスタ詳細」のメニュー詳細初期表示画面のCTPファイル。
+ * 「メニューマスタ詳細」のメニュー詳細初期表示画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -21,31 +20,21 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @version  Rev 24.3.15  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
-
-<?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-<!--コマンドリスト（左側）-->
-
-<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandLoadConfirm" class="text-button command-button command-important display-none">確認</li>
+<li id="commandShowCopy" class="text-button command-button display-none">複写登録</li>
+<li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
+<li id="commandLoadConfirm" class="text-button command-button display-none">次へ</li>
+<li id="commandBackChange" class="text-button command-button display-none">入力内容の<br>修正</li>
 <li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
-
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
-<?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
-<?php endif; ?>
+<li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
+<li id="commandBack" class="text-button command-button display-none">戻る</li>
+<li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
+<li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
@@ -60,84 +49,69 @@ use App\View\AspitFoodView;
 
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
-<div id="messageThinContainer" class="display-none">
+<div id="stepsArea">
+    <div id="registerSteps" class="display-none flexbox-center">
+        <span id="registerStepsInput" class="setting-step">（１）メニュー情報の入力</span>
+        <span class="setting-step-arrow"></span>
+        <span id="registerStepsConfirm" class="setting-step">（２）入力内容の確認</span>
+        <span class="setting-step-arrow"></span>
+        <span id="registerStepsInsertComplete" class="setting-step">（３）登録完了</span>
+        <span id="registerStepsUpdateComplete" class="setting-step display-none">（３）更新完了</span>
+    </div>
+    <div id="deleteSteps" class="display-none flexbox-center">
+        <span id="deleteStepsConfirm" class="setting-step">（１）メニュー情報の確認</span>
+        <span class="setting-step-arrow"></span>
+        <span id="deleteStepsComplete" class="setting-step">（２）削除完了</span>
+    </div>
+</div>
+<div id="messageThinContainer">
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
+<div id="actionConfirmDataArea" class="register-information display-none">
+    <div id="actionConfirmData" class="text-button input-button">登録内容の確認</div>
 </div>
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
+<div id="messageConfirmArea" class="register-information display-none">
+    <div id="messageConfirm" class="message-text">対象メニューの内容は以下の通りです。</div>
+</div>
+<div id="resultTableArea" class="display-none">
+    <table id="resultTable" class="result-table">
+        <tbody>
         <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-            </td>
+            <td class="criteria-cell-label">業態名称</td>
+            <td id="gyotaiNameResultTable"></td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </td>
+            <td class="criteria-cell-label">メニューコード</td>
+            <td id="menuCodeResultTable"></td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-            </td>
+            <td class="criteria-cell-label">分類設定区分</td>
+            <td id="menuBunruiSettingNameResultTable"></td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">メニュー分類1</td>
+            <td id="menuBunruiName1ResultTable"></td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">メニュー分類2</td>
+            <td id="menuBunruiName2ResultTable"></td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">販売チャネル</td>
+            <td id="saleChannelNameResultTable"></td>
         </tr>
     </table>
 </div>
-<?= $this->AspitFood->formEnd(); ?>
+
+<div id="dataArea"></div>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadEditable" value="loadEditable">
-    <input type="button" id="dummy_loadConfirm" value="loadConfirm">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
-<div class="layer-description" id="description_enableSearchName">
+<div class="layer-description" id="description_enableSearchGenkaAgainCalcTaxKubun">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称検索可否」の説明</div>
+        <div class="title-main">「原価再計算用税区分」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -145,38 +119,11 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        サンプル画面(明細あり)で名称検索を有効にするかどうかを設定します
-    </div>
-</div>
-<div class="layer-description" id="description_minAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最小値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最小値を設定します
-    </div>
-</div>
-<div class="layer-description" id="description_maxAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最大値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最大値を設定します
+        再計算押下時の計算で使用する売価を税込・税抜で計算してから原価・原価率を求めます。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-
-
-
+<?php /* 編集画面用 */ ?>
+<?php $this->addSearchLayerList('gyotai'); ?>
