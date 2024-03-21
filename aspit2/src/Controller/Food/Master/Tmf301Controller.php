@@ -371,9 +371,9 @@ class Tmf301Controller extends BaseAspitMasterController
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
         $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuBunruiName_1 = $requestData['menuBunruiName_1'];
-        $menuBunruiName_2 = $requestData['menuBunruiName_2'];
-        $saleChannelName = $requestData['saleChannelName'];
+        $menuBunruiName_1 = $requestData['menuBunruiName_1'] ?: "選択なし";
+        $menuBunruiName_2 = $requestData['menuBunruiName_2'] ?: "選択なし";
+        $saleChannelName = $requestData['saleChannelName'] ?: "選択なし";
 
         //登録内容の確認画面表示用
         $gyotaiCode = $requestData['gyotaiCode'];
@@ -429,9 +429,9 @@ class Tmf301Controller extends BaseAspitMasterController
         $gyotaiName = $requestData['gyotaiName'];
         $menuCode = $requestData['menuCode'];
         $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuBunruiName_1 = $requestData['menuBunruiName_1'];
-        $menuBunruiName_2 = $requestData['menuBunruiName_2'];
-        $saleChannelName = $requestData['saleChannelName'];
+        $menuBunruiName_1 = $requestData['menuBunruiName_1'] ?: "選択なし";
+        $menuBunruiName_2 = $requestData['menuBunruiName_2'] ?: "選択なし";
+        $saleChannelName = $requestData['saleChannelName'] ?: "選択なし";
 
         //・削除処理
         try {
