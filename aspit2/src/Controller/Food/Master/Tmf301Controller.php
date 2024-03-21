@@ -120,7 +120,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
             //M_メニュー部門
-            if (!$dao->selectExistMenuBumon($criteria,$requestData)) {
+            if (!$dao->selectExistMenuBumon($criteria, $requestData)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
                 return;
@@ -151,7 +151,7 @@ class Tmf301Controller extends BaseAspitMasterController
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
-            }else{
+            } else {
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $dao->selectFirstGyotai());
             }
 
