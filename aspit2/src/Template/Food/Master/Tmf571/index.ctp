@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
     <table id="resultTable" class="result-table">
         <tbody>
         <tr>
-            <td class="criteria-cell-label">業態名称</td>
+            <td class="criteria-cell-label">店舗名称</td>
             <td id="gyotaiNameResultTable"></td>
         </tr>
         <tr>

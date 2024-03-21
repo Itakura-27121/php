@@ -39,7 +39,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td id="<?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? "idGyotaiSearchDummy" : "idGyotaiSearch" ?>"
                     class="criteria-cell-label-search">
                     <span>
-                        業態名称
+                        店舗名称
                         <?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? '' : $this->AspitFood->loupeIcon(); ?>
                     </span>
                 </td>

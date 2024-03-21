@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
             <tbody>
             <tr>
                 <td class="criteria-cell-label">
-                    業態名称
+                    店舗名称
                 </td>
                 <td colspan="2">
                     <?= h($menuData['gyotaiName']) ?>
