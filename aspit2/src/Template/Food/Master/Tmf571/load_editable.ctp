@@ -309,22 +309,6 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    ABC区分
-                </td>
-                <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('abcKubunOld', [0 => '商品別集計', 1 => '単価別集計'], ['class' => 'width-select', 'value' => $menuData['abcKubunOld'] ?? 0]) ?>
-                    </div>
-                </td>
-                <td colspan="2">
-                    <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('abcKubunNew', [0 => '商品別集計', 1 => '単価別集計'], ['class' => 'width-select new-items', 'value' => $menuData['abcKubunNew'] ?? 0, 'disabled' => true]) ?>
-                        <?= $this->AspitFood->select('abcKubunNewDummy', [], ['class' => 'width-select display-none new-items', 'disabled' => true]) ?>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
                     消費税区分
                 </td>
                 <td colspan="2">
@@ -367,10 +351,8 @@ $maxYear = DateTimeUtility::MAX_YEAR;
 <?= $this->AspitFood->hidden('menuBunruiName2'); ?>
 <?= $this->AspitFood->hidden('saleChannelName'); ?>
 <?= $this->AspitFood->hidden('menuBumonOldName'); ?>
-<?= $this->AspitFood->hidden('abcKubunOldName'); ?>
 <?= $this->AspitFood->hidden('taxKubunOldName'); ?>
 <?= $this->AspitFood->hidden('menuBumonNewName'); ?>
-<?= $this->AspitFood->hidden('abcKubunNewName'); ?>
 <?= $this->AspitFood->hidden('taxKubunNewName'); ?>
 <?= $this->AspitFood->hidden('recipeGenkaOldValue'); ?>
 <?= $this->AspitFood->hidden('recipeGenkaRateOldValue'); ?>

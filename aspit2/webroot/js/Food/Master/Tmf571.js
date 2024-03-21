@@ -454,8 +454,8 @@ function asOnClick_Reset() {
             //新情報のテキストボックスを空に変更
             $("#menuNameNew,#hacchuLeadTimeNew,#baikaNew,#genkaNew,#genkaRateNew").val("");
             //新情報のセレクトボックスをダミーに変更
-            $("#reserveDateNewArea,#menuBumonNew,#abcKubunNew,#taxKubunNew,#taxRateKubunNewArea").addClass("display-none");
-            $("#reserveDateNewDummyArea,#menuBumonNewDummy,#abcKubunNewDummy,#taxKubunNewDummy,#taxRateKubunNewDummyArea").removeClass("display-none");
+            $("#reserveDateNewArea,#menuBumonNew,#taxKubunNew,#taxRateKubunNewArea").addClass("display-none");
+            $("#reserveDateNewDummyArea,#menuBumonNewDummy,#taxKubunNewDummy,#taxRateKubunNewDummyArea").removeClass("display-none");
             break;
         case "showUpdate":
         case "backToUpdate":
@@ -840,7 +840,6 @@ function asOnClick_oldCopy() {
     $("#baikaNew").val($("#baikaOld").val());
     $("#genkaNew").val($("#genkaOld").val());
     $("#genkaRateNew").val($("#genkaRateOld").val());
-    $("#abcKubunNew").val($("#abcKubunOld").val());
     $("#taxKubunNew").val($("#taxKubunOld").val());
     $("input[name='taxRateKubunNew']").val([$("input[name='taxRateKubunOld']:checked").val()]);
 
@@ -1021,8 +1020,6 @@ function asOnClick_loadConfirm() {
     const selectedSaleChannelName = $("#saleChannel").find("option:selected").text();
     const $menuBumonOldName = $("#menuBumonOldName");
     const selectedMenuBumonOldName = $("#menuBumonOld").find("option:selected").text();
-    const $abcKubunOldName = $("#abcKubunOldName");
-    const selectedAbcKubunOldName = $("#abcKubunOld").find("option:selected").text();
     const $taxKubunOldName = $("#taxKubunOldName");
     const selectedTaxKubunOldName = $("#taxKubunOld").find("option:selected").text();
     switch (nextMode) {
@@ -1046,10 +1043,8 @@ function asOnClick_loadConfirm() {
             }
             $saleChannelName.val(selectedSaleChannelName);
             $menuBumonOldName.val(selectedMenuBumonOldName);
-            $abcKubunOldName.val(selectedAbcKubunOldName);
             $taxKubunOldName.val(selectedTaxKubunOldName);
             $("#menuBumonNewName").val($("#menuBumonNew").find("option:selected").text());
-            $("#abcKubunNewName").val($("#abcKubunNew").find("option:selected").text());
             $("#taxKubunNewName").val($("#taxKubunNew").find("option:selected").text());
             break;
         case "confirmInsert":
@@ -1073,7 +1068,6 @@ function asOnClick_loadConfirm() {
             }
             $saleChannelName.val(selectedSaleChannelName);
             $menuBumonOldName.val(selectedMenuBumonOldName);
-            $abcKubunOldName.val(selectedAbcKubunOldName);
             $taxKubunOldName.val(selectedTaxKubunOldName);
             break;
         case "showRefer":
