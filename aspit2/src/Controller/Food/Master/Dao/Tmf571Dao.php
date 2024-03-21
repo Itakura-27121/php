@@ -1144,16 +1144,17 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT CASE
-       WHEN NOT EXISTS (SELECT [M_ﾒﾆｭｰ].[企業CD]
+       WHEN (NOT EXISTS (SELECT [M_ﾒﾆｭｰ].[企業CD]
                          FROM [M_ﾒﾆｭｰ] WITH (NOLOCK)
                         WHERE [M_ﾒﾆｭｰ].[企業CD] = :kigyoCode_1
                           AND [M_ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCode_1
-                        UNION ALL
-                        SELECT [M_店舗ﾒﾆｭｰ].[企業CD]
+                        )
+            AND NOT EXISTS (SELECT [M_店舗ﾒﾆｭｰ].[企業CD]
                          FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
                         WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = :kigyoCode_2
                           AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCode_2
-                      )
+                          )
+           )
        THEN 1
        ELSE CASE
             WHEN EXISTS (SELECT *
@@ -1183,8 +1184,8 @@ SQL;
     /**
      * M_店舗ﾒﾆｭｰから対象データ削除処理
      *
-     * @param string $tenpoCode     店舗CD
-     * @param string $menuCode      メニューCD
+     * @param string $tenpoCode 店舗CD
+     * @param string $menuCode  メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteMenuFromMaster(string $tenpoCode, string $menuCode)

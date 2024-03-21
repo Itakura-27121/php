@@ -155,6 +155,8 @@ class Tmf571Controller extends BaseAspitMasterController
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
                 $this->addJsStringParameter('INITIAL_TENPO_CODE', $requestData['tenpoCode']);
                 $this->addJsStringParameter('INITIAL_MENU_BUMON_OLD', $requestData['menuBumonOld']);
+            } else {
+                $this->addJsStringParameter('INITIAL_TENPO_CODE', '');
             }
 
         } catch (AspitException $e) {
