@@ -137,7 +137,7 @@ class Tmf571Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE', 'tmf571', 'delete');
             $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf571', 'kickExeTwp320');
             $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf571', 'waitTwp320');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf571', 'loadLayerSetMenuBunrui');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf301', 'loadLayerSetMenuBunrui');
             $this->addJsNumberParameter('CODE_TMF571_ERROR_REGISTERED_MENU', Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
@@ -589,7 +589,7 @@ class Tmf571Controller extends BaseAspitMasterController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenkaOld', 'recipeGenkaNew'));
     }
-    
+
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
