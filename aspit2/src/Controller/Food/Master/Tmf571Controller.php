@@ -469,7 +469,7 @@ class Tmf571Controller extends BaseAspitMasterController
         $dao = new Tmf571Dao($this);
         //バッチ用変数
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        $gyotaiCode = $requestData['gyotaiCode'];
+        $tenpoCode = $requestData['tenpoCode'];
         $menuCode = $requestData['menuCode'];
         $batchId = '';
         $shoriId = '';
@@ -481,13 +481,13 @@ class Tmf571Controller extends BaseAspitMasterController
                 //処理IDを取得
                 return $dao->insertGenkaUpdateLog($createDateTime);
             }, $dao->getConnectionNo());
-            //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_GyotaiMenu" "SESSIONID" "作成日時" "企業CD" "業態CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
+            //・レシピ展開DLLバッチを起動： TWP320.exe "CalculationGenka_TenpoMenu" "SESSIONID" "作成日時" "企業CD" "店舗CD" "メニューCD" "派生更新フラグ" "ProgramID" "処理ID" "サーバー名"
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP320' . DS . 'TWP320.exe ';
-            $command .= ' "CalculationGenka_GyotaiMenu"'; //起動引数
+            $command .= ' "CalculationGenka_TenpoMenu"'; //起動引数
             $command .= ' "' . $this->getAspitSession()->aspitId() . '"'; //セッションID（AspitId）
             $command .= ' "' . $createDateTime . '"'; //作成日時
             $command .= ' "' . $this->getAspitSession()->workComCode() . '"'; //対象企業CD
-            $command .= ' "' . $gyotaiCode . '"'; //対象業態CD
+            $command .= ' "' . $tenpoCode . '"'; //対象店舗CD
             $command .= ' "' . $menuCode . '"'; //対象メニューCD
             $command .= ' "1"'; //派生更新フラグ
             $command .= ' "TMF570"'; //プログラムID
@@ -515,7 +515,7 @@ class Tmf571Controller extends BaseAspitMasterController
 
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'gyotaiCode', 'menuCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'tenpoCode', 'menuCode'));
     }
 
     /**
@@ -537,7 +537,7 @@ class Tmf571Controller extends BaseAspitMasterController
         $batchId = $requestData['batchId'];
         $shoriId = $requestData['shoriId'];
         $createDateTime = $requestData['createDateTime'];
-        $gyotaiCode = $requestData['gyotaiCode'];
+        $tenpoCode = $requestData['tenpoCode'];
         $menuCode = $requestData['menuCode'];
         $recipeGenkaOld = '';
         $recipeGenkaNew = '';
@@ -557,7 +557,7 @@ class Tmf571Controller extends BaseAspitMasterController
                     $status = $dao->selectBatchProgressStatus($shoriId);
                     if ($status === "100") {
                         //レシピ展開DLLバッチによって計算された原価を取得する
-                        $recipeData = $dao->selectCalculatedGenka($createDateTime, $gyotaiCode, $menuCode);
+                        $recipeData = $dao->selectCalculatedGenka($createDateTime, $tenpoCode, $menuCode);
                         $recipeGenkaOld = $recipeData['recipeGenkaOld'];
                         $recipeGenkaNew = $recipeData['recipeGenkaNew'];
                     }

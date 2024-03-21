@@ -854,7 +854,7 @@ function asOnClick_oldCopy() {
  * レシピ原価反映処理
  *
  * @param recipeFlg       新情報登録済みの場合true、新情報登録されていない場合false
- * @param TenpoCode       店舗CD
+ * @param tenpoCode       店舗CD
  * @param menuCode        メニューCD
  */
 function kickExeRecipeGenkaReflect(recipeFlg, tenpoCode, menuCode) {
