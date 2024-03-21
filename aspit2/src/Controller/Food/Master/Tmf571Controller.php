@@ -184,6 +184,8 @@ class Tmf571Controller extends BaseAspitMasterController
             'mode'              => '',
             'menuCode'          => '',
             'gyotaiCode'        => '',
+            'tenpoCode'         => '',
+            'menuBumonCode'     => '',
             'menuBunruiSetting' => '',
         ];
         $resultCode = -1;
@@ -262,9 +264,11 @@ class Tmf571Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'mode'       => '',
-            'menuCode'   => '',
-            'gyotaiCode' => '',
+            'mode'          => '',
+            'menuCode'      => '',
+            'gyotaiCode'    => '',
+            'tenpoCode'     => '',
+            'menuBumonCode' => '',
         ];
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
