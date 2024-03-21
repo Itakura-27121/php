@@ -79,8 +79,8 @@ use App\View\AspitFoodView;
     <table id="resultTable" class="result-table">
         <tbody>
         <tr>
-            <td class="criteria-cell-label">業態名称</td>
-            <td id="gyotaiNameResultTable"></td>
+            <td class="criteria-cell-label">店舗名称</td>
+            <td id="tenpoNameResultTable"></td>
         </tr>
         <tr>
             <td class="criteria-cell-label">メニューコード</td>
@@ -126,4 +126,4 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 <?php /* 編集画面用 */ ?>
-<?php $this->addSearchLayerList('gyotai'); ?>
+<?php $this->addSearchLayerList('tenpo'); ?>

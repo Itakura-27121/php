@@ -9,7 +9,7 @@
 /*global URL_LOAD_LAYER_SET_MENU_BUNRUI: false */
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
-/*global INITIAL_GYOTAI_CODE: false */
+/*global INITIAL_TENPO_CODE: false */
 /*global CODE_TMF571_ERROR_REGISTERED_MENU: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -30,8 +30,8 @@
  * データフォームの要素定義
  *
  * @typedef {Object} editableForm
- * @property {string} gyotaiName
- * @property {Object} gyotaiCode
+ * @property {string} tenpoName
+ * @property {Object} tenpoCode
  * @property {Object} menuCode
  * @property {Object} menuBunruiSetting
  * @property {Object} menuBunruiSettingName
@@ -74,11 +74,11 @@ let reserveDateNew;
 let isModified_dataForm;
 let isModified_loadLayerSetMenuBunrui;
 //セレクトボックス用のDeferredインタフェース
-let dfd_gyotai;
+let dfd_tenpo;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
 //登録/更新成功したメニューの情報
-let updatedGyotaiCode = null;
+let updatedTenpoCode = null;
 let updatedMenuCode = null;
 
 //region 共通定義の上書き関数
@@ -249,24 +249,24 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
 
-    //業態セレクト用
-    const gyotaiCriteriaFactory = function () {
-        const $gyotaiCode = $("#gyotaiCode_loadEditable");
-        const xGyotaiCode = $gyotaiCode.val() ? $gyotaiCode.val() : $("#gyotaiCode").val();
+    //店舗セレクト用
+    const tenpoCriteriaFactory = function () {
+        const $tenpoCode = $("#tenpoCode_loadEditable");
+        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
         return {
-            "defaultValue": xGyotaiCode,
+            "defaultValue": xTenpoCode,
             "hasMenuBumon": 1,
         };
     };
-    dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, INITIAL_GYOTAI_CODE, false, []);
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, INITIAL_TENPO_CODE, false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
         const xMenuBumonOld = $("#menuBumonOld_loadEditable").val();
-        const $gyotaiCode = $("#gyotaiCode_loadEditable");
-        const xGyotaiCode = $gyotaiCode.val() ? $gyotaiCode.val() : $("#gyotaiCode").val();
+        const $tenpoCode = $("#tenpoCode_loadEditable");
+        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 1,
-            "gyotaiCode": xGyotaiCode ? xGyotaiCode : INITIAL_GYOTAI_CODE,
+            "tenpoCode": xTenpoCode ? xTenpoCode : INITIAL_TENPO_CODE,
             "defaultValue": xMenuBumonOld,
         };
     };
@@ -274,11 +274,11 @@ function afOnloadOnce() { // jshint ignore:line
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
         const xMenuBumonNew = $("#menuBumonNew_loadEditable").val();
-        const $gyotaiCode = $("#gyotaiCode_loadEditable");
-        const xGyotaiCode = $gyotaiCode.val() ? $gyotaiCode.val() : $("#gyotaiCode").val();
+        const $tenpoCode = $("#tenpoCode_loadEditable");
+        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 1,
-            "gyotaiCode": xGyotaiCode ? xGyotaiCode : INITIAL_GYOTAI_CODE,
+            "tenpoCode": xTenpoCode ? xTenpoCode : INITIAL_TENPO_CODE,
             "defaultValue": xMenuBumonNew,
         };
     };
@@ -287,8 +287,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    //業態検索レイヤ
-    aspit.addSearchLayer("gyotai", "#idGyotaiSearch", 1, "#gyotaiCode", "code", "name", gyotaiCriteriaFactory);
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoCode", "code", "name", tenpoCriteriaFactory);
 
 
     /*--------------------
@@ -302,9 +302,9 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：分類設定区分変更による設定ボタンの活性化
     $(document).on("change", "#editableForm input[name=menuBunruiSetting]", asOnChange_menuBunruiSetting);
 
-    //業態セレクトの変更イベント
-    $(document).on("change", "#gyotaiCode", function () {
-        asChange_gyotai(this);
+    //店舗セレクトの変更イベント
+    $(document).on("change", "#tenpoCode", function () {
+        asChange_tenpo(this);
     });
 
     //データフォーム：原価・現フォーカスロスト
@@ -460,17 +460,17 @@ function asOnClick_Reset() {
         case "showUpdate":
         case "backToUpdate":
             //編集画面(更新)を表示の場合
-            const $idGyotaiSearchDummy = $("#idGyotaiSearchDummy");
+            const $idTenpoSearchDummy = $("#idTenpoSearchDummy");
             $("#criteriaTableEditable").find(".new-items").prop("disabled", false);
-            $idGyotaiSearchDummy.removeClass("criteria-cell-label-search");
-            $idGyotaiSearchDummy.addClass("criteria-cell-label");
+            $idTenpoSearchDummy.removeClass("criteria-cell-label-search");
+            $idTenpoSearchDummy.addClass("criteria-cell-label");
             break;
         default:
             break;
     }
 
     //セレクトボックス初期化処理
-    jQuery.when(dfd_gyotai(), dfd_menuBumonOld(), dfd_menuBumonNew())
+    jQuery.when(dfd_tenpo(), dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
@@ -485,8 +485,9 @@ function asOnChange_menuBunruiSetting() {
     const $menuBunrui_1 = $("#menuBunrui_1");
     const $menuBunrui_2 = $("#menuBunrui_2");
     switch ($("input[name='menuBunruiSetting']:checked").val()) {
+        //TODO:load_editable.ctpの分類設定区分変更後case "0" → "1"に変更
         case "0":
-            //業態
+            //店舗
             $setMenuBunruiSetting.addClass("display-none");
             $menuBunrui_1.find("option[value=0]").text("選択なし");
             $menuBunrui_2.find("option[value=0]").text("選択なし");
@@ -545,7 +546,7 @@ function as_loadEditable(vData) {
     //データエリアをクリア
     $("#dataArea").empty();
     //登録内容の確認画面用変数をクリア
-    updatedGyotaiCode = null;
+    updatedTenpoCode = null;
     updatedMenuCode = null;
     //Ajax呼び出し
     aspit.load({
@@ -583,7 +584,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
     const resultCode = ($("#resultCode_loadEditable").val() - 0);
     switch (resultCode) {
         case CODE_SUCCESSFUL:
-            //業態・メニュー分類セレクトボックス等、編集画面の初期化
+            //店舗・メニュー分類セレクトボックス等、編集画面の初期化
             asOnClick_Reset();
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
@@ -596,7 +597,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
                     //レシピ原価反映処理
-                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#gyotaiCode").val(), $("#menuCode").val());
+                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#TenpoCode").val(), $("#menuCode").val());
                     break;
                 case "showInsert":
                 case "backToInsert":
@@ -853,12 +854,12 @@ function asOnClick_oldCopy() {
  * レシピ原価反映処理
  *
  * @param recipeFlg       新情報登録済みの場合true、新情報登録されていない場合false
- * @param gyotaiCode      業態CD
+ * @param TenpoCode       店舗CD
  * @param menuCode        メニューCD
  */
-function kickExeRecipeGenkaReflect(recipeFlg, gyotaiCode, menuCode) {
+function kickExeRecipeGenkaReflect(recipeFlg, tenpoCode, menuCode) {
     const xMergeData = [
-        {"name": "gyotaiCode", "value": gyotaiCode},
+        {"name": "tenpoCode", "value": tenpoCode},
         {"name": "menuCode", "value": menuCode}
     ];
     //バックグラウンドでAjax更新する
@@ -905,7 +906,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
         {"name": "shoriId", "value": jsonOfWaiting.shoriId},
         {"name": "batchId", "value": jsonOfWaiting.batchId},
         {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
-        {"name": "gyotaiCode", "value": jsonOfWaiting.gyotaiCode},
+        {"name": "tenpoCode", "value": jsonOfWaiting.tenpoCode},
         {"name": "menuCode", "value": jsonOfWaiting.menuCode}
     ];
     //バックグラウンドでAjax更新する
@@ -1010,8 +1011,8 @@ function asOnClick_loadConfirm() {
     //確認画面/完了画面での名称を取得
     let menuBunruiName1List = [];
     let menuBunruiName2List = [];
-    const $gyotaiName = $("#gyotaiName");
-    const selectedGyotaiName = $("#gyotaiCode").find("option:selected").text();
+    const $tenpoName = $("#tenpoName");
+    const selectedTenpoName = $("#tenpoCode").find("option:selected").text();
     const $menuBunrui_1 = $("#menuBunrui_1").find("option:selected");
     const $menuBunruiName1 = $("#menuBunruiName1");
     const $menuBunrui_2 = $("#menuBunrui_2").find("option:selected");
@@ -1024,7 +1025,7 @@ function asOnClick_loadConfirm() {
     const selectedTaxKubunOldName = $("#taxKubunOld").find("option:selected").text();
     switch (nextMode) {
         case "confirmUpdate":
-            $gyotaiName.val(selectedGyotaiName);
+            $tenpoName.val(selectedTenpoName);
             $menuBunrui_1.each((index, element) => {
                 menuBunruiName1List.push($(element).text());
             });
@@ -1049,7 +1050,7 @@ function asOnClick_loadConfirm() {
             break;
         case "confirmInsert":
         case "confirmCopy":
-            $gyotaiName.val(selectedGyotaiName);
+            $tenpoName.val(selectedTenpoName);
             $menuBunrui_1.each((index, element) => {
                 menuBunruiName1List.push($(element).text());
             });
@@ -1096,13 +1097,13 @@ function asOnClick_loadConfirm() {
         case "cancelDelete":   //確認画面(削除)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
-                {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
+                {"name": "tenpoCode", "value": INITIAL_TENPO_CODE},
                 {"name": "nextMode", "value": nextMode}];
             break;
         case "confirmData":　　　//完了画面(登録/更新)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": updatedMenuCode},
-                {"name": "gyotaiCode", "value": updatedGyotaiCode},
+                {"name": "tenpoCode", "value": updatedTenpoCode},
                 {"name": "nextMode", "value": nextMode}];
             break;
         default:
@@ -1282,7 +1283,7 @@ function as_loadConfirm(vData) {
     asHideMainMessage();
     $("#messageConfirmArea").addClass("display-none");
     //登録内容の確認画面用変数をクリア
-    updatedGyotaiCode = null;
+    updatedTenpoCode = null;
     updatedMenuCode = null;
     //Ajax呼び出し
     aspit.load({
@@ -1430,8 +1431,8 @@ function as_update(vData) {
                     $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
                     $("#registerStepsComplete").addClass("setting-step-current");
                     //結果画面に更新したメニューの情報を表示する
-                    //（業態名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
-                    $("#gyotaiNameResultTable").text(json.gyotaiName);
+                    //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
+                    $("#tenpoNameResultTable").text(json.tenpoName);
                     $("#menuCodeResultTable").text(json.menuCode);
                     $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
                     const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
@@ -1447,7 +1448,7 @@ function as_update(vData) {
                     $("#saleChannelNameResultTable").text(json.saleChannelName);
 
                     //「登録内容の確認」ボタン押下時用に、登録/更新成功したメニューの情報を保持しておく
-                    updatedGyotaiCode = json.gyotaiCode;
+                    updatedtenpoCode = json.tenpoCode;
                     updatedMenuCode = json.menuCode;
                     break;
                 default:
@@ -1521,8 +1522,8 @@ function as_delete(vData) {
                     //処理フェーズを表示
                     $("#deleteStepsComplete").addClass("setting-step-current");
                     //結果画面に削除されたメニューの情報を表示する
-                    //（業態名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
-                    $("#gyotaiNameResultTable").text(json.gyotaiName);
+                    //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
+                    $("#tenpoNameResultTable").text(json.tenpoName);
                     $("#menuCodeResultTable").text(json.menuCode);
                     $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
                     const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
@@ -1694,14 +1695,14 @@ function asOnClick_updateMenuBunrui() {
 
 //region セレクトボックス変更時処理
 /**
- * 業態セレクトの変更時処理
+ * 店舗セレクトの変更時処理
  *
- * @param {object} vObj 業態セレクトオブジェクト
+ * @param {object} vObj 店舗セレクトオブジェクト
  */
-function asChange_gyotai(vObj) {
+function asChange_tenpo(vObj) {
 
     aspit.openLoadingWait();
-    // 業態 -> メニュー部門名称・現、
+    // 店舗 -> メニュー部門名称・現、
     //     -> メニュー部門名称・新、
     jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {

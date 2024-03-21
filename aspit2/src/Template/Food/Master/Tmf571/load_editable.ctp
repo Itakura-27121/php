@@ -36,20 +36,20 @@ $maxYear = DateTimeUtility::MAX_YEAR;
         <table id="criteriaTableEditable" class="criteria-table">
             <tbody>
             <tr>
-                <td id="<?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? "idGyotaiSearchDummy" : "idGyotaiSearch" ?>"
+                <td id="<?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? "idTenpoSearchDummy" : "idTenpoSearch" ?>"
                     class="criteria-cell-label-search">
                     <span>
-                        業態名称
+                        店舗名称
                         <?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? '' : $this->AspitFood->loupeIcon(); ?>
                     </span>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <?php if (in_array($nextMode, ['showUpdate', 'backToUpdate'])): ?>
-                            <?= $menuData['gyotaiName'] ?>
-                            <?= $this->AspitFood->hidden('gyotaiCode', ['val' => $menuData['gyotaiCode']]) ?>
+                            <?= $menuData['tenpoName'] ?>
+                            <?= $this->AspitFood->hidden('tenpoCode', ['val' => $menuData['tenpoCode']]) ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->select('gyotaiCode', [], ['class' => 'width-select']) ?>
+                            <?= $this->AspitFood->select('tenpoCode', [], ['class' => 'width-select']) ?>
                         <?php endif ?>
                     </div>
                 </td>
@@ -346,7 +346,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
     </div>
 </div>
 <?php /* 確認画面/完了画面での名称表示用 */ ?>
-<?= $this->AspitFood->hidden('gyotaiName'); ?>
+<?= $this->AspitFood->hidden('tenpoName'); ?>
 <?= $this->AspitFood->hidden('menuBunruiName1'); ?>
 <?= $this->AspitFood->hidden('menuBunruiName2'); ?>
 <?= $this->AspitFood->hidden('saleChannelName'); ?>
@@ -359,13 +359,13 @@ $maxYear = DateTimeUtility::MAX_YEAR;
 <?= $this->AspitFood->hidden('recipeGenkaNewValue'); ?>
 <?= $this->AspitFood->hidden('recipeGenkaRateNewValue'); ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="gyotaiCode_loadEditable" value="<?= h($menuData['gyotaiCode']) ?>"/>
+<input type="hidden" id="tenpoCode_loadEditable" value="<?= h($menuData['tenpoCode']) ?>"/>
 <input type="hidden" id="menuBumonOld_loadEditable" value="<?= h($menuData['menuBumonOld']) ?>"/>
 <input type="hidden" id="menuBumonNew_loadEditable" value="<?= h($menuData['menuBumonNew']) ?>"/>
 <?php if ($menuData): ?>
     <?php /* レシピ原価反映処理関連で使う（バッチ起動用の引数） */ ?>
     <input type="hidden" id="recipeFlg" value="<?= h($menuData['menuNameNewFlg'] ? 1 : 0) ?>"/>
-    <input type="hidden" id="gyotaiCode" value="<?= h($menuData['gyotaiCode']) ?>"/>
+    <input type="hidden" id="tenpoCode" value="<?= h($menuData['tenpoCode']) ?>"/>
     <input type="hidden" id="menuCode" value="<?= h($menuData['menuCode']) ?>"/>
 <?php endif ?>
 <?= $this->AspitFood->formEnd(); ?>

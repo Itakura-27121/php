@@ -152,7 +152,9 @@ class Tmf571Controller extends BaseAspitMasterController
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
             } else {
-                $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $dao->selectFirstGyotai());
+                //TODO:後で消すメモ：Dao業態取得→店舗取得後に変更後コメントアウトけす
+//                $this->addJsStringParameter('INITIAL_TENPO_CODE', $dao->selectFirstTenpo());
+                $this->addJsStringParameter('INITIAL_TENPO_CODE', "0");
             }
 
         } catch (AspitException $e) {
