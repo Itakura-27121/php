@@ -89,9 +89,11 @@ class Tmf571Controller extends BaseAspitMasterController
              *--------------------------------------------------------------------------------*/
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'       => '',
-                'menuCode'   => '',
-                'gyotaiCode' => '',
+                'mode'          => '',
+                'menuCode'      => '',
+                'gyotaiCode'    => '',
+                'tenpoCode'     => '',
+                'menuBumonCode' => '',
             ];
             $dao = new Tmf571Dao($this);
 
@@ -151,6 +153,8 @@ class Tmf571Controller extends BaseAspitMasterController
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
+                $this->addJsStringParameter('INITIAL_TENPO_CODE', $requestData['tenpoCode']);
+                $this->addJsStringParameter('INITIAL_MENU_BUMON_CODE', $requestData['menuBumonCode']);
             } else {
                 //TODO:後で消すメモ：Dao業態取得→店舗取得後に変更後コメントアウトけす
 //                $this->addJsStringParameter('INITIAL_TENPO_CODE', $dao->selectFirstTenpo());
