@@ -199,5 +199,5 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="menuCode">
 <input type="hidden" name="gyotaiCode">
 <input type="hidden" name="tenpoCode">
-<input type="hidden" name="menuBumonCode">
+<input type="hidden" name="menuBumonOld">
 <?= $this->AspitFood->formEnd(); ?>

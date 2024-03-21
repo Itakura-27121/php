@@ -89,11 +89,11 @@ class Tmf571Controller extends BaseAspitMasterController
              *--------------------------------------------------------------------------------*/
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'          => '',
-                'menuCode'      => '',
-                'gyotaiCode'    => '',
-                'tenpoCode'     => '',
-                'menuBumonCode' => '',
+                'mode'         => '',
+                'menuCode'     => '',
+                'gyotaiCode'   => '',
+                'tenpoCode'    => '',
+                'menuBumonOld' => '',
             ];
             $dao = new Tmf571Dao($this);
 
@@ -154,11 +154,9 @@ class Tmf571Controller extends BaseAspitMasterController
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
                 $this->addJsStringParameter('INITIAL_TENPO_CODE', $requestData['tenpoCode']);
-                $this->addJsStringParameter('INITIAL_MENU_BUMON_CODE', $requestData['menuBumonCode']);
+                $this->addJsStringParameter('INITIAL_MENU_BUMON_OLD', $requestData['menuBumonOld']);
             } else {
-                //TODO:後で消すメモ：Dao業態取得→店舗取得後に変更後コメントアウトけす
-//                $this->addJsStringParameter('INITIAL_TENPO_CODE', $dao->selectFirstTenpo());
-                $this->addJsStringParameter('INITIAL_TENPO_CODE', "0");
+                $this->addJsStringParameter('INITIAL_TENPO_CODE', $dao->selectFirstTenpo());
             }
 
         } catch (AspitException $e) {
@@ -185,7 +183,7 @@ class Tmf571Controller extends BaseAspitMasterController
             'menuCode'          => '',
             'gyotaiCode'        => '',
             'tenpoCode'         => '',
-            'menuBumonCode'     => '',
+            'menuBumonOld'      => '',
             'menuBunruiSetting' => '',
         ];
         $resultCode = -1;
@@ -199,7 +197,7 @@ class Tmf571Controller extends BaseAspitMasterController
         $menuBunrui_2 = [];
         $saleChannelList = [];
         $menuCode = $requestData['menuCode'];
-        $gyotaiCode = $requestData['gyotaiCode'];
+        $tenpoCode = $requestData['tenpoCode'];
         $dao = new Tmf571Dao($this);
 
         try {
@@ -225,8 +223,8 @@ class Tmf571Controller extends BaseAspitMasterController
                         $menuData['menuBunruiSetting'] = $selectMenuBunruiKeyKubun;
                     }
                     // TMF570→TMF571初期表示時のメニュー分類1・2取得
-                    $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
-                    $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+                    $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $tenpoCode);
+                    $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $tenpoCode);
                 }
                 $selectMenuBunrui1 = [];
                 foreach ($selectMenuBunruiByMenuCode1 as $value) {
@@ -264,14 +262,16 @@ class Tmf571Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'mode'          => '',
-            'menuCode'      => '',
-            'gyotaiCode'    => '',
-            'tenpoCode'     => '',
-            'menuBumonCode' => '',
+            'mode'         => '',
+            'menuCode'     => '',
+            'gyotaiCode'   => '',
+            'tenpoCode'    => '',
+            'menuBumonOld' => '',
         ];
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
+        $tenpoCode = $requestData['tenpoCode'];
+        $menuBumonCode = $requestData['menuBumonOld'];
         $menuData = [];
         $menuBunruiName_1 = "";
         $menuBunruiName_2 = "";
@@ -291,8 +291,8 @@ class Tmf571Controller extends BaseAspitMasterController
             }
             $menuData['menuBunruiSettingName'] = $selectMenuBunruiKeyKubun === '2' ? "共通" : "業態";
             // TMF570→TMF571初期表示時のメニュー分類1・2取得
-            $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
-            $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
+            $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $tenpoCode);
+            $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $tenpoCode);
             $selectMenuBunrui1 = "";
             foreach ($selectMenuBunruiByMenuCode1 as $value) {
                 $selectMenuBunrui1 .= $value['ﾒﾆｭｰ分類名称'] . "\n";
@@ -313,7 +313,7 @@ class Tmf571Controller extends BaseAspitMasterController
                 case 'cancelDelete':
                 case 'confirmUpdate':
                 case 'confirmDelete':
-                    if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
+                    if ($dao->selectExistMenuMaster($gyotaiCode, $tenpoCode, $menuBumonCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
@@ -330,7 +330,7 @@ class Tmf571Controller extends BaseAspitMasterController
                     break;
                 case 'confirmCopy':
                 case 'confirmInsert':
-                    if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
+                    if ($dao->selectExistMenuMaster($gyotaiCode, $tenpoCode, $menuBumonCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
                         $resultCode = Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU;
                         $resultMessage = "メニューコード「" . $menuCode . "」は、他のユーザーにより登録済みです。";

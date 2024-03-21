@@ -11,7 +11,7 @@
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
 /*global INITIAL_TENPO_CODE: false */
-/*global INITIAL_MENU_BUMON_CODE: false */
+/*global INITIAL_MENU_BUMON_OLD: false */
 /*global CODE_TMF571_ERROR_REGISTERED_MENU: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -1103,7 +1103,7 @@ function asOnClick_loadConfirm() {
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
                 {"name": "tenpoCode", "value": INITIAL_TENPO_CODE},
-                {"name": "menuBumonCode", "value": INITIAL_MENU_BUMON_CODE},
+                {"name": "menuBumonOld", "value": INITIAL_MENU_BUMON_OLD},
                 {"name": "nextMode", "value": nextMode}];
             break;
         case "confirmData":　　　//完了画面(登録/更新)→参照画面
@@ -1111,7 +1111,7 @@ function asOnClick_loadConfirm() {
                 {"name": "menuCode", "value": updatedMenuCode},
                 {"name": "gyotaiCode", "value": updatedGyotaiCode},
                 {"name": "tenpoCode", "value": updatedTenpoCode},
-                {"name": "menuBumonCode", "value": updatedMenuBumonCode},
+                {"name": "menuBumonOld", "value": updatedMenuBumonCode},
                 {"name": "nextMode", "value": nextMode}];
             break;
         default:
@@ -1461,7 +1461,7 @@ function as_update(vData) {
                     updatedTenpoCode = json.tenpoCode;
                     updatedMenuCode = json.menuCode;
                     updatedGyotaiCode = json.gyotaiCode;
-                    updatedMenuBumonCode = json.menuBumonCode;
+                    updatedMenuBumonCode = json.menuBumonOld;
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
