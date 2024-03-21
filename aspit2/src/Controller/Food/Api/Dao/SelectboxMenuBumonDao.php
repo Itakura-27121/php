@@ -66,7 +66,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                        'bumonCode'        => '部門CD',<br>
      *                        'menuGroupCode'    => 'メニューグループCD',<br>
      *                        'gyotaiTenpoKubun' => '業態店舗区分',<br>
-     *                        'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得'<br>
+     *                        'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得',<br>
      *                        'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                        'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                        ]
@@ -96,8 +96,8 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                          'bumonCode'        => '部門CD',<br>
      *                          'menuGroupCode'    => 'メニューグループCD',<br>
      *                          'gyotaiTenpoKubun' => '業態店舗区分',<br>
-     *                          'groupingName'     => 0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする<br>
-     *                          'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得'<br>
+     *                          'groupingName'     => '0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする',<br>
+     *                          'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得',<br>
      *                          'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                          'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                          ]
@@ -176,7 +176,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               'bumonCode'        => '部門CD',<br>
      *                               'menuGroupCode'    => 'メニューグループCD',<br>
      *                               'gyotaiTenpoKubun' => '業態店舗区分',<br>
-     *                               'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得'<br>
+     *                               'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得',<br>
      *                               'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                               'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                               ]
@@ -220,7 +220,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               'bumonCode'        => '部門CD',<br>
      *                               'menuGroupCode'    => 'メニューグループCD',<br>
      *                               'gyotaiTenpoKubun' => '業態店舗区分',<br>
-     *                               'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得'<br>
+     *                               'linkedTenpo'      => '1 :業態と店舗が紐づいたメニュー部門のみ取得 0:すべてのメニュー部門を取得',<br>
      *                               'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                               'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                               ]
