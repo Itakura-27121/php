@@ -626,8 +626,7 @@ SQL;
      * @return int マージ件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private
-    function mergeMenuMaster(array $inputData, string $updateDateTime): int
+    private function mergeMenuMaster(array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -832,8 +831,7 @@ SQL;
      * @return int マージ件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private
-    function mergeMenuSalesChannelMaster(array $inputData, string $updateDateTime): int
+    private function mergeMenuSalesChannelMaster(array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -917,8 +915,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    private
-    function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
+    private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
     {
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '0');
@@ -946,8 +943,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    private
-    function insertMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
+    private function insertMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1000,7 +996,7 @@ SQL;
      * メニュー削除処理
      *
      * 削除対象メニューが下記テーブルのいずれかに登録されている場合、削除不可<br>
-     * [M_ﾚｼﾋﾟ]<br>
+     * [M_店舗ﾚｼﾋﾟ]<br>
      * [C_調理工程表]<br>
      * [C_日別生産計画F]<br>
      * [C_日別生産実績F]
@@ -1008,6 +1004,8 @@ SQL;
      * @param array $criteria  削除条件<br>
      *                         [<br>
      *                         'gyotaiCode'        => '業態CD',<br>
+     *                         'tenpoCode'         => '店舗CD',<br>
+     *                         'menuBumonOld'      => 'メニュー部門CD',<br>
      *                         'menuCode'          => 'メニューCD',<br>
      *                         'menuBunruiSetting' => '分類設定区分：Key区分',<br>
      *                         'fcmode'            => FcMode::NORMAL（FCモード）,<br>
@@ -1017,8 +1015,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitException 削除可能条件違反時
      */
-    public
-    function deleteMenu(array $criteria)
+    public function deleteMenu(array $criteria)
     {
         $gyotaiCode = $criteria['gyotaiCode'];
         $tenpoCode = $criteria['tenpoCode'];
@@ -1059,8 +1056,7 @@ SQL;
      * @param string $menuCode  メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private
-    function selectExistRecipeMasterByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistRecipeMasterByMenu(string $tenpoCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1088,8 +1084,7 @@ SQL;
      * @param string $menuCode  メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private
-    function selectExistCookingProcessChartByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistCookingProcessChartByMenu(string $tenpoCode, string $menuCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1119,8 +1114,7 @@ SQL;
      *                        ]
      * @throws AspitException DBエラー発生時
      */
-    private
-    function selectExistProductionPlanningByMenu(array $criteria): bool
+    private function selectExistProductionPlanningByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1150,8 +1144,7 @@ SQL;
      *                        ]
      * @throws AspitException DBエラー発生時
      */
-    private
-    function selectExistActualProductionByMenu(array $criteria): bool
+    private function selectExistActualProductionByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1226,8 +1219,7 @@ SQL;
      * @param string $menuCode      メニューCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private
-    function deleteMenuFromMaster(string $gyotaiCode, string $tenpoCode, string $menuBumonCode, string $menuCode)
+    private function deleteMenuFromMaster(string $gyotaiCode, string $tenpoCode, string $menuBumonCode, string $menuCode)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1259,8 +1251,7 @@ SQL;
      * @param string $menuCode      メニューCD
      * @throws AspitDatabaseException
      */
-    private
-    function deleteTenpoMenuSalesChannelFromMaster(string $gyotaiCode, string $tenpoCode, string $menuBumonCode, string $menuCode)
+    private function deleteTenpoMenuSalesChannelFromMaster(string $gyotaiCode, string $tenpoCode, string $menuBumonCode, string $menuCode)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1292,8 +1283,7 @@ SQL;
      * @param string $keyKubun        Key区分：分類設定区分（1 or 2）
      * @throws AspitDatabaseException
      */
-    private
-    function deleteMenuBunruiSelectionMaster(string $tenpoCode, string $menuCode, int $menuBunruiKubun, string $keyKubun)
+    private function deleteMenuBunruiSelectionMaster(string $tenpoCode, string $menuCode, int $menuBunruiKubun, string $keyKubun)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1330,8 +1320,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データなし時
      */
-    public
-    function selectCalculatedGenka(string $createDateTime, string $tenpoCode, string $menuCode): array
+    public function selectCalculatedGenka(string $createDateTime, string $tenpoCode, string $menuCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1368,8 +1357,7 @@ SQL;
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      */
-    public
-    function insertGenkaUpdateLog(string $createDateTime): int
+    public function insertGenkaUpdateLog(string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1412,8 +1400,7 @@ SQL;
      * @throws AspitNoRecordException
      * @throws AspitDatabaseException
      */
-    private
-    function selectShoriId(): int
+    private function selectShoriId(): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1430,8 +1417,7 @@ SQL;
      * @return string [L_原価更新ﾛｸﾞF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function selectBatchProgressStatus(string $shoriId): string
+    public function selectBatchProgressStatus(string $shoriId): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1460,8 +1446,7 @@ SQL;
      * @param string $shoriId [L_原価更新ﾛｸﾞF].[処理ID]
      * @return int 更新成功時：1、失敗時：0
      */
-    public
-    function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
+    public function updateBatchProgressLogStatus_ProcessingToFailed(string $shoriId): int
     {
         try {
             //SQL構築
