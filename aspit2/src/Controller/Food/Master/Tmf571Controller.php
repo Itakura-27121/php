@@ -137,7 +137,7 @@ class Tmf571Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE', 'tmf571', 'delete');
             $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf571', 'kickExeTwp320');
             $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf571', 'waitTwp320');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf571', 'loadLayerSetMenuBunrui');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf301', 'loadLayerSetMenuBunrui');
             $this->addJsNumberParameter('CODE_TMF571_ERROR_REGISTERED_MENU', Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
@@ -588,39 +588,6 @@ class Tmf571Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status', 'recipeGenkaOld', 'recipeGenkaNew'));
-    }
-
-    /**
-     * メニュー分類選択レイヤーHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/juchu/tmf571/loadLayerSetMenuBunrui で呼ばれる。
-     */
-    public function loadLayerSetMenuBunrui()
-    {
-        $this->logger->operation('メニュー分類選択レイヤーHTML読み込み処理');
-        $this->logger->debug('Tmf571Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $menuBunruiList = [];
-        $dao = new Tmf571Dao($this);
-
-        try {
-
-            $this->logger->debug('Tmf571Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
-            $menuBunruiList = $dao->selectMenuBunruiListForLayer($requestData);
-            if ($menuBunruiList) {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
-            }
-        } catch (AspitException $e) {
-            $resultCode = $e->getCode();
-            $this->logger->error('Tmf571Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'menuBunruiList'));
     }
 
     /**

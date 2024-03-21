@@ -450,32 +450,6 @@ SQL;
     }
 
     /**
-     * メニュー分類（レイヤー用）の取得処理
-     *
-     * 'menuBunruiCheck' => リクエストデータで受け取った選択済みメニュー分類の場合：true
-     *
-     * @param array $requestData リクエストデータ
-     * @return array メニュー分類情報の配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectMenuBunruiListForLayer(array $requestData): array
-    {
-        $array = [];
-
-        for ($index = 1; $index <= 2; $index++) {
-            foreach ($this->selectMenuBunruiList($index) as $key => $value) {
-                $array[] = [
-                    'menuBunrui'      => "メニュー分類$index",
-                    'menuBunruiCheck' => in_array($key, $requestData["menuBunrui_$index"]),
-                    'bunruiCode'      => $key,
-                    'bunruiName'      => $value,
-                ];
-            }
-        }
-        return $array;
-    }
-
-    /**
      * 「販売チャネル」セレクトボックス用リストデータ取得処理
      *
      * @returns array 販売チャネルCDと販売チャネル名称の連想配列
