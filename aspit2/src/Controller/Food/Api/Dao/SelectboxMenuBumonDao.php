@@ -253,7 +253,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'bumonCode'        => 0,
             'gyotaiTenpoKubun' => self::GYOTAI_TENPO_KUBUN_UNION,
             'menuGroupCode'    => 0,
-            'linkedTenpo' => true,
+            'linkedTenpo'      => 1,
         ];
 
         //利用可否確認
