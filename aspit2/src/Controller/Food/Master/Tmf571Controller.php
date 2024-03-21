@@ -81,7 +81,7 @@ class Tmf571Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(13080, 0);
+            parent::initializeForIndexPage(13082, 0);
 
             //・変数初期化処理
             /*--------------------------------------------------------------------------------
