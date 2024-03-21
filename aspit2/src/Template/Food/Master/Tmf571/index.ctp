@@ -126,4 +126,4 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 <?php /* 編集画面用 */ ?>
-<?php $this->addSearchLayerList('gyotai'); ?>
+<?php $this->addSearchLayerList('tenpo'); ?>

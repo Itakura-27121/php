@@ -9,7 +9,7 @@
 /*global URL_LOAD_LAYER_SET_MENU_BUNRUI: false */
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
-/*global INITIAL_GYOTAI_CODE: false */
+/*global INITIAL_TENPO_CODE: false */
 /*global CODE_TMF571_ERROR_REGISTERED_MENU: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -74,7 +74,7 @@ let reserveDateNew;
 let isModified_dataForm;
 let isModified_loadLayerSetMenuBunrui;
 //セレクトボックス用のDeferredインタフェース
-let dfd_gyotai;
+let dfd_tenpo;
 let dfd_menuBumonOld;
 let dfd_menuBumonNew;
 //登録/更新成功したメニューの情報
@@ -249,16 +249,16 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
 
-    //業態セレクト用
-    const gyotaiCriteriaFactory = function () {
-        const $gyotaiCode = $("#gyotaiCode_loadEditable");
-        const xGyotaiCode = $gyotaiCode.val() ? $gyotaiCode.val() : $("#gyotaiCode").val();
+    //店舗セレクト用
+    const tenpoCriteriaFactory = function () {
+        const $tenpoCode = $("#tenpoCode_loadEditable");
+        const xTenpoCode = $tenpoCode.val() ? $tenpoCode.val() : $("#tenpoCode").val();
         return {
-            "defaultValue": xGyotaiCode,
+            "defaultValue": xTenpoCode,
             "hasMenuBumon": 1,
         };
     };
-    dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, INITIAL_GYOTAI_CODE, false, []);
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, INITIAL_TENPO_CODE, false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
         const xMenuBumonOld = $("#menuBumonOld_loadEditable").val();
@@ -287,8 +287,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    //業態検索レイヤ
-    aspit.addSearchLayer("gyotai", "#idGyotaiSearch", 1, "#gyotaiCode", "code", "name", gyotaiCriteriaFactory);
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoCode", "code", "name", tenpoCriteriaFactory);
 
 
     /*--------------------
@@ -302,9 +302,9 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：分類設定区分変更による設定ボタンの活性化
     $(document).on("change", "#editableForm input[name=menuBunruiSetting]", asOnChange_menuBunruiSetting);
 
-    //業態セレクトの変更イベント
-    $(document).on("change", "#gyotaiCode", function () {
-        asChange_gyotai(this);
+    //店舗セレクトの変更イベント
+    $(document).on("change", "#tenpoCode", function () {
+        asChange_tenpo(this);
     });
 
     //データフォーム：原価・現フォーカスロスト
@@ -470,7 +470,7 @@ function asOnClick_Reset() {
     }
 
     //セレクトボックス初期化処理
-    jQuery.when(dfd_gyotai(), dfd_menuBumonOld(), dfd_menuBumonNew())
+    jQuery.when(dfd_tenpo(), dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
@@ -1694,14 +1694,14 @@ function asOnClick_updateMenuBunrui() {
 
 //region セレクトボックス変更時処理
 /**
- * 業態セレクトの変更時処理
+ * 店舗セレクトの変更時処理
  *
  * @param {object} vObj 業態セレクトオブジェクト
  */
-function asChange_gyotai(vObj) {
+function asChange_tenpo(vObj) {
 
     aspit.openLoadingWait();
-    // 業態 -> メニュー部門名称・現、
+    // 店舗 -> メニュー部門名称・現、
     //     -> メニュー部門名称・新、
     jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew())
         .fail(function () {
