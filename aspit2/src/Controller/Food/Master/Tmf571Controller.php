@@ -113,10 +113,10 @@ class Tmf571Controller extends BaseAspitMasterController
                 'tenpoKubun' => $this->getTenpoKubun(),
                 'baseDate'   => $this->getBaseDate(),
             ];
-            //M_業態
-            if (!$dao->selectExistGyotai($criteria)) {
+            //店舗
+            if (!$dao->selectExistTenpoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '業態'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
             //M_メニュー部門
@@ -658,7 +658,7 @@ class Tmf571Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        return TenpoKubun::ALL;
+        return TenpoKubun::TENPO;
     }
 
     /**
