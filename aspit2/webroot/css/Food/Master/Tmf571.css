@@ -1,28 +1,156 @@
 @charset "utf-8";
 /**
- * 「店舗メニューマスタ詳細」画面用レイアウト調整用スタイルシート
+ * 「メニューマスタ詳細」画面用レイアウト調整用スタイルシート
  *
- * @version  Rev 24.3.15  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
 
 
 /*region index用 */
-#criteriaTable {
+#resultTableArea {
+    padding: 0 20px;
+}
+
+#resultTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
+table.result-table tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
+#resultTable tr td:nth-child(1) {
+    min-width: 120px;
+    width: 120px;
+}
+
+#resultTable tr td:nth-child(2) {
+    width: 400px;
+}
+
+#actionConfirmData {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ea5c52;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
+#messageConfirm {
+    color: black;
+}
+
+/*endregion*/
+
+/*region 入力、確認画面用 */
+
+#criteriaAreaEditable,
+#criteriaAreaLoadConfirm {
+    padding: 0 20px;
+    width: 95%;
+    width: -webkit-calc(100% - 60px);
+    width: calc(100% - 60px);
+}
+
+/* 項目名ラベル列 */
+table.criteria-table:not(#baseTable) tr td:nth-child(1),
+table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
+    min-width: 120px;
+    width: 120px;
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
+#criteriaTableEditable tr td:nth-child(2),
+#criteriaTableEditable tr td:nth-child(4) {
+    width: 120px;
+}
+
+#criteriaTableEditable tr td:nth-child(3),
+#criteriaTableEditable tr td:nth-child(5) {
+    width: 80px;
+}
+
+#criteriaTableLoadConfirm tr td:nth-child(2),
+#criteriaTableLoadConfirm tr td:nth-child(3) {
+    width: 200px;
+}
+
+.text-button-size {
+    width: 60px;
+}
+
+#oldCopy {
+    width: 100px;
+    margin: 0 0 0 10px;
+}
+
+.criteria-table tr td select.width-select {
+    width: 20em;
+}
+
+.criteria-table tr td select.width-auto {
+    width: 10em;
+}
+
+.message-text {
+    text-align: center;
+    color: #ea5c52;
+    font-weight: bold;
+    padding: 20px;
+}
+
+.form-input-information {
+    margin-left: 10px;
+}
+
+.register-information {
+    text-align: center;
+}
+
+#actionEditData {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ea5c52;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
+/*endregion*/
+
+/*region layerForm_loadLayerSetMenuBunrui用 */
+
+#criteriaTable_loadLayerSetMenuBunrui thead tr td {
+    color: white;
+    background-color: #ea5c52;
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
+    color: white;
+    background-color: orange;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-check {
+    width: 30px;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-code {
+    width: 100px;
+}
+
+#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-name {
+    width: 150px;
 }
 
 /*endregion*/
