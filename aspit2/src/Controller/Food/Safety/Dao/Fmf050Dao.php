@@ -368,7 +368,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType() === UserType::TENPO ? UserType::HONBU : $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         try {
