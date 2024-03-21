@@ -194,17 +194,6 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    ABC区分
-                </td>
-                <td>
-                    <?= h($menuData['abcKubunOldName']) ?>
-                </td>
-                <td>
-                    <?= h($menuData['abcKubunNewName']) ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
                     消費税区分
                 </td>
                 <td>
