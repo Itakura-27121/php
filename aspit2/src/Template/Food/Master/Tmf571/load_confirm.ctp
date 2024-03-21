@@ -46,7 +46,7 @@ use App\View\AspitFoodView;
                     店舗名称
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['gyotaiName']) ?>
+                    <?= h($menuData['tenpoName']) ?>
                 </td>
             </tr>
             <tr>
