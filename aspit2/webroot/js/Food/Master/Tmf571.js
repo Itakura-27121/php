@@ -264,7 +264,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, "", false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
-        const xMenuBumonOld = $("#menuBumonOld_loadEditable").val();
+        const xMenuBumonOld = $("#menuBumonOld").val();
         const xTenpoCode = $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 1,
@@ -275,7 +275,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, "", "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
-        const xMenuBumonNew = $("#menuBumonNew_loadEditable").val();
+        const xMenuBumonNew = $("#menuBumonNew").val();
         const xTenpoCode = $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 1,
