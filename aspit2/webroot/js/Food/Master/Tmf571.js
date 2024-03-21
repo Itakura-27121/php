@@ -10,7 +10,7 @@
 /*global INITIAL_MODE: false */
 /*global INITIAL_MENU_CODE: false */
 /*global INITIAL_GYOTAI_CODE: false */
-/*global CODE_TMF301_ERROR_REGISTERED_MENU: false */
+/*global CODE_TMF571_ERROR_REGISTERED_MENU: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global STANDARD_TAX_RATE_NEW: false */
@@ -977,7 +977,7 @@ function asOnClick_loadConfirm() {
 
     //入力検索条件を検証する
     switch (nextMode) {
-        case "showRefer":      //一覧画面（TMF300）→参照画面
+        case "showRefer":      //一覧画面（TMF570）→参照画面
         case "confirmDelete":  //参照画面→確認画面(削除)
         case "confirmData":    //完了画面(登録/更新)→参照画面
         case "cancelDelete":   //確認画面(削除)→参照画面
@@ -1097,7 +1097,7 @@ function asOnClick_loadConfirm() {
     }
     let xMergeData;
     switch (nextMode) {
-        case "showRefer":      //TMF300→TMF301（参照画面）
+        case "showRefer":      //TMF570→TMF571（参照画面）
         case "confirmDelete":  //参照画面→確認画面(削除)
         case "cancelDelete":   //確認画面(削除)→参照画面
             xMergeData = [
@@ -1324,7 +1324,7 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             switch (nextMode) {
                 case "showRefer":
                 case "cancelDelete":
-                    //TMF300→TMF301（参照画面）
+                    //TMF570→TMF571（参照画面）
                     //確認画面(削除)→参照画面
                     $("#commandShowCopy, #commandConfirmDelete,#actionEditDataArea").removeClass("display-none");
                     asShowMainMessage("修正を行う場合は、以下の「内容を修正する」ボタンを押してください。");
@@ -1350,7 +1350,7 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                     break;
             }
             break;
-        case CODE_TMF301_ERROR_REGISTERED_MENU:
+        case CODE_TMF571_ERROR_REGISTERED_MENU:
             asShowMainMessage(resultMessage);
             $("#commandBackChange").removeClass("display-none");
             break;

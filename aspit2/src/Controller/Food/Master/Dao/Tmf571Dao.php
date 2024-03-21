@@ -27,7 +27,7 @@ use PDO;
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.2.27  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） by 鈴木隆士
  */
-class Tmf301Dao extends BaseAspitFoodDao
+class Tmf571Dao extends BaseAspitFoodDao
 {
     /**
      * コンストラクタ。

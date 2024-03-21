@@ -18,20 +18,20 @@ use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
-use App\Controller\Food\Master\Dao\Tmf301Dao;
+use App\Controller\Food\Master\Dao\Tmf571Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
 /**
  * 「メニューマスタ詳細」画面の業務画面コントローラー。
  *
- * URL:/ASPIT_BASE/food/master/tmf301/ と対応。
+ * URL:/ASPIT_BASE/food/master/tmf571/ と対応。
  *
  *
  * @category Controller
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
-class Tmf301Controller extends BaseAspitMasterController
+class Tmf571Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
@@ -39,7 +39,7 @@ class Tmf301Controller extends BaseAspitMasterController
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** M_メニュー登録済みエラー */
-    const CODE_TMF301_ERROR_REGISTERED_MENU = 11;
+    const CODE_TMF571_ERROR_REGISTERED_MENU = 11;
     //endregion
 
     /** @var string FCMode。 */
@@ -71,12 +71,12 @@ class Tmf301Controller extends BaseAspitMasterController
      * 他画面からの遷移時に受け取るパラメータは以下の通り。
      * ・mode                         ：処理モード
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/index で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf571/index で呼ばれる。
      */
     public function index()
     {
         $this->logger->operation('メニュー詳細初期表示画面初期表示');
-        $this->logger->debug('Tmf301Controller->index：メニュー詳細初期表示画面初期表示');
+        $this->logger->debug('Tmf571Controller->index：メニュー詳細初期表示画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -93,10 +93,10 @@ class Tmf301Controller extends BaseAspitMasterController
                 'menuCode'   => '',
                 'gyotaiCode' => '',
             ];
-            $dao = new Tmf301Dao($this);
+            $dao = new Tmf571Dao($this);
 
             if (!in_array($requestData['mode'], ['showRefer', 'showInsert'])) {
-                $this->logger->error('Tmf301Controller->index："showRefer"でも"showInsert"でもない場合エラー');
+                $this->logger->error('Tmf571Controller->index："showRefer"でも"showInsert"でもない場合エラー');
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
                 return;
@@ -120,7 +120,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 return;
             }
             //M_メニュー部門
-            if (!$dao->selectExistMenuBumon($criteria,$requestData)) {
+            if (!$dao->selectExistMenuBumon($criteria, $requestData)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'メニュー部門'));
                 return;
@@ -131,14 +131,14 @@ class Tmf301Controller extends BaseAspitMasterController
 
 
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_LOAD_EDITABLE', 'tmf301', 'loadEditable');
-            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf301', 'loadConfirm');
-            $this->addJsUrlParameter('URL_UPDATE', 'tmf301', 'update');
-            $this->addJsUrlParameter('URL_DELETE', 'tmf301', 'delete');
-            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf301', 'kickExeTwp320');
-            $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf301', 'waitTwp320');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf301', 'loadLayerSetMenuBunrui');
-            $this->addJsNumberParameter('CODE_TMF301_ERROR_REGISTERED_MENU', Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU);
+            $this->addJsUrlParameter('URL_LOAD_EDITABLE', 'tmf571', 'loadEditable');
+            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf571', 'loadConfirm');
+            $this->addJsUrlParameter('URL_UPDATE', 'tmf571', 'update');
+            $this->addJsUrlParameter('URL_DELETE', 'tmf571', 'delete');
+            $this->addJsUrlParameter('URL_KICK_EXE_RECIPE_GENKA_REFLECT', 'tmf571', 'kickExeTwp320');
+            $this->addJsUrlParameter('URL_WAIT_RECIPE_GENKA_REFLECT', 'tmf571', 'waitTwp320');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SET_MENU_BUNRUI', 'tmf571', 'loadLayerSetMenuBunrui');
+            $this->addJsNumberParameter('CODE_TMF571_ERROR_REGISTERED_MENU', Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU);
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             $this->addJsStringParameter('INITIAL_MODE', $requestData['mode']);
@@ -151,12 +151,12 @@ class Tmf301Controller extends BaseAspitMasterController
             if ($requestData['mode'] === "showRefer") {
                 $this->addJsStringParameter('INITIAL_MENU_CODE', $requestData['menuCode']);
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $requestData['gyotaiCode']);
-            }else{
+            } else {
                 $this->addJsStringParameter('INITIAL_GYOTAI_CODE', $dao->selectFirstGyotai());
             }
 
         } catch (AspitException $e) {
-            $this->logger->error('Tmf301Controller->index：メニュー詳細初期表示画面初期表示エラー', $e);
+            $this->logger->error('Tmf571Controller->index：メニュー詳細初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
@@ -165,12 +165,12 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * 編集画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/loadEditable で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf571/loadEditable で呼ばれる。
      */
     public function loadEditable()
     {
         $this->logger->operation('編集画面HTML読み込み処理');
-        $this->logger->debug('Tmf301Controller->loadEditable：編集画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->loadEditable：編集画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -192,7 +192,7 @@ class Tmf301Controller extends BaseAspitMasterController
         $saleChannelList = [];
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
 
         try {
             //M_メニューのデータ取得
@@ -200,7 +200,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 try {
                     $menuData = $dao->selectMenuData($requestData);
                 } catch (AspitNoRecordException $e) {
-                    $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
+                    $this->logger->error('Tmf571Controller->loadEditable：レコードが存在しないエラー', $e);
                     $resultCode = CODE_NO_RECORD;
                 }
             }
@@ -216,7 +216,7 @@ class Tmf301Controller extends BaseAspitMasterController
                         $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
                         $menuData['menuBunruiSetting'] = $selectMenuBunruiKeyKubun;
                     }
-                    // TMF300→TMF301初期表示時のメニュー分類1・2取得
+                    // TMF570→TMF571初期表示時のメニュー分類1・2取得
                     $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
                     $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
                 }
@@ -235,7 +235,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf301Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
+            $this->logger->error('Tmf571Controller->loadEditable：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -246,12 +246,12 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * 参照確認画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/loadConfirm で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf571/loadConfirm で呼ばれる。
      */
     public function loadConfirm()
     {
         $this->logger->operation('参照確認画面HTML読み込み処理');
-        $this->logger->debug('Tmf301Controller->loadConfirm：参照確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->loadConfirm：参照確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -267,7 +267,7 @@ class Tmf301Controller extends BaseAspitMasterController
         $menuBunruiName_2 = "";
         $menuBunrui_1 = [];
         $menuBunrui_2 = [];
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
 
         try {
             //M_メニューのデータ取得
@@ -280,7 +280,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
             }
             $menuData['menuBunruiSettingName'] = $selectMenuBunruiKeyKubun === '2' ? "共通" : "業態";
-            // TMF300→TMF301初期表示時のメニュー分類1・2取得
+            // TMF570→TMF571初期表示時のメニュー分類1・2取得
             $selectMenuBunruiByMenuCode1 = $dao->selectMenuBunruiByMenuCode(1, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
             $selectMenuBunruiByMenuCode2 = $dao->selectMenuBunruiByMenuCode(2, $menuCode, $selectMenuBunruiKeyKubun, $gyotaiCode);
             $selectMenuBunrui1 = "";
@@ -322,7 +322,7 @@ class Tmf301Controller extends BaseAspitMasterController
                 case 'confirmInsert':
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
-                        $resultCode = Tmf301Controller::CODE_TMF301_ERROR_REGISTERED_MENU;
+                        $resultCode = Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU;
                         $resultMessage = "メニューコード「" . $menuCode . "」は、他のユーザーにより登録済みです。";
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
@@ -340,12 +340,12 @@ class Tmf301Controller extends BaseAspitMasterController
                     break;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf301Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
+            $this->logger->error('Tmf571Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $e->getMessage();
         } catch (AspitNoRecordException $e) {
             //指定されたメニューが存在しない
-            $this->logger->error('Tmf301Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
+            $this->logger->error('Tmf571Controller->loadConfirm：M_ﾒﾆｭｰのレコードが存在しないエラー', $e);
             $resultCode = CODE_DELETED;
             $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
         }
@@ -356,16 +356,16 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * 登録・更新処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/update で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf571/update で呼ばれる。
      */
     public function update()
     {
         $this->logger->operation('登録・更新処理');
-        $this->logger->debug('Tmf301Controller->update：登録・更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->update：登録・更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
 
         //完了画面表示用
         $gyotaiName = $requestData['gyotaiName'];
@@ -388,16 +388,16 @@ class Tmf301Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Tmf301Controller->update：登録・更新処理成功');
+                $this->logger->debug('Tmf571Controller->update：登録・更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Tmf301Controller->update：更新対象データ無し');
+                $this->logger->debug('Tmf571Controller->update：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmf301Controller->update：登録・更新処理エラー', $e);
+            $this->logger->error('Tmf571Controller->update：登録・更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -409,12 +409,12 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * 削除処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/delete で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf571/delete で呼ばれる。
      */
     public function delete()
     {
         $this->logger->operation('削除処理');
-        $this->logger->debug('Tmf301Controller->delete：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->delete：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -423,7 +423,7 @@ class Tmf301Controller extends BaseAspitMasterController
             'tenpoKubun' => $this->getTenpoKubun(),
             'baseDate'   => $this->getBaseDate(),
         ];
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
 
         //完了画面表示用
         $gyotaiName = $requestData['gyotaiName'];
@@ -445,7 +445,7 @@ class Tmf301Controller extends BaseAspitMasterController
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf301Controller->delete：削除処理', $e);
+            $this->logger->error('Tmf571Controller->delete：削除処理', $e);
         }
 
         //・JSON形式で結果返却
@@ -455,16 +455,16 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * レシピ展開DLLバッチ起動処理
      *
-     * URL:/ASPIT_BASE/food/master/tmf301/kickExeTwp320 で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf571/kickExeTwp320 で呼ばれる。
      */
     public function kickExeTwp320()
     {
         $this->logger->operation('レシピ展開DLLバッチ起動処理');
-        $this->logger->debug('Tmf301Controller->kickExeTwp320：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->kickExeTwp320：レシピ展開DLLバッチ起動処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
         //バッチ用変数
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $gyotaiCode = $requestData['gyotaiCode'];
@@ -488,9 +488,9 @@ class Tmf301Controller extends BaseAspitMasterController
             $command .= ' "' . $gyotaiCode . '"'; //対象業態CD
             $command .= ' "' . $menuCode . '"'; //対象メニューCD
             $command .= ' "1"'; //派生更新フラグ
-            $command .= ' "TMF300"'; //プログラムID
+            $command .= ' "TMF570"'; //プログラムID
             $command .= ' "' . $shoriId . '"'; //処理ID
-            $this->logger->debug('Tmf301Controller->kickExeTwp320：レシピ展開DLLバッチ起動：' . $command);
+            $this->logger->debug('Tmf571Controller->kickExeTwp320：レシピ展開DLLバッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
@@ -501,14 +501,14 @@ class Tmf301Controller extends BaseAspitMasterController
                 $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                $this->logger->debug('Tmf301Controller->kickExeTwp320：バッチ起動要求失敗エラー');
+                $this->logger->debug('Tmf571Controller->kickExeTwp320：バッチ起動要求失敗エラー');
                 //バッチ起動処理エラー時、[L_原価更新ログF] の更新
                 $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf301Controller->kickExeTwp320：処理ID取得エラー', $e);
+            $this->logger->error('Tmf571Controller->kickExeTwp320：処理ID取得エラー', $e);
         }
 
 
@@ -519,12 +519,12 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * Twp320.exe更新待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/juchu/tmf301/waitTwp320 で呼ばれる。
+     * URL:/ASPIT_BASE/food/juchu/tmf571/waitTwp320 で呼ばれる。
      */
     public function waitTwp320()
     {
         $this->logger->operation('Twp320.exe更新待ち合わせ処理');
-        $this->logger->debug('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->waitTwp320：Twp320.exe更新待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -540,7 +540,7 @@ class Tmf301Controller extends BaseAspitMasterController
         $recipeGenkaOld = '';
         $recipeGenkaNew = '';
         $status = '';
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
 
         //バッチ
         $batchStatus = $this->selectBatchStatus($batchId);
@@ -568,20 +568,20 @@ class Tmf301Controller extends BaseAspitMasterController
                 default:
                     //バッチ起動処理エラー
                     $status = LStatusCode::NG;
-                    $this->logger->debug('Tmf301Controller->waitTwp320：バッチ起動エラー');
+                    $this->logger->debug('Tmf571Controller->waitTwp320：バッチ起動エラー');
                     //L_原価更新ログFの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
                     $dao->updateBatchProgressLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf301Controller->waitTwp320：Twp320.exe更新待ち合わせ処理エラー', $e);
+            $this->logger->error('Tmf571Controller->waitTwp320：Twp320.exe更新待ち合わせ処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             $status = LStatusCode::NG;
         } catch (AspitNoRecordException $e) {
             //WM_原価更新対象にレコードが存在しない
-            $this->logger->error('Tmf301Controller->waitTwp320：WM_原価更新対象のレコードが存在しないエラー', $e);
+            $this->logger->error('Tmf571Controller->waitTwp320：WM_原価更新対象のレコードが存在しないエラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -593,21 +593,21 @@ class Tmf301Controller extends BaseAspitMasterController
     /**
      * メニュー分類選択レイヤーHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/juchu/tmf301/loadLayerSetMenuBunrui で呼ばれる。
+     * URL:/ASPIT_BASE/food/juchu/tmf571/loadLayerSetMenuBunrui で呼ばれる。
      */
     public function loadLayerSetMenuBunrui()
     {
         $this->logger->operation('メニュー分類選択レイヤーHTML読み込み処理');
-        $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf571Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
         $menuBunruiList = [];
-        $dao = new Tmf301Dao($this);
+        $dao = new Tmf571Dao($this);
 
         try {
 
-            $this->logger->debug('Tmf301Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
+            $this->logger->debug('Tmf571Controller->loadLayerSetMenuBunrui：[M_メニュー分類]のレコードを取得');
             $menuBunruiList = $dao->selectMenuBunruiListForLayer($requestData);
             if ($menuBunruiList) {
                 $resultCode = CODE_SUCCESSFUL;
@@ -616,7 +616,7 @@ class Tmf301Controller extends BaseAspitMasterController
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $this->logger->error('Tmf301Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
+            $this->logger->error('Tmf571Controller->loadLayerSetMenuBunrui：メニュー分類選択レイヤーHTML読み込み処理', $e);
         }
 
         //・JSON形式で結果返却
