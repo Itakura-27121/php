@@ -542,7 +542,7 @@ function openWindowTmf571(menuCd, gyotaiCd, tenpoCd, menuBumonCd) {
         openTmf571Form.menuCode.value = menuCd;
         openTmf571Form.gyotaiCode.value = gyotaiCd;
         openTmf571Form.tenpoCode.value = tenpoCd;
-        openTmf571Form.menuBumonCode.value = menuBumonCd;
+        openTmf571Form.menuBumonOld.value = menuBumonCd;
     } else {
         //新規登録：処理モード＝showInsert
         openTmf571Form.mode.value = "showInsert";
