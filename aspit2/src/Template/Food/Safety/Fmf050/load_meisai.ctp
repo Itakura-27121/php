@@ -60,6 +60,19 @@ use App\Controller\Food\Safety\Fmf050Controller;
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
+
+            <?php //承認ステータス列の表示判断
+            $isApprovalStatusDisplay = false;
+            if ($isUseShonin && ($requestData['referenceTarget'] === '0' || $requestData['relationShohinKbn'] !== '1')):
+                foreach ($pagingData->data as $row):
+                    if ($row['FDBFLG'] === '1' || $row['企業登録ﾌﾗｸﾞ'] !== '3'):
+                        $isApprovalStatusDisplay = true;
+                        break;
+                    endif;
+                endforeach;
+            endif;
+            ?>
+
             <thead>
                 <tr>
                     <td class="confirm">確認</td>
@@ -76,13 +89,12 @@ use App\Controller\Food\Safety\Fmf050Controller;
                     <td class="shohinName">商品名</td>
                     <td class="makerPrivateCode">メーカープライベートコード</td>
                     <td class="commonShohinCode">共通商品コード</td>
-                    <?php if ($isUseShonin): ?>
+                    <?php if ($isApprovalStatusDisplay): ?>
                         <td class="approvalStatus">承認ステータス</td>
                     <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
-
                 <?php // 商品の種類ごとに背景色を変更するためのクラス ?>
                 <?php $bgColor = ''; ?>
                 <?php foreach ($pagingData->data as $key => $row): ?>
@@ -108,7 +120,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
                     endif; ?>
                 <?php $isChecked = $row['最新確認日付更新ﾌﾗｸﾞ'] === '1';?>
                     <tr>
-                        <td class="confirm <?= $bgColor; ?>">
+                        <td class="confirm <?=h($bgColor)?>">
                             <?php switch ($workUserType):
                                 case UserType::HONBU:
                                 case UserType::TENPO: ?>
@@ -124,9 +136,9 @@ use App\Controller\Food\Safety\Fmf050Controller;
                                 <?php case UserType::MAKER: ?>
                                     <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => h($row['行番号'])]); ?>
                             <?php endswitch; ?>
-                            <input type="hidden" id="hidMakerCode_<?=h($key) ?>" class="makerCode" data-key="<?=$key?>" value="<?= h(($row['メーカーコード'])) ?>"/>
+                            <input type="hidden" id="hidMakerCode_<?=h($key)?>" class="makerCode" data-key="<?=h($key)?>" value="<?= h(($row['メーカーコード'])) ?>"/>
                         </td>
-                        <td class="image <?= $bgColor; ?>">
+                        <td class="image <?=h($bgColor)?>">
                             <?php if ($row['画像ﾌｧｲﾙﾌﾗｸﾞ'] === '1'): ?>
                             <?php switch ($workUserType):
                                     case UserType::HONBU:
@@ -164,30 +176,30 @@ use App\Controller\Food\Safety\Fmf050Controller;
                             <?php endif;?>
                         </td>
                         <?php if ($workUserType !== UserType::MAKER):?>
-                            <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
+                            <td class="shiiresakiShokuzaiCode <?=h($bgColor)?>">
                                 <span><?= h($row['業者食材CD'])?></span>
-                                <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
+                                <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key)?>" value="<?= h(($row['業者食材CD'])) ?>"/>
                             </td>
-                            <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
+                            <td class="shiiresakiShokuzaiName <?=h($bgColor)?>">
                                 <span><?= h($row['業者食材名称'])?></span>
                             </td>
                         <?php endif;?>
-                        <td class="makerName <?= $bgColor; ?>">
+                        <td class="makerName <?=h($bgColor)?>">
                             <span><?= h($row['メーカー名'])?></span>
                         </td>
-                        <td class="shohinName <?= $bgColor; ?>">
-                            <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['商品名'])?></span>
+                        <td class="shohinName <?=h($bgColor)?>">
+                            <span class="<?=h($row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': '')?>" data-key="<?=h($key)?>"><?= h($row['商品名'])?></span>
                         </td>
-                        <td class="makerPrivateCode <?= $bgColor; ?>">
-                            <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['メーカープライベートコード'])?></span>
-                            <input type="hidden" id="hidMakerPrivateCode_<?=h($key) ?>" class="makerPrivateCode" data-key="<?=$key?>" value="<?= h(($row['メーカープライベートコード'])) ?>"/>
+                        <td class="makerPrivateCode <?=h($bgColor)?>">
+                            <span class="<?=h($row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': '')?>" data-key="<?=h($key)?>"><?= h($row['メーカープライベートコード'])?></span>
+                            <input type="hidden" id="hidMakerPrivateCode_<?=h($key)?>" class="makerPrivateCode" data-key="<?=h($key)?>" value="<?= h(($row['メーカープライベートコード'])) ?>"/>
                         </td>
-                        <td class="commonShohinCode <?= $bgColor; ?>">
-                            <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['共通商品コード'])?></span>
-                            <input type="hidden" id="hidCommonShohinCode_<?=h($key) ?>" class="commonShohinCode" data-key="<?=$key?>" value="<?= h(($row['共通商品コード'])) ?>"/>
+                        <td class="commonShohinCode <?=h($bgColor)?>">
+                            <span class="<?=h($row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': '')?>" data-key="<?=h($key)?>"><?= h($row['共通商品コード'])?></span>
+                            <input type="hidden" id="hidCommonShohinCode_<?=h($key)?>" class="commonShohinCode" data-key="<?=h($key)?>" value="<?= h(($row['共通商品コード'])) ?>"/>
                         </td>
-                        <?php if ($isUseShonin): ?>
-                            <td class="approvalStatus <?= $bgColor; ?>">
+                        <?php if ($isApprovalStatusDisplay): ?>
+                            <td class="approvalStatus <?=h($bgColor)?>">
                                 <?= h(Fmf050Controller::getApprovalStatus($row['承認ステータス'])) ?>
                             </td>
                         <?php endif; ?>
@@ -198,7 +210,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
         <div class="display-none">
             <?php /*▼▼▼ 商品情報登録画面起動用の隠しパラメータ ▼▼▼*/ ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <div id="link-parameter-<?= $key; ?>">
+                <div id="link-parameter-<?=h($key)?>">
                     <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' => h($this->getAspitSession()->workComCode())]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => h($row['商品情報業者CD'])]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'shiiresakiCode', 'value' => h($row['業者CD'])]); ?>
@@ -251,7 +263,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
 
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <input type="hidden" id="hidCheckedRecordFlg" value="<?= $checkedRecordFlg?>">
+    <input type="hidden" id="hidCheckedRecordFlg" value="<?= h($checkedRecordFlg) ?>">
     <?= $this->AspitFood->hidden('rowNumberFrom', ['val' => h($pagingData->rowNumberFrom())]); ?>
     <?= $this->AspitFood->hidden('rowNumberTo', ['val' => h($pagingData->rowNumberTo())]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => h(count($pagingData->data))]); ?>
