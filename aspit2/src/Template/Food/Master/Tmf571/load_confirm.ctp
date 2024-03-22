@@ -16,7 +16,6 @@ use App\View\AspitFoodView;
  * @var array         $menuBunrui_2
  * @var string        $menuBunruiName_1
  * @var string        $menuBunruiName_2
- * @var string        $gyotaiCode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  */
 ?>
@@ -223,7 +222,6 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultMessage_loadConfirm" value="<?= h($resultMessage) ?>"/>
 <input type="hidden" name="menuBunruiName_1" value="<?= h($menuBunruiName_1) ?>"/>
 <input type="hidden" name="menuBunruiName_2" value="<?= h($menuBunruiName_2) ?>"/>
-<input type="hidden" name="gyotaiCode" value="<?= h($gyotaiCode) ?>"/>
 <?php foreach ($menuBunrui_1 as $value): ?>
     <input type="hidden" name="menuBunrui_1[]" value="<?= h($value) ?>"/>
 <?php endforeach; ?>

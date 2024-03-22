@@ -269,7 +269,6 @@ class Tmf571Controller extends BaseAspitMasterController
             'menuBumonOld' => '',
         ];
         $menuCode = $requestData['menuCode'];
-        $gyotaiCode = $requestData['gyotaiCode'];
         $tenpoCode = $requestData['tenpoCode'];
         $menuData = [];
         $menuBunruiName_1 = "";
@@ -281,11 +280,6 @@ class Tmf571Controller extends BaseAspitMasterController
         try {
             //M_メニューのデータ取得
             $menuData = $dao->selectMenuData($requestData);
-            //業態CD取得
-            if ($requestData['nextMode'] === "confirmInsert") {
-                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(),];
-                $gyotaiCode = $dao->selectGyotaiData($criteria);
-            };
 
             //[M_メニュー分類選択].[Key区分]取得
             if ($requestData['menuBunruiSetting'] > '') {
@@ -364,7 +358,7 @@ class Tmf571Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
         }
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuBunrui_1', 'menuBunrui_2', 'menuBunruiName_1', 'menuBunruiName_2', 'gyotaiCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuBunrui_1', 'menuBunrui_2', 'menuBunruiName_1', 'menuBunruiName_2'));
     }
 
     /**
