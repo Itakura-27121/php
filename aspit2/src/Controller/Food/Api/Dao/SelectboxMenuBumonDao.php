@@ -165,7 +165,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * 「メニュー部門」検索レイヤ用リストデータ取得処理。
      *
-     * @param array $criteria        検索条件<br>
+     * @param array      $criteria   検索条件<br>
      *                               [<br>
      *                               'fcmode'           => 'FCMode',<br>
      *                               'tenpoKubun'       => '抽出店舗区分',<br>
@@ -253,7 +253,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'bumonCode'        => 0,
             'gyotaiTenpoKubun' => self::GYOTAI_TENPO_KUBUN_UNION,
             'menuGroupCode'    => 0,
-            'requireGyotai' => 1,
+            'requireGyotai'    => 1,
         ];
 
         //利用可否確認
@@ -319,7 +319,7 @@ SQL;
                     break;
                 case 1: //業態による絞り込みを行う（初期値）
                 default:
-                $sqlGyotai .= "
+                    $sqlGyotai .= "
    AND EXISTS
       (SELECT *
          FROM [M_業態] WITH(NOLOCK)
