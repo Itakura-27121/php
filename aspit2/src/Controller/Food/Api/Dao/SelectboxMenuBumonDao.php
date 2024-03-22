@@ -331,12 +331,16 @@ SELECT [企業CD]
       ,[ﾒﾆｭｰ部門CD]
       ,[ﾒﾆｭｰ部門名称]
   FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
- WHERE 1 = :warningAvoidance
+ WHERE [企業CD]       = :kigyoCode_1
    AND [業態CD]       = :gyotaiCode_1
    AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1
 SQL;
-                //IDEの警告回避処置
-                $parameterInfoList->addIntValue('warningAvoidance', 1);
+                //企業CD
+                if ($criteria['kigyoCode']) {
+                    $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyoCode']);
+                } else {
+                    $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+                }
             }
 
             //業態CD
@@ -424,8 +428,10 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
 
-        if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
-            $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
+        if (($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
+                $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) &&
+            $criteria['linkedTenpo']) {
+
             $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
         }
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
