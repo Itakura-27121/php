@@ -66,6 +66,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                        'bumonCode'        => '部門CD',<br>
      *                        'menuGroupCode'    => 'メニューグループCD',<br>
      *                        'gyotaiTenpoKubun' => '業態店舗区分',<br>
+     *                        'requireGyotai'    => '0:業態による絞り込みを行わない、1:業態による絞り込みを行う（初期値）、2:店舗が存在する業態に絞り込む',<br>
      *                        'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                        'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                        ]
@@ -95,7 +96,8 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                          'bumonCode'        => '部門CD',<br>
      *                          'menuGroupCode'    => 'メニューグループCD',<br>
      *                          'gyotaiTenpoKubun' => '業態店舗区分',<br>
-     *                          'groupingName'     => 0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする<br>
+     *                          'groupingName'     => '0 or 1 (option): == 1 の場合、[企業CD] == [ﾒﾆｭｰ部門CD] の場合の名称が複数存在する場合に名称をグルーピングする',<br>
+     *                          'requireGyotai'    => '0:業態による絞り込みを行わない、1:業態による絞り込みを行う（初期値）、2:店舗が存在する業態に絞り込む',<br>
      *                          'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                          'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                          ]
@@ -163,20 +165,21 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
     /**
      * 「メニュー部門」検索レイヤ用リストデータ取得処理。
      *
-     * @param array $criteria   検索条件<br>
-     *                          [<br>
-     *                          'fcmode'           => 'FCMode',<br>
-     *                          'tenpoKubun'       => '抽出店舗区分',<br>
-     *                          'baseDate'         => '閉店基点日(yyyy/MM/dd)',<br>
-     *                          'kigyoCode'        => '企業CD',<br>
-     *                          'gyotaiCode'       => '業態CD',<br>
-     *                          'tenpoCode'        => '店舗CD',<br>
-     *                          'bumonCode'        => '部門CD',<br>
-     *                          'menuGroupCode'    => 'メニューグループCD',<br>
-     *                          'gyotaiTenpoKubun' => '業態店舗区分',<br>
-     *                          'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
-     *                          'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
-     *                          ]
+     * @param array      $criteria   検索条件<br>
+     *                               [<br>
+     *                               'fcmode'           => 'FCMode',<br>
+     *                               'tenpoKubun'       => '抽出店舗区分',<br>
+     *                               'baseDate'         => '閉店基点日(yyyy/MM/dd)',<br>
+     *                               'kigyoCode'        => '企業CD',<br>
+     *                               'gyotaiCode'       => '業態CD',<br>
+     *                               'tenpoCode'        => '店舗CD',<br>
+     *                               'bumonCode'        => '部門CD',<br>
+     *                               'menuGroupCode'    => 'メニューグループCD',<br>
+     *                               'gyotaiTenpoKubun' => '業態店舗区分',<br>
+     *                               'requireGyotai'    => '0:業態による絞り込みを行わない、1:業態による絞り込みを行う（初期値）、2:店舗が存在する業態に絞り込む',<br>
+     *                               'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
+     *                               'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
+     *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
      * @throws AspitException DBエラー発生時
@@ -217,6 +220,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               'bumonCode'        => '部門CD',<br>
      *                               'menuGroupCode'    => 'メニューグループCD',<br>
      *                               'gyotaiTenpoKubun' => '業態店舗区分',<br>
+     *                               'requireGyotai'    => '0:業態による絞り込みを行わない、1:業態による絞り込みを行う（初期値）、2:店舗が存在する業態に絞り込む',<br>
      *                               'isSafety'         => '1 :食の安心機能(FMR060)で使用 0:通常使用',<br>
      *                               'tenpoMenuFlg'     => '1 :店舗絞込を行う 0: 行わない ※isSafetyが1の場合のみ有効'<br>
      *                               ]
@@ -249,6 +253,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
             'bumonCode'        => 0,
             'gyotaiTenpoKubun' => self::GYOTAI_TENPO_KUBUN_UNION,
             'menuGroupCode'    => 0,
+            'requireGyotai'    => 1,
         ];
 
         //利用可否確認
@@ -287,37 +292,64 @@ SELECT [企業CD]
       ,[ﾒﾆｭｰ部門名称]
   FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
  WHERE EXISTS
+      (SELECT * FROM (SELECT 1 AS 企業CD) AS WK_企業
+        WHERE WK_企業.企業CD = [M_ﾒﾆｭｰ部門].[企業CD]
+      )
+   AND [企業CD]       = :kigyoCode_1
+   AND [業態CD]       = :gyotaiCode_1
+   AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1
+SQL;
+            $search = 'SELECT 1 AS 企業CD';
+            $replace = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
+
+            switch ($criteria['requireGyotai']) {
+                case 0: //業態による絞り込みを行わない
+                    break;
+                case 1: //業態による絞り込みを行う（初期値）
+                default:
+                    $sqlGyotai .= "
+   AND EXISTS
+      (SELECT *
+         FROM [M_業態] WITH(NOLOCK)
+        WHERE [M_業態].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
+          AND [M_業態].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
+      )";
+                    break;
+                case 2: //店舗が存在する業態に絞り込む
+                    $sqlGyotai .= "
+   AND EXISTS
       (SELECT *
          FROM [M_店舗] WITH(NOLOCK)
         WHERE [M_店舗].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
           AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
           AND EXISTS
-             (SELECT * FROM (SELECT 1 AS 企業CD, 1 AS 店舗CD) AS WK_店舗
+             (SELECT * FROM (" . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02') . ") AS WK_店舗
                WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
                  AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
              )
-          AND [M_店舗].[企業CD] = :kigyoCode_1
-          AND [M_店舗].[店舗CD] = :tenpoCode_1
-      )
-  AND [業態CD]       = :gyotaiCode_1
-  AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1
-SQL;
-            $search = 'SELECT 1 AS 企業CD, 1 AS 店舗CD';
-            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
-            $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
+      )";
+                    break;
+            }
 
             //企業CD
             if ($criteria['kigyoCode']) {
                 $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyoCode']);
             } else {
-                $sqlGyotai = str_replace('AND [M_店舗].[企業CD] = :kigyoCode_1', '', $sqlGyotai);
+                $sqlGyotai = str_replace('AND [企業CD]       = :kigyoCode_1', '', $sqlGyotai);
             }
 
             //店舗CD
             if ($criteria['tenpoCode']) {
+                $sqlGyotai .= '
+   AND EXISTS
+      (SELECT *
+         FROM [M_店舗] WITH(NOLOCK)
+        WHERE [M_店舗].[企業CD]     = [M_ﾒﾆｭｰ部門].[企業CD]
+          AND [M_店舗].[業態CD]     = [M_ﾒﾆｭｰ部門].[業態CD]
+          AND [M_店舗].[店舗CD]     = :tenpoCode_1
+      )';
                 $parameterInfoList->addIntValue('tenpoCode_1', $criteria['tenpoCode']);
-            } else {
-                $sqlGyotai = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_1', '', $sqlGyotai);
             }
 
             //業態CD
@@ -370,7 +402,7 @@ SELECT [企業CD]
   AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_2
 SQL;
             $search = 'SELECT 2 AS 企業CD, 2 AS 店舗CD';
-            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_03');
             $sqlTenpo = str_replace($search, $replace, $sqlTenpo);
 
             //企業CD
@@ -407,11 +439,14 @@ SQL;
 
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
-            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            if ($criteria['requireGyotai'] == 2) {
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            }
         }
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_TENPO) {
-            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_03');
         }
         return $stmt;
     }
