@@ -10,6 +10,8 @@ namespace App\Common\Utility\Food;
  * 年度ユーティリティ関数のトレイト。
  *
  * @category Utility
+ * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 24.3.22  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
 trait NendoTrait
 {
@@ -26,8 +28,31 @@ trait NendoTrait
     public function getNendoByDate(string $date, string $shimeMonth, string $shimeDay, string $nendoFlag, string $getsudoFlag): string
     {
         $tmpDate = date_create($date);
-        if ($shimeMonth === '12' && $shimeDay === '99') {
-            return $tmpDate->format('Y');
+        if ($shimeMonth === '12') {
+            if ($shimeDay === '99') {
+                return $tmpDate->format('Y');
+            } else {
+                //12月は年度フラグが無効で判定が特殊
+                if ($getsudoFlag === '1') {
+                    //指定年月の前月～当月
+                    $shimeDate = date_create($tmpDate->format('Y') . '/12/' . $shimeDay);
+                    if ($tmpDate <= $shimeDate) {
+                        //締月以前
+                        return $tmpDate->format('Y');
+                    } else {
+                        return $tmpDate->modify('+1 year')->format('Y');
+                    }
+                } else {
+                    //指定年月の当月～翌月
+                    $shimeDate = date_create($tmpDate->format('Y') . '/01/' . $shimeDay);
+                    if ($tmpDate <= $shimeDate) {
+                        //締月以前
+                        return $tmpDate->modify('-1 year')->format('Y');
+                    } else {
+                        return $tmpDate->format('Y');
+                    }
+                }
+            }
         } else {
             if ($shimeDay === '99') {
                 $shimeDate = date_create($tmpDate->format('Y') . '/' . $shimeMonth . '/01')->modify('last day of');
@@ -57,12 +82,13 @@ trait NendoTrait
             }
         }
     }
+
     /**
      * 年度(yyyy)の取得処理。
      *
-     * @param string $getsudo     入力月度(yyyy/MM)。
-     * @param string $shimeMonth  締月（決算月・1～12）。
-     * @param string $nendoFlag   年度フラグ（0:開始年 1:終了年）。
+     * @param string $getsudo    入力月度(yyyy/MM)。
+     * @param string $shimeMonth 締月（決算月・1～12）。
+     * @param string $nendoFlag  年度フラグ（0:開始年 1:終了年）。
      * @return string 年度(yyyy)。
      */
     public function getNendoByGetsudo(string $getsudo, string $shimeMonth, string $nendoFlag): string
@@ -92,9 +118,9 @@ trait NendoTrait
     /**
      * 年度開始月度、年度終了月度(yyyy/MM)の取得処理。
      *
-     * @param string $nendo       入力年度(yyyy)。
-     * @param string $shimeMonth  締月（決算月・1～12）。
-     * @param string $nendoFlag   年度フラグ（0:開始年 1:終了年）。
+     * @param string $nendo      入力年度(yyyy)。
+     * @param string $shimeMonth 締月（決算月・1～12）。
+     * @param string $nendoFlag  年度フラグ（0:開始年 1:終了年）。
      * @return array ['from': 年度開始月度(yyyy/MM), 'to': 年度終了月度(yyyy/MM)]。
      */
     public function getNendoGetsudoByNendo(string $nendo, string $shimeMonth, string $nendoFlag): array
@@ -148,7 +174,11 @@ trait NendoTrait
                     //指定年の前年～当年
                 } else {
                     //指定年の当年～翌年
-                    $tmpDate = $tmpDate->modify('+1 year');
+                    if ($shimeMonth === '12') {
+                        //12月は年度フラグが無効
+                    } else {
+                        $tmpDate = $tmpDate->modify('+1 year');
+                    }
                 }
                 if ($getsudoFlag === '1') {
                     //指定年月の前月～当月
