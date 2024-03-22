@@ -1194,7 +1194,7 @@ SQL;
     }
 
     /**
-     * M_ﾒﾆｭｰ分類選択から対象データ削除処理
+     * M_ﾒﾆｭｰ分類選択から[Key区分] = 2(共通)のデータ削除
      *
      * @param string $tenpoCode 店舗CD
      * @param string $menuCode  メニューCD
