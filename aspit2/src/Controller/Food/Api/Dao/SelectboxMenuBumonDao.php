@@ -432,7 +432,6 @@ SQL;
 
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
-
             $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
         }
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
