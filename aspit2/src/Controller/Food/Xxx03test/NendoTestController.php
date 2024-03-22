@@ -89,6 +89,16 @@ class NendoTestController extends BaseAspitTestController
                     ['name' => 'getNendoByDate：ケース６-Ｔ', 'type' => 'getNendoByDate', 'date' => '2018/03/31', 'shimeMonth' => '3', 'shimeDay' => '99', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2018',],
                     ['name' => 'getNendoByDate：ケース７-Ｆ', 'type' => 'getNendoByDate', 'date' => '2018/01/01', 'shimeMonth' => '12', 'shimeDay' => '99', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018',],
                     ['name' => 'getNendoByDate：ケース７-Ｔ', 'type' => 'getNendoByDate', 'date' => '2018/12/31', 'shimeMonth' => '12', 'shimeDay' => '99', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018',],
+
+                    ['name' => 'getNendoByDate：ケース８-Ｆ', 'type' => 'getNendoByDate', 'date' => '2018/01/16', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース８-Ｔ', 'type' => 'getNendoByDate', 'date' => '2019/01/15', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース９-Ｆ', 'type' => 'getNendoByDate', 'date' => '2017/12/16', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '0', 'getsudoFlag' => '1', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース９-Ｔ', 'type' => 'getNendoByDate', 'date' => '2018/12/15', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '0', 'getsudoFlag' => '1', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース10-Ｆ', 'type' => 'getNendoByDate', 'date' => '2018/01/16', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース10-Ｔ', 'type' => 'getNendoByDate', 'date' => '2019/01/15', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース11-Ｆ', 'type' => 'getNendoByDate', 'date' => '2017/12/16', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '1', 'getsudoFlag' => '1', 'assume' => '2018',],
+                    ['name' => 'getNendoByDate：ケース11-Ｔ', 'type' => 'getNendoByDate', 'date' => '2018/12/15', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '1', 'getsudoFlag' => '1', 'assume' => '2018',],
+
                     ['name' => 'getNendoByDate：うるう年A', 'type' => 'getNendoByDate', 'date' => '2020/02/29', 'shimeMonth' => '2', 'shimeDay' => '99', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2019',],
                     ['name' => 'getNendoByDate：うるう年B', 'type' => 'getNendoByDate', 'date' => '2020/02/29', 'shimeMonth' => '2', 'shimeDay' => '99', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2020',],
 
@@ -110,6 +120,23 @@ class NendoTestController extends BaseAspitTestController
                     ['name' => 'getNendoDateByNendo：ケース５', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '3', 'shimeDay' => '99', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018/04/01-2019/03/31',],
                     ['name' => 'getNendoDateByNendo：ケース６', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '3', 'shimeDay' => '99', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2017/04/01-2018/03/31',],
                     ['name' => 'getNendoDateByNendo：ケース７', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '12', 'shimeDay' => '99', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018/01/01-2018/12/31',],
+
+                    ['name' => 'getNendoDateByNendo：ケース８', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2018/01/16-2019/01/15',],
+                    ['name' => 'getGetsudoDate：ケース８(開始月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/01', 'shimeDay' => '15', 'getsudoFlag' => '0', 'assume' => '2018/01/16-2018/02/15',],
+                    ['name' => 'getGetsudoDate：ケース８(終了月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/12', 'shimeDay' => '15', 'getsudoFlag' => '0', 'assume' => '2018/12/16-2019/01/15',],
+
+                    ['name' => 'getNendoDateByNendo：ケース９', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '0', 'getsudoFlag' => '1', 'assume' => '2017/12/16-2018/12/15',],
+                    ['name' => 'getGetsudoDate：ケース９(開始月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/01', 'shimeDay' => '15', 'getsudoFlag' => '1', 'assume' => '2017/12/16-2018/01/15',],
+                    ['name' => 'getGetsudoDate：ケース９(終了月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/12', 'shimeDay' => '15', 'getsudoFlag' => '1', 'assume' => '2018/11/16-2018/12/15',],
+
+                    ['name' => 'getNendoDateByNendo：ケース10', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2018/01/16-2019/01/15',],
+                    ['name' => 'getGetsudoDate：ケース10(開始月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/01', 'shimeDay' => '15', 'getsudoFlag' => '0', 'assume' => '2018/01/16-2018/02/15',],
+                    ['name' => 'getGetsudoDate：ケース10(終了月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/12', 'shimeDay' => '15', 'getsudoFlag' => '0', 'assume' => '2018/12/16-2019/01/15',],
+
+                    ['name' => 'getNendoDateByNendo：ケース11', 'type' => 'getNendoDateByNendo', 'nendo' => '2018', 'shimeMonth' => '12', 'shimeDay' => '15', 'nendoFlag' => '1', 'getsudoFlag' => '1', 'assume' => '2017/12/16-2018/12/15',],
+                    ['name' => 'getGetsudoDate：ケース11(開始月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/01', 'shimeDay' => '15', 'getsudoFlag' => '1', 'assume' => '2017/12/16-2018/01/15',],
+                    ['name' => 'getGetsudoDate：ケース11(終了月)', 'type' => 'getGetsudoDate', 'getsudo' => '2018/12', 'shimeDay' => '15', 'getsudoFlag' => '1', 'assume' => '2018/11/16-2018/12/15',],
+
                     ['name' => 'getNendoDateByNendo：うるう年A', 'type' => 'getNendoDateByNendo', 'nendo' => '2019', 'shimeMonth' => '2', 'shimeDay' => '99', 'nendoFlag' => '0', 'getsudoFlag' => '0', 'assume' => '2019/03/01-2020/02/29',],
                     ['name' => 'getNendoDateByNendo：うるう年B', 'type' => 'getNendoDateByNendo', 'nendo' => '2020', 'shimeMonth' => '2', 'shimeDay' => '99', 'nendoFlag' => '1', 'getsudoFlag' => '0', 'assume' => '2019/03/01-2020/02/29',],
                 ];
