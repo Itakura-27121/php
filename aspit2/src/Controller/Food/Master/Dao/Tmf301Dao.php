@@ -654,10 +654,7 @@ SQL;
     AND WORK.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ].[ﾒﾆｭｰCD]
    WHEN MATCHED THEN
  UPDATE
-    SET [企業CD]         = WORK.[企業CD]
-       ,[業態CD]         = WORK.[業態CD]
-       ,[ﾒﾆｭｰCD]         = WORK.[ﾒﾆｭｰCD]
-       ,[ﾒﾆｭｰCDX]        = WORK.[ﾒﾆｭｰCDX]
+    SET [ﾒﾆｭｰCDX]        = WORK.[ﾒﾆｭｰCDX]
        ,[ﾒﾆｭｰ部門CD]     = WORK.[ﾒﾆｭｰ部門CD]
        ,[ﾒﾆｭｰ名称]       = WORK.[ﾒﾆｭｰ名称]
        ,[売価]           = WORK.[売価]
@@ -844,10 +841,7 @@ SQL;
     AND WORK.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ_販売チャネル].[ﾒﾆｭｰCD]
    WHEN MATCHED THEN
  UPDATE
-    SET [企業CD]         = WORK.[企業CD]
-       ,[業態CD]         = WORK.[業態CD]
-       ,[ﾒﾆｭｰCD]         = WORK.[ﾒﾆｭｰCD]
-       ,[販売チャネルCD] = WORK.[販売チャネルCD]
+    SET [販売チャネルCD] = WORK.[販売チャネルCD]
        ,[包材代]         = WORK.[包材代]
        ,[ﾕｰｻﾞID]         = WORK.[ﾕｰｻﾞID]
        ,[更新日付]       = WORK.[更新日付]
