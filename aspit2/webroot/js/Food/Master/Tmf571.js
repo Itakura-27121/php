@@ -597,14 +597,11 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                 case "backToUpdate":
                     //ボタンを表示
                     $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").removeClass("display-none");
-                    //レシピ原価反映処理
-                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#TenpoCode").val(), $("#menuCode").val());
-                    break;
-                case "showInsert":
-                case "backToInsert":
                     //進捗バーの文言変更
                     $("#registerStepsInsertComplete").addClass("display-none");
                     $("#registerStepsUpdateComplete").removeClass("display-none");
+                    //レシピ原価反映処理
+                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#TenpoCode").val(), $("#menuCode").val());
                     break;
             }
             break;
