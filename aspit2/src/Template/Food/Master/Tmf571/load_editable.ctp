@@ -358,7 +358,6 @@ $maxYear = DateTimeUtility::MAX_YEAR;
 <?= $this->AspitFood->hidden('recipeGenkaRateOldValue'); ?>
 <?= $this->AspitFood->hidden('recipeGenkaNewValue'); ?>
 <?= $this->AspitFood->hidden('recipeGenkaRateNewValue'); ?>
-<?= $this->AspitFood->hidden('gyotaiCode', ['val' => $menuData['gyotaiCode']]) ?>
 <input type="hidden" id="resultCode_loadEditable" value="<?= h($resultCode) ?>"/>
 <?php if ($menuData): ?>
     <?php /* レシピ原価反映処理関連で使う（バッチ起動用の引数） */ ?>
