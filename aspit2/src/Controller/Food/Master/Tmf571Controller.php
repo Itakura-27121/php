@@ -271,7 +271,6 @@ class Tmf571Controller extends BaseAspitMasterController
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
         $tenpoCode = $requestData['tenpoCode'];
-        $menuBumonCode = $requestData['menuBumonOld'];
         $menuData = [];
         $menuBunruiName_1 = "";
         $menuBunruiName_2 = "";
@@ -282,6 +281,11 @@ class Tmf571Controller extends BaseAspitMasterController
         try {
             //M_メニューのデータ取得
             $menuData = $dao->selectMenuData($requestData);
+            //業態CD取得
+            if ($requestData['nextMode'] === "confirmInsert") {
+                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(),];
+                $gyotaiCode = $dao->selectGyotaiData($criteria);
+            };
 
             //[M_メニュー分類選択].[Key区分]取得
             if ($requestData['menuBunruiSetting'] > '') {
@@ -313,7 +317,7 @@ class Tmf571Controller extends BaseAspitMasterController
                 case 'cancelDelete':
                 case 'confirmUpdate':
                 case 'confirmDelete':
-                    if ($dao->selectExistMenuMaster($gyotaiCode, $tenpoCode, $menuBumonCode, $menuCode)) {
+                    if ($dao->selectExistMenuMaster($tenpoCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
@@ -330,7 +334,7 @@ class Tmf571Controller extends BaseAspitMasterController
                     break;
                 case 'confirmCopy':
                 case 'confirmInsert':
-                    if ($dao->selectExistMenuMaster($gyotaiCode, $tenpoCode, $menuBumonCode, $menuCode)) {
+                    if ($dao->selectExistMenuMaster($tenpoCode, $menuCode)) {
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
                         $resultCode = Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU;
                         $resultMessage = "メニューコード「" . $menuCode . "」は、他のユーザーにより登録済みです。";
@@ -360,7 +364,7 @@ class Tmf571Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage(CODE_DELETED, 'メニュー', $menuCode);
         }
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuBunrui_1', 'menuBunrui_2', 'menuBunruiName_1', 'menuBunruiName_2'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'menuData', 'menuBunrui_1', 'menuBunrui_2', 'menuBunruiName_1', 'menuBunruiName_2', 'gyotaiCode'));
     }
 
     /**
@@ -378,15 +382,17 @@ class Tmf571Controller extends BaseAspitMasterController
         $dao = new Tmf571Dao($this);
 
         //完了画面表示用
-        $gyotaiName = $requestData['gyotaiName'];
+        $tenpoName = $requestData['tenpoName'];
         $menuCode = $requestData['menuCode'];
         $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuBunruiName_1 = $requestData['menuBunruiName_1'];
-        $menuBunruiName_2 = $requestData['menuBunruiName_2'];
-        $saleChannelName = $requestData['saleChannelName'];
+        $menuBunruiName_1 = $requestData['menuBunruiName_1'] ?: "選択なし";
+        $menuBunruiName_2 = $requestData['menuBunruiName_2'] ?: "選択なし";
+        $saleChannelName = $requestData['saleChannelName'] ?: "選択なし";
 
         //登録内容の確認画面表示用
         $gyotaiCode = $requestData['gyotaiCode'];
+        $tenpoCode = $requestData['tenpoCode'];
+        $menuBumonOld = $requestData['menuBumonOld'];
 
         //・更新処理
         try {
@@ -413,7 +419,7 @@ class Tmf571Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName', 'gyotaiCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'tenpoName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName', 'gyotaiCode', 'tenpoCode', 'menuBumonOld'));
     }
 
     /**
@@ -436,12 +442,12 @@ class Tmf571Controller extends BaseAspitMasterController
         $dao = new Tmf571Dao($this);
 
         //完了画面表示用
-        $gyotaiName = $requestData['gyotaiName'];
+        $tenpoName = $requestData['tenpoName'];
         $menuCode = $requestData['menuCode'];
         $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuBunruiName_1 = $requestData['menuBunruiName_1'];
-        $menuBunruiName_2 = $requestData['menuBunruiName_2'];
-        $saleChannelName = $requestData['saleChannelName'];
+        $menuBunruiName_1 = $requestData['menuBunruiName_1'] ?: "選択なし";
+        $menuBunruiName_2 = $requestData['menuBunruiName_2'] ?: "選択なし";
+        $saleChannelName = $requestData['saleChannelName'] ?: "選択なし";
 
         //・削除処理
         try {
@@ -459,7 +465,7 @@ class Tmf571Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName'));
+        $this->set(compact('resultCode', 'resultMessage', 'tenpoName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName'));
     }
 
     /**

@@ -267,7 +267,7 @@ function afOnloadOnce() { // jshint ignore:line
         const xMenuBumonOld = $("#menuBumonOld").val();
         const xTenpoCode = $("#tenpoCode").val();
         return {
-            "gyotaiTenpoKubun": 1,
+            "gyotaiTenpoKubun": 2,
             "tenpoCode": xTenpoCode,
             "defaultValue": xMenuBumonOld,
         };
@@ -278,7 +278,7 @@ function afOnloadOnce() { // jshint ignore:line
         const xMenuBumonNew = $("#menuBumonNew").val();
         const xTenpoCode = $("#tenpoCode").val();
         return {
-            "gyotaiTenpoKubun": 1,
+            "gyotaiTenpoKubun": 2,
             "tenpoCode": xTenpoCode,
             "defaultValue": xMenuBumonNew,
         };
@@ -487,8 +487,7 @@ function asOnChange_menuBunruiSetting() {
     const $menuBunrui_1 = $("#menuBunrui_1");
     const $menuBunrui_2 = $("#menuBunrui_2");
     switch ($("input[name='menuBunruiSetting']:checked").val()) {
-        //TODO:load_editable.ctpの分類設定区分変更後case "0" → "1"に変更
-        case "0":
+        case "1":
             //店舗
             $setMenuBunruiSetting.addClass("display-none");
             $menuBunrui_1.find("option[value=0]").text("選択なし");

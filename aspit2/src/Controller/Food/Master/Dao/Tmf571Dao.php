@@ -15,6 +15,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Controller\Food\Api\Dao\SelectboxGyotaiDao;
 use App\Controller\Food\Api\Dao\SelectboxMenuBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use PDO;
@@ -104,6 +105,32 @@ class Tmf571Dao extends BaseAspitFoodDao
     //endregion
 
     //region メニューデータ取得メソッド（[ﾒﾆｭｰCD]に紐づく参照処理）
+
+    /**
+     * 業態マスタデータ取得処理
+     *
+     * @param array  $criteria
+     * @param string $tenpoCode
+     *
+     * @throws AspitDatabaseException|AspitNoRecordException
+     */
+    public function selectGyotaiData(array $criteria): string
+    {
+        $dao = new selectboxGyotaiDao($this->info);
+        $data = [];
+        $criteria += [
+            "kigyoCode" => $this->getAspitSession()->workComCode(),
+        ];
+
+        try {
+            $data = $dao->selectList($criteria);
+        } catch (AspitException $e) {
+
+        }
+
+        //業態CD取得
+        return $data[0]['code'];
+    }
 
     /**
      * メニューデータ取得処理
@@ -601,7 +628,6 @@ SQL;
        ,:gyotaiCode         AS 業態CD
        ,:tenpoCode          AS 店舗CD
        ,:menuCode           AS ﾒﾆｭｰCD
-       ,:menuCodeX          AS ﾒﾆｭｰCDX
        ,:menuBumonOld       AS ﾒﾆｭｰ部門CD
        ,:menuNameOld        AS ﾒﾆｭｰ名称
        ,:baikaOld           AS 売価
@@ -633,7 +659,6 @@ SQL;
        ,[業態CD]         = WORK.[業態CD]
        ,[店舗CD]         = WORK.[店舗CD]
        ,[ﾒﾆｭｰCD]         = WORK.[ﾒﾆｭｰCD]
-       ,[ﾒﾆｭｰCDX]        = WORK.[ﾒﾆｭｰCDX]
        ,[ﾒﾆｭｰ部門CD]     = WORK.[ﾒﾆｭｰ部門CD]
        ,[ﾒﾆｭｰ名称]       = WORK.[ﾒﾆｭｰ名称]
        ,[売価]           = WORK.[売価]
@@ -661,7 +686,6 @@ SQL;
        ,[業態CD]
        ,[店舗CD]
        ,[ﾒﾆｭｰCD]
-       ,[ﾒﾆｭｰCDX]
        ,[ﾒﾆｭｰ部門CD]
        ,[ﾒﾆｭｰ名称]
        ,[売価]
@@ -689,7 +713,6 @@ SQL;
        ,WORK.[業態CD]
        ,WORK.[店舗CD]
        ,WORK.[ﾒﾆｭｰCD]
-       ,WORK.[ﾒﾆｭｰCDX]
        ,WORK.[ﾒﾆｭｰ部門CD]
        ,WORK.[ﾒﾆｭｰ名称]
        ,WORK.[売価]
@@ -720,7 +743,6 @@ SQL;
         $stmt->bindIntValue('gyotaiCode', $inputData['gyotaiCode']);
         $stmt->bindIntValue('tenpoCode', $inputData['tenpoCode']);
         $stmt->bindStrValue('menuCode', $inputData['menuCode']);
-        $stmt->bindStrValue('menuCodeX', $inputData['menuCode']);
         $stmt->bindIntValue('menuBumonOld', $inputData['menuBumonOld']);
         $stmt->bindStrValue('menuNameOld', $inputData['menuNameOld']);
         $stmt->bindIntValue('baikaOld', $inputData['baikaOld']);
@@ -881,7 +903,7 @@ SQL;
     private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
     {
         // 事前削除
-        $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '0');
+        $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '1');
         if ($keyKubun == 2) {
             $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '2');
         }
@@ -1000,7 +1022,7 @@ SQL;
         }
 
         // 削除処理
-        $this->deleteMenuFromMaster($gyotaiCode, $tenpoCode, $menuBumonCode, $menuCode);
+        $this->deleteMenuFromMaster($tenpoCode, $menuCode);
         $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $tenpoCode, $menuBumonCode, $menuCode);
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, 1, '1');
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, 2, '1');
@@ -1143,29 +1165,15 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT CASE
-       WHEN NOT EXISTS (SELECT *
-                         FROM [M_ﾒﾆｭｰ] WITH (NOLOCK)
-                         WHERE [企業CD] = :kigyoCode_1
-                          AND [ﾒﾆｭｰCD] = :menuCode_1
-                        )
-            AND NOT EXISTS (SELECT *
-                            FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
-                            WHERE [企業CD] = :kigyoCode_2
-                             AND [ﾒﾆｭｰCD] = :menuCode_2
-                          )
-       THEN 1
-       ELSE CASE
-            WHEN EXISTS (SELECT *
-                          FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
-                         WHERE [企業CD]  = :kigyoCode_3
-                           AND [ﾒﾆｭｰCD]  = :menuCode_3
-                           AND [key区分] = 1
-                       )
-            THEN 1
-            ELSE 0
-             END
-        END AS 削除可否
+SELECT
+    CASE
+    WHEN NOT EXISTS (SELECT * FROM [M_ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_1 AND [ﾒﾆｭｰCD] = :menuCode_1)
+     AND NOT EXISTS (SELECT * FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_2 AND [ﾒﾆｭｰCD] = :menuCode_2)
+    THEN 1
+    WHEN EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK) WHERE [企業CD]  = :kigyoCode_3 AND [ﾒﾆｭｰCD]  = :menuCode_3 AND [key区分] = 1)
+    THEN 1
+    ELSE 0
+    END AS 削除可否
 SQL;
 
         //プリペアドステートメント
