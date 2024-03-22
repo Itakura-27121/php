@@ -1014,11 +1014,8 @@ SQL;
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '0');
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '0');
 
-        // メニュー分類選択（共通）を使用する店舗メニューが存在しない場合
-        if ($this->isDeletableCommonMenuBunruiSetting($menuCode)) {
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '2');
-            $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '2');
-        }
+        // メニュー分類選択（共通）を必要な場合に限り削除
+        $this->deleteCommMenuBunruiSelectionMaster($gyotaiCode, $menuCode);
     }
 
     /**
@@ -1177,52 +1174,6 @@ SQL;
     }
 
     /**
-     * メニュー分類選択（共通）の削除可否判別処理
-     *
-     * 店舗メニューが存在しない場合：true<br>
-     * 店舗メニューは存在するが、[ﾒﾆｭｰ分類選択].[Key区分] = 1 のレコードが存在する場合：true<br>
-     * その他の場合：false
-     *
-     * @param string $menuCode メニューCD
-     * @return string 削除可能な場合：'1', 不可能な場合：'0'
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException 発生しない例外
-     */
-    private function isDeletableCommonMenuBunruiSetting(string $menuCode): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT CASE
-       WHEN NOT EXISTS (SELECT *
-                         FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
-                        WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = :kigyoCode_1
-                          AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] = :menuCode_1
-                      )
-       THEN 1
-       ELSE CASE
-            WHEN EXISTS (SELECT *
-                          FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
-                         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]  = :kigyoCode_2
-                           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]  = :menuCode_2
-                           AND [M_ﾒﾆｭｰ分類選択].[key区分] = 1
-                       )
-            THEN 1
-            ELSE 0
-             END
-        END AS 削除可否
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('menuCode_1', $menuCode);
-        $stmt->bindStrValue('menuCode_2', $menuCode);
-
-        return $stmt->selectFirstData();
-    }
-
-    /**
      * M_ﾒﾆｭｰから対象データ削除処理
      *
      * @param string $gyotaiCode 業態CD
@@ -1301,6 +1252,44 @@ SQL;
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
         $stmt->bindStrValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyKubun', $keyKubun);
+        $stmt->bindIntValue('keyCode', $gyotaiCode);
+
+        $stmt->executeSql();
+    }
+
+    /**
+     * M_ﾒﾆｭｰ分類選択から[Key区分] = 2(共通)のデータ削除
+     *
+     * @param string $gyotaiCode 業態CD
+     * @param string $menuCode   メニューCD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteCommMenuBunruiSelectionMaster(string $gyotaiCode, string $menuCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_ﾒﾆｭｰ分類選択]
+      WHERE [企業CD]       = :kigyoCode_1
+        AND [ﾒﾆｭｰ分類区分] IN (1,2)
+        AND [ﾒﾆｭｰCD]       = :menuCode_1
+        AND [Key区分]      = 2
+        AND [KeyCD]        = :keyCode
+        AND
+        (
+            NOT EXISTS (SELECT * FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_2 AND [ﾒﾆｭｰCD] = :menuCode_2)
+            OR
+            EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK) WHERE [企業CD]  = :kigyoCode_3 AND [ﾒﾆｭｰCD]  = :menuCode_3 AND [key区分] = 1)
+        )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('menuCode_1', $menuCode);
+        $stmt->bindStrValue('menuCode_2', $menuCode);
+        $stmt->bindStrValue('menuCode_3', $menuCode);
         $stmt->bindIntValue('keyCode', $gyotaiCode);
 
         $stmt->executeSql();

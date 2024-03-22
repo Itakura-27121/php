@@ -1194,11 +1194,11 @@ SQL;
     }
 
     /**
-     * M_ﾒﾆｭｰ分類選択から対象データ削除処理
+     * M_ﾒﾆｭｰ分類選択から[Key区分] = 2(共通)のデータ削除
      *
      * @param string $tenpoCode 店舗CD
      * @param string $menuCode  メニューCD
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteCommMenuBunruiSelectionMaster(string $tenpoCode, string $menuCode)
     {
@@ -1210,9 +1210,11 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
         AND [ﾒﾆｭｰCD]       = :menuCode_1
         AND [Key区分]      = 2
         AND [KeyCD]        = (SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode_1)
-        AND ((NOT EXISTS (SELECT * FROM [M_ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_3 AND [ﾒﾆｭｰCD] = :menuCode_2)
-            AND NOT EXISTS (SELECT * FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_4 AND [ﾒﾆｭｰCD] = :menuCode_3 AND [店舗CD] = :tenpoCode_2)
-            )OR(EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK) WHERE [企業CD]  = :kigyoCode_5 AND [ﾒﾆｭｰCD]  = :menuCode_4 AND [key区分] = 1))
+        AND
+        (
+            NOT EXISTS (SELECT * FROM [M_ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_3 AND [ﾒﾆｭｰCD] = :menuCode_2)
+            AND
+            NOT EXISTS (SELECT * FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_4 AND [ﾒﾆｭｰCD] = :menuCode_3 AND [店舗CD] = :tenpoCode_2)
         )
 SQL;
 
@@ -1222,11 +1224,9 @@ SQL;
         $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('kigyoCode_4', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_5', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('menuCode_1', $menuCode);
         $stmt->bindStrValue('menuCode_2', $menuCode);
         $stmt->bindStrValue('menuCode_3', $menuCode);
-        $stmt->bindStrValue('menuCode_4', $menuCode);
         $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
         $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
 
