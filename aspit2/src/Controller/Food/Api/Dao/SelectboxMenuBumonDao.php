@@ -293,29 +293,27 @@ SELECT [企業CD]
   FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
  WHERE EXISTS
       (SELECT *
-         FROM [M_店舗] WITH(NOLOCK)
-        WHERE [M_店舗].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
-          AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
+         FROM [M_企業] WITH(NOLOCK)
+        WHERE [M_企業].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
           AND EXISTS
-             (SELECT * FROM (SELECT 1 AS 企業CD, 1 AS 店舗CD) AS WK_店舗
-               WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
-                 AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
+             (SELECT * FROM (SELECT 1 AS 企業CD) AS WK_企業
+               WHERE WK_企業.企業CD = [M_企業].[企業CD]
              )
-          AND [M_店舗].[企業CD] = :kigyoCode_1
-          AND [M_店舗].[店舗CD] = :tenpoCode_1
+          AND [M_企業].[企業CD] = :kigyoCode_1
       )
    AND [業態CD]       = :gyotaiCode_1
    AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1
 SQL;
+            $search = 'SELECT 1 AS 企業CD';
+            $replace = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
+
             $search = 'SELECT 1 AS 企業CD, 1 AS 店舗CD';
             $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
             $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
 
             switch ($criteria['requireGyotai']) {
-                case 2: //店舗が存在する業態に絞り込む
-                    break;
                 case 0: //業態による絞り込みを行わない
-                    $sqlGyotai = str_replace('AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]', '', $sqlGyotai);
                     break;
                 case 1: //業態による絞り込みを行う（初期値）
                 default:
@@ -326,8 +324,20 @@ SQL;
         WHERE [M_業態].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
           AND [M_業態].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
       )";
-                    $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
-                    $sqlGyotai = str_replace('AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]', '', $sqlGyotai);
+                    break;
+                case 2: //店舗が存在する業態に絞り込む
+                    $sqlGyotai .= "
+   AND EXISTS
+      (SELECT *
+         FROM [M_店舗] WITH(NOLOCK)
+        WHERE [M_店舗].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
+          AND [M_店舗].[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
+          AND EXISTS
+             (SELECT * FROM (" . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02') . ") AS WK_店舗
+               WHERE WK_店舗.企業CD = [M_店舗].[企業CD]
+                 AND WK_店舗.店舗CD = [M_店舗].[店舗CD]
+             )
+      )";
                     break;
             }
 
@@ -335,14 +345,20 @@ SQL;
             if ($criteria['kigyoCode']) {
                 $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyoCode']);
             } else {
-                $sqlGyotai = str_replace('AND [M_店舗].[企業CD] = :kigyoCode_1', '', $sqlGyotai);
+                $sqlGyotai = str_replace('AND [M_企業].[企業CD] = :kigyoCode_1', '', $sqlGyotai);
             }
 
             //店舗CD
             if ($criteria['tenpoCode']) {
+                $sqlGyotai .= '
+   AND EXISTS
+      (SELECT *
+         FROM [M_店舗] WITH(NOLOCK)
+        WHERE [M_店舗].[企業CD]     = [M_ﾒﾆｭｰ部門].[企業CD]
+          AND [M_店舗].[業態CD]     = [M_ﾒﾆｭｰ部門].[業態CD]
+          AND [M_店舗].[店舗CD]     = :tenpoCode_1
+      )';
                 $parameterInfoList->addIntValue('tenpoCode_1', $criteria['tenpoCode']);
-            } else {
-                $sqlGyotai = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_1', '', $sqlGyotai);
             }
 
             //業態CD
@@ -395,7 +411,7 @@ SELECT [企業CD]
   AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_2
 SQL;
             $search = 'SELECT 2 AS 企業CD, 2 AS 店舗CD';
-            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_03');
             $sqlTenpo = str_replace($search, $replace, $sqlTenpo);
 
             //企業CD
@@ -432,11 +448,14 @@ SQL;
 
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_GYOTAI) {
-            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
+            if ($criteria['requireGyotai'] == 2) {
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            }
         }
         if ($gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_UNION ||
             $gyotaiTenpoKubun == self::GYOTAI_TENPO_KUBUN_TENPO) {
-            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_02');
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_03');
         }
         return $stmt;
     }
