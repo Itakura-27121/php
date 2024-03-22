@@ -292,24 +292,15 @@ SELECT [企業CD]
       ,[ﾒﾆｭｰ部門名称]
   FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
  WHERE EXISTS
-      (SELECT *
-         FROM [M_企業] WITH(NOLOCK)
-        WHERE [M_企業].[企業CD] = [M_ﾒﾆｭｰ部門].[企業CD]
-          AND EXISTS
-             (SELECT * FROM (SELECT 1 AS 企業CD) AS WK_企業
-               WHERE WK_企業.企業CD = [M_企業].[企業CD]
-             )
-          AND [M_企業].[企業CD] = :kigyoCode_1
+      (SELECT * FROM (SELECT 1 AS 企業CD) AS WK_企業
+        WHERE WK_企業.企業CD = [M_ﾒﾆｭｰ部門].[企業CD]
       )
+   AND [企業CD]       = :kigyoCode_1
    AND [業態CD]       = :gyotaiCode_1
    AND [ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] = :menuGroupCode_1
 SQL;
             $search = 'SELECT 1 AS 企業CD';
             $replace = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
-            $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
-
-            $search = 'SELECT 1 AS 企業CD, 1 AS 店舗CD';
-            $replace = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
             $sqlGyotai = str_replace($search, $replace, $sqlGyotai);
 
             switch ($criteria['requireGyotai']) {
@@ -345,7 +336,7 @@ SQL;
             if ($criteria['kigyoCode']) {
                 $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyoCode']);
             } else {
-                $sqlGyotai = str_replace('AND [M_企業].[企業CD] = :kigyoCode_1', '', $sqlGyotai);
+                $sqlGyotai = str_replace('AND [企業CD]       = :kigyoCode_1', '', $sqlGyotai);
             }
 
             //店舗CD
