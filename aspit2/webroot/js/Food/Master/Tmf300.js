@@ -389,7 +389,7 @@ function afValidate_loadMeisai() {
                 const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
                     if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
+                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "メニューコード"));
                         aspit.setFocus($menuCodeList);
                         return false;
                     }
