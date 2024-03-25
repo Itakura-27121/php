@@ -369,6 +369,8 @@ SQL;
             }
         }
 
+        $sql .= ' ORDER BY メニュー.[店舗CD], メニュー.[ﾒﾆｭｰCD]';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
