@@ -97,46 +97,47 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
                     <?php else: ?>
                         <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
-
                     <?php endif ?>
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span>対象店舗</span>
-            </td>
-            <td>
-                <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('targetTenpo', ['0' => '直営店舗', '1' => 'FC店舗', '9' => '全店舗'], ['value' => 0]) ?>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label" rowspan="2">
-                <span>設定方法</span>
-            </td>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span>対象店舗</span>
+                </td>
+                <td>
+                    <div class="flexbox-flex-start">
+                        <?= $this->AspitFood->radio('targetTenpo', ['0' => '直営店舗', '1' => 'FC店舗', '9' => '全店舗'], ['value' => 0]) ?>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label" rowspan="2">
+                    <span>設定方法</span>
+                </td>
+                <td>
+                    <div>
+                        <?= $this->AspitFood->radio('settingType', ['0' => '項目制御', '1' => '非公開商品制御'], ['value' => 0]) ?>
+                    </div>
+                </td>
+            </tr>
             <td>
                 <div>
-                    <?= $this->AspitFood->radio('settingType', ['0' => '項目制御', '1' => '非公開商品制御'], ['value' => 0]) ?>
+                    <?= $this->AspitFood->radio('privateType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['value' => 0]) ?>
                 </div>
             </td>
-        </tr>
-        <td>
-            <div>
-                <?= $this->AspitFood->radio('privateType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['value' => 0]) ?>
-            </div>
-        </td>
-        <tr>
-            <td class="criteria-cell-label">
-                <span>設定対象表示</span>
-            </td>
-            <td>
-                <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('shohinType', ['9' => '全商品', '2' => 'PB商品', '1' => 'NB商品'], ['value' => '9']) ?>
-                </div>
-            </td>
-        </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span>設定対象表示</span>
+                </td>
+                <td>
+                    <div class="flexbox-flex-start">
+                        <?= $this->AspitFood->radio('shohinType', ['9' => '全商品', '2' => 'PB商品', '1' => 'NB商品'], ['value' => '9']) ?>
+                    </div>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
 </div>
 
