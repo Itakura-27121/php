@@ -1269,27 +1269,34 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_ﾒﾆｭｰ分類選択]
-      WHERE [企業CD]       = :kigyoCode_1
+      WHERE [企業CD]       = :kigyoCode
         AND [ﾒﾆｭｰ分類区分] IN (1,2)
-        AND [ﾒﾆｭｰCD]       = :menuCode_1
+        AND [ﾒﾆｭｰCD]       = :menuCode
         AND [Key区分]      = 2
         AND [KeyCD]        = :keyCode
-        AND
-        (
-            NOT EXISTS (SELECT * FROM [M_店舗ﾒﾆｭｰ] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode_2 AND [ﾒﾆｭｰCD] = :menuCode_2)
-            OR
-            EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK) WHERE [企業CD]  = :kigyoCode_3 AND [ﾒﾆｭｰCD]  = :menuCode_3 AND [key区分] = 1)
-        )
+        AND NOT EXISTS
+       (SELECT * FROM [M_店舗ﾒﾆｭｰ]
+         INNER JOIN [M_店舗]
+            ON [M_店舗].[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]
+           AND [M_店舗].[店舗CD] = [M_店舗ﾒﾆｭｰ].[店舗CD]
+         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]
+           AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [M_店舗].[業態CD]
+           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD]
+           AND NOT EXISTS
+               (SELECT * FROM [M_ﾒﾆｭｰ分類選択] AS TMP
+                 WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                   AND TMP.[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+                   AND TMP.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                   AND TMP.[Key区分] = 1
+                   AND TMP.[KeyCD] = [M_店舗ﾒﾆｭｰ].[店舗CD]
+               )
+       )
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('menuCode_1', $menuCode);
-        $stmt->bindStrValue('menuCode_2', $menuCode);
-        $stmt->bindStrValue('menuCode_3', $menuCode);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyCode', $gyotaiCode);
 
         $stmt->executeSql();
