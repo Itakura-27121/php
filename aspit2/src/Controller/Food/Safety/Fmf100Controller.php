@@ -34,7 +34,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.26';
+    const REVISION = '23.9.26.b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
@@ -200,7 +200,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             'targetTenpo'    => '0',
             'settingType'    => '0',
             'privateType'    => '0',
-            'itemType'       => '0'
+            'shohinType'     => '9'
         ];
         $dao = new Fmf100Dao($this);
 
