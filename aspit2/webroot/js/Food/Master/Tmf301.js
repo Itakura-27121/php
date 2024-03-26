@@ -1423,13 +1423,14 @@ function as_update(vData) {
                     switch (nextMode) {
                         case "update":
                             asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                            ("#registerStepsUpdateComplete").addClass("setting-step-current");
                             break;
                         case "insert":
                             asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                            $("#registerStepsInsertComplete").addClass("setting-step-current");
                             break;
                     }
                     $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
-                    $("#registerStepsComplete").addClass("setting-step-current");
                     //結果画面に更新したメニューの情報を表示する
                     //（業態名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
                     $("#gyotaiNameResultTable").text(json.gyotaiName);
