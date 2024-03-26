@@ -187,11 +187,11 @@ SQL;
     /**
      * 帳合先名取得
      *
-     * @param int $choaiSakiCode 帳合仕入先CD
+     * @param string $choaiSakiCode 帳合仕入先CD
      * @return string 帳合先名
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectChoaiSakiName(int $choaiSakiCode): string
+    public function selectChoaiSakiName(string $choaiSakiCode): string
     {
         //SQL構築
         $sql = <<<SQL
