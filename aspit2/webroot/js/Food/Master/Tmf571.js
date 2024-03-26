@@ -1220,6 +1220,10 @@ function afValidate_loadConfirm() {
                     return false;
                 }
             }
+            //予約日：大小チェック
+            if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
+                return false;
+            }
             // メニュー名称：50桁・必須
             if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
                 return false;
@@ -1356,6 +1360,10 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
         case CODE_DELETED:
             asShowMainMessage(resultMessage);
             $("#criteriaAreaLoadConfirm").addClass("display-none");
+            break;
+        case CODE_DELETE_FAILED:
+            asShowMainMessage(resultMessage);
+            $("#commandDelete").addClass("display-none");
             break;
         default: //CODE_SQL_TIMEOUT,CODE_NO_RECORD,CODE_DB_ERROR
             asShowMainMessage(resultMessage);

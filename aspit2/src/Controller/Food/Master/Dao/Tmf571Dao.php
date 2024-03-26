@@ -560,6 +560,32 @@ SQL;
     }
 
     /**
+     * レシピ情報／調理工程表／生産計画／生産実績の存在チェック処理
+     *
+     * @param array $criteria 店舗CD
+     * @return bool 対象のメニューが存在する場合：True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistDeleteMaster(array $criteria): bool
+    {
+        $tenpoCode = $criteria['tenpoCode'];
+        $menuCode = $criteria['menuCode'];
+
+        // 削除可否チェック
+        $result = $this->selectExistRecipeMasterByMenu($tenpoCode, $menuCode);
+        if (!$result) {
+            $result = $this->selectExistCookingProcessChartByMenu($tenpoCode, $menuCode);
+        }
+        if (!$result) {
+            $result = $this->selectExistProductionPlanningByMenu($criteria);
+        }
+        if (!$result) {
+            $result = $this->selectExistActualProductionByMenu($criteria);
+        }
+        return $result;
+    }
+
+    /**
      * M_店舗ﾒﾆｭｰ マージ処理
      * @param array  $inputData      マージするデータ（画面からの入力値など）
      *                               [
@@ -1012,7 +1038,7 @@ SQL;
             throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistProductionPlanningByMenu($criteria)) {
-            throw new AspitException('生産計画が存在するため削除できません', CODE_DELETE_FAILED);
+            throw new AspitException('日別生産計画が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistActualProductionByMenu($criteria)) {
             throw new AspitException('生産実績が存在するため削除できません', CODE_DELETE_FAILED);
@@ -1072,6 +1098,7 @@ SELECT TOP 1 *
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
    AND [ﾒﾆｭｰCD]   = :menuCode
+   AND [ﾒﾆｭｰ区分]  = 0
 SQL;
 
         //プリペアドステートメント
@@ -1091,7 +1118,7 @@ SQL;
      *                        'tenpoCode'  => '店舗CD'
      *                        'menuCode'   => 'メニューCD'
      *                        ]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistProductionPlanningByMenu(array $criteria): bool
     {
@@ -1121,7 +1148,7 @@ SQL;
      *                        'tenpoCode'  => '店舗CD'
      *                        'menuCode'   => 'メニューCD'
      *                        ]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistActualProductionByMenu(array $criteria): bool
     {
