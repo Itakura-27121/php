@@ -224,7 +224,7 @@ class Tjf060RequestData
         $this->paymentKubun = $requestData['paymentKubun'];
         $this->oldTaxRateFlag = $requestData['oldTaxRateFlag'];
         $this->tempMotoProgramId = $requestData['tempMotoProgramId'] ?: $this->motoProgramId();
-        $this->meisaiKeepFlag = $requestData['meisaiKeepFlag'] === '0';
+        $this->meisaiKeepFlag = $requestData['meisaiKeepFlag'] === '1';
     }
 
     /**
@@ -304,7 +304,7 @@ class Tjf060RequestData
         $this->kamokuCheckedFlag = $requestData['kamokuCheckedFlag'];
         $this->isIsanClearing = $requestData['isIsanClearing'];
         $this->requireTohoAdditionalInformation = $requestData['requireTohoAdditionalInformation'];
-        $this->meisaiKeepFlag = $requestData['meisaiKeepFlag'] === '0';
+        $this->meisaiKeepFlag = $requestData['meisaiKeepFlag'] === '1';
 
         //明細データのセット（不足分は後ほどDBから取得して setMeisaiDataList() でセット）
         $meisaiDataList = [];
