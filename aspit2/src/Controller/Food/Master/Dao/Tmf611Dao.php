@@ -3048,22 +3048,18 @@ SQL;
                 case Tmf611Controller::PAID_HOLIDAY_KANRI_MODE_MODIFY:
                     //「残日数調整」の場合
                     $updateData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                    $this->logger->debug('Tmf611Dao->selectExistUsePaidHolidayByDay：[B_日別有休消化F]取得処理');
-                    $existUsePaidHolidayByDay = $this->selectExistUsePaidHolidayByDay($updateData);
-                    if ($existUsePaidHolidayByDay) {
-                        //[B_日別有休消化F]更新処理
-                        $this->logger->debug('Tmf611Dao->updateUsePaidHolidayByDay：[B_日別有休消化F]更新処理');
-                        $this->updateUsePaidHolidayByDay($updateData);
-                    } else {
-                        //有休残日数 - 現在有休残日数
-                        $updateData['useDayCount'] = bcsub($updateData['paidHolidayHaveDayCount'], $updateData['paidHolidayHaveDayCountNow'], 1);
-                        if ($updateData['useDayCount'] !== '0') {
-                            //消化日が0以外の場合
-                            $updateData['addKubun'] = Tmf611Controller::ADD_KUBUN_MODIFY;
-                            //[B_日別有休消化F]登録処理
-                            $this->logger->debug('Tmf611Dao->insertUsePaidHolidayByDay：[B_日別有休消化F]登録処理');
-                            $this->insertUsePaidHolidayByDay($updateData);
-                        }
+                    $updateData['addKubun'] = Tmf611Controller::ADD_KUBUN_MODIFY;
+                    $this->logger->debug('Tmf611Dao->selectUseDayCountByAddKubun：[B_日別有休消化F].[消化日]取得処理');
+                    $lastUseDayCount = $this->selectUseDayCountByAddKubun($updateData);
+                    //[B_日別有休消化F]削除
+                    $this->logger->debug('Tmf611Dao->deleteUsePaidHolidayByDayByAddKubun：[B_日別有休消化F]削除処理');
+                    $this->deleteUsePaidHolidayByDayByAddKubun($updateData);
+                    $updateData['useDayCount'] = bcsub(bcadd($lastUseDayCount, $updateData['paidHolidayHaveDayCount'], 1), $updateData['paidHolidayHaveDayCountNow'], 1);
+                    if ($updateData['useDayCount'] !== '0.0') {
+                        //消化日が0以外の場合
+                        //[B_日別有休消化F]登録処理
+                        $this->logger->debug('Tmf611Dao->insertUsePaidHolidayByDay：[B_日別有休消化F]登録処理');
+                        $this->insertUsePaidHolidayByDay($updateData);
                     }
                     //[B_期間別有休残F]更新処理
                     $this->logger->debug('Tmf611Dao->updatePaidHolidayByPeriod：[B_期間別有休残F]更新処理');
@@ -3302,22 +3298,22 @@ SQL;
     }
 
     /**
-     * [B_日別有休消化F]の存在チェックを行う
+     * [B_日別有休消化F].[消化日]取得処理
      *
      * @param array $updateData
-     * @return bool レコード有無
+     * @return string レコードない場合'0.0'
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistUsePaidHolidayByDay(array $updateData): bool
+    private function selectUseDayCountByAddKubun(array $updateData): string
     {
         $sql = <<<SQL
-SELECT *
+SELECT 消化日
 FROM B_日別有休消化F WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
   AND 年月日 = :nengappi
-  AND 付与区分 = 1
+  AND 付与区分 = :addKubun
 SQL;
 
         //プリペアドステートメント
@@ -3325,8 +3321,41 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
         $stmt->bindStrValue('nengappi', date_create_immutable($updateData['createDateTime'])->format(DateTimeUtility::DATE));
-        //存在チェック
-        return $stmt->selectExistData();
+        $stmt->bindIntValue('addKubun', $updateData['addKubun']);
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0.0';
+        }
+    }
+
+    /**
+     * [B_日別有休消化F]レコード削除処理
+     *
+     * @param array $updateData
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteUsePaidHolidayByDayByAddKubun(array $updateData): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[B_日別有休消化F]
+WHERE [dbo].[B_日別有休消化F].[企業CD] = :kigyoCode
+AND [dbo].[B_日別有休消化F].[社員CD] = :shainCode
+AND [dbo].[B_日別有休消化F].[年月日] = :nengappi
+AND [dbo].[B_日別有休消化F].[付与区分] = :addKubun
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
+        $stmt->bindIntValue('shainCode', $updateData['shainCode']);
+        $stmt->bindStrValue('nengappi', date_create_immutable($updateData['createDateTime'])->format(DateTimeUtility::DATE));
+        $stmt->bindIntValue('addKubun', $updateData['addKubun']);
+        //DELETE実行
+        $stmt->executeSql();
     }
 
     /**
@@ -3370,55 +3399,6 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         //INSERT実行
-        $stmt->executeSql();
-    }
-
-    /**
-     * [B_期間別有休残F]更新処理。
-     *
-     * @param array $updateData
-     * @return void
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateUsePaidHolidayByDay(array $updateData): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE B_日別有休消化F SET
-消化日 = WB_日別有休消化F.消化日 + :useDayCount
-, ﾕｰｻﾞID = :userId
-, 更新日付 = :createDateTime
-FROM (
-  SELECT
-    企業CD
-    , 社員CD
-    , 年月日
-    , 付与区分
-    , 消化日
-  FROM B_日別有休消化F WITH(NOLOCK)
-  WHERE
-    企業CD = :kigyoCode
-    AND 社員CD = :shainCode
-    AND 年月日 = :nengappi
-    AND 付与区分 = 1
-) WB_日別有休消化F
-WHERE
-  B_日別有休消化F.企業CD = WB_日別有休消化F.企業CD
-  AND B_日別有休消化F.社員CD = WB_日別有休消化F.社員CD
-  AND B_日別有休消化F.年月日 = WB_日別有休消化F.年月日
-  AND B_日別有休消化F.付与区分 = WB_日別有休消化F.付与区分
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
-        $stmt->bindIntValue('shainCode', $updateData['shainCode']);
-        $stmt->bindStrValue('nengappi', date_create_immutable($updateData['createDateTime'])->format(DateTimeUtility::DATE));
-        //有休残日数 - 現在有休残日数
-        $stmt->bindDecValue('useDayCount', bcsub($updateData['paidHolidayHaveDayCount'], $updateData['paidHolidayHaveDayCountNow'], 1));
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
-        //UPDATE実行
         $stmt->executeSql();
     }
 
