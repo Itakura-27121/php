@@ -3001,7 +3001,7 @@ SQL;
             $this->logger->debug('Tmf611Dao->insertPaidHolidayByPeriod：[B_期間別有休残F]登録処理');
             $this->insertPaidHolidayByPeriod($updateData);
             $updateData['useDayCount'] = bcsub(bcadd($updateData['paidHolidayAddDayCount'], $updateData['paidHolidayTransferDayCount'], 1), $updateData['paidHolidayHaveDayCount'], 1);
-            if ($updateData['useDayCount'] !== '0') {
+            if ($updateData['useDayCount'] !== '0.0') {
                 //消化日が0以外の場合
                 $updateData['createDateTime'] = $updateData['paidHolidayStartDate'];
                 $updateData['addKubun'] = Tmf611Controller::ADD_KUBUN_START_MODIFY;
