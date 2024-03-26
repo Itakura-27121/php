@@ -584,6 +584,32 @@ SQL;
     }
 
     /**
+     * レシピ情報／調理工程表／生産計画／生産実績の存在チェック処理
+     *
+     * @param array $criteria 店舗CD
+     * @return bool 対象のメニューが存在する場合：True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistDeleteMaster(array $criteria): bool
+    {
+        $gyotaiCode = $criteria['gyotaiCode'];
+        $menuCode = $criteria['menuCode'];
+
+        // 削除可否チェック
+        $result = $this->selectExistRecipeMasterByMenu($gyotaiCode, $menuCode);
+        if (!$result) {
+            $result = $this->selectExistCookingProcessChartByMenu($gyotaiCode, $menuCode);
+        }
+        if (!$result) {
+            $result = $this->selectExistProductionPlanningByMenu($criteria);
+        }
+        if (!$result) {
+            $result = $this->selectExistActualProductionByMenu($criteria);
+        }
+        return $result;
+    }
+
+    /**
      * M_ﾒﾆｭｰ マージ処理
      * @param array  $inputData      マージするデータ（画面からの入力値など）
      *                               [
@@ -1106,7 +1132,7 @@ SQL;
      *                        'tenpoKubun' => TenpoKubun::TENPO（店舗区分）
      *                        'baseDate'   => '開店基点日'（'yyyy/MM/dd'）
      *                        ]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistProductionPlanningByMenu(array $criteria): bool
     {
@@ -1156,7 +1182,7 @@ SQL;
      *                        'tenpoKubun' => TenpoKubun::TENPO（店舗区分）
      *                        'baseDate'   => '開店基点日'（'yyyy/MM/dd'）
      *                        ]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistActualProductionByMenu(array $criteria): bool
     {

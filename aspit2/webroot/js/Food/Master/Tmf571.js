@@ -1213,16 +1213,15 @@ function afValidate_loadConfirm() {
     const $genkaRateNew = $("#genkaRateNew");
     if (!$menuNameNew.prop("disabled")) {
         if ($reserveDateNew_Y.val() !== "" || $menuNameNew.val() !== "" || $hacchuLeadTimeNew.val() !== "" || $baikaNew.val() !== "" || $genkaNew.val() !== "" || $genkaRateNew.val() !== "") {
-            // 予約日：入力されている場合、正しい日付
+            // 予約日：入力されている場合、正しい日付・大小チェック
             if ($reserveDateNew_Y.val() !== "") {
                 aspit.modifyZenkakuToHankaku($reserveDateNew_Y);
                 if (!aspit.validateDateByPrefix("reserveDateNew", "予約日", true)) {
                     return false;
                 }
-            }
-            //予約日：大小チェック
-            if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
-                return false;
+                if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
+                    return false;
+                }
             }
             // メニュー名称：50桁・必須
             if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
