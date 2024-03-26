@@ -2808,14 +2808,14 @@ SQL;
         }
 
         //・参照元テーブルによって絞り込み
-        switch ($tableType) {
-            case self::FDB_TABLE_TYPE_WORK:
-                $search = <<<PARTS
+        $search = <<<PARTS
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
   AND [メーカーコード] = :makerCode
   AND [メーカープライベートコード] = :makerPrivateCode
   AND [共通商品コード] = :commonShohinCode
 PARTS;
+        switch ($tableType) {
+            case self::FDB_TABLE_TYPE_WORK:
                 $replace = <<<PARTS
   AND [作成日時] = :createDateTime
   AND [AspitId] = :aspitId
@@ -2823,12 +2823,6 @@ PARTS;
                 $sql = str_replace($search, $replace, $sql);
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
-                $search = <<<PARTS
-  AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
-  AND [メーカーコード] = :makerCode
-  AND [メーカープライベートコード] = :makerPrivateCode
-  AND [共通商品コード] = :commonShohinCode
-PARTS;
                 $replace = <<<PARTS
   AND [承認依頼ID] = :approvedRequestId
 PARTS;
