@@ -2778,7 +2778,7 @@ SELECT
 ,CASE WHEN [仕入先CD] = :workComCode_2 OR EXISTS(
   SELECT *
   FROM [M_FDBﾒｰｶｰ登録商品_IN] AS 公開設定 WITH(NOLOCK)
-  WHERE [指定業者CD] = [仕入先リスト].[仕入先CD]
+  WHERE [指定業者CD] = 仕入先リスト.[仕入先CD]
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
   AND [メーカーコード] = :makerCode
   AND [メーカープライベートコード] = :makerPrivateCode
@@ -2808,14 +2808,14 @@ SQL;
         }
 
         //・参照元テーブルによって絞り込み
-        $search = <<<PARTS
+        switch ($tableType) {
+            case self::FDB_TABLE_TYPE_WORK:
+                $search = <<<PARTS
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
   AND [メーカーコード] = :makerCode
   AND [メーカープライベートコード] = :makerPrivateCode
   AND [共通商品コード] = :commonShohinCode
 PARTS;
-        switch ($tableType) {
-            case self::FDB_TABLE_TYPE_WORK:
                 $replace = <<<PARTS
   AND [作成日時] = :createDateTime
   AND [AspitId] = :aspitId
@@ -2823,22 +2823,27 @@ PARTS;
                 $sql = str_replace($search, $replace, $sql);
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
+                $search = <<<PARTS
+  AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
+  AND [メーカーコード] = :makerCode
+  AND [メーカープライベートコード] = :makerPrivateCode
+  AND [共通商品コード] = :commonShohinCode
+PARTS;
                 $replace = <<<PARTS
   AND [承認依頼ID] = :approvedRequestId
 PARTS;
                 $sql = str_replace($search, $replace, $sql);
                 break;
             default:
-                if ($makerInfo['関連ﾕｰｻﾞID']) {
-                    //・関連ﾕｰｻﾞ有りの場合、[M_ユーザ]で絞り込み
+                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
+                    //メーカー判定時、[M_ユーザ]で絞り込み
                     $search = <<<PARTS
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
 PARTS;
                     $replace = <<<PARTS
   AND EXISTS(
-   SELECT *
-   FROM [M_ユーザ] WITH(NOLOCK)
-   WHERE [企業CD] = [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD]
+   SELECT * FROM [M_ユーザ] WITH(NOLOCK)
+   WHERE [企業CD] = 公開設定.[ASPITﾒｰｶｰCD]
    AND [ﾕｰｻﾞID] = :userId
    AND [利用者区分] = :workUserType
   )
@@ -2863,7 +2868,7 @@ PARTS;
                 $stmt->bindIntValue('approvedRequestId', $criteria['approvedRequestId']);
                 break;
             default:
-                if ($makerInfo['関連ﾕｰｻﾞID']) {
+                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
                     $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID']);
                     $stmt->bindIntValue('workUserType', UserType::MAKER);
                 } else {
