@@ -920,6 +920,13 @@ SQL;
 
         $insertedRecordsCount = 0;
 
+        if ($keyKubun === "2") {
+            //共通選択時、KeyCD＝業態CD
+            $search = ":keyCode";
+            $replace = '(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)';
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         foreach ($menuBunruiCodeList as $menuBunruiCode) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -927,7 +934,12 @@ SQL;
             $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
             $stmt->bindIntValue('menuBunrui', $menuBunruiCode);
             $stmt->bindIntValue('keyKubun', $keyKubun);
-            $stmt->bindIntValue('keyCode', $tenpoCode);
+            if ($keyKubun === "1") {
+                $stmt->bindIntValue('keyCode', $tenpoCode);
+            } else {
+                $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+                $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            }
             $stmt->bindStrValue('menuCode', $menuCode);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('createDateTime', $updateDateTime);
