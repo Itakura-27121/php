@@ -869,7 +869,7 @@ SQL;
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '1');
         if ($keyKubun == 2) {
-            $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '2');
+            $this->deleteCommMenuBunruiSelectionMaster($tenpoCode, $menuCode);
         }
 
         // 登録処理
@@ -896,26 +896,49 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_ﾒﾆｭｰ分類選択]
-           ([企業CD]
-           ,[ﾒﾆｭｰ分類区分]
-           ,[ﾒﾆｭｰ分類CD]
-           ,[Key区分]
-           ,[KeyCD]
-           ,[ﾒﾆｭｰCD]
-           ,[ﾕｰｻﾞID]
-           ,[更新日付]
-           )
-     VALUES
-           (:kigyoCode_1
-           ,:menuBunruiKubun
-           ,:menuBunrui
-           ,:keyKubun
-           ,:keyCode
-           ,:menuCode
-           ,:userId
-           ,:createDateTime
-           )
+
+MERGE INTO [M_ﾒﾆｭｰ分類選択]
+USING (
+ SELECT :kigyoCode_1        AS 企業CD
+       ,:menuBunruiKubun    AS ﾒﾆｭｰ分類区分
+       ,:menuBunrui         AS ﾒﾆｭｰ分類CD
+       ,:keyKubun           AS Key区分
+       ,:keyCode            AS KeyCD
+       ,:menuCode           AS ﾒﾆｭｰCD
+       ,:userId             AS ﾕｰｻﾞID
+       ,:createDateTime     AS 更新日付
+      ) AS WORK
+     ON WORK.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
+    AND WORK.[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
+    AND WORK.[ﾒﾆｭｰ分類CD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
+    AND WORK.[Key区分] = [M_ﾒﾆｭｰ分類選択].[Key区分]
+    AND WORK.[KeyCD] = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+    AND WORK.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+ WHEN MATCHED THEN
+  UPDATE
+  SET ﾕｰｻﾞID = WORK.ﾕｰｻﾞID
+     ,更新日付 = WORK.更新日付
+ WHEN NOT MATCHED THEN
+  INSERT
+    ([企業CD]
+    ,[ﾒﾆｭｰ分類区分]
+    ,[ﾒﾆｭｰ分類CD]
+    ,[Key区分]
+    ,[KeyCD]
+    ,[ﾒﾆｭｰCD]
+    ,[ﾕｰｻﾞID]
+    ,[更新日付]
+    )
+  VALUES
+    (WORK.企業CD
+    ,WORK.ﾒﾆｭｰ分類区分
+    ,WORK.ﾒﾆｭｰ分類CD
+    ,WORK.Key区分
+    ,WORK.KeyCD
+    ,WORK.ﾒﾆｭｰCD
+    ,WORK.ﾕｰｻﾞID
+    ,WORK.更新日付
+    );
 SQL;
 
         $insertedRecordsCount = 0;
