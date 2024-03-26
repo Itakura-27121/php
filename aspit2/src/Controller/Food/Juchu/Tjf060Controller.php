@@ -201,14 +201,14 @@ class Tjf060Controller extends BaseAspitJuchuController
                 //●登録モード
                 // ヘッダデータの初期値
                 $headerData = $dao->getInitializeHeaderData($requestMode);
-                if (!$requestMode->meisaiKeepFlag()){
+                if (!$requestMode->meisaiKeepFlag()) {
                     //明細を保持して新規伝票登録を行う以外の場合
                     // 明細リストの初期値
                     $meisaiDataList = $dao->getDefaultMeisaiData(0);
                 } else {
                     //明細を保持して新規伝票登録を行う
                     //帳合先の引継ぎ
-                    $headerData['帳合仕入先CD'] = ($requestMode->choaiSakiCode() ? : 0 );
+                    $headerData['帳合仕入先CD'] = ($requestMode->choaiSakiCode() ?: 0);
                     $headerData['帳合先名'] = $dao->selectChoaiSakiName($headerData['帳合仕入先CD']);
                     // 明細データ取得　（引継ぎ情報より）
                     $meisaiDataList = $dao->selectMeisaiDataByRequestMode($requestMode, $headerData['店舗CD']);

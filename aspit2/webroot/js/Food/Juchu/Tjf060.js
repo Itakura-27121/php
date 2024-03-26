@@ -202,7 +202,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionGotoTjf060_ModifyDenpyo":
                 //修正を行う
-                gotoTjf060_afterUpdated(1,0);
+                gotoTjf060_afterUpdated(1, 0);
                 break;
             case "actionPreviewPdf":
                 //納品明細書を出力する
@@ -210,11 +210,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionGotoTjf060_UriageDenpyoContinue":
                 //続けて新規伝票登録を行う
-                gotoTjf060_afterUpdated(0,0);
+                gotoTjf060_afterUpdated(0, 0);
                 break;
             case "actionGotoTjf060_UriageMeisaiContinue":
                 //明細を保持して新規伝票登録を行う
-                gotoTjf060_afterUpdated(0,1);
+                gotoTjf060_afterUpdated(0, 1);
                 break;
             case "actionGoBack":
                 //一覧に戻る
@@ -3885,7 +3885,7 @@ function gotoTjf060(vDenpyoKubun) {
  * @param {number} vIsModify 訂正モードの場合true
  * @param {number} vMeisaiKeepFlag 「明細を保持して新規伝票登録を行う」の場合true
  */
-function gotoTjf060_afterUpdated(vIsModify,vMeisaiKeepFlag) {
+function gotoTjf060_afterUpdated(vIsModify, vMeisaiKeepFlag) {
     gotoTjf060Form.reset();
     if (!vIsModify) {
         //続けて新規伝票登録を行う
