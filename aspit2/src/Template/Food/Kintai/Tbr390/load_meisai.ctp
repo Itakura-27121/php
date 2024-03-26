@@ -162,7 +162,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                     <td class="kubun"><?= h($detailData['従業員区分']) ?></td>
                     <td class="date"><?= h($detailData['前期有休付与日']) ?></td>
                     <td class="date"><?= h($detailData['今期有休付与日']) ?></td>
-                    <td class="days"><?= h($detailData['今期有休付与日'] ? number_format($detailData['前期繰越日数'], 1) : '') ?></td>
+                    <td class="days"><?= h(number_format($detailData['前期繰越日数'], 1)) ?></td>
                     <td class="days"><?= h($detailData['今期有休付与日'] ? number_format($detailData['今期付与日数'], 1) : '') ?></td>
                     <td class="days"><?= h(number_format($detailData['今期有休取得日数'], 1)) ?></td>
                     <td class="days"><?= h(number_format($detailData['有休残日数'], 1)) ?></td>
