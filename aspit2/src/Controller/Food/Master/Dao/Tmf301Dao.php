@@ -1050,7 +1050,7 @@ SQL;
             throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistProductionPlanningByMenu($criteria)) {
-            throw new AspitException('生産計画が存在するため削除できません', CODE_DELETE_FAILED);
+            throw new AspitException('日別生産計画が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistActualProductionByMenu($criteria)) {
             throw new AspitException('生産実績が存在するため削除できません', CODE_DELETE_FAILED);
