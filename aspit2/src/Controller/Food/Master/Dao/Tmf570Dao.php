@@ -49,7 +49,7 @@ class Tmf570Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH (NOLOCK)
+SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
 
@@ -89,7 +89,7 @@ SELECT
     [ﾒﾆｭｰ分類CD]
     , [ﾒﾆｭｰ分類名称]
 FROM
-    [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+    [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
 WHERE
     [企業CD] = :kigyoCode
     AND [ﾒﾆｭｰ分類区分] = :bunruiKubun
@@ -194,7 +194,7 @@ SQL;
         // 「メニュー分類1」に選択値がある場合
         if ($criteria['menuBunrui_1'] && $criteria['menuBunrui_1'][0] !== '0') {
             $sql .= ' AND EXISTS';
-            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
+            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_1_001)';
@@ -220,7 +220,7 @@ SQL;
         // 「メニュー分類2」に選択値がある場合
         if ($criteria['menuBunrui_2'] && $criteria['menuBunrui_2'][0] !== '0') {
             $sql .= ' AND EXISTS';
-            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
+            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_2_001)';

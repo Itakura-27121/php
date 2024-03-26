@@ -367,7 +367,7 @@ SQL;
         $sql = <<<SQL
 SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
       ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
-  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+  FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
  WHERE EXISTS
       (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
@@ -409,7 +409,7 @@ SQL;
         $sql = <<<SQL
 SELECT [ﾒﾆｭｰ分類CD]
       ,[ﾒﾆｭｰ分類名称]
-  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+  FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
  WHERE [企業CD]       = :kigyoCode
    AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
  ORDER BY [ﾒﾆｭｰ分類CD]
@@ -544,7 +544,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK)
+  FROM [M_店舗ﾒﾆｭｰ]
  WHERE [企業CD] = :kigyoCode
    AND [店舗CD] = :tenpoCode
    AND [ﾒﾆｭｰCD] = :menuCode
@@ -1005,7 +1005,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_店舗ﾚｼﾋﾟ] WITH (NOLOCK)
+  FROM [M_店舗ﾚｼﾋﾟ] WITH(NOLOCK)
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
    AND [ﾒﾆｭｰCD]   = :menuCode
@@ -1033,7 +1033,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [C_調理工程表] WITH (NOLOCK)
+  FROM [C_調理工程表] WITH(NOLOCK)
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
    AND [ﾒﾆｭｰCD]   = :menuCode
@@ -1361,7 +1361,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [処理ｽﾃｰﾀｽ]
-  FROM [L_原価更新ﾛｸﾞF] WITH (NOLOCK)
+  FROM [L_原価更新ﾛｸﾞF] WITH(NOLOCK)
  WHERE [処理ID] = :shoriId
 SQL;
 

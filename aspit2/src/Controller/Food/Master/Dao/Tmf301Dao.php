@@ -319,13 +319,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+  FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
  WHERE [企業CD]  = :kigyoCode_1
    AND [ﾒﾆｭｰCD]  = :menuCode_1
    AND [Key区分] = 2
    AND NOT EXISTS
       (SELECT *
-         FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+         FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
         WHERE [企業CD]  = :kigyoCode_2
           AND [ﾒﾆｭｰCD]  = :menuCode_2
           AND [Key区分] = 0
@@ -365,9 +365,9 @@ SQL;
         $sql = <<<SQL
 SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
       ,[M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類名称]
-  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+  FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
  WHERE EXISTS
-      (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)
+      (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
@@ -407,7 +407,7 @@ SQL;
         $sql = <<<SQL
 SELECT [ﾒﾆｭｰ分類CD]
       ,[ﾒﾆｭｰ分類名称]
-  FROM [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+  FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
  WHERE [企業CD]       = :kigyoCode
    AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
  ORDER BY [ﾒﾆｭｰ分類CD]
@@ -459,7 +459,7 @@ SQL;
         $sql = <<<SQL
 SELECT [販売チャネルCD]
       ,ISNULL([販売チャネル名称], '') AS 販売チャネル名称
-  FROM [M_販売チャネル] WITH (NOLOCK)
+  FROM [M_販売チャネル] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
 SQL;
 
@@ -568,7 +568,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_ﾒﾆｭｰ] WITH (NOLOCK)
+  FROM [M_ﾒﾆｭｰ]
  WHERE [企業CD] = :kigyoCode
    AND [業態CD] = :gyotaiCode
    AND [ﾒﾆｭｰCD] = :menuCode
@@ -1030,7 +1030,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_ﾚｼﾋﾟ] WITH (NOLOCK)
+  FROM [M_ﾚｼﾋﾟ] WITH(NOLOCK)
  WHERE [企業CD]   = :kigyoCode
    AND [業態CD]   = :gyotaiCode
    AND [ﾒﾆｭｰCD]   = :menuCode
@@ -1058,7 +1058,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [C_調理工程表] WITH (NOLOCK)
+  FROM [C_調理工程表] WITH(NOLOCK)
  WHERE [企業CD]   = :kigyoCode
    AND [業態CD]   = :gyotaiCode
    AND [ﾒﾆｭｰCD]   = :menuCode
@@ -1091,8 +1091,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
  SELECT TOP 1 *
-   FROM C_日別生産計画F WITH (NOLOCK)
-  INNER JOIN M_店舗 WITH (NOLOCK)
+   FROM C_日別生産計画F WITH(NOLOCK)
+  INNER JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = C_日別生産計画F.企業CD
          AND M_店舗.店舗CD = C_日別生産計画F.店舗CD
          AND M_店舗.業態CD = :gyotaiCode
@@ -1100,7 +1100,7 @@ SQL;
     AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
     AND NOT EXISTS (
         SELECT *
-          FROM M_店舗ﾒﾆｭｰ WITH (NOLOCK)
+          FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
          WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産計画F.企業CD
            AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産計画F.店舗CD
                    )
@@ -1141,8 +1141,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
  SELECT TOP 1 *
-   FROM C_日別生産実績F WITH (NOLOCK)
-  INNER JOIN M_店舗 WITH (NOLOCK)
+   FROM C_日別生産実績F WITH(NOLOCK)
+  INNER JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = C_日別生産実績F.企業CD
          AND M_店舗.店舗CD = C_日別生産実績F.店舗CD
          AND M_店舗.業態CD = :gyotaiCode
@@ -1150,7 +1150,7 @@ SQL;
     AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
     AND NOT EXISTS (
         SELECT *
-          FROM M_店舗ﾒﾆｭｰ WITH (NOLOCK)
+          FROM M_店舗ﾒﾆｭｰ WITH(NOLOCK)
          WHERE M_店舗ﾒﾆｭｰ.企業CD = C_日別生産実績F.企業CD
            AND M_店舗ﾒﾆｭｰ.店舗CD = C_日別生産実績F.店舗CD
                    )
@@ -1418,7 +1418,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [処理ｽﾃｰﾀｽ]
-  FROM [L_原価更新ﾛｸﾞF] WITH (NOLOCK)
+  FROM [L_原価更新ﾛｸﾞF] WITH(NOLOCK)
  WHERE [処理ID] = :shoriId
 SQL;
 
