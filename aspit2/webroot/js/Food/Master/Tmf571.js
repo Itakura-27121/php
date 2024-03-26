@@ -1225,7 +1225,7 @@ function afValidate_loadConfirm() {
                 const reserveDateOld = aspit.getDateByPrefix("reserveDateOld");
                 const reserveDateNew = aspit.getDateByPrefix("reserveDateNew");
                 if (reserveDateOld === reserveDateNew) {
-                    alert(getAspitMessage("新メニューの予約日は現メニューｰの予約日より後に設定して下さい"));
+                    alert("新メニューの予約日は現メニューｰの予約日より後に設定して下さい");
                     aspit.setFocus($reserveDateNew_Y);
                     return false;
                 }
