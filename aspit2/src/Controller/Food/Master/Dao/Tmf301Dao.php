@@ -921,7 +921,7 @@ SQL;
     {
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, '0');
-        if ($keyKubun == 2) {
+        if ($keyKubun == 2 && $menuBunruiKubun === 1) {
             $this->deleteCommMenuBunruiSelectionMaster($gyotaiCode, $menuCode);
         }
 
