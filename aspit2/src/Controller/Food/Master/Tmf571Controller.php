@@ -310,7 +310,6 @@ class Tmf571Controller extends BaseAspitMasterController
                 case 'showRefer':
                 case 'cancelDelete':
                 case 'confirmUpdate':
-                case 'confirmDelete':
                     if ($dao->selectExistMenuMaster($tenpoCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
@@ -332,6 +331,16 @@ class Tmf571Controller extends BaseAspitMasterController
                         //複写登録時・新規登録時なのでM_メニューにレコードがあればＮＧなければＯＫ
                         $resultCode = Tmf571Controller::CODE_TMF571_ERROR_REGISTERED_MENU;
                         $resultMessage = "メニューコード「" . $menuCode . "」は、他のユーザーにより登録済みです。";
+                    } else {
+                        $resultCode = CODE_SUCCESSFUL;
+                        $resultMessage = '';
+                    }
+                    break;
+                case 'confirmDelete':
+                    if ($dao->selectExistDeleteMaster($requestData)) {
+                        //レシピ情報／調理工程表／生産計画／生産実績いづれかにレコードがあればＮＧなければＯＫ
+                        $resultCode = CODE_DELETE_FAILED;
+                        $resultMessage = '削除対象のメニューに対して以下のいずれかのデータが存在するため削除できません。<br>レシピ情報／調理工程表／生産計画／生産実績';
                     } else {
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';

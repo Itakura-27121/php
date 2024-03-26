@@ -1213,10 +1213,13 @@ function afValidate_loadConfirm() {
     const $genkaRateNew = $("#genkaRateNew");
     if (!$menuNameNew.prop("disabled")) {
         if ($reserveDateNew_Y.val() !== "" || $menuNameNew.val() !== "" || $hacchuLeadTimeNew.val() !== "" || $baikaNew.val() !== "" || $genkaNew.val() !== "" || $genkaRateNew.val() !== "") {
-            // 予約日：入力されている場合、正しい日付
+            // 予約日：入力されている場合、正しい日付・大小チェック
             if ($reserveDateNew_Y.val() !== "") {
                 aspit.modifyZenkakuToHankaku($reserveDateNew_Y);
                 if (!aspit.validateDateByPrefix("reserveDateNew", "予約日", true)) {
+                    return false;
+                }
+                if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
                     return false;
                 }
             }
@@ -1356,6 +1359,10 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
         case CODE_DELETED:
             asShowMainMessage(resultMessage);
             $("#criteriaAreaLoadConfirm").addClass("display-none");
+            break;
+        case CODE_DELETE_FAILED:
+            asShowMainMessage(resultMessage);
+            $("#commandDelete").addClass("display-none");
             break;
         default: //CODE_SQL_TIMEOUT,CODE_NO_RECORD,CODE_DB_ERROR
             asShowMainMessage(resultMessage);
