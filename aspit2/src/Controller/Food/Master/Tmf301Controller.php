@@ -259,6 +259,9 @@ class Tmf301Controller extends BaseAspitMasterController
             'mode'       => '',
             'menuCode'   => '',
             'gyotaiCode' => '',
+            'fcmode'     => $this->getFCMode(),
+            'tenpoKubun' => $this->getTenpoKubun(),
+            'baseDate'   => $this->getBaseDate(),
         ];
         $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
