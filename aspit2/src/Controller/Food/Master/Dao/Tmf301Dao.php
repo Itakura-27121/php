@@ -1110,6 +1110,7 @@ SELECT TOP 1 *
  WHERE [企業CD]   = :kigyoCode
    AND [業態CD]   = :gyotaiCode
    AND [ﾒﾆｭｰCD]   = :menuCode
+   AND [ﾒﾆｭｰ区分]  = 0
 SQL;
 
         //プリペアドステートメント
