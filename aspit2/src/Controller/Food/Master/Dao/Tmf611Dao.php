@@ -34,6 +34,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
+ * @version  Rev 24.3.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 class Tmf611Dao extends Tmf610Dao
 {
