@@ -169,6 +169,7 @@ SELECT
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_店舗].[企業CD]
  AND メニュー.[店舗CD] = [M_店舗].[店舗CD]
+ AND [M_店舗].[店舗区分] = 0
  INNER JOIN [M_業態] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_業態].[企業CD]
  AND メニュー.[業態CD] = [M_業態].[業態CD]
