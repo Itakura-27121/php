@@ -919,6 +919,8 @@ SQL;
      */
     private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $gyotaiCode, string $menuCode, string $updateDateTime): int
     {
+        $result = 0;
+
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, $menuBunruiKubun, '0');
         if ($keyKubun == 2) {
@@ -928,15 +930,15 @@ SQL;
         // 登録処理
         // {選択なし／共通に準ずる} が選択されていない場合のみ登録を行う
         if (!in_array('0', $menuBunruiCodeList)) {
-            return $this->insertMenuBunruiSelectionMaster($menuBunruiCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
+            $result = $this->insertMenuBunruiSelectionMaster($menuBunruiCodeList, $menuBunruiKubun, $keyKubun, $gyotaiCode, $menuCode, $updateDateTime);
         }
 
         if ($keyKubun == 0) {
-            //TODO:[M_店舗ﾒﾆｭｰ]で未使用ならKey区分＝2のDELETEを実行
-
+            //[M_店舗ﾒﾆｭｰ]で未使用ならKey区分＝2のDELETEを実行
+            $this->deleteCommMenuBunruiSelectionMaster($gyotaiCode, $menuCode);
         }
 
-        return 0;
+        return $result;
     }
 
     /**
@@ -1276,7 +1278,7 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
       WHERE [企業CD]       = :kigyoCode
         AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
         AND [ﾒﾆｭｰCD]       = :menuCode
-        AND [Key区分]      IN (:keyKubun)
+        AND [Key区分]      = :keyKubun
         AND [KeyCD]        = :keyCode
 SQL;
 
