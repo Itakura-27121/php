@@ -373,7 +373,7 @@ SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
-          AND [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
+          AND [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode_1
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
           AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :keyKubun
@@ -381,13 +381,25 @@ SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
       )
 SQL;
 
+        if ($keyKubun === "2") {
+            //共通選択時、KeyCD＝業態CD
+            $search = ":keyCode";
+            $replace = '(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)';
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
         $stmt->bindStrValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyKubun', $keyKubun);
-        $stmt->bindIntValue('keyCode', $tenpoCode);
+        if ($keyKubun === "1") {
+            $stmt->bindIntValue('keyCode', $tenpoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        }
 
         return $stmt->selectArrayData();
     }
@@ -892,6 +904,7 @@ SQL;
      */
     private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
     {
+        $result = 0;
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '1');
         if ($keyKubun == 2) {
@@ -901,14 +914,14 @@ SQL;
         // 登録処理
         // {選択なし／共通に準ずる} が選択されていない場合のみ登録を行う
         if (!in_array('0', $menuBunruiCodeList)) {
-            return $this->insertMenuBunruiSelectionMaster($menuBunruiCodeList, $menuBunruiKubun, $keyKubun, $tenpoCode, $menuCode, $updateDateTime);
+            $result = $this->insertMenuBunruiSelectionMaster($menuBunruiCodeList, $menuBunruiKubun, $keyKubun, $tenpoCode, $menuCode, $updateDateTime);
         }
 
         if ($keyKubun == 1) {
-            //TODO:[M_ﾒﾆｭｰ]でも[M_店舗ﾒﾆｭｰ]でも未使用ならKey区分＝2のDELETEを実行
-
+            //[M_ﾒﾆｭｰ]でも[M_店舗ﾒﾆｭｰ]でも未使用ならKey区分＝2のDELETEを実行
+            $this->deleteCommMenuBunruiSelectionMaster($tenpoCode, $menuCode);
         }
-        return 0;
+        return $result;
     }
 
     /**
@@ -938,7 +951,7 @@ INSERT INTO [M_ﾒﾆｭｰ分類選択]
            ,[更新日付]
            )
      VALUES
-           (:kigyoCode
+           (:kigyoCode_1
            ,:menuBunruiKubun
            ,:menuBunrui
            ,:keyKubun
