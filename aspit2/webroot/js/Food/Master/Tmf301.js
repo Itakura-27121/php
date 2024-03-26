@@ -260,7 +260,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, INITIAL_GYOTAI_CODE, false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
-        const xMenuBumonOld = $("#menuBumonOld").val();
+        const xMenuBumonOld = $("#menuBumonOldValue").val();
         const xGyotaiCode = $("#gyotaiCode").val();
         return {
             "gyotaiTenpoKubun": 1,
@@ -271,7 +271,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, "", "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
-        const xMenuBumonNew = $("#menuBumonNew").val();
+        const xMenuBumonNew = $("#menuBumonNewValue").val();
         const xGyotaiCode = $("#gyotaiCode").val();
         return {
             "gyotaiTenpoKubun": 1,

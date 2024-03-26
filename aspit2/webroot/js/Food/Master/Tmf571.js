@@ -264,7 +264,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, INITIAL_TENPO_CODE, false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
-        const xMenuBumonOld = $("#menuBumonOld").val();
+        const xMenuBumonOld = $("#menuBumonOldValue").val();
         const xTenpoCode = $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 2,
@@ -275,7 +275,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, "", "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
-        const xMenuBumonNew = $("#menuBumonNew").val();
+        const xMenuBumonNew = $("#menuBumonNewValue").val();
         const xTenpoCode = $("#tenpoCode").val();
         return {
             "gyotaiTenpoKubun": 2,
@@ -601,7 +601,7 @@ function as_loadEditable_success(responseText, textStatus, jqXHR) {
                     $("#registerStepsInsertComplete").addClass("display-none");
                     $("#registerStepsUpdateComplete").removeClass("display-none");
                     //レシピ原価反映処理
-                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#TenpoCode").val(), $("#menuCode").val());
+                    kickExeRecipeGenkaReflect($("#recipeFlg").val(), $("#tenpoCode").val(), $("#menuCode").val());
                     break;
             }
             break;
@@ -1427,13 +1427,14 @@ function as_update(vData) {
                     switch (nextMode) {
                         case "update":
                             asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                            $("#registerStepsUpdateComplete").addClass("setting-step-current");
                             break;
                         case "insert":
                             asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                            $("#registerStepsInsertComplete").addClass("setting-step-current");
                             break;
                     }
                     $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
-                    $("#registerStepsComplete").addClass("setting-step-current");
                     //結果画面に更新したメニューの情報を表示する
                     //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
                     $("#tenpoNameResultTable").text(json.tenpoName);
