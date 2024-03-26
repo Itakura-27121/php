@@ -373,7 +373,7 @@ SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD]       = [M_ﾒﾆｭｰ分類].[企業CD]
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]   = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
-          AND [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode
+          AND [M_ﾒﾆｭｰ分類選択].[企業CD]       = :kigyoCode_1
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = :menuBunruiKubun
           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]       = :menuCode
           AND [M_ﾒﾆｭｰ分類選択].[Key区分]      = :keyKubun
@@ -381,13 +381,25 @@ SELECT [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
       )
 SQL;
 
+        if ($keyKubun === "2") {
+            //共通選択時、KeyCD＝業態CD
+            $search = ":keyCode";
+            $replace = '(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)';
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
         $stmt->bindStrValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyKubun', $keyKubun);
-        $stmt->bindIntValue('keyCode', $tenpoCode);
+        if ($keyKubun === "1") {
+            $stmt->bindIntValue('keyCode', $tenpoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        }
 
         return $stmt->selectArrayData();
     }
@@ -892,18 +904,24 @@ SQL;
      */
     private function mergeMenuBunruiSelectionMaster(array $menuBunruiCodeList, int $menuBunruiKubun, string $keyKubun, string $tenpoCode, string $menuCode, string $updateDateTime): int
     {
+        $result = 0;
         // 事前削除
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '1');
-        if ($keyKubun == 2 && $menuBunruiKubun === 1) {
-            $this->deleteCommMenuBunruiSelectionMaster($tenpoCode, $menuCode);
+        if ($keyKubun == 2) {
+            $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, $menuBunruiKubun, '2');
         }
 
         // 登録処理
         // {選択なし／共通に準ずる} が選択されていない場合のみ登録を行う
         if (!in_array('0', $menuBunruiCodeList)) {
-            return $this->insertMenuBunruiSelectionMaster($menuBunruiCodeList, $menuBunruiKubun, $keyKubun, $tenpoCode, $menuCode, $updateDateTime);
+            $result = $this->insertMenuBunruiSelectionMaster($menuBunruiCodeList, $menuBunruiKubun, $keyKubun, $tenpoCode, $menuCode, $updateDateTime);
         }
-        return 0;
+
+        if ($keyKubun == 1) {
+            //[M_ﾒﾆｭｰ]でも[M_店舗ﾒﾆｭｰ]でも未使用ならKey区分＝2のDELETEを実行
+            $this->deleteCommMenuBunruiSelectionMaster($tenpoCode, $menuCode);
+        }
+        return $result;
     }
 
     /**
@@ -922,49 +940,26 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-
-MERGE INTO [M_ﾒﾆｭｰ分類選択]
-USING (
- SELECT :kigyoCode_1        AS 企業CD
-       ,:menuBunruiKubun    AS ﾒﾆｭｰ分類区分
-       ,:menuBunrui         AS ﾒﾆｭｰ分類CD
-       ,:keyKubun           AS Key区分
-       ,:keyCode            AS KeyCD
-       ,:menuCode           AS ﾒﾆｭｰCD
-       ,:userId             AS ﾕｰｻﾞID
-       ,:createDateTime     AS 更新日付
-      ) AS WORK
-     ON WORK.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
-    AND WORK.[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
-    AND WORK.[ﾒﾆｭｰ分類CD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD]
-    AND WORK.[Key区分] = [M_ﾒﾆｭｰ分類選択].[Key区分]
-    AND WORK.[KeyCD] = [M_ﾒﾆｭｰ分類選択].[KeyCD]
-    AND WORK.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
- WHEN MATCHED THEN
-  UPDATE
-  SET ﾕｰｻﾞID = WORK.ﾕｰｻﾞID
-     ,更新日付 = WORK.更新日付
- WHEN NOT MATCHED THEN
-  INSERT
-    ([企業CD]
-    ,[ﾒﾆｭｰ分類区分]
-    ,[ﾒﾆｭｰ分類CD]
-    ,[Key区分]
-    ,[KeyCD]
-    ,[ﾒﾆｭｰCD]
-    ,[ﾕｰｻﾞID]
-    ,[更新日付]
-    )
-  VALUES
-    (WORK.企業CD
-    ,WORK.ﾒﾆｭｰ分類区分
-    ,WORK.ﾒﾆｭｰ分類CD
-    ,WORK.Key区分
-    ,WORK.KeyCD
-    ,WORK.ﾒﾆｭｰCD
-    ,WORK.ﾕｰｻﾞID
-    ,WORK.更新日付
-    );
+INSERT INTO [M_ﾒﾆｭｰ分類選択]
+           ([企業CD]
+           ,[ﾒﾆｭｰ分類区分]
+           ,[ﾒﾆｭｰ分類CD]
+           ,[Key区分]
+           ,[KeyCD]
+           ,[ﾒﾆｭｰCD]
+           ,[ﾕｰｻﾞID]
+           ,[更新日付]
+           )
+     VALUES
+           (:kigyoCode_1
+           ,:menuBunruiKubun
+           ,:menuBunrui
+           ,:keyKubun
+           ,:keyCode
+           ,:menuCode
+           ,:userId
+           ,:createDateTime
+           )
 SQL;
 
         $insertedRecordsCount = 0;
