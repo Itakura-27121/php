@@ -907,7 +907,7 @@ INSERT INTO [M_ﾒﾆｭｰ分類選択]
            ,[更新日付]
            )
      VALUES
-           (:kigyoCode
+           (:kigyoCode_1
            ,:menuBunruiKubun
            ,:menuBunrui
            ,:keyKubun
@@ -930,7 +930,7 @@ SQL;
         foreach ($menuBunruiCodeList as $menuBunruiCode) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
             $stmt->bindIntValue('menuBunrui', $menuBunruiCode);
             $stmt->bindIntValue('keyKubun', $keyKubun);
