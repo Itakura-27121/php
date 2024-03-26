@@ -1222,6 +1222,13 @@ function afValidate_loadConfirm() {
                 if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
                     return false;
                 }
+                const reserveDateOld = aspit.getDateByPrefix("reserveDateOld");
+                const reserveDateNew = aspit.getDateByPrefix("reserveDateNew");
+                if (reserveDateOld === reserveDateNew) {
+                    alert(getAspitMessage("新メニューの予約日は現メニューｰの予約日より後に設定して下さい"));
+                    aspit.setFocus($reserveDateNew_Y);
+                    return false;
+                }
             }
             // メニュー名称：50桁・必須
             if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
