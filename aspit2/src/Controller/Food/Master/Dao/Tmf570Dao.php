@@ -166,17 +166,17 @@ SELECT
 ,[M_業態].[業態CD]
 ,メニュー.[ﾒﾆｭｰ部門CD]
  FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
- INNER JOIN [M_店舗]
+ INNER JOIN [M_店舗] with(nolock)
  ON メニュー.[企業CD] = [M_店舗].[企業CD]
  AND メニュー.[店舗CD] = [M_店舗].[店舗CD]
- INNER JOIN [M_業態]
+ INNER JOIN [M_業態] with(nolock)
  ON メニュー.[企業CD] = [M_業態].[企業CD]
  AND メニュー.[業態CD] = [M_業態].[業態CD]
- LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_現]
+ LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_現] with(nolock)
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_現].[企業CD]
  AND メニュー.[店舗CD] = [M_ﾒﾆｭｰ部門_現].[店舗CD]
  AND メニュー.[ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門CD]
- LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_新]
+ LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_新] with(nolock)
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_新].[企業CD]
  AND メニュー.[店舗CD] = [M_ﾒﾆｭｰ部門_新].[店舗CD]
  AND メニュー.[新ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]

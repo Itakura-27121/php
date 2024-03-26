@@ -177,14 +177,14 @@ SELECT
             WHEN 1 THEN '標準税率'
             END, '') AS [新消費税率区分]
  FROM [VM_ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
- INNER JOIN [M_業態]
+ INNER JOIN [M_業態] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_業態].[企業CD]
  AND メニュー.[業態CD] = [M_業態].[業態CD]
- LEFT JOIN [M_ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_現]
+ LEFT JOIN [M_ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_現] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_現].[企業CD]
  AND メニュー.[業態CD] = [M_ﾒﾆｭｰ部門_現].[業態CD]
  AND メニュー.[ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門CD]
- LEFT JOIN [M_ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_新]
+ LEFT JOIN [M_ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_新] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_新].[企業CD]
  AND メニュー.[業態CD] = [M_ﾒﾆｭｰ部門_新].[業態CD]
  AND メニュー.[新ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]

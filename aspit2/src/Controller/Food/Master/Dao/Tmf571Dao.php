@@ -226,19 +226,19 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[販売チャネルCD] AS saleChannel
       ,[M_販売チャネル].[販売チャネル名称] AS saleChannelName
       ,メニュー.[包材代] AS packingMaterialFee
-  FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー
-  LEFT JOIN [M_店舗]
+  FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー with(nolock)
+  LEFT JOIN [M_店舗] with(nolock)
          ON [M_店舗].[企業CD] = メニュー.[企業CD]
         AND [M_店舗].[店舗CD] = メニュー.[店舗CD]
-  LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS 現メニュー部門
+  LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS 現メニュー部門 with(nolock)
          ON 現メニュー部門.[企業CD]     = メニュー.[企業CD]
         AND 現メニュー部門.[店舗CD]     = メニュー.[店舗CD]
         AND 現メニュー部門.[ﾒﾆｭｰ部門CD] = メニュー.[ﾒﾆｭｰ部門CD]
-       LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS 新メニュー部門
+       LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS 新メニュー部門 with(nolock)
          ON 新メニュー部門.[企業CD]     = メニュー.[企業CD]
         AND 新メニュー部門.[店舗CD]     = メニュー.[店舗CD]
         AND 新メニュー部門.[ﾒﾆｭｰ部門CD] = メニュー.[新ﾒﾆｭｰ部門CD]
-  LEFT JOIN [M_販売チャネル]
+  LEFT JOIN [M_販売チャネル] with(nolock)
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
         AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
  WHERE メニュー.[企業CD] = :kigyoCode
@@ -321,13 +321,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_ﾒﾆｭｰ分類選択]
+  FROM [M_ﾒﾆｭｰ分類選択] with(nolock)
  WHERE [企業CD]  = :kigyoCode_1
    AND [ﾒﾆｭｰCD]  = :menuCode_1
    AND [Key区分] = 2
    AND NOT EXISTS
       (SELECT *
-         FROM [M_ﾒﾆｭｰ分類選択]
+         FROM [M_ﾒﾆｭｰ分類選択] with(nolock)
         WHERE [企業CD]  = :kigyoCode_2
           AND [ﾒﾆｭｰCD]  = :menuCode_2
           AND [Key区分] = 1
@@ -544,7 +544,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
-  FROM [M_店舗ﾒﾆｭｰ]
+  FROM [M_店舗ﾒﾆｭｰ] with(nolock)
  WHERE [企業CD] = :kigyoCode
    AND [店舗CD] = :tenpoCode
    AND [ﾒﾆｭｰCD] = :menuCode
@@ -596,7 +596,7 @@ SQL;
   MERGE INTO [M_店舗ﾒﾆｭｰ]
   USING(
  SELECT :kigyoCode_1        AS 企業CD
-       ,(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode_2) AS 業態CD
+       ,(SELECT [業態CD] FROM [M_店舗] with(nolock) WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode_2) AS 業態CD
        ,:tenpoCode_1        AS 店舗CD
        ,:menuCode           AS ﾒﾆｭｰCD
        ,:menuBumonOld       AS ﾒﾆｭｰ部門CD
@@ -791,7 +791,7 @@ SQL;
   MERGE INTO [M_店舗ﾒﾆｭｰ_販売チャネル]
   USING(
  SELECT :kigyoCode_1        AS 企業CD
-       ,(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode_2) AS 業態CD
+       ,(SELECT [業態CD] FROM [M_店舗] with(nolock) WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode_2) AS 業態CD
        ,:tenpoCode_1        AS 店舗CD
        ,:menuBumonCode      AS ﾒﾆｭｰ部門CD
        ,:menuCode           AS ﾒﾆｭｰCD
