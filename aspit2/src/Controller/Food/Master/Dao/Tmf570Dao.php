@@ -49,7 +49,7 @@ class Tmf570Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH (NOLOCK)
+SELECT * FROM [M_店舗ﾒﾆｭｰ部門] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
 
@@ -89,7 +89,7 @@ SELECT
     [ﾒﾆｭｰ分類CD]
     , [ﾒﾆｭｰ分類名称]
 FROM
-    [M_ﾒﾆｭｰ分類] WITH (NOLOCK)
+    [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
 WHERE
     [企業CD] = :kigyoCode
     AND [ﾒﾆｭｰ分類区分] = :bunruiKubun
@@ -166,17 +166,17 @@ SELECT
 ,[M_業態].[業態CD]
 ,メニュー.[ﾒﾆｭｰ部門CD]
  FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
- INNER JOIN [M_店舗]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_店舗].[企業CD]
  AND メニュー.[店舗CD] = [M_店舗].[店舗CD]
- INNER JOIN [M_業態]
+ INNER JOIN [M_業態] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_業態].[企業CD]
  AND メニュー.[業態CD] = [M_業態].[業態CD]
- LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_現]
+ LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_現] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_現].[企業CD]
  AND メニュー.[店舗CD] = [M_ﾒﾆｭｰ部門_現].[店舗CD]
  AND メニュー.[ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門CD]
- LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_新]
+ LEFT JOIN [M_店舗ﾒﾆｭｰ部門] AS [M_ﾒﾆｭｰ部門_新] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_新].[企業CD]
  AND メニュー.[店舗CD] = [M_ﾒﾆｭｰ部門_新].[店舗CD]
  AND メニュー.[新ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]
@@ -194,7 +194,7 @@ SQL;
         // 「メニュー分類1」に選択値がある場合
         if ($criteria['menuBunrui_1'] && $criteria['menuBunrui_1'][0] !== '0') {
             $sql .= ' AND EXISTS';
-            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
+            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_1_001)';
@@ -220,7 +220,7 @@ SQL;
         // 「メニュー分類2」に選択値がある場合
         if ($criteria['menuBunrui_2'] && $criteria['menuBunrui_2'][0] !== '0') {
             $sql .= ' AND EXISTS';
-            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH (NOLOCK)';
+            $sql .= ' (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)';
             $sql .= ' WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = メニュー.[企業CD]';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2';
             $sql .= ' AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (:menuBunrui_2_001)';
