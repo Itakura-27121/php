@@ -18,6 +18,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -153,6 +154,7 @@ SQL;
      *
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      */
     public function selectExistFdbUseKubun(): bool
     {
@@ -176,16 +178,11 @@ SELECT *
 SQL;
                 break;
             case UserType::MAKER:
-                $sql = <<<SQL
-SELECT *
- FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
- WHERE [ASPITﾒｰｶｰCD] = :workComCode
- AND [FDB使用区分] = 1
-SQL;
-                break;
+                //メーカーログイン時はチェック不要
+                return true;
             default:
-                //想定外
-                throw new AspitDatabaseUnexpectedException();
+                //サポート無し
+                throw new AspitUnexpectedException();
         }
 
         //プリペアドステートメント

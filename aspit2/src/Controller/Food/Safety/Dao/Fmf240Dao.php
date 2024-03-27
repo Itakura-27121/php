@@ -66,13 +66,8 @@ AND [M_仕入先].[FDB使用区分] = 1
 SHIIRE;
                 break;
             case UserType::MAKER:
-                $sql = <<<MAKER
-SELECT *
-FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
-WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode
-AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
-MAKER;
-                break;
+                //メーカーログイン時はチェック不要
+                return true;
             case UserType::HONBU:
             case UserType::TENPO:
                 $sql = <<<HONBU
