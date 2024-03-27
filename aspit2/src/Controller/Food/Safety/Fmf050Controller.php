@@ -93,7 +93,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             $workUserType = $this->getAspitSession()->workUserType();
 
             // 食の安心機能の使用区分チェック
-            if ($dao->selectFDBKubun() !== '1') {
+            if (!$dao->selectFDBKubun()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }

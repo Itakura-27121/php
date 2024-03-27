@@ -73,16 +73,18 @@ WHERE [M_企業修正].[企業CD] = :kigyoCode
 SQL;
 
         switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+                break;
             case UserType::SHIIRE:
                 $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
                 $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
                 $sql = str_replace('[企業CD]', '[仕入先CD]', $sql);
                 break;
             case UserType::MAKER:
-                $sql = str_replace('[M_企業修正]', '[M_ﾒｰｶｰ]', $sql);
-                $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
-                $sql = str_replace('[企業CD]', '[ASPITﾒｰｶｰCD]', $sql);
-                break;
+                return '1'; //メーカーはチェック無し
+            default:
+                return '0';
         }
 
         //プリペアドステートメント
