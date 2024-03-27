@@ -82,8 +82,10 @@ SQL;
                 $sql = str_replace('[企業CD]', '[仕入先CD]', $sql);
                 break;
             case UserType::MAKER:
-                return '1'; //メーカーはチェック無し
-            default: //サポート無し
+                //メーカーログイン時はチェック無し
+                return '1';
+            default:
+                //サポート無し
                 throw new AspitDatabaseUnexpectedException();
         }
 
