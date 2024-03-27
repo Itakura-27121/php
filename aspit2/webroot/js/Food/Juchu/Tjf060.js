@@ -3920,8 +3920,8 @@ function gotoTjf060_afterUpdated(vIsModify, vMeisaiKeepFlag) {
         if (!vMeisaiKeepFlag) {
             //続けて新規伝票登録を行う
             gotoTjf060Form.denpyoNumber.value = "0";
-        } else {
-            //明細を保持して新規伝票登録を行う
+        } else if (showChoaiSaki) {
+            //明細を保持して新規伝票登録を行うかつ帳合先の設定がある
             //帳合先
             gotoTjf060Form.choaiSakiCode.value = $("#choaiSakiCode").val();
         }
