@@ -39,6 +39,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
  * @version  Rev 23.5.30  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 仕入先食材取得SQLの店舗毎単価対応 by 廣瀬
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合用、リベート用のパラメータを追加 by 廣瀬
+ * @version  Rev 24.3.27  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先無しの判定に削除日の考慮を追加 by 廣瀬
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -538,6 +539,7 @@ SELECT 店舗使用食材.[企業食材CD]
   LEFT JOIN (SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称) AS 帳合先
     ON 帳合先.[食材ID] = 店舗使用食材.[食材ID]
    AND 帳合先.[店舗CD] = 店舗使用食材.[店舗CD]
+   AND 帳合先.[削除日_受注仕入先] > :nouhinDate_11
   CROSS JOIN (SELECT :nouhinDate_10 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD]     = :kigyoCode
    AND 店舗使用食材.[店舗CD]     = :tenpoCode
@@ -564,6 +566,7 @@ SQL;
         $parameterInfoList->addStrValue('nouhinDate_8', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_9', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_10', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_11', $criteria['nouhinDate']);
 
         // 店舗毎単価適用期間の判定用パラメータのバインド（FromTo2件 * 22項目）
         for ($i = 1; $i <= 22; $i++) {
@@ -596,6 +599,7 @@ SQL;
       , [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]
       , [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD]
       , [M_仕入先].[仕入先略称] AS 帳合先名称
+      , [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先]
  FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
  LEFT JOIN [M_仕入先]
  ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = [M_仕入先].[仕入先CD]
