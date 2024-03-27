@@ -83,8 +83,8 @@ SQL;
                 break;
             case UserType::MAKER:
                 return '1'; //メーカーはチェック無し
-            default:
-                return '0';
+            default: //サポート無し
+                throw new AspitDatabaseUnexpectedException();
         }
 
         //プリペアドステートメント
