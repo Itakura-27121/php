@@ -20,6 +20,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Safety\Fmf050Controller;
 
 /**
  * 「商品データ照会」画面のDAOクラス。
@@ -2224,6 +2225,11 @@ SQL;
 
         //--ダウンロードパターン名称
         $criteriaList[] = ['name' => 'ダウンロードパターン名称', 'value' => $requestData['patternName']];
+
+        //--自動DL出力時刻
+        if ($requestData['outputKubun'] === Fmf050Controller::DOWNLOAD_AUTO) {
+            $criteriaList[] = ['name' => '自動DL出力時刻', 'value' => $requestData['outputDateTime']];
+        }
 
         //--食材情報部の検索条件
         if ($workUserType !== UserType::MAKER) {
