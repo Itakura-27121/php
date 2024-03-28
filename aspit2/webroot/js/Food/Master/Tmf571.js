@@ -1123,6 +1123,9 @@ function asOnClick_loadConfirm() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadConfirm() {
+    // システム日付の180日後
+    const dateAfter180Days = new Date();
+    dateAfter180Days.setDate(dateAfter180Days.getDate() + 180);
     //現情報
     // メニューコード：半角英数＋一部記号・14桁・必須
     const $menuCode = $("#menuCode");
@@ -1158,6 +1161,12 @@ function afValidate_loadConfirm() {
         if (!aspit.validateDateByPrefix("reserveDateOld", "予約日", true)) {
             return false;
         }
+    }
+    const reserveDateOld = new Date(aspit.getDateByPrefix("reserveDateOld"));
+    if (reserveDateOld > dateAfter180Days) {
+        alert("予約日はシステム日付から１８０日の間で設定して下さい");
+        aspit.setFocus($reserveDateOld_Y);
+        return false;
     }
     // メニュー名称：50桁・必須
     const $menuNameOld = $("#menuNameOld");
@@ -1222,10 +1231,14 @@ function afValidate_loadConfirm() {
                 if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
                     return false;
                 }
-                const reserveDateOld = aspit.getDateByPrefix("reserveDateOld");
-                const reserveDateNew = aspit.getDateByPrefix("reserveDateNew");
-                if (reserveDateOld === reserveDateNew) {
+                const reserveDateNew = new Date(aspit.getDateByPrefix("reserveDateNew"));
+                if (reserveDateOld >= reserveDateNew) {
                     alert("新メニューの予約日は現メニューｰの予約日より後に設定して下さい");
+                    aspit.setFocus($reserveDateNew_Y);
+                    return false;
+                }
+                if (reserveDateNew > dateAfter180Days) {
+                    alert("予約日はシステム日付から１８０日の間で設定して下さい");
                     aspit.setFocus($reserveDateNew_Y);
                     return false;
                 }
