@@ -1039,6 +1039,13 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= ($meisaiData['実施日'] > '' ? date_create($meisaiData['実施日'])->format('m/d') : ''); ?>
                         <?= $this->AspitFood->hidden($fieldPrefix, ['val' => $meisaiData['実施日']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <div class="conduct-date-calender <?= ($meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? '' : 'display-none'); ?>"
+                             data-field-prefix="<?= h($fieldPrefix); ?>">
+                            <span
+                                id="<?= h($fieldPrefix) ?>_MD"><?= ($meisaiData['実施日'] > '' ? date_create($meisaiData['実施日'])->format('m/d') : ''); ?></span>
+                            <?= $this->AspitFood->hiddenNengappi($fieldPrefix, $meisaiData['実施日']); ?>
+                        </div>
                     <?php else: ?>
                         <?php /* 実施日カレンダー　ラベルのMM/DD形式 */
                         $conductDate = date_create('today')->format(DateTimeUtility::DATE);
@@ -1053,6 +1060,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= h($meisaiData['提供時間名称']); ?>
                         <?= $this->AspitFood->hidden('provideTime_' . $xIdx, ['val' => $meisaiData['提供時間CD']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <?= $this->AspitFood->select('provideTime_' . $xIdx, $variableSettingList['provideTimeList'], ['class' => $meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? 'width-full' : 'width-full display-none', 'val' => $meisaiData['提供時間CD']]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->select('provideTime_' . $xIdx, $variableSettingList['provideTimeList'], ['class' => 'width-full display-none']); ?>
                     <?php endif; ?>
@@ -1061,6 +1070,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= h($meisaiData['食種名']); ?>
                         <?= $this->AspitFood->hidden('foodTypeName_' . $xIdx, ['val' => $meisaiData['食種名']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <?= $this->AspitFood->text('foodTypeName_' . $xIdx, 30, ['class' => $meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? 'width-full' : 'width-full display-none', 'val' => $meisaiData['食種名']]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->text('foodTypeName_' . $xIdx, 30, ['class' => 'width-full display-none']); ?>
                     <?php endif; ?>
@@ -1069,6 +1080,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= h($meisaiData['料理名']); ?>
                         <?= $this->AspitFood->hidden('cookingName_' . $xIdx, ['val' => $meisaiData['料理名']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <?= $this->AspitFood->text('cookingName_' . $xIdx, 60, ['class' => $meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? 'width-full' : 'width-full display-none', 'val' => $meisaiData['料理名']]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->text('cookingName_' . $xIdx, 60, ['class' => 'width-full display-none']); ?>
                     <?php endif; ?>
