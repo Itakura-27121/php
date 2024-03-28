@@ -2101,7 +2101,11 @@ function asShowCriteria(vSettingList, vObj) {
         $("#juchuEigyoshoName").text(vSettingList["juchuEigyoshoName"]);
     }
     //伝票種別の活性制御
-    $("#denpyoTypeRow input[name=denpyoType]").prop("disabled", !vSettingList["isTohoTradeKigyo"]);
+    if (isChoai) {
+        $("#denpyoTypeRow input[name=denpyoType]").prop("disabled", false);
+    } else {
+        $("#denpyoTypeRow input[name=denpyoType]").prop("disabled", !vSettingList["isTohoTradeKigyo"]);
+    }
     //直送先名のリスト更新
     const $directDeliveryList = $("#directDeliveryList");
     $directDeliveryList.empty().append("<option value=''></option>");

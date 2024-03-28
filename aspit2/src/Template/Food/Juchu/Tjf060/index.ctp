@@ -445,11 +445,11 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     </td>
                 </tr>
             <?php endif; ?>
-            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
+            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示。加えて帳合モードかつ返品伝票の場合は伝票種別だけ表示 */ ?>
                 <tr id="denpyoTypeRow">
                     <td class="criteria-cell-label">伝票種別</td>
                     <?php
-                    $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN);
+                    $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN, $isChoai);
                     if ($requestMode->isModify()) {
                         switch ($headerData['伝票種別']) {
                             case DenpyoShubetsu::DIRECT_KIGYO:
@@ -467,7 +467,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                                 break;
                         }
                     } else {
-                        $colspanDenpyoType = '3';
+                        $colspanDenpyoType = $isChoai ? '5' : '3';
                         $denpyoTypeName = '';
                     }
                     ?>
@@ -476,7 +476,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isTohoTradeKigyo]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isChoai && !$isTohoTradeKigyo]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($colspanDenpyoType === '3'): ?>

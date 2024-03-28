@@ -50,16 +50,25 @@ class DenpyoShubetsu
      *
      * 仕入先ユーザがラジオボタンなどでHelperに渡す目的で使用する想定
      *
+     * @param bool $isHenpin 返品伝票の場合true
+     * @param bool $isChoai  帳合モードの場合true
      * @return array 「値 => テキスト」の一覧。
      */
-    public static function getListForRadio(bool $isHenpin = false): array
+    public static function getListForRadio(bool $isHenpin = false, bool $isChoai = false): array
     {
         if ($isHenpin) {
-            return [
-                self::NORMAL            => '通常',
-                self::DIRECT_SHIIRESAKI => 'お客様直送',
-                self::REBATE            => 'リベート',
-            ];
+            if ($isChoai) {
+                return [
+                    self::NORMAL => '通常',
+                    self::REBATE => 'リベート',
+                ];
+            } else {
+                return [
+                    self::NORMAL            => '通常',
+                    self::DIRECT_SHIIRESAKI => 'お客様直送',
+                    self::REBATE            => 'リベート',
+                ];
+            }
         } else {
             return [
                 self::NORMAL            => '通常',
