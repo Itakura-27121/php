@@ -1046,7 +1046,7 @@ SQL;
 
         // 削除処理
         $this->deleteMenuFromMaster($gyotaiCode, $menuCode);
-        $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
+        $this->deleteMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '0');
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '0');
 
@@ -1243,7 +1243,7 @@ SQL;
      * @param string $menuCode   メニューCD
      * @throws AspitDatabaseException
      */
-    private function deleteTenpoMenuSalesChannelFromMaster(string $gyotaiCode, string $menuCode)
+    private function deleteMenuSalesChannelFromMaster(string $gyotaiCode, string $menuCode)
     {
         //SQL構築
         $sql = <<<SQL
