@@ -585,19 +585,16 @@ SQL;
      */
     public function selectExistDeleteMaster(array $criteria): bool
     {
-        $tenpoCode = $criteria['tenpoCode'];
-        $menuCode = $criteria['menuCode'];
-
         // 削除可否チェック
-        $result = $this->selectExistRecipeMasterByMenu($tenpoCode, $menuCode);
+        $result = $this->selectExistRecipeMasterByMenu($criteria);
         if (!$result) {
-            $result = $this->selectExistCookingProcessChartByMenu($tenpoCode, $menuCode);
+            $result = $this->selectExistCookingProcessChartByMenu($criteria);
         }
         if (!$result) {
-            $result = $this->selectExistProductionPlanningByMenu($tenpoCode, $menuCode);
+            $result = $this->selectExistProductionPlanningByMenu($criteria);
         }
         if (!$result) {
-            $result = $this->selectExistActualProductionByMenu($tenpoCode, $menuCode);
+            $result = $this->selectExistActualProductionByMenu($criteria);
         }
         return $result;
     }
@@ -1025,22 +1022,22 @@ SQL;
         $menuCode = $criteria['menuCode'];
 
         // 削除可否チェック
-        if ($this->selectExistRecipeMasterByMenu($tenpoCode, $menuCode)) {
+        if ($this->selectExistRecipeMasterByMenu($criteria)) {
             throw new AspitException('店舗レシピが存在するため削除できません', CODE_DELETE_FAILED);
         }
-        if ($this->selectExistCookingProcessChartByMenu($tenpoCode, $menuCode)) {
+        if ($this->selectExistCookingProcessChartByMenu($criteria)) {
             throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
-        if ($this->selectExistProductionPlanningByMenu($tenpoCode, $menuCode)) {
+        if ($this->selectExistProductionPlanningByMenu($criteria)) {
             throw new AspitException('日別生産計画が存在するため削除できません', CODE_DELETE_FAILED);
         }
-        if ($this->selectExistActualProductionByMenu($tenpoCode, $menuCode)) {
+        if ($this->selectExistActualProductionByMenu($criteria)) {
             throw new AspitException('生産実績が存在するため削除できません', CODE_DELETE_FAILED);
         }
 
         // 削除処理
-        $this->deleteMenuFromMaster($tenpoCode, $menuCode);
-        $this->deleteTenpoMenuSalesChannelFromMaster($tenpoCode, $menuCode);
+        $this->deleteMenuFromMaster($criteria);
+        $this->deleteTenpoMenuSalesChannelFromMaster($criteria);
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, 1, '1');
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, 2, '1');
 
@@ -1051,11 +1048,14 @@ SQL;
     /**
      * 指定メニューの店舗レシピ存在チェック処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistRecipeMasterByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistRecipeMasterByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1070,8 +1070,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1079,11 +1079,14 @@ SQL;
     /**
      * 指定メニューの調理工程表存在チェック処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistCookingProcessChartByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistCookingProcessChartByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1098,8 +1101,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1107,11 +1110,14 @@ SQL;
     /**
      * 指定メニューの生産計画存在チェック処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistProductionPlanningByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistProductionPlanningByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1125,8 +1131,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1134,11 +1140,14 @@ SQL;
     /**
      * 指定メニューの生産実績存在チェック処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistActualProductionByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistActualProductionByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1152,8 +1161,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1161,11 +1170,14 @@ SQL;
     /**
      * M_店舗ﾒﾆｭｰから対象データ削除処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteMenuFromMaster(string $tenpoCode, string $menuCode)
+    private function deleteMenuFromMaster(array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1178,8 +1190,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         $stmt->executeSql();
     }
@@ -1187,11 +1199,14 @@ SQL;
     /**
      * M_店舗ﾒﾆｭｰ_販売チャネルから対象データ削除処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException
      */
-    private function deleteTenpoMenuSalesChannelFromMaster(string $tenpoCode, string $menuCode)
+    private function deleteTenpoMenuSalesChannelFromMaster(array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1204,8 +1219,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         $stmt->executeSql();
     }
