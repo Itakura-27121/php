@@ -356,25 +356,25 @@ function afValidate_loadMeisai() {
     switch (menuCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($menuCodeFrom, "メニューコード", 14)) {
+            if (!aspit.validateStringCode($menuCodeFrom, "メニューコード", 14)) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($menuCodeFrom, "メニューコード", 14)) {
+            if (!aspit.validateStringCode($menuCodeFrom, "メニューコード", 14)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($menuCodeFrom, "メニューコード(開始)", 14)) {
+            if (!aspit.validateStringCode($menuCodeFrom, "メニューコード(開始)", 14)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($menuCodeTo, "メニューコード(終了)", 14)) {
+            if (!aspit.validateStringCode($menuCodeTo, "メニューコード(終了)", 14)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($menuCodeFrom, $menuCodeTo, "メニューコード")) {
+            if (!aspit.validateCompareString($menuCodeFrom, $menuCodeTo, "メニューコード")) {
                 return false;
             }
             break;
@@ -388,7 +388,7 @@ function afValidate_loadMeisai() {
             for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
                 const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
+                    if (!aspit.isValidStringCode(xTempValue)) {
                         alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "メニューコード"));
                         aspit.setFocus($menuCodeList);
                         return false;
