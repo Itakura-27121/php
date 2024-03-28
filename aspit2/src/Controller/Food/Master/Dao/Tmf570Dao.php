@@ -147,22 +147,49 @@ SELECT
     WHEN 0 THEN '軽減税率'
     ELSE '標準税率'
     END AS [消費税率区分]
-,メニュー.[新予約日]
-,メニュー.[新ﾒﾆｭｰ名称]
-,IsNull([M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門名称], '') AS [新メニュー部門名称]
-,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
-,メニュー.[新売価]
-,CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2)) AS [新原価]
-,CONVERT(VARCHAR, ROUND(メニュー.[新原価率], 2)) AS [新原価率]
-,IsNull(CASE メニュー.[新消費税区分]
-            WHEN 0 THEN '外税'
-            WHEN 1 THEN '内税'
-            WHEN 2 THEN '非課税'
-            END, '') AS [新消費税区分]
-,IsNull(CASE メニュー.[新消費税率区分]
-            WHEN 0 THEN '軽減税率'
-            WHEN 1 THEN '標準税率'
-            END, '') AS [新消費税率区分]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN ''
+      ELSE メニュー.[新予約日]
+      END AS [新予約日]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN ''
+      ELSE メニュー.[新ﾒﾆｭｰ名称]
+      END AS [新ﾒﾆｭｰ名称]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN ''
+      ELSE IsNull([M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門名称], '')
+      END AS [新メニュー部門名称]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN NULL
+      ELSE メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ]
+      END AS [新発注ﾘｰﾄﾞﾀｲﾑ]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN NULL
+      ELSE メニュー.[新売価]
+      END AS [新売価]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN NULL
+      ELSE CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2))
+      END AS [新原価]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN NULL
+      ELSE CONVERT(VARCHAR, ROUND(メニュー.[新原価率], 2))
+      END AS [新原価率]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN ''
+      ELSE IsNull(CASE メニュー.[新消費税区分]
+                      WHEN 0 THEN '外税'
+                      WHEN 1 THEN '内税'
+                      WHEN 2 THEN '非課税'
+                      END, '')
+      END AS [新消費税区分]
+,CASE WHEN メニュー.[新予約日] = '9999/99/99'
+      THEN ''
+      ELSE IsNull(CASE メニュー.[新消費税率区分]
+                      WHEN 0 THEN '軽減税率'
+                      WHEN 1 THEN '標準税率'
+                      END, '')
+      END AS [新消費税率区分]
 ,[M_業態].[業態CD]
 ,メニュー.[ﾒﾆｭｰ部門CD]
  FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
