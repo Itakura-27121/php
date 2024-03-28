@@ -148,7 +148,6 @@ class Tmf670Controller extends BaseAspitMasterController
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData, $dataType) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
-                $fileName = ''; //TODO:$fileNameが不要ならば削除
                 //・アップロードフォルダパスを準備
                 $uploadFolder = self::getUploadFolderPath();
                 if (!file_exists($uploadFolder)) {
@@ -160,7 +159,6 @@ class Tmf670Controller extends BaseAspitMasterController
                         $uploadFilePath = $uploadFolder . self::UPLOAD_FILE_NAME;
                         break;
                     case 2: //有休情報
-                        $fileName = $uploadFile['name']; //TODO:$fileNameが不要ならば削除
                         if ($uploadFile['size'] === 0) {
                             throw new AspitUnexpectedException();
                         }
@@ -298,11 +296,17 @@ class Tmf670Controller extends BaseAspitMasterController
         //・変数初期化処理
         $dao = new Tmf670Dao($this);
         $uploadLogList = [];
+        $controlList = [];
         $limitCount = Tmf670Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
 
         try {
+            //制御用の項目取得
+            //TODO:★作成中！！リストではなく単一項目で取得する予定
+//            $this->logger->debug('Tmf670Controller->loadHistoryLayer：制御用の項目取得');
+//            $uploadLogList = $dao->selectControlList($limitCount);
+
             //・アップロードログテーブルのレコード取得
             $this->logger->debug('Tmf670Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
@@ -310,7 +314,7 @@ class Tmf670Controller extends BaseAspitMasterController
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
             foreach ($uploadLogList as $uploadLog) {
-                if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
+                if ($uploadLog['処理ステータス'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
                     $existsProcessing = true;
                     break;
                 }
@@ -369,4 +373,64 @@ class Tmf670Controller extends BaseAspitMasterController
         return $this->baseDate;
     }
     //endregion
+
+    /**
+     * ファイルダウンロード処理。
+     * 「有休情報アップロード履歴」のアップロードタブ内にあるULファイル名押下時の処理。
+     *
+     */
+    public function downloadFile()
+    {
+        $this->logger->operation('ダウンロード処理');
+        $this->logger->debug('Tbf200Controller->download：ダウンロード処理：' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $downloadFileFormData = $this->request->getData();
+        $dao = new Tmf670Dao($this);
+        try {
+            //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
+            $this->logger->debug('Tmf670Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
+            $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
+            $filePath = $downloadInfo['バックアップファイルパス'];
+            $fileName = $downloadInfo['ファイル名'];
+            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $response;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf670Controller->download：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
+
+    /**
+     * エラーファイルダウンロード処理。
+     * 「有休情報アップロード履歴」のアップロードタブ内にあるエラー情報押下時の処理。
+     *
+     */
+    public function downloadErrFile()
+    {
+        $this->logger->operation('エラー情報ダウンロード処理');
+        $this->logger->debug('Tmf670Controller->download：エラー情報ダウンロード処理：' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $downloadFileFormData = $this->request->getData();
+        $dao = new Tmf670Dao($this);
+        try {
+            //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
+            $this->logger->debug('Tmf670Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
+            $downloadInfo = $dao->selectDownloadErrFileInfo($downloadFileFormData['shoriId']);
+            $filePath = $downloadInfo['エラーファイルパス'];
+            $fileName = $downloadInfo['ファイル名'];
+            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $response;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf670Controller->download：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
 }
