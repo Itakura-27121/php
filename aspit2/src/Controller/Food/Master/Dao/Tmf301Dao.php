@@ -593,13 +593,10 @@ SQL;
      */
     public function selectExistDeleteMaster(array $criteria): bool
     {
-        $gyotaiCode = $criteria['gyotaiCode'];
-        $menuCode = $criteria['menuCode'];
-
         // 削除可否チェック
-        $result = $this->selectExistRecipeMasterByMenu($gyotaiCode, $menuCode);
+        $result = $this->selectExistRecipeMasterByMenu($criteria);
         if (!$result) {
-            $result = $this->selectExistCookingProcessChartByMenu($gyotaiCode, $menuCode);
+            $result = $this->selectExistCookingProcessChartByMenu($criteria);
         }
         if (!$result) {
             $result = $this->selectExistProductionPlanningByMenu($criteria);
@@ -1031,10 +1028,10 @@ SQL;
         $menuCode = $criteria['menuCode'];
 
         // 削除可否チェック
-        if ($this->selectExistRecipeMasterByMenu($gyotaiCode, $menuCode)) {
+        if ($this->selectExistRecipeMasterByMenu($criteria)) {
             throw new AspitException('レシピが存在するため削除できません', CODE_DELETE_FAILED);
         }
-        if ($this->selectExistCookingProcessChartByMenu($gyotaiCode, $menuCode)) {
+        if ($this->selectExistCookingProcessChartByMenu($criteria)) {
             throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistProductionPlanningByMenu($criteria)) {
@@ -1045,8 +1042,8 @@ SQL;
         }
 
         // 削除処理
-        $this->deleteMenuFromMaster($gyotaiCode, $menuCode);
-        $this->deleteTenpoMenuSalesChannelFromMaster($gyotaiCode, $menuCode);
+        $this->deleteMenuFromMaster($criteria);
+        $this->deleteMenuSalesChannelFromMaster($criteria);
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 1, '0');
         $this->deleteMenuBunruiSelectionMaster($gyotaiCode, $menuCode, 2, '0');
 
@@ -1057,11 +1054,14 @@ SQL;
     /**
      * 指定メニューのレシピ存在チェック処理
      *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
+     * @param array $criteria 検索条件<br>
+     *                        [<br>
+     *                        'gyotaiCode'        => '業態CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistRecipeMasterByMenu(string $gyotaiCode, string $menuCode): bool
+    private function selectExistRecipeMasterByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1076,8 +1076,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1085,11 +1085,14 @@ SQL;
     /**
      * 指定メニューの調理工程表存在チェック処理
      *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
+     * @param array $criteria 検索条件<br>
+     *                        [<br>
+     *                        'gyotaiCode'        => '業態CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistCookingProcessChartByMenu(string $gyotaiCode, string $menuCode): bool
+    private function selectExistCookingProcessChartByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1104,8 +1107,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1213,11 +1216,14 @@ SQL;
     /**
      * M_ﾒﾆｭｰから対象データ削除処理
      *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'gyotaiCode'        => '業態CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteMenuFromMaster(string $gyotaiCode, string $menuCode)
+    private function deleteMenuFromMaster(array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1230,8 +1236,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         $stmt->executeSql();
     }
@@ -1239,11 +1245,14 @@ SQL;
     /**
      * M_ﾒﾆｭｰ_販売チャネルから対象データ削除処理
      *
-     * @param string $gyotaiCode 業態CD
-     * @param string $menuCode   メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'gyotaiCode'        => '業態CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException
      */
-    private function deleteTenpoMenuSalesChannelFromMaster(string $gyotaiCode, string $menuCode)
+    private function deleteMenuSalesChannelFromMaster(array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1256,8 +1265,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('gyotaiCode', $gyotaiCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         $stmt->executeSql();
     }

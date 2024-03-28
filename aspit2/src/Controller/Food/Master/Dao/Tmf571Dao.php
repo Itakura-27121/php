@@ -575,19 +575,20 @@ SQL;
     /**
      * レシピ情報／調理工程表／生産計画／生産実績の存在チェック処理
      *
-     * @param array $criteria 店舗CD
+     * @param array $criteria   削除条件<br>
+     *                          [<br>
+     *                          'tenpoCode' => '店舗CD',<br>
+     *                          'menuCode'  => 'メニューCD',<br>
+     *                          ]
      * @return bool 対象のメニューが存在する場合：True
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistDeleteMaster(array $criteria): bool
     {
-        $tenpoCode = $criteria['tenpoCode'];
-        $menuCode = $criteria['menuCode'];
-
         // 削除可否チェック
-        $result = $this->selectExistRecipeMasterByMenu($tenpoCode, $menuCode);
+        $result = $this->selectExistRecipeMasterByMenu($criteria);
         if (!$result) {
-            $result = $this->selectExistCookingProcessChartByMenu($tenpoCode, $menuCode);
+            $result = $this->selectExistCookingProcessChartByMenu($criteria);
         }
         if (!$result) {
             $result = $this->selectExistProductionPlanningByMenu($criteria);
@@ -1010,12 +1011,7 @@ SQL;
      * @param array $criteria  削除条件<br>
      *                         [<br>
      *                         'tenpoCode'         => '店舗CD',<br>
-     *                         'menuBumonOld'      => 'メニュー部門CD',<br>
      *                         'menuCode'          => 'メニューCD',<br>
-     *                         'menuBunruiSetting' => '分類設定区分：Key区分',<br>
-     *                         'fcmode'            => FcMode::NORMAL（FCモード）,<br>
-     *                         'tenpoKubun'        => TenpoKubun::TENPO（店舗区分）,<br>
-     *                         'baseDate'          => '開店基点日'（'yyyy/MM/dd'）,<br>
      *                         ]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitException 削除可能条件違反時
@@ -1023,14 +1019,13 @@ SQL;
     public function deleteMenu(array $criteria)
     {
         $tenpoCode = $criteria['tenpoCode'];
-        $menuBumonCode = $criteria['menuBumonOld'];
         $menuCode = $criteria['menuCode'];
 
         // 削除可否チェック
-        if ($this->selectExistRecipeMasterByMenu($tenpoCode, $menuCode)) {
+        if ($this->selectExistRecipeMasterByMenu($criteria)) {
             throw new AspitException('店舗レシピが存在するため削除できません', CODE_DELETE_FAILED);
         }
-        if ($this->selectExistCookingProcessChartByMenu($tenpoCode, $menuCode)) {
+        if ($this->selectExistCookingProcessChartByMenu($criteria)) {
             throw new AspitException('調理工程表が存在するため削除できません', CODE_DELETE_FAILED);
         }
         if ($this->selectExistProductionPlanningByMenu($criteria)) {
@@ -1041,8 +1036,8 @@ SQL;
         }
 
         // 削除処理
-        $this->deleteMenuFromMaster($tenpoCode, $menuCode);
-        $this->deleteTenpoMenuSalesChannelFromMaster($tenpoCode, $menuBumonCode, $menuCode);
+        $this->deleteMenuFromMaster($criteria);
+        $this->deleteTenpoMenuSalesChannelFromMaster($criteria);
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, 1, '1');
         $this->deleteMenuBunruiSelectionMaster($tenpoCode, $menuCode, 2, '1');
 
@@ -1053,11 +1048,14 @@ SQL;
     /**
      * 指定メニューの店舗レシピ存在チェック処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistRecipeMasterByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistRecipeMasterByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1072,8 +1070,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1081,11 +1079,14 @@ SQL;
     /**
      * 指定メニューの調理工程表存在チェック処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistCookingProcessChartByMenu(string $tenpoCode, string $menuCode): bool
+    private function selectExistCookingProcessChartByMenu(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1094,14 +1095,14 @@ SELECT TOP 1 *
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
    AND [ﾒﾆｭｰCD]   = :menuCode
-   AND [ﾒﾆｭｰ区分]  = 0
+   AND [ﾒﾆｭｰ区分] = 0
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         return $stmt->selectExistData();
     }
@@ -1109,10 +1110,10 @@ SQL;
     /**
      * 指定メニューの生産計画存在チェック処理
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'tenpoCode'  => '店舗CD'
-     *                        'menuCode'   => 'メニューCD'
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
      *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1122,9 +1123,9 @@ SQL;
         $sql = <<<SQL
  SELECT TOP 1 *
    FROM C_日別生産計画F WITH(NOLOCK)
-    WHERE C_日別生産計画F.企業CD = :kigyoCode
-     AND C_日別生産計画F.店舗CD = :tenpoCode
-     AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
+  WHERE C_日別生産計画F.企業CD = :kigyoCode
+    AND C_日別生産計画F.店舗CD = :tenpoCode
+    AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -1139,10 +1140,10 @@ SQL;
     /**
      * 指定メニューの生産実績存在チェック処理
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'tenpoCode'  => '店舗CD'
-     *                        'menuCode'   => 'メニューCD'
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
      *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1152,9 +1153,9 @@ SQL;
         $sql = <<<SQL
  SELECT TOP 1 *
    FROM C_日別生産実績F WITH(NOLOCK)
-    WHERE C_日別生産実績F.企業CD = :kigyoCode
-     AND C_日別生産実績F.店舗CD = :tenpoCode
-     AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
+  WHERE C_日別生産実績F.企業CD = :kigyoCode
+    AND C_日別生産実績F.店舗CD = :tenpoCode
+    AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -1169,25 +1170,28 @@ SQL;
     /**
      * M_店舗ﾒﾆｭｰから対象データ削除処理
      *
-     * @param string $tenpoCode 店舗CD
-     * @param string $menuCode  メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteMenuFromMaster(string $tenpoCode, string $menuCode)
+    private function deleteMenuFromMaster(array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_店舗ﾒﾆｭｰ]
-      WHERE [企業CD]     = :kigyoCode
-        AND [店舗CD]     = :tenpoCode
-        AND [ﾒﾆｭｰCD]     = :menuCode
+      WHERE [企業CD] = :kigyoCode
+        AND [店舗CD] = :tenpoCode
+        AND [ﾒﾆｭｰCD] = :menuCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         $stmt->executeSql();
     }
@@ -1195,26 +1199,28 @@ SQL;
     /**
      * M_店舗ﾒﾆｭｰ_販売チャネルから対象データ削除処理
      *
-     * @param string $tenpoCode     店舗CD
-     * @param string $menuBumonCode メニュー部門CD
-     * @param string $menuCode      メニューCD
+     * @param array $criteria 削除条件<br>
+     *                        [<br>
+     *                        'tenpoCode'         => '店舗CD',<br>
+     *                        'menuCode'          => 'メニューCD',<br>
+     *                        ]
      * @throws AspitDatabaseException
      */
-    private function deleteTenpoMenuSalesChannelFromMaster(string $tenpoCode, string $menuBumonCode, string $menuCode)
+    private function deleteTenpoMenuSalesChannelFromMaster(array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_店舗ﾒﾆｭｰ_販売チャネル]
-      WHERE [企業CD]     = :kigyoCode
-        AND [店舗CD]     = :tenpoCode
-        AND [ﾒﾆｭｰCD]     = :menuCode
+      WHERE [企業CD] = :kigyoCode
+        AND [店舗CD] = :tenpoCode
+        AND [ﾒﾆｭｰCD] = :menuCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('menuCode', $menuCode);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindStrValue('menuCode', $criteria['menuCode']);
 
         $stmt->executeSql();
     }
@@ -1450,7 +1456,7 @@ SQL;
             $sql = <<<SQL
 UPDATE [L_原価更新ﾛｸﾞF]
    SET [処理ｽﾃｰﾀｽ] = 999
- WHERE [処理ID] = :shoriId
+ WHERE [処理ID]    = :shoriId
    AND [処理ｽﾃｰﾀｽ] < 100
 SQL;
 
