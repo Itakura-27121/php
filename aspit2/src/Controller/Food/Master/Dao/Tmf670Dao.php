@@ -231,6 +231,54 @@ SQL;
     //endregion
 
     /**
+     * [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] の取得処理。
+     *
+     *
+     * @param int $limitCount 抽出件数
+     * @return array [L_アップロードログF_社員有休]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectControlList(int $limitCount): array
+    {
+        //SQL構築
+//        $sql = <<<SQL
+//SELECT CASE WHEN NOT EXISTS(
+//  SELECT TBL.有休管理設定ﾌﾗｸﾞ
+//FROM
+//  (
+//    SELECT
+//      M_勤怠基本.有休管理設定ﾌﾗｸﾞ
+//    FROM
+//      M_勤怠基本 WITH (NOLOCK)
+//      LEFT JOIN (
+//        SELECT CASE WHEN M_店舗.FCｵｰﾅｰ企業CD = 0 THEN M_店舗.企業CD ELSE M_店舗.FCｵｰﾅｰ企業CD  END AS 企業CD
+//        FROM
+//          M_勤怠基本 WITH (NOLOCK)
+//          LEFT JOIN M_店舗 WITH (NOLOCK)
+//            ON M_勤怠基本.企業CD = M_店舗.企業CD
+//        WHERE
+//          M_勤怠基本.企業CD = 39390
+//      ) AS FC判定
+//        ON M_勤怠基本.企業CD = FC判定.企業CD
+//    WHERE
+//      M_勤怠基本.企業CD IN (FC判定.企業CD)
+//  ) AS TBL
+//WHERE  NOT(TBL.有休管理設定ﾌﾗｸﾞ = 0)
+//)
+//THEN 0
+//ELSE 1 END
+//SQL;
+//        //TODO:★作成中！！コメントや取得方法等、後ほど調整予定
+//        $aspitSession = $this->getAspitSession();
+//        //プリペアドステートメント
+//        $stmt = $this->prepare($sql);
+//        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+//
+//        //複数項目取得
+//        return $stmt->selectArrayData();
+    }
+
+    /**
      * [L_アップロードログF_社員有休] の取得処理。
      *
      *
@@ -251,11 +299,12 @@ SELECT TOP 30
 ,[処理件数]
 ,[エラー件数]
 ,[アップロードファイルパス]
-,[処理対象ファイルパス]
 ,[バックアップファイルパス]
 ,[エラーファイルパス]
+,'yukyu.csv' AS [ファイル名]
  FROM [L_アップロードログF_社員有休] AS ログ WITH(NOLOCK)
  WHERE ログ.[企業CD] = :kigyoCode
+ AND ログ.[店舗CD] = :tenpoCode
  AND ログ.[利用者区分] = :logonUserType
  ORDER BY ログ.[実行日時] DESC
 SQL;
@@ -269,6 +318,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
         }
@@ -276,4 +326,59 @@ SQL;
         return $stmt->selectArrayData();
     }
 
+    /**
+     * [L_アップロードログF_社員有休]レコード取得処理。
+     * ダウンロードファイルに関する情報を取得する。
+     *
+     * @param string $shoriId [L_アップロードログF_社員有休].[処理ID]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadFileInfo(string $shoriId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 'yukyu.csv' AS [ファイル名]
+,バックアップファイルパス
+FROM L_アップロードログF_社員有休 WITH(NOLOCK)
+WHERE 処理ID = :shoriId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * [L_アップロードログF_社員有休]レコード取得処理。
+     * ダウンロードファイル（エラー情報ファイル）に関する情報を取得する。
+     *
+     * @param string $shoriId [L_アップロードログF_社員有休].[処理ID]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadErrFileInfo(string $shoriId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ RIGHT(エラーファイルパス, CHARINDEX('\', REVERSE(エラーファイルパス)) - 1)  AS [ファイル名]
+,エラーファイルパス
+FROM L_アップロードログF_社員有休 WITH(NOLOCK)
+WHERE 処理ID = :shoriId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
 }

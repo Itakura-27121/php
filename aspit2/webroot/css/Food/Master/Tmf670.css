@@ -93,7 +93,7 @@
     margin-top: 8px;
 }
 
-#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
+#criteriaTabContent_template, #criteriaTabContent_upload, #criteriaTabContent_preview {
     min-height: 50px;
 }
 
@@ -184,4 +184,14 @@
     color: red;
 }
 
+.layertitle_size{
+    font-size: 11px;
+}
+/*endregion*/
+
+/* region [upload_file.ctp] */
+.font_red {
+    color: red;
+    font-weight: bold;
+}
 /*endregion*/

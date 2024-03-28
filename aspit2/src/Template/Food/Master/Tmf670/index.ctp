@@ -23,7 +23,14 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandLoadHistoryLayer" class="text-button command-button display-none">履歴<br>レイヤ</li>
+<li id="commandTemplateLoadHistoryLayer" class="text-button command-button">
+    <span class="layertitle_size">
+        有休情報<br>アップロード<br>テンプレート</li>
+</span>
+<li id="commandLoadHistoryLayer" class="text-button command-button display-none">
+    <span class="layertitle_size">
+        有休情報<br>アップロード<br>履歴</li>
+</span>
 <li id="commandMoveToTmf610" class="text-button command-button">従業員<br>マスタ</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -70,8 +77,11 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf321Form', 'type' => 'post', 'url' => '/food/kintai/tbf320?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
 <?= $this->AspitFood->formEnd(); ?>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'UploadHistoryFrom', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('layerName', ['val' => 'DownloadHistory']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'UploadHistory_ErrFrom', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadErrFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('layerName', ['val' => 'DownloadHistory']); ?>
 <?= $this->AspitFood->formEnd(); ?>

@@ -57,8 +57,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
     <div id="progressMessage_loadHistoryLayer" class="display-none"></div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <div id="tabArea_loadHistoryLayer" class="criteria-tab-area flexbox-flex-start">
-            <div id="criteriaTab_download" class="criteria-tab-item criteria-tab-item-on" data-tab-type="download">
-                ダウンロード
+            <div id="criteriaTab_template" class="criteria-tab-item criteria-tab-item-on" data-tab-type="template">
+                テンプレート
             </div>
             <div id="criteriaTab_upload" class="criteria-tab-item criteria-tab-item-off" data-tab-type="upload">
                 アップロード
@@ -69,9 +69,15 @@ $getStatusColorClass = function (?string $shoriStatus) {
         <div id="detailArea_loadHistoryLayer">
             <?php
             //★ダウンロード履歴の領域・ココカラ
+            //TODO:★テンプレート画面作成中！！！
             ?>
-            <div class="criteria-tab-content" id="criteriaTabContent_download">
+            <div class="criteria-tab-content" id="criteriaTabContent_template">
                 メモ
+                <thead>
+                <tr>
+                    <td class="table-cell-template-file-name">DLファイル名</td>
+                </tr>
+                </thead>
             </div>
             <?php
             //★ダウンロード履歴の領域・ココマデ
@@ -79,6 +85,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
             <?php
             //★アップロード履歴の領域・ココカラ
+            //TODO:★ボタン制御等は後ほど実装予定！
             ?>
             <div class="criteria-tab-content display-none" id="criteriaTabContent_upload">
                 <div class="table-caption">直近<?= number_format($limitCount); ?>件を表示</div>
@@ -99,15 +106,16 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <tbody>
                         <?php foreach ($uploadLogList as $uploadLog): ?>
                             <?php
-                            $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($uploadLog['処理ｽﾃｰﾀｽ'], 5);
+                            $statusColorClass = $getStatusColorClass($uploadLog["処理ステータス"]);
+                            $statusName = LStatusCode::getDisplayName($uploadLog['処理ステータス'], 5);
                             ?>
                             <tr>
                                 <td class="table-cell-file-name">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ファイル名']) ?></span>
+                                            <span class="link-text downloadFileName"><?= h($uploadLog['ファイル名']) ?>
+                                                <?= $this->AspitFood->hidden('', ['class' => 'shoriIdForDownload', 'val' => $uploadLog['処理ID']]); ?>
+                                            </span>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -125,25 +133,26 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     </div>
                                 </td>
                                 <td class="table-cell-target-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?= number_format($uploadLog['対象件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-processed-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?= number_format($uploadLog['処理件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-error-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?= number_format($uploadLog['エラー件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-error-detail">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-file" data-source-type="uploadError"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <span class="link-text downloadErrFileName"><?= $this->AspitFood->fileIcon(); ?>
+                                                <?= $this->AspitFood->hidden('', ['class' => 'shoriIdForErrDownload', 'val' => $uploadLog['処理ID']]); ?>
+                                            </span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -153,7 +162,11 @@ $getStatusColorClass = function (?string $shoriStatus) {
                     </table>
                 <?php else: ?>
                     <div>
-                        <div class="notice-message">アップロード履歴はありません。</div>
+                        <div class="notice-message">
+                            <span class="font_red">
+                                 アップロード履歴はありません。
+                            </span>
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>

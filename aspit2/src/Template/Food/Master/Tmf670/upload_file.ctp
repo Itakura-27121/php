@@ -59,18 +59,19 @@ use App\View\AspitFoodView;
     </div>
 <?php endif; ?>
 <?php if ($dataType === '1' && $resultCode === CODE_SUCCESSFUL): ?>
-    正常に送信されました。<br>
-    <div class="line-space">
-        所属区分、または人件費項目(交通費区分含む)、単価項目を変更された場合は<br>
-        変更前に人件費に関わるメニューにて更新処理を行っている場合など、<br>
-        計算結果が異なってくる場合がありますので、<br>
-        必要に応じて「違算人件費チェック/再計算」で再計算処理を行ってください。<br>
-        <div class="line-space">
-            <div class="flexbox-center">
-                <div id="actionMoveToTbf320" class="reset-criteria-button text-button">
-                    違算人件費チェック/再計算へ
-                </div>
-            </div>
+    <div class="flexbox-center">
+        <span class="font_red" style="text-align: center">
+            正常に送信されました。
+            <br><br>
+            所属区分、または人件費項目(交通費区分含む)、単価項目を変更された場合は<br>-
+            変更前に人件費に関わるメニューにて更新処理を行っている場合など、<br>
+            計算結果が異なってくる場合がありますので、<br>
+            必要に応じて「違算人件費チェック/再計算」で再計算処理を行ってください。<br>
+        </span>
+    </div>
+    <div class="flexbox-center">
+        <div id="actionMoveToTbf320" class="clear-layer-criteria-button text-button">
+            違算人件費チェック/再計算へ
         </div>
     </div>
 <?php endif; ?>
