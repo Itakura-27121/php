@@ -38,6 +38,7 @@ use App\View\AspitFoodView;
  * @var string            $workBrcName
  * @var string            $showChoaiSaki
  * @var string            $showDenpyoType
+ * @var bool              $isTohoTradeKigyo
  * @var array             $directDeliveryList
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
@@ -428,7 +429,7 @@ use App\View\AspitFoodView;
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => true]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isTohoTradeKigyo]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -823,8 +824,9 @@ use App\View\AspitFoodView;
                             'data-required'  => ($meisaiData['伝票明細入力対象区分'] === DenpyoMeisaiInputTargetKubun::REQUIRED ? 1 : 0),
                             'data-row-index' => $key,
                         ]); ?>
-                        <span
-                            class="<?= ($meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET ? 'display-none' : ''); ?>"><?= h($meisaiData['明細備考']) ?></span>
+                        <span class="<?= ($meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET ? 'display-none' : ''); ?>">
+                            <?= h($meisaiData['明細備考']) ?>
+                        </span>
                     </td>
                 <?php else: //ダミー?>
                     <td class="cell-criteria-field remarks">
@@ -1020,6 +1022,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('updateDateTime_backup', ['val' => $headerData['更新日付']]) ?>
     <?= $this->AspitFood->hidden('uriageDateLabel', ['val' => $fixedSettingList['replaceUriageDate']]) ?>
     <?= $this->AspitFood->hidden('hiddenMotoDenpyoNumber', ['val' => $requestMode->isReturnOrDiffer() ? $requestMode->motoDenpyoNumber() : $headerData['元企業伝票番号']]) ?>
+    <?= $this->AspitFood->hidden('requireTohoAdditionalInformation', ['val' => $isChoai || $showChoaiSaki || $showDenpyoType ? 1 : 0]) ?>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
