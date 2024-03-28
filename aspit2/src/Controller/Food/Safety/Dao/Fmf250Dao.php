@@ -62,13 +62,8 @@ AND [M_仕入先].[FDB使用区分] = 1
 SHIIRE;
                 break;
             case UserType::MAKER:
-                $sql = <<<MAKER
-SELECT *
-FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
-WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode
-AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
-MAKER;
-                break;
+                //メーカーログイン時はチェック不要
+                return true;
             case UserType::HONBU:
                 $sql = <<<HONBU
 SELECT *
@@ -331,15 +326,15 @@ SQL;
         $replaceColumn = '';
         $replaceJoin = '';
         // 今後、承認段階が増加する場合は5の部分を変えて対応すること
-        for ($stageNumber = 1; $stageNumber <= 5 ; $stageNumber++) {
+        for ($stageNumber = 1; $stageNumber <= 5; $stageNumber++) {
             // [M_ユーザ].[ﾕｰｻﾞ名]が空文字の場合は表記を変更する
-            $replaceColumn .= ','. <<< PARTS
+            $replaceColumn .= ',' . <<< PARTS
 CASE
-  WHEN 承認段階_{$stageNumber}.[承認ユーザID] <> ''
+  WHEN 承認段階_$stageNumber.[承認ユーザID] <> ''
       THEN CONCAT(
-      '[', 承認段階_{$stageNumber}.[承認ユーザID], ']'
-      , 承認段階_{$stageNumber}.所属名称
-      , CASE WHEN 承認段階_{$stageNumber}.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認段階_{$stageNumber}.[ﾕｰｻﾞ名], '）') ELSE '' END
+      '[', 承認段階_$stageNumber.[承認ユーザID], ']'
+      , 承認段階_$stageNumber.所属名称
+      , CASE WHEN 承認段階_$stageNumber.[ﾕｰｻﾞ名] <> '' THEN CONCAT('（', 承認段階_$stageNumber.[ﾕｰｻﾞ名], '）') ELSE '' END
   )
   ELSE ''
   END AS [{$stageNumber}段階目]
@@ -364,9 +359,9 @@ LEFT JOIN (
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
   WHERE 担当.[承認段階] = {$stageNumber}
 ) AS 承認段階_{$stageNumber}
-ON 承認段階_{$stageNumber}.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
-AND 承認段階_{$stageNumber}.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
-AND 承認段階_{$stageNumber}.[企業CD] = [WM_FDB承認ルート].[企業CD]
+ON 承認段階_$stageNumber.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
+AND 承認段階_$stageNumber.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
+AND 承認段階_$stageNumber.[企業CD] = [WM_FDB承認ルート].[企業CD]
 PARTS;
             $replaceJoin .= ' ';
         }
