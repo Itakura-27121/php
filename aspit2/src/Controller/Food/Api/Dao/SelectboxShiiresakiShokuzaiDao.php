@@ -744,13 +744,14 @@ SQL_PARTS;
         //リベート食材
         if ($criteria['isRebate']) {
             $sql .= " AND 店舗使用食材.[食材ID] IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
-        } else if (!$criteria['isChoai']) {
+        } else {
             $sql .= " AND 店舗使用食材.[食材ID] NOT IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
         }
 
         //帳合先
         if ($criteria['isChoai']) {
-            $sql .= <<<SQL_PARTS
+            if ($criteria['isRebate']) {
+                $sql .= <<<SQL_PARTS
  AND (EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
@@ -763,6 +764,17 @@ SQL_PARTS;
   WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].[食材ID] = 店舗使用食材.[食材ID]
 ))
 SQL_PARTS;
+            } else {
+                $sql .= <<<SQL_PARTS
+ AND EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
+)
+SQL_PARTS;
+            }
             $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
             $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
         } else {
