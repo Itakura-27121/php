@@ -398,9 +398,9 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php endif; ?>
-            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
+            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示。加えて帳合モードかつ返品伝票の場合は伝票種別だけ表示 */ ?>
                 <?php
-                $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN);
+                $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN, $isChoai);
                 if ($requestMode->isModify()) {
                     switch ($headerData['伝票種別']) {
                         case DenpyoShubetsu::DIRECT_KIGYO:
@@ -418,7 +418,7 @@ use App\View\AspitFoodView;
                             break;
                     }
                 } else {
-                    $colspanDenpyoType = '1';
+                    $colspanDenpyoType = $isChoai ? '3' : '1';
                     $denpyoTypeName = '';
                 }
                 ?>
@@ -429,7 +429,7 @@ use App\View\AspitFoodView;
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isTohoTradeKigyo]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isChoai && !$isTohoTradeKigyo]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>

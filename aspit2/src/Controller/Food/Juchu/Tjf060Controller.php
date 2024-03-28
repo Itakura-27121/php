@@ -145,6 +145,10 @@ class Tjf060Controller extends BaseAspitJuchuController
                 }
                 //TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
                 $showDenpyoType = $dao->selectExistTohoTradeKigyo();
+                if ($this->isChoai() && $requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
+                    //加えて、帳合モードかつ返品伝票の場合も伝票種別を表示
+                    $showDenpyoType = true;
+                }
             }
 
             //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
