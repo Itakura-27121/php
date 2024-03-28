@@ -577,8 +577,8 @@ SQL;
      *
      * @param array $criteria   削除条件<br>
      *                          [<br>
-     *                          'tenpoCode'         => '店舗CD',<br>
-     *                          'menuCode'          => 'メニューCD',<br>
+     *                          'tenpoCode' => '店舗CD',<br>
+     *                          'menuCode'  => 'メニューCD',<br>
      *                          ]
      * @return bool 対象のメニューが存在する場合：True
      * @throws AspitDatabaseException DBエラー発生時
@@ -1092,7 +1092,7 @@ SELECT TOP 1 *
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
    AND [ﾒﾆｭｰCD]   = :menuCode
-   AND [ﾒﾆｭｰ区分]  = 0
+   AND [ﾒﾆｭｰ区分] = 0
 SQL;
 
         //プリペアドステートメント
@@ -1117,9 +1117,9 @@ SQL;
         $sql = <<<SQL
  SELECT TOP 1 *
    FROM C_日別生産計画F WITH(NOLOCK)
-    WHERE C_日別生産計画F.企業CD = :kigyoCode
-     AND C_日別生産計画F.店舗CD = :tenpoCode
-     AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
+  WHERE C_日別生産計画F.企業CD = :kigyoCode
+    AND C_日別生産計画F.店舗CD = :tenpoCode
+    AND C_日別生産計画F.ﾒﾆｭｰCD = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -1144,9 +1144,9 @@ SQL;
         $sql = <<<SQL
  SELECT TOP 1 *
    FROM C_日別生産実績F WITH(NOLOCK)
-    WHERE C_日別生産実績F.企業CD = :kigyoCode
-     AND C_日別生産実績F.店舗CD = :tenpoCode
-     AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
+  WHERE C_日別生産実績F.企業CD = :kigyoCode
+    AND C_日別生産実績F.店舗CD = :tenpoCode
+    AND C_日別生産実績F.ﾒﾆｭｰCD = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -1170,9 +1170,9 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_店舗ﾒﾆｭｰ]
-      WHERE [企業CD]     = :kigyoCode
-        AND [店舗CD]     = :tenpoCode
-        AND [ﾒﾆｭｰCD]     = :menuCode
+      WHERE [企業CD] = :kigyoCode
+        AND [店舗CD] = :tenpoCode
+        AND [ﾒﾆｭｰCD] = :menuCode
 SQL;
 
         //プリペアドステートメント
@@ -1441,7 +1441,7 @@ SQL;
             $sql = <<<SQL
 UPDATE [L_原価更新ﾛｸﾞF]
    SET [処理ｽﾃｰﾀｽ] = 999
- WHERE [処理ID] = :shoriId
+ WHERE [処理ID]    = :shoriId
    AND [処理ｽﾃｰﾀｽ] < 100
 SQL;
 
