@@ -728,9 +728,9 @@ SQL;
        ,WORK.[消費税区分]
        ,WORK.[終了日]
        ,WORK.[予約日]
+       ,'9999/99/99'
        ,NULL
-       ,NULL
-       ,NULL
+       ,''
        ,NULL
        ,NULL
        ,NULL
