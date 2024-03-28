@@ -40,6 +40,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 23.5.30  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 仕入先食材取得SQLの店舗毎単価対応 by 廣瀬
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合用、リベート用のパラメータを追加 by 廣瀬
  * @version  Rev 24.3.27  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先無しの判定に削除日の考慮を追加 by 廣瀬
+ * @version  Rev 24.3.28  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先ユーザの場合もリベート食材を取得するように修正 by 廣瀬
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -743,20 +744,24 @@ SQL_PARTS;
         //リベート食材
         if ($criteria['isRebate']) {
             $sql .= " AND 店舗使用食材.[食材ID] IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
-        } else {
+        } else if (!$criteria['isChoai']) {
             $sql .= " AND 店舗使用食材.[食材ID] NOT IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
         }
 
         //帳合先
         if ($criteria['isChoai']) {
             $sql .= <<<SQL_PARTS
- AND EXISTS
+ AND (EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
 )
+ OR EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].[食材ID] = 店舗使用食材.[食材ID]
+))
 SQL_PARTS;
             $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
             $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
