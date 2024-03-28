@@ -1723,40 +1723,22 @@ SELECT
 FROM
     (
         SELECT
-            MAX([承認依頼ID]) AS [承認依頼ID]
+            MAX([M_FDB商品情報_承認依頼].[承認依頼ID]) AS [承認依頼ID]
             , [業者CD]
             , [メーカーコード]
             , [メーカープライベートコード]
             , [共通商品コード]
-            , 0 AS [企業登録商品ﾌﾗｸﾞ]
+            , CASE WHEN MAX([承認担当利用者区分]) = 3 THEN 1 ELSE 0 END AS [企業登録商品ﾌﾗｸﾞ]
         FROM
             [M_FDB商品情報_承認依頼] WITH (NOLOCK)
-        WHERE
-            ([メーカーCD] IS NOT NULL OR [仕入先CD] IS NOT NULL)
+            INNER JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+                ON [M_FDB商品情報_承認依頼].[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
+                AND [M_FDB商品情報_承認履歴].[承認段階] = 0
         GROUP BY
-            [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
-        UNION
-        SELECT
-            MAX([承認依頼ID]) AS [承認依頼ID]
-            , [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
-            , 1 AS 企業登録商品ﾌﾗｸﾞ
-        FROM
-            [M_FDB商品情報_承認依頼] WITH (NOLOCK)
-        WHERE
-            [業者CD] > 0
-            AND [メーカーCD] IS NULL
-            AND [仕入先CD] IS NULL
-        GROUP BY
-            [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
+            [M_FDB商品情報_承認依頼].[業者CD]
+            , [M_FDB商品情報_承認依頼].[メーカーコード]
+            , [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+            , [M_FDB商品情報_承認依頼].[共通商品コード]
     ) AS TMP_承認依頼
     INNER JOIN (
         SELECT
@@ -1790,7 +1772,7 @@ REPLACE;
     AND [WM_FDB商品情報].[メーカーコード] = TMP_承認ｽﾃｰﾀｽ.[メーカーコード]
     AND [WM_FDB商品情報].[メーカープライベートコード] = TMP_承認ｽﾃｰﾀｽ.[メーカープライベートコード]
     AND [WM_FDB商品情報].[共通商品コード] = TMP_承認ｽﾃｰﾀｽ.[共通商品コード]
-    AND CASE WHEN [WM_FDB商品情報].[FDBFLG] <> 1 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
+    AND CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
 REPLACE;
             $sql = str_replace($search, $replace, $sql);
         }
