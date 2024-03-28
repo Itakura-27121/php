@@ -160,30 +160,28 @@ SQL;
 
     /**
      * 承認ルートの取得処理。
-     **
+     *
+     * @param string $approveUserId 承認ユーザID
      * @return array 承認ルートリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShoninRouteData_forShonin(): array
+    public function selectShoninRouteData_forShonin(string $approveUserId): array
     {
-
         //SQL構築
         $sql = <<<SQL
 SELECT
-[M_FDB承認ルート].[承認ルートCD] AS code
-,[M_FDB承認ルート].[承認ルート名称] AS name
-,[M_FDB承認ルート詳細].[承認ユーザID] AS userId
-FROM [M_FDB承認ルート]
-  INNER JOIN [M_FDB承認ルート詳細]
-    ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
-    AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-    AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
-WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
-  AND [M_FDB承認ルート].[利用者区分] = :workUserType
-  AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
-  AND [M_FDB承認ルート詳細].[承認段階] = 1
+ [M_FDB承認ルート].[承認ルートCD]
+,[M_FDB承認ルート].[承認ルート名称]
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ INNER JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+ ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
+ WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
+ AND [M_FDB承認ルート].[利用者区分] = :workUserType
+ AND [M_FDB承認ルート詳細].[承認ユーザID] = :approveUserId
+ AND [M_FDB承認ルート詳細].[承認段階] = 1
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
@@ -192,10 +190,9 @@ SQL;
         } else {
             $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         }
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-
-        //複数項目取得
-        return $stmt->selectArrayData();
+        $stmt->bindStrValue('approveUserId', $approveUserId);
+        //key-value取得
+        return $stmt->selectKeyValueData();
     }
 
     /**

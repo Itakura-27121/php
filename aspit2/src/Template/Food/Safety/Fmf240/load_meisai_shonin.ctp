@@ -12,7 +12,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $selectShoninRoute
+ * @var array         $shoninRouteList
  * @var PagingItem    $pagingData
  * @var int           $otherPageStatus
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
@@ -43,6 +43,9 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
+                <?php
+                $selectShoninRoute = $shoninRouteList[$row['承認依頼ID']];
+                ?>
                 <tr data-approved_request_id="<?= h($row['承認依頼ID']) ?>"
                     data-gyosha_code="<?= h($row['業者CD']) ?>"
                     data-maker_code="<?= h($row['メーカーコード']) ?>"
@@ -61,13 +64,16 @@ use App\View\AspitFoodView;
                             <?php if ($row['承認ルートCD']): ?>
                                 <?= h($row['承認ルート名']) ?>
                                 <?= $this->AspitFood->hidden('selectShoninRoute_' . $key, ['value' => $row['選択承認ルート']]); ?>
-                            <?php else: ?>
-                                <?php if ($selectShoninRoute): ?>
+                            <?php elseif ($selectShoninRoute): ?>
+                                <?php if (count($selectShoninRoute) === 1): ?>
+                                    <?= h(array_values($selectShoninRoute)[0]) ?>
+                                    <?= $this->AspitFood->hidden('selectShoninRoute_' . $key, ['value' => array_keys($selectShoninRoute)[0]]); ?>
+                                <?php else: ?>
                                     <?= $this->AspitFood->select('selectShoninRoute_' . $key, $selectShoninRoute,
                                         ['class' => 'width-full selectShoninRoute', 'multiple' => false, 'value' => $row['選択承認ルート']]) ?>
-                                <?php else: ?>
-                                    承認ルートがありません
                                 <?php endif; ?>
+                            <?php else: ?>
+                                承認ルートがありません
                             <?php endif; ?>
                         </span>
                     </td>

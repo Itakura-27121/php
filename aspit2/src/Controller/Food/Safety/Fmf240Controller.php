@@ -220,17 +220,10 @@ class Fmf240Controller extends BaseAspitSafetyController
         ];
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
-        $selectShoninRoute = [];
+        $shoninRouteList = [];
         $otherPageStatus = 0;
 
         try {
-            //承認ルートのセレクトボックス
-            $rows = $dao->selectShoninRouteData_forShonin();
-
-            foreach ($rows as $value) {
-                $selectShoninRoute[$value['code']] = $value['name'];
-            }
-
             // ページ処理
             $pagingData = new PagingItem();
             if ($requestData['createDateTime'] === '') {
@@ -258,6 +251,15 @@ class Fmf240Controller extends BaseAspitSafetyController
                 // 件数オーバー
                 $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
+                foreach ($pagingData->data as $item) {
+                    if ($item['承認ルートCD']) {
+                        // 承認ルートCDが確定している場合取得しない
+                        $shoninRouteList[$item['承認依頼ID']] = [];
+                    } else {
+                        // 承認ルートセレクトを取得
+                        $shoninRouteList[$item['承認依頼ID']] = $dao->selectShoninRouteData_forShonin($item['承認ユーザID']);
+                    }
+                }
                 $resultCode = CODE_SUCCESSFUL;
             }
 
@@ -272,7 +274,7 @@ class Fmf240Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'selectShoninRoute', 'otherPageStatus'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shoninRouteList', 'otherPageStatus'));
     }
 
     /**
