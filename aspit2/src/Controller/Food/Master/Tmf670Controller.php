@@ -108,10 +108,25 @@ class Tmf670Controller extends BaseAspitMasterController
             return;
         }
 
+        try {
+            //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
+            $fcmode = $this->getFCMode();
+            $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
+            $paidHolidayFlg = $dao->selectIsYukyuKanri($fcmode);
+            $resultMessage = '';
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
         //・画面JavaScriptの変数初期化用配列への追加
         $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tmf670', 'uploadForm');
         $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmf670', 'waitUpload');
         $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmf670', 'loadHistoryLayer');
+
+        //・画面固有View変数の初期化
+        $this->set(compact($resultMessage, 'paidHolidayFlg'));
     }
 
     /**
@@ -121,8 +136,12 @@ class Tmf670Controller extends BaseAspitMasterController
      */
     public function uploadForm()
     {
-        $dao = new Tmf670Dao($this);
         $this->logger->operation('アップロードフォーム');
+
+        //・変数初期化処理
+        $dao = new Tmf670Dao($this);
+        $paidHolidayFlg = '';
+
         //・iFrame専用の共通初期化処理を実施
         $this->initializeForIFrame();
         $fcmode = $this->getFCMode();
@@ -130,7 +149,8 @@ class Tmf670Controller extends BaseAspitMasterController
         try {
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
-            $paidHolidayFlg = $dao->selectControlPaidHolidayFlg($fcmode);
+            $paidHolidayFlg = $dao->selectIsYukyuKanri($fcmode);
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -138,7 +158,7 @@ class Tmf670Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('fcmode', 'paidHolidayFlg'));
+        $this->set(compact('fcmode', $resultMessage, 'paidHolidayFlg'));
 
     }
 
@@ -339,7 +359,7 @@ class Tmf670Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'limitCount','uploadFileName'));
+        $this->set(compact('resultCode', 'resultMessage', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'limitCount', 'uploadFileName'));
     }
 
     /**
@@ -359,16 +379,26 @@ class Tmf670Controller extends BaseAspitMasterController
         $dao = new Tmf670Dao($this);
         try {
             //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
-            $this->logger->debug('Tmf670Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
-            $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
             switch ($downloadFileFormData['sourceType']) {
-                case 'upload':
-                    $filePath = $downloadInfo['バックアップファイルパス'];
+                case 'template':
+                    $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'tmf670' . DS . self::UPLOAD_FILE_NAME_YUKYU;
                     $fileName = self::UPLOAD_FILE_NAME_YUKYU;
                     break;
+                case 'upload':
                 case 'uploadError':
-                    $filePath = $downloadInfo['エラーファイルパス'];
-                    $fileName = pathinfo($filePath, PATHINFO_BASENAME);
+                    $this->logger->debug('Tmf670Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
+                    $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
+                    switch ($downloadFileFormData['sourceType']) {
+                        case 'upload':
+                            $filePath = $downloadInfo['バックアップファイルパス'];
+                            $fileName = self::UPLOAD_FILE_NAME_YUKYU;
+                            break;
+                        case 'uploadError':
+
+                            $filePath = $downloadInfo['エラーファイルパス'];
+                            $fileName = pathinfo($filePath, PATHINFO_BASENAME);
+                            break;
+                    }
                     break;
             }
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);

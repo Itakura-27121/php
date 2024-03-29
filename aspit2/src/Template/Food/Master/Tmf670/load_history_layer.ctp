@@ -73,12 +73,22 @@ $getStatusColorClass = function (?string $shoriStatus) {
             //TODO:★テンプレート画面作成中！！！
             ?>
             <div class="criteria-tab-content" id="criteriaTabContent_template">
-                メモ
-                <thead>
-                <tr>
-                    <td class="table-cell-template-file-name">DLファイル名</td>
-                </tr>
-                </thead>
+                <table id="templateTable_loadHistoryLayer" class="detail-table">
+                    <thead>
+                    <tr>
+                        <td class="table-cell-template-file-name">DLファイル名</td>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr>
+                        <td class="table-cell-template-file-name">
+                                <span class="link-text download-file" data-source-type="template"
+                                > yukyu.csv </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
             <?php
             //★ダウンロード履歴の領域・ココマデ
@@ -86,7 +96,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
             <?php
             //★アップロード履歴の領域・ココカラ
-            //TODO:★ボタン制御等は後ほど実装予定！
             ?>
             <div class="criteria-tab-content display-none" id="criteriaTabContent_upload">
                 <div class="table-caption">直近<?= number_format($limitCount); ?>件を表示</div>
@@ -114,8 +123,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-upload-file" data-source-type="upload"
-                                            data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadFileName) ?></span>
+                                            <span class="link-text download-file" data-source-type="upload"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadFileName) ?></span>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -150,9 +159,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-error-file" data-source-type="uploadError"
+                                            <span class="link-text download-file" data-source-type="uploadError"
                                                   data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
-<!--                                            </span>-->
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -163,7 +171,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 <?php else: ?>
                     <div>
                         <div class="notice-message">
-                                 アップロード履歴はありません。
+                            アップロード履歴はありません。
                         </div>
                     </div>
                 <?php endif; ?>

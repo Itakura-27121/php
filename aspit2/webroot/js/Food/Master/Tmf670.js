@@ -82,13 +82,9 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-         * アップロード履歴レイヤイベント割り当て
-         */
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-upload-file", function () {
-        downloadFile(this);
-    });
-
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-error-file", function () {
+     * アップロード履歴レイヤイベント割り当て
+     */
+    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
         downloadFile(this);
     });
 

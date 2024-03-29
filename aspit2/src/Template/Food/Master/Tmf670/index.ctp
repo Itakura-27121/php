@@ -16,15 +16,24 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var bool          $resultMessage
+ * @var bool          $paidHolidayFlg
  * @version Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106） by 吉田
  */
 ?>
 
+<?php if ($resultMessage): ?>
+    <div class="flexbox-center message-container">
+        <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+    </div>
+<?php endif; ?>
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
-<li id="commandLoadHistoryLayer" class="text-button command-button display-none">有休情報<br>アップロード<br>履歴</li>
+<?php if ($paidHolidayFlg == 0): ?>
+    <li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
+    <li id="commandLoadHistoryLayer" class="text-button command-button display-none">有休情報<br>アップロード<br>履歴</li>
+<?php endif; ?>
 <li id="commandMoveToTmf610" class="text-button command-button">従業員<br>マスタ</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

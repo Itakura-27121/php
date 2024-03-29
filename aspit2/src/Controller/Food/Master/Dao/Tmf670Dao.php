@@ -16,7 +16,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Master\Tmf670Controller;
 
 
 /**
@@ -234,83 +233,28 @@ SQL;
     }
     //endregion
 
-
     /**
      * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
      *
-     * @return bool false:有休管理しない true：有休管理する
+     * @return bool bool false:有休管理しない true：有休管理する
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectControlPaidHolidayFlg(string $fcmode): bool
+    public function selectIsYukyuKanri(string $fcmode): bool
     {
-        if ($fcmode == FcMode::FC_SEE) {
-            $resultData = $this->selectPaidHolidayFlgFC();
-        } else {
-            $resultData = $this->selectPaidHolidayFlg();
-        }
-        return $resultData;
-    }
-
-    /**
-     * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
-     *
-     * @return bool false:[M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] = 0(管理しない)のみの場合 true：[M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] = 0(管理しない)以外がある場合
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPaidHolidayFlg(): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT 有休管理設定ﾌﾗｸﾞ
-FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
-  LEFT JOIN M_企業修正 WITH (NOLOCK)
-  ON M_企業修正.企業CD = FC判定用店舗.FCｵｰﾅｰ企業CD
-  AND M_企業修正.ＦＣ店舗設定 = 0
-  LEFT JOIN M_勤怠基本 WITH (NOLOCK)
-  ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
-WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode
-  AND 有休管理設定ﾌﾗｸﾞ > 0
-  AND NOT EXISTS (
-    SELECT *
-    FROM [M_店舗詳細] WITH (NOLOCK)
-      LEFT JOIN [M_企業修正] WITH (NOLOCK)
-        ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
-    WHERE [M_店舗詳細].[企業CD] = FC判定用店舗.[企業CD]
-      AND [M_店舗詳細].[店舗CD] = FC判定用店舗.[店舗CD]
-      AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-	    THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間] , [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] ), 111)
-        ELSE '9999/99/99'
-        END < CONVERT(VARCHAR, '2024/03/28', 111) --システム日付
-  )
-SQL;
         $aspitSession = $this->getAspitSession();
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理（FC準拠）。
-     *
-     * @return bool false:[M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] = 0(管理しない)のみの場合 true：[M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] = 0(管理しない)以外がある場合
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPaidHolidayFlgFC(): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
+        if ($fcmode == FcMode::FC_SEE) {
+            //FC準拠の場合
+            //SQL構築
+            $sql = <<<SQL
 --FCジー企業の勤怠基本マスタ
 SELECT 有休管理設定ﾌﾗｸﾞ
 FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
   LEFT JOIN M_企業修正 WITH (NOLOCK)
     ON M_企業修正.企業CD = FC判定用店舗.FCｵｰﾅｰ企業CD
-    AND M_企業修正.ＦＣ店舗設定 = 0
+    AND M_企業修正.ＦＣ店舗設定 = 1
   LEFT JOIN M_勤怠基本 WITH (NOLOCK)
     ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
-WHERE FC判定用店舗.企業CD =:kigyoCode
+WHERE FC判定用店舗.企業CD =:kigyoCode_1
   AND 有休管理設定ﾌﾗｸﾞ > 0
   AND NOT EXISTS (
     SELECT *
@@ -334,7 +278,7 @@ FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
   AND M_企業修正.ＦＣ店舗設定 = 0
   LEFT JOIN M_勤怠基本 WITH (NOLOCK)
   ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
-WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode2
+WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode_2
   AND 有休管理設定ﾌﾗｸﾞ > 0
   AND NOT EXISTS (
     SELECT *
@@ -349,11 +293,40 @@ WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode2
         END < CONVERT(VARCHAR, '2024/03/28', 111) --システム日付
   )
 SQL;
-        $aspitSession = $this->getAspitSession();
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('kigyoCode2', $aspitSession->workComCode());
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+        } else {
+            //通常企業の場合
+            //SQL構築
+            $sql = <<<SQL
+SELECT 有休管理設定ﾌﾗｸﾞ
+FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
+  LEFT JOIN M_企業修正 WITH (NOLOCK)
+  ON M_企業修正.企業CD = FC判定用店舗.FCｵｰﾅｰ企業CD
+  AND M_企業修正.ＦＣ店舗設定 = 0
+  LEFT JOIN M_勤怠基本 WITH (NOLOCK)
+  ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
+WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode
+  AND 有休管理設定ﾌﾗｸﾞ > 0
+  AND NOT EXISTS (
+    SELECT *
+    FROM [M_店舗詳細] WITH (NOLOCK)
+      LEFT JOIN [M_企業修正] WITH (NOLOCK)
+        ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+    WHERE [M_店舗詳細].[企業CD] = FC判定用店舗.[企業CD]
+      AND [M_店舗詳細].[店舗CD] = FC判定用店舗.[店舗CD]
+      AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
+	    THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間] , [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] ), 111)
+        ELSE '9999/99/99'
+        END < CONVERT(VARCHAR, '2024/03/28', 111) --システム日付
+  )
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        }
 
         //存在チェック
         return $stmt->selectExistData();
