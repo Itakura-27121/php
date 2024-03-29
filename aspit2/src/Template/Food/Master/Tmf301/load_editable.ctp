@@ -261,7 +261,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('genkaAgainCalcTaxKubun', ['1' => '税込', '2' => '税抜'], ['val' => $menuData['genkaAgainCalcTaxKubun'] ?? 1]); ?>
+                        <?= $this->AspitFood->radio('genkaAgainCalcTaxKubun', ['1' => '税込', '2' => '税抜'], ['val' => $menuData['genkaAgainCalcTaxKubun'] ?? 2]); ?>
                     </div>
                 </td>
             </tr>
