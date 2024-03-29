@@ -139,15 +139,13 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $existHacchuGroup = $dao->selectExistHacchuGroup($this->isChoai());
                 if ($this->isChoai()) {
                     $showChoaiSaki = false;
+                    //帳合モードかつ返品伝票の場合、伝票種別を表示
+                    $showDenpyoType = ($requestMode->denpyoKubun() === DenpyoKubun::HENPIN);
                 } else {
                     //帳合仕入先と取引がある場合、帳合先名表示要
                     $showChoaiSaki = $dao->selectExistChoaiShokuzai();
-                }
-                //TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
-                $showDenpyoType = $dao->selectExistTohoTradeKigyo();
-                if ($this->isChoai() && $requestMode->denpyoKubun() === DenpyoKubun::HENPIN) {
-                    //加えて、帳合モードかつ返品伝票の場合も伝票種別を表示
-                    $showDenpyoType = true;
+                    //TOHO企業と取引のある仕入先の場合のみ、伝票種別を表示
+                    $showDenpyoType = $dao->selectExistTohoTradeKigyo();
                 }
             }
 
