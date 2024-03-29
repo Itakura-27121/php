@@ -691,11 +691,13 @@ function afOnloadOnce() { // jshint ignore:line
 
     //自動ダウンロードキャンセルボタン押下時処理
     $(document).on("click", ".DLCancel-button", function () {
-        const xMergeData = [
-            {"name": "shoriId", "value": $(this).data("number")}
-        ];
-        const xData = aspit.getFormData(null, xMergeData, null)
-        as_deleteDownloadHistory(xData);
+        if (confirm("自動ダウンロードをキャンセルしてもよろしいですか？")) {
+            const xMergeData = [
+                {"name": "shoriId", "value": $(this).data("number")}
+            ];
+            const xData = aspit.getFormData(null, xMergeData, null)
+            as_deleteDownloadHistory(xData);
+        }
     });
 
     /*--------------------

@@ -93,7 +93,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             $workUserType = $this->getAspitSession()->workUserType();
 
             // 食の安心機能の使用区分チェック
-            if ($dao->selectFDBKubun() !== '1') {
+            if (!$dao->selectFDBKubun()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
@@ -511,12 +511,24 @@ class Fmf050Controller extends BaseAspitSafetyController
         $batchId = '';
         $aspitId = $aspitSession->aspitId();
         $createDateTime = '';
-        $outputKubun = '0';
+        $outputKubun = self::DOWNLOAD_MANUAL;
         $outputDateTime = '';
         //・アップロードフォーマットを使用するかのフラグ
         $downLoadPatternFlg = $requestData['downloadPatternCondition'] === '4' ? '1' : '0';
 
         try {
+
+            //・DLパターンの出力形式と出力時刻を取得する
+            if (!$downLoadPatternFlg) {
+                $patternData = $dao->selectOutputKubun($requestData['patternId']);
+                $outputKubun = $patternData['出力形式'];
+                $outputDateTime = $patternData['出力時刻'];
+            }
+            $requestData += [
+                'outputKubun'    => $outputKubun,
+                'outputDateTime' => $outputDateTime
+            ];
+
             //・トランザクション処理
             $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
@@ -527,13 +539,6 @@ class Fmf050Controller extends BaseAspitSafetyController
                 //・ダウンロードログテーブルに保存
                 return $dao->insertDownloadLogTables($createDateTime, $requestData);
             }, $dao->getConnectionNo());
-
-            // DLパターンの出力形式と出力時刻を取得する
-            if (!$downLoadPatternFlg) {
-                $patternData = $dao->selectOutputKubun($requestData['patternId']);
-                $outputKubun = $patternData['出力形式'];
-                $outputDateTime = $patternData['出力時刻'];
-            }
 
             if ($outputKubun === '0') {
                 //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID ｱｯﾌﾟﾛｰﾄﾞﾌｫｰﾏｯﾄを使用するかのﾌﾗｸﾞ

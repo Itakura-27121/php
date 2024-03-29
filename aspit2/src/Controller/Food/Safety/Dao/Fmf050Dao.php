@@ -20,6 +20,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Safety\Fmf050Controller;
 
 /**
  * 「商品データ照会」画面のDAOクラス。
@@ -72,16 +73,20 @@ WHERE [M_企業修正].[企業CD] = :kigyoCode
 SQL;
 
         switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+                break;
             case UserType::SHIIRE:
                 $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
                 $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
                 $sql = str_replace('[企業CD]', '[仕入先CD]', $sql);
                 break;
             case UserType::MAKER:
-                $sql = str_replace('[M_企業修正]', '[M_ﾒｰｶｰ]', $sql);
-                $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
-                $sql = str_replace('[企業CD]', '[ASPITﾒｰｶｰCD]', $sql);
-                break;
+                //メーカーログイン時はチェック無し
+                return '1';
+            default:
+                //サポート無し
+                throw new AspitDatabaseUnexpectedException();
         }
 
         //プリペアドステートメント
@@ -1718,40 +1723,22 @@ SELECT
 FROM
     (
         SELECT
-            MAX([承認依頼ID]) AS [承認依頼ID]
+            MAX([M_FDB商品情報_承認依頼].[承認依頼ID]) AS [承認依頼ID]
             , [業者CD]
             , [メーカーコード]
             , [メーカープライベートコード]
             , [共通商品コード]
-            , 0 AS [企業登録商品ﾌﾗｸﾞ]
+            , CASE WHEN MAX([承認担当利用者区分]) = 3 THEN 1 ELSE 0 END AS [企業登録商品ﾌﾗｸﾞ]
         FROM
             [M_FDB商品情報_承認依頼] WITH (NOLOCK)
-        WHERE
-            ([メーカーCD] IS NOT NULL OR [仕入先CD] IS NOT NULL)
+            INNER JOIN [M_FDB商品情報_承認履歴] WITH (NOLOCK)
+                ON [M_FDB商品情報_承認依頼].[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
+                AND [M_FDB商品情報_承認履歴].[承認段階] = 0
         GROUP BY
-            [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
-        UNION
-        SELECT
-            MAX([承認依頼ID]) AS [承認依頼ID]
-            , [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
-            , 1 AS 企業登録商品ﾌﾗｸﾞ
-        FROM
-            [M_FDB商品情報_承認依頼] WITH (NOLOCK)
-        WHERE
-            [業者CD] > 0
-            AND [メーカーCD] IS NULL
-            AND [仕入先CD] IS NULL
-        GROUP BY
-            [業者CD]
-            , [メーカーコード]
-            , [メーカープライベートコード]
-            , [共通商品コード]
+            [M_FDB商品情報_承認依頼].[業者CD]
+            , [M_FDB商品情報_承認依頼].[メーカーコード]
+            , [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+            , [M_FDB商品情報_承認依頼].[共通商品コード]
     ) AS TMP_承認依頼
     INNER JOIN (
         SELECT
@@ -1785,7 +1772,7 @@ REPLACE;
     AND [WM_FDB商品情報].[メーカーコード] = TMP_承認ｽﾃｰﾀｽ.[メーカーコード]
     AND [WM_FDB商品情報].[メーカープライベートコード] = TMP_承認ｽﾃｰﾀｽ.[メーカープライベートコード]
     AND [WM_FDB商品情報].[共通商品コード] = TMP_承認ｽﾃｰﾀｽ.[共通商品コード]
-    AND CASE WHEN [WM_FDB商品情報].[FDBFLG] <> 1 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
+    AND CASE WHEN [WM_FDB商品情報].[FDBFLG] = 0 AND [WM_FDB商品情報].[企業登録ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END = TMP_承認ｽﾃｰﾀｽ.[企業登録商品ﾌﾗｸﾞ]
 REPLACE;
             $sql = str_replace($search, $replace, $sql);
         }
@@ -2224,6 +2211,11 @@ SQL;
 
         //--ダウンロードパターン名称
         $criteriaList[] = ['name' => 'ダウンロードパターン名称', 'value' => $requestData['patternName']];
+
+        //--自動DL出力時刻
+        if ($requestData['outputKubun'] === Fmf050Controller::DOWNLOAD_AUTO) {
+            $criteriaList[] = ['name' => '自動DL出力時刻', 'value' => $requestData['outputDateTime']];
+        }
 
         //--食材情報部の検索条件
         if ($workUserType !== UserType::MAKER) {
