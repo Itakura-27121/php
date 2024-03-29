@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
  * @var int           $limitCount
+ * @var string        $uploadFileName
  * @version  Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106）新規作成 by 吉田
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -113,9 +114,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text downloadFileName"><?= h($uploadLog['ファイル名']) ?>
-                                                <?= $this->AspitFood->hidden('', ['class' => 'shoriIdForDownload', 'val' => $uploadLog['処理ID']]); ?>
-                                            </span>
+                                            <span class="link-text download-upload-file" data-source-type="upload"
+                                            data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadFileName) ?></span>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -150,9 +150,9 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text downloadErrFileName"><?= $this->AspitFood->fileIcon(); ?>
-                                                <?= $this->AspitFood->hidden('', ['class' => 'shoriIdForErrDownload', 'val' => $uploadLog['処理ID']]); ?>
-                                            </span>
+                                            <span class="link-text download-error-file" data-source-type="uploadError"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+<!--                                            </span>-->
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -163,9 +163,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 <?php else: ?>
                     <div>
                         <div class="notice-message">
-                            <span class="font_red">
                                  アップロード履歴はありません。
-                            </span>
                         </div>
                     </div>
                 <?php endif; ?>

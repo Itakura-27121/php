@@ -184,13 +184,14 @@
     color: red;
 }
 
-.layertitle_size{
+#commandTemplateLoadHistoryLayer,
+#commandLoadHistoryLayer {
     font-size: 11px;
 }
 /*endregion*/
 
 /* region [upload_file.ctp] */
-.font_red {
+#jugyoinUploadResult {
     color: red;
     font-weight: bold;
 }
