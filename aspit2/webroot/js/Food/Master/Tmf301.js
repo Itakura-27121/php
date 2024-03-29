@@ -1219,7 +1219,14 @@ function afValidate_loadConfirm() {
     const $genkaNew = $("#genkaNew");
     const $genkaRateNew = $("#genkaRateNew");
     if (!$menuNameNew.prop("disabled")) {
-        if ($reserveDateNew_Y.val() !== "" || $menuNameNew.val() !== "" || $hacchuLeadTimeNew.val() !== "" || $baikaNew.val() !== "" || $genkaNew.val() !== "" || $genkaRateNew.val() !== "") {
+        if ($reserveDateNew_Y.val() !== "" ||
+            $menuNameNew.val() !== "" ||
+            $hacchuLeadTimeNew.val() !== "" ||
+            $baikaNew.val() !== "" ||
+            ($genkaNew.val() !== "" &&
+                $genkaNew.val() !== "0") ||
+            ($genkaRateNew.val() !== "" &&
+                $genkaRateNew.val() !== "0")) {
             // 予約日：入力されている場合、正しい日付・大小チェック
             if ($reserveDateNew_Y.val() !== "") {
                 aspit.modifyZenkakuToHankaku($reserveDateNew_Y);

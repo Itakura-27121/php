@@ -161,7 +161,7 @@ class Tmf301Dao extends BaseAspitFoodDao
         $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "1" ? "標準税率" : "軽減税率";
         $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "1" ? "標準税率" : "軽減税率";
 
-        if (is_null($menuData['reserveDateNew']) ||
+        if (empty($menuData['reserveDateNew']) ||
             $requestData['nextMode'] == 'showCopy') {
             // 新情報が設定されていない場合、または複写登録する場合、空文字で上書きする
             $menuData['menuNameNew'] = '';
@@ -785,11 +785,7 @@ SQL;
         } else {
             $stmt->bindIntValue('menuBumonNew', $inputData['menuBumonNew']);
         }
-        if ($inputData['menuNameNew'] == '') {
-            $stmt->getPDOStatement()->bindValue('menuNameNew', null, PDO::PARAM_NULL);
-        } else {
-            $stmt->bindStrValue('menuNameNew', $inputData['menuNameNew']);
-        }
+        $stmt->bindStrValue('menuNameNew', $inputData['menuNameNew']);
         if ($inputData['baikaNew'] == '') {
             $stmt->getPDOStatement()->bindValue('baikaNew', null, PDO::PARAM_NULL);
         } else {
