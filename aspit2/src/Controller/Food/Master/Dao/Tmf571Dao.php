@@ -767,11 +767,7 @@ SQL;
         } else {
             $stmt->bindIntValue('menuBumonNew', $inputData['menuBumonNew']);
         }
-        if ($inputData['menuNameNew'] == '') {
-            $stmt->getPDOStatement()->bindValue('menuNameNew', null, PDO::PARAM_NULL);
-        } else {
-            $stmt->bindStrValue('menuNameNew', $inputData['menuNameNew']);
-        }
+        $stmt->bindStrValue('menuNameNew', $inputData['menuNameNew']);
         if ($inputData['baikaNew'] == '') {
             $stmt->getPDOStatement()->bindValue('baikaNew', null, PDO::PARAM_NULL);
         } else {
