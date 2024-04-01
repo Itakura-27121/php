@@ -108,8 +108,8 @@ SQL;
                 $stmt->bindStrValue(":contactCode" . ($index + 1), $contactCode);
             }
         } elseif ($codeMethodForwardMatch) {
-            $contactCode = "%" . $requestData['contactCodeFrom'];
-            $stmt->bindStrValue('contactCodeFrom', "%" . $contactCode);
+            $contactCode = $requestData['contactCodeFrom'] . "%";
+            $stmt->bindStrValue('contactCodeFrom', $contactCode);
         } elseif ($codeMethodRange) {
             $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
             $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
@@ -202,8 +202,8 @@ SQL;
                 $stmt->bindStrValue(":contactCode" . ($index + 1), $contactCode);
             }
         } elseif ($codeMethodForwardMatch) {
-            $contactCode = "%" . $requestData['contactCodeFrom'];
-            $stmt->bindStrValue('contactCodeFrom', "%" . $contactCode);
+            $contactCode = $requestData['contactCodeFrom'] . "%";
+            $stmt->bindStrValue('contactCodeFrom', $contactCode);
         } elseif ($codeMethodRange) {
             $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
             $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
