@@ -445,11 +445,11 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     </td>
                 </tr>
             <?php endif; ?>
-            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示 */ ?>
+            <?php if ($showDenpyoType): /* TOHO企業と取引のある仕入先の場合のみ、伝票種別と直送先名を表示。加えて帳合モードかつ返品伝票の場合は伝票種別だけ表示 */ ?>
                 <tr id="denpyoTypeRow">
                     <td class="criteria-cell-label">伝票種別</td>
                     <?php
-                    $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN);
+                    $denpyoTypeList = DenpyoShubetsu::getListForRadio($requestMode->denpyoKubun() === DenpyoKubun::HENPIN, $isChoai);
                     if ($requestMode->isModify()) {
                         switch ($headerData['伝票種別']) {
                             case DenpyoShubetsu::DIRECT_KIGYO:
@@ -467,7 +467,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                                 break;
                         }
                     } else {
-                        $colspanDenpyoType = '3';
+                        $colspanDenpyoType = $isChoai ? '5' : '3';
                         $denpyoTypeName = '';
                     }
                     ?>
@@ -476,7 +476,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <?= h($denpyoTypeName) ?>
                             <?= $this->AspitFood->hidden('denpyoType', ['val' => $headerData['伝票種別']]); ?>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isTohoTradeKigyo]); ?>
+                            <?= $this->AspitFood->radio('denpyoType', $denpyoTypeList, ['val' => $headerData['伝票種別'], 'disabled' => !$isChoai && !$isTohoTradeKigyo]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($colspanDenpyoType === '3'): ?>
@@ -1039,6 +1039,13 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= ($meisaiData['実施日'] > '' ? date_create($meisaiData['実施日'])->format('m/d') : ''); ?>
                         <?= $this->AspitFood->hidden($fieldPrefix, ['val' => $meisaiData['実施日']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <div class="conduct-date-calender <?= ($meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? '' : 'display-none'); ?>"
+                             data-field-prefix="<?= h($fieldPrefix); ?>">
+                            <span
+                                id="<?= h($fieldPrefix) ?>_MD"><?= ($meisaiData['実施日'] > '' ? date_create($meisaiData['実施日'])->format('m/d') : ''); ?></span>
+                            <?= $this->AspitFood->hiddenNengappi($fieldPrefix, $meisaiData['実施日']); ?>
+                        </div>
                     <?php else: ?>
                         <?php /* 実施日カレンダー　ラベルのMM/DD形式 */
                         $conductDate = date_create('today')->format(DateTimeUtility::DATE);
@@ -1053,6 +1060,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= h($meisaiData['提供時間名称']); ?>
                         <?= $this->AspitFood->hidden('provideTime_' . $xIdx, ['val' => $meisaiData['提供時間CD']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <?= $this->AspitFood->select('provideTime_' . $xIdx, $variableSettingList['provideTimeList'], ['class' => $meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? 'width-full' : 'width-full display-none', 'val' => $meisaiData['提供時間CD']]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->select('provideTime_' . $xIdx, $variableSettingList['provideTimeList'], ['class' => 'width-full display-none']); ?>
                     <?php endif; ?>
@@ -1061,6 +1070,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= h($meisaiData['食種名']); ?>
                         <?= $this->AspitFood->hidden('foodTypeName_' . $xIdx, ['val' => $meisaiData['食種名']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <?= $this->AspitFood->text('foodTypeName_' . $xIdx, 30, ['class' => $meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? 'width-full' : 'width-full display-none', 'val' => $meisaiData['食種名']]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->text('foodTypeName_' . $xIdx, 30, ['class' => 'width-full display-none']); ?>
                     <?php endif; ?>
@@ -1069,6 +1080,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                     <?php if ($requestMode->isModify()): ?>
                         <?= h($meisaiData['料理名']); ?>
                         <?= $this->AspitFood->hidden('cookingName_' . $xIdx, ['val' => $meisaiData['料理名']]); ?>
+                    <?php elseif ($requestMode->meisaiKeepFlag()): ?>
+                        <?= $this->AspitFood->text('cookingName_' . $xIdx, 60, ['class' => $meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? 'width-full' : 'width-full display-none', 'val' => $meisaiData['料理名']]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->text('cookingName_' . $xIdx, 60, ['class' => 'width-full display-none']); ?>
                     <?php endif; ?>
@@ -1287,6 +1300,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 <input type="hidden" name="juchuShiiresakiCode" value="0">
 <input type="hidden" name="juchuEigyoshoCode" value="-1">
 <input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
+<input type="hidden" name="choaiSakiCode" value="<?= h($requestMode->choaiSakiCode()); ?>">
+<input type="hidden" name="meisaiKeepFlag" value="<?= h($requestMode->meisaiKeepFlag()); ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 <?php /*▼▼▼ Tmfk20ポップアップ画面用フォーム ▼▼▼*/ ?>

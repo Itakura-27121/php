@@ -261,7 +261,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, INITIAL_GYOTAI_CODE, false, []);
     //メニュー部門セレクト用（現情報）
     const menuBumonOldCriteriaFactory = function () {
-        const xMenuBumonOld = $("#menuBumonOld").val();
+        const xMenuBumonOld = $("#menuBumonOldValue").val();
         const xGyotaiCode = $("#gyotaiCode").val();
         return {
             "gyotaiTenpoKubun": 1,
@@ -272,7 +272,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_menuBumonOld = aspit.createSelectboxDeferred("menuBumon", "#menuBumonOld", "code", "name", menuBumonOldCriteriaFactory, "", "0", []);
     //メニュー部門セレクト用（新情報）
     const menuBumonNewCriteriaFactory = function () {
-        const xMenuBumonNew = $("#menuBumonNew").val();
+        const xMenuBumonNew = $("#menuBumonNewValue").val();
         const xGyotaiCode = $("#gyotaiCode").val();
         return {
             "gyotaiTenpoKubun": 1,
@@ -1151,6 +1151,9 @@ function asOnClick_loadConfirm() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadConfirm() {
+    // システム日付の180日後
+    const dateAfter180Days = new Date();
+    dateAfter180Days.setDate(dateAfter180Days.getDate() + 180);
     //現情報
     // メニューコード：半角英数＋一部記号・14桁・必須
     const $menuCode = $("#menuCode");
@@ -1186,6 +1189,12 @@ function afValidate_loadConfirm() {
         if (!aspit.validateDateByPrefix("reserveDateOld", "予約日", true)) {
             return false;
         }
+    }
+    const reserveDateOld = new Date(aspit.getDateByPrefix("reserveDateOld"));
+    if (reserveDateOld > dateAfter180Days) {
+        alert("予約日はシステム日付から１８０日の間で設定して下さい");
+        aspit.setFocus($reserveDateOld_Y);
+        return false;
     }
     // メニュー名称：50桁・必須
     const $menuNameOld = $("#menuNameOld");
@@ -1243,11 +1252,32 @@ function afValidate_loadConfirm() {
     const $genkaNew = $("#genkaNew");
     const $genkaRateNew = $("#genkaRateNew");
     if (!$menuNameNew.prop("disabled")) {
-        if ($reserveDateNew_Y.val() !== "" || $menuNameNew.val() !== "" || $hacchuLeadTimeNew.val() !== "" || $baikaNew.val() !== "" || $genkaNew.val() !== "" || $genkaRateNew.val() !== "") {
-            // 予約日：入力されている場合、正しい日付
+        if ($reserveDateNew_Y.val() !== "" ||
+            $menuNameNew.val() !== "" ||
+            $hacchuLeadTimeNew.val() !== "" ||
+            $baikaNew.val() !== "" ||
+            ($genkaNew.val() !== "" &&
+                $genkaNew.val() !== "0") ||
+            ($genkaRateNew.val() !== "" &&
+                $genkaRateNew.val() !== "0")) {
+            // 予約日：入力されている場合、正しい日付・大小チェック
             if ($reserveDateNew_Y.val() !== "") {
                 aspit.modifyZenkakuToHankaku($reserveDateNew_Y);
                 if (!aspit.validateDateByPrefix("reserveDateNew", "予約日", true)) {
+                    return false;
+                }
+                if (!aspit.validateCompareDateByPrefix("reserveDateOld", "reserveDateNew", "予約日")) {
+                    return false;
+                }
+                const reserveDateNew = new Date(aspit.getDateByPrefix("reserveDateNew"));
+                if (reserveDateOld >= reserveDateNew) {
+                    alert("新メニューの予約日は現メニューｰの予約日より後に設定して下さい");
+                    aspit.setFocus($reserveDateNew_Y);
+                    return false;
+                }
+                if (reserveDateNew > dateAfter180Days) {
+                    alert("予約日はシステム日付から１８０日の間で設定して下さい");
+                    aspit.setFocus($reserveDateNew_Y);
                     return false;
                 }
             }
@@ -1386,6 +1416,10 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(resultMessage);
             $("#criteriaAreaLoadConfirm").addClass("display-none");
             break;
+        case CODE_DELETE_FAILED:
+            asShowMainMessage(resultMessage);
+            $("#commandDelete").addClass("display-none");
+            break;
         default: //CODE_SQL_TIMEOUT,CODE_NO_RECORD,CODE_DB_ERROR
             asShowMainMessage(resultMessage);
             //データエリアをクリア・メッセージを非表示
@@ -1456,13 +1490,14 @@ function as_update(vData) {
                     switch (nextMode) {
                         case "update":
                             asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                            $("#registerStepsUpdateComplete").addClass("setting-step-current");
                             break;
                         case "insert":
                             asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                            $("#registerStepsInsertComplete").addClass("setting-step-current");
                             break;
                     }
                     $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
-                    $("#registerStepsComplete").addClass("setting-step-current");
                     //結果画面に更新したメニューの情報を表示する
                     //（業態名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
                     $("#gyotaiNameResultTable").text(json.gyotaiName);

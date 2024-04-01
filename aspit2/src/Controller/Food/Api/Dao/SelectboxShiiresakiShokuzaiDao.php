@@ -39,6 +39,8 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
  * @version  Rev 23.5.30  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 仕入先食材取得SQLの店舗毎単価対応 by 廣瀬
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合用、リベート用のパラメータを追加 by 廣瀬
+ * @version  Rev 24.3.27  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先無しの判定に削除日の考慮を追加 by 廣瀬
+ * @version  Rev 24.3.28  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先ユーザの場合もリベート食材を取得するように修正 by 廣瀬
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -376,7 +378,7 @@ SELECT 店舗使用食材.[企業食材CD]
       ,店舗使用食材.[単価単位]
       ,(SELECT [単位名称] FROM [M_単位] WITH(NOLOCK) WHERE [M_単位].[単位CD] = 店舗使用食材.[単価単位]) AS 単価単位名称
       ,店舗使用食材.[消費税区分]
-      ,CASE WHEN ISNULL(店舗使用食材.[新消費税区分開始日], '9999/99/99') > :nouhinDate_1
+      ,CASE WHEN ISNULL(店舗使用食材.[新消費税区分開始日], '9999/99/99') > :nouhinDate_01
             THEN 店舗使用食材.[消費税区分]
             ELSE 店舗使用食材.[新消費税区分]
        END AS 消費税区分_新旧判断用
@@ -493,22 +495,22 @@ SELECT 店舗使用食材.[企業食材CD]
       ,店舗使用食材.[VM単価の使用判断]
       ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
        AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_211 AND :nouhinDate_perTenpo_212 <= 店舗使用食材.[適用終了日_店舗毎]
-            THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :nouhinDate_8
+            THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :nouhinDate_08
                       THEN 店舗使用食材.[店舗旧売価_店舗毎]
                       ELSE 店舗使用食材.[店舗新売価_店舗毎]
                  END
-            ELSE CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_2
+            ELSE CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_02
                       THEN 店舗使用食材.[元店舗旧売価]
                       ELSE 店舗使用食材.[元店舗新売価]
                  END
        END AS 店舗売価_本部単価連動用
       ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
        AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_221 AND :nouhinDate_perTenpo_222 <= 店舗使用食材.[適用終了日_店舗毎]
-            THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :nouhinDate_9
+            THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :nouhinDate_09
                       THEN 店舗使用食材.[店舗旧単価適用区分_店舗毎]
                       ELSE 店舗使用食材.[店舗新単価適用区分_店舗毎]
                  END
-            ELSE CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_3
+            ELSE CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_03
                       THEN 店舗使用食材.[店舗旧単価適用区分]
                       ELSE 店舗使用食材.[店舗新単価適用区分]
                  END
@@ -521,7 +523,7 @@ SELECT 店舗使用食材.[企業食材CD]
       ,[M_科目].[科目名称]
       ,帳合先.[帳合先CD]
       ,帳合先.[帳合先名称]
-  FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 開始日, '' AS 終了日, 0 AS FC区分, '' AS 企業食材名称, 0 AS 大分類CD, 0 AS 食材ID, 0 AS 仕入先CD, 0 AS 配送部門CD, '' AS 業者食材CD, '' AS 業者食材名称, '' AS 規格, '' AS 取扱終了日, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 発注入数, 0 AS 発注単位, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 単価単位, 0 AS 消費税区分, 0 AS 新消費税区分, '' AS 新消費税区分開始日, 0 AS 消費税率区分, 0 AS 諸口区分, 0 AS 相場品区分, 0 AS 伝票明細入力対象区分, 0 AS 本部売価, 0 AS 店舗売価, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断) AS 店舗使用食材
+  FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 開始日, '' AS 終了日, 0 AS FC区分, '' AS 企業食材名称, 0 AS 大分類CD, 0 AS 食材ID, 0 AS 仕入先CD, 0 AS 配送部門CD, '' AS 業者食材CD, '' AS 業者食材名称, '' AS 規格, '' AS 取扱終了日, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 発注入数, 0 AS 発注単位, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 単価単位, 0 AS 消費税区分, 0 AS 新消費税区分, '' AS 新消費税区分開始日, 0 AS 消費税率区分, 0 AS 諸口区分, 0 AS 相場品区分, 0 AS 伝票明細入力対象区分, 0 AS 本部売価, 0 AS 店舗売価, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, 0 AS 店舗毎単価使用区分, '' AS 適用開始日_店舗毎, '' AS 適用終了日_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 業者本部旧売価_店舗毎, 0 AS 業者本部新売価_店舗毎, 0 AS 前回本部旧売価_店舗毎, 0 AS 前回本部新売価_店舗毎, 0 AS 業者前回本部旧売価_店舗毎, 0 AS 業者前回本部新売価_店舗毎, 0 AS 店舗旧単価適用区分_店舗毎, 0 AS 店舗新単価適用区分_店舗毎, 0 AS 業者店舗旧単価適用区分_店舗毎, 0 AS 業者店舗新単価適用区分_店舗毎, 0 AS 業者店舗旧売価_店舗毎, 0 AS 業者店舗新売価_店舗毎, 0 AS 前回店舗旧売価_店舗毎, 0 AS 前回店舗新売価_店舗毎, 0 AS 業者前回店舗旧売価_店舗毎, 0 AS 業者前回店舗新売価_店舗毎, '' AS 新単価開始日_店舗毎, 0 AS 店舗旧売価_店舗毎, 0 AS 店舗新売価_店舗毎, 0 AS 本部売価_店舗毎, 0 AS 店舗売価_店舗毎) AS 店舗使用食材
   LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
     ON [M_企業仕入先].[企業CD] = 店舗使用食材.企業CD
    AND [M_企業仕入先].[仕入先CD] = 店舗使用食材.仕入先CD
@@ -535,15 +537,16 @@ SELECT 店舗使用食材.[企業食材CD]
   LEFT JOIN [M_科目] WITH(NOLOCK)
     ON [M_科目].[企業CD] = 店舗使用食材.[企業CD]
    AND [M_科目].[科目CD] = [M_大分類].[科目CD]
-  LEFT JOIN (SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称) AS 帳合先
+  LEFT JOIN (SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称, '' AS 削除日_受注仕入先) AS 帳合先
     ON 帳合先.[食材ID] = 店舗使用食材.[食材ID]
    AND 帳合先.[店舗CD] = 店舗使用食材.[店舗CD]
+   AND 帳合先.[削除日_受注仕入先] > :nouhinDate_11
   CROSS JOIN (SELECT :nouhinDate_10 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD]     = :kigyoCode
    AND 店舗使用食材.[店舗CD]     = :tenpoCode
    AND 店舗使用食材.[仕入先CD]   = :shiiresakiCode
-   AND 店舗使用食材.[開始日]     <= :nouhinDate_4
-   AND 店舗使用食材.[終了日]     >  :nouhinDate_5
+   AND 店舗使用食材.[開始日]     <= :nouhinDate_04
+   AND 店舗使用食材.[終了日]     >  :nouhinDate_05
    AND 店舗使用食材.[配送部門CD] = 0
    AND EXISTS
        (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
@@ -556,14 +559,15 @@ SQL;
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
         $parameterInfoList->addIntValue('tenpoCode', $criteria['tenpoCode']);
         $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-        $parameterInfoList->addStrValue('nouhinDate_1', $criteria['nouhinDate']);
-        $parameterInfoList->addStrValue('nouhinDate_2', $criteria['nouhinDate']);
-        $parameterInfoList->addStrValue('nouhinDate_3', $criteria['nouhinDate']);
-        $parameterInfoList->addStrValue('nouhinDate_4', $criteria['nouhinDate']);
-        $parameterInfoList->addStrValue('nouhinDate_5', $criteria['nouhinDate']);
-        $parameterInfoList->addStrValue('nouhinDate_8', $criteria['nouhinDate']);
-        $parameterInfoList->addStrValue('nouhinDate_9', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_01', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_02', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_03', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_04', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_05', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_08', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_09', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_10', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_11', $criteria['nouhinDate']);
 
         // 店舗毎単価適用期間の判定用パラメータのバインド（FromTo2件 * 22項目）
         for ($i = 1; $i <= 22; $i++) {
@@ -572,7 +576,7 @@ SQL;
             $parameterInfoList->addStrValue('nouhinDate_perTenpo_' . $header . '2', $criteria['nouhinDate']);
         }
 
-        $search = "SELECT 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 開始日, '' AS 終了日, 0 AS FC区分, '' AS 企業食材名称, 0 AS 大分類CD, 0 AS 食材ID, 0 AS 仕入先CD, 0 AS 配送部門CD, '' AS 業者食材CD, '' AS 業者食材名称, '' AS 規格, '' AS 取扱終了日, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 発注入数, 0 AS 発注単位, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 単価単位, 0 AS 消費税区分, 0 AS 新消費税区分, '' AS 新消費税区分開始日, 0 AS 消費税率区分, 0 AS 諸口区分, 0 AS 相場品区分, 0 AS 伝票明細入力対象区分, 0 AS 本部売価, 0 AS 店舗売価, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断";
+        $search = "SELECT 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 開始日, '' AS 終了日, 0 AS FC区分, '' AS 企業食材名称, 0 AS 大分類CD, 0 AS 食材ID, 0 AS 仕入先CD, 0 AS 配送部門CD, '' AS 業者食材CD, '' AS 業者食材名称, '' AS 規格, '' AS 取扱終了日, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 発注入数, 0 AS 発注単位, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 単価単位, 0 AS 消費税区分, 0 AS 新消費税区分, '' AS 新消費税区分開始日, 0 AS 消費税率区分, 0 AS 諸口区分, 0 AS 相場品区分, 0 AS 伝票明細入力対象区分, 0 AS 本部売価, 0 AS 店舗売価, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, 0 AS 店舗毎単価使用区分, '' AS 適用開始日_店舗毎, '' AS 適用終了日_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 業者本部旧売価_店舗毎, 0 AS 業者本部新売価_店舗毎, 0 AS 前回本部旧売価_店舗毎, 0 AS 前回本部新売価_店舗毎, 0 AS 業者前回本部旧売価_店舗毎, 0 AS 業者前回本部新売価_店舗毎, 0 AS 店舗旧単価適用区分_店舗毎, 0 AS 店舗新単価適用区分_店舗毎, 0 AS 業者店舗旧単価適用区分_店舗毎, 0 AS 業者店舗新単価適用区分_店舗毎, 0 AS 業者店舗旧売価_店舗毎, 0 AS 業者店舗新売価_店舗毎, 0 AS 前回店舗旧売価_店舗毎, 0 AS 前回店舗新売価_店舗毎, 0 AS 業者前回店舗旧売価_店舗毎, 0 AS 業者前回店舗新売価_店舗毎, '' AS 新単価開始日_店舗毎, 0 AS 店舗旧売価_店舗毎, 0 AS 店舗新売価_店舗毎, 0 AS 本部売価_店舗毎, 0 AS 店舗売価_店舗毎";
         $option = [
             'kigyo'                => true,
             'shiiresaki'           => true,
@@ -590,12 +594,13 @@ SQL;
 
         //帳合先CD、帳合先名称の取得
         if ($criteria['isChoai'] || $criteria['showChoaiSaki']) {
-            $search = "SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称";
+            $search = "SELECT 0 AS 食材ID, 0 AS 店舗CD, 0 AS 帳合先CD, '' AS 帳合先名称, '' AS 削除日_受注仕入先";
             $replace = <<<SQL_PARTS
  SELECT [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID]
       , [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD]
       , [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD]
       , [M_仕入先].[仕入先略称] AS 帳合先名称
+      , [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先]
  FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
  LEFT JOIN [M_仕入先]
  ON [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = [M_仕入先].[仕入先CD]
@@ -671,20 +676,20 @@ SQL_PARTS;
         switch ($criteria['searchShiiresakiShokuzai_useFilter']) {
             case EnableFilter::ALL:
                 //全て（取扱中、および取扱終了の食材なので、取扱開始前の食材は含まない）
-                $sql .= " AND ISNULL(店舗使用食材.[取扱開始日], '0000/00/00') <= :nouhinDate_6";
-                $parameterInfoList->addStrValue('nouhinDate_6', $criteria['nouhinDate']);
+                $sql .= " AND ISNULL(店舗使用食材.[取扱開始日], '0000/00/00') <= :nouhinDate_06";
+                $parameterInfoList->addStrValue('nouhinDate_06', $criteria['nouhinDate']);
                 break;
             case EnableFilter::ENABLE:
                 //取扱中
-                $sql .= " AND ISNULL(店舗使用食材.[取扱開始日], '0000/00/00') <= :nouhinDate_6";
-                $sql .= " AND ISNULL(店舗使用食材.[取扱終了日], '9999/99/99') >= :nouhinDate_7";
-                $parameterInfoList->addStrValue('nouhinDate_6', $criteria['nouhinDate']);
-                $parameterInfoList->addStrValue('nouhinDate_7', $criteria['nouhinDate']);
+                $sql .= " AND ISNULL(店舗使用食材.[取扱開始日], '0000/00/00') <= :nouhinDate_06";
+                $sql .= " AND ISNULL(店舗使用食材.[取扱終了日], '9999/99/99') >= :nouhinDate_07";
+                $parameterInfoList->addStrValue('nouhinDate_06', $criteria['nouhinDate']);
+                $parameterInfoList->addStrValue('nouhinDate_07', $criteria['nouhinDate']);
                 break;
             case EnableFilter::DISABLE:
                 //取扱終了
-                $sql .= " AND ISNULL(店舗使用食材.[取扱終了日], '9999/99/99') < :nouhinDate_6";
-                $parameterInfoList->addStrValue('nouhinDate_6', $criteria['nouhinDate']);
+                $sql .= " AND ISNULL(店舗使用食材.[取扱終了日], '9999/99/99') < :nouhinDate_06";
+                $parameterInfoList->addStrValue('nouhinDate_06', $criteria['nouhinDate']);
                 break;
         }
         //配送パターン
@@ -745,7 +750,22 @@ SQL_PARTS;
 
         //帳合先
         if ($criteria['isChoai']) {
-            $sql .= <<<SQL_PARTS
+            if ($criteria['isRebate']) {
+                $sql .= <<<SQL_PARTS
+ AND (EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
+  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
+)
+ OR EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].[食材ID] = 店舗使用食材.[食材ID]
+))
+SQL_PARTS;
+            } else {
+                $sql .= <<<SQL_PARTS
  AND EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
@@ -754,6 +774,7 @@ SQL_PARTS;
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
 )
 SQL_PARTS;
+            }
             $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
             $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
         } else {

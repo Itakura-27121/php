@@ -103,6 +103,8 @@
  * @property {Object} juchuEigyoshoCode
  * @property {Object} denpyoType
  * @property {Object} directDelivery
+ * @property {Object} choaiSakiCode
+ * @property {Object} meisaiKeepFlag
  *
  * 〇tmfk20ポップアップ用フォームの要素定義
  * @typedef {Object} openTmfk20Form
@@ -200,7 +202,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionGotoTjf060_ModifyDenpyo":
                 //修正を行う
-                gotoTjf060_afterUpdated(1);
+                gotoTjf060_afterUpdated(1, 0);
                 break;
             case "actionPreviewPdf":
                 //納品明細書を出力する
@@ -208,11 +210,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionGotoTjf060_UriageDenpyoContinue":
                 //続けて新規伝票登録を行う
-                gotoTjf060_afterUpdated(0);
+                gotoTjf060_afterUpdated(0, 0);
                 break;
             case "actionGotoTjf060_UriageMeisaiContinue":
                 //明細を保持して新規伝票登録を行う
-                gotoTjf060_afterUpdated(0);
+                gotoTjf060_afterUpdated(0, 1);
                 break;
             case "actionGoBack":
                 //一覧に戻る
@@ -2099,7 +2101,11 @@ function asShowCriteria(vSettingList, vObj) {
         $("#juchuEigyoshoName").text(vSettingList["juchuEigyoshoName"]);
     }
     //伝票種別の活性制御
-    $("#denpyoTypeRow input[name=denpyoType]").prop("disabled", !vSettingList["isTohoTradeKigyo"]);
+    if (isChoai) {
+        $("#denpyoTypeRow input[name=denpyoType]").prop("disabled", false);
+    } else {
+        $("#denpyoTypeRow input[name=denpyoType]").prop("disabled", !vSettingList["isTohoTradeKigyo"]);
+    }
     //直送先名のリスト更新
     const $directDeliveryList = $("#directDeliveryList");
     $directDeliveryList.empty().append("<option value=''></option>");
@@ -3881,11 +3887,13 @@ function gotoTjf060(vDenpyoKubun) {
  * 更新後の遷移ボタン押下時処理
  *
  * @param {number} vIsModify 訂正モードの場合true
+ * @param {number} vMeisaiKeepFlag 「明細を保持して新規伝票登録を行う」の場合true
  */
-function gotoTjf060_afterUpdated(vIsModify) {
+function gotoTjf060_afterUpdated(vIsModify, vMeisaiKeepFlag) {
     gotoTjf060Form.reset();
     if (!vIsModify) {
         //続けて新規伝票登録を行う
+        //明細を保持して新規伝票登録を行う
         //・納品日、売上日、ピッキング日、使用日、仕入先、企業名、店舗名、部門名、科目名、配送パターン
         // 営業所名、受注仕入先名、受注営業所名、伝票種別、直送先名
         gotoTjf060Form.nouhinDate.value = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
@@ -3913,7 +3921,14 @@ function gotoTjf060_afterUpdated(vIsModify) {
                 }
             }
         }
-        gotoTjf060Form.denpyoNumber.value = "0";
+        if (!vMeisaiKeepFlag) {
+            //続けて新規伝票登録を行う
+            gotoTjf060Form.denpyoNumber.value = "0";
+        } else if (showChoaiSaki) {
+            //明細を保持して新規伝票登録を行うかつ帳合先の設定がある
+            //帳合先
+            gotoTjf060Form.choaiSakiCode.value = $("#choaiSakiCode").val();
+        }
         gotoTjf060Form.paymentKubun.value = $("#paymentKubun").val();
         gotoTjf060Form.oldTaxRateFlag.value = $("#oldTaxRateFlag").prop("checked") ? "1" : "0";
     } else {
@@ -3948,6 +3963,7 @@ function gotoTjf060_afterUpdated(vIsModify) {
         }
     }
     gotoTjf060Form.isModify.value = vIsModify;
+    gotoTjf060Form.meisaiKeepFlag.value = vMeisaiKeepFlag;
     gotoTjf060Form.submit();
 }
 

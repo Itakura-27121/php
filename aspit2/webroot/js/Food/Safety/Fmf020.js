@@ -2250,8 +2250,10 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    //全てのエラークラスを削除
-    $("td").removeClass("fdb-cell-error");
+    if (xIsAll) {
+        //全てのエラークラスを削除
+        $("td").removeClass("fdb-cell-error");
+    }
 
     //・FDB項目を１つずつチェック
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {

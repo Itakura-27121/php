@@ -228,6 +228,7 @@ function afOnloadOnce() { // jshint ignore:line
     //ファイル形式変更時
     $(document).on("change", "input[name='fileType']", function () {
         asOnChange_fileType();
+        asControl_itemName();
     });
     //出力形式変更時
     $(document).on("change", "input[name='outputType']", function () {
@@ -549,7 +550,7 @@ function asChangeFilter() {
 
     //項目配列の作成
     let xShohinFilterList = [];
-    $("input[name=shohinFilter]:checked").each(function(){
+    $("input[name=shohinFilter]:checked").each(function () {
         xShohinFilterList.push(".addRow" + "." + $(this).val());
     });
 
@@ -558,7 +559,7 @@ function asChangeFilter() {
     let xGroupFilterList = [];
     //4つのグループごとに処理する
     $.each(xCategoryList, function (index, xCategory) {
-        $(xCategory + " :checked").each(function(){
+        $(xCategory + " :checked").each(function () {
             xGroupFilterList.push("." + $(this).attr("class").replace(" ", "."));
         });
     });
@@ -1289,12 +1290,12 @@ function afValidate_privateSearch() {
     //メーカープライベートコード
     if (!aspit.isValidStringCode($makerPrivateCodeFrom.val())) {
         alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "メーカープライベートコードFROM"));
-        aspit.setFocus($obj);
+        aspit.setFocus($makerPrivateCodeFrom);
         return false;
     }
     if (!aspit.isValidStringCode($makerPrivateCodeTo.val())) {
         alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "メーカープライベートコードTO"));
-        aspit.setFocus($obj);
+        aspit.setFocus($makerPrivateCodeTo);
         return false;
     }
     if (!aspit.validateCompareNumeric($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
@@ -1325,12 +1326,12 @@ function afValidate_privateSearch() {
     //企業食材コード
     if (!aspit.isValidStringCode($kigyoShokuzaiCodeFrom.val())) {
         alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "企業食材コードFROM"));
-        aspit.setFocus($obj);
+        aspit.setFocus($kigyoShokuzaiCodeFrom);
         return false;
     }
     if (!aspit.isValidStringCode($kigyoShokuzaiCodeTo.val())) {
         alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "企業食材コードTO"));
-        aspit.setFocus($obj);
+        aspit.setFocus($kigyoShokuzaiCodeTo);
         return false;
     }
     if (!aspit.validateCompareNumeric($kigyoShokuzaiCodeFrom, $kigyoShokuzaiCodeTo, "企業食材コード")) {
@@ -2224,21 +2225,35 @@ function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
  * ファイル形式変更時
  */
 function asOnChange_fileType() {
-
     let fileType = $("input[name='fileType']:checked").val();
     let $target = $(".fileTypeStr");
     let $check = $("input[name='itemName']");
     switch (fileType) {
         case "0":
             $target.text("CSV");
-            $check.prop("checked", true).prop("disabled", false);
+            $check.prop("disabled", false);
             break;
         case "1":
             $target.text("DAT");
-            $check.prop("checked", false).prop("disabled", true);
+            $check.prop("disabled", true);
             break;
     }
+}
 
+/**
+ * 「項目名を出力する」チェック制御処理
+ */
+function asControl_itemName() {
+    let fileType = $("input[name='fileType']:checked").val();
+    let $check = $("input[name='itemName']");
+    switch (fileType) {
+        case "0":
+            $check.prop("checked", true);
+            break;
+        case "1":
+            $check.prop("checked", false);
+            break;
+    }
 }
 
 /**

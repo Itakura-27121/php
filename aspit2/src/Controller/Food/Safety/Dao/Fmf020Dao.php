@@ -18,6 +18,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -153,6 +154,7 @@ SQL;
      *
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      */
     public function selectExistFdbUseKubun(): bool
     {
@@ -176,16 +178,11 @@ SELECT *
 SQL;
                 break;
             case UserType::MAKER:
-                $sql = <<<SQL
-SELECT *
- FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
- WHERE [ASPITﾒｰｶｰCD] = :workComCode
- AND [FDB使用区分] = 1
-SQL;
-                break;
+                //メーカーログイン時はチェック不要
+                return true;
             default:
-                //想定外
-                throw new AspitDatabaseUnexpectedException();
+                //サポート無し
+                throw new AspitUnexpectedException();
         }
 
         //プリペアドステートメント
@@ -2778,7 +2775,7 @@ SELECT
 ,CASE WHEN [仕入先CD] = :workComCode_2 OR EXISTS(
   SELECT *
   FROM [M_FDBﾒｰｶｰ登録商品_IN] AS 公開設定 WITH(NOLOCK)
-  WHERE [指定業者CD] = [仕入先リスト].[仕入先CD]
+  WHERE [指定業者CD] = 仕入先リスト.[仕入先CD]
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
   AND [メーカーコード] = :makerCode
   AND [メーカープライベートコード] = :makerPrivateCode
@@ -2829,16 +2826,15 @@ PARTS;
                 $sql = str_replace($search, $replace, $sql);
                 break;
             default:
-                if ($makerInfo['関連ﾕｰｻﾞID']) {
-                    //・関連ﾕｰｻﾞ有りの場合、[M_ユーザ]で絞り込み
+                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
+                    //メーカー判定時、[M_ユーザ]で絞り込み
                     $search = <<<PARTS
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
 PARTS;
                     $replace = <<<PARTS
   AND EXISTS(
-   SELECT *
-   FROM [M_ユーザ] WITH(NOLOCK)
-   WHERE [企業CD] = [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD]
+   SELECT * FROM [M_ユーザ] WITH(NOLOCK)
+   WHERE [企業CD] = 公開設定.[ASPITﾒｰｶｰCD]
    AND [ﾕｰｻﾞID] = :userId
    AND [利用者区分] = :workUserType
   )
@@ -2863,7 +2859,7 @@ PARTS;
                 $stmt->bindIntValue('approvedRequestId', $criteria['approvedRequestId']);
                 break;
             default:
-                if ($makerInfo['関連ﾕｰｻﾞID']) {
+                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
                     $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID']);
                     $stmt->bindIntValue('workUserType', UserType::MAKER);
                 } else {

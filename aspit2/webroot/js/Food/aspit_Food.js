@@ -653,9 +653,12 @@ if (typeof (window.Aspit) === "undefined") {
                 aspit.log("vLayerLevelが不正です＝[" + vLayerLevel + "]", "closeLayer");
                 return;
         }
-        $xLayerContainer.empty();
-        $xLayerWrapper.hide();
-        $xLayerBackground.hide().removeAttr("style");
+        //1ミリ秒後にレイヤを非表示にする
+        window.setTimeout(() => {
+            $xLayerContainer.empty();
+            $xLayerWrapper.hide();
+            $xLayerBackground.hide().removeAttr("style");
+        }, 1);
     };
     /**
      * レイヤの垂直位置調整処理（※内部処理）。
