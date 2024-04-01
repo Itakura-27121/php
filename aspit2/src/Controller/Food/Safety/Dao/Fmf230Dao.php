@@ -70,7 +70,7 @@ SQL;
         //前方一致
         $codeMethodForwardMatch = ($requestData['contactCodeMethod'] === CodeMethod::FORWARD_MATCH) && ($requestData['contactCodeFrom'] !== "");
         //範囲指定
-        $codeMethodRange = ($requestData['contactCodeMethod'] === CodeMethod::RANGE) && ($requestData['contactCodeFrom'] !== "");
+        $codeMethodRange = ($requestData['contactCodeMethod'] === CodeMethod::RANGE);
 
         // $torihikisakiCodeが0の場合に条件を削除
         if ($requestData['torihikisakiCode'] === "0") $sql = str_replace('AND [取引先CD] = :torihikisakiCode', '', $sql);
@@ -89,7 +89,14 @@ SQL;
         } elseif ($codeMethodForwardMatch) {
             $sql .= " AND [連絡先CD] Like :contactCodeFrom";
         } elseif ($codeMethodRange) {
-            $sql .= " AND [連絡先CD] BETWEEN :contactCodeFrom AND :contactCodeTo";
+            if ($this->notEmpty($requestData['contactCodeFrom'])) {
+                //範囲指定かつ連絡先コードFROM入力時
+                $sql .= ' AND [連絡先CD] >= :contactCodeFrom';
+            }
+            if ($this->notEmpty($requestData['contactCodeTo'])) {
+                //範囲指定かつ連絡先コードTO入力時
+                $sql .= ' AND [連絡先CD] <= :contactCodeTo';
+            }
         }
 
         // 担当者名の条件を変更
@@ -111,8 +118,14 @@ SQL;
             $contactCode = $requestData['contactCodeFrom'] . "%";
             $stmt->bindStrValue('contactCodeFrom', $contactCode);
         } elseif ($codeMethodRange) {
-            $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
-            $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
+            if ($this->notEmpty($requestData['contactCodeFrom'])) {
+                //範囲指定かつ連絡先コードFROM入力時
+                $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
+            }
+            if ($this->notEmpty($requestData['contactCodeTo'])) {
+                //範囲指定かつ連絡先コードTO入力時
+                $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
+            }
         }
 
         if ($requestData['tantoshaName'] !== "") {
@@ -179,7 +192,16 @@ SQL;
         } elseif ($codeMethodForwardMatch) {
             $sql = str_replace('AND [連絡先CD] = :contactCodeFrom', "AND [連絡先CD] Like :contactCodeFrom", $sql);
         } elseif ($codeMethodRange) {
-            $sql = str_replace('AND [連絡先CD] = :contactCodeFrom', "AND [連絡先CD] BETWEEN :contactCodeFrom AND :contactCodeTo", $sql);
+            $parts = '';
+            if ($this->notEmpty($requestData['contactCodeFrom'])) {
+                //範囲指定かつ連絡先コードFROM入力時
+                $parts .= ' AND [連絡先CD] >= :contactCodeFrom';
+            }
+            if ($this->notEmpty($requestData['contactCodeTo'])) {
+                //範囲指定かつ連絡先コードTO入力時
+                $parts .= ' AND [連絡先CD] <= :contactCodeTo';
+            }
+            $sql = str_replace('AND [連絡先CD] = :contactCodeFrom', $parts, $sql);
         } else {
             $sql = str_replace('AND [連絡先CD] = :contactCodeFrom', '', $sql);
         }
@@ -205,8 +227,14 @@ SQL;
             $contactCode = $requestData['contactCodeFrom'] . "%";
             $stmt->bindStrValue('contactCodeFrom', $contactCode);
         } elseif ($codeMethodRange) {
-            $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
-            $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
+            if ($this->notEmpty($requestData['contactCodeFrom'])) {
+                //範囲指定かつ連絡先コードFROM入力時
+                $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
+            }
+            if ($this->notEmpty($requestData['contactCodeTo'])) {
+                //範囲指定かつ連絡先コードTO入力時
+                $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
+            }
         }
 
         if ($requestData['tantoshaName'] !== "") {
