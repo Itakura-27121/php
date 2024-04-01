@@ -149,7 +149,7 @@ WITH NumberedRows AS (
  ,[連絡先CD]
  ,[担当者名]
  ,[担当者メールアドレス]
- ,[M_仕入先].[仕入先名称] AS [取引先名称]
+ ,[M_仕入先].[仕入先略称] AS [取引先名称]
  ,ROW_NUMBER() OVER (ORDER BY [取引先CD],[連絡先CD]) AS [行番号]
  FROM [M_取引先連絡先] WITH(NOLOCK)
  JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]
@@ -164,7 +164,7 @@ WITH NumberedRows AS (
 SQL;
         // 仕入先ログオン時、ﾒｰｶｰ名取得に変更
         if ($aspitSession->workUserType() === "2") {
-            $sql = str_replace(',[M_仕入先].[仕入先名称] AS [取引先名称]', ',[M_ﾒｰｶｰ].[ﾒｰｶｰ名称] AS [取引先名称]', $sql);
+            $sql = str_replace(',[M_仕入先].[仕入先略称] AS [取引先名称]', ',[M_ﾒｰｶｰ].[ﾒｰｶｰ略称] AS [取引先名称]', $sql);
             $sql = str_replace('JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]', 'JOIN [M_ﾒｰｶｰ] ON [M_取引先連絡先].[取引先CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]', $sql);
         }
 
