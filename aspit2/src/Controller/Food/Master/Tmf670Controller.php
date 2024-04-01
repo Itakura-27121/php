@@ -154,9 +154,7 @@ class Tmf670Controller extends BaseAspitMasterController
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR));
-            return;
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
         }
 
         //・画面固有View変数の初期化
