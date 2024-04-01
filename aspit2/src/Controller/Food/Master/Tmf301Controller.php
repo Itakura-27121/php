@@ -36,7 +36,7 @@ class Tmf301Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.1.31';
+    const REVISION = '24.3.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** M_メニュー登録済みエラー */
