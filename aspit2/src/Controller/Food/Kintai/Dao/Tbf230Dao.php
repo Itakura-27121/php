@@ -442,17 +442,30 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO L_タイムレコーダー打刻管理
+MERGE INTO L_タイムレコーダー打刻管理 USING
+(select
+  :kigyoCode AS 企業CD
+, :employeeCode AS 社員CD
+, :selectDateTime AS 処理開始日時
+, 0 AS 処理済みフラグ
+) AS TMP
+ON TMP.企業CD = L_タイムレコーダー打刻管理.企業CD
+AND TMP.社員CD = L_タイムレコーダー打刻管理.社員CD
+AND TMP.処理開始日時 = L_タイムレコーダー打刻管理.処理開始日時
+AND TMP.処理済みフラグ = L_タイムレコーダー打刻管理.処理済みフラグ
+WHEN NOT MATCHED THEN
+INSERT
 ( 企業CD
 , 社員CD
 , 処理開始日時
 , 処理済みフラグ
-) VALUES (
-  :kigyoCode
-, :employeeCode
-, :selectDateTime
-, 0
 )
+VALUES (
+TMP.企業CD
+,TMP.社員CD
+,TMP.処理開始日時
+, 0
+);
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
