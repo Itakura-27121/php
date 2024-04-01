@@ -116,8 +116,9 @@ class Tmf670Controller extends BaseAspitMasterController
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR));
+            return;
         }
 
         //・画面JavaScriptの変数初期化用配列への追加
@@ -126,7 +127,7 @@ class Tmf670Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmf670', 'loadHistoryLayer');
 
         //・画面固有View変数の初期化
-        $this->set(compact($resultMessage, 'paidHolidayFlg'));
+        $this->set(compact('resultMessage', 'paidHolidayFlg'));
     }
 
     /**
@@ -153,12 +154,13 @@ class Tmf670Controller extends BaseAspitMasterController
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR));
+            return;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('fcmode', $resultMessage, 'paidHolidayFlg'));
+        $this->set(compact('fcmode', 'resultMessage', 'paidHolidayFlg'));
 
     }
 

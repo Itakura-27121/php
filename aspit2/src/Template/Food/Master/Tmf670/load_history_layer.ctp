@@ -42,7 +42,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
 <div id="layerContainer_loadHistoryLayer">
     <div class="flexbox-space-between">
-        <div class="title-main">履歴レイヤのサンプル（loadHistoryLayer）</div>
+        <div class="title-main">有休情報アップロードテンプレート/アップロード履歴</div>
         <div>
             <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -69,8 +69,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
         <div id="detailArea_loadHistoryLayer">
             <?php
-            //★ダウンロード履歴の領域・ココカラ
-            //TODO:★テンプレート画面作成中！！！
+            //★テンプレートの領域・ココカラ
             ?>
             <div class="criteria-tab-content" id="criteriaTabContent_template">
                 <table id="templateTable_loadHistoryLayer" class="detail-table">
@@ -91,7 +90,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 </table>
             </div>
             <?php
-            //★ダウンロード履歴の領域・ココマデ
+            //★テンプレートの領域・ココマデ
             ?>
 
             <?php
