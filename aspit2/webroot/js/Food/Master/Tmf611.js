@@ -73,6 +73,7 @@
  * @version Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
  * @version Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
+ * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
  */
 
 //DateObj
@@ -1477,6 +1478,9 @@ function asOnClickCommandCopy() {
     $("#password").text("未設定");
     $("#timeRecorderPW").hide();
     $("#lblTimeRecorderPW").hide();
+
+    //勤怠承認設定を店舗ユーザによる承認不可にする
+    $("#kintaiSyoninSettei").text("店舗ユーザによる承認不可");
 }
 
 /**
