@@ -39,7 +39,6 @@ use App\View\AspitFoodView;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
- * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
  */
 ?>
 
@@ -403,9 +402,9 @@ use App\View\AspitFoodView;
                 <?php if ($isTenpo): ?>
                     <?php /*店舗ユーザでログオンの場合*/ ?>
                     <?php if (h($shainData['勤怠承認設定']) === '1'): ?>
-                        <label id="kintaiSyoninSettei">店舗ユーザによる承認を許可</label>
+                        <label>店舗ユーザによる承認を許可</label>
                     <?php else: ?>
-                        <label id="kintaiSyoninSettei">店舗ユーザによる承認不可</label>
+                        <label>店舗ユーザによる承認不可</label>
                     <?php endif; ?>
                 <?php else: ?>
                     <?= $this->AspitFood->radio("kintaiShinseiApproval", ['1' => '店舗ユーザによる承認を許可', '0' => '店舗ユーザによる承認不可'], ['val' => h($shainData['勤怠承認設定'])]); ?>
