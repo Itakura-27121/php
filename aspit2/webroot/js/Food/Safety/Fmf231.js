@@ -522,7 +522,6 @@ function as_insertRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            //fmf230の検索実行
             if (json.resultCode === CODE_SUCCESSFUL) {
                 // 登録失敗時は入力状況を保持したいため、成功時のみ実行。
                 $("#commandInsertRecords").addClass("display-none");
