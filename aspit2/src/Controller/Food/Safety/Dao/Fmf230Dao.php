@@ -63,8 +63,7 @@ SELECT
 SQL;
         //連絡先コード検索の条件式
         //値指定
-        $codeMethodValue = ($requestData['contactCodeFrom'] !== "") && (($requestData['contactCodeMethod'] === CodeMethod::VALUE) ||
-                ($requestData['contactCodeMethod'] === CodeMethod::RANGE && $requestData['contactCodeTo'] === ""));
+        $codeMethodValue = ($requestData['contactCodeFrom'] !== "") && (($requestData['contactCodeMethod'] === CodeMethod::VALUE));
         //複数指定
         $codeMethodMultiple = ($requestData['contactCodeMethod'] === CodeMethod::MULTIPLE) && ($requestData['contactCodeList'] !== "");
         //前方一致
