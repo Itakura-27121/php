@@ -51,12 +51,11 @@ use Cake\Http\Response;
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  * @version  Rev 24.1.30  V2A9-276 有休管理新機能の追加（s-1106） by 吉村
- * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.3.27';
+    const REVISION = '23.10.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
