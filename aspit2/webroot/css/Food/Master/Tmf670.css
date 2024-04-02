@@ -138,6 +138,11 @@
     width: 100px;
 }
 
+/* テンプレートテーブル */
+#templateTable_loadHistoryLayer > tbody td.table-cell-template-file-name {
+    text-align: left;
+}
+
 /* アップロードテーブル */
 #uploadTable_loadHistoryLayer > tbody td {
     text-align: center;
@@ -184,14 +189,9 @@
     color: red;
 }
 
-.layertitle_size{
+#commandTemplateLoadHistoryLayer,
+#commandLoadHistoryLayer {
     font-size: 11px;
 }
-/*endregion*/
 
-/* region [upload_file.ctp] */
-.font_red {
-    color: red;
-    font-weight: bold;
-}
 /*endregion*/
