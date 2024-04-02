@@ -138,7 +138,7 @@ class Tjf050Dao extends JuchuDao
         $settingList['existAllEigyoshoControlFlg'] = !$isChoai && ($settingList['isAllEigyoshoControlable'] || $settingList['existHacchuGroup']);
 
         //伝票種別使用可否の取得
-        $settingList['existDenpyoShubetsu'] = $isChoai || $this->selectExistHacchuNoDesignation();
+        $settingList['existDenpyoShubetsu'] = $this->selectExistHacchuNoDesignation();
 
         //帳合仕入先フラグの取得
         $settingList['isChoai'] = $isChoai;
