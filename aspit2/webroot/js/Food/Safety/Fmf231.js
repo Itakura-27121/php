@@ -486,7 +486,7 @@ function afValidate_insertRecord() {
     let $phoneNumber = $("#phoneNumber");
     $phoneNumber.val(aspit.zenkakuToHankaku($phoneNumber.val()));
     //電話番号：英数字と一部の記号チェック
-    if (!aspit.validateStringCode($phoneNumber, "電話番号", 12)) {
+    if (!aspit.validateStringCode($phoneNumber, "電話番号", 13)) {
         return false;
     }
     //担当者メールアドレス必須チェック
