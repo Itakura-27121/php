@@ -22,6 +22,7 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @version  Rev 21.12.9 【保守対応】 No.311 タイムレコーダー B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 キー違反対応(help-7219) by tamura
  * @version  Rev 22.11.8 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
+ * @version  Rev 24.4.2   V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262）L_タイムレコーダー打刻管理 キー違反対応 by 横尾
  */
 class Tbf230Dao extends TimeRecorderDao
 {
@@ -447,12 +448,10 @@ MERGE INTO L_タイムレコーダー打刻管理 USING
   :kigyoCode AS 企業CD
 , :employeeCode AS 社員CD
 , :selectDateTime AS 処理開始日時
-, 0 AS 処理済みフラグ
 ) AS TMP
 ON TMP.企業CD = L_タイムレコーダー打刻管理.企業CD
 AND TMP.社員CD = L_タイムレコーダー打刻管理.社員CD
 AND TMP.処理開始日時 = L_タイムレコーダー打刻管理.処理開始日時
-AND TMP.処理済みフラグ = L_タイムレコーダー打刻管理.処理済みフラグ
 WHEN NOT MATCHED THEN
 INSERT
 ( 企業CD
