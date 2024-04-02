@@ -428,7 +428,7 @@ SQL;
             //帳合仕入先の場合（速度改善のため）
             $sql .= <<<PARTS
 FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
-LEFT JOIN [S_売上伝票HF]
+LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
   ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
 PARTS;
@@ -436,7 +436,7 @@ PARTS;
             //帳合仕入先でない場合
             $sql .= <<<PARTS
 FROM [S_売上伝票HF] WITH(NOLOCK)
-LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
+LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
   ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
   AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
 PARTS;
@@ -494,7 +494,7 @@ LEFT JOIN (
 ) AS [売上伝票ｻﾌﾞMF]
   ON [S_売上伝票HF].[企業CD] = [売上伝票ｻﾌﾞMF].[企業CD]
   AND [S_売上伝票HF].[企業伝票番号] = [売上伝票ｻﾌﾞMF].[企業伝票番号]
-LEFT JOIN [M_仕入先]
+LEFT JOIN [M_仕入先] WITH(NOLOCK)
   ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = [M_仕入先].[仕入先CD]
 PARTS;
 
