@@ -293,7 +293,9 @@ SQL;
         $const_denpyoShubetsuRebate = DenpyoShubetsu::REBATE;
 
         //SQL構築
-        $sql = <<<SQL
+        //INSERT~SELECT句
+        $sql = /** @lang text */
+            <<<SQL
 INSERT INTO [WTJ_出荷確定一覧]
 (
   [作成日時]
@@ -419,7 +421,28 @@ SELECT TOP (1000)
        ELSE ''
   END AS [伝票種別]
 , [S_売上伝票HF].[仕入先営業所CD] AS [受注営業所CD]
+SQL;
+
+        //FROM句
+        if ($criteria['isChoai']) {
+            //帳合仕入先の場合（速度改善のため）
+            $sql .= <<<PARTS
+FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+LEFT JOIN [S_売上伝票HF]
+  ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+  AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+PARTS;
+        } else {
+            //帳合仕入先でない場合
+            $sql .= <<<PARTS
 FROM [S_売上伝票HF] WITH(NOLOCK)
+LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
+  ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+  AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+PARTS;
+        }
+        //共通部分
+        $sql .= <<<PARTS
 LEFT JOIN [M_企業] WITH(NOLOCK)
   ON [S_売上伝票HF].[企業CD] = [M_企業].[企業CD]
 LEFT JOIN [M_店舗] WITH(NOLOCK)
@@ -471,13 +494,10 @@ LEFT JOIN (
 ) AS [売上伝票ｻﾌﾞMF]
   ON [S_売上伝票HF].[企業CD] = [売上伝票ｻﾌﾞMF].[企業CD]
   AND [S_売上伝票HF].[企業伝票番号] = [売上伝票ｻﾌﾞMF].[企業伝票番号]
-LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
-  ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
-  AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
 LEFT JOIN [M_仕入先]
   ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = [M_仕入先].[仕入先CD]
+PARTS;
 
-SQL;
         //検索結果の最大件数
         $search = 'SELECT TOP (1000)';
         if ($criteria['masterTankaDifference'] !== ExistsFilter::ALL) {
