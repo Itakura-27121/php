@@ -147,6 +147,7 @@ SQL;
                 $menuData = $this->getMenuDataByRequestData($requestData);
         }
 
+        // 原価を小数点0桁または2桁に修正
         $decDigit = $menuData['menuGenkaDecimalFlg'] == 0 ? 0 : 2;
         $menuData['genkaOld'] = round($menuData['genkaOld'], $decDigit);
         // 原価率を小数点2桁に修正
