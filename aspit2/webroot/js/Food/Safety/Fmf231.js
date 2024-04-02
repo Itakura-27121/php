@@ -512,8 +512,6 @@ function as_insertRecord(vData) {
     console.log(vData);
     //処理待ち画像表示
     aspit.openLoadingWait();
-    $("#commandInsertRecords").addClass("display-none");
-    $("#dataForm").empty().hide();
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
@@ -524,10 +522,13 @@ function as_insertRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            //fmf230の検索実行
-            var fmf230Window = window.opener;
-            fmf230Window.$("#actionSearch").trigger("click");
-
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 登録失敗時は入力状況を保持したいため、成功時のみ実行。
+                $("#commandInsertRecords").addClass("display-none");
+                $("#dataForm").empty().hide();
+                const fmf230Window = window.opener;
+                fmf230Window.$("#actionSearch").trigger("click");
+            }
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
