@@ -1043,8 +1043,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                         <div class="conduct-date-calender <?= ($meisaiData['追加済行ﾌﾗｸﾞ'] === '1' ? '' : 'display-none'); ?>"
                              data-field-prefix="<?= h($fieldPrefix); ?>">
                             <span
-                                id="<?= h($fieldPrefix) ?>_MD"><?= ($meisaiData['実施日'] > '' ? date_create($meisaiData['実施日'])->format('m/d') : ''); ?></span>
-                            <?= $this->AspitFood->hiddenNengappi($fieldPrefix, $meisaiData['実施日']); ?>
+                                id="<?= h($fieldPrefix) ?>_MD"><?= (($meisaiData['実施日'] ?: '') > '' ? date_create($meisaiData['実施日'])->format('m/d') : ''); ?></span>
+                            <?= $this->AspitFood->hiddenNengappi($fieldPrefix, $meisaiData['実施日'] ?: ''); ?>
                         </div>
                     <?php else: ?>
                         <?php /* 実施日カレンダー　ラベルのMM/DD形式 */
