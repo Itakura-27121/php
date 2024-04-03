@@ -1,9 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global pageMoveToTmf610Form: false */
-/*global pageMoveToTmf611Form: false */
 /*global pageMoveToTbf320Form: false */
-/*global pageMoveToTbf321Form: false */
 /*global URL_UPLOAD_FORM: false */
 /*global URL_WAIT_UPLOAD: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
@@ -52,11 +50,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandMoveToTmf610":
                 //従業員マスタ（コマンドリスト）
-                if (FC_MODE === 1) {
-                    pageMoveToTmf611Form.submit();
-                } else {
-                    pageMoveToTmf610Form.submit();
-                }
+                pageMoveToTmf610Form.submit();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -271,11 +265,7 @@ function asInitialize_iFrame() {
                     $actionMoveToTbf320.on("click", () => {
                         aspit.log("違算人件費チェック/再計算へボタン押下");
                         $actionMoveToTbf320.prop("disabled", true);
-                        if (FC_MODE === 1) {
-                            pageMoveToTbf321Form.submit();
-                        } else {
-                            pageMoveToTbf320Form.submit();
-                        }
+                        pageMoveToTbf320Form.submit();
                         window.setTimeout(() => {
                             $actionMoveToTbf320.prop("disabled", false);
                         }, 100);
@@ -363,7 +353,7 @@ function afValidate_uploadForm($iFrameContents) {
     const dataType = $iFrameContents.find("input[name=dataType]:checked").val() - 0;
     switch (dataType) {
         case 1:
-            var index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
+            const index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
             if (index === -1) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_JUGYOIN + "」のみ設定可能です。");
                 $uploadFile.focus();
@@ -371,7 +361,7 @@ function afValidate_uploadForm($iFrameContents) {
             }
             break;
         case 2:
-            var index2 = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_YUKYU);
+            const index2 = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_YUKYU);
             if (index2 === -1) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_YUKYU + "」のみ設定可能です。");
                 $uploadFile.focus();

@@ -110,9 +110,8 @@ class Tmf670Controller extends BaseAspitMasterController
 
         try {
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
-            $fcmode = $this->getFCMode();
             $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
-            $paidHolidayFlg = $dao->selectIsYukyuKanri($fcmode);
+            $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
@@ -150,7 +149,7 @@ class Tmf670Controller extends BaseAspitMasterController
         try {
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
-            $paidHolidayFlg = $dao->selectIsYukyuKanri($fcmode);
+            $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
@@ -331,6 +330,7 @@ class Tmf670Controller extends BaseAspitMasterController
         //・変数初期化処理
         $dao = new Tmf670Dao($this);
         $uploadLogList = [];
+        $uploadFileName = '';
         $limitCount = Tmf670Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
@@ -377,6 +377,9 @@ class Tmf670Controller extends BaseAspitMasterController
         //・変数初期化処理
         $downloadFileFormData = $this->request->getData();
         $dao = new Tmf670Dao($this);
+        $filePath = '';
+        $fileName = '';
+
         try {
             //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
             switch ($downloadFileFormData['sourceType']) {
@@ -394,7 +397,6 @@ class Tmf670Controller extends BaseAspitMasterController
                             $fileName = self::UPLOAD_FILE_NAME_YUKYU;
                             break;
                         case 'uploadError':
-
                             $filePath = $downloadInfo['エラーファイルパス'];
                             $fileName = pathinfo($filePath, PATHINFO_BASENAME);
                             break;

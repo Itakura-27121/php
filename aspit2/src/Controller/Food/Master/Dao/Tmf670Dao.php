@@ -139,11 +139,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
-        $stmt->bindIntValue('userType', $this->getAspitSession()->logonUserType());
+        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('userType', $aspitSession->logonUserType());
         $stmt->bindStrValue('uploadFilePath', $uploadFilePath);
         if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
             $stmt->bindIntValue('uploadHistoryDisplayKubun', '2');
@@ -236,98 +236,46 @@ SQL;
     /**
      * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
      *
-     * @return bool bool false:有休管理しない true：有休管理する
+     * @param string $baseDate 閉店基点日
+     * @param string $tenpoKubun 店舗区分（9:全て）
+     * @return bool bool true：有休管理する false:有休管理しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectIsYukyuKanri(string $fcmode): bool
+    public function selectIsYukyuKanri(string $baseDate, string $tenpoKubun): bool
     {
-        $aspitSession = $this->getAspitSession();
-        if ($fcmode == FcMode::FC_SEE) {
-            //FC準拠の場合
-            //SQL構築
-            $sql = <<<SQL
---FCジー企業の勤怠基本マスタ
-SELECT 有休管理設定ﾌﾗｸﾞ
-FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
-  LEFT JOIN M_企業修正 WITH (NOLOCK)
-    ON M_企業修正.企業CD = FC判定用店舗.FCｵｰﾅｰ企業CD
-    AND M_企業修正.ＦＣ店舗設定 = 1
-  LEFT JOIN M_勤怠基本 WITH (NOLOCK)
-    ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
-WHERE FC判定用店舗.企業CD =:kigyoCode_1
-  AND 有休管理設定ﾌﾗｸﾞ > 0
-  AND NOT EXISTS (
-    SELECT *
-    FROM [M_店舗詳細] WITH (NOLOCK)
-      LEFT JOIN [M_企業修正] WITH (NOLOCK)
-        ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
-    WHERE [M_店舗詳細].[企業CD] = FC判定用店舗.[企業CD]
-      AND [M_店舗詳細].[店舗CD] = FC判定用店舗.[店舗CD]
-      AND CASE
-        WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-          THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
-        ELSE '9999/99/99'
-        END < CONVERT(VARCHAR, '2024/03/28', 111) --システム日付
-  )
-UNION
---FCジー準拠でない場合のFCザー企業の勤怠基本マスタ
-SELECT 有休管理設定ﾌﾗｸﾞ
-FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
-  LEFT JOIN M_企業修正 WITH (NOLOCK)
-  ON M_企業修正.企業CD = FC判定用店舗.FCｵｰﾅｰ企業CD
-  AND M_企業修正.ＦＣ店舗設定 = 0
-  LEFT JOIN M_勤怠基本 WITH (NOLOCK)
-  ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
-WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode_2
-  AND 有休管理設定ﾌﾗｸﾞ > 0
-  AND NOT EXISTS (
-    SELECT *
-    FROM [M_店舗詳細] WITH (NOLOCK)
-      LEFT JOIN [M_企業修正] WITH (NOLOCK)
-        ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
-    WHERE [M_店舗詳細].[企業CD] = FC判定用店舗.[企業CD]
-      AND [M_店舗詳細].[店舗CD] = FC判定用店舗.[店舗CD]
-      AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-	    THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間] , [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] ), 111)
-        ELSE '9999/99/99'
-        END < CONVERT(VARCHAR, '2024/03/28', 111) --システム日付
-  )
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+ WHERE EXISTS
+       (SELECT * FROM [M_店舗] WITH(NOLOCK)
+         LEFT JOIN [M_企業修正] WITH(NOLOCK)
+           ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+          AND [M_企業修正].[ＦＣ店舗設定] = 1
+        WHERE (EXISTS
+              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0
+                WHERE 抽出店舗0.[企業CD] = [M_店舗].[企業CD]
+                  AND 抽出店舗0.[店舗CD] = [M_店舗].[店舗CD]
+              )
+           OR EXISTS
+              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1
+                WHERE 抽出店舗1.[企業CD] = [M_店舗].[企業CD]
+                  AND 抽出店舗1.[店舗CD] = [M_店舗].[店舗CD]
+              )
+              )
+          AND [M_勤怠基本].[企業CD] = IsNull([M_企業修正].[企業CD], [M_店舗].[企業CD])
+       )
+   AND [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] > 0
 SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
-            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
-        } else {
-            //通常企業の場合
-            //SQL構築
-            $sql = <<<SQL
-SELECT 有休管理設定ﾌﾗｸﾞ
-FROM M_店舗 AS FC判定用店舗 WITH (NOLOCK)
-  LEFT JOIN M_企業修正 WITH (NOLOCK)
-  ON M_企業修正.企業CD = FC判定用店舗.FCｵｰﾅｰ企業CD
-  AND M_企業修正.ＦＣ店舗設定 = 0
-  LEFT JOIN M_勤怠基本 WITH (NOLOCK)
-  ON M_勤怠基本.企業CD = IsNull(M_企業修正.[企業CD], [FC判定用店舗].[企業CD])
-WHERE FC判定用店舗.FCｵｰﾅｰ企業CD =:kigyoCode
-  AND 有休管理設定ﾌﾗｸﾞ > 0
-  AND NOT EXISTS (
-    SELECT *
-    FROM [M_店舗詳細] WITH (NOLOCK)
-      LEFT JOIN [M_企業修正] WITH (NOLOCK)
-        ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
-    WHERE [M_店舗詳細].[企業CD] = FC判定用店舗.[企業CD]
-      AND [M_店舗詳細].[店舗CD] = FC判定用店舗.[店舗CD]
-      AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-	    THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間] , [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] ), 111)
-        ELSE '9999/99/99'
-        END < CONVERT(VARCHAR, '2024/03/28', 111) --システム日付
-  )
-SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        }
-
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0';
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0') . ') AS 抽出店舗0';
+        $sql = str_replace($search, $replace, $sql);
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1';
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1') . ') AS 抽出店舗1';
+        $sql = str_replace($search, $replace, $sql);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0');
+        $this->bindSelectedTenpoValue($stmt, FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1');
         //存在チェック
         return $stmt->selectExistData();
     }

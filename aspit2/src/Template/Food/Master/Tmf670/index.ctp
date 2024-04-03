@@ -30,7 +30,7 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if ($paidHolidayFlg == 0): ?>
+<?php if ($paidHolidayFlg): ?>
     <li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
     <li id="commandLoadHistoryLayer" class="text-button command-button display-none">有休情報<br>アップロード<br>履歴</li>
 <?php endif; ?>
@@ -71,14 +71,10 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf610Form', 'type' => 'post', 'url' => '/food/master/tmf610' . ($isPopup ? '?popup=1' : '')]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf611Form', 'type' => 'post', 'url' => '/food/master/tmf610?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf321Form', 'type' => 'post', 'url' => '/food/kintai/tbf320?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
