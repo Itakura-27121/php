@@ -69,7 +69,7 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 <div class="criteria-none-tab">
     <table id="detailTable_uploadForm" class="criteria-table">
         <tr>
-            <?php if ($paidHolidayFlg == 0): ?>
+            <?php if ($paidHolidayFlg): ?>
                 <td class="criteria-cell-label">データ種別</td>
                 <td>
                     <?= $this->AspitFood->radio('dataType', ['1' => '従業員マスタ', '2' => '有休情報'], ['val' => '1']) ?>

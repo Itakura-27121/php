@@ -10,7 +10,6 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -140,11 +139,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
-        $stmt->bindIntValue('userType', $this->getAspitSession()->logonUserType());
+        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('userType', $aspitSession->logonUserType());
         $stmt->bindStrValue('uploadFilePath', $uploadFilePath);
         if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
             $stmt->bindIntValue('uploadHistoryDisplayKubun', '2');
@@ -238,43 +237,45 @@ SQL;
      * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
      *
      * @param string $baseDate 閉店基点日
-     * @param string $fcmode   FCモード
+     * @param string $tenpoKubun 店舗区分（9:全て）
      * @return bool bool true：有休管理する false:有休管理しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectIsYukyuKanri(string $baseDate, string $fcmode): bool
+    public function selectIsYukyuKanri(string $baseDate, string $tenpoKubun): bool
     {
         //SQL構築
         $sql = <<<SQL
- SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
  WHERE EXISTS
        (SELECT * FROM [M_店舗] WITH(NOLOCK)
          LEFT JOIN [M_企業修正] WITH(NOLOCK)
            ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
-          AND [M_企業修正].[ＦＣ店舗設定] = 0
-        WHERE EXISTS
-              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗
-                WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD]
-                  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
+          AND [M_企業修正].[ＦＣ店舗設定] = 1
+        WHERE (EXISTS
+              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0
+                WHERE 抽出店舗0.[企業CD] = [M_店舗].[企業CD]
+                  AND 抽出店舗0.[店舗CD] = [M_店舗].[店舗CD]
+              )
+           OR EXISTS
+              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1
+                WHERE 抽出店舗1.[企業CD] = [M_店舗].[企業CD]
+                  AND 抽出店舗1.[店舗CD] = [M_店舗].[店舗CD]
+              )
               )
           AND [M_勤怠基本].[企業CD] = IsNull([M_企業修正].[企業CD], [M_店舗].[企業CD])
        )
    AND [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] > 0
 SQL;
-        if ($fcmode == FcMode::FC_SEE) {
-            //ジー準拠
-            $sql = str_replace('AND [M_企業修正].[ＦＣ店舗設定] = 0', '', $sql);
-            $fcmode = FcMode::NORMAL;
-        }
-        $tenpoKubun = TenpoKubun::ALL;
-        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗';
-        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, 'prefix') . ') AS 抽出店舗';
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0';
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0') . ') AS 抽出店舗0';
         $sql = str_replace($search, $replace, $sql);
-
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1';
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1') . ') AS 抽出店舗1';
+        $sql = str_replace($search, $replace, $sql);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, $fcmode, $tenpoKubun, $baseDate, 'prefix');
-
+        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0');
+        $this->bindSelectedTenpoValue($stmt, FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1');
         //存在チェック
         return $stmt->selectExistData();
     }
