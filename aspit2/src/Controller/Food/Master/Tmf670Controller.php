@@ -111,7 +111,7 @@ class Tmf670Controller extends BaseAspitMasterController
         try {
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
-            $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), TenpoKubun::ALL);
+            $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
@@ -149,7 +149,7 @@ class Tmf670Controller extends BaseAspitMasterController
         try {
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
-            $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), TenpoKubun::ALL);
+            $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
