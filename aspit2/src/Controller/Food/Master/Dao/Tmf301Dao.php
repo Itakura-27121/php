@@ -147,13 +147,12 @@ SQL;
                 $menuData = $this->getMenuDataByRequestData($requestData);
         }
 
-        // 原価を小数点0桁または2桁に修正
-        $decDigit = $menuData['menuGenkaDecimalFlg'] == 0 ? 0 : 2;
-        $menuData['genkaOld'] = round($menuData['genkaOld'], $decDigit);
+        // 小数点以下の不要な0を削除
+        $menuData['genkaOld'] = (string)($menuData['genkaOld'] - 0);
         // 原価率を小数点2桁に修正
         $menuData['genkaRateOld'] = round($menuData['genkaRateOld'], 2);
         if ($this->notEmpty($menuData['menuNameNew'])) {
-            $menuData['genkaNew'] = round($menuData['genkaNew'], $decDigit);
+            $menuData['genkaNew'] = (string)($menuData['genkaNew'] - 0);
             $menuData['genkaRateNew'] = round($menuData['genkaRateNew'], 2);
         }
 
