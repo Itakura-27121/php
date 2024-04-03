@@ -1,9 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global pageMoveToTmf610Form: false */
-/*global pageMoveToTmf611Form: false */
 /*global pageMoveToTbf320Form: false */
-/*global pageMoveToTbf321Form: false */
 /*global URL_UPLOAD_FORM: false */
 /*global URL_WAIT_UPLOAD: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
@@ -52,11 +50,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandMoveToTmf610":
                 //従業員マスタ（コマンドリスト）
-                if (FC_MODE === 1) {
-                    pageMoveToTmf611Form.submit();
-                } else {
-                    pageMoveToTmf610Form.submit();
-                }
+                pageMoveToTmf610Form.submit();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -81,13 +75,20 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadHistoryLayer_tab(this);
     });
 
+    /*--------------------
+     * アップロード履歴レイヤイベント割り当て
+     */
+    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
+        downloadFile(this);
+    });
+
     //<iframe>ロード時時に<iframe>内の初期処理実施
 
     const iFrame = document.getElementById("iframeUpload");
     iFrame.onload = () => {
         asInitialize_iFrame();
     };
-    $iframeUpload.attr("src", URL_UPLOAD_FORM);
+    $iframeUpload.attr("src", URL_UPLOAD_FORM + `?fcmode=${FC_MODE}`);
     return true;
 }
 
@@ -174,6 +175,14 @@ function asShowMainMessage(vMessage) {
     $("#messageContainer").removeClass("display-none");
 }
 
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage() {
+    $("#messageText").empty();
+    $("#messageContainer").addClass("display-none");
+}
+
 //endregion
 
 //region uploadForm用の関数（アップロードフォーム）
@@ -197,7 +206,7 @@ function asInitialize_iFrame() {
 
         //・ファイル選択ボタン：<input type=file>の押下扱い
         $fileSelectButton.on("click", () => {
-            aspit.log("ファイル選択ボタン押した");
+            aspit.log("ファイル選択ボタン押下");
             $fileSelectButton.prop("disabled", true);
             $uploadFile.trigger("click");
             window.setTimeout(() => {
@@ -254,13 +263,9 @@ function asInitialize_iFrame() {
                     const $actionMoveToTbf320 = $iFrameContents.find("#actionMoveToTbf320");
                     //・違算人件費チェック/再計算へ
                     $actionMoveToTbf320.on("click", () => {
-                        aspit.log("違算人件費チェック/再計算へボタン押した");
+                        aspit.log("違算人件費チェック/再計算へボタン押下");
                         $actionMoveToTbf320.prop("disabled", true);
-                        if (FC_MODE === 1) {
-                            pageMoveToTbf321Form.submit();
-                        } else {
-                            pageMoveToTbf320Form.submit();
-                        }
+                        pageMoveToTbf320Form.submit();
                         window.setTimeout(() => {
                             $actionMoveToTbf320.prop("disabled", false);
                         }, 100);
@@ -348,7 +353,7 @@ function afValidate_uploadForm($iFrameContents) {
     const dataType = $iFrameContents.find("input[name=dataType]:checked").val() - 0;
     switch (dataType) {
         case 1:
-            var index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
+            const index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
             if (index === -1) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_JUGYOIN + "」のみ設定可能です。");
                 $uploadFile.focus();
@@ -356,7 +361,7 @@ function afValidate_uploadForm($iFrameContents) {
             }
             break;
         case 2:
-            var index2 = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_YUKYU);
+            const index2 = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_YUKYU);
             if (index2 === -1) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_YUKYU + "」のみ設定可能です。");
                 $uploadFile.focus();
@@ -574,20 +579,20 @@ function asSwitch_loadHistoryLayer_tab(open) {
     }
 }
 
-/*
- * 有休情報アップロード履歴レイヤイベント割り当て
+//region downloadFile用の関数（指定ファイルのダウンロード）
+/**
+ * downloadFileの処理。
+ *
+ * ファイルダウンロード処理。
+ *
+ * @param {object} vObj クリックされた対象のspanオブジェクト
  */
-//有休情報アップロード履歴レイヤフォーム：ULファイル名
-$(document).on("click", ".downloadFileName", function () {
-    $(UploadHistoryFrom.shoriId).val($(this).find(".shoriIdForDownload").val());
-    UploadHistoryFrom.submit();
-});
-
-//有休情報アップロード履歴レイヤフォーム：エラー情報
-$(document).on("click", ".downloadErrFileName", function () {
-    $(UploadHistory_ErrFrom.shoriId).val($(this).find(".shoriIdForErrDownload").val());
-    UploadHistory_ErrFrom.submit();
-});
+function downloadFile(vObj) {
+    const $this = $(vObj);
+    downloadFileForm.sourceType.value = $this.data("sourceType");
+    downloadFileForm.shoriId.value = $this.data("shoriId");
+    downloadFileForm.submit();
+}
 
 //endregion
 

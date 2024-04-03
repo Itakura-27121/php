@@ -13,6 +13,8 @@ use App\View\AspitFoodView;
  * @var string        $program_css
  *  ・コントローラーで設定したView変数
  * @var string        $fcmode
+ * @var string        $resultMessage
+ * @var bool          $paidHolidayFlg
  * @version Rev 24.3.8 V2A9-276 有休管理新機能の追加（s-1106）新規作成 by 吉田
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -50,6 +52,11 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 </head>
 <body id="iframeUploadBody">
 
+<?php if ($resultMessage): ?>
+    <div class="flexbox-center message-container">
+        <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+    </div>
+<?php endif; ?>
 <?php /*▼▼▼ ファイルアップロード用のフォーム ▼▼▼*/ ?>
 <!--抽出条件コンテンツ-->
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
@@ -62,10 +69,12 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 <div class="criteria-none-tab">
     <table id="detailTable_uploadForm" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label">データ種別</td>
-            <td>
-                <?= $this->AspitFood->radio('dataType', ['1' => '従業員マスタ', '2' => '有休情報'], ['val' => '1']) ?>
-            </td>
+            <?php if ($paidHolidayFlg): ?>
+                <td class="criteria-cell-label">データ種別</td>
+                <td>
+                    <?= $this->AspitFood->radio('dataType', ['1' => '従業員マスタ', '2' => '有休情報'], ['val' => '1']) ?>
+                </td>
+            <?php endif; ?>
         </tr>
         <tr>
             <td class="criteria-cell-label">送信ファイル</td>
