@@ -52,10 +52,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //従業員マスタ（コマンドリスト）
                 pageMoveToTmf610Form.submit();
                 break;
-            case "actionResetCriteria":
-                //入力リセット（抽出条件コンテンツ）
-                asInitialize(true);
-                break;
             case "commandLoadHistoryLayer":
                 //有休情報アップロード履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
@@ -198,11 +194,27 @@ function asInitialize_iFrame() {
     if (uploadMode === "uploadForm") {
         aspit.log("uploadMode(uploadForm)");
         //アップロードフォーム画面
+        const $actionResetCriteria = $iFrameContents.find("#actionResetCriteria");
         const $fileSelectButton = $iFrameContents.find("#fileSelectButton");
         const $fileCancelButton = $iFrameContents.find("#fileCancelButton");
         const $actionUploadFile = $iFrameContents.find("#actionUploadFile");
         const $uploadFile = $iFrameContents.find("#uploadFile");
         const $fileNameLabel = $iFrameContents.find("#fileNameLabel");
+
+        //・入力リセットボタン
+        $actionResetCriteria.on("click", () => {
+            aspit.log("リセットボタン押下");
+            //ファイル選択をクリアして、ボタンを入れ替え
+            $uploadFile.val("");
+            $fileNameLabel.text("選択されていません");
+            $fileCancelButton.addClass("display-none");
+            $fileSelectButton.removeClass("display-none");
+            //データ種別をデフォルト値に設定
+            $iFrameContents.find("input[name=dataType]:first").prop("checked", true);
+            window.setTimeout(() => {
+                $fileCancelButton.prop("disabled", false);
+            }, 100);
+        });
 
         //・ファイル選択ボタン：<input type=file>の押下扱い
         $fileSelectButton.on("click", () => {
