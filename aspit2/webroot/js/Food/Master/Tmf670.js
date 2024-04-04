@@ -258,20 +258,6 @@ function asInitialize_iFrame() {
             //アップロード成功
             const dataType = $iFrameContents.find("#dataType").val() - 0;
             switch (dataType) {
-                case 1: //従業員マスタ
-                    aspit.log("dataType(従業員マスタ)");
-                    const $actionMoveToTbf320 = $iFrameContents.find("#actionMoveToTbf320");
-                    //・違算人件費チェック/再計算へ
-                    $actionMoveToTbf320.on("click", () => {
-                        aspit.log("違算人件費チェック/再計算へボタン押下");
-                        $actionMoveToTbf320.prop("disabled", true);
-                        pageMoveToTbf320Form.submit();
-                        window.setTimeout(() => {
-                            $actionMoveToTbf320.prop("disabled", false);
-                        }, 100);
-                    });
-
-                    break;
                 case 2: //有休情報
                     aspit.log("dataType(有休情報)");
                     //履歴レイヤを表示する
@@ -287,6 +273,19 @@ function asInitialize_iFrame() {
                         as_waitUpload(jsonOfWaiting);
                     }, 10000);
                     $iframeUpload.attr("src", URL_UPLOAD_FORM);
+                    break;
+                default://従業員マスタ、データ種別非表示
+                    aspit.log("dataType(従業員マスタ)");
+                    const $actionMoveToTbf320 = $iFrameContents.find("#actionMoveToTbf320");
+                    //・違算人件費チェック/再計算へ
+                    $actionMoveToTbf320.on("click", () => {
+                        aspit.log("違算人件費チェック/再計算へボタン押下");
+                        $actionMoveToTbf320.prop("disabled", true);
+                        pageMoveToTbf320Form.submit();
+                        window.setTimeout(() => {
+                            $actionMoveToTbf320.prop("disabled", false);
+                        }, 100);
+                    });
                     break;
             }
         } else {
@@ -352,18 +351,18 @@ function afValidate_uploadForm($iFrameContents) {
     //送信ファイル名チェック
     const dataType = $iFrameContents.find("input[name=dataType]:checked").val() - 0;
     switch (dataType) {
-        case 1:
-            const index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
-            if (index === -1) {
-                alert("送信ファイルは「" + UPLOAD_FILE_NAME_JUGYOIN + "」のみ設定可能です。");
-                $uploadFile.focus();
-                return false;
-            }
-            break;
         case 2:
             const index2 = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_YUKYU);
             if (index2 === -1) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_YUKYU + "」のみ設定可能です。");
+                $uploadFile.focus();
+                return false;
+            }
+            break;
+        default:
+            const index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
+            if (index === -1) {
+                alert("送信ファイルは「" + UPLOAD_FILE_NAME_JUGYOIN + "」のみ設定可能です。");
                 $uploadFile.focus();
                 return false;
             }

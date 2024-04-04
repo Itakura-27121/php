@@ -189,6 +189,7 @@ class Tmf670Controller extends BaseAspitMasterController
                 }
                 $uploadFile = $requestData['uploadFile'];
                 switch ($dataType) {
+                    case null: //データ種別非表示
                     case 1: //従業員マスタ
                         $uploadFilePath = $uploadFolder . self::UPLOAD_FILE_NAME_JUGYOIN;
                         break;
@@ -206,6 +207,7 @@ class Tmf670Controller extends BaseAspitMasterController
                 move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
 
                 switch ($dataType) {
+                    case null: //データ種別非表示
                     case 1: //従業員マスタ
                         //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録
                         $this->logger->debug('Tmf670Controller->index：[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録');
@@ -221,6 +223,7 @@ class Tmf670Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
             //バッチ起動
             switch ($dataType) {
+                case null: //データ種別非表示
                 case 1: //従業員マスタ
                     //・従業員アップロードバッチを起動： TMP671/TMP671.exe 処理ID
                     $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe ' . $shoriId;

@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
         <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
     </div>
 <?php endif; ?>
-<?php if ($dataType === '1' && $resultCode === CODE_SUCCESSFUL): ?>
+<?php if (($dataType === '1' || is_null($dataType)) && $resultCode === CODE_SUCCESSFUL): ?>
     <div class="flexbox-center" id="jugyoinUploadResult">
         <div class="notice-message">
             <div>

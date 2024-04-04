@@ -2995,7 +2995,7 @@ function asOnClick_deleteTemp(vObj) {
     const $obj = $(vObj).closest("tr").find(".fdb-temporary-param");
     //・却下チェック
     if ($(inputForm.latestApprovedRequestId).val() === ($obj.data("approvedRequestId") + "")) {
-        if (!confirm("申請中の承認依頼を削除すると申請が却下されます。\nよろしいですか？")) {
+        if (!confirm("申請中の承認依頼を削除すると入力再開ができなくなります。\nよろしいですか？")) {
             return;
         }
     } else {
