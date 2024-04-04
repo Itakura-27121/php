@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var array         $saleChannelList
  * @var string        $nextMode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 ?>
 <?php
@@ -272,14 +273,22 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                        <?php if ($menuData['menuGenkaDecimalFlg'] == 0) { ?>
+                            <?= $this->AspitFood->text('genkaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                        <?php } else { ?>
+                            <?= $this->AspitFood->text('genkaOld', 9, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                        <?php } ?>
                         <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'disabled' => true]); ?>
+                        <?php if ($menuData['menuGenkaDecimalFlg'] == 0) { ?>
+                            <?= $this->AspitFood->text('genkaNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'disabled' => true]); ?>
+                        <?php } else { ?>
+                            <?= $this->AspitFood->text('genkaNew', 9, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'disabled' => true]); ?>
+                        <?php } ?>
                         <span id="recalculateGenkaNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
@@ -367,4 +376,5 @@ $maxYear = DateTimeUtility::MAX_YEAR;
     <input type="hidden" id="tenpoCode" value="<?= h($menuData['tenpoCode']) ?>"/>
     <input type="hidden" id="menuCode" value="<?= h($menuData['menuCode']) ?>"/>
 <?php endif ?>
+<?= $this->AspitFood->hidden('menuGenkaDecimalFlg', ['val' => $menuData['menuGenkaDecimalFlg']]); ?>
 <?= $this->AspitFood->formEnd(); ?>

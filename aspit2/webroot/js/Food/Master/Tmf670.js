@@ -52,6 +52,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //従業員マスタ（コマンドリスト）
                 pageMoveToTmf610Form.submit();
                 break;
+            case "actionResetCriteria":
+                //入力リセット（抽出条件コンテンツ）
+                asInitialize(true);
+                break;
             case "commandLoadHistoryLayer":
                 //有休情報アップロード履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();

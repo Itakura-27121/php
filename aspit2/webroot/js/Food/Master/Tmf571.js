@@ -26,6 +26,7 @@
  * 「メニューマスタ詳細」画面用JavaScriptファイル
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 /**
@@ -311,8 +312,19 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：原価・現フォーカスロスト
     $(document).on("blur", "#genkaOld", function () {
         const $genkaOld = $("#genkaOld");
+        const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
+        let xValue;
         aspit.modifyZenkakuToHankaku($genkaOld);
-        let xValue = (Math.floor($genkaOld.val()));
+        if ($menuGenkaDecimalFlg === 0) {
+            xValue = (Math.floor($genkaOld.val()));
+        } else {
+            const $numGenkaOld = $genkaOld.val() - 0;
+            if (!Number.isInteger($numGenkaOld)) {
+                xValue = aspit.numberFormat($genkaOld.val(), 2, true) - 0;
+            } else {
+                xValue = $genkaOld.val() - 0;
+            }
+        }
         if (isNaN(xValue)) {
             xValue = $genkaOld.val();
         }
@@ -322,8 +334,19 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：原価・新フォーカスロスト
     $(document).on("blur", "#genkaNew", function () {
         const $genkaNew = $("#genkaNew");
+        const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
+        let xValue;
         aspit.modifyZenkakuToHankaku($genkaNew);
-        let xValue = (Math.floor($genkaNew.val()));
+        if ($menuGenkaDecimalFlg === 0) {
+            xValue = (Math.floor($genkaNew.val()));
+        } else {
+            const $numGenkaNew = $genkaNew.val() - 0;
+            if (!Number.isInteger($numGenkaNew)) {
+                xValue = aspit.numberFormat($genkaNew.val(), 2, true) - 0;
+            } else {
+                xValue = $genkaNew.val() - 0;
+            }
+        }
         if (isNaN(xValue)) {
             xValue = $genkaNew.val();
         }
@@ -701,13 +724,16 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     }
 
     if (genkaToRate) {
-        // 原価入力チェック：半角変換・禁則文字除去・数値(整数6桁、最小値0)
+        // 原価入力チェック：半角変換・禁則文字除去・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
         aspit.modifyZenkakuToHankaku($genka);
+        const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
+        let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
             }
-            if (!aspit.validateNumeric($genka, "原価", 6, 0, 0)) {
+            decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
+            if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
                 return false;
             }
         }
@@ -1194,13 +1220,16 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNumeric($baikaOld, "売価", 6, 0, 0, 999999)) {
         return false;
     }
-    // 原価：半角変換・必須・数値(整数6桁、最小値0)
+    // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
     const $genkaOld = $("#genkaOld");
+    const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
+    let decDigit = 0;
     aspit.modifyZenkakuToHankaku($genkaOld);
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
         return false;
     }
-    if (!aspit.validateNumeric($genkaOld, "原価", 6, 0, 0)) {
+    decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
+    if (!aspit.validateNumeric($genkaOld, "原価", 6, decDigit, 0)) {
         return false;
     }
     // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
@@ -1273,12 +1302,12 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNumeric($baikaNew, "売価", 6, 0, 0, 999999)) {
                 return false;
             }
-            // 原価：半角変換・必須・数値(整数6桁、最小値0)
+            // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
             aspit.modifyZenkakuToHankaku($genkaNew);
             if (!aspit.validateNotEmpty($genkaNew, "原価")) {
                 return false;
             }
-            if (!aspit.validateNumeric($genkaNew, "原価", 6, 0, 0)) {
+            if (!aspit.validateNumeric($genkaNew, "原価", 6, decDigit, 0)) {
                 return false;
             }
             // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)

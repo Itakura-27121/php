@@ -30,12 +30,13 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 class Tmf571Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.1.31';
+    const REVISION = '24.4.1';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** M_メニュー登録済みエラー */
@@ -207,6 +208,13 @@ class Tmf571Controller extends BaseAspitMasterController
                     $menuData = $dao->selectMenuData($requestData);
                 } catch (AspitNoRecordException $e) {
                     $this->logger->error('Tmf571Controller->loadEditable：レコードが存在しないエラー', $e);
+                    $resultCode = CODE_NO_RECORD;
+                }
+            } else {
+                try {
+                    $menuData['menuGenkaDecimalFlg'] = $dao->selectGenkaDecimalFlg();
+                } catch (AspitNoRecordException $e) {
+                    $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
                     $resultCode = CODE_NO_RECORD;
                 }
             }
