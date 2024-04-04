@@ -26,6 +26,7 @@ use PDO;
  * @category DataAccessObject
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.2.27  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） by 鈴木隆士
+ * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 class Tmf571Dao extends BaseAspitFoodDao
 {
@@ -101,6 +102,28 @@ class Tmf571Dao extends BaseAspitFoodDao
         return $dao->selectData();
     }
 
+    /**
+     * [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ] の取得処理
+     *
+     * @return string ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ
+     * @throws AspitNoRecordException
+     * @throws AspitDatabaseException
+     */
+    public function selectGenkaDecimalFlg(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ AS menuGenkaDecimalFlg
+  FROM [M_企業修正] WITH (NOLOCK)
+ WHERE 企業CD = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectFirstData();
+    }
+
+
     //endregion
 
     //region メニューデータ取得メソッド（[ﾒﾆｭｰCD]に紐づく参照処理）
@@ -130,11 +153,12 @@ class Tmf571Dao extends BaseAspitFoodDao
                 $menuData = $this->getMenuDataByRequestData($requestData);
         }
 
-        // 原価、原価率を小数点2桁に修正
-        $menuData['genkaOld'] = round($menuData['genkaOld'], 2);
+        // 小数点以下の不要な0を削除
+        $menuData['genkaOld'] = (string)($menuData['genkaOld'] - 0);
+        // 原価率を小数点2桁に修正
         $menuData['genkaRateOld'] = round($menuData['genkaRateOld'], 2);
         if ($this->notEmpty($menuData['menuNameNew'])) {
-            $menuData['genkaNew'] = round($menuData['genkaNew'], 2);
+            $menuData['genkaNew'] = (string)($menuData['genkaNew'] - 0);
             $menuData['genkaRateNew'] = round($menuData['genkaRateNew'], 2);
         }
 
@@ -227,6 +251,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[販売チャネルCD] AS saleChannel
       ,[M_販売チャネル].[販売チャネル名称] AS saleChannelName
       ,メニュー.[包材代] AS packingMaterialFee
+      ,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ] AS menuGenkaDecimalFlg
   FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
   LEFT JOIN [M_店舗] WITH(NOLOCK)
          ON [M_店舗].[企業CD] = メニュー.[企業CD]
@@ -242,6 +267,8 @@ SELECT メニュー.[企業CD] AS kigyoCode
   LEFT JOIN [M_販売チャネル] WITH(NOLOCK)
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
         AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
+  LEFT JOIN [M_企業修正]
+         ON [M_企業修正].[企業CD] = メニュー.[企業CD]
  WHERE メニュー.[企業CD] = :kigyoCode
    AND メニュー.[店舗CD] = :tenpoCode
    AND メニュー.[ﾒﾆｭｰCD] = :menuCode
