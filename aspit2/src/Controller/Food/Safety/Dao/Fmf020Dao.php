@@ -7094,7 +7094,8 @@ SQL;
                 $this->deleteTMPShohinInfoEntry($criteria);
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
-                $this->updateFdbShohinHistoryByAutoReject($criteria, $updateDateTime);
+                //・M_FDB商品情報登録_承認前のマージ
+                $this->mergeUnapprovedShohinInfoEntry($criteria, $updateDateTime);
                 break;
             default:
                 break;
