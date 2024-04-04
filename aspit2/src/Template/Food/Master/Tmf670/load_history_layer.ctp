@@ -40,7 +40,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 };
 
 /**
- * 渡された処理ステータスから処理ステータスのCSSのclassを返す
+ * 渡された処理ステータスから処理ステータスの名称を返す
  *
  * @param string|null $shoriStatus 処理ステータス
  * @return string 処理ステータスの名称
