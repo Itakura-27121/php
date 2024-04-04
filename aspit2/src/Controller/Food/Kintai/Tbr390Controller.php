@@ -32,7 +32,7 @@ class Tbr390Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.8.18';
+    const REVISION = '23.8.18.';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** ワーク登録上限件数 */
@@ -61,6 +61,9 @@ class Tbr390Controller extends BaseAspitKintaiController
         $this->revision = self::REVISION;
         $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
     /**

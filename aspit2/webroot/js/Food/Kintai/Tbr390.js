@@ -294,10 +294,6 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "有休管理表"))) {
-        return false;
-    }
-    //OK
     return true;
 }
 
