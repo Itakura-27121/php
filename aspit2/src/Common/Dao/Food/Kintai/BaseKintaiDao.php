@@ -858,7 +858,7 @@ PARTS;
      */
     public function getNendoGetsudoByNendoForKintai(string $nendo, string $shimeMonth, string $nendoFlag): array
     {
-        if ($shimeMonth == '1') {
+        if ($shimeMonth == 1) {
             $shimeMonth = '12';
         } else {
             $shimeMonth = bcsub($shimeMonth, '1');
