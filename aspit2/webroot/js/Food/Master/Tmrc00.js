@@ -15,6 +15,7 @@
  * 「配送確認カレンダ」画面用JavaScriptファイル
  *
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
+ * @version  Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  */
 
 //DateObj
@@ -254,6 +255,23 @@ function afOnloadOnce() { // jshint ignore:line
         previewFile(this);
     });
 
+    //チャットBOT
+    (function (c, n, s) {
+        if (c[n] === void 0) {
+            c["ULObject"] = n;
+            c[n] = c[n] || function () {
+                (c[n].q = c[n].q || []).push(arguments);
+            };
+            c[n].l = 1 * new Date();
+            var e = document.createElement("script");
+            e.async = 1;
+            e.src = s + "/chatbot.js";
+            var t = document.getElementsByTagName("script")[0];
+            t.parentNode.insertBefore(e, t);
+        }
+    })(window, "ul_widget", "https://support-widget.userlocal.jp");
+    ul_widget("init", {"id": "8b8f9609164a451eb206", "lg_id": ""});
+    
     return true;
 }
 
