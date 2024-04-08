@@ -608,16 +608,8 @@ SELECT
  AND [AspitID] = :aspitId
  AND [企業CD] = :kigyoCode
  AND [店舗CD] = :tenpoCode
-
+ ORDER BY [行番号]
 SQL;
-        switch ($criteria['sortOrder']) {
-            case Tbr390Controller::SORT_ORDER_EMPLOYEE:
-                $sql .= ' ORDER BY [表示用社員CD]';
-                break;
-            case Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE:
-                $sql .= ' ORDER BY [部署CD],[表示用社員CD]';
-                break;
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
