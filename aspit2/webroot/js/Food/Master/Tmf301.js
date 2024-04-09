@@ -316,7 +316,13 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             const $numGenkaOld = $genkaOld.val() - 0;
             if (!Number.isInteger($numGenkaOld)) {
-                xValue = aspit.numberFormat($genkaOld.val(), 2, true) - 0;
+                const digit = $genkaOld.val().split(".")[1].length;
+                // 小数点以下2桁まで切捨て
+                if (digit > 2) {
+                    xValue = Math.floor($genkaOld.val() * 100) / 100;
+                } else {
+                    xValue = $genkaOld.val() - 0;
+                }
             } else {
                 xValue = $genkaOld.val() - 0;
             }
@@ -338,7 +344,13 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             const $numGenkaNew = $genkaNew.val() - 0;
             if (!Number.isInteger($numGenkaNew)) {
-                xValue = aspit.numberFormat($genkaNew.val(), 2, true) - 0;
+                const digit = $genkaOld.val().split(".")[1].length;
+                // 小数点以下2桁まで切捨て
+                if (digit > 2) {
+                    xValue = Math.floor($genkaOld.val() * 100) / 100;
+                } else {
+                    xValue = $genkaOld.val() - 0;
+                }
             } else {
                 xValue = $genkaNew.val() - 0;
             }
