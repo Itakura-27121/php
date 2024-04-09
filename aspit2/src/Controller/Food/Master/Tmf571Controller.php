@@ -210,13 +210,12 @@ class Tmf571Controller extends BaseAspitMasterController
                     $this->logger->error('Tmf571Controller->loadEditable：レコードが存在しないエラー', $e);
                     $resultCode = CODE_NO_RECORD;
                 }
-            } else {
-                try {
-                    $menuData['menuGenkaDecimalFlg'] = $dao->selectGenkaDecimalFlg();
-                } catch (AspitNoRecordException $e) {
-                    $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
-                    $resultCode = CODE_NO_RECORD;
-                }
+            }
+            try {
+                $menuData['menuGenkaDecimalFlg'] = $dao->selectGenkaDecimalFlg();
+            } catch (AspitNoRecordException $e) {
+                $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
+                $resultCode = CODE_NO_RECORD;
             }
             if ($resultCode < 0) {
                 // メニュー分類1、メニュー分類2の取得

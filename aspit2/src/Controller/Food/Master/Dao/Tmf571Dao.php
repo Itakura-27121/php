@@ -251,7 +251,6 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[販売チャネルCD] AS saleChannel
       ,[M_販売チャネル].[販売チャネル名称] AS saleChannelName
       ,メニュー.[包材代] AS packingMaterialFee
-      ,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ] AS menuGenkaDecimalFlg
   FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
   LEFT JOIN [M_店舗] WITH(NOLOCK)
          ON [M_店舗].[企業CD] = メニュー.[企業CD]
@@ -267,8 +266,6 @@ SELECT メニュー.[企業CD] AS kigyoCode
   LEFT JOIN [M_販売チャネル] WITH(NOLOCK)
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
         AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
-  LEFT JOIN [M_企業修正]
-         ON [M_企業修正].[企業CD] = メニュー.[企業CD]
  WHERE メニュー.[企業CD] = :kigyoCode
    AND メニュー.[店舗CD] = :tenpoCode
    AND メニュー.[ﾒﾆｭｰCD] = :menuCode
