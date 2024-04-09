@@ -8,6 +8,7 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
@@ -278,6 +279,27 @@ SQL;
         $this->bindSelectedTenpoValue($stmt, FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1');
         //存在チェック
         return $stmt->selectExistData();
+    }
+
+    /**
+     * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
+     *
+     * @param string $subTitle デフォルトのサブタイトル
+     * @return string [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ]
+     */
+    public function selectSubTitle(string $subTitle): string
+    {
+        $dao = new MntSubtitleDao($this->info);
+        try {
+            $row = $dao->selectTitle(13063, 1);
+            if ($row['ｻﾌﾞﾀｲﾄﾙ'] == '') {
+                return $subTitle;
+            }
+        } catch (AspitException $e) {
+            return $subTitle;
+        }
+
+        return $row['ｻﾌﾞﾀｲﾄﾙ'];
     }
 
     /**
