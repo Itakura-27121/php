@@ -344,12 +344,12 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             const $numGenkaNew = $genkaNew.val() - 0;
             if (!Number.isInteger($numGenkaNew)) {
-                const digit = $genkaOld.val().split(".")[1].length;
+                const digit = $genkaNew.val().split(".")[1].length;
                 // 小数点以下2桁まで切捨て
                 if (digit > 2) {
-                    xValue = Math.floor($genkaOld.val() * 100) / 100;
+                    xValue = Math.floor($genkaNew.val() * 100) / 100;
                 } else {
-                    xValue = $genkaOld.val() - 0;
+                    xValue = $genkaNew.val() - 0;
                 }
             } else {
                 xValue = $genkaNew.val() - 0;
