@@ -255,6 +255,9 @@ function afOnloadOnce() { // jshint ignore:line
         previewFile(this);
     });
 
+    /*--------------------
+     * 外部サービスの利用
+     */
     //チャットBOT
     (function (c, n, s) {
         if (c[n] === void 0) {
@@ -271,7 +274,7 @@ function afOnloadOnce() { // jshint ignore:line
         }
     })(window, "ul_widget", "https://support-widget.userlocal.jp");
     ul_widget("init", {"id": "8b8f9609164a451eb206", "lg_id": ""});
-    
+
     return true;
 }
 

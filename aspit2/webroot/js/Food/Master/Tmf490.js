@@ -391,7 +391,10 @@ function afOnloadOnce() { // jshint ignore:line
             windowTmfk00.close();
         }
     });
-
+    
+    /*--------------------
+     * 外部サービスの利用
+     */
     //チャットBOT
     (function (c, n, s) {
         if (c[n] === void 0) {

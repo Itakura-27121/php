@@ -972,7 +972,10 @@ function afOnloadOnce() { // jshint ignore:line
             });
         }
     }
-
+    
+    /*--------------------
+     * 外部サービスの利用
+     */
     //fullstar
     fs.clear();fs.show("48452144-e98c-4903-af9c-43ec1ca8c41a", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
     //チャットBOT
@@ -991,7 +994,7 @@ function afOnloadOnce() { // jshint ignore:line
         }
     })(window, "ul_widget", "https://support-widget.userlocal.jp");
     ul_widget("init", {"id": "8b8f9609164a451eb206", "lg_id": ""});
-    
+
     return true;
 }
 

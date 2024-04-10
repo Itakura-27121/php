@@ -425,7 +425,10 @@ function afOnloadOnce() { // jshint ignore:line
             windowTjf060.close();
         }
     });
-
+    
+    /*--------------------
+     * 外部サービスの利用
+     */
     //fullstar
     fs.clear();fs.show("48452144-e98c-4903-af9c-43ec1ca8c41a", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
     //チャットBOT
