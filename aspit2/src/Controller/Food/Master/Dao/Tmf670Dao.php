@@ -284,22 +284,20 @@ SQL;
     /**
      * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
      *
-     * @param string $subTitle デフォルトのサブタイトル
+     * @param string $default デフォルトのサブタイトル
      * @return string [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ]
      */
-    public function selectSubTitle(string $subTitle): string
+    public function selectSubTitle(string $default): string
     {
-        $dao = new MntSubtitleDao($this->info);
         try {
+            $dao = new MntSubtitleDao($this->info);
             $row = $dao->selectTitle(13063, 1);
-            if ($row['ｻﾌﾞﾀｲﾄﾙ'] == '') {
-                return $subTitle;
+            if ($row['ｻﾌﾞﾀｲﾄﾙ']) {
+                return $row['ｻﾌﾞﾀｲﾄﾙ'];
             }
-        } catch (AspitException $e) {
-            return $subTitle;
+        } catch (AspitException $ignore) {
         }
-
-        return $row['ｻﾌﾞﾀｲﾄﾙ'];
+        return $default;
     }
 
     /**
