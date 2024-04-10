@@ -81,6 +81,9 @@ let dfd_menuBumonNew;
 //登録/更新成功したメニューの情報
 let updatedGyotaiCode = null;
 let updatedMenuCode = null;
+// 次へ押下時、原価フォーカスされた場合の小数点切捨て回避用
+let genkaOldErrFlg = false;
+let genkaNewErrFlg = false;
 
 //region 共通定義の上書き関数
 
@@ -307,6 +310,10 @@ function afOnloadOnce() { // jshint ignore:line
 
     //データフォーム：原価・現フォーカスロスト
     $(document).on("blur", "#genkaOld", function () {
+        if (genkaOldErrFlg) {
+            genkaOldErrFlg = false;
+            return;
+        }
         const $genkaOld = $("#genkaOld");
         const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
         let xValue;
@@ -335,6 +342,10 @@ function afOnloadOnce() { // jshint ignore:line
 
     //データフォーム：原価・新フォーカスロスト
     $(document).on("blur", "#genkaNew", function () {
+        if (genkaNewErrFlg) {
+            genkaNewErrFlg = false;
+            return;
+        }
         const $genkaNew = $("#genkaNew");
         const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
         let xValue;
@@ -1240,6 +1251,7 @@ function afValidate_loadConfirm() {
     }
     decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
     if (!aspit.validateNumeric($genkaOld, "原価", 6, decDigit, 0)) {
+        genkaOldErrFlg = true;
         return false;
     }
     // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
@@ -1318,6 +1330,7 @@ function afValidate_loadConfirm() {
                 return false;
             }
             if (!aspit.validateNumeric($genkaNew, "原価", 6, decDigit, 0)) {
+                genkaNewErrFlg = true;
                 return false;
             }
             // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
