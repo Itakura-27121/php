@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
+ * @version Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  */
 
 //ヘッダ固定のため、fixed_midashi.jsを利用
@@ -461,3 +462,5 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>
 
+<!-- 外部サービスの利用 -->
+<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>
