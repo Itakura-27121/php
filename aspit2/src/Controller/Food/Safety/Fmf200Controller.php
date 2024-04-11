@@ -28,7 +28,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.5.23';
+    const REVISION = '23.5.23.b';
     //endregion
 
     /** @var string FCMode。 */
@@ -83,11 +83,21 @@ class Fmf200Controller extends BaseAspitSafetyController
             $shohinInfoMasterTabSupplierRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
             $shohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("1");
 
+            // 未確認商品通知期間の設定単位
+            $notificationPeriodList = [0 => '選択無し'];
+            for ($i = 1; $i <= 12; $i++) {
+                $notificationPeriodList += [$i => $i. 'か月'];
+            }
+            $notificationPeriodList += [
+                24 => '24か月',
+                36 => '36か月'
+            ];
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf200', 'updateRecord');
 
             //・画面固有View変数の初期化
-            $this->set(compact('shohinInfoMaster', 'shohinInfoMasterTabAllShohinInfo', 'shohinInfoMasterTabMakerRegistrationShohinInfo', 'shohinInfoMasterTabSupplierRegisteredShohinInfo', 'shohinInfoMasterTabCompanyRegisteredShohinInfo'));
+            $this->set(compact('shohinInfoMaster', 'shohinInfoMasterTabAllShohinInfo', 'shohinInfoMasterTabMakerRegistrationShohinInfo', 'shohinInfoMasterTabSupplierRegisteredShohinInfo', 'shohinInfoMasterTabCompanyRegisteredShohinInfo', 'notificationPeriodList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：サンプル画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
