@@ -40,7 +40,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td id="<?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? "idTenpoSearchDummy" : "idTenpoSearch" ?>"
                     class="criteria-cell-label-search">
                     <span>
-                        店舗名称
+                        <label>店舗名称</label>
                         <?= in_array($nextMode, ['showUpdate', 'backToUpdate']) ? '' : $this->AspitFood->loupeIcon(); ?>
                     </span>
                 </td>
@@ -57,7 +57,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    メニューコード
+                    <label>メニューコード</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="4">
@@ -74,7 +74,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    分類設定区分
+                    <label>分類設定区分</label>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
@@ -84,7 +84,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    メニュー分類1
+                    <label>メニュー分類1</label>
                 </td>
                 <td colspan="3">
                     <div class="flexbox-flex-start">
@@ -102,7 +102,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    メニュー分類2
+                    <label>メニュー分類2</label>
                 </td>
                 <td colspan="3">
                     <div class="flexbox-flex-start">
@@ -115,7 +115,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    販売チャネル
+                    <label>販売チャネル</label>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
@@ -125,7 +125,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    包材代
+                    <label>包材代</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="4">
@@ -136,7 +136,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    終了日
+                    <label>終了日</label>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
@@ -150,17 +150,17 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td class="criteria-cell-label">
                 </td>
                 <td class="criteria-cell-label table-cell-center " colspan="2">
-                    現情報
+                    <label>現情報</label>
                 </td>
                 <td class="criteria-cell-label table-cell-center " colspan="2">
                     <span id="oldCopy"
                           class="text-button input-button normal-color-button display-none">現情報を複写</span>
-                    新情報
+                    <label>新情報</label>
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    予約日
+                    <label>予約日</label>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
@@ -181,7 +181,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    メニュー名称
+                    <label>メニュー名称</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="2">
@@ -199,7 +199,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    メニュー部門名称
+                    <label>メニュー部門名称</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="2">
@@ -216,7 +216,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    発注リードタイム
+                    <label>発注リードタイム</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="2">
@@ -232,7 +232,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    売価
+                    <label>売価</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td>
@@ -255,10 +255,10 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             <tr>
                 <td class=" criteria-cell-label">
                     <span class="description">
-                原価再計算用税区分
-                <input type="hidden" class="id" value="description_enableSearchGenkaAgainCalcTaxKubun">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
+                        <label>原価再計算用税区分</label>
+                        <input type="hidden" class="id" value="description_enableSearchGenkaAgainCalcTaxKubun">
+                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                    </span>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
@@ -268,7 +268,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    原価
+                    <label>原価</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td>
@@ -297,7 +297,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class=" criteria-cell-label">
-                    原価率
+                    <label>原価率</label>
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td>
@@ -318,7 +318,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    消費税区分
+                    <label>消費税区分</label>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
@@ -334,7 +334,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    消費税率区分
+                    <label>消費税率区分</label>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
