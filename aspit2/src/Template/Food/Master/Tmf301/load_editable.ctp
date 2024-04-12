@@ -139,7 +139,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     <label>終了日</label>
                 </td>
                 <td colspan="4">
-                    <div class="flexbox-flex-start">
+                    <div class="cell-criteria-field date-format">
                         <?= $this->AspitFood->nengappi('endDate', $minYear, $maxYear,
                             $menuData['endDate'] ?? '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                         <span class="form-input-information">メニューの終了日を入力します。</span>
@@ -163,7 +163,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     <label>予約日</label>
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
+                    <div class="cell-criteria-field date-format">
                         <?= $this->AspitFood->nengappi('reserveDateOld', $minYear, $maxYear,
                             $menuData['reserveDateOld'] ?? '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                     </div>
