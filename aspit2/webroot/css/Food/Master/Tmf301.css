@@ -84,6 +84,8 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 
 .text-button-size {
     width: 60px;
+    margin-left: 10px;
+    border-radius: 3px;
 }
 
 #oldCopy {
