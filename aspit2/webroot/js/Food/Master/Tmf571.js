@@ -169,7 +169,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionResetCriteriaBase":
                 //入力リセット（編集画面コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                     asOnClick_Reset();
                 }
                 break;

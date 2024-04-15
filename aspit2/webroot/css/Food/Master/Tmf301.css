@@ -82,13 +82,24 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     width: 200px;
 }
 
+.criteria-cell-label label {
+    display: inline-block;
+    margin-top: 4px;
+}
+
+.required-icon {
+    float: right;
+}
+
 .text-button-size {
     width: 60px;
+    margin-left: 10px;
+    border-radius: 3px;
 }
 
 #oldCopy {
     width: 100px;
-    margin: 0 0 0 10px;
+    float: left;
 }
 
 .criteria-table tr td select.width-select {
