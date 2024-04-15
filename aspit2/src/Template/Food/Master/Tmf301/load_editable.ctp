@@ -130,7 +130,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $menuData['packingMaterialFee'] ?? 0]); ?>
+                        <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $menuData['packingMaterialFee'], 'placeholder' => '0']); ?>
                     </div>
                 </td>
             </tr>
@@ -221,12 +221,12 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeOld', 1, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeOld'] ?? 0]); ?>
+                        <?= $this->AspitFood->text('hacchuLeadTimeOld', 1, ['class' => 'numeric-8', 'val' => $menuData['hacchuLeadTimeOld'], 'placeholder' => '0']); ?>
                     </div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 1, ['class' => 'numeric-8  new-items', 'val' => $menuData['hacchuLeadTimeNew'] ?? 0, 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('hacchuLeadTimeNew', 1, ['class' => 'numeric-8  new-items', 'val' => $menuData['hacchuLeadTimeNew'], 'placeholder' => '0', 'disabled' => true]); ?>
                     </div>
                 </td>
             </tr>
@@ -237,7 +237,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['baikaOld']]); ?>
+                        <?= $this->AspitFood->text('baikaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['baikaOld'], 'placeholder' => '0']); ?>
                     </div>
                 </td>
                 <td>
@@ -245,7 +245,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('baikaNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['baikaNew'], 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('baikaNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['baikaNew'], 'placeholder' => '0', 'disabled' => true]); ?>
                     </div>
                 </td>
                 <td>
@@ -274,9 +274,9 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td>
                     <div class="flexbox-flex-start">
                         <?php if ($menuData['menuGenkaDecimalFlg'] == 0) { ?>
-                            <?= $this->AspitFood->text('genkaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                            <?= $this->AspitFood->text('genkaOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaOld'], 'placeholder' => '0']); ?>
                         <?php } else { ?>
-                            <?= $this->AspitFood->text('genkaOld', 9, ['class' => 'numeric-8', 'val' => $menuData['genkaOld']]); ?>
+                            <?= $this->AspitFood->text('genkaOld', 9, ['class' => 'numeric-8', 'val' => $menuData['genkaOld'], 'placeholder' => '0']); ?>
                         <?php } ?>
                         <span id="recalculateGenkaOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
@@ -285,9 +285,9 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td>
                     <div class="flexbox-flex-start">
                         <?php if ($menuData['menuGenkaDecimalFlg'] == 0) { ?>
-                            <?= $this->AspitFood->text('genkaNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'disabled' => true]); ?>
+                            <?= $this->AspitFood->text('genkaNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'placeholder' => '0', 'disabled' => true]); ?>
                         <?php } else { ?>
-                            <?= $this->AspitFood->text('genkaNew', 9, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'disabled' => true]); ?>
+                            <?= $this->AspitFood->text('genkaNew', 9, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaNew'], 'placeholder' => '0', 'disabled' => true]); ?>
                         <?php } ?>
                         <span id="recalculateGenkaNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
@@ -302,14 +302,14 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld']]); ?>
+                        <?= $this->AspitFood->text('genkaRateOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld'], 'placeholder' => '0']); ?>
                         <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaRateOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaRateNew'], 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('genkaRateNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaRateNew'], 'placeholder' => '0', 'disabled' => true]); ?>
                         <span id="recalculateGenkaRateNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
@@ -343,7 +343,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('taxKubunNew', [0 => '外税', 1 => '内税', 2 => '非課税'], ['class' => 'width-auto new-items', 'value' => $menuData['taxKubunNew'] ?? 1, 'disabled' => true]) ?>
+                        <?= $this->AspitFood->select('taxKubunNew', [0 => '外税', 1 => '内税', 2 => '非課税'], ['class' => 'width-auto new-items', 'value' => $menuData['taxKubunNew'] === "" ? 1 : $menuData['taxKubunNew'], 'disabled' => true]) ?>
                         <?= $this->AspitFood->select('taxKubunNewDummy', [], ['class' => 'width-auto display-none new-items', 'disabled' => true]) ?>
                     </div>
                 </td>
@@ -359,7 +359,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="2">
                     <div id="taxRateKubunNewArea" class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'val' => $menuData['taxRateKubunNew'] ?? 1, 'disabled' => true]); ?>
+                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'val' => $menuData['taxRateKubunNew'] === "" ? 1 : $menuData['taxRateKubunNew'], 'disabled' => true]); ?>
                     </div>
                     <div id="taxRateKubunNewDummyArea" class="flexbox-flex-start display-none">
                         <?= $this->AspitFood->radio('taxRateKubunNewDummy', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'disabled' => true]); ?>
