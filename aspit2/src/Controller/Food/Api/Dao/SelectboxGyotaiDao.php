@@ -54,6 +54,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
      *                        'kigyoCode'      => '企業CD',
      *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
+     *                        'hasMenuGroup'   => '0:絞り込み無し 1:[M_メニューグループ]に存在する業態のみ抽出'
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -77,6 +78,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                        'baseDate'       => '閉店基点日(yyyy/MM/dd)',
      *                        'kigyoCode'      => '企業CD',
      *                        'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
+     *                        'hasMenuGroup'   => '0:絞り込み無し 1:[M_メニューグループ]に存在する業態のみ抽出'
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -117,6 +119,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                               'codeTo'         => '業態CD(To)',
      *                               'name'           => '業態名称',
      *                               'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
+     *                               'hasMenuGroup'   => '0:絞り込み無し 1:[M_メニューグループ]に存在する業態のみ抽出'
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -162,6 +165,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
      *                         'codeTo'         => '業態CD(To)',
      *                         'name'           => '業態名称',
      *                         'hasMenuBumon'   => '0:絞り込み無し 1:[M_メニュー部門]に存在する業態のみ抽出',
+     *                         'hasMenuGroup'   => '0:絞り込み無し 1:[M_メニューグループ]に存在する業態のみ抽出'
      *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -180,6 +184,7 @@ class SelectboxGyotaiDao extends BaseSelectboxDao
             'codeTo'       => 9999,
             'name'         => '',
             'hasMenuBumon' => False,
+            'hasMenuGroup' => False,
         ];
 
         //利用可否確認
@@ -221,6 +226,7 @@ SELECT
  AND [M_業態].[企業CD] = :kigyoCode
  AND 'FC向け店舗条件' = ''
  AND 'M_メニュー部門絞込条件' = ''
+ AND 'M_メニューグループ絞込条件' = ''
  ORDER BY
  抽出企業.ソート用企業
 ,[M_業態].[業態CD]
@@ -261,6 +267,21 @@ SQL;
 (SELECT * FROM [M_ﾒﾆｭｰ部門] WITH(NOLOCK)
  WHERE [M_ﾒﾆｭｰ部門].[企業CD] = [M_業態].[企業CD]
  AND [M_ﾒﾆｭｰ部門].[業態CD] = [M_業態].[業態CD]
+)
+PARTS;
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        //[M_メニューグループ]に存在する業態のみ抽出
+        $search = "AND 'M_メニューグループ絞込条件' = ''";
+        if ($criteria['hasMenuGroup']) {
+            $replace = <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_ﾒﾆｭｰｸﾞﾙｰﾌﾟ] WITH(NOLOCK)
+ WHERE [M_ﾒﾆｭｰｸﾞﾙｰﾌﾟ].[企業CD] = [M_業態].[企業CD]
+ AND [M_ﾒﾆｭｰｸﾞﾙｰﾌﾟ].[業態CD] = [M_業態].[業態CD]
 )
 PARTS;
         } else {
