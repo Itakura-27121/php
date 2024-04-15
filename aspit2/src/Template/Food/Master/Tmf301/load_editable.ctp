@@ -153,9 +153,11 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     <label>現情報</label>
                 </td>
                 <td class="criteria-cell-label table-cell-center " colspan="2">
-                    <span id="oldCopy"
-                          class="text-button input-button normal-color-button display-none">現情報を複写</span>
-                    <label>新情報</label>
+                    <div class="left-button-and-center-label">
+                        <span id="oldCopy"
+                              class="text-button input-button normal-color-button display-none">現情報を複写</span>
+                        <label class="label-with-button">新情報</label>
+                    </div>
                 </td>
             </tr>
             <tr>
@@ -186,13 +188,13 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('menuNameOld', 50, ['class' => 'width-full', 'val' => $menuData['menuNameOld']]); ?>
+                        <?= $this->AspitFood->text('menuNameOld', 50, ['class' => 'width-full', 'val' => $menuData['menuNameOld'], 'placeholder' => 'ラーメン']); ?>
                     </div>
                     <div class="form-input-validation">（全角25文字以内）</div>
                 </td>
                 <td colspan="2">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'width-full new-items', 'val' => $menuData['menuNameNew'], 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'width-full new-items', 'val' => $menuData['menuNameNew'], 'placeholder' => 'ラーメン', 'disabled' => true]); ?>
                     </div>
                     <div class="form-input-validation">（全角25文字以内）</div>
                 </td>
@@ -255,7 +257,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             <tr>
                 <td class=" criteria-cell-label">
                     <span class="description">
-                        <label>原価再計算用税区分</label>
+                        原価再計算用税区分
                         <input type="hidden" class="id" value="description_enableSearchGenkaAgainCalcTaxKubun">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                     </span>
