@@ -259,6 +259,7 @@ function afOnloadOnce() { // jshint ignore:line
         return {
             "defaultValue": xGyotaiCode,
             "hasMenuBumon": 1,
+            "hasMenuGroup": 1,
         };
     };
     dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotaiCode", "code", "name", gyotaiCriteriaFactory, INITIAL_GYOTAI_CODE, false, []);
