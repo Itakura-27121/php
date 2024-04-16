@@ -34,7 +34,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.26.c';
+    const REVISION = '23.9.26.d';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
@@ -58,6 +58,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
+        $this->AspitAuth->disableTablet();
 
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
