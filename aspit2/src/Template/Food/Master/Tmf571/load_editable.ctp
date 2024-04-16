@@ -126,7 +126,6 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             <tr>
                 <td class="criteria-cell-label">
                     <label>包材代</label>
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
