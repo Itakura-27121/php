@@ -36,7 +36,7 @@ class Fmr060Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.25';
+    const REVISION = '23.9.25.b';
     /** ダウンロード履歴表示日数　直近3日 */
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -56,6 +56,7 @@ class Fmr060Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
+        $this->AspitAuth->disableTablet();
     }
 
 
