@@ -438,7 +438,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・レシピマスタ遷移用の業者食材CD
-            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER && !$this->isTablet()) {
                 $requestData['shokuzaiCodeAsRecipe'] = $dao->selectShiiresakiShokuzaiCodeAsRecipe($requestData);
             }
 
