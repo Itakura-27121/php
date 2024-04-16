@@ -309,6 +309,14 @@ function afOnloadOnce() { // jshint ignore:line
         asChange_gyotai(this);
     });
 
+    //データフォーム：包材代・フォーカスロスト
+    $(document).on("blur", "#packingMaterialFee", function () {
+        const $packingMaterialFee = $("#packingMaterialFee");
+        if ($packingMaterialFee.val() === "") {
+            $packingMaterialFee.val(0);
+        }
+    });
+
     //データフォーム：原価・現フォーカスロスト
     $(document).on("blur", "#genkaOld", function () {
         if (genkaOldErrFlg) {
