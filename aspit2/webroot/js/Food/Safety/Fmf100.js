@@ -1369,7 +1369,7 @@ function as_kickExeLoadMeisai(vData) {
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
-                }, 5000);
+                }, 10000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
