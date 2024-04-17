@@ -721,6 +721,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     const taxKubun = $("#taxKubun" + (isNew ? "New" : "Old")).val();
     const baika = $baika.val();
     let baikaCalc;
+    const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
 
     // 売価入力チェック：半角変換・禁則文字除去・数値(整数6桁、最小値0、最大値999.99)
     aspit.modifyZenkakuToHankaku($baika);
@@ -754,7 +755,6 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     if (genkaToRate) {
         // 原価入力チェック：半角変換・禁則文字除去・数値(整数6桁、整数6桁で小数点以下2桁、最小値0)
         aspit.modifyZenkakuToHankaku($genka);
-        const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
         let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
@@ -762,6 +762,11 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             }
             decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
             if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
+                if (isNew) {
+                    genkaNewErrFlg = true;
+                } else {
+                    genkaOldErrFlg = true;
+                }
                 return false;
             }
         }
@@ -796,7 +801,12 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
         $genka.val("");
         const rate = $rate.val();
         if (rate !== "") {
-            let xGenka = Math.floor(baikaCalc * rate / 100);
+            let xGenka;
+            if ($menuGenkaDecimalFlg === 1) {
+                xGenka = aspit.numberFormat(baikaCalc * rate / 100, 2, true) - 0;
+            } else {
+                xGenka = Math.floor(baikaCalc * rate / 100);
+            }
             if (isNaN(xGenka)) {
                 xGenka = 0;
             }
