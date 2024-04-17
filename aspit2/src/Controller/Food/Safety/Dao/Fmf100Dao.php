@@ -1265,38 +1265,6 @@ WHERE
     AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
 SQL;
 
-        // ログオン区分によって行番号の振り方を変える
-        switch ($this->getAspitSession()->workUserType()) {
-            case UserType::HONBU:
-            case UserType::TENPO: // 基本は「自社登録商品」→「自社登録商品」→「仕入先登録商品」→「食品標準成分表登録商品」→「メーカー登録商品」の順で表示
-                $search = '[企業登録ﾌﾗｸﾞ]';
-                $replace = 'CASE [企業登録ﾌﾗｸﾞ]';
-                $replace .= " WHEN '1' THEN 1";
-                $replace .= " WHEN '3' THEN 2";
-                $replace .= ' ELSE CASE';
-                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '0' AND [FDBFLG] = '0'";
-                $replace .= ' THEN 3';
-                $replace .= ' ELSE CASE';
-                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '2' AND [FDBFLG] = '1'";
-                $replace .= ' THEN 4';
-                $replace .= ' ELSE 5';
-                $replace .= ' END';
-                $replace .= ' END';
-                $replace .= ' END';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-            case UserType::SHIIRE: //「確認日付」チェックボックス付きの行を上に表示するように並べる
-                $search = '[企業登録ﾌﾗｸﾞ]';
-                $replace = "CASE WHEN [FDBFLG] = '0' AND [企業登録ﾌﾗｸﾞ] = '0'";
-                $replace .= ' THEN 0';
-                $replace .= ' ELSE 1';
-                $replace .= ' END';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-            default: //メーカーログインの場合はメーカー登録分しか表示されないため考慮不要
-                break;
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
