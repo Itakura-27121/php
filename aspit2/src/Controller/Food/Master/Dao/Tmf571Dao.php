@@ -1313,10 +1313,10 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
         AND [Key区分]      = 2
         AND [KeyCD]        = (SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)
         AND (SELECT COUNT(*)
-                FROM M_ﾒﾆｭｰ
-                WHERE 企業CD = [M_ﾒﾆｭｰ分類選択].[企業CD]
-                 AND 業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
-                 AND ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                FROM [M_ﾒﾆｭｰ]
+                WHERE [M_ﾒﾆｭｰ].企業CD = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                 AND [M_ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+                 AND [M_ﾒﾆｭｰ].ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
             ) = (SELECT COUNT(DISTINCT TMP.[KeyCD])
                     FROM [M_ﾒﾆｭｰ分類選択] AS TMP
                     WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
@@ -1324,9 +1324,10 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
                      AND TMP.[Key区分] = 0
                 )
             AND (SELECT COUNT(*)
-                FROM M_店舗ﾒﾆｭｰ
-                WHERE 企業CD = [M_ﾒﾆｭｰ分類選択].[企業CD]
-                 AND ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                FROM [M_店舗ﾒﾆｭｰ]
+                WHERE [M_店舗ﾒﾆｭｰ].企業CD = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                 AND [M_店舗ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+                 AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
                  ) = (SELECT COUNT(DISTINCT TMP.[KeyCD])
                         FROM [M_ﾒﾆｭｰ分類選択] AS TMP
                         WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
