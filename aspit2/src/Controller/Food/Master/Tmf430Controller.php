@@ -419,7 +419,7 @@ class Tmf430Controller extends BaseAspitMasterController
             'transitionPhaseKubun'            => '',
             'shiiresakiKigyoShokuzaiFlag'     => '0',
         ];
-        //fmf020からの遷移に対応 TODO:fmf020改修後に値の引継ぎの作業を行う
+        //fmf020からの遷移に対応
         if (key_exists('shoriMode', $requestData)) {
             $requestData['hidShoriMode'] = $requestData['shoriMode'];
         }
