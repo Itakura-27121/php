@@ -129,7 +129,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="4">
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $menuData['packingMaterialFee'], 'placeholder' => '0']); ?>
+                        <?= $this->AspitFood->text('packingMaterialFee', 8, ['class' => 'numeric-8', 'val' => $menuData['packingMaterialFee'] ?? 0]); ?>
                     </div>
                 </td>
             </tr>
