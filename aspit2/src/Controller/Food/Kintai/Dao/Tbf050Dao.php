@@ -36,6 +36,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 23.5.19  No.743 【保守対応】交通費が反映されていない(help-9508) by 松尾
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
+ * @version  Rev 24.4.17  【保守対応】交通費が反映していない原因を教えていただきたい (help-11227) by 廣瀬
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -3485,8 +3486,9 @@ SQL;
         $sql .= ' ,M_社員.交通費区分';
         $sql .= ' ,勤怠データ.社員交通費 AS 従業員交通費';
         $sql .= ' ,TMP_店舗別勤怠基本.交通費加算区分';
-        $sql .= ' ,CASE WHEN 勤怠データ.交通費変更フラグ = 1 THEN 勤怠データ.自店交通費 ELSE';
-        $sql .= '   CASE WHEN ISNULL(B_勤怠実績F.交通費, 0) = 0 OR B_勤怠実績F.勤務区分 = 2 OR 勤怠データ.対象ﾌﾗｸﾞ = 1 THEN 勤怠データ.自店交通費 ELSE B_勤怠実績F.交通費 END END AS 自店交通費';
+        $sql .= ' ,CASE WHEN M_勤怠基本.交通費加算区分 = 0 AND ISNULL(応援データ.応援先店舗CD, 0) <> 0 THEN 0 ELSE';
+        $sql .= '   CASE WHEN 勤怠データ.交通費変更フラグ = 1 THEN 勤怠データ.自店交通費 ELSE';
+        $sql .= '    CASE WHEN ISNULL(B_勤怠実績F.交通費, 0) = 0 OR B_勤怠実績F.勤務区分 = 2 OR 勤怠データ.対象ﾌﾗｸﾞ = 1 THEN 勤怠データ.自店交通費 ELSE B_勤怠実績F.交通費 END END END AS 自店交通費';
         $sql .= ' ,B_勤怠実績F.交通費';
         $sql .= ' ,B_勤怠実績F.交通費変更ﾌﾗｸﾞ';
         $sql .= ' ,勤怠データ.店舗CD';
@@ -3600,6 +3602,8 @@ SQL;
         $sql .= ' LEFT JOIN M_管理区分 AS M_管理区分3 WITH(NOLOCK)';
         $sql .= ' ON M_管理区分3.企業CD = M_社員.企業CD';
         $sql .= ' AND M_管理区分3.管理区分CD = M_社員.管理区分3';
+        $sql .= ' LEFT JOIN M_勤怠基本 WITH(NOLOCK)';
+        $sql .= ' ON M_勤怠基本.企業CD = 勤怠データ.企業CD';
         $sql .= ' WHERE 勤怠データ.作成日時 = :createDateTime_2';
         $sql .= ' AND 勤怠データ.AspitID = :aspitId_2';
         $sql .= ' AND 勤怠データ.応援ﾌﾗｸﾞ = 0';
