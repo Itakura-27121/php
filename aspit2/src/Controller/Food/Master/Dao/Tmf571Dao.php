@@ -1259,20 +1259,32 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_ﾒﾆｭｰ分類選択]
-      WHERE [企業CD]       = :kigyoCode
+      WHERE [企業CD]       = :kigyoCode_01
         AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
         AND [ﾒﾆｭｰCD]       = :menuCode
         AND [Key区分]      = :keyKubun
         AND [KeyCD]        = :keyCode
 SQL;
 
+        if ($keyKubun === "2") {
+            //共通選択時、KeyCD＝業態CD
+            $search = ":keyCode";
+            $replace = '(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)';
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_01', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
         $stmt->bindStrValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyKubun', $keyKubun);
-        $stmt->bindIntValue('keyCode', $tenpoCode);
+        if ($keyKubun === "1") {
+            $stmt->bindIntValue('keyCode', $tenpoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        }
 
         $stmt->executeSql();
     }
