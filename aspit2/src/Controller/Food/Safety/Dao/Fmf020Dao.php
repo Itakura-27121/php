@@ -2826,8 +2826,8 @@ PARTS;
                 $sql = str_replace($search, $replace, $sql);
                 break;
             default:
-                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
-                    //メーカー判定時、[M_ユーザ]で絞り込み
+                if ($makerInfo['関連ﾕｰｻﾞID'] > '') {
+                    //関連ﾕｰｻﾞIDが指定されている時、[M_ユーザ]で絞り込み
                     $search = <<<PARTS
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
 PARTS;
@@ -2859,7 +2859,7 @@ PARTS;
                 $stmt->bindIntValue('approvedRequestId', $criteria['approvedRequestId']);
                 break;
             default:
-                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
+                if ($makerInfo['関連ﾕｰｻﾞID'] > '') {
                     $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID']);
                     $stmt->bindIntValue('workUserType', UserType::MAKER);
                 } else {
