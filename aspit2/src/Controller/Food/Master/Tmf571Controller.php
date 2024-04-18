@@ -226,7 +226,7 @@ class Tmf571Controller extends BaseAspitMasterController
                     if ($requestData['menuBunruiSetting'] > '') {
                         $selectMenuBunruiKeyKubun = $requestData['menuBunruiSetting'];
                     } else {
-                        $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+                        $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode, $tenpoCode);
                         $menuData['menuBunruiSetting'] = $selectMenuBunruiKeyKubun;
                     }
                     // TMF570→TMF571初期表示時のメニュー分類1・2取得
@@ -292,7 +292,7 @@ class Tmf571Controller extends BaseAspitMasterController
             if ($requestData['menuBunruiSetting'] > '') {
                 $selectMenuBunruiKeyKubun = $requestData['menuBunruiSetting'];
             } else {
-                $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode);
+                $selectMenuBunruiKeyKubun = $dao->selectMenuBunruiSettingByMenuCode($menuCode, $tenpoCode);
             }
             $menuData['menuBunruiSettingName'] = $selectMenuBunruiKeyKubun === '2' ? "共通" : "店舗";
             // TMF570→TMF571初期表示時のメニュー分類1・2取得
