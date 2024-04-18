@@ -529,6 +529,9 @@ class Fmf030Controller extends BaseAspitSafetyController
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
+                    $resultMessage = LStatusCode::getDisplayName($status);
+                    //・検索実行ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateSearchLogStatus_ProcessingToFailed($createDateTime);
                     break;
             }
         } catch (AspitDatabaseException $e) {
