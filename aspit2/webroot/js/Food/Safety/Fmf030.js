@@ -1422,22 +1422,16 @@ function as_waitFmp080(jsonFmp080) {
             , url: URL_WAIT_FMP_080
             , data: xData
             , success: json => { // 正常系処理
-                switch (json.resultCode) {
-                    case CODE_SUCCESSFUL:
-                        as_loadLayerShohinInfoMeisai(xData);
-                        break;
-                    case CODE_PROCESSING:
-                        //待ち合わせ続行
-                        window.setTimeout(() => {
-                            as_waitFmp080(jsonFmp080);
-                        }, 5000);
-                        break;
-                    default:
-                        //エラー
-                        asShowMainMessage_loadLayerShohinInfoSelect(json.resultMessage);
-                        //処理待ち画像非表示化
-                        aspit.closeLoadingWait();
-                        break;
+                if (json.status < "100") {
+                    //待ち合わせ続行
+                    window.setTimeout(() => {
+                        as_waitFmp080(jsonFmp080);
+                    }, 5000);
+                } else if (json.status === "100") {
+                    as_loadLayerShohinInfoMeisai(xData);
+                } else {
+                    asShowMainMessage_loadLayerShohinInfoSelect(json.resultMessage);
+                    aspit.closeLoadingWait();
                 }
             }
             , error: () => { // Ajaxエラー時処理

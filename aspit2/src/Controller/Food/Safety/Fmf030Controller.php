@@ -518,8 +518,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                     if ($status === LStatusCode::SUCCESSFUL) {
                         $dao->deleteFmp080WorkDupData($createDateTime);
                         $dao->updateFmp080WorkRowNumber($createDateTime);
-                    } elseif ($status === LStatusCode::NG) {
-                        throw new AspitDatabaseException("Fmf050Controller->waitFmp080：待ち合わせ処理エラー");
+                    } else {
+                        $resultMessage = LStatusCode::getDisplayName($status);
                     }
                     break;
                 case CODE_PROCESSING:
