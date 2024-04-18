@@ -136,19 +136,6 @@ class Fmf051Controller extends BaseAspitSafetyController
                 $this->logger->operation('食の安心機能利用不可エラー');
             }
 
-//            if (!($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE)) {
-//
-//            } else {
-//                // 取引先連絡先の存在チェック
-//                if ($workUserType === UserType::HONBU) {}
-//                if (!$dao->selectExistTorihikisakiMaster()) {
-//                    $this->viewBuilder()->setTemplate('error');
-//                    $this->set('resultMessage', '取引先連絡先マスタの設定が無いため本画面は利用できません。');
-//                    $this->logger->operation('取引先連絡先マスタ未設定エラー');
-//                }
-
-//            }
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI_ADDRESS', 'fmf051', 'loadMeisaiAddress');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_SHOKUZAI', 'fmf051', 'loadMeisaiShokuzai');
