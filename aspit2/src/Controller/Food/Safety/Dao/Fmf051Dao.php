@@ -7,15 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -23,9 +17,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -1901,8 +1893,11 @@ SQL;
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
         // [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ステータスを更新
-        $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
-
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
+        } else { //本部
+            $this->updateSendFlg($createDateTime);
+        }
         return $rowCount;
     }
 
@@ -2093,7 +2088,7 @@ SQL;
      * @param string $makerCode 依頼先ﾒｰｶｰCD(仕入先ログオン時のみ使用)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateSendFlg(string $createDateTime, string $makerCode)
+    private function updateSendFlg(string $createDateTime, string $makerCode = '0')
     {
         //SQL構築
         $sql = <<<SQL
