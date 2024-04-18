@@ -1110,7 +1110,7 @@ function as_waitFmp080_UpdateAutoRelation(jsonFmp080) {
                     //待ち合わせ続行
                     window.setTimeout(() => {
                         as_waitFmp080_UpdateAutoRelation(jsonFmp080);
-                    }, 5000);
+                    }, 1000);
                 } else if (json.status == 100) {
                     as_UpdateAutoRelation(xData);
                 } else {
@@ -1422,7 +1422,7 @@ function as_waitFmp080(jsonFmp080) {
                     //待ち合わせ続行
                     window.setTimeout(() => {
                         as_waitFmp080(jsonFmp080);
-                    }, 5000);
+                    }, 1000);
                 } else if (json.status == 100) {
                     as_loadLayerShohinInfoMeisai(xData);
                 } else {
