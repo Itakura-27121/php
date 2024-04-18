@@ -542,7 +542,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             switch ($resultCode) {
                 case CODE_SUCCESSFUL:
                 case CODE_PROCESSING:
-                    //処理IDをもとに処理ステータスを取得
+                    //検索実行ログテーブルから処理ステータスを取得
                     $status = $dao->selectSearchStatus($createDateTime);
                     break;
                 default:
