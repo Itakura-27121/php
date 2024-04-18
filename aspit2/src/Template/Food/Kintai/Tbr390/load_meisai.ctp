@@ -24,6 +24,10 @@ $pagingData = new PagingItem();
 $pagingData->data = $pageList;
 $pagingData->page = array_search($pageCode, $pageCodeList) + 1;
 $pagingData->maxpage = count($pageCodeList);
+$kigyoAbbr = '';
+if ($requestData['fcmode'] === FcMode::FC_SEE && $detailDataList) {
+    $kigyoAbbr = $detailDataList[0]['企業略称'];
+}
 if ($requestData['outputBusho']) {
     $bushoList = array_reduce($detailDataList, function (array $carry, array $detailData) {
         if (!array_key_exists($detailData['部署CD'], $carry)) {
@@ -52,7 +56,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
                     <td><?= h($requestData['nendo']) ?>年度</td>
                     <?php if ($requestData['fcmode'] === FcMode::FC_SEE): ?>
                         <td>企業名(R)：</td>
-                        <td><?= h($requestData['kigyoName']) ?></td>
+                        <td><?= h($kigyoAbbr) ?></td>
                     <?php endif; ?>
                 </tr>
                 <?php if ($this->getAspitSession()->workUserType() !== UserType::TENPO): ?>
