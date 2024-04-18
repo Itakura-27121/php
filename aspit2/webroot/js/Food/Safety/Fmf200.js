@@ -278,34 +278,11 @@ function asOnClick_updateRecord() {
 function afValidate_updateRecord() {
 
     if ($("#hidWorkUserType").val() !== USER_TYPE_MAKER) {
-
         //・「通知先メールアドレス」の妥当性チェック
         const $mailAddress = $("#notificationMailAddress");
         if (!aspit.isValidMailAddress($mailAddress.val())) {
             aspit.setFocus($mailAddress);
             alert("通知先メールアドレスが不正です。もう一度確認して下さい。");
-            return false;
-        }
-
-        //・「更新・確認が行われていないことを通知する期間」の数値入力チェック
-        const xSelectorList = [
-            $("#unconfirmedShohinNotificationPeriodAllShohinInfo"),
-            $("#unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo"),
-            $("#unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo"),
-            $("#unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo")
-        ];
-
-        let xErrorList = [];
-        xSelectorList.forEach(function (selector, i) {
-            if (!selector.is(":disabled") && !aspit.isValidNumericCode(selector.val())) {
-                xErrorList.push([i, selector]);
-            }
-        });
-
-        if (xErrorList.length) {
-            asOnClickTab($(".criteria-tab-item").get(xErrorList[0][0]));
-            aspit.setFocus(xErrorList[0][1]);
-            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "「更新・確認が行われていないことを通知する期間」"));
             return false;
         }
     }
