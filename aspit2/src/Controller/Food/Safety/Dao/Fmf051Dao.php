@@ -1893,10 +1893,10 @@ SQL;
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
         // [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ステータスを更新
-        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            $this->updateSendFlg($createDateTime);
-        } else {
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
+        } else { //本部
+            $this->updateSendFlg($createDateTime);
         }
         return $rowCount;
     }
