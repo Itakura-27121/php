@@ -1106,22 +1106,16 @@ function as_waitFmp080_UpdateAutoRelation(jsonFmp080) {
             , url: URL_WAIT_FMP_080
             , data: xData
             , success: json => { // 正常系処理
-                switch (json.resultCode) {
-                    case CODE_SUCCESSFUL:
-                        as_UpdateAutoRelation(xMergeData);
-                        break;
-                    case CODE_PROCESSING:
-                        //待ち合わせ続行
-                        window.setTimeout(() => {
-                            as_waitFmp080_UpdateAutoRelation(jsonFmp080);
-                        }, 5000);
-                        break;
-                    default:
-                        //エラー
-                        asShowMainMessage(json.resultMessage);
-                        //処理待ち画像非表示化
-                        aspit.closeLoadingWait();
-                        break;
+                if (json.status < 100) {
+                    //待ち合わせ続行
+                    window.setTimeout(() => {
+                        as_waitFmp080_UpdateAutoRelation(jsonFmp080);
+                    }, 1000);
+                } else if (json.status == 100) {
+                    as_UpdateAutoRelation(xData);
+                } else {
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLoadingWait();
                 }
             }
             , error: () => { // Ajaxエラー時処理
@@ -1374,6 +1368,8 @@ function as_kickExeFmp080(vData) {
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
+    //明細をクリア
+    $("#resultContainer_loadLayerShohinInfoSelect").empty().hide();
     //メッセージを非表示
     asHideMainMessage_loadLayerShohinInfoSelect();
     //Ajax呼び出し
@@ -1422,22 +1418,16 @@ function as_waitFmp080(jsonFmp080) {
             , url: URL_WAIT_FMP_080
             , data: xData
             , success: json => { // 正常系処理
-                switch (json.resultCode) {
-                    case CODE_SUCCESSFUL:
-                        as_loadLayerShohinInfoMeisai(xData);
-                        break;
-                    case CODE_PROCESSING:
-                        //待ち合わせ続行
-                        window.setTimeout(() => {
-                            as_waitFmp080(jsonFmp080);
-                        }, 5000);
-                        break;
-                    default:
-                        //エラー
-                        asShowMainMessage_loadLayerShohinInfoSelect(json.resultMessage);
-                        //処理待ち画像非表示化
-                        aspit.closeLoadingWait();
-                        break;
+                if (json.status < 100) {
+                    //待ち合わせ続行
+                    window.setTimeout(() => {
+                        as_waitFmp080(jsonFmp080);
+                    }, 1000);
+                } else if (json.status == 100) {
+                    as_loadLayerShohinInfoMeisai(xData);
+                } else {
+                    asShowMainMessage_loadLayerShohinInfoSelect(json.resultMessage);
+                    aspit.closeLoadingWait();
                 }
             }
             , error: () => { // Ajaxエラー時処理
