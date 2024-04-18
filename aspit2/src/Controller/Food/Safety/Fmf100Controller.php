@@ -34,7 +34,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.26.d';
+    const REVISION = '23.9.26.e';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
@@ -525,6 +525,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $batchId = $requestData['batchId'];
         $shoriId = $requestData['shoriId'];
+        $dao = new Fmf100Dao($this);
 
         $requestData += [
             'createDateTime' => '',
@@ -537,16 +538,26 @@ class Fmf100Controller extends BaseAspitSafetyController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
 
-        switch ($resultCode) {
-            case CODE_SUCCESSFUL:
-            case CODE_PROCESSING:
-                //処理IDをもとに処理ステータスを取得
-                $status = LStatusCode::SUCCESSFUL;
-                break;
-            default:
-                $status = LStatusCode::NG;
-                break;
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectSearchStatus($createDateTime);
+                    break;
+                default:
+                    //・検索実行ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateSearchLogStatus_ProcessingToFailed($createDateTime);
+                    $status = LStatusCode::NG;
+                    break;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf100Controller->waitLoadMeisai：検索実行待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
         }
+
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
