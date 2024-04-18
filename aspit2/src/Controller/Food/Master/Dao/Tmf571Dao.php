@@ -1321,6 +1321,7 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
                     FROM [M_ﾒﾆｭｰ分類選択] AS TMP
                     WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
                      AND TMP.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                     AND TMP.[KeyCD] = [M_ﾒﾆｭｰ分類選択].[KeyCD]
                      AND TMP.[Key区分] = 0
                 )
             AND (SELECT COUNT(*)
@@ -1330,6 +1331,11 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
                  AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
                  ) = (SELECT COUNT(DISTINCT TMP.[KeyCD])
                         FROM [M_ﾒﾆｭｰ分類選択] AS TMP
+                        INNER JOIN [M_店舗ﾒﾆｭｰ]
+                            ON [M_店舗ﾒﾆｭｰ].企業CD = TMP.企業CD
+                            AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = TMP.ﾒﾆｭｰCD 
+                            AND [M_店舗ﾒﾆｭｰ].店舗CD = TMP.KeyCD
+                            AND [M_店舗ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
                         WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
                          AND TMP.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
                          AND TMP.[Key区分] = 1
