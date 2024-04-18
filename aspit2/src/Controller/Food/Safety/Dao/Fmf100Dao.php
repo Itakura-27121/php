@@ -1184,6 +1184,65 @@ SQL;
     }
 
     /**
+     * 検索実行時のバッチのステータスを確認する。
+     *
+     * @return string バッチのステータス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchStatus($createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [処理ｽﾃｰﾀｽ]
+FROM [L_商品情報検索実行ﾛｸﾞF] WITH (NOLOCK)
+WHERE
+    [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * [L_商品情報検索実行ﾛｸﾞF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * 検索実行用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $createDateTime [L_商品情報検索実行ﾛｸﾞF].[作成日時]
+     * @return int 更新行数
+     */
+    public function updateSearchLogStatus_ProcessingToFailed(string $createDateTime): int
+    {
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_商品情報検索実行ﾛｸﾞF] SET
+ [処理ｽﾃｰﾀｽ] = 999
+ WHERE [AspitID] = :aspitId
+   AND [作成日時] = :createDateTime
+   AND [処理ｽﾃｰﾀｽ] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            //DELETE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
+    }
+
+    /**
      * ワークテーブルの重複項目削除
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]

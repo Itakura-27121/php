@@ -1366,10 +1366,10 @@ function as_kickExeLoadMeisai(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                // 待ち合わせ（初回は10秒）
+                // 待ち合わせ（初回は5秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
-                }, 10000);
+                }, 5000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
@@ -1409,13 +1409,40 @@ function as_waitLoadMeisai(jsonOfWaiting) {
         , url: URL_WAIT_LOAD_MEISAI
         , data: xData
         , success: json => { // 正常系処理
-            const xMergeData = [
-                {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
-                {"name": "detailCount", "value": $("#detailCount").val()},
-                {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
-            ];
-            //検索実行
-            as_loadMeisaiPrivateShohin(aspit.getFormData(null, xMergeData, null));
+            if (json.status < 100) {
+                //処理ｽﾃｰﾀｽ < 100 の場合は処理中
+                setTimeout(() => {
+                    as_waitLoadMeisai(jsonOfWaiting);
+                }, 1000);
+            } else if (json.status === "100") { // バッチ正常終了
+                const xMergeData = [
+                    {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+                    {"name": "detailCount", "value": $("#detailCount").val()},
+                    {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
+                ];
+                //検索実行
+                as_loadMeisaiPrivateShohin(aspit.getFormData(null, xMergeData, null));
+            } else {
+                switch (json.status) {
+                    case "996": //タイムアウトエラー
+                        asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                        break;
+                    case "997": //データ制限数オーバーエラー
+                        asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
+                        break;
+                    case "998": //抽出データ無し
+                        asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                        break;
+                    default: //異常終了
+                        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                        break;
+                }
+                //検索結果領域の非表示
+                $("#privateResultContainer").addClass("display-none");
+                $("#privateSetContainer").addClass("display-none");
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
