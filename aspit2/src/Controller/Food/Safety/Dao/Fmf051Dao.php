@@ -1901,8 +1901,11 @@ SQL;
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
         // [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ステータスを更新
-        $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
-
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            $this->updateSendFlg($createDateTime);
+        } else {
+            $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
+        }
         return $rowCount;
     }
 
@@ -2093,7 +2096,7 @@ SQL;
      * @param string $makerCode 依頼先ﾒｰｶｰCD(仕入先ログオン時のみ使用)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateSendFlg(string $createDateTime, string $makerCode)
+    private function updateSendFlg(string $createDateTime, string $makerCode = '0')
     {
         //SQL構築
         $sql = <<<SQL
