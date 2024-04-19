@@ -12,6 +12,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Enum\UserType;
@@ -34,7 +35,7 @@ class Fmf051Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.8.10.b';
+    const REVISION = '23.8.10.c';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -104,23 +105,35 @@ class Fmf051Controller extends BaseAspitSafetyController
             // 利用者区分を取得
             $workUserType = $this->getAspitSession()->workUserType();
 
-            if (!($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE)) {
+            switch ($workUserType) {
+                case UserType::HONBU:
+                    $notExistTorihikisakiList = $dao->selectNotExistTorihikisakiMaster();
+                    if ($notExistTorihikisakiList) {
+                        $errorMessage = "取引先連絡先マスタに以下の仕入先が登録されていないため本画面は利用できません。";
+                        foreach ($notExistTorihikisakiList as $shiiresaki) {
+                            $errorMessage .= "\n 仕入先CD：{$shiiresaki['仕入先CD']} {$shiiresaki['仕入先名称']}";
+                        }
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', $errorMessage);
+                        $this->logger->operation('取引先連絡先マスタ未設定エラー');
+                    }
+                    break;
+                case UserType::SHIIRE:
+                    if (!$dao->selectExistTorihikisakiMaster()) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', '取引先連絡先マスタの設定が無いため本画面は利用できません。');
+                        $this->logger->operation('取引先連絡先マスタ未設定エラー');
+                    }
+                    break;
+                default:
+                    throw new AspitUnexpectedException();
+            }
+
+            // 食の安心機能の使用区分チェック
+            if (!$dao->selectFDBKubun()) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '本画面は利用できません。');
-                $this->logger->operation('画面利用不可エラー');
-            } else {
-                // 取引先連絡先の存在チェック
-                if (!$dao->selectExistTorihikisakiMaster()) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '取引先連絡先マスタの設定が無いため本画面は利用できません。');
-                    $this->logger->operation('取引先連絡先マスタ未設定エラー');
-                }
-                // 食の安心機能の使用区分チェック
-                if ($dao->selectFDBKubun() !== '1') {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
-                    $this->logger->operation('食の安心機能利用不可エラー');
-                }
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                $this->logger->operation('食の安心機能利用不可エラー');
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
