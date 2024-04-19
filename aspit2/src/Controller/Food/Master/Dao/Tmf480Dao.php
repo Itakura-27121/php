@@ -39,6 +39,7 @@ use App\Controller\Food\Master\Tmf480Controller;
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザのアップロード関連ファイルをＤＬ可能だった問題に対応 by 吉村
  * @version  Rev 19.12.24 保守対応・No.67 企業食材一覧で条件絞込み時のレスポンス対応 by 吉村
  * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 24.4.19   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）リリース後対応 by 村山
  */
 class Tmf480Dao extends BaseAspitFoodDao
 {
@@ -1428,6 +1429,8 @@ SELECT
 ,[M_業者企業食材].[配送ﾊﾟﾀｰﾝCD]
 ,CASE WHEN [M_業者企業食材].[配送ﾊﾟﾀｰﾝCD] = 0 THEN '基本配送' ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称] END AS 配送ﾊﾟﾀｰﾝ名称
 ,[M_業者企業食材].[登録日付]
+,[M_業者企業食材].[業者JANCD]
+,[M_業者企業食材].[JANCD]
 
 SQLPARTS;
         if ($settingList['FDB加入区分'] === '1') {
@@ -1435,17 +1438,11 @@ SQLPARTS;
             $sql .= /** @lang text */
                 <<<SQLPARTS
 ,[M_業者企業食材].[商品情報管理区分]
-,[M_業者企業食材].[業者JANCD]
-,[M_業者企業食材].[JANCD]
-
 SQLPARTS;
         } else {
             $sql .= /** @lang text */
                 <<<SQLPARTS
 ,NULL AS 商品情報管理区分
-,'' AS 業者JANCD
-,'' AS JANCD
-
 SQLPARTS;
         }
         $sql .= /** @lang text */
