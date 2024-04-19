@@ -103,7 +103,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">
                         <span>食材区分</span>
                     <td>
-                        <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
+                        <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT食材マスタ", "自社管理食材"], ['val' => "0", "1"]); ?>
                     </td>
                 </tr>
             <?php endif; ?>

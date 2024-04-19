@@ -22,7 +22,7 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
-        <?= $shokuzaiKbn === "0" ? '<p><span class="rectangle">&nbsp;</span>：「企業依頼食材」：業者食材を登録してください。</p>' : '' ?>
+        <?= $shokuzaiKbn === "0" ? '<p><span class="rectangle">&nbsp;</span>：「企業依頼食材」：仕入先食材を登録してください。</p>' : '' ?>
     <?php endif; ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
@@ -193,8 +193,8 @@ use App\View\AspitFoodView;
                 <thead>
                 <tr>
                     <td class="shokuzaiCode">仕入先名称</td>
-                    <td class="shokuzaiName">業者食材コード</td>
-                    <td class="kigyoName">業者食材名称</td>
+                    <td class="shokuzaiName">仕入先食材コード</td>
+                    <td class="kigyoName">仕入先食材名称</td>
                     <td class="select">選択</td>
                     <td class="shohinInfo">現関連商品情報</td>
                     <td class="relation">関連</td>
