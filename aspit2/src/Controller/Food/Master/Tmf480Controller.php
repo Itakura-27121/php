@@ -44,12 +44,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 19.12.24 保守対応・No.67 企業食材一覧で条件絞込み時のレスポンス対応 by 吉村
  * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
+ * @version  Rev 24.4.19   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）リリース後対応 by 村山
  */
 class Tmf480Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.10.5';
+    const REVISION = '24.4.19';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約６万件） */
