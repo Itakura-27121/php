@@ -931,14 +931,9 @@ SQLPARTS;
     ,[M_業者企業食材].[諸口区分]
     ,[M_業者企業食材].[業者相場品区分] AS 仕入先相場品区分
     ,[M_業者企業食材].[相場品区分]
+    ,[M_業者企業食材].[業者JANCD] AS 仕入先JANCD
+    ,[M_業者企業食材].[JANCD]
 SQLPARTS;
-            if ($settingList['FDB加入区分'] === '1') {
-                $sql .= ' ,[M_業者企業食材].[業者JANCD] AS 仕入先JANCD';
-                $sql .= ' ,[M_業者企業食材].[JANCD]';
-            } else {
-                $sql .= " ,'' AS 仕入先JANCD";
-                $sql .= " ,'' AS JANCD";
-            }
 
             $sql .= <<<SQLPARTS
     ,[M_業者企業食材].[業者本部旧売価] AS 仕入先本部旧売価
