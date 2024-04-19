@@ -2363,6 +2363,7 @@ function asValidateInput(vObj, vEventType) {
                 if (!aspit.isValidNumericCode(xValue)) {
                     addMessage("不正な文字が使用されています。");
                 }
+                break;
         }
     }
 
