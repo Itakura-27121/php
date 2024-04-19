@@ -1154,18 +1154,16 @@ use App\View\AspitFoodView;
                             </td>
                         <?php endif; ?>
                     </tr>
-                    <?php if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') : ?>
-                        <tr>
-                            <td class="criteria-cell-label">JANコード</td>
-                            <td class="cell-criteria-field <?= h($functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag) .
-                            $functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag) ? 'shokuzai-cell-changed' : '') ?>">
-                                <?= h($shokuzaiData['業者企業食材']['JANCode']) ?>
-                            </td>
-                            <td class="cell-criteria-field <?= h($cellColorFlag ? 'shokuzai-cell-default' : 'display-none') ?>">
-                                <?= h($shokuzaiData['業者企業食材']['shiiresakiJANCode']) ?>
-                            </td>
-                        </tr>
-                    <?php endif; ?>
+                    <tr>
+                        <td class="criteria-cell-label">JANコード</td>
+                        <td class="cell-criteria-field <?= h($functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag) .
+                        $functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag) ? 'shokuzai-cell-changed' : '') ?>">
+                            <?= h($shokuzaiData['業者企業食材']['JANCode']) ?>
+                        </td>
+                        <td class="cell-criteria-field <?= h($cellColorFlag ? 'shokuzai-cell-default' : 'display-none') ?>">
+                            <?= h($shokuzaiData['業者企業食材']['shiiresakiJANCode']) ?>
+                        </td>
+                    </tr>
                     <tr>
                         <td class="criteria-cell-label">定貫／不定貫</td>
                         <td class="cell-criteria-field" colspan="<?= $cellColorFlag ? '2' : '1' ?>">
