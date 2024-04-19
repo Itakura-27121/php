@@ -3867,13 +3867,8 @@ SQL;
       ,[業者前回店舗新売価] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :prevNewTenpoTanka_2 ELSE [業者前回店舗新売価] END
       ,[業者取扱開始日] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :handlingDateStart_2 ELSE [業者取扱開始日] END
       ,[業者取扱終了日] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :handlingDateEnd_2 ELSE [業者取扱終了日] END
-PARTS;
-            // 業者JANCDが更新対象かを判断する
-            if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') {
-                $sql .= <<<PARTS
       ,[業者JANCD] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :JANCode_2 ELSE [業者JANCD] END
 PARTS;
-            }
         }
         $sql .= <<<PARTS
       ,[企業更新ﾌﾗｸﾞ] = CASE WHEN [M_仕入先].[発注区分] > 2 THEN 0 ELSE 1 END
@@ -3888,8 +3883,6 @@ PARTS;
         if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] !== '1') {
             //食の安心情報サービスを使用しない場合は更新対象から除外
             $search = ',[商品情報管理区分] = :infoKanriKubun_1';
-            $sql = str_replace($search, '', $sql);
-            $search = ',[JANCD] = :JANCode';
             $sql = str_replace($search, '', $sql);
         }
         if ($requestData['originalDataMode'] !== DataMode::INSERT_NOT_EXISTS) {
@@ -3973,8 +3966,8 @@ PARTS;
         if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') {
             //食の安心情報サービスを使用する場合
             $stmt->bindIntValue('infoKanriKubun_1', $shokuzaiData['企業食材']['infoKanriKubun']);
-            $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
         }
+        $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
         $stmt->bindDecValue('honbuTanka_1', $shokuzaiData['業者企業食材']['honbuTanka']);
         $stmt->bindDecValue('tenpoTanka_1', $shokuzaiData['業者企業食材']['tenpoTanka']);
         $stmt->bindIntValue('tenpoTankaKubun_1', $shokuzaiData['業者企業食材']['tenpoTankaKubun']);
@@ -4052,9 +4045,7 @@ PARTS;
                 $stmt->bindStrValue('handlingDateStart_2', $shokuzaiData['業者企業食材']['handlingDateStart_Gyosha']);
                 $stmt->bindStrValue('handlingDateEnd_2', $shokuzaiData['業者企業食材']['handlingDateEnd_Gyosha']);
             }
-            if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') {
-                $stmt->bindStrValue('JANCode_2', $shokuzaiData['業者企業食材']['JANCode']);
-            }
+            $stmt->bindStrValue('JANCode_2', $shokuzaiData['業者企業食材']['JANCode']);
         }
         $stmt->bindIntValue('shokuzaiId', $requestData['hidShokuzaiId']);
         if ($requestData['hidShoriMode'] === ShoriMode::SHONIN) {
