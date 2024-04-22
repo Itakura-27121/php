@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <div class="buttonArea">
             <div id="mail_toggleOn" class="normal-button text-button">全選択</div>
-            <div id="mail_toggleOff" class="normal-button text-button">全解除</div>
+            <div id="mail_toggleOff" class="normal-button text-button">全選択解除</div>
         </div>
         <div id="detailArea_loadLayerPostMail">
             <table id="detailTable_loadLayerPostMail" class="detail-table">
@@ -43,8 +43,8 @@ use App\View\AspitFoodView;
                     <td class="td-post">送信</td>
                     <td class="td-user">承認担当ユーザ</td>
                     <td class="td-address">メールアドレス</td>
-                    <td class="td-unapproved-count">処理件数</td>
-                    <td class="td-last-approved-date">前回承認日時</td>
+                    <td class="td-unapproved-count">未承認件数</td>
+                    <td class="td-last-approved-date">前回送信日時</td>
                 </tr>
                 </thead>
                 <tbody>
