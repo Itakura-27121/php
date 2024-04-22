@@ -2518,7 +2518,7 @@ VALUES (
 );
 SQL;
 
-        if ($postList['shoninOrder'] === Null) {
+        if ($postList['shoninOrder'] === "") {
             //自社内
             $shoninOrder = $postList['shoninUserFrom'];
         } else {
