@@ -455,13 +455,13 @@ SQL;
     //region 設定情報の取得
 
     /**
-     * レシピマスタ遷移用業者食材CDの取得処理。
+     * レシピマスタ遷移用の企業食材CDの取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return string 業者食材CD（カンマ区切り）
+     * @return string 企業食材CD（カンマ区切り）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShiiresakiShokuzaiCodeAsRecipe(array $requestData): string
+    public function selectShokuzaiCodeAsRecipe(array $requestData): string
     {
         $aspitSession = $this->getAspitSession();
 
@@ -470,23 +470,27 @@ SQL;
             return '';
         }
 
-        //・[M_FDB商品関連_企業]から業者食材CDを取得
+        //・M_FDB商品関連_企業 に紐づく 企業食材CD を取得
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT [業者食材CD]
+SELECT DISTINCT [M_業者企業食材].[企業食材CD]
  FROM [M_FDB商品関連_企業] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[業者CD] = [M_FDB商品関連_企業].[業者CD]
+ AND [M_業者企業食材].[企業CD] = [M_FDB商品関連_企業].[企業CD]
+ AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連_企業].[業者食材CD]
+ WHERE [M_FDB商品関連_企業].[企業CD] = :workComCode
+ AND [M_FDB商品関連_企業].[メーカーコード] = :makerCode
+ AND [M_FDB商品関連_企業].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品関連_企業].[共通商品コード] = :commonShohinCode
+ AND ISNULL([M_業者企業食材].[企業食材CD], '') > ''
 SQL;
         if ($requestData['kigyoCode'] > '0') {
             //・企業登録商品の存在チェック
             $sql .= <<<PARTS
  AND [TBLFLG] = 1
  AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
+  SELECT * FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
   WHERE [企業CD] = [M_FDB商品関連_企業].[企業CD]
   AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
@@ -498,8 +502,7 @@ PARTS;
             $sql .= <<<PARTS
  AND [TBLFLG] = 0
  AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
+  SELECT * FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
   WHERE [業者CD] = CASE WHEN [M_FDB商品関連_企業].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode END
   AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
@@ -528,30 +531,32 @@ PARTS;
             return '';
         }
 
-        //・[M_FDB商品関連]から業者食材CDを取得
+        //・M_FDB商品関連 に紐づく 企業食材CD を取得
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT [M_FDB商品関連].[業者食材CD]
+SELECT DISTINCT [M_業者企業食材].[企業食材CD]
  FROM [M_FDB商品関連] WITH(NOLOCK)
  INNER JOIN (
-  SELECT TOP 1
-   [業者CD]
-  ,[企業CD]
-  ,[業者食材CD]
-  FROM [M_FDB商品関連] WITH(NOLOCK)
-  WHERE [企業CD] IN (0, :workComCode)
-  AND [メーカーコード] = :makerCode
-  AND [メーカープライベートコード] = :makerPrivateCode
-  AND [共通商品コード] = :commonShohinCode
-  ORDER BY [企業CD] DESC
+  SELECT [業者CD], MAX([企業CD]) AS 企業CD, [業者食材CD]
+  FROM [M_FDB商品関連] WITH (NOLOCK)
+  WHERE [企業CD] IN (0, :workComCode_01)
+  GROUP BY [業者CD], [業者食材CD]
  ) AS [SUB]
- ON [SUB].[業者CD] = [M_FDB商品関連].[業者CD]
- AND [SUB].[企業CD] = [M_FDB商品関連].[企業CD]
- AND [SUB].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+ ON SUB.[業者CD] = [M_FDB商品関連].[業者CD]
+ AND SUB.[企業CD] = [M_FDB商品関連].[企業CD]
+ AND SUB.[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
+ AND [M_業者企業食材].[企業CD] = :workComCode_02
+ AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+ WHERE [M_FDB商品関連].[メーカーコード] = :makerCode
+ AND [M_FDB商品関連].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品関連].[共通商品コード] = :commonShohinCode
+ AND [M_FDB商品関連].[FDBFLG] = CASE WHEN :gyoshaCode_01 = 0 THEN 1 ELSE 0 END
+ AND ISNULL([M_業者企業食材].[企業食材CD], '') > ''
  AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
-  WHERE [業者CD] = CASE WHEN [M_FDB商品関連].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode END
+  SELECT * FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
+  WHERE [業者CD] = CASE WHEN [M_FDB商品関連].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode_02 END
   AND [メーカーコード] = [M_FDB商品関連].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連].[メーカープライベートコード]
   AND [共通商品コード] = [M_FDB商品関連].[共通商品コード]
@@ -559,11 +564,13 @@ SELECT DISTINCT [M_FDB商品関連].[業者食材CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workComCode_01', $aspitSession->workComCode());
+        $stmt->bindIntValue('workComCode_02', $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('gyoshaCode_01', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('gyoshaCode_02', $requestData['gyoshaCode']);
         //１項目の全行取得
         $data = $stmt->selectFirstCol();
         if ($this->notEmpty($data)) {
