@@ -512,6 +512,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         try {
             switch ($resultCode) {
+                case CODE_PROCESSING:
                 case CODE_SUCCESSFUL:
                     $status = $dao->selectSearchStatus($createDateTime);
                     //・ワークデータの行番号更新
@@ -521,10 +522,6 @@ class Fmf030Controller extends BaseAspitSafetyController
                     } else {
                         $resultMessage = LStatusCode::getDisplayName($status);
                     }
-                    break;
-                case CODE_PROCESSING:
-                    //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectSearchStatus($createDateTime);
                     break;
                 default:
                     //・バッチ起動時に異常終了
