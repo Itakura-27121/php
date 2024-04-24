@@ -74,8 +74,8 @@ table.criteria-table td {
 }
 
 /* 項目名ラベル列 */
-table.criteria-table:not(#baseTable) tr td:nth-child(1),
-table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
+table.criteria-table:not(#baseTable,#criteriaTable_loadLayerSetMenuBunrui) tr td:nth-child(1),
+table.criteria-table:not(#baseTable,#criteriaTable_loadLayerSetMenuBunrui) tr td.criteria-cell-label-width {
     min-width: 120px;
     width: 120px;
 }
@@ -173,6 +173,18 @@ label.label-with-button {
 /*endregion*/
 
 /*region layerForm_loadLayerSetMenuBunrui用 */
+#layerLevel1Container {
+    width: 500px;
+}
+
+#layerContainer_loadLayerSetMenuBunrui {
+    border: #FFFFFF;
+}
+
+#buttonAreaContainer_loadLayerSetMenuBunrui {
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
 
 #criteriaTable_loadLayerSetMenuBunrui thead tr td {
     color: white;
@@ -180,6 +192,7 @@ label.label-with-button {
     border: 1px solid #cccccc;
     padding: 2px 5px;
     vertical-align: middle;
+    text-align: center;
 }
 
 #criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
@@ -187,16 +200,22 @@ label.label-with-button {
     background-color: orange;
 }
 
-#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-check {
-    width: 30px;
+td.menu-bunrui-check {
+    width: 20px;
+    text-align: center;
 }
 
-#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-code {
-    width: 100px;
+td.bunrui-code {
+    width: 50px;
+    text-align: right;
 }
 
-#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-name {
-    width: 150px;
+td.bunrui-name {
+    width: 250px;
+}
+
+div#actionUpdate_loadLayerSetMenuBunrui {
+    margin-top: 10px;
 }
 
 /*endregion*/
