@@ -182,16 +182,20 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
+                    <span class="flexbox-flex-start">
                         <?= $this->AspitFood->text('menuNameOld', 50, ['class' => 'width-full', 'val' => $menuData['menuNameOld'], 'placeholder' => 'ラーメン']); ?>
+                    </span>
+                    <div class="menuName-validation">
+                        <span class="form-input-validation">（全角25文字以内）</span>
                     </div>
-                    <div class="form-input-validation">（全角25文字以内）</div>
                 </td>
                 <td colspan="2">
                     <span class="flexbox-flex-start">
                         <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'width-full new-items', 'val' => $menuData['menuNameNew'], 'placeholder' => 'ラーメン', 'disabled' => true]); ?>
                     </span>
-                    <span class="form-input-validation menuName-validation">（全角25文字以内）</span>
+                    <div class="menuName-validation">
+                        <span class="form-input-validation">（全角25文字以内）</span>
+                    </div>
                 </td>
             </tr>
             <tr>

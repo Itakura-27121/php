@@ -115,6 +115,10 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     margin-bottom: 7px;
 }
 
+.menuName-validation {
+    margin-bottom: 5px;
+}
+
 div.left-button-and-center-label {
     display: flex;
     position: relative;
