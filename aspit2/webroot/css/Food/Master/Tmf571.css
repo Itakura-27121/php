@@ -45,6 +45,7 @@ table.result-table tbody tr td {
 
 #messageConfirm {
     color: black;
+    font-weight: normal;
 }
 
 /*endregion*/
