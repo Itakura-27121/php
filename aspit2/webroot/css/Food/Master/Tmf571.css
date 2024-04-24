@@ -59,6 +59,10 @@ table.result-table tbody tr td {
     width: calc(100% - 60px);
 }
 
+#actionEditDataArea {
+    margin-bottom: 10px;
+}
+
 #actionResetCriteriaBase {
     margin-top: 8px;
     margin-bottom: 8px;
