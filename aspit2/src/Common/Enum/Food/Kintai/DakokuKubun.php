@@ -18,27 +18,29 @@ final class DakokuKubun
 {
 
     /** 出勤 */
-    Const IN = "1";
+    const IN = "1";
     /** 退勤 */
-    Const OUT = "2";
+    const OUT = "2";
     /** 入店 */
-    Const STORE_IN = "3";
+    const STORE_IN = "3";
     /** 出店 */
-    Const STORE_OUT = "4";
+    const STORE_OUT = "4";
     /** 休憩開始 */
-    Const REST_START = "5";
+    const REST_START = "5";
     /** 休憩終了 */
-    Const REST_END = "6";
+    const REST_END = "6";
     /** 休憩(分数指定) */
-    Const REST_MINUTE = "7";
+    const REST_MINUTE = "7";
     /** カウント1 */
-    Const COUNT1 = "8";
+    const COUNT1 = "8";
     /** カウント2 */
-    Const COUNT2 = "9";
+    const COUNT2 = "9";
     /** カウント3 */
-    Const COUNT3 = "10";
+    const COUNT3 = "10";
     /** 部署移動 */
-    Const BUSHO = "11";
+    const BUSHO = "11";
+    /** カウント詳細 */
+    const COUNT_DETAIL = "12";
 
     /**
      * 「値 => テキスト」の一覧の返却。
@@ -50,17 +52,18 @@ final class DakokuKubun
     public static function getList(): array
     {
         return [
-            self::IN          => "出勤",
-            self::OUT         => "退勤",
-            self::STORE_IN    => "入店",
-            self::STORE_OUT   => "退店",
-            self::REST_START  => "休憩開始",
-            self::REST_END    => "休憩終了",
-            self::REST_MINUTE => "休憩支援",
-            self::COUNT1      => "カウント1",
-            self::COUNT2      => "カウント2",
-            self::COUNT3      => "カウント3",
-            self::BUSHO       => "部署移動",
+            self::IN           => "出勤",
+            self::OUT          => "退勤",
+            self::STORE_IN     => "入店",
+            self::STORE_OUT    => "退店",
+            self::REST_START   => "休憩開始",
+            self::REST_END     => "休憩終了",
+            self::REST_MINUTE  => "休憩支援",
+            self::COUNT1       => "カウント1",
+            self::COUNT2       => "カウント2",
+            self::COUNT3       => "カウント3",
+            self::BUSHO        => "部署移動",
+            self::COUNT_DETAIL => "カウント詳細",
         ];
     }
 

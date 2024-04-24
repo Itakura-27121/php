@@ -17,7 +17,7 @@
  *
  * @version Rev 18.3.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
- *
+ * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 ?>
 
@@ -36,6 +36,9 @@
         <?php /*部署移動ボタン*/ ?>
         <?php echo $this->element($elementPath . "busho_button_view"); ?>
 
+        <?php /*カウント詳細ボタン*/ ?>
+        <?php echo $this->element($elementPath . "count_detail_button_view"); ?>
+
         <div class="g-nav-page">
             <ul class="g-nav-page_items">
                 <li id="simpleTab" class="g-nav-page_item time-recorder-tab-item g-nav-page_item--state_active">
@@ -47,7 +50,7 @@
                 </li>
 
                 <?php /*カウント使用数判定*/ ?>
-                <?php if ($kintaiMasterData["カウント使用数"] !== "0" AND ($timeRecorderData['ｶｳﾝﾄ1表示区分'] === '1' OR $timeRecorderData['ｶｳﾝﾄ2表示区分'] === '1' OR $timeRecorderData['ｶｳﾝﾄ3表示区分'] === '1')) { ?>
+                <?php if ($kintaiMasterData["カウント使用数"] !== "0" and ($timeRecorderData['ｶｳﾝﾄ1表示区分'] === '1' or $timeRecorderData['ｶｳﾝﾄ2表示区分'] === '1' or $timeRecorderData['ｶｳﾝﾄ3表示区分'] === '1')) { ?>
                     <li id="countTab" class="g-nav-page_item time-recorder-tab-item">
                         <button type="button" class="g-nav-page_box">
                             <span class="g-nav-page_cell">
@@ -58,7 +61,7 @@
                 <?php } ?>
 
                 <?php /* 応援使用判定（表示制御） */ ?>
-                <?php if ($timeRecorderData["入店ﾎﾞﾀﾝ表示区分"] !== "0" OR $timeRecorderData["退店ﾎﾞﾀﾝ表示区分"] !== "0") { ?>
+                <?php if ($timeRecorderData["入店ﾎﾞﾀﾝ表示区分"] !== "0" or $timeRecorderData["退店ﾎﾞﾀﾝ表示区分"] !== "0") { ?>
                     <li id="tenpoTab" class="g-nav-page_item time-recorder-tab-item">
                         <button type="button" class="g-nav-page_box">
 						<span class="g-nav-page_cell">
@@ -84,7 +87,7 @@
                             <button type="button" id="dakokuButtonIn" disabled
                                     class="c-button_box dakoku-button dakoku-button-in"
                                     data-dakoku="<?= h($dakokuKubunList['in']) ?>">									<span
-                                        class="c-button_cells">
+                                    class="c-button_cells">
 										<span class="c-button_cell">
 											<span class="c-button_name">出 勤</span>
 											<span id="timeInLabel"
@@ -148,7 +151,7 @@
 									<span class="c-button_cells">
 										<span class="c-button_cell">
 											<span class="c-button_name"><span
-                                                        id="dakokuButtonRestMinute1CountLabel"><?= h($kintaiMasterData["休憩設定時間1"]) ?></span>分休憩</span>
+                                                    id="dakokuButtonRestMinute1CountLabel"><?= h($kintaiMasterData["休憩設定時間1"]) ?></span>分休憩</span>
 											<span id="restMinuteLabel1"
                                                   class="c-button_value dakoku-result-label"></span>
 										</span>
@@ -168,7 +171,7 @@
 									<span class="c-button_cells">
 										<span class="c-button_cell">
 											<span class="c-button_name"><span
-                                                        id="dakokuButtonRestMinute2CountLabel"><?= h($kintaiMasterData["休憩設定時間2"]) ?></span>分休憩</span>
+                                                    id="dakokuButtonRestMinute2CountLabel"><?= h($kintaiMasterData["休憩設定時間2"]) ?></span>分休憩</span>
 											<span id="restMinuteLabel2"
                                                   class="c-button_value dakoku-result-label"></span>
 										</span>
@@ -239,7 +242,8 @@
 										<span class="c-button_cell">
 											<span class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 0, 5)) ?></span>
                                             <?php if (mb_strlen($kintaiMasterData["ｶｳﾝﾄ{$i}名称"]) > 5) { ?>
-                                                <span class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 5, mb_strlen($kintaiMasterData["ｶｳﾝﾄ{$i}名称"]))) ?></span>
+                                                <span
+                                                    class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 5, mb_strlen($kintaiMasterData["ｶｳﾝﾄ{$i}名称"]))) ?></span>
                                             <?php } ?>
                                             <span id="count<?= h($i) ?>NumLabel"
                                                   class="c-button_value dakoku-result-label"></span>

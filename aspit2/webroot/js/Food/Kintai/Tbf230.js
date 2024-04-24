@@ -43,6 +43,7 @@
 /*global DAKOKU_KUBUN_COUNT2: false */
 /*global DAKOKU_KUBUN_COUNT3: false */
 /*global DAKOKU_KUBUN_BUSHO: false */
+/*global DAKOKU_KUBUN_COUNT_DETAIL: false */
 /*global USE_MODE_BASIC: false */
 /*global USE_MODE_SIMPLE_B: false */
 /*global PERSONAL_AUTH_METHOD_FLG: false */
@@ -84,6 +85,7 @@
  * @version Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
  * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  * @version Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
+ * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 
 //編集フラグ
@@ -357,6 +359,14 @@ function afOnloadOnce() { // jshint ignore:line
             asOpenView03Layer(aspit.getFormData($("#formTimeRecorder"), null, null));
             return;
         }
+
+        // カウント詳細の場合
+        if (dakokuKubun === DAKOKU_KUBUN_COUNT_DETAIL) {
+            // カウント詳細をアラートで表示
+            alert("test");
+            return;
+        }
+
         // 打刻情報のセット
         asOverwriteDakokuInfo($(this));
     });
@@ -2685,7 +2695,7 @@ function asUpdateGps(vData) {
             $inputAllowAreaRange.focus();
             return false;
         }
-    
+
         if ($("#hidView05GpsLatitude").val() === "" || $("#hidView05GpsLongitude").val() === "") {
             alert("現在地の取得ができませんでした。");
             return false;

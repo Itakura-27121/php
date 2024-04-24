@@ -51,6 +51,7 @@ use Cake\Http\Response;
  * @version  Rev 23.12.26 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
+ * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -277,6 +278,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('DAKOKU_KUBUN_COUNT2', $dakokuKubunList["count2"]);
         $this->addJsStringParameter('DAKOKU_KUBUN_COUNT3', $dakokuKubunList["count3"]);
         $this->addJsStringParameter('DAKOKU_KUBUN_BUSHO', $dakokuKubunList["busho"]);
+        $this->addJsStringParameter('DAKOKU_KUBUN_COUNT_DETAIL', $dakokuKubunList["countDetail"]);
         $this->addJsStringParameter('USE_MODE_BASIC', self::USE_MODE_BASIC);
         $this->addJsStringParameter('USE_MODE_SIMPLE_A', self::USE_MODE_SIMPLE_A);
         $this->addJsStringParameter('USE_MODE_SIMPLE_B', self::USE_MODE_SIMPLE_B);
@@ -802,11 +804,11 @@ class Tbf230Controller extends BaseAspitKintaiController
             );
 
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
-            . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
-            . $existsBusho . ', '
-            . $request['hidBushoCode'] . ', '
-            . $request['hidChangeBushoCode'] . ', '
-            . $displayData["bushoCode"]);
+                . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
+                . $existsBusho . ', '
+                . $request['hidBushoCode'] . ', '
+                . $request['hidChangeBushoCode'] . ', '
+                . $displayData["bushoCode"]);
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
