@@ -597,9 +597,9 @@ SQL;
  ,[カウント1名称] AS nameOfCount_1
  ,[カウント2名称] AS nameOfCount_2
  ,[カウント3名称] AS nameOfCount_3
- ,[カウント1] AS count_1
- ,[カウント2] AS count_2
- ,[カウント3] AS count_3
+ ,SUM([カウント1]) AS count_1
+ ,SUM([カウント2]) AS count_2
+ ,SUM([カウント3]) AS count_3
    FROM
  (
  SELECT
@@ -651,6 +651,11 @@ SQL;
      OR カウント2 > 0
      OR カウント3 > 0
         )
+  GROUP BY 店舗CD
+          ,店舗名称
+          ,カウント1名称
+          ,カウント2名称
+          ,カウント3名称
 SQL;
 
         //プリペアドステートメント
