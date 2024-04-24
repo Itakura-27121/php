@@ -30,7 +30,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
     <div class="message-text">
         入力が完了したら「次へ」ボタンを押してください。
     </div>
-    <div id="criteriaTabContentBase">
+    <span id="criteriaTabContentBase">
         <div id="actionResetCriteriaBase" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
@@ -61,7 +61,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td colspan="4">
-                    <div class="flexbox-flex-start">
+                    <span class="cell-criteria-field">
                         <?php if (in_array($nextMode, ['showUpdate', 'backToUpdate'])): ?>
                             <?= $menuData['menuCode'] ?>
                             <?= $this->AspitFood->hidden('menuCode', ['val' => $menuData['menuCode']]) ?>
@@ -69,7 +69,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                             <?= $this->AspitFood->text('menuCode', 14, ['class' => 'numeric-13', 'val' => $menuData['menuCode']]); ?>
                             <span class="form-input-validation">（半角14文字以内）</span>
                         <?php endif; ?>
-                    </div>
+                    </span>
                 </td>
             </tr>
             <tr>
@@ -79,6 +79,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td colspan="4">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->radio('menuBunruiSetting', [0 => '業態', 2 => '共通'], ['val' => $menuData['menuBunruiSetting'] != "" ? $menuData['menuBunruiSetting'] : 0]); ?>
+                        <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size display-none">設定</span>
                     </div>
                 </td>
             </tr>
@@ -86,7 +87,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 <td class="criteria-cell-label">
                     <label>メニュー分類1</label>
                 </td>
-                <td colspan="3">
+                <td colspan="4">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('menuBunrui_1', $menuBunruiList_1,
                             ['class'    => 'width-select',
@@ -94,17 +95,12 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                              'value'    => $menuBunrui_1 !== [] ? $menuBunrui_1 : 0]) ?>
                     </div>
                 </td>
-                <td rowspan="2">
-                    <div class="flexbox-flex-start">
-                        <span id="setMenuBunruiSetting" class="text-button input-button normal-color-button text-button-size display-none">設定</span>
-                    </div>
-                </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
                     <label>メニュー分類2</label>
                 </td>
-                <td colspan="3">
+                <td colspan="4">
                     <div class="flexbox-flex-start">
                         <?= $this->AspitFood->select('menuBunrui_2', $menuBunruiList_2,
                             ['class'    => 'width-select',
@@ -170,11 +166,11 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     </div>
                 </td>
                 <td colspan="2">
-                    <div id="reserveDateNewArea" class="flexbox-flex-start">
+                    <div id="reserveDateNewArea" class="cell-criteria-field date-format">
                         <?= $this->AspitFood->nengappi('reserveDateNew', $minYear, $maxYear,
                             $menuData['reserveDateNew'] ?? '', ['class' => 'new-items', 'prependBlank' => true, 'unlimitedYear' => true, 'disabled' => true]); ?>
                     </div>
-                    <div id="reserveDateNewDummyArea" class="flexbox-flex-start display-none">
+                    <div id="reserveDateNewDummyArea" class="cell-criteria-field date-format display-none">
                         <?= $this->AspitFood->nengappi('reserveDateNewDummy', $minYear, $maxYear,
                             '', ['class' => 'new-items', 'prependBlank' => true, 'unlimitedYear' => true, 'disabled' => true]); ?>
                     </div>
@@ -192,10 +188,10 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     <div class="form-input-validation">（全角25文字以内）</div>
                 </td>
                 <td colspan="2">
-                    <div class="flexbox-flex-start">
+                    <span class="flexbox-flex-start">
                         <?= $this->AspitFood->text('menuNameNew', 50, ['class' => 'width-full new-items', 'val' => $menuData['menuNameNew'], 'placeholder' => 'ラーメン', 'disabled' => true]); ?>
-                    </div>
-                    <div class="form-input-validation">（全角25文字以内）</div>
+                    </span>
+                    <span class="form-input-validation menuName-validation">（全角25文字以内）</span>
                 </td>
             </tr>
             <tr>
@@ -369,7 +365,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
             </tr>
             </tbody>
         </table>
-    </div>
+</div>
 </div>
 <?php /* 確認画面/完了画面での名称表示用 */ ?>
 <?= $this->AspitFood->hidden('gyotaiName'); ?>

@@ -59,6 +59,15 @@ table.result-table tbody tr td {
     width: calc(100% - 60px);
 }
 
+#actionResetCriteriaBase {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+table.criteria-table td {
+    word-break: break-all;
+}
+
 /* 項目名ラベル列 */
 table.criteria-table:not(#baseTable) tr td:nth-child(1),
 table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
@@ -102,6 +111,10 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     float: left;
 }
 
+#menuNameOld, #menuNameNew {
+    margin-bottom: 7px;
+}
+
 div.left-button-and-center-label {
     display: flex;
     position: relative;
@@ -127,6 +140,7 @@ label.label-with-button {
     color: #ea5c52;
     font-weight: bold;
     padding: 20px;
+    font-size: 12pt;
 }
 
 .form-input-information {
