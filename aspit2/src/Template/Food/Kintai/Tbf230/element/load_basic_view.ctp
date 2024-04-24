@@ -17,7 +17,7 @@
  *
  * @version Rev 18.3.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
- *
+ * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 ?>
 
@@ -47,6 +47,10 @@
                 </li>
             </ul>
         </div><!--page-->
+
+        <?php /*カウント詳細ボタン*/ ?>
+        <?php echo $this->element($elementPath . "count_detail_button_view"); ?>
+
     </div><!--inner-->
 </div><!--nav-->
 
