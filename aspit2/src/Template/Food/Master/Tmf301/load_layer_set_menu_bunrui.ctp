@@ -46,8 +46,8 @@ use App\View\AspitFoodView;
                 <thead>
                 <tr>
                     <td class="menu-bunrui-check">選択</td>
-                    <td class="bunrui-code">分類コード</td>
-                    <td class="bunrui-name">分類名称</td>
+                    <td class="bunrui-code">コード</td>
+                    <td class="bunrui-name">名称</td>
                 </tr>
                 </thead>
                 <tbody>

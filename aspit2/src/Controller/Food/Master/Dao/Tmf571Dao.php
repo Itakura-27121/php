@@ -147,6 +147,8 @@ SQL;
             case 'showUpdate':
             case 'showCopy':
             case 'cancelDelete':
+            case 'update':
+            case 'insert':
                 $menuData = $this->selectMenuMaster($requestData['tenpoCode'], $requestData['menuCode']);
                 break;
             default:
@@ -1333,7 +1335,7 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
                         FROM [M_ﾒﾆｭｰ分類選択] AS TMP
                         INNER JOIN [M_店舗ﾒﾆｭｰ]
                             ON [M_店舗ﾒﾆｭｰ].企業CD = TMP.企業CD
-                            AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = TMP.ﾒﾆｭｰCD 
+                            AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = TMP.ﾒﾆｭｰCD
                             AND [M_店舗ﾒﾆｭｰ].店舗CD = TMP.KeyCD
                             AND [M_店舗ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
                         WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]

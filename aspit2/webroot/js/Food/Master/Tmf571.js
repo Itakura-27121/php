@@ -100,7 +100,7 @@ let genkaNewErrFlg = false;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#resultTable").length) {
+    if (!$("#dataArea").length) {
         return false;
     }
 
@@ -1379,18 +1379,20 @@ function as_loadConfirm(vData) {
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
     //完了画面内容を非表示
-    $("#registerSteps, #deleteSteps, #actionConfirmDataArea, #resultTableArea").addClass("display-none");
+    $("#registerSteps, #deleteSteps, #actionConfirmDataArea").addClass("display-none");
     //処理フェーズを非表示
     $("#registerStepsInput").removeClass("setting-step-current");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
     $("#messageConfirmArea").addClass("display-none");
-    //登録内容の確認画面用変数をクリア
-    updatedTenpoCode = null;
-    updatedMenuCode = null;
-    updatedGyotaiCode = null;
-    updatedMenuBumonCode = null;
+    if ((nextMode !== "update") && (nextMode !== "insert")) {
+        //登録内容の確認画面用変数をクリア
+        updatedTenpoCode = null;
+        updatedMenuCode = null;
+        updatedGyotaiCode = null;
+        updatedMenuBumonCode = null;
+    }
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -1421,6 +1423,8 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             const $registerStepsConfirm = $("#registerStepsConfirm");
+            const $actionConfirmDataArea = $("#actionConfirmDataArea");
+            const $messageConfirmArea = $("#messageConfirmArea");
             //コマンドボタン・メッセージ・進歩バーを表示
             switch (nextMode) {
                 case "showRefer":
@@ -1448,6 +1452,20 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                     $("#commandBack, #commandDelete, #deleteSteps, #messageTextConfirmDelete").removeClass("display-none");
                     //処理フェーズを表示
                     $("#deleteStepsConfirm").addClass("setting-step-current");
+                    break;
+                case "update":
+                    //参照画面→完了画面(更新)
+                    asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                    $("#registerStepsUpdateComplete").addClass("setting-step-current");
+                    $actionConfirmDataArea.removeClass("display-none");
+                    $messageConfirmArea.removeClass("display-none");
+                    break;
+                case "insert":
+                    //参照画面→完了画面(新規)
+                    asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                    $("#registerStepsInsertComplete").addClass("setting-step-current");
+                    $actionConfirmDataArea.removeClass("display-none");
+                    $messageConfirmArea.removeClass("display-none");
                     break;
             }
             break;
@@ -1530,39 +1548,22 @@ function as_update(vData) {
              */
             switch (json.resultCode - 0) {
                 case CODE_SUCCESSFUL:
-                    switch (nextMode) {
-                        case "update":
-                            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
-                            $("#registerStepsUpdateComplete").addClass("setting-step-current");
-                            break;
-                        case "insert":
-                            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
-                            $("#registerStepsInsertComplete").addClass("setting-step-current");
-                            break;
-                    }
-                    $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
-                    //結果画面に更新したメニューの情報を表示する
-                    //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
-                    $("#tenpoNameResultTable").text(json.tenpoName);
-                    $("#menuCodeResultTable").text(json.menuCode);
-                    $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-                    const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
-                    $menuBunruiName1ResultTable.empty();
-                    json.menuBunruiName_1.split("\n").forEach((name) => {
-                        $menuBunruiName1ResultTable.append($("<div>").text(name));
-                    });
-                    const $menuBunruiName2ResultTable = $("#menuBunruiName2ResultTable");
-                    $menuBunruiName2ResultTable.empty();
-                    json.menuBunruiName_2.split("\n").forEach((name) => {
-                        $menuBunruiName2ResultTable.append($("<div>").text(name));
-                    });
-                    $("#saleChannelNameResultTable").text(json.saleChannelName);
 
                     //「登録内容の確認」ボタン押下時用に、登録/更新成功したメニューの情報を保持しておく
                     updatedTenpoCode = json.tenpoCode;
                     updatedMenuCode = json.menuCode;
                     updatedGyotaiCode = json.gyotaiCode;
                     updatedMenuBumonCode = json.menuBumonOld;
+
+                    //完了画面を表示する
+                    const xMergeData = [
+                        {"name": "menuCode", "value": updatedMenuCode},
+                        {"name": "gyotaiCode", "value": updatedGyotaiCode},
+                        {"name": "tenpoCode", "value": updatedTenpoCode},
+                        {"name": "menuBumonOld", "value": updatedMenuBumonCode},
+                        {"name": "nextMode", "value": nextMode}
+                    ];
+                    as_loadConfirm(aspit.getFormData(null, xMergeData));
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
@@ -1574,8 +1575,6 @@ function as_update(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1616,8 +1615,6 @@ function as_delete(vData) {
     $("#messageTextConfirmDelete").addClass("display-none");
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //データエリアをクリア
-    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_delete"
@@ -1631,25 +1628,9 @@ function as_delete(vData) {
             switch (json.resultCode - 0) {
                 case CODE_SUCCESSFUL:
                     asShowMainMessage(json.resultMessage);
-                    $("#resultTableArea,#messageConfirmArea").removeClass("display-none");
+                    $("#messageConfirmArea").removeClass("display-none");
                     //処理フェーズを表示
                     $("#deleteStepsComplete").addClass("setting-step-current");
-                    //結果画面に削除されたメニューの情報を表示する
-                    //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
-                    $("#tenpoNameResultTable").text(json.tenpoName);
-                    $("#menuCodeResultTable").text(json.menuCode);
-                    $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-                    const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
-                    $menuBunruiName1ResultTable.empty();
-                    json.menuBunruiName_1.split("\n").forEach((name) => {
-                        $menuBunruiName1ResultTable.append($("<div>").text(name));
-                    });
-                    const $menuBunruiName2ResultTable = $("#menuBunruiName2ResultTable");
-                    $menuBunruiName2ResultTable.empty();
-                    json.menuBunruiName_2.split("\n").forEach((name) => {
-                        $menuBunruiName2ResultTable.append($("<div>").text(name));
-                    });
-                    $("#saleChannelNameResultTable").text(json.saleChannelName);
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
