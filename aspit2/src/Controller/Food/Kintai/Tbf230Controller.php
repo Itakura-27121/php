@@ -28,7 +28,6 @@ use App\Controller\Food\Kintai\Dao\JomonApiDao;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
-use DateTime;
 
 
 /**
