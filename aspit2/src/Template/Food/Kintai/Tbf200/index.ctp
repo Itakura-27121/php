@@ -25,13 +25,20 @@ use App\View\AspitFoodView;
  * @var string        $maxYear
  * @var mixed[]       $dlPatternEmp
  * @var mixed[]       $dlPatternKin
+ * @var mixed[]       $dlPatternPaidHolidayMng
+ * @var mixed[]       $dlPatternPaidHolidayHst
  * @var mixed[]       $dlPatternEmpKv
  * @var mixed[]       $dlPatternKinKv
+ * @var mixed[]       $dlPatternPaidHolidayMngKv
+ * @var mixed[]       $dlPatternPaidHolidayHstKv
  * @var mixed[]       $dlPatternEmpKvHid
  * @var mixed[]       $dlPatternKinKvHid
+ * @var mixed[]       $dlPatternPaidHolidayMngKvHid
+ * @var mixed[]       $dlPatternPaidHolidayHstKvHid
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
+ * @version  Rev 24.04.24 No.1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 ?>
 
@@ -91,7 +98,7 @@ use App\View\AspitFoodView;
                     <label>対象データ</label>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴'], ['val' => '1']) ?>
+                    <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴', '4' => '有休管理表情報', '5' => '有休履歴一覧情報'], ['val' => '1']) ?>
                 </td>
             </tr>
         </table>
@@ -108,8 +115,14 @@ use App\View\AspitFoodView;
                 <td colspan="3">
                     <?= $this->AspitFood->select('downloadPatternEmp', $dlPatternEmpKv, ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->select('downloadPatternKin', $dlPatternKinKv, ['class' => 'width-full']); ?>
+                    <? //TODO中身仮 ?>
+                    <?= $this->AspitFood->select('downloadPatternPaidHolidayMng', $dlPatternPaidHolidayMngKv, ['class' => 'width-full']); ?>
+                    <?= $this->AspitFood->select('downloadPatternPaidHolidayHst', $dlPatternPaidHolidayHstKv, ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->select('downloadPatternEmpHid', $dlPatternEmpKvHid, ['class' => 'width-full display-none']); ?>
                     <?= $this->AspitFood->select('downloadPatternKinHid', $dlPatternKinKvHid, ['class' => 'width-full display-none']); ?>
+                    <? //TODO中身仮 ?>
+                    <?= $this->AspitFood->select('downloadPatternPaidHolidayMngHid', $dlPatternPaidHolidayMngKvHid, ['class' => 'width-full display-none']); ?>
+                    <?= $this->AspitFood->select('downloadPatternPaidHolidayHstHid', $dlPatternPaidHolidayHstKvHid, ['class' => 'width-full display-none']); ?>
                     <?php foreach ($dlPatternKin as $key => $row): ?>
                         <?php $id = 'kintaiSummaryFlagKin_' . sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン']); ?>
                         <?= $this->AspitFood->hidden('kintaiSummaryFlagKin', ['id' => $id, 'value' => $row['勤怠集計フラグ']]); ?>
@@ -149,18 +162,25 @@ use App\View\AspitFoodView;
                     <label>検索条件</label>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->radio('targetRangeKubun', ['1' => '月度', '2' => '日付']) ?>
+                    <span id="displaySearchConditionArea">
+                        <?= $this->AspitFood->radio('targetRangeKubun', ['1' => '月度', '2' => '日付']) ?>
+                    </span>
+                    <span id="displaySearchConditionText">日付</span>
+                    <span id="displaySearchConditionNendo">年度</span>
                 </td>
             </tr>
-            <tr>
+            <tr class="tr_notNendo">
                 <td class="criteria-cell-label" rowspan="2">
                     <label>対象期間</label>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->radio('targetDateRange', ['1' => '単日指定', '2' => '範囲指定'], ['val' => '2']) ?>
+                    <span id="displayTargetDateRangeArea">
+                        <?= $this->AspitFood->radio('targetDateRange', ['1' => '単日指定', '2' => '範囲指定'], ['val' => '2']) ?>
+                    </span>
+                    <span id="displayTargetDateRangeText">範囲指定</span>
                 </td>
             </tr>
-            <tr>
+            <tr class="tr_notNendo">
                 <td colspan="3">
                     <span id="targetDateFromArea">
                         <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => $isAspit]); ?>
@@ -177,6 +197,17 @@ use App\View\AspitFoodView;
                     </span>
                 </td>
             </tr>
+
+            <tr id="tr_Nendo" >
+                <td class="criteria-cell-label">
+                    <label>対象期間</label>
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->numberselect('nendo', range($sysNendo - 2, $sysNendo + 1), ['val' => $sysNendo]); ?>
+                    年度
+                </td>
+            </tr>
+
             <?php if ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER): ?>
                 <tr>
                     <td class="criteria-cell-label">
@@ -272,7 +303,10 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('employeeCode_From', 8, ['class' => 'numeric-8']); ?>
                     <span>～</span>
                     <?= $this->AspitFood->text('employeeCode_To', 8, ['class' => 'numeric-8']); ?>
-                    <?= $this->AspitFood->radio('employeeCode_Method', CodeMethod::getLimitedList(), ['val' => '1']) ?>
+                    <span id="displayEmpCodeMethodArea">
+                        <?= $this->AspitFood->radio('employeeCode_Method', CodeMethod::getLimitedList(), ['val' => '1']) ?>
+                    </span>
+                    <span id="displayEmpCodeMethodText">値指定</span>
                 </td>
             </tr>
             <tr>
@@ -312,6 +346,17 @@ use App\View\AspitFoodView;
                         打刻なし
                     </label>
                     )
+                </td>
+            </tr>
+            <tr id="tr_filterUnused">
+                <td class="criteria-cell-label">
+                    有休取得状況
+                </td>
+                <td colspan="3" class="cell-criteria-field">
+                    <label for="filterUnused">
+                        <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused', 'value' => $monthCount]); ?>
+                        次回付与日まで残り<?= h(mb_convert_kana($monthCount, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員を表示する
+                    </label>
                 </td>
             </tr>
         </table>
