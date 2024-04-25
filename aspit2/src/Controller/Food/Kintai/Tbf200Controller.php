@@ -35,7 +35,7 @@ use Exception;
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version  Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
- * @version Rev 24.04.24 No.1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 class Tbf200Controller extends BaseAspitKintaiController
 {

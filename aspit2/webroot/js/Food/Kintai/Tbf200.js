@@ -20,7 +20,7 @@
  * @version Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
  * @version Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
- * @version Rev 24.04.24 No.1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
+ * @version Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 
 
@@ -493,60 +493,51 @@ function asChangeDataKubun() {
     var $targetYmTo_M = $("#targetYmTo_M");
     var $downloadPatternEmp = $("#downloadPatternEmp");
     var $downloadPatternKin = $("#downloadPatternKin");
-    var $downloadPatternPaidHolidayMng = $("#downloadPatternPaidHolidayMng");
-    var $downloadPatternPaidHolidayHst = $("#downloadPatternPaidHolidayHst");
+    const $downloadPatternPaidHolidayMng = $("#downloadPatternPaidHolidayMng");
+    const $downloadPatternPaidHolidayHst = $("#downloadPatternPaidHolidayHst");
     var $downloadFileNameLabel = $("#downloadFileNameLabel");
     //氏名
-    var $empName = $("#employeeName");
+    const $empName = $("#employeeName");
     //従業員CD
-    var $employeeCodeTo = $("#employeeCode_To");
-    var $empCodeArea = $("#displayEmpCodeMethodArea");
-    var $empCodeText = $("#displayEmpCodeMethodText");
+    const $employeeCodeTo = $("#employeeCode_To");
+    const $empCodeArea = $("#displayEmpCodeMethodArea");
+    const $empCodeText = $("#displayEmpCodeMethodText");
     //検索条件
-    var $searchConditionArea = $("#displaySearchConditionArea");
-    var $searchConditionText = $("#displaySearchConditionText");
-    var $searchConditionNendo = $("#displaySearchConditionNendo");
+    const $searchConditionArea = $("#displaySearchConditionArea");
+    const $searchConditionText = $("#displaySearchConditionText");
+    const $searchConditionNendo = $("#displaySearchConditionNendo");
     //対象期間
-    var $displayNotNendo = $(".tr_notNendo");
-    var $displayNendo = $("#tr_Nendo");
-    var $targetDateRangeArea = $("#displayTargetDateRangeArea");
-    var $targetDateRangeText = $("#displayTargetDateRangeText");
+    const $displayNotNendo = $(".tr_notNendo");
+    const $displayNendo = $("#tr_Nendo");
+    const $targetDateRangeArea = $("#displayTargetDateRangeArea");
+    const $targetDateRangeText = $("#displayTargetDateRangeText");
     // 店舗名
-    var $tenpoSearchIcon = $("idTenpoSearch");
-    var $tenpoName = $("#tenpo");
+    const $tenpoSearchIcon = $("idTenpoSearch");
+    const $tenpoName = $("#tenpo");
     // 従業員区分
-    var $employeeKubun_Shain = $("#employeeKubun_Shain");
-    var $employeeKubun_Part = $("#employeeKubun_Part");
-    var $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
+    const $employeeKubun_Shain = $("#employeeKubun_Shain");
+    const $employeeKubun_Part = $("#employeeKubun_Part");
+    const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
     // 有休取得状況
-    var $displayFilterUnused = $("#tr_filterUnused");
+    const $displayFilterUnused = $("#tr_filterUnused");
 
     // 各種一括非教示制御
     // ダウンロードパターン
-    $downloadPatternKin.addClass("display-none");
-    $downloadPatternEmp.addClass("display-none");
-    $downloadPatternPaidHolidayMng.addClass("display-none");
-    $downloadPatternPaidHolidayHst.addClass("display-none");
+    $("#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst").addClass("display-none");
     // 検索条件
-    $searchConditionText.addClass("display-none");
-    $searchConditionNendo.addClass("display-none");
-    // 対象期間
-    $displayNendo.addClass("display-none");
-    $targetDateRangeText.addClass("display-none");
+    $("#displaySearchConditionText, #displaySearchConditionNendo").addClass("display-none");
     $(searchForm.targetRangeKubun).prop("disabled", true);
+    // 対象期間
+    $("#tr_Nendo, #displayTargetDateRangeText, #img_targetDateFrom_calender, #img_targetDateFrom_calender_off, #img_targetDateTo_calender, #img_targetDateTo_calender_off").addClass("display-none");
     $(searchForm.targetDateRange).prop("disabled", true);
-    $img_targetDateFrom_calender.addClass("display-none");
-    $img_targetDateFrom_calender_off.addClass("display-none");
-    $img_targetDateTo_calender.addClass("display-none");
-    $img_targetDateTo_calender_off.addClass("display-none");
+    // 有休取得状況
     $displayFilterUnused.addClass("display-none");
 
     // 各種一括表示制御
     // 検索条件
     $searchConditionArea.removeClass("display-none");
     // 対象期間
-    $targetDateRangeArea.removeClass("display-none");
-    $displayNotNendo.removeClass("display-none");
+    $(".tr_notNendo, #displayTargetDateRangeArea").removeClass("display-none");
     $targetDateFrom_Y.prop("disabled", false);
     $targetDateFrom_M.prop("disabled", false);
     $targetDateFrom_D.prop("disabled", false);
@@ -580,8 +571,7 @@ function asChangeDataKubun() {
     asChangeEmployeeCodeMethod();
 
     switch ($(searchForm.dataKubun).filter(":checked").val()) {
-        // 勤怠実績
-        case "1":
+        case "1": // 勤怠実績
             $downloadPatternKin.removeClass("display-none");
             $downloadFileNameLabel.html(jQuery("#downloadPatternKin").children(":selected").text());
             // 検索条件
@@ -600,8 +590,7 @@ function asChangeDataKubun() {
             // 有休取得状況 一括制御済み
             break;
 
-        //従業員情報
-        case "2":
+        case "2": //従業員情報
             $downloadPatternEmp.removeClass("display-none");
             $downloadFileNameLabel.html("従業員情報");
             //検索条件 一括制御済み
@@ -628,8 +617,7 @@ function asChangeDataKubun() {
             // 有休取得状況 一括制御済み
             break;
 
-        //従業員履歴
-        case "3":
+        case "3": //従業員履歴
             $downloadPatternEmp.removeClass("display-none");
             $downloadFileNameLabel.html("従業員情報");
             // 検索条件
@@ -648,8 +636,7 @@ function asChangeDataKubun() {
             // 有休取得状況 一括制御済み
             break;
 
-        //有休管理表情報
-        case "4":
+        case "4": //有休管理表情報
             $downloadPatternPaidHolidayMng.removeClass("display-none");
             $downloadFileNameLabel.html("有休管理表情報");
             // 検索条件
@@ -673,8 +660,7 @@ function asChangeDataKubun() {
             $displayFilterUnused.removeClass("display-none");
             break;
 
-        //有休履歴一覧情報
-        case "5":
+        case "5"://有休履歴一覧情報
             $downloadPatternPaidHolidayHst.removeClass("display-none");
             $downloadFileNameLabel.html("有休履歴一覧情報");
             // 検索条件
