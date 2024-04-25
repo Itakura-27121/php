@@ -1575,8 +1575,6 @@ function as_update(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
