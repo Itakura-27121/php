@@ -35,6 +35,7 @@ use Exception;
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version  Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
+ * @version Rev 24.04.24 No.1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 class Tbf200Controller extends BaseAspitKintaiController
 {
@@ -52,6 +53,10 @@ class Tbf200Controller extends BaseAspitKintaiController
     const DL_PATTERN_EMPLOYEE = '1';
     /** @var string DLパターン区分：勤怠実績 */
     const DL_PATTERN_KINTAI = '2';
+    /** @var string DLパターン区分：有休管理表情報 */
+    const DL_PATTERN_PAIDHOLIDAY_MNG = '3';
+    /** @var string DLパターン区分：有休履歴一覧情報 */
+    const DL_PATTERN_PAIDHOLIDAY_HST = '4';
 
     //検索条件：対象データ
     /** @var string 対象データ：勤怠実績 */
@@ -234,18 +239,42 @@ class Tbf200Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf200Controller->index：[M_勤怠データ_DLパターン]のレコードを取得');
         $dlPatternEmp = $dao->selectDownloadPatternInfo(self::DL_PATTERN_EMPLOYEE);
         $dlPatternKin = $dao->selectDownloadPatternInfo(self::DL_PATTERN_KINTAI);
+        //$dlPatternPaidHolidayMng = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAIDHOLIDAY_MNG);
+        //$dlPatternPaidHolidayHst = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAIDHOLIDAY_HST);
         foreach ($dlPatternEmp as $key => $row) {
             $dlPatternEmpKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
         foreach ($dlPatternKin as $key => $row) {
             $dlPatternKinKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
+        /*
+        foreach ($dlPatternPaidHolidayMng as $key => $row) {
+            $dlPatternPaidHolidayMngKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
+        }
+        foreach ($dlPatternPaidHolidayHst as $key => $row) {
+            $dlPatternPaidHolidayHstKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
+        }
+        */
         foreach ($dlPatternEmp as $key => $row) {
             $dlPatternEmpKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
         }
         foreach ($dlPatternKin as $key => $row) {
             $dlPatternKinKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
         }
+        /*
+        foreach ($dlPatternPaidHolidayMng as $key => $row) {
+            $dlPatternPaidHolidayMngKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
+        }
+        foreach ($dlPatternPaidHolidayHst as $key => $row) {
+            $dlPatternPaidHolidayHstKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
+        }
+        */
+        //TODO：とりあえず表示用
+        $dlPatternPaidHolidayMngKv['000012'] = 'ゆうきゅうかんりひょう';
+        $dlPatternPaidHolidayHstKv['000013'] = 'ゆうきゅうりれきいちらん';
+        $dlPatternPaidHolidayMngKvHid['000012'] = 'Hidゆうきゅうかんりひょう';
+        $dlPatternPaidHolidayHstKvHid['000013'] = 'Hidゆうきゅうりれきいちらん';
+
         if (!$dlPatternEmp) {
             $dlPatternEmpKv = ['0' => ''];
             $dlPatternEmpKvHid = ['0' => ''];
@@ -254,6 +283,16 @@ class Tbf200Controller extends BaseAspitKintaiController
             $dlPatternKinKv = ['0' => ''];
             $dlPatternKinKvHid = ['0' => ''];
         }
+        /*
+        if (!$dlPatternPaidHolidayMng) {
+            $dlPatternPaidHolidayMngKv = ['0' => ''];
+            $dlPatternPaidHolidayMngKvHid = ['0' => ''];
+        }
+        if (!$dlPatternPaidHolidayHst) {
+            $dlPatternPaidHolidayHstKv = ['0' => ''];
+            $dlPatternPaidHolidayHstKvHid = ['0' => ''];
+        }
+        */
 
         //・画面JavaScriptの変数初期化用配列への追加
         $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD_HISTORY', 'tbf200', 'loadLayerDownloadHistory');
@@ -267,7 +306,7 @@ class Tbf200Controller extends BaseAspitKintaiController
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
 
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'dlPatternEmpKv', 'dlPatternKinKv', 'dlPatternEmpKvHid', 'dlPatternKinKvHid', 'dlPatternEmp', 'dlPatternKin'));
+        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'dlPatternEmpKv', 'dlPatternKinKv', 'dlPatternEmpKvHid', 'dlPatternKinKvHid', 'dlPatternEmp', 'dlPatternKin', 'dlPatternPaidHolidayMngKv', 'dlPatternPaidHolidayMngKvHid', 'dlPatternPaidHolidayHstKv', 'dlPatternPaidHolidayHstKvHid'));
     }
 
     /**
