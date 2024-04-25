@@ -28,6 +28,7 @@ use App\Controller\Food\Kintai\Dao\JomonApiDao;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use DateTime;
 
 
 /**
@@ -261,6 +262,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
         $this->addJsUrlParameter('URL_GET_SEARCH_EMPLOYEE', 'tbf230', 'getSearchEmployee');
         $this->addJsUrlParameter('URL_GET_TIMESTAMP', 'tbf230', 'getTimestamp');
+        $this->addJsUrlParameter('URL_GET_COUNT_DETAIL', 'tbf230', 'getCountDetail');
         $this->addJsUrlParameter('URL_GET_PERSON_IMAGE', 'aize', 'getPersonImage', 'food/api');
         $this->addJsUrlParameter('URL_DELETE_PERSON', 'aize', 'deletePerson', 'food/api');
         $this->addJsUrlParameter('URL_CREATE_PERSON', 'aize', 'createPerson', 'food/api');
@@ -1150,6 +1152,38 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         //結果返却
         $this->set(compact('list', 'request', 'errorInfo'));
+    }
+
+    /**
+     * カウント情報JSONデータ取得
+     */
+    public function getCountDetail()
+    {
+        $this->logger->operation('カウント情報取得');
+        $this->logger->debug('Tbf230Controller->getCountDetail：カウント情報取得');
+
+        //Dao
+        $dao = new Tbf230Dao($this);
+        $request = $this->request->getData();
+
+        $countData = [];
+        $errorInfo = ["isError" => "0", "message" => ""];
+        try {
+            // カウント情報取得
+            $countData = $dao->selectCountDetail($request["hidEmployeeCode"], $request["hidToday"]);
+        } catch (AspitDatabaseException $e) {
+            // error
+            $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
+            $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
+            $this->logger->error('Tbf230Controller->getCountDetail：dao->selectCountDetail：' . $e);
+        }
+
+        //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
+        $this->response->type('json');
+
+        //結果返却
+        $this->set(compact('countData', 'request', 'errorInfo'));
     }
 
 

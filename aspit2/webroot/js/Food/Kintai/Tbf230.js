@@ -22,6 +22,7 @@
 /*global URL_UPDATE_JOMON_PASSWORD: false */
 /*global URL_GET_SEARCH_EMPLOYEE: false */
 /*global URL_GET_TIMESTAMP: false */
+/*global URL_GET_COUNT_DETAIL: false */
 /*global URL_GET_PERSON_IMAGE: false */
 /*global URL_DELETE_PERSON: false */
 /*global URL_CREATE_PERSON: false */
@@ -123,6 +124,9 @@ var timeRecorderMessageList = [];
 
 // 顔認証有効期限タイムスタンプ
 var faceLimitTimeStamp = 0;
+
+// 他店舗カウント打刻表示フラグ
+let isAlertOtherTenpoCount = true;
 
 //----- 共通定義の上書き
 /**
@@ -363,7 +367,7 @@ function afOnloadOnce() { // jshint ignore:line
         // カウント詳細の場合
         if (dakokuKubun === DAKOKU_KUBUN_COUNT_DETAIL) {
             // カウント詳細をアラートで表示
-            alert("test");
+            asGetCountDetail(aspit.getFormData($("#formTimeRecorder")));
             return;
         }
 
@@ -1084,6 +1088,9 @@ function asGetTimeRecorderData(vData) {
             alert(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
+            // 他店舗カウント打刻表示フラグを立てる
+            isAlertOtherTenpoCount = true;
+
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1270,6 +1277,41 @@ function asExecKeyboardEvent($obj) {
     }
 }
 
+/**
+ * カウント情報をアラートで表示<br>
+ * 対象日に打刻を行った全てのカウントを店舗ごとに表示する<br>
+ * カウント回数が "0回" の情報は表示しない<br>
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asGetCountDetail(vData) {
+    aspit.ajaxJSON({
+        name: "asGetCountDetail"
+        , url: URL_GET_COUNT_DETAIL
+        , data: vData
+        , success: function (jsonData) {
+            let xCountData = jsonData["countData"];
+
+            // カウント情報が存在する場合に処理を行う
+            if (xCountData.length > 0) {
+                let xCountDetail = "";
+
+                // カウントを行った店舗ごとに処理を行う
+                xCountData.forEach(vCount => {
+                    xCountDetail += `【${vCount["tenpoName"]}】\n`; // "【店舗名】"
+
+                    // カウントが "0回" 以外のデータを抽出する
+                    for (let xIndex = 1; xIndex <= 3; ++xIndex) {
+                        if (vCount[`count_${xIndex}`] > 0) {
+                            xCountDetail += `　『${vCount[`nameOfCount_${xIndex}`]}』　${vCount[`count_${xIndex}`]}回\n`; // "　『カウント名』　?回"
+                        }
+                    }
+                });
+                alert(xCountDetail);
+            }
+        }
+    });
+}
 
 //----- 打刻処理関数
 
