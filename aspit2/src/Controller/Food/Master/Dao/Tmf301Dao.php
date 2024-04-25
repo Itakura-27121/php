@@ -141,6 +141,8 @@ SQL;
             case 'showUpdate':
             case 'showCopy':
             case 'cancelDelete':
+            case 'update':
+            case 'insert':
                 $menuData = $this->selectMenuMaster($requestData['gyotaiCode'], $requestData['menuCode']);
                 break;
             default:

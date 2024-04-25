@@ -103,7 +103,10 @@ use App\View\AspitFoodView;
                     終了日
                 </td>
                 <td colspan="2">
-                    <?= h(date_create_immutable($menuData['endDate'])->format(DateTimeUtility::DATE_JP)); ?>
+                    <?php if ($menuData['endDate'] !== ''): ?>
+                        <?= h(date_create_immutable($menuData['endDate'])->format(DateTimeUtility::DATE_JP)); ?>
+                    <?php endif; ?>
+                    <?= $this->AspitFood->hidden('endDate', ['value' => $menuData['endDate']]) ?>
                 </td>
             </tr>
             <tr>
@@ -121,10 +124,16 @@ use App\View\AspitFoodView;
                     予約日
                 </td>
                 <td>
-                    <?= h(date_create_immutable($menuData['reserveDateOld'])->format(DateTimeUtility::DATE_JP)); ?>
+                    <?php if ($menuData['reserveDateOld'] !== ''): ?>
+                        <?= h(date_create_immutable($menuData['reserveDateOld'])->format(DateTimeUtility::DATE_JP)); ?>
+                    <?php endif; ?>
+                    <?= $this->AspitFood->hidden('reserveDateOld', ['value' => $menuData['reserveDateOld']]) ?>
                 </td>
                 <td>
-                    <?= h(date_create_immutable($menuData['reserveDateNew'])->format(DateTimeUtility::DATE_JP)); ?>
+                    <?php if ($menuData['reserveDateNew'] !== ''): ?>
+                        <?= h(date_create_immutable($menuData['reserveDateNew'])->format(DateTimeUtility::DATE_JP)); ?>
+                    <?php endif; ?>
+                    <?= $this->AspitFood->hidden('reserveDateNew', ['value' => $menuData['reserveDateNew']]) ?>
                 </td>
             </tr>
             <tr>
