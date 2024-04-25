@@ -656,13 +656,14 @@ SQL;
           ,カウント1名称
           ,カウント2名称
           ,カウント3名称
+  ORDER BY tenpoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         if ($exceptLogonTenpo) {
-            $stmt->bindIntValue('logonTenpoCode', $this->getAspitSession()->logonBrcCode());
+            $stmt->bindIntValue('logonTenpoCode', $this->getAspitSession()->workBrcCode());
         } else {
             $stmt->bindIntValue('logonTenpoCode', -1);
         }
