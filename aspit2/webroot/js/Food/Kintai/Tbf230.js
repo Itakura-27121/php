@@ -387,7 +387,7 @@ function afOnloadOnce() { // jshint ignore:line
         if (isHiddenWorkBrcCount) {
             asConfirmCountDetail(
                 aspit.getFormData($("#formTimeRecorder"))
-            ).done(vPressedOk=>{
+            ).done(vPressedOk => {
                 if (vPressedOk) {
                     // 確定ボタン待機メッセージ制御
                     $("#commitWaitMessage").hide();
@@ -1329,9 +1329,12 @@ function asAlertCountDetail(vData) {
 }
 
 /**
- * カウント情報をコンフォームで表示<br>
+ * カウント情報を確認ダイアログで表示<br>
  * 対象日に打刻を行った作業店舗以外のカウントを店舗ごとに表示する<br>
  * カウント回数が "0回" の情報は表示しない<br>
+ *
+ * 確認ダイアログで「はい」選択時、呼び出し元にtrueを返し、後続処理の続行を促す<br>
+ * 確認ダイアログで「いいえ」選択時、呼び出し元にfalseを返し、処理中断を促す<br>
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1374,7 +1377,7 @@ function asConfirmCountDetail(vData) {
                 dfd.resolve(true);
             }
         }
-        , error: ()=>dfd.reject()
+        , error: () => dfd.reject()
     });
     return dfd.promise();
 }
