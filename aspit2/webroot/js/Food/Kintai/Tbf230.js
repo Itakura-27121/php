@@ -1292,7 +1292,7 @@ function asExecKeyboardEvent($obj) {
 }
 
 /**
- * カウント情報をアラートで表示<br>
+ * カウント情報をダイアログで表示<br>
  * 対象日に打刻を行った全てのカウントを店舗ごとに表示する<br>
  * カウント回数が "0回" の情報は表示しない<br>
  *
@@ -1308,7 +1308,7 @@ function asAlertCountDetail(vData) {
         , success: function (jsonData) {
             let xCountData = jsonData["countData"];
             // カウント情報が存在する場合に処理を行う
-            if (xCountData !== null) {
+            if (xCountData.length > 0) {
                 let xCountDetail = "";
 
                 // カウントを行った店舗ごとに処理を行う
