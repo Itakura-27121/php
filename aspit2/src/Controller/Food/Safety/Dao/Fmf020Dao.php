@@ -1003,10 +1003,11 @@ PARTS;
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $exclude       除外する項目連番
+     * @param bool   $isShow        true:[表示区分]=1のレコードのみ
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbColumnListAsTableName(string $masterKeyCode, array $exclude): array
+    private function selectFdbColumnListAsTableName(string $masterKeyCode, array $exclude, bool $isShow = false): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1022,6 +1023,9 @@ SQL;
         if ($this->notEmpty($exclude)) {
             $keys = implode(',', $exclude);
             $sql .= " AND [項目連番] NOT IN ($keys) ";
+        }
+        if ($isShow) {
+            $sql .= " AND [表示区分] = 1 ";
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2107,6 +2111,7 @@ SQL;
             case 'M_FDB商品情報_商品基本他':
                 $columns = array_merge($columns, [
                     '[確認ﾕｰｻﾞID]',
+                    '[登録・更新・削除区分]',
                 ]);
                 //-- 承認前 → 通常 の場合、特定の項目追加
                 if (!$isHistory && $fromTableType === self::FDB_TABLE_TYPE_SHONIN && $toTableType === self::FDB_TABLE_TYPE_MAIN) {
@@ -2125,7 +2130,16 @@ SQL;
                     ]);
                 }
                 break;
+            case 'M_FDBITF情報':
+            case 'M_FDB内訳情報':
+                $columns = array_merge($columns, [
+                    '[登録・更新・削除区分]',
+                ]);
+                break;
             case 'M_FDB画像情報':
+                $columns = array_merge($columns, [
+                    '[登録・更新・削除区分]',
+                ]);
                 if (!$isHistory) {
                     $columns = array_merge($columns, [
                         '[画像ファイル]',
@@ -3847,7 +3861,7 @@ SQL;
                 $exclude = [2, 3, 4];
                 break;
         }
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, $exclude);
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, $exclude, true);
         $tableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
@@ -4251,8 +4265,10 @@ SQL;
      * FDB情報ワークの後続レコード更新処理。
      *
      * 必ず更新する項目
-     * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付, 確認ﾕｰｻﾞID, 最新確認日付
-     * - [WM_FDBITF情報]: 新規登録日付, 最新変更日付
+     * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付, 確認ﾕｰｻﾞID, 最新確認日付, 登録・更新・削除区分
+     * - [WM_FDBITF情報]: 新規登録日付, 最新変更日付, 登録・更新・削除区分
+     * - [WM_FDB内訳情報]: 登録・更新・削除区分
+     * - [WM_FDB画像情報]: 登録・更新・削除区分
      *
      * 差異有りの場合に更新する項目
      * - [WM_FDB商品情報_価格他]: 納価・条件情報の更新日
@@ -4294,6 +4310,7 @@ UPDATE [WM_FDB商品情報_商品基本他] SET
 ,[新規登録日付] = :updateDate_2
 ,[確認ﾕｰｻﾞID] = :userId
 ,[最新確認日付] = :updateDate_3
+,[登録・更新・削除区分] = :dataKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -4309,6 +4326,7 @@ SQL;
         }
         $stmt->bindStrValue('userId', $userId);
         $stmt->bindStrValue('updateDate_3', $updateDate);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -4335,6 +4353,7 @@ UPDATE [WM_FDBITF情報] SET
     AND [共通商品コード] = [WM_FDBITF情報].[共通商品コード]
     AND [ITFコード] = [WM_FDBITF情報].[ITFコード]
  ) THEN :updateDate_2 ELSE [新規登録日付] END
+,[登録・更新・削除区分] = :dataKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -4346,6 +4365,39 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDate_1', $updateDate);
         $stmt->bindStrValue('updateDate_2', $updateDate);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB内訳情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB内訳情報] SET
+ [登録・更新・削除区分] = :dataKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB画像情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB画像情報] SET
+ [登録・更新・削除区分] = :dataKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -6034,7 +6086,7 @@ SQL;
 
             //-- 比較用に利用するため取得項目追加
             $addList = $this->getColumnNameListNotInTable($tableName, $fromTableType, $mainTableType, false);
-            $mainSelectList = array_merge($mainSelectList, $addList);
+            $mainSelectList = array_unique(array_merge($mainSelectList, $addList));
 
             //比較用
             $diffColumnList = array_merge($tempSelectList, $addList);
