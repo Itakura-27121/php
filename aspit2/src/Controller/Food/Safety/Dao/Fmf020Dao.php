@@ -1019,14 +1019,13 @@ SELECT
 ,[型区分]
  FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
- AND [表示区分] = 1
 SQL;
         if ($this->notEmpty($exclude)) {
             $keys = implode(',', $exclude);
             $sql .= " AND [項目連番] NOT IN ($keys) ";
         }
-        if (!$isShow) {
-            $sql = str_replace('AND [表示区分] = 1', '', $sql);
+        if ($isShow) {
+            $sql .= " AND [表示区分] = 1 ";
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
