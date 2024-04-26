@@ -125,8 +125,8 @@ var timeRecorderMessageList = [];
 // 顔認証有効期限タイムスタンプ
 var faceLimitTimeStamp = 0;
 
-// 他店舗カウント打刻表示フラグ
-let isAlertOtherTenpoCount = true;
+// 作業店舗カウント打刻数非表示フラグ
+let isHiddenWorkBrcCount = true;
 
 //----- 共通定義の上書き
 /**
@@ -367,7 +367,7 @@ function afOnloadOnce() { // jshint ignore:line
         // カウント詳細の場合
         if (dakokuKubun === DAKOKU_KUBUN_COUNT_DETAIL) {
             // カウント詳細をアラートで表示
-            asGetCountDetail(aspit.getFormData($("#formTimeRecorder")));
+            asAlertCountDetail(aspit.getFormData($("#formTimeRecorder")));
             return;
         }
 
@@ -1088,8 +1088,8 @@ function asGetTimeRecorderData(vData) {
             alert(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
-            // 他店舗カウント打刻表示フラグを立てる
-            isAlertOtherTenpoCount = true;
+            // 作業店舗カウント打刻数非表示フラグを立てる
+            isHiddenWorkBrcCount = true;
 
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1284,16 +1284,17 @@ function asExecKeyboardEvent($obj) {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function asGetCountDetail(vData) {
+function asAlertCountDetail(vData) {
+    let xTempObj = {"name": "exceptWorkBrc", "value": "false"};
+    vData.push(xTempObj);
     aspit.ajaxJSON({
-        name: "asGetCountDetail"
+        name: "asAlertCountDetail"
         , url: URL_GET_COUNT_DETAIL
         , data: vData
         , success: function (jsonData) {
             let xCountData = jsonData["countData"];
-
             // カウント情報が存在する場合に処理を行う
-            if (xCountData.length > 0) {
+            if (xCountData !== null) {
                 let xCountDetail = "";
 
                 // カウントを行った店舗ごとに処理を行う

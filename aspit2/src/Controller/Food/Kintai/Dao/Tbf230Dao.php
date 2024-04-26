@@ -583,11 +583,11 @@ SQL;
      *
      * @param string $employeeCode     社員CD
      * @param string $targetDate       取得する年月日
-     * @param bool   $exceptLogonTenpo ログオン店舗を除く場合は "true"（デフォルト："false"）
+     * @param bool   $exceptWorkBrc 作業店舗を除く場合は "true"（デフォルト："false"）
      * @return array 取得したデータの配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectCountDetail(string $employeeCode, string $targetDate, bool $exceptLogonTenpo = false): array
+    public function selectCountDetail(string $employeeCode, string $targetDate, bool $exceptWorkBrc = false): array
     {
         // SQL構築
         $sql = <<<SQL
@@ -643,7 +643,7 @@ SQL;
          AND M_店舗.店舗CD = B_応援実績F.店舗CD
  ) AS カウント実績
   WHERE カウント実績.企業CD = :kigyoCode
-    AND 店舗CD != :logonTenpoCode
+    AND 店舗CD != :workBrcCode
     AND 社員CD  = :employeeCode
     AND 年月日  = :targetDate
     AND (
@@ -662,10 +662,10 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($exceptLogonTenpo) {
-            $stmt->bindIntValue('logonTenpoCode', $this->getAspitSession()->workBrcCode());
+        if ($exceptWorkBrc) {
+            $stmt->bindIntValue('workBrcCode', $this->getAspitSession()->workBrcCode());
         } else {
-            $stmt->bindIntValue('logonTenpoCode', -1);
+            $stmt->bindIntValue('workBrcCode', -1);
         }
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('targetDate', $targetDate);
