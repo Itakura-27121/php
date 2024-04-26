@@ -1170,7 +1170,11 @@ class Tbf230Controller extends BaseAspitKintaiController
         $errorInfo = ["isError" => "0", "message" => ""];
         try {
             // カウント情報取得
-            $countData = $dao->selectCountDetail($request["hidEmployeeCode"], $request["hidToday"], $request["exceptWorkBrc"] == "true");
+            $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
+                $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
+                $request["exceptWorkBrc"] == "true");
+
+
         } catch (AspitDatabaseException $e) {
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
