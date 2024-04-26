@@ -581,8 +581,8 @@ SQL;
      * 所属店舗および応援先店舗で打刻された全ての実績を店舗ごとに取得する<br>
      * 全てのカウントが "0" の店舗のデータは取得しない<br>
      *
-     * @param string $employeeCode     社員CD
-     * @param string $targetDate       取得する年月日
+     * @param string $employeeCode  社員CD
+     * @param string $targetDate    取得する年月日
      * @param bool   $exceptWorkBrc 作業店舗を除く場合は "true"（デフォルト："false"）
      * @return array 取得したデータの配列
      * @throws AspitDatabaseException DBエラー発生時
@@ -672,6 +672,60 @@ SQL;
 
         //SQL実行
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * 対象日のカウント打刻が存在するかチェックする<br>
+     * 所属店舗および応援先店舗でカウントが1件以上あるレコードの存在をチェックする<br>
+     *
+     * @param string $employeeCode 社員CD
+     * @param string $targetDate   取得する年月日
+     * @return bool データが存在する場合 true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistCountDetail(string $employeeCode, string $targetDate): bool
+    {
+        // SQL構築
+        $sql = <<<SQL
+ SELECT TOP 1 *
+   FROM
+ (
+ SELECT
+  [企業CD]
+ ,[社員CD]
+ ,[年月日]
+ ,[カウント1]
+ ,[カウント2]
+ ,[カウント3]
+   FROM B_勤怠実績F WITH (NOLOCK)
+  UNION
+ SELECT
+  [企業CD]
+ ,[社員CD]
+ ,[年月日]
+ ,[カウント1]
+ ,[カウント2]
+ ,[カウント3]
+   FROM B_応援実績F WITH (NOLOCK)
+ ) AS カウント実績
+  WHERE 企業CD = :kigyoCode
+    AND 社員CD = :employeeCode
+    AND 年月日 = :targetDate
+    AND (
+        カウント1 > 0
+     OR カウント2 > 0
+     OR カウント3 > 0
+        )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        //SQL実行
+        return $stmt->selectExistData();
     }
 
 #endregion
