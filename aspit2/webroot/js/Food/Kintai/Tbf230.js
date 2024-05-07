@@ -44,7 +44,6 @@
 /*global DAKOKU_KUBUN_COUNT2: false */
 /*global DAKOKU_KUBUN_COUNT3: false */
 /*global DAKOKU_KUBUN_BUSHO: false */
-/*global DAKOKU_KUBUN_COUNT_DETAIL: false */
 /*global USE_MODE_BASIC: false */
 /*global USE_MODE_SIMPLE_B: false */
 /*global PERSONAL_AUTH_METHOD_FLG: false */
@@ -364,13 +363,6 @@ function afOnloadOnce() { // jshint ignore:line
             return;
         }
 
-        // カウント詳細の場合
-        if (dakokuKubun === DAKOKU_KUBUN_COUNT_DETAIL) {
-            // カウント詳細をアラートで表示
-            asAlertCountDetail(aspit.getFormData($("#formTimeRecorder")));
-            return;
-        }
-
         // 打刻情報のセット
         asOverwriteDakokuInfo($(this));
     });
@@ -649,6 +641,14 @@ function afOnloadOnce() { // jshint ignore:line
                 alert(message);
                 aspit.closeLoadingWait();
             });
+    });
+
+    /*--------------------
+     * カウント詳細ボタンイベント割り当て
+     */
+    $(document).on("click", "#dakokuButtonCountDetail", function () {
+        // カウント詳細をアラートで表示
+        asAlertCountDetail(aspit.getFormData($("#formTimeRecorder")));
     });
 
     /*--------------------
@@ -1299,7 +1299,7 @@ function asExecKeyboardEvent($obj) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function asAlertCountDetail(vData) {
-    let xTempObj = {"name": "exceptWorkBrc", "value": "false"};
+    let xTempObj = {"name": "exceptWorkBrc", "value": "0"};
     vData.push(xTempObj);
     aspit.ajaxJSON({
         name: "asAlertCountDetail"
@@ -1339,7 +1339,7 @@ function asAlertCountDetail(vData) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function asConfirmCountDetail(vData) {
-    let xTempObj = {"name": "exceptWorkBrc", "value": "true"};
+    let xTempObj = {"name": "exceptWorkBrc", "value": "1"};
     vData.push(xTempObj);
     let xCountData = [];
     let dfd = $.Deferred();

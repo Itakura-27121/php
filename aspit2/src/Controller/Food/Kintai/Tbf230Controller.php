@@ -279,7 +279,6 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('DAKOKU_KUBUN_COUNT2', $dakokuKubunList["count2"]);
         $this->addJsStringParameter('DAKOKU_KUBUN_COUNT3', $dakokuKubunList["count3"]);
         $this->addJsStringParameter('DAKOKU_KUBUN_BUSHO', $dakokuKubunList["busho"]);
-        $this->addJsStringParameter('DAKOKU_KUBUN_COUNT_DETAIL', $dakokuKubunList["countDetail"]);
         $this->addJsStringParameter('USE_MODE_BASIC', self::USE_MODE_BASIC);
         $this->addJsStringParameter('USE_MODE_SIMPLE_A', self::USE_MODE_SIMPLE_A);
         $this->addJsStringParameter('USE_MODE_SIMPLE_B', self::USE_MODE_SIMPLE_B);
@@ -1172,7 +1171,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // カウント情報取得
             $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
                 $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
-                $request["exceptWorkBrc"] == "true");
+                $request["exceptWorkBrc"]);
 
 
         } catch (AspitDatabaseException $e) {
