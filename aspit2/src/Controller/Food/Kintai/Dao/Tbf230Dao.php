@@ -502,11 +502,11 @@ FROM (
         ,[M_部署].[企業CD]
         ,[TMP_店舗別勤怠基本].[店舗CD]
     FROM [M_部署] WITH(NOLOCK)
-    INNER JOIN [TMP_店舗別勤怠基本] WITH (NOLOCK)
+    INNER JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
     ON
         [TMP_店舗別勤怠基本].[企業CD] = [M_部署].企業CD
     AND [TMP_店舗別勤怠基本].[店舗CD] = :tenpoCode
-    LEFT JOIN [M_店舗部署設定] WITH (NOLOCK)
+    LEFT JOIN [M_店舗部署設定] WITH(NOLOCK)
     ON
         [M_店舗部署設定].[企業CD] = [M_部署].企業CD
     AND [M_店舗部署設定].[店舗CD] = [TMP_店舗別勤怠基本].店舗CD
@@ -583,11 +583,11 @@ SQL;
      *
      * @param string $employeeCode  社員CD
      * @param string $targetDate    取得する年月日
-     * @param bool   $exceptWorkBrc 作業店舗を除く場合は "true"（デフォルト："false"）
+     * @param string $exceptWorkBrc 作業店舗を除く場合は "1"（デフォルト："0"）
      * @return array 取得したデータの配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectCountDetail(string $employeeCode, string $targetDate, bool $exceptWorkBrc = false): array
+    public function selectCountDetail(string $employeeCode, string $targetDate, string $exceptWorkBrc = "0"): array
     {
         // SQL構築
         $sql = <<<SQL
@@ -614,11 +614,11 @@ SQL;
  ,[カウント1]
  ,[カウント2]
  ,[カウント3]
-   FROM B_勤怠実績F WITH (NOLOCK)
-   LEFT JOIN TMP_店舗別勤怠基本 WITH (NOLOCK)
+   FROM B_勤怠実績F WITH(NOLOCK)
+   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
           ON TMP_店舗別勤怠基本.企業CD = B_勤怠実績F.企業CD
          AND TMP_店舗別勤怠基本.店舗CD = B_勤怠実績F.店舗CD
-   LEFT JOIN M_店舗 WITH (NOLOCK)
+   LEFT JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = B_勤怠実績F.企業CD
          AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
   UNION
@@ -634,11 +634,11 @@ SQL;
  ,[カウント1]
  ,[カウント2]
  ,[カウント3]
-   FROM B_応援実績F WITH (NOLOCK)
-   LEFT JOIN TMP_店舗別勤怠基本 WITH (NOLOCK)
+   FROM B_応援実績F WITH(NOLOCK)
+   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
           ON TMP_店舗別勤怠基本.企業CD = B_応援実績F.企業CD
          AND TMP_店舗別勤怠基本.店舗CD = B_応援実績F.店舗CD
-   LEFT JOIN M_店舗 WITH (NOLOCK)
+   LEFT JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = B_応援実績F.企業CD
          AND M_店舗.店舗CD = B_応援実績F.店舗CD
  ) AS カウント実績
@@ -682,50 +682,42 @@ SQL;
      * @param string $targetDate   取得する年月日
      * @return bool データが存在する場合 true
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなしの場合（発生しない例外）
      */
     public function selectExistCountDetail(string $employeeCode, string $targetDate): bool
     {
         // SQL構築
         $sql = <<<SQL
- SELECT TOP 1 *
-   FROM
+ SELECT CASE WHEN EXISTS
  (
- SELECT
-  [企業CD]
- ,[社員CD]
- ,[年月日]
- ,[カウント1]
- ,[カウント2]
- ,[カウント3]
-   FROM B_勤怠実績F WITH (NOLOCK)
-  UNION
- SELECT
-  [企業CD]
- ,[社員CD]
- ,[年月日]
- ,[カウント1]
- ,[カウント2]
- ,[カウント3]
-   FROM B_応援実績F WITH (NOLOCK)
- ) AS カウント実績
-  WHERE 企業CD = :kigyoCode
-    AND 社員CD = :employeeCode
-    AND 年月日 = :targetDate
-    AND (
-        カウント1 > 0
-     OR カウント2 > 0
-     OR カウント3 > 0
-        )
+     SELECT * FROM [B_勤怠実績F] WITH(NOLOCK)
+      WHERE [企業CD] = :kigyoCode_1
+        AND [社員CD] = :employeeCode_1
+        AND [年月日] = :targetDate_1
+        AND ([カウント1] > 0 OR [カウント2] > 0 OR [カウント3] > 0)
+ ) OR EXISTS
+ (
+     SELECT * FROM [B_応援実績F] WITH(NOLOCK)
+      WHERE [企業CD] = :kigyoCode_2
+        AND [社員CD] = :employeeCode_2
+        AND [年月日] = :targetDate_2
+        AND ([カウント1] > 0 OR [カウント2] > 0 OR [カウント3] > 0)
+ )
+ THEN 1 ELSE 0 END AS 存在チェック
+
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('employeeCode_1', $employeeCode);
+        $stmt->bindIntValue('employeeCode_2', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
 
         //SQL実行
-        return $stmt->selectExistData();
+        return $stmt->selectFirstData() == 1;
     }
 
 #endregion

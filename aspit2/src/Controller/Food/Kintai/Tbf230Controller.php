@@ -1172,7 +1172,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // カウント情報取得
             $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
                 $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
-                $request["exceptWorkBrc"] == "true");
+                $request["exceptWorkBrc"]);
 
 
         } catch (AspitDatabaseException $e) {

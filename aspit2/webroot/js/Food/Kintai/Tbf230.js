@@ -1299,7 +1299,7 @@ function asExecKeyboardEvent($obj) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function asAlertCountDetail(vData) {
-    let xTempObj = {"name": "exceptWorkBrc", "value": "false"};
+    let xTempObj = {"name": "exceptWorkBrc", "value": "0"};
     vData.push(xTempObj);
     aspit.ajaxJSON({
         name: "asAlertCountDetail"
@@ -1339,7 +1339,7 @@ function asAlertCountDetail(vData) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function asConfirmCountDetail(vData) {
-    let xTempObj = {"name": "exceptWorkBrc", "value": "true"};
+    let xTempObj = {"name": "exceptWorkBrc", "value": "1"};
     vData.push(xTempObj);
     let xCountData = [];
     let dfd = $.Deferred();
