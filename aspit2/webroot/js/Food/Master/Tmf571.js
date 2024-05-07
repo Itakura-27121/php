@@ -526,11 +526,15 @@ function asOnClick_Reset() {
 
     //セレクトボックス初期化処理
     dfd_tenpo()
-        .then(() => jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew()))
+        .then(() => jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew())
+            .fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            })
+            .always(aspit.closeLoadingWait)
+        )
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait());
+        });
 }
 
 /**
@@ -613,17 +617,10 @@ function as_loadEditable(vData) {
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
         , complete: () => {
-            switch (nextMode) {
-                case "showUpdate":
-                case "backToUpdate":
-                    break;
-                default:
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                    break;
-            }
         }
     });
 }
@@ -897,9 +894,6 @@ function recipeGenkaReflect(isNew) {
  */
 function asOnClick_oldCopy() {
     //現情報の内容を新情報に移す
-    $("#reserveDateNew_Y").val($("#reserveDateOld_Y").val());
-    $("#reserveDateNew_M").val($("#reserveDateOld_M").val());
-    $("#reserveDateNew_D").val($("#reserveDateOld_D").val());
     $("#menuNameNew").val($("#menuNameOld").val());
     $("#menuBumonNew").val($("#menuBumonOld").val());
     $("#hacchuLeadTimeNew").val($("#hacchuLeadTimeOld").val());
@@ -1151,6 +1145,10 @@ function asOnClick_loadConfirm() {
         case "confirmCopy":    //編集画面(複写)→確認画面(複写)
             xForm = editableForm;
             break;
+        case "confirmDelete":  //参照画面→確認画面(削除)
+        case "cancelDelete":   //確認画面(削除)→参照画面
+            xForm = confirmForm;
+            break;
         default:               //その他
             xForm = null;
             break;
@@ -1158,8 +1156,6 @@ function asOnClick_loadConfirm() {
     let xMergeData;
     switch (nextMode) {
         case "showRefer":      //TMF570→TMF571（参照画面）
-        case "confirmDelete":  //参照画面→確認画面(削除)
-        case "cancelDelete":   //確認画面(削除)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
@@ -1174,6 +1170,7 @@ function asOnClick_loadConfirm() {
                 {"name": "tenpoCode", "value": updatedTenpoCode},
                 {"name": "menuBumonOld", "value": updatedMenuBumonCode},
                 {"name": "nextMode", "value": nextMode}];
+            nextMode = "showRefer";
             break;
         default:
             xMergeData = [

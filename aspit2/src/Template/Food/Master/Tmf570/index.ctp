@@ -3,6 +3,7 @@
 use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -90,7 +91,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->nengappi('baseDate', h($searchFormData['minYear']), h($searchFormData['maxYear']),
-                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                    date_create()->format(DateTimeUtility::DATE), ['prependBlank' => true, 'unlimitedYear' => true]); ?>
             </td>
         </tr>
         <tr>

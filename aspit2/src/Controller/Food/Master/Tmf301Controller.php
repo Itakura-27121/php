@@ -314,12 +314,13 @@ class Tmf301Controller extends BaseAspitMasterController
                 case 'confirmUpdate':
                 case 'update':
                 case 'insert':
+                case 'confirmData':
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
                     } else {
-                        if (in_array($requestData['mode'], ['showRefer', 'update', 'insert'])) {
+                        if (in_array($requestData['mode'], ['showRefer', 'update', 'insert', 'confirmData'])) {
                             $resultCode = CODE_NO_RECORD;
                             $resultMessage = $this->getMessage(CODE_NO_RECORD);
                         } else {
@@ -349,10 +350,6 @@ class Tmf301Controller extends BaseAspitMasterController
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
                     }
-                    break;
-                case "confirmData":
-                    $resultCode = CODE_SUCCESSFUL;
-                    $resultMessage = '';
                     break;
                 default:
                     //想定しない処理モードの場合
