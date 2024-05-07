@@ -1155,6 +1155,7 @@ class Tbf230Controller extends BaseAspitKintaiController
 
     /**
      * カウント情報JSONデータ取得
+     *  URL:/ASPIT_BASE/food/kintai/tbf230/getCountDetail で呼ばれる。
      */
     public function getCountDetail()
     {
@@ -1169,7 +1170,11 @@ class Tbf230Controller extends BaseAspitKintaiController
         $errorInfo = ["isError" => "0", "message" => ""];
         try {
             // カウント情報取得
-            $countData = $dao->selectCountDetail($request["hidEmployeeCode"], $request["hidToday"]);
+            $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
+                $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
+                $request["exceptWorkBrc"] == "true");
+
+
         } catch (AspitDatabaseException $e) {
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
@@ -1177,12 +1182,9 @@ class Tbf230Controller extends BaseAspitKintaiController
             $this->logger->error('Tbf230Controller->getCountDetail：dao->selectCountDetail：' . $e);
         }
 
-        //返却形式をJSON指定
-        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
-        $this->response->type('json');
-
         //結果返却
-        $this->set(compact('countData', 'request', 'errorInfo'));
+        $this->set(compact('countData'));
+        //$this->set(compact('countData', 'errorInfo')); //TODO: 保留。エラー処理のついての要件が不明なため
     }
 
 

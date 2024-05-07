@@ -125,8 +125,8 @@ var timeRecorderMessageList = [];
 // 顔認証有効期限タイムスタンプ
 var faceLimitTimeStamp = 0;
 
-// 他店舗カウント打刻表示フラグ
-let isAlertOtherTenpoCount = true;
+// 作業店舗カウント打刻数非表示フラグ
+let isHiddenWorkBrcCount = true;
 
 //----- 共通定義の上書き
 /**
@@ -367,7 +367,7 @@ function afOnloadOnce() { // jshint ignore:line
         // カウント詳細の場合
         if (dakokuKubun === DAKOKU_KUBUN_COUNT_DETAIL) {
             // カウント詳細をアラートで表示
-            asGetCountDetail(aspit.getFormData($("#formTimeRecorder")));
+            asAlertCountDetail(aspit.getFormData($("#formTimeRecorder")));
             return;
         }
 
@@ -382,11 +382,25 @@ function afOnloadOnce() { // jshint ignore:line
         if ($(this).prop("disabled")) {
             return;
         }
-        // 確定ボタン待機メッセージ制御
-        $("#commitWaitMessage").hide();
 
-        // 打刻確定処理
-        asExecuteDakoku();
+        // 他店舗カウント打刻数表示
+        if (isHiddenWorkBrcCount) {
+            asConfirmCountDetail(
+                aspit.getFormData($("#formTimeRecorder"))
+            ).done(vPressedOk => {
+                if (vPressedOk) {
+                    // 確定ボタン待機メッセージ制御
+                    $("#commitWaitMessage").hide();
+                    // 打刻確定処理
+                    asExecuteDakoku();
+                }
+            });
+        } else {
+            // 確定ボタン待機メッセージ制御
+            $("#commitWaitMessage").hide();
+            // 打刻確定処理
+            asExecuteDakoku();
+        }
     });
 
     /*--------------------
@@ -1088,8 +1102,8 @@ function asGetTimeRecorderData(vData) {
             alert(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
-            // 他店舗カウント打刻表示フラグを立てる
-            isAlertOtherTenpoCount = true;
+            // 作業店舗カウント打刻数非表示フラグを立てる
+            isHiddenWorkBrcCount = true;
 
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1278,20 +1292,21 @@ function asExecKeyboardEvent($obj) {
 }
 
 /**
- * カウント情報をアラートで表示<br>
+ * カウント情報をダイアログで表示<br>
  * 対象日に打刻を行った全てのカウントを店舗ごとに表示する<br>
  * カウント回数が "0回" の情報は表示しない<br>
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function asGetCountDetail(vData) {
+function asAlertCountDetail(vData) {
+    let xTempObj = {"name": "exceptWorkBrc", "value": "false"};
+    vData.push(xTempObj);
     aspit.ajaxJSON({
-        name: "asGetCountDetail"
+        name: "asAlertCountDetail"
         , url: URL_GET_COUNT_DETAIL
         , data: vData
         , success: function (jsonData) {
             let xCountData = jsonData["countData"];
-
             // カウント情報が存在する場合に処理を行う
             if (xCountData.length > 0) {
                 let xCountDetail = "";
@@ -1311,6 +1326,60 @@ function asGetCountDetail(vData) {
             }
         }
     });
+}
+
+/**
+ * カウント情報を確認ダイアログで表示<br>
+ * 対象日に打刻を行った作業店舗以外のカウントを店舗ごとに表示する<br>
+ * カウント回数が "0回" の情報は表示しない<br>
+ *
+ * 確認ダイアログで「はい」選択時、呼び出し元にtrueを返し、後続処理の続行を促す<br>
+ * 確認ダイアログで「いいえ」選択時、呼び出し元にfalseを返し、処理中断を促す<br>
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asConfirmCountDetail(vData) {
+    let xTempObj = {"name": "exceptWorkBrc", "value": "true"};
+    vData.push(xTempObj);
+    let xCountData = [];
+    let dfd = $.Deferred();
+    aspit.ajaxJSON({
+        name: "asConfirmCountDetail"
+        , url: URL_GET_COUNT_DETAIL
+        , data: vData
+        , async: false
+        , success: function (jsonData) {
+            xCountData = jsonData["countData"];
+
+            // カウント情報が存在する場合に処理を行う
+            if (xCountData.length > 0) {
+                let xCountDetail = "以下の店舗で既にカウント打刻がされています。\nこのままカウント打刻を行ってよろしいですか？\n";
+
+                // カウントを行った店舗ごとに処理を行う
+                xCountData.forEach(vCount => {
+                    xCountDetail += `【${vCount["tenpoName"]}】\n`; // "【店舗名】"
+
+                    // カウントが "0回" 以外のデータを抽出する
+                    for (let xIndex = 1; xIndex <= 3; ++xIndex) {
+                        if (vCount[`count_${xIndex}`] > 0) {
+                            xCountDetail += `　『${vCount[`nameOfCount_${xIndex}`]}』　${vCount[`count_${xIndex}`]}回\n`; // "　『カウント名』　?回"
+                        }
+                    }
+                });
+                // 作業店舗カウント打刻数非表示フラグを折る
+                isHiddenWorkBrcCount = false;
+                if (confirm(xCountDetail)) {
+                    dfd.resolve(true);
+                } else {
+                    dfd.resolve(false);
+                }
+            } else {
+                dfd.resolve(true);
+            }
+        }
+        , error: () => dfd.reject()
+    });
+    return dfd.promise();
 }
 
 //----- 打刻処理関数
