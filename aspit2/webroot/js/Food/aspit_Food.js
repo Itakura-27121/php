@@ -19,6 +19,7 @@
 /*global CLIENT_DEVICE_NUMBER: false */
 /*global isDebug: false */
 /*global Decimal: false */
+// noinspection JSPotentiallyInvalidConstructorUsage
 
 /**
  * Aspit業務基盤共通処理JavaScript関数群。
@@ -44,18 +45,41 @@
 /**
  * moment.jsの警告対策
  *
+ * @constructor moment
+ *
  * @typedef {Object} MomentObj
- * @property {function} isValid  http://momentjs.com/docs/#/parsing/is-valid/
- * @property {function} year     http://momentjs.com/docs/#/get-set/year/
- * @property {function} month    http://momentjs.com/docs/#/get-set/month/
- * @property {function} date     http://momentjs.com/docs/#/get-set/date/
- * @property {function} day      http://momentjs.com/docs/#/get-set/day/
- * @property {function} add      http://momentjs.com/docs/#/manipulating/add/
- * @property {function} subtract http://momentjs.com/docs/#/manipulating/subtract/
- * @property {function} format   http://momentjs.com/docs/#/displaying/format/
+ * @property {function} isValid  https://momentjs.com/docs/#/parsing/is-valid/
+ * @property {function} year     https://momentjs.com/docs/#/get-set/year/
+ * @property {function} month    https://momentjs.com/docs/#/get-set/month/
+ * @property {function} date     https://momentjs.com/docs/#/get-set/date/
+ * @property {function} day      https://momentjs.com/docs/#/get-set/day/
+ * @property {function} add      https://momentjs.com/docs/#/manipulating/add/
+ * @property {function} subtract https://momentjs.com/docs/#/manipulating/subtract/
+ * @property {function} format   https://momentjs.com/docs/#/displaying/format/
+ * @property {function} diff     https://momentjs.com/docs/#/displaying/difference/
  * @property {function} startOf  https://momentjs.com/docs/#/manipulating/start-of/
+ * @property {function} isAfter  https://momentjs.com/docs/#/query/is-after/
  */
 
+/**
+ * decimal.jsの警告対策
+ *
+ * @typedef {Object} Decimal
+ * @property {function} times
+ * @property {function} dividedBy
+ * @property {function} toNumber
+ * @property {number} ROUND_DOWN
+ * @property {number} ROUND_HALF_UP
+ * @property {number} ROUND_UP
+ */
+
+/**
+ * underscore.jsの警告対策
+ *
+ * @typedef {Object} _
+ * @property {function} mixin
+ * @property {object} str
+ */
 
 //----- デバイス定数
 const DEVICE_PC = 1; // jshint ignore:line
