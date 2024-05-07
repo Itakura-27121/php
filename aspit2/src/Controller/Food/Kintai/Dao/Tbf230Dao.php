@@ -595,12 +595,12 @@ SQL;
  SELECT TOP 5
   [店舗CD] AS tenpoCode
  ,[店舗名称] AS tenpoName
- ,[カウント1名称] AS nameOfCount_1
- ,[カウント2名称] AS nameOfCount_2
- ,[カウント3名称] AS nameOfCount_3
- ,SUM([カウント1]) AS count_1
- ,SUM([カウント2]) AS count_2
- ,SUM([カウント3]) AS count_3
+ ,[ｶｳﾝﾄ1名称] AS nameOfCount_1
+ ,[ｶｳﾝﾄ2名称] AS nameOfCount_2
+ ,[ｶｳﾝﾄ3名称] AS nameOfCount_3
+ ,SUM([ｶｳﾝﾄ1]) AS count_1
+ ,SUM([ｶｳﾝﾄ2]) AS count_2
+ ,SUM([ｶｳﾝﾄ3]) AS count_3
    FROM
  (
  SELECT
@@ -609,12 +609,12 @@ SQL;
  ,[年月日]
  ,[B_勤怠実績F].[店舗CD]
  ,[店舗名称]
- ,[カウント1名称]
- ,[カウント2名称]
- ,[カウント3名称]
- ,[カウント1]
- ,[カウント2]
- ,[カウント3]
+ ,[ｶｳﾝﾄ1名称]
+ ,[ｶｳﾝﾄ2名称]
+ ,[ｶｳﾝﾄ3名称]
+ ,[ｶｳﾝﾄ1]
+ ,[ｶｳﾝﾄ2]
+ ,[ｶｳﾝﾄ3]
    FROM B_勤怠実績F WITH(NOLOCK)
    LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
           ON TMP_店舗別勤怠基本.企業CD = B_勤怠実績F.企業CD
@@ -629,12 +629,12 @@ SQL;
  ,[年月日]
  ,[B_応援実績F].[店舗CD]
  ,[店舗名称]
- ,[カウント1名称]
- ,[カウント2名称]
- ,[カウント3名称]
- ,[カウント1]
- ,[カウント2]
- ,[カウント3]
+ ,[ｶｳﾝﾄ1名称]
+ ,[ｶｳﾝﾄ2名称]
+ ,[ｶｳﾝﾄ3名称]
+ ,[ｶｳﾝﾄ1]
+ ,[ｶｳﾝﾄ2]
+ ,[ｶｳﾝﾄ3]
    FROM B_応援実績F WITH(NOLOCK)
    LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
           ON TMP_店舗別勤怠基本.企業CD = B_応援実績F.企業CD
@@ -648,15 +648,15 @@ SQL;
     AND 社員CD  = :employeeCode
     AND 年月日  = :targetDate
     AND (
-        カウント1 > 0
-     OR カウント2 > 0
-     OR カウント3 > 0
+        ｶｳﾝﾄ1 > 0
+     OR ｶｳﾝﾄ2 > 0
+     OR ｶｳﾝﾄ3 > 0
         )
   GROUP BY 店舗CD
           ,店舗名称
-          ,カウント1名称
-          ,カウント2名称
-          ,カウント3名称
+          ,ｶｳﾝﾄ1名称
+          ,ｶｳﾝﾄ2名称
+          ,ｶｳﾝﾄ3名称
   ORDER BY tenpoCode
 SQL;
 
@@ -694,14 +694,14 @@ SQL;
       WHERE [企業CD] = :kigyoCode_1
         AND [社員CD] = :employeeCode_1
         AND [年月日] = :targetDate_1
-        AND ([カウント1] > 0 OR [カウント2] > 0 OR [カウント3] > 0)
+        AND ([ｶｳﾝﾄ1] > 0 OR [ｶｳﾝﾄ2] > 0 OR [ｶｳﾝﾄ3] > 0)
  ) OR EXISTS
  (
      SELECT * FROM [B_応援実績F] WITH(NOLOCK)
       WHERE [企業CD] = :kigyoCode_2
         AND [社員CD] = :employeeCode_2
         AND [年月日] = :targetDate_2
-        AND ([カウント1] > 0 OR [カウント2] > 0 OR [カウント3] > 0)
+        AND ([ｶｳﾝﾄ1] > 0 OR [ｶｳﾝﾄ2] > 0 OR [ｶｳﾝﾄ3] > 0)
  )
  THEN 1 ELSE 0 END AS 存在チェック
 
