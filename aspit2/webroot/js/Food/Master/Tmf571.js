@@ -897,9 +897,6 @@ function recipeGenkaReflect(isNew) {
  */
 function asOnClick_oldCopy() {
     //現情報の内容を新情報に移す
-    $("#reserveDateNew_Y").val($("#reserveDateOld_Y").val());
-    $("#reserveDateNew_M").val($("#reserveDateOld_M").val());
-    $("#reserveDateNew_D").val($("#reserveDateOld_D").val());
     $("#menuNameNew").val($("#menuNameOld").val());
     $("#menuBumonNew").val($("#menuBumonOld").val());
     $("#hacchuLeadTimeNew").val($("#hacchuLeadTimeOld").val());
