@@ -41,6 +41,64 @@ class Tbf200Dao extends BaseKintaiDao
         parent::__construct($info);
     }
 
+
+    //region index等での利用を想定したメソッド群
+
+    /**
+     * システム年度の取得処理。
+     *
+     * @return int システム年度
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSysNendo(): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_勤怠基本].[締日]
+,[M_勤怠基本].[月度ﾌﾗｸﾞ]
+,CASE WHEN [M_勤怠基本].[人件費累計開始日] = 1 THEN 12 ELSE [M_勤怠基本].[人件費累計開始日] - 1 END AS 締月
+,[M_企業].[年度ﾌﾗｸﾞ]
+ FROM [M_勤怠基本] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_勤怠基本].[企業CD]
+ WHERE [M_勤怠基本].[企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //１行の全項目取得
+            $data = $stmt->selectFirstRow();
+            return (int)$this->getNendoByDate(date_create()->format(DateTimeUtility::DATE), $data['締月'], $data['締日'], $data['年度ﾌﾗｸﾞ'], $data['月度ﾌﾗｸﾞ']);
+        } catch (AspitNoRecordException $e) {
+            return (int)date_create()->format('Y');
+        }
+    }
+
+    /**
+     * 有休取得目標警告月数の取得処理
+     *
+     * @return int 有休取得目標警告月数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMonthCount(): int
+    {
+        //SQL構築
+        $sql = 'SELECT [有休取得目標警告月数] FROM [M_勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            return 3;
+        }
+    }
+
+    //endregion
+
     /**
      * [M_勤怠データ_DLパターン]レコード取得処理。
      *
@@ -1268,7 +1326,7 @@ SELECT
  ELSE '失敗'
  END AS 処理結果区分名
 ,TMP.保存先ファイルパス
- FROM 
+ FROM
 (SELECT
  処理ID
 ,パターンCD
@@ -1278,18 +1336,18 @@ SELECT
 ,保存先ファイルパス
 ,ISNULL(M_店舗.店舗名称, '全店') AS 店舗名
 ,処理結果区分
-,DENSE_RANK() OVER (PARTITION BY パターンCD ORDER BY 処理開始日時 DESC) AS ランク  
+,DENSE_RANK() OVER (PARTITION BY パターンCD ORDER BY 処理開始日時 DESC) AS ランク
  FROM L_勤怠データ_定期出力結果 WITH(NOLOCK)
  LEFT JOIN M_店舗 WITH(NOLOCK)
    ON M_店舗.企業CD = L_勤怠データ_定期出力結果.企業CD
   AND M_店舗.店舗CD = L_勤怠データ_定期出力結果.店舗CD
- WHERE EXISTS 
+ WHERE EXISTS
  (SELECT * FROM M_勤怠データ_DLパターン WITH(NOLOCK)
   WHERE M_勤怠データ_DLパターン.パターンCD = L_勤怠データ_定期出力結果.パターンCD
   AND
   (
    (M_勤怠データ_DLパターン.企業CD = :kigyoCode
-    AND 
+    AND
     (
      (M_勤怠データ_DLパターン.DL対象 = 0)
      OR

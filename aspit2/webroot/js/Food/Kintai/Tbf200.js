@@ -74,7 +74,9 @@ var dfd_kanriKubun3;
 var dlPatternDataList = {
     1: {firstFlag: "true"},//勤怠実績
     2: {firstFlag: "true"},//従業員情報
-    3: {firstFlag: "true"}//従業員履歴
+    3: {firstFlag: "true"},//従業員履歴
+    4: {firstFlag: "true"},//有休管理表情報
+    5: {firstFlag: "true"}//有休履歴一覧情報
 };
 //定数
 //出力タイプ
@@ -823,41 +825,39 @@ function asChangeDownloadTarget() {
  *
  */
 function asChangeDownloadPattern() {
-    var xKintaiPattern;
     var $displayTenpoKubunArea = $("#displayTenpoKubunArea");
     var $displayTenpoKubunText = $("#displayTenpoKubunText");
     var $bushoPkey = $("#busho");
     var $tr_downloadTarget = $(".tr_downloadTarget");
     var $hidDownloadTarget = $("#hidDownloadTarget");
-    var $downloadPatternKin = jQuery("#downloadPatternKin").children(":selected");
-    var $downloadPatternEmp = jQuery("#downloadPatternEmp").children(":selected");
-    const $downloadPatternPaidHolidayMng = jQuery("#downloadPatternPaidHolidayMng").children(":selected");
-    const $downloadPatternPaidHolidayHst = jQuery("#downloadPatternPaidHolidayHst").children(":selected");
     var $outputNoWork = $("#tr_outputNoWork");
 
     // 対象データにより対応するダウンロードパターンセレクタからパターンコードを取得
     // DLファイル名の表示制御
-    if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
-        // 対象データ：勤怠実績
-        xKintaiPattern = $downloadPatternKin.val().substring(4, 6) - 0;
-        $("#downloadPatternKinHid").val($downloadPatternKin.val());
-        $("#downloadFileNameLabel").html(jQuery("#downloadPatternKinHid").children(":selected").text());
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
-        // 対象データ：有休管理表情報
-        xKintaiPattern = $downloadPatternPaidHolidayMng.val().substring(4, 6) - 0;
-        $("#downloadPatternPaidHolidayMngHid").val($downloadPatternPaidHolidayMng.val());
-        $("#downloadFileNameLabel").html(jQuery("#downloadPatternPaidHolidayMngHid").children(":selected").text());
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "5") {
-        // 対象データ：有休履歴一覧情報
-        xKintaiPattern = $downloadPatternPaidHolidayHst.val().substring(4, 6) - 0;
-        $("#downloadPatternPaidHolidayHstHid").val($downloadPatternPaidHolidayHst.val());
-        $("#downloadFileNameLabel").html(jQuery("#downloadPatternPaidHolidayHstHid").children(":selected").text());
-    } else {
-        // 対象データ：従業員情報、従業員履歴
-        xKintaiPattern = $downloadPatternEmp.val().substring(4, 6) - 0;
-        $("#downloadPatternEmpHid").val($downloadPatternEmp.val());
-        $("#downloadFileNameLabel").html(jQuery("#downloadPatternEmpHid").children(":selected").text());
+    const xDataKubun = $(searchForm.dataKubun).filter(":checked").val();
+    let $downloadPattern;
+    let $downloadPatternHid;
+    switch (xDataKubun) {
+        case "1": //対象データ：勤怠実績
+            $downloadPattern = $("#downloadPatternKin");
+            $downloadPatternHid = $("#downloadPatternKinHid");
+            break;
+        case "4":// 対象データ：有休管理表情報
+            $downloadPattern = $("#downloadPatternPaidHolidayMng");
+            $downloadPatternHid = $("#downloadPatternPaidHolidayMngHid");
+            break;
+        case "5":// 対象データ：有休管理表情報
+            $downloadPattern = $("#downloadPatternPaidHolidayHst");
+            $downloadPatternHid = $("#downloadPatternPaidHolidayHstHid");
+            break;
+        default:// 対象データ：従業員情報、従業員履歴
+            $downloadPattern = $("#downloadPatternEmp");
+            $downloadPatternHid = $("#downloadPatternEmpHid");
+            break;
     }
+    const xKintaiPattern = $downloadPattern.val().substring(4, 6) - 0;
+    $downloadPatternHid.val($downloadPattern.val());
+    $("#downloadFileNameLabel").text($downloadPatternHid.children(":selected").text());
 
     // 表示対象データの表示切替
     switch (xKintaiPattern) {
@@ -876,7 +876,7 @@ function asChangeDownloadPattern() {
         default:
             $displayTenpoKubunArea.removeClass("display-none");
             $displayTenpoKubunText.addClass("display-none");
-        break;
+            break;
     }
 
     // 部署名の活性・非活性切替
@@ -1495,21 +1495,22 @@ function asGetTargetDataInfo(vData) {
  */
 function asSetCriteria() {
     var dataKubun = $(searchForm.dataKubun).filter(":checked").val();
-    var patternCode;
+    let $downloadPattern;
     switch (dataKubun) {
         case "1": //対象データ：勤怠実績
-            patternCode = jQuery("#downloadPatternKin").children(":selected").val().substring(0, 4) - 0;
+            $downloadPattern = $("#downloadPatternKin");
             break;
         case "4":// 対象データ：有休管理表情報
-            patternCode = jQuery("#downloadPatternPaidHolidayMng").children(":selected").val().substring(0, 4) - 0;
+            $downloadPattern = $("#downloadPatternPaidHolidayMng");
             break;
         case "5":// 対象データ：有休管理表情報
-            patternCode = jQuery("#downloadPatternPaidHolidayHst").children(":selected").val().substring(0, 4) - 0;
+            $downloadPattern = $("#downloadPatternPaidHolidayHst");
             break;
         default:// 対象データ：従業員情報、従業員履歴
-            patternCode = jQuery("#downloadPatternEmp").children(":selected").val().substring(0, 4) - 0;
+            $downloadPattern = $("#downloadPatternEmp");
             break;
     }
+    const patternCode = $downloadPattern.val().substring(0, 4) - 0;
     //ダウンロードファイル名
     $("#downloadFileNameLabel").html(dlPatternDataList[dataKubun][patternCode]["downloadFileName"]);
     $("#downloadFileName").val("");
