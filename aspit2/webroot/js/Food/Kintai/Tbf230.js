@@ -1099,7 +1099,7 @@ function asGetTimeRecorderData(vData) {
             rewriteTimeRecorderData(jsonData);
 
             // カウント詳細ボタン表示処理
-            asToggleCountDetailButton(jsonData);
+            asToggleCountDetailButton(jsonData["existsCount"]);
 
             //サーバー時間再セット
             setServerTime(jsonData);
@@ -1300,28 +1300,31 @@ function asExecKeyboardEvent($obj) {
 
 /**
  * カウント詳細ボタン表示切替処理<br>
- * 選択した従業員のカウント実績が存在する場合、カウント詳細ボタンを表示する<br>
  *
- * @param vJsonData サーバーから受け取ったデータ
+ * @param vToShow 表示する場合、true
  */
-function asToggleCountDetailButton(vJsonData) {
-
+function asToggleCountDetailButton(vToShow) {
     let $commitButton = $("#dakokuCommitButton");
     let $countDetailButton = $("#countDetailButton");
 
-    // カウント実績の有無で表示を切り替える
-    if (vJsonData["existsCount"]) {
-        // 確定ボタンの高さを低くする
-        $commitButton.removeClass("c-button--size_6");
-        $commitButton.addClass("c-button--size_7");
+    if (vToShow) {
+        // カウント詳細ボタンが非表示の場合、表示処理を行う
+        if ($countDetailButton.is(":hidden")) {
+            // 確定ボタンの高さを低くする
+            $commitButton.removeClass("c-button--size_6");
+            $commitButton.addClass("c-button--size_7");
 
-        $countDetailButton.show();
+            $countDetailButton.show();
+        }
     } else {
-        // 確定ボタンの高さをもとに戻す
-        $commitButton.removeClass("c-button--size_7");
-        $commitButton.addClass("c-button--size_6");
+        // カウント詳細ボタンが表示されている場合、非表示処理を行う
+        if ($countDetailButton.is(":visible")) {
+            // 確定ボタンの高さをもとに戻す
+            $commitButton.removeClass("c-button--size_7");
+            $commitButton.addClass("c-button--size_6");
 
-        $countDetailButton.hide();
+            $countDetailButton.hide();
+        }
     }
 }
 
@@ -1781,6 +1784,8 @@ function asExecuteDakoku() {
             asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
             break;
     }
+    // カウント詳細ボタンを非表示する
+    asToggleCountDetailButton(false);
 }
 
 /**
