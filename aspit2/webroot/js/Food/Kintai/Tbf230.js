@@ -647,8 +647,12 @@ function afOnloadOnce() { // jshint ignore:line
      * カウント詳細ボタンイベント割り当て
      */
     $(document).on("click", "#dakokuButtonCountDetail", function () {
+        $("#dakokuButtonCountDetail").prop("disabled", true);
+
         // カウント詳細をアラートで表示
-        asAlertCountDetail(aspit.getFormData($("#formTimeRecorder")));
+        asAlertCountDetail(aspit.getFormData($("#formTimeRecorder"))).always(() => {
+            $("#dakokuButtonCountDetail").prop("disabled", false);
+        });
     });
 
     /*--------------------
@@ -1331,6 +1335,7 @@ function asToggleCountDetailButton(vJsonData) {
 function asAlertCountDetail(vData) {
     let xTempObj = {"name": "exceptWorkBrc", "value": "0"};
     vData.push(xTempObj);
+    let dfd = $.Deferred();
     aspit.ajaxJSON({
         name: "asAlertCountDetail"
         , url: URL_GET_COUNT_DETAIL
@@ -1353,9 +1358,12 @@ function asAlertCountDetail(vData) {
                     }
                 });
                 alert(xCountDetail);
+                dfd.resolve();
             }
         }
+        , error: () => dfd.reject()
     });
+    return dfd.promise();
 }
 
 /**
