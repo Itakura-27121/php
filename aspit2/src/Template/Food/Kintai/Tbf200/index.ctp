@@ -35,6 +35,8 @@ use App\View\AspitFoodView;
  * @var mixed[]       $dlPatternKinKvHid
  * @var mixed[]       $dlPatternPaidHolidayMngKvHid
  * @var mixed[]       $dlPatternPaidHolidayHstKvHid
+ * @var int           $sysNendo
+ * @var int           $monthCount
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
