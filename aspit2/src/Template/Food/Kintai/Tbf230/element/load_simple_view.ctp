@@ -36,9 +36,6 @@
         <?php /*部署移動ボタン*/ ?>
         <?php echo $this->element($elementPath . "busho_button_view"); ?>
 
-        <?php /*カウント詳細ボタン*/ ?>
-        <?php echo $this->element($elementPath . "count_detail_button_view"); ?>
-
         <div class="g-nav-page">
             <ul class="g-nav-page_items">
                 <li id="simpleTab" class="g-nav-page_item time-recorder-tab-item g-nav-page_item--state_active">
@@ -255,10 +252,10 @@
                     </div><!--grid-->
                 <?php } ?>
 
-                <?php /*カウントタブの確定ボタンはモードにかかわらず表示*/ ?>
                 <div class="c-basic_grid button-commit-grid">
                     <ul class="c-basic_items">
-                        <li class="c-basic_item c-button c-button--size_6 c-button--color_3">
+                        <?php /*カウントタブの確定ボタンはモードにかかわらず表示*/ ?>
+                        <li class="c-basic_item c-button c-button--size_7 c-button--color_3">
                             <button type="button" disabled
                                     class="c-button_box dakoku-button simple-dakoku-button dakoku-button-commit">
                                 <span class="c-button_cells">
@@ -266,6 +263,19 @@
                                         <span class="c-button_name">確 定</span>
                                     </span>
                                 </span>
+                            </button>
+                        </li>
+
+                        <?php /* カウント詳細ボタン */ ?>
+                        <li class="c-basic_item c-button c-button--size_8 c-button--color_4">
+                            <button type="button" disabled
+                                    id="dakokuButtonCountDetail"
+                                    class="c-button_box dakoku-button basic-dakoku-button dakoku-button-count-detail">
+									<span class="c-button_cells">
+										<span class="c-button_cell">
+											<span class="c-button_name">カウント詳細</span>
+										</span>
+									</span>
                             </button>
                         </li>
                     </ul>
