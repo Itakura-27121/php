@@ -30,7 +30,7 @@
 /**
  * 「サンプル画面(明細あり)」画面用JavaScriptファイル
  *
- * @version Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
+ * @version Rev YY.M.D   V2A9-99999 ＸＸＸＸＸＸＸＸＸＸＸＸＸ by ＸＸ
  */
 
 /**
@@ -71,6 +71,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
+        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandLoadLayerInsert":
                 //レイヤ表示（コマンドリスト）
@@ -218,9 +220,12 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    /* TODO: カレンダーから年月日を取得する例
+    /*
+    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
+    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
+    TODO: カレンダーから年月日を取得する例
     targetDate = aspit.getDateObj("targetDate", "年月日", "");
     */
     /*--------------------
@@ -230,6 +235,8 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
 
+    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
+    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -518,8 +525,7 @@ function afValidate_loadMeisai() {
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
             const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
+            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
             $protoCodeList.val(xArray.join("\n"));
             //次に配列要素を順番に入力値検証
             for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
@@ -1621,9 +1627,9 @@ function asOnClick_loadHistoryLayer() {
 /**
  * 履歴レイヤ表示処理。
  *
- * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
+ * @param {object}  vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string}  open         初期表示タブ
+ * @param {boolean} isProcessing 処理中フラグ
  */
 function as_loadHistoryLayer(vData, open, isProcessing) {
     //処理待ち画像表示
@@ -1657,7 +1663,7 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  *
  * @param {numeric} resultCode   結果コード
  * @param {string}  open         初期表示タブ
- * @param {bool}    isProcessing 処理中フラグ
+ * @param {boolean} isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
     //TODO: 以下はレイヤレベル１の場合

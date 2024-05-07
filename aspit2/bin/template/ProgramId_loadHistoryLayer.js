@@ -24,9 +24,9 @@ function asOnClick_{methodName}() {
 /**
  * 履歴レイヤ表示処理。
  *
- * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
+ * @param {object}  vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string}  open         初期表示タブ
+ * @param {boolean} isProcessing 処理中フラグ
  */
 function as_{methodName}(vData, open, isProcessing) {
     //処理待ち画像表示
@@ -61,7 +61,7 @@ function as_{methodName}(vData, open, isProcessing) {
  *
  * @param {numeric} resultCode   結果コード
  * @param {string}  open         初期表示タブ
- * @param {bool}    isProcessing 処理中フラグ
+ * @param {boolean} isProcessing 処理中フラグ
  */
 function initialize_{methodName}(resultCode, open, isProcessing) {
     //TODO: 以下はレイヤレベル１の場合
