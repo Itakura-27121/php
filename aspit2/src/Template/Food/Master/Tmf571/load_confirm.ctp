@@ -95,7 +95,7 @@ use App\View\AspitFoodView;
                     包材代
                 </td>
                 <td colspan="2">
-                    <?= h($menuData['packingMaterialFee']) ?>
+                    <?= number_format($menuData['packingMaterialFee']) ?>
                 </td>
             </tr>
             <tr>
@@ -174,10 +174,10 @@ use App\View\AspitFoodView;
                     売価
                 </td>
                 <td>
-                    <?= h($menuData['baikaOld']) ?>
+                    <?= number_format($menuData['baikaOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['baikaNew']) ?>
+                    <?= number_format($menuData['baikaNew']) ?>
                 </td>
             </tr>
             <tr>
@@ -185,10 +185,10 @@ use App\View\AspitFoodView;
                     原価
                 </td>
                 <td>
-                    <?= h($menuData['genkaOld']) ?>
+                    <?= number_format($menuData['genkaOld']) ?>
                 </td>
                 <td>
-                    <?= h($menuData['genkaNew']) ?>
+                    <?= number_format($menuData['genkaNew']) ?>
                 </td>
             </tr>
             <tr>
