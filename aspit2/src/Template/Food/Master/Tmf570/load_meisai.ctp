@@ -131,10 +131,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['新発注ﾘｰﾄﾞﾀｲﾑ']) ?>
                         </td>
                         <td class="baika-new">
-                            <?= number_format($row['新売価']) ?>
+                            <?= $row['新売価'] ? number_format($row['新売価']) : h($row['新売価']) ?>
                         </td>
                         <td class="genka-new">
-                            <?= number_format($row['新原価']) ?>
+                            <?= $row['新原価'] ? number_format($row['新原価']) : h($row['新原価']) ?>
                         </td>
                         <td class="genka-rate-new">
                             <?= h($row['新原価率']) ?>
