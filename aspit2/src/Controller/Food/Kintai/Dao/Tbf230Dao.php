@@ -10,6 +10,7 @@ namespace App\Controller\Food\Kintai\Dao;
 use App\Common\Dao\Food\kintai\TimeRecorderDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Api\Dao\AizeDao;
@@ -682,7 +683,6 @@ SQL;
      * @param string $targetDate   取得する年月日
      * @return bool データが存在する場合 true
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコードなしの場合（発生しない例外）
      */
     public function selectExistCountDetail(string $employeeCode, string $targetDate): bool
     {
@@ -717,7 +717,13 @@ SQL;
         $stmt->bindStrValue('targetDate_2', $targetDate);
 
         //SQL実行
-        return $stmt->selectFirstData() == 1;
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData() == 1;
+        } catch (AspitNoRecordException $e) {
+            //発生しない
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
 #endregion
