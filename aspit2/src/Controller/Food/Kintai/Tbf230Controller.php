@@ -1165,29 +1165,23 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->logger->operation('カウント情報取得');
         $this->logger->debug('Tbf230Controller->getCountDetail：カウント情報取得');
 
-        //Dao
+        //DAO
         $dao = new Tbf230Dao($this);
         $request = $this->request->getData();
-
         $countData = [];
-        $errorInfo = ["isError" => "0", "message" => ""];
         try {
             // カウント情報取得
             $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
                 $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
                 $request["exceptWorkBrc"]);
 
-
         } catch (AspitDatabaseException $e) {
             // error
-            $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
-            $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->logger->error('Tbf230Controller->getCountDetail：dao->selectCountDetail：' . $e);
         }
 
         //結果返却
         $this->set(compact('countData'));
-        //$this->set(compact('countData', 'errorInfo')); //TODO: 保留。エラー処理のついての要件が不明なため
     }
 
 
