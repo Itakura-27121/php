@@ -1094,6 +1094,9 @@ function asGetTimeRecorderData(vData) {
             // タイムレコーダー情報の反映
             rewriteTimeRecorderData(jsonData);
 
+            // カウント詳細ボタン表示処理
+            asToggleCountDetailButton(jsonData);
+
             //サーバー時間再セット
             setServerTime(jsonData);
         }
@@ -1288,6 +1291,33 @@ function asExecKeyboardEvent($obj) {
             // 削除
             $inputObj.val("");
         }
+    }
+}
+
+/**
+ * カウント詳細ボタン表示切替処理<br>
+ * 選択した従業員のカウント実績が存在する場合、カウント詳細ボタンを表示する<br>
+ *
+ * @param vJsonData サーバーから受け取ったデータ
+ */
+function asToggleCountDetailButton(vJsonData) {
+
+    let $commitButton = $("#dakokuCommitButton");
+    let $countDetailButton = $("#countDetailButton");
+
+    // カウント実績の有無で表示を切り替える
+    if (vJsonData["existsCount"]) {
+        // 確定ボタンの高さを低くする
+        $commitButton.removeClass("c-button--size_6");
+        $commitButton.addClass("c-button--size_7");
+
+        $countDetailButton.show();
+    } else {
+        // 確定ボタンの高さをもとに戻す
+        $commitButton.removeClass("c-button--size_7");
+        $commitButton.addClass("c-button--size_6");
+
+        $countDetailButton.hide();
     }
 }
 

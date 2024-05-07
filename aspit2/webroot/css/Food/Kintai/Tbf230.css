@@ -3201,6 +3201,10 @@ body {
     margin-left: 0;
 }
 
+/* カウント詳細ボタン */
+#countDetailButton {
+    display: none;
+}
 
 /***************************************
  顔認証(常時)領域

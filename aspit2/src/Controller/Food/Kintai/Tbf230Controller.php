@@ -764,6 +764,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         $displayData = [];
         $existsBusho = '';
+        $existsCount = false;
         try {
             if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
                 if (!$this->notEmpty($request["inputEmployeeCode"]) || !is_numeric($request["inputEmployeeCode"])) {
@@ -803,6 +804,9 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , $displayData["bushoCode"]
             );
 
+            // カウント実績の存在を確認
+            $existsCount = $dao->selectExistCountDetail($request["hidEmployeeCode"], $request["targetDate"]);
+
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
                 . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
                 . $existsBusho . ', '
@@ -826,7 +830,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->response->type('json');
 
         //結果返却
-        $this->set(compact('displayData', 'request', 'errorInfo', 'existsBusho', 'now', 'kintaiMasterData'));
+        $this->set(compact('displayData', 'request', 'errorInfo', 'existsBusho', 'now', 'kintaiMasterData', 'existsCount'));
     }
 
     /**
