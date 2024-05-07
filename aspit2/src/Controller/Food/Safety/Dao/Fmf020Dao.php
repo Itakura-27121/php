@@ -3311,7 +3311,7 @@ INSERT INTO [WM_FDBASPIT使用期間] (
 ,:makerCode
 ,''
 ,''
-,'0000/00/00'
+,CONVERT(VARCHAR, GETDATE(), 111)
 ,'9999/99/99'
 ,:userId
 ,:updateDateTime
