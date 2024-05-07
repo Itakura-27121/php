@@ -58,37 +58,37 @@
 
 
 //----- デバイス定数
-var DEVICE_PC = 1; // jshint ignore:line
+const DEVICE_PC = 1; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_FEATURE_PHONE = 2; // jshint ignore:line
-var DEVICE_SMARTPHONE = 4; // jshint ignore:line
-var DEVICE_TABLET = 8; // jshint ignore:line
+const DEVICE_FEATURE_PHONE = 2; // jshint ignore:line
+const DEVICE_SMARTPHONE = 4; // jshint ignore:line
+const DEVICE_TABLET = 8; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_IOS = 16; // jshint ignore:line
-var DEVICE_ANDROID = 32; // jshint ignore:line
+const DEVICE_IOS = 16; // jshint ignore:line
+const DEVICE_ANDROID = 32; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_WINMOBILE = 64; // jshint ignore:line
+const DEVICE_WINMOBILE = 64; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_VX_100 = 128; // jshint ignore:line
+const DEVICE_VX_100 = 128; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_IPHONE = 20; // jshint ignore:line
+const DEVICE_IPHONE = 20; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_IPAD = 24; // jshint ignore:line
+const DEVICE_IPAD = 24; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_ANDROID_PHONE = 36; // jshint ignore:line
+const DEVICE_ANDROID_PHONE = 36; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_ANDROID_TABLET = 40; // jshint ignore:line
+const DEVICE_ANDROID_TABLET = 40; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
-var DEVICE_ANDROID_VX_100 = 168; // jshint ignore:line
+const DEVICE_ANDROID_VX_100 = 168; // jshint ignore:line
 
 //----- 端数処理方法の定数
-var HASU_SHORI_METHOD_FLOOR = 0;
-var HASU_SHORI_METHOD_ROUND = 1;
-var HASU_SHORI_METHOD_CEILING = 2;
+const HASU_SHORI_METHOD_FLOOR = 0;
+const HASU_SHORI_METHOD_ROUND = 1;
+const HASU_SHORI_METHOD_CEILING = 2;
 
 
 //----- aspitグローバルオブジェクト
-var aspit;
+let aspit;
 
 //----- グローバル初期処理
 history.forward();
@@ -152,25 +152,26 @@ if (typeof (afConfirmCloseLayer) === "undefined") {
 }
 
 // ASPIT共通ライブラリの初期化（初回のみ実行・ココカラ）
+let Aspit;
 if (typeof (window.Aspit) === "undefined") {
     // Aspit オブジェクトのコンストラクタ（何もしない）
-    var Aspit = function () {
+    Aspit = function () {
         return this;
     };
 
     //ローカル変数（実質定数）
-    var _COOKIE_NAME = "KEY=";
+    const _COOKIE_NAME = "KEY=";
     //ローカル変数（getDateObj用）
-    var _STANDARD_MIN_YEAR = 1900;
-    var _STANDARD_MAX_YEAR = 2999;
-    var _CALENDAR_CALL_CHANGE_EVENT = false;
+    let _STANDARD_MIN_YEAR = 1900;
+    let _STANDARD_MAX_YEAR = 2999;
+    let _CALENDAR_CALL_CHANGE_EVENT = false;
     //ローカル変数（カレンダー関連）
-    var _DefaultYear, _DefaultMonth, _DefaultDay, _CurrentDateObj, _CurrentYear, _CurrentMonth;
+    let _DefaultYear, _DefaultMonth, _DefaultDay, _CurrentDateObj, _CurrentYear, _CurrentMonth;
     //ローカル変数（数値入力レイヤ関連）
-    var _InputNumber = null;
-    var _InputNumberLayerInitialized = false;
+    let _InputNumber = null;
+    let _InputNumberLayerInitialized = false;
     //ローカル変数（１回だけ呼び出すためのフラグ）
-    var _touchScalableNo_First = true;
+    let _touchScalableNo_First = true;
 
     //region ローカル関数
     /**
@@ -179,13 +180,13 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {{}} document.cookieのオブジェクト
      * @private
      */
-    var _getCookieToJson = function () {
-        var xText;
-        var allCookies = document.cookie + ";";
-        var position = allCookies.indexOf(_COOKIE_NAME);
+    const _getCookieToJson = function () {
+        let xText;
+        const allCookies = document.cookie + ";";
+        const position = allCookies.indexOf(_COOKIE_NAME);
         if (position !== -1) {
-            var startIndex = position + _COOKIE_NAME.length;
-            var endIndex = allCookies.indexOf(";", startIndex);
+            const startIndex = position + _COOKIE_NAME.length;
+            const endIndex = allCookies.indexOf(";", startIndex);
             xText = decodeURIComponent(allCookies.substring(startIndex, endIndex));
         }
         if (typeof xText !== "undefined") {
@@ -205,7 +206,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @return {*} レイヤラッパー
      * @private
      */
-    var _getLayerWrapper = function (vLayerLevel) {
+    const _getLayerWrapper = function (vLayerLevel) {
         switch (vLayerLevel - 0) {
             case 1:
                 return $("#layerLevel1Container");
@@ -255,9 +256,9 @@ if (typeof (window.Aspit) === "undefined") {
      * aspit.bindAction()
      */
     Aspit.prototype.bindAction = function () {
-        var $idScrollBlock = $("#idScrollBlock");
+        const $idScrollBlock = $("#idScrollBlock");
 
-        var clickEvent = "click";
+        let clickEvent = "click";
         if (aspit.isSmartphone() || aspit.isTablet()) {
             clickEvent = "touchend";
         }
@@ -334,11 +335,11 @@ if (typeof (window.Aspit) === "undefined") {
 
         //項目説明レイヤの表示用
         $(document).on("click", ".description", function () {
-            var xDescriptionId = $(this).find(".id").val();
-            var $xLayerContainer = $("#" + xDescriptionId);
+            const xDescriptionId = $(this).find(".id").val();
+            let $xLayerContainer = $("#" + xDescriptionId);
             if ($xLayerContainer.length === 0) {
-                var xMergeData = [{"name": "descriptionId", "value": xDescriptionId}];
-                var xData = aspit.getFormData(null, xMergeData, null);
+                const xMergeData = [{"name": "descriptionId", "value": xDescriptionId}];
+                const xData = aspit.getFormData(null, xMergeData, null);
                 $.ajax({
                     url: URL_DESCRIPTION,
                     data: xData,
@@ -417,7 +418,7 @@ if (typeof (window.Aspit) === "undefined") {
             aspit.startCalenderPagination("Reset");
         });
         $("#layerCalenderContainer").find("table.calendar-main>tbody>tr>td").on("click", function () {
-            var xDate = $(this).find(".calendar-date").val();
+            const xDate = $(this).find(".calendar-date").val();
             if (xDate) {
                 aspit.choiceDate(xDate);
             }
@@ -425,11 +426,11 @@ if (typeof (window.Aspit) === "undefined") {
 
         //ウィンドウスクロールイベントに処理紐づけ
         // MEMO：コマンド部は当面固定する。
-        var $commandAnchor = $("#commandAnchor");
+        const $commandAnchor = $("#commandAnchor");
         $commandAnchor.addClass("fixed");
         // var commandAnchorTop = $commandAnchor.offset().top;
         $(window).scroll(function () {
-            var scrollTop = jQuery(window).scrollTop();
+            const scrollTop = jQuery(window).scrollTop();
             // if (scrollTop > commandAnchorTop) {
             //     $commandAnchor.addClass("fixed");
             // } else {
@@ -472,7 +473,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {boolean} [vFlg]        true:表示する、false:非表示にする、それ以外(省略含む):切替
      */
     Aspit.prototype.toggleTargetBlock = function ($target, buttonName, $buttonText, $buttonSymbol, vFlg) {
-        var xSwitch;
+        let xSwitch;
         if (typeof vFlg === "boolean") {
             xSwitch = vFlg;
         } else {
@@ -501,7 +502,7 @@ if (typeof (window.Aspit) === "undefined") {
         //スマホ以外は未サポート
         if (aspit.isSmartphone()) {
             $(document).on("touchend", ".arrow-button", function () {
-                var $xToggleTarget = vGetToggleTarget($(this));
+                const $xToggleTarget = vGetToggleTarget($(this));
                 if ($(this).hasClass("arrow-right")) {
                     //対象要素を表示
                     $xToggleTarget.removeClass("display-none");
@@ -576,8 +577,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {number} [vLayerLeft]      レイヤのLEFT位置。省略可。
      */
     Aspit.prototype.openLayerById = function (vLayerContainerId, vLayerLevel, vLayerTop, vLayerLeft) {
-        var $xLayerContainer = $("#" + vLayerContainerId);
-        var $xLayerBackground;
+        const $xLayerContainer = $("#" + vLayerContainerId);
+        let $xLayerBackground;
         switch (vLayerLevel) {
             case 1:
                 $xLayerContainer.removeClass("layer-container-2 layer-container-3").addClass("layer-container-1");
@@ -630,9 +631,9 @@ if (typeof (window.Aspit) === "undefined") {
             return;
         }
         // 階層レベル別パラメータの取得
-        var $xLayerContainer;
-        var $xLayerWrapper;
-        var $xLayerBackground;
+        let $xLayerContainer;
+        let $xLayerWrapper;
+        let $xLayerBackground;
         switch (vLayerLevel) {
             case 1:
                 $xLayerContainer = $("#layerLevel1Container");
@@ -669,9 +670,9 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {number} [vLayerTop]       レイヤのTOP位置。省略可。
      */
     Aspit.prototype.adjustLayerVerticalPosition = function ($vLayerContainer, vLayerTop) {
-        var $xPosition = jQuery(document);
+        const $xPosition = jQuery(document);
         // 縦位置指定
-        var xLayerTop = vLayerTop;
+        let xLayerTop = vLayerTop;
         if (xLayerTop || xLayerTop === 0) {
             $vLayerContainer.css("top", xLayerTop + "px");
         } else {
@@ -691,9 +692,9 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {number} [vLayerLeft]      レイヤのLEFT位置。省略可。
      */
     Aspit.prototype.adjustLayerHorizontalPosition = function ($vLayerContainer, vLayerLeft) {
-        var $xPosition = jQuery(document);
+        const $xPosition = jQuery(document);
         // 横位置指定
-        var xLayerLeft = vLayerLeft;
+        let xLayerLeft = vLayerLeft;
         if (xLayerLeft || xLayerLeft === 0) {
             $vLayerContainer.css("left", xLayerLeft + "px");
         } else {
@@ -722,7 +723,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {*}      vValue 保存する値
      */
     Aspit.prototype.saveCookie = function (vKey, vValue) {
-        var xJson = _getCookieToJson();
+        const xJson = _getCookieToJson();
         xJson[vKey] = vValue;
         document.cookie = _COOKIE_NAME + encodeURIComponent(JSON.stringify(xJson)) + ";expires=Fri, 31-Dec-2030 23:59:59;";
     };
@@ -737,7 +738,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {string} クッキーから読込んだ値、またはデフォルト値（vDefaultが未定義の場合、空文字）。
      */
     Aspit.prototype.loadCookie = function (vKey, vDefault) {
-        var xJson = _getCookieToJson();
+        const xJson = _getCookieToJson();
         if (typeof xJson[vKey] !== "undefined") {
             return xJson[vKey];
         } else {
@@ -757,10 +758,11 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.getStringCount = function (value) {
         //改行をCrLfに統一
-        var xValue = value.replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
-        var count = 0;
-        for (var idx = 0, length = xValue.length; idx < length; idx++) {
-            var char = xValue.charCodeAt(idx);
+        const xValue = value.replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
+        let count = 0;
+        const length = xValue.length;
+        for (let idx = 0; idx < length; idx++) {
+            const char = xValue.charCodeAt(idx);
             if ((char >= 0x0 && char < 0x81) || (char === 0xf8f0) || (char >= 0xff61 && char < 0xffa0) || (char >= 0xf8f1 && char < 0xf8f4)) {
                 count += 1;
             } else {
@@ -794,12 +796,13 @@ if (typeof (window.Aspit) === "undefined") {
         if (length < 0 || length === 0) {
             return "";
         }
-        var count = 0;
-        var result = "";
-        var resultCount = 0;
-        for (var idx = 0, limit = value.length; idx < limit; idx++) {
-            var char = value.charCodeAt(idx);
-            var charCount;
+        let count = 0;
+        let result = "";
+        let resultCount = 0;
+        const limit = value.length;
+        for (let idx = 0; idx < limit; idx++) {
+            const char = value.charCodeAt(idx);
+            let charCount;
             if ((char >= 0x0 && char < 0x81) || (char === 0xf8f0) || (char >= 0xff61 && char < 0xffa0) || (char >= 0xf8f1 && char < 0xf8f4)) {
                 count += 1;
                 charCount = 1;
@@ -829,8 +832,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {{intDigit: number, decDigit: number, value: string}} 数値文字列の情報。
      */
     Aspit.prototype.getNumericData = function (value) {
-        var sign = value.charAt(0);
-        var absoluteValue;
+        let sign = value.charAt(0);
+        let absoluteValue;
         if (sign === "-") {
             absoluteValue = value.substr(1);
         } else if (sign === "+") {
@@ -840,8 +843,8 @@ if (typeof (window.Aspit) === "undefined") {
             sign = "";
             absoluteValue = value;
         }
-        var position = absoluteValue.indexOf(".");
-        var intString, decString;
+        const position = absoluteValue.indexOf(".");
+        let intString, decString;
         if (position === -1) {
             intString = absoluteValue;
             decString = "";
@@ -865,9 +868,9 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {{hour: number, minute: number}} 時刻文字列の情報。
      */
     Aspit.prototype.getTimeData = function (value) {
-        var hour = NaN;
-        var minute = NaN;
-        var position = value.indexOf(":");
+        let hour = NaN;
+        let minute = NaN;
+        const position = value.indexOf(":");
         if (position === -1) {
             switch (value.length) {
                 case 1:
@@ -888,7 +891,7 @@ if (typeof (window.Aspit) === "undefined") {
                     minute = NaN;
             }
         } else {
-            var xArray = value.split(":");
+            const xArray = value.split(":");
             hour = xArray[0] - 0;
             minute = xArray[1] - 0;
         }
@@ -911,7 +914,7 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.getGetsudo = function (date, shimeDay, getsudoFlag) {
         /** @var MomentObj */
-        var xMoment = moment(date, "YYYY/MM/DD");
+        const xMoment = moment(date, "YYYY/MM/DD");
         if (+shimeDay === 99) {
             return xMoment.format("YYYY/MM");
         } else {
@@ -1013,7 +1016,7 @@ if (typeof (window.Aspit) === "undefined") {
 
         //一度誤差丸めを行う
         // noinspection JSClosureCompilerSyntax
-        var xDecValue = new Decimal(value);
+        let xDecValue = new Decimal(value);
         xDecValue = xDecValue.times(Math.pow(10, digit + 3));
         //端数桁数＋３桁で四捨五入しておく
         Decimal.set({rounding: Decimal.ROUND_HALF_UP});
@@ -1091,20 +1094,20 @@ if (typeof (window.Aspit) === "undefined") {
      * @return {string} カンマ編集文字列（例：-12,345.6789・非数値の場合NaN）
      */
     Aspit.prototype.numberFormat = function (value, digit, noComma) {
-        var xStr = "" + value;
+        let xStr = "" + value;
         if (digit) {
             if (digit > 0) {
                 xStr = "" + Math.round(value * Math.pow(10, digit)) / Math.pow(10, digit);
             }
         }
-        var xIndexOfPoint = xStr.indexOf(".");
+        let xIndexOfPoint = xStr.indexOf(".");
         if (xIndexOfPoint < 0) {
             xIndexOfPoint = xStr.length;
         }
-        var xIdx;
-        var xResult = xStr.substring(xIndexOfPoint, xStr.length);
+        let xIdx;
+        let xResult = xStr.substring(xIndexOfPoint, xStr.length);
         for (xIdx = 0; xIdx < xIndexOfPoint; xIdx++) {
-            var xChar = xStr.substring(xIndexOfPoint - 1 - xIdx, xIndexOfPoint - 1 - xIdx + 1);
+            const xChar = xStr.substring(xIndexOfPoint - 1 - xIdx, xIndexOfPoint - 1 - xIdx + 1);
             if (xChar < "0" || xChar > "9") {
                 xResult = xStr.substring(0, xIndexOfPoint - xIdx) + xResult;
                 break;
@@ -1168,7 +1171,7 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.bindInputNumber = function ($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft) {
         //パラメータチェック兼xOptions初期化
-        var xOptions = aspit.initializeInputNumberOptions($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft);
+        const xOptions = aspit.initializeInputNumberOptions($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft);
         if (!xOptions) {
             return false;
         }
@@ -1180,7 +1183,7 @@ if (typeof (window.Aspit) === "undefined") {
             //数値入力レイヤの表示前処理
             _InputNumber = xOptions;
             _InputNumber.overWritable = true;
-            var xText = aspit.removeComma(aspit.trim(xOptions.$label.text()));
+            const xText = aspit.removeComma(aspit.trim(xOptions.$label.text()));
             if (xText !== "" && isFinite(xText)) {
                 aspit.updateInputNumberValue(xText, false);
             } else {
@@ -1190,11 +1193,11 @@ if (typeof (window.Aspit) === "undefined") {
             $("#inputNumber_inputMinus").css("opacity", (_InputNumber.allowNegative ? "1.0" : "0.4"));
             $("#inputNumber_inputDecimal").css("opacity", ((_InputNumber.decDigit > 0) ? "1.0" : "0.4"));
             _InputNumber.$label.addClass("number-text-current");
-            var xOriginalFunc = afConfirmCloseLayer;
+            const xOriginalFunc = afConfirmCloseLayer;
             // noinspection JSUndeclaredVariable
             afConfirmCloseLayer = function () {
                 _InputNumber.$label.removeClass("number-text-current");
-                var xResult = xOriginalFunc();
+                const xResult = xOriginalFunc();
                 // noinspection JSUndeclaredVariable
                 afConfirmCloseLayer = xOriginalFunc;
                 return xResult;
@@ -1227,14 +1230,14 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.openInputNumberLayer = function ($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft) {
         //パラメータチェック兼xOptions初期化
-        var xOptions = aspit.initializeInputNumberOptions($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft);
+        const xOptions = aspit.initializeInputNumberOptions($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft);
         if (!xOptions) {
             return false;
         }
         //数値入力レイヤの表示前処理
         _InputNumber = xOptions;
         _InputNumber.overWritable = true;
-        var xText = aspit.removeComma(aspit.trim(xOptions.$label.text()));
+        const xText = aspit.removeComma(aspit.trim(xOptions.$label.text()));
         if (xText !== "" && isFinite(xText)) {
             aspit.updateInputNumberValue(xText, false);
         } else {
@@ -1244,11 +1247,11 @@ if (typeof (window.Aspit) === "undefined") {
         $("#inputNumber_inputMinus").css("opacity", (_InputNumber.allowNegative ? "1.0" : "0.4"));
         $("#inputNumber_inputDecimal").css("opacity", ((_InputNumber.decDigit > 0) ? "1.0" : "0.4"));
         _InputNumber.$label.addClass("number-text-current");
-        var xOriginalFunc = afConfirmCloseLayer;
+        const xOriginalFunc = afConfirmCloseLayer;
         // noinspection JSUndeclaredVariable
         afConfirmCloseLayer = function () {
             _InputNumber.$label.removeClass("number-text-current");
-            var xResult = xOriginalFunc();
+            const xResult = xOriginalFunc();
             // noinspection JSUndeclaredVariable
             afConfirmCloseLayer = xOriginalFunc;
             return xResult;
@@ -1275,7 +1278,7 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.initializeInputNumberOptions = function ($vLabel, $vField, vName, vIntDigit, vDecDigit, vAllowNegative, vCallback, vLayerLevel, vLayerTop, vLayerLeft) {
         //パラメータチェック兼xOptions初期化
-        var xOptions = {
+        const xOptions = {
             "$label": null,
             "$field": null,
             "name": "",
@@ -1293,7 +1296,7 @@ if (typeof (window.Aspit) === "undefined") {
         if ($vLabel && $vLabel.length === 1) {
             $vLabel.text(aspit.removeComma(aspit.trim($vLabel.text())));
             xOptions.$label = $vLabel;
-            var xText = xOptions.$label.text();
+            const xText = xOptions.$label.text();
             if (xText !== "" && isFinite(xText)) {
                 xOptions.value = xText;
                 xOptions.clearFlag = false;
@@ -1421,14 +1424,14 @@ if (typeof (window.Aspit) === "undefined") {
                 },
                 "touchend": function () {
                     $(this).removeClass("light-color");
-                    var xInputValue = $(this).text() + "";
+                    const xInputValue = $(this).text() + "";
                     if (_InputNumber.overWritable || _InputNumber.value === "0") {
                         //置き換える
                         aspit.updateInputNumberValue(xInputValue, false);
                     } else {
                         //追加する
-                        var xValue = _InputNumber.value + xInputValue;
-                        var xNumericData = aspit.getNumericData(xValue);
+                        const xValue = _InputNumber.value + xInputValue;
+                        const xNumericData = aspit.getNumericData(xValue);
                         if (xNumericData["intDigit"] <= _InputNumber.intDigit && xNumericData["decDigit"] <= _InputNumber.decDigit) {
                             aspit.updateInputNumberValue(xValue, false);
                         }
@@ -1446,13 +1449,13 @@ if (typeof (window.Aspit) === "undefined") {
                 },
                 "click": function () {
                     //数値判定
-                    var value = _InputNumber.value;
+                    const value = _InputNumber.value;
                     if (!aspit.isValidNumeric(value)) {
                         alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, _InputNumber.name));
                         aspit.updateInputNumberValue("0", true);
                         return;
                     }
-                    var numericData = aspit.getNumericData(value);
+                    const numericData = aspit.getNumericData(value);
                     if (numericData["intDigit"] > _InputNumber.intDigit) {
                         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, _InputNumber.name, _InputNumber.intDigit));
                         return;
@@ -1501,10 +1504,10 @@ if (typeof (window.Aspit) === "undefined") {
     Aspit.prototype.updateInputNumberValue = function (vValue, vClearFlag) {
         _InputNumber.value = vValue;
         _InputNumber.clearFlag = vClearFlag;
-        var $numberField = $("#inputNumber_numberField");
+        const $numberField = $("#inputNumber_numberField");
         $numberField.text(_InputNumber.value);
-        var xLen = _InputNumber.value.length;
-        var xFontSize;
+        const xLen = _InputNumber.value.length;
+        let xFontSize;
         if (xLen > 17) {
             xFontSize = "10pt";
         } else if (xLen > 14) {
@@ -1550,11 +1553,11 @@ if (typeof (window.Aspit) === "undefined") {
             value = "" + value;
         }
         //文字コードシフトで変換
-        var xValue = value.replace(/[！-～]/g, function (vStr) {
+        let xValue = value.replace(/[！-～]/g, function (vStr) {
             return String.fromCharCode(vStr.charCodeAt(0) - 0xFEE0);
         });
         //個別対応記号を変換
-        var patternMapList = [
+        const patternMapList = [
             {"pattern": /”/g, "replacement": "\""},
             {"pattern": /’/g, "replacement": "'"},
             {"pattern": /‘/g, "replacement": "`"},
@@ -1562,7 +1565,7 @@ if (typeof (window.Aspit) === "undefined") {
             {"pattern": /　/g, "replacement": " "},
             {"pattern": /〜/g, "replacement": "~"}
         ];
-        for (var xIdx = 0; xIdx < patternMapList.length; xIdx++) {
+        for (let xIdx = 0; xIdx < patternMapList.length; xIdx++) {
             xValue = xValue.replace(patternMapList[xIdx].pattern, patternMapList[xIdx].replacement);
         }
         return xValue;
@@ -1669,10 +1672,10 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {string} 変換後文字列。
      */
     Aspit.prototype.removeSurrogatePair = function (value) {
-        var result = "";
-        for (var idx = 0; idx < value.length; idx++) {
-            var xCharCode1 = value.charCodeAt(idx);
-            var xCharCode2 = 0;
+        let result = "";
+        for (let idx = 0; idx < value.length; idx++) {
+            const xCharCode1 = value.charCodeAt(idx);
+            let xCharCode2 = 0;
             if (idx < value.length - 1) {
                 xCharCode2 = value.charCodeAt(idx + 1);
             }
@@ -1699,12 +1702,12 @@ if (typeof (window.Aspit) === "undefined") {
         if (!rule) {
             rule = {};
         }
-        var trim = ("trim" in rule) ? rule["trim"] : aspit.defaultConvertRule["trim"];
-        var removeQuote = ("removeQuote" in rule) ? rule["removeQuote"] : aspit.defaultConvertRule["removeQuote"];
-        var removeComma = ("removeComma" in rule) ? rule["removeComma"] : aspit.defaultConvertRule["removeComma"];
-        var removeBracket = ("removeBracket" in rule) ? rule["removeBracket"] : aspit.defaultConvertRule["removeBracket"];
-        var removeFileSpecial = ("removeFileSpecial" in rule) ? rule["removeFileSpecial"] : aspit.defaultConvertRule["removeFileSpecial"];
-        var removeSurrogatePair = ("removeSurrogatePair" in rule) ? rule["removeSurrogatePair"] : aspit.defaultConvertRule["removeSurrogatePair"];
+        const trim = ("trim" in rule) ? rule["trim"] : aspit.defaultConvertRule["trim"];
+        const removeQuote = ("removeQuote" in rule) ? rule["removeQuote"] : aspit.defaultConvertRule["removeQuote"];
+        const removeComma = ("removeComma" in rule) ? rule["removeComma"] : aspit.defaultConvertRule["removeComma"];
+        const removeBracket = ("removeBracket" in rule) ? rule["removeBracket"] : aspit.defaultConvertRule["removeBracket"];
+        const removeFileSpecial = ("removeFileSpecial" in rule) ? rule["removeFileSpecial"] : aspit.defaultConvertRule["removeFileSpecial"];
+        const removeSurrogatePair = ("removeSurrogatePair" in rule) ? rule["removeSurrogatePair"] : aspit.defaultConvertRule["removeSurrogatePair"];
         if (removeQuote) {
             value = aspit.removeQuote(value);
         }
@@ -1859,7 +1862,7 @@ if (typeof (window.Aspit) === "undefined") {
             //先頭に符号が含まれていた場合取り除く
             value = value.substr(1);
         }
-        var matchOfPoint = value.match(/\./g);
+        const matchOfPoint = value.match(/\./g);
         if (!matchOfPoint) {
             if (/[^0-9]+/.test(value)) {
                 //「0-9の数字」以外の文字列が含まれていたらＮＧ
@@ -1917,7 +1920,7 @@ if (typeof (window.Aspit) === "undefined") {
         if (value === "") {
             return true;
         }
-        var timeData = aspit.getTimeData(value);
+        const timeData = aspit.getTimeData(value);
         if (!isFinite(timeData["hour"]) || timeData["hour"] < 0 || timeData["hour"] > 23) {
             return false;
         }
@@ -1950,8 +1953,8 @@ if (typeof (window.Aspit) === "undefined") {
             }
             if (jQuery.isArray(ngList)) {
                 if ($target.prop("multiple")) {
-                    var list = $target.val();
-                    for (var idx = 0; idx < list.length; idx++) {
+                    const list = $target.val();
+                    for (let idx = 0; idx < list.length; idx++) {
                         if (jQuery.inArray(list[idx], ngList) >= 0) {
                             return false;
                         }
@@ -2030,7 +2033,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} デバイスが指定に合致する場合true
      */
     Aspit.prototype.eqDeviceType = function (vDeviceType) {
-        var xBitAnd = ((vDeviceType - 0) & CLIENT_DEVICE_NUMBER);
+        const xBitAnd = ((vDeviceType - 0) & CLIENT_DEVICE_NUMBER);
         return ((vDeviceType - 0) === xBitAnd);
     };
     /**
@@ -2041,7 +2044,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} Edgeブラウザーの場合true
      */
     Aspit.prototype.isEdge = function () {
-        var userAgent = window.navigator.userAgent.toLowerCase();
+        const userAgent = window.navigator.userAgent.toLowerCase();
         return (userAgent.indexOf("edge") !== -1);
     };
     /**
@@ -2052,11 +2055,11 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 縦スクロールが存在する場合true
      */
     Aspit.prototype.existScrollVertical = function () {
-        var $body = $("body");
+        const $body = $("body");
         if (aspit.isPc()) {
             try {
-                var cHeight = document.body.clientHeight;
-                var sHeight = document.body.scrollHeight;
+                const cHeight = document.body.clientHeight;
+                const sHeight = document.body.scrollHeight;
                 if (isFinite(cHeight) && isFinite(sHeight)) {
                     if (cHeight !== sHeight) {
                         return true;
@@ -2079,11 +2082,11 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 横スクロールが存在する場合true
      */
     Aspit.prototype.existScrollHorizontal = function () {
-        var $body = $("body");
+        const $body = $("body");
         if (aspit.isPc()) {
             try {
-                var cWidth = document.body.clientWidth;
-                var sWidth = document.body.scrollWidth;
+                const cWidth = document.body.clientWidth;
+                const sWidth = document.body.scrollWidth;
                 if (isFinite(cWidth) && isFinite(sWidth)) {
                     return (cWidth !== sWidth);
                 }
@@ -2210,7 +2213,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateNotEmpty = function ($target, name, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (!aspit.notEmpty(value, rule)) {
             alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, name));
@@ -2233,7 +2236,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateNumericCode0 = function ($target, name, maxLength, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (value === "") {
             return true;
@@ -2243,7 +2246,7 @@ if (typeof (window.Aspit) === "undefined") {
             aspit.setFocus($target);
             return false;
         }
-        var minValue = 0;
+        const minValue = 0;
         if (value - 0 < minValue) {
             alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, minValue));
             aspit.setFocus($target);
@@ -2270,7 +2273,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateNumericCode1 = function ($target, name, maxLength, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (value === "") {
             return true;
@@ -2280,7 +2283,7 @@ if (typeof (window.Aspit) === "undefined") {
             aspit.setFocus($target);
             return false;
         }
-        var minValue = 1;
+        const minValue = 1;
         if (value - 0 < minValue) {
             alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, minValue));
             aspit.setFocus($target);
@@ -2307,7 +2310,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateStringCode = function ($target, name, maxLength, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (value === "") {
             return true;
@@ -2337,7 +2340,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateFileName = function ($target, name, maxLength) {
-        var value = aspit.convertByRule($target.val(), {"removeFileSpecial": true});
+        const value = aspit.convertByRule($target.val(), {"removeFileSpecial": true});
         $target.val(value);
         if (value === "") {
             return true;
@@ -2368,7 +2371,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateMailAddress = function ($target, name, maxLength, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (value === "") {
             return true;
@@ -2399,7 +2402,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateHankaku = function ($target, name, maxLength, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (value === "") {
             return true;
@@ -2430,7 +2433,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateMaxLength = function ($target, name, maxLength, rule) {
-        var value = aspit.convertByRule($target.val(), rule);
+        const value = aspit.convertByRule($target.val(), rule);
         $target.val(value);
         if (value === "") {
             return true;
@@ -2455,8 +2458,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true。いずれかが未入力の場合もtrue。
      */
     Aspit.prototype.validateCompareString = function ($target1, $target2, name) {
-        var value1 = $target1.val();
-        var value2 = $target2.val();
+        const value1 = $target1.val();
+        const value2 = $target2.val();
         if (value1 === "" || value2 === "") {
             return true;
         }
@@ -2482,7 +2485,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateNumeric = function ($target, name, intDigit, decDigit, minValue, maxValue) {
-        var value = $target.val();
+        const value = $target.val();
         if (value === "") {
             return true;
         }
@@ -2491,7 +2494,7 @@ if (typeof (window.Aspit) === "undefined") {
             aspit.setFocus($target);
             return false;
         }
-        var numericData = aspit.getNumericData(value);
+        const numericData = aspit.getNumericData(value);
         $target.val(numericData["value"]);
         if (typeof intDigit === "number" && isFinite(intDigit)) {
             if (numericData["intDigit"] > intDigit) {
@@ -2541,8 +2544,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true。いずれかが未入力の場合もtrue。
      */
     Aspit.prototype.validateCompareNumeric = function ($target1, $target2, name) {
-        var value1 = $target1.val();
-        var value2 = $target2.val();
+        const value1 = $target1.val();
+        const value2 = $target2.val();
         if (value1 === "" || value2 === "") {
             return true;
         }
@@ -2570,9 +2573,9 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateDate = function ($target_Y, $target_M, $target_D, name, rejectEmpty, rejectFuture, minYear, maxYear) {
-        var year = $target_Y.val();
-        var month = $target_M.val();
-        var day = $target_D.val();
+        const year = $target_Y.val();
+        const month = $target_M.val();
+        const day = $target_D.val();
         if (year === "" && month === "" && day === "") {
             if (rejectEmpty === true) {
                 alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, name));
@@ -2639,17 +2642,17 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true。いずれかが未入力の場合もtrue。
      */
     Aspit.prototype.validateCompareDate = function ($target1_Y, $target1_M, $target1_D, $target2_Y, $target2_M, $target2_D, name) {
-        var value1_Y = $target1_Y.val();
-        var value1_M = $target1_M.val();
-        var value1_D = $target1_D.val();
-        var value2_Y = $target2_Y.val();
-        var value2_M = $target2_M.val();
-        var value2_D = $target2_D.val();
+        const value1_Y = $target1_Y.val();
+        const value1_M = $target1_M.val();
+        const value1_D = $target1_D.val();
+        const value2_Y = $target2_Y.val();
+        const value2_M = $target2_M.val();
+        const value2_D = $target2_D.val();
         if ((value1_Y === "" && value1_M === "" && value1_D === "") || (value2_Y === "" && value2_M === "" && value2_D === "")) {
             return true;
         }
-        var moment1 = moment([value1_Y - 0, value1_M - 1, value1_D - 0]);
-        var moment2 = moment([value2_Y - 0, value2_M - 1, value2_D - 0]);
+        const moment1 = moment([value1_Y - 0, value1_M - 1, value1_D - 0]);
+        const moment2 = moment([value2_Y - 0, value2_M - 1, value2_D - 0]);
         if (moment1.isAfter(moment2, "day")) {
             alert(getAspitMessage(CODE_VALIDATE_REVERSE_DATE, name));
             aspit.setFocus($target1_Y);
@@ -2689,17 +2692,17 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.validateRangeDate = function ($target1_Y, $target1_M, $target1_D, $target2_Y, $target2_M, $target2_D, range, type, name) {
         if (range > 0) {
-            var value1_Y = $target1_Y.val();
-            var value1_M = $target1_M.val();
-            var value1_D = $target1_D.val();
-            var value2_Y = $target2_Y.val();
-            var value2_M = $target2_M.val();
-            var value2_D = $target2_D.val();
+            const value1_Y = $target1_Y.val();
+            const value1_M = $target1_M.val();
+            const value1_D = $target1_D.val();
+            const value2_Y = $target2_Y.val();
+            const value2_M = $target2_M.val();
+            const value2_D = $target2_D.val();
             if ((value1_Y === "" && value1_M === "" && value1_D === "") || (value2_Y === "" && value2_M === "" && value2_D === "")) {
                 return true;
             }
-            var moment1 = moment([value1_Y - 0, value1_M - 1, value1_D - 0]);
-            var moment2 = moment([value2_Y - 0, value2_M - 1, value2_D - 0]).add(1, "days");
+            const moment1 = moment([value1_Y - 0, value1_M - 1, value1_D - 0]);
+            const moment2 = moment([value2_Y - 0, value2_M - 1, value2_D - 0]).add(1, "days");
             switch (type) {
                 case "days":
                     if (moment2.diff(moment1, "days", true) > range) {
@@ -2765,7 +2768,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true
      */
     Aspit.prototype.validateTime = function ($target, name, roundUnit, roundType) {
-        var value = aspit.trim($target.val());
+        const value = aspit.trim($target.val());
         if (value === "") {
             return true;
         }
@@ -2774,7 +2777,7 @@ if (typeof (window.Aspit) === "undefined") {
             aspit.setFocus($target);
             return false;
         }
-        var timeData = aspit.getTimeData(value);
+        const timeData = aspit.getTimeData(value);
         if (roundUnit > 1) {
             switch (roundType) {
                 case 0:
@@ -2811,17 +2814,17 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {boolean} 妥当な場合true。いずれかが未入力の場合もtrue。
      */
     Aspit.prototype.validateCompareTime = function ($target1, $target2, name, switchTime) {
-        var value1 = $target1.val();
-        var value2 = $target2.val();
+        const value1 = $target1.val();
+        const value2 = $target2.val();
         if (value1 === "" || value2 === "") {
             return true;
         }
-        var timeData1 = aspit.getTimeData(aspit.trim(value1));
-        var timeData2 = aspit.getTimeData(aspit.trim(value2));
-        var timeDataS = aspit.getTimeData(switchTime);
-        var time1 = timeData1["hour"] * 60 + timeData1["minute"];
-        var time2 = timeData2["hour"] * 60 + timeData2["minute"];
-        var timeS = timeDataS["hour"] * 60 + timeDataS["minute"];
+        const timeData1 = aspit.getTimeData(aspit.trim(value1));
+        const timeData2 = aspit.getTimeData(aspit.trim(value2));
+        const timeDataS = aspit.getTimeData(switchTime);
+        let time1 = timeData1["hour"] * 60 + timeData1["minute"];
+        let time2 = timeData2["hour"] * 60 + timeData2["minute"];
+        let timeS = timeDataS["hour"] * 60 + timeDataS["minute"];
         if (isNaN(timeS)) {
             timeS = 0;
         }
@@ -2858,7 +2861,7 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.setFocus = function (obj) {
         if (obj && obj.focus) {
-            var $obj;
+            let $obj;
             if (obj instanceof jQuery) {
                 $obj = obj;
             } else {
@@ -2891,9 +2894,9 @@ if (typeof (window.Aspit) === "undefined") {
             }
         }, false);
         //ダブルタップの禁止
-        var lastTouchEnd = 0;
+        let lastTouchEnd = 0;
         document.documentElement.addEventListener("touchend", function (event) {
-            var now = (new Date()).getTime();
+            const now = (new Date()).getTime();
             if (now - lastTouchEnd <= 500) {
                 event.preventDefault();
             }
@@ -2915,7 +2918,7 @@ if (typeof (window.Aspit) === "undefined") {
     Aspit.prototype.log = function (vObj, vTitle) {
         if (window.console) {
             if (window.console.log) {
-                var xTime = "[" + (+new Date()) + "]";
+                const xTime = "[" + (+new Date()) + "]";
                 if (vTitle) {
                     window.console.log(xTime, vTitle, vObj);
                 } else {
@@ -2955,10 +2958,10 @@ if (typeof (window.Aspit) === "undefined") {
             return new Error("vSelector is not specified.");
         }
         return function () {
-            var $selectbox = jQuery(vSelector);
+            const $selectbox = jQuery(vSelector);
             //aspit.log(vSelector + "開始", "createSelectboxContents");
-            var dfd = $.Deferred();
-            var xData = vCriteriaFactory();
+            const dfd = $.Deferred();
+            const xData = vCriteriaFactory();
             if (!("fcmode" in xData)) {
                 xData["fcmode"] = FC_MODE;
             }
@@ -2976,7 +2979,7 @@ if (typeof (window.Aspit) === "undefined") {
             if (!("programid" in xData)) {
                 xData["programid"] = PROGRAMID;
             }
-            var xDefault;
+            let xDefault;
             if ($selectbox.children().length) {
                 if (vKeepSelected) {
                     xDefault = $selectbox.val();
@@ -2997,19 +3000,19 @@ if (typeof (window.Aspit) === "undefined") {
             if (!$.isArray(xDefault)) {
                 xDefault = [xDefault];
             }
-            var xPreData;
+            let xPreData;
             if (xData["preDataValue"] && Array.isArray(xData["preDataValue"])) {
                 xPreData = xData["preDataValue"];
             } else {
                 xPreData = vPreData;
             }
-            var xPostData;
+            let xPostData;
             if (xData["postDataValue"] && Array.isArray(xData["postDataValue"])) {
                 xPostData = xData["postDataValue"];
             } else {
                 xPostData = vPostData;
             }
-            var xIgnoreEmpty = vIgnoreEmpty === true;
+            const xIgnoreEmpty = vIgnoreEmpty === true;
 
             /**
              * セレクトボックスの<option>を構築。
@@ -3020,8 +3023,8 @@ if (typeof (window.Aspit) === "undefined") {
              * @param defaultList デフォルト値のリスト。
              * @return boolean 成否
              */
-            var createSelectboxContents = function (preData, mainData, postData, defaultList) {
-                var xIdx;
+            const createSelectboxContents = function (preData, mainData, postData, defaultList) {
+                let xIdx;
                 try {
                     $selectbox.empty();
                     if (preData && Array.isArray(preData)) {
@@ -3074,7 +3077,7 @@ if (typeof (window.Aspit) === "undefined") {
                     data: xData,
                     success: function (json) {
                         if (json.resultCode === CODE_SUCCESSFUL) {
-                            var xDefaultList = xDefault;
+                            let xDefaultList = xDefault;
                             if (json.defaultValue !== "null") {
                                 xDefaultList = json.defaultValue.split(",");
                             }
@@ -3109,7 +3112,7 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.createDummyDeferred = function () {
         return function () {
-            var dfd = $.Deferred();
+            const dfd = $.Deferred();
             dfd.resolve();
             return dfd.promise();
         };
@@ -3130,12 +3133,12 @@ if (typeof (window.Aspit) === "undefined") {
     Aspit.prototype.addSearchLayer = function (vType, vTriggerSelector, vLayerLevel, vSelector, vValueKey, vTextKey, vCriteriaFactory) {
         if (!aspit.apiSearch[vType]) {
             //aspit.apiSearchに登録
-            var method = window[("getAspitSearch_" + vType)];
+            const method = window[("getAspitSearch_" + vType)];
             if (method) {
                 aspit.apiSearch[vType] = method();
             }
         }
-        var handler = function () {
+        const handler = function () {
             aspit.openSearchLayer(vLayerLevel, vType, vSelector, vValueKey, vTextKey, vCriteriaFactory);
         };
         //検索レイヤ表示
@@ -3154,16 +3157,16 @@ if (typeof (window.Aspit) === "undefined") {
      * @param vCriteriaFactory 'key:value'形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
      */
     Aspit.prototype.openSearchLayer = function (vLayerLevel, vType, vSelector, vValueKey, vTextKey, vCriteriaFactory) {
-        var $xLayerWrapper = _getLayerWrapper(vLayerLevel);
+        const $xLayerWrapper = _getLayerWrapper(vLayerLevel);
         if (!$xLayerWrapper) {
             return;
         }
-        var $selectbox = jQuery(vSelector);
+        const $selectbox = jQuery(vSelector);
         if ($selectbox.length === 0 || $selectbox.children().length === 0) {
             //セレクトボックスの異常時は検索レイヤを表示しない。
             return;
         }
-        var xData = vCriteriaFactory();
+        const xData = vCriteriaFactory();
         if (xData === false) {
             //レイヤ表示の中断
             return;
@@ -3222,21 +3225,21 @@ if (typeof (window.Aspit) === "undefined") {
      * @param vSelector        セレクトボックスのセレクタ
      */
     Aspit.prototype.openSearchLayerSpecial = function (vLayerLevel, vUrl, vSelector) {
-        var $xLayerWrapper = _getLayerWrapper(vLayerLevel);
+        const $xLayerWrapper = _getLayerWrapper(vLayerLevel);
         if (!$xLayerWrapper) {
             return;
         }
-        var $selectbox = jQuery(vSelector);
+        const $selectbox = jQuery(vSelector);
         if ($selectbox.length === 0 || $selectbox.children().length === 0) {
             //セレクトボックスの異常時は検索レイヤを表示しない。
             return;
         }
-        var xMergeData = [
+        const xMergeData = [
             {"name": "selector", "value": vSelector},
             {"name": "layerLevel", "value": vLayerLevel},
             {"name": "multiple", "value": $selectbox.prop("multiple") ? 1 : 0}
         ];
-        var xData = aspit.getFormData(null, xMergeData, null);
+        const xData = aspit.getFormData(null, xMergeData, null);
         //処理待ち画像表示
         aspit.openLoadingWait();
         //明細Div・レイヤラッパーをクリア
@@ -3275,23 +3278,23 @@ if (typeof (window.Aspit) === "undefined") {
     Aspit.prototype.addTextSearchLayer = function (vType, vTriggerSelector, vLayerLevel, vTextSelector, vLabelSelector, vCriteriaFactory) {
         if (!aspit.apiSearch[vType]) {
             //aspit.apiSearchに登録
-            var method = window[("getAspitSearch_" + vType)];
+            const method = window[("getAspitSearch_" + vType)];
             if (method) {
                 aspit.apiSearch[vType] = method();
             }
         }
-        var handler = function () {
-            var $xLayerWrapper = _getLayerWrapper(vLayerLevel);
+        const handler = function () {
+            const $xLayerWrapper = _getLayerWrapper(vLayerLevel);
             if (!$xLayerWrapper) {
                 return;
             }
-            var $text = jQuery(vTextSelector);
-            var $label = jQuery(vLabelSelector);
+            const $text = jQuery(vTextSelector);
+            const $label = jQuery(vLabelSelector);
             if ($text.length === 0 || $label.length === 0) {
                 //テキストまたはラベルの異常時は検索レイヤを表示しない。
                 return;
             }
-            var xData = vCriteriaFactory();
+            const xData = vCriteriaFactory();
             if (xData === false) {
                 //レイヤ表示の中断
                 return;
@@ -3351,15 +3354,15 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {string} yyyy/MM文字列。通常の年月以外の形式になった場合、空文字列。
      */
     Aspit.prototype.getNengetsuByPrefix = function (vFieldPrefix) {
-        var $y = $("#" + vFieldPrefix + "_Y");
-        var $m = $("#" + vFieldPrefix + "_M");
-        var xNengetsu = "";
+        const $y = $("#" + vFieldPrefix + "_Y");
+        const $m = $("#" + vFieldPrefix + "_M");
+        let xNengetsu = "";
         if ($y && $m) {
-            var y = $y.val();
-            var m = $m.val();
+            const y = $y.val();
+            const m = $m.val();
             if (y && m && y < 9999 && m < 99) {
                 /** @var MomentObj */
-                var xMoment = moment(y + "/" + m + "/01", "YYYY/MM/DD");
+                const xMoment = moment(y + "/" + m + "/01", "YYYY/MM/DD");
                 if (xMoment.isValid()) {
                     xNengetsu = xMoment.format("YYYY/MM");
                 }
@@ -3377,17 +3380,17 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {string} yyyy/MM/dd文字列。通常の日付以外の形式になった場合、空文字列。
      */
     Aspit.prototype.getDateByPrefix = function (vFieldPrefix) {
-        var $y = $("#" + vFieldPrefix + "_Y");
-        var $m = $("#" + vFieldPrefix + "_M");
-        var $d = $("#" + vFieldPrefix + "_D");
-        var xDate = "";
+        const $y = $("#" + vFieldPrefix + "_Y");
+        const $m = $("#" + vFieldPrefix + "_M");
+        const $d = $("#" + vFieldPrefix + "_D");
+        let xDate = "";
         if ($y && $m && $d) {
-            var y = $y.val();
-            var m = $m.val();
-            var d = $d.val();
+            const y = $y.val();
+            const m = $m.val();
+            const d = $d.val();
             if (y && m && d && y < 9999 && m < 99 && d < 99) {
                 /** @var MomentObj */
-                var xMoment = moment(y + "/" + m + "/" + d, "YYYY/MM/DD");
+                const xMoment = moment(y + "/" + m + "/" + d, "YYYY/MM/DD");
                 if (xMoment.isValid()) {
                     xDate = xMoment.format("YYYY/MM/DD");
                 }
@@ -3405,8 +3408,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {string} 設定した曜日名。
      */
     Aspit.prototype.setWeekNameByPrefix = function (vFieldPrefix) {
-        var xWeekName = "　　";
-        var xMoment = moment(Aspit.prototype.getDateByPrefix(vFieldPrefix), "YYYY/MM/DD");
+        let xWeekName = "　　";
+        const xMoment = moment(Aspit.prototype.getDateByPrefix(vFieldPrefix), "YYYY/MM/DD");
 
         if (xMoment.isValid()) {
             xWeekName = xMoment.format("(ddd)");
@@ -3454,8 +3457,8 @@ if (typeof (window.Aspit) === "undefined") {
                 return;
         }
         //初期日付の取得
-        var xDefaultDate = aspit.getDateByPrefix(vDateObj.idPrefix);
-        var xMoment;
+        let xDefaultDate = aspit.getDateByPrefix(vDateObj.idPrefix);
+        let xMoment;
         if (!xDefaultDate) {
             if (vDateObj.defaultDate) {
                 xMoment = moment(vDateObj.defaultDate, "YYYY/MM/DD");
@@ -3476,7 +3479,7 @@ if (typeof (window.Aspit) === "undefined") {
             _DefaultDay = 0;
         }
         if (_DefaultYear < vDateObj.minYear || vDateObj.maxYear < _DefaultYear) {
-            var message = "年が範囲外です。" + vDateObj.minYear + "年～" + vDateObj.maxYear + "年を指定してください。";
+            const message = "年が範囲外です。" + vDateObj.minYear + "年～" + vDateObj.maxYear + "年を指定してください。";
             aspit.log(message);
             alert(message);
             return;
@@ -3542,7 +3545,7 @@ if (typeof (window.Aspit) === "undefined") {
         if (typeof vFieldPrefix !== "string") {
             throw vFieldPrefix + " is not a string";
         }
-        var _Obj = {};
+        const _Obj = {};
         _Obj.idPrefix = vFieldPrefix;
         _Obj.name = "";
         _Obj.defaultValue = "";
@@ -3607,7 +3610,7 @@ if (typeof (window.Aspit) === "undefined") {
         if (vType === "Reset") {
             aspit.setCalendarData(_DefaultYear, _DefaultMonth);
         } else {
-            var xMoment = moment().year(_CurrentYear).month(_CurrentMonth - 1).date(1);
+            const xMoment = moment().year(_CurrentYear).month(_CurrentMonth - 1).date(1);
             switch (vType) {
                 case "PrevYear":
                     xMoment.subtract(1, "years");
@@ -3634,10 +3637,10 @@ if (typeof (window.Aspit) === "undefined") {
      */
     Aspit.prototype.choiceDate = function (vDate) {
         $("#" + _CurrentDateObj.idPrefix).val(vDate);
-        var xMoment = moment(vDate, "YYYY/MM/DD");
-        var $date_Y = $("#" + _CurrentDateObj.idPrefix + "_Y");
-        var $date_M = $("#" + _CurrentDateObj.idPrefix + "_M");
-        var $date_D = $("#" + _CurrentDateObj.idPrefix + "_D");
+        const xMoment = moment(vDate, "YYYY/MM/DD");
+        const $date_Y = $("#" + _CurrentDateObj.idPrefix + "_Y");
+        const $date_M = $("#" + _CurrentDateObj.idPrefix + "_M");
+        const $date_D = $("#" + _CurrentDateObj.idPrefix + "_D");
         $date_Y.val(xMoment.format("YYYY"));
         $date_M.val(xMoment.format("MM"));
         $date_D.val(xMoment.format("DD"));
@@ -3668,25 +3671,25 @@ if (typeof (window.Aspit) === "undefined") {
         $("#layerCalender_labelCalendarYear").text(vYear + "年");
         $("#layerCalender_labelCalendarMonth").text(vMonth + "月");
         //ボタンの表示制御
-        var prevYear = (vYear > _CurrentDateObj.minYear);
-        var nextYear = (vYear < _CurrentDateObj.maxYear);
-        var prevMonth = (vYear > _CurrentDateObj.minYear || vMonth > 1);
-        var nextMonth = (vYear < _CurrentDateObj.maxYear || vMonth < 12);
+        const prevYear = (vYear > _CurrentDateObj.minYear);
+        const nextYear = (vYear < _CurrentDateObj.maxYear);
+        const prevMonth = (vYear > _CurrentDateObj.minYear || vMonth > 1);
+        const nextMonth = (vYear < _CurrentDateObj.maxYear || vMonth < 12);
         $("#layerCalender_actionCalendarPrevYear").toggleClass("calendar-button", prevYear).text(prevYear ? "＜" : "");
         $("#layerCalender_actionCalendarNextYear").toggleClass("calendar-button", nextYear).text(nextYear ? "＞" : "");
         $("#layerCalender_actionCalendarPrevMonth").toggleClass("calendar-button", prevMonth).text(prevMonth ? "＜" : "");
         $("#layerCalender_actionCalendarNextMonth").toggleClass("calendar-button", nextMonth).text(nextMonth ? "＞" : "");
         //カレンダーの本体
-        var $layerCalenderContainer = $("#layerCalenderContainer");
+        const $layerCalenderContainer = $("#layerCalenderContainer");
         $layerCalenderContainer.find("table.calendar-main>tbody>tr").removeClass();
         $layerCalenderContainer.find("table.calendar-main>tbody>tr>td").removeClass();
         //1日から曜日の数値をマイナスすると、第一週の日曜日の日付になる
-        var xMoment = moment().year(vYear).month(vMonth - 1).date(1);
+        const xMoment = moment().year(vYear).month(vMonth - 1).date(1);
         xMoment.subtract(xMoment.day(), "days");
         //本体部の値設定
-        for (var row = 0; row < 6; row++) {
-            for (var col = 0; col < 7; col++) {
-                var $day = $("#layerCalender_day_" + row + "_" + col);
+        for (let row = 0; row < 6; row++) {
+            for (let col = 0; col < 7; col++) {
+                const $day = $("#layerCalender_day_" + row + "_" + col);
                 //表示判定・日付の設定
                 if (xMoment.year() === vYear && xMoment.month() === (vMonth - 1)) {
                     if ($.inArray(xMoment.format("YYYY/MM/DD"), holidays) >= 0) {
@@ -3698,7 +3701,7 @@ if (typeof (window.Aspit) === "undefined") {
                 } else {
                     $day.addClass("calendar-none");
                 }
-                var day = xMoment.date();
+                const day = xMoment.date();
                 if (xMoment.year() >= _CurrentDateObj.minYear && xMoment.year() <= _CurrentDateObj.maxYear) {
                     if (xMoment.year() === _DefaultYear && xMoment.month() === (_DefaultMonth - 1) && day === _DefaultDay) {
                         //選択日付
@@ -3729,10 +3732,10 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {*} Ajax送信用データ（{"name":"データ名称", "value":"データ値"}オブジェクトの配列）
      */
     Aspit.prototype.getFormData = function (vForm, vMergeData, vPaginatorName) {
-        var xData;
-        var xIdx;
+        let xData;
+        let xIdx;
         if (vForm) {
-            var $form = $(vForm);
+            const $form = $(vForm);
             $form.find(".aspit-nengappi").each(function () {
                 this.value = aspit.getDateByPrefix(this.name);
             });
@@ -3744,8 +3747,8 @@ if (typeof (window.Aspit) === "undefined") {
             xData = $(formAspitFood).serializeArray();
         }
         if (vMergeData && $.isArray(vMergeData)) {
-            for (var xIdxMerge = 0; xIdxMerge < vMergeData.length; xIdxMerge++) {
-                var xMerged = false;
+            for (let xIdxMerge = 0; xIdxMerge < vMergeData.length; xIdxMerge++) {
+                let xMerged = false;
                 for (xIdx = 0; xIdx < xData.length; xIdx++) {
                     if (xData[xIdx].name === vMergeData[xIdxMerge].name) {
                         xData[xIdx].value = vMergeData[xIdxMerge].value;
@@ -3759,8 +3762,8 @@ if (typeof (window.Aspit) === "undefined") {
             }
         }
         if (vPaginatorName) {
-            var xPage = vForm.page.value - 0;
-            var xLimit = vForm.limit.value - 0;
+            let xPage = vForm.page.value - 0;
+            const xLimit = vForm.limit.value - 0;
             switch (vPaginatorName) {
                 case "first":
                     //先頭ページに戻る
@@ -3817,7 +3820,7 @@ if (typeof (window.Aspit) === "undefined") {
      *         }
      */
     Aspit.prototype.ajaxJSON = function (vParameterMap) {
-        var xOptions = {
+        const xOptions = {
             url: vParameterMap.url,
             data: vParameterMap.data,
             type: (vParameterMap.type ? vParameterMap.type : "POST"),
@@ -3878,7 +3881,7 @@ if (typeof (window.Aspit) === "undefined") {
      *         }
      */
     Aspit.prototype.ajaxHtml = function (vParameterMap) {
-        var xOptions = {
+        const xOptions = {
             url: vParameterMap.url,
             data: vParameterMap.data,
             type: (vParameterMap.type ? vParameterMap.type : "POST"),
@@ -3899,13 +3902,13 @@ if (typeof (window.Aspit) === "undefined") {
                 aspit.log(errorThrown);
                 if (jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1) {
                     //画面全体を受信したカスタムエラーページに置換
-                    var $error_main = $(jqXHR.responseText).filter("#error_main");
+                    const $error_main = $(jqXHR.responseText).filter("#error_main");
                     if ($error_main.length) {
                         $("body").empty().addClass("error").append($error_main);
                     } else {
                         $("body").empty().append(jqXHR.responseText);
                     }
-                    var title = "" + $(jqXHR.responseText).filter("title").text();
+                    const title = "" + $(jqXHR.responseText).filter("title").text();
                     if (title) {
                         document.title = title;
                     }
@@ -3945,17 +3948,17 @@ if (typeof (window.Aspit) === "undefined") {
      *         }
      */
     Aspit.prototype.load = function (vParameterMap) {
-        var xFunc = (function (vName, vFuncSuccess, vFuncError, vFuncComplete) {
+        const xFunc = (function (vName, vFuncSuccess, vFuncError, vFuncComplete) {
             return function (responseText, textStatus, jqXHR) {
                 if (responseText && (jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1)) {
                     //画面全体を受信したカスタムエラーページに置換
-                    var $error_main = $(responseText).filter("#error_main");
+                    const $error_main = $(responseText).filter("#error_main");
                     if ($error_main.length) {
                         $("body").empty().addClass("error").append($error_main);
                     } else {
                         $("body").empty().append(responseText);
                     }
-                    var title = "" + $(responseText).filter("title").text();
+                    const title = "" + $(responseText).filter("title").text();
                     if (title) {
                         document.title = title;
                     }
@@ -4009,8 +4012,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {null|number} vFirstWait 初回の待ち合わせミリ秒数（推奨：5000以上(※５秒)）
      */
     Aspit.prototype.waitProcessing = function (vParameterMap, vFirstWait) {
-        var xFuncOfSuccess = aspit.isFunction(vParameterMap.success) ? vParameterMap.success : null;
-        var xParameterMap = vParameterMap;
+        const xFuncOfSuccess = aspit.isFunction(vParameterMap.success) ? vParameterMap.success : null;
+        const xParameterMap = vParameterMap;
         xParameterMap.name = vParameterMap.name ? vParameterMap.name : "waitProcessing";
         xParameterMap.success = function (json) {
             switch (json.resultCode) {
@@ -4047,9 +4050,9 @@ if (typeof (window.Aspit) === "undefined") {
      * aspit.openConfigurePdfLayer()
      */
     Aspit.prototype.openConfigurePdfLayer = function () {
-        var xLayerLevel = 1;
-        var $xLayerWrapper = _getLayerWrapper(xLayerLevel);
-        var xData = aspit.getFormData(formConfigurePdfLayer, null, null);
+        const xLayerLevel = 1;
+        const $xLayerWrapper = _getLayerWrapper(xLayerLevel);
+        const xData = aspit.getFormData(formConfigurePdfLayer, null, null);
         //レイヤラッパーをクリア
         $xLayerWrapper.empty();
         //Ajax呼び出し
@@ -4073,11 +4076,11 @@ if (typeof (window.Aspit) === "undefined") {
      * aspit.updateConfigurePdfLayer()
      */
     Aspit.prototype.updateConfigurePdfLayer = function () {
-        var xLayerLevel = 1;
+        const xLayerLevel = 1;
         //処理待ち画像表示
         aspit.openLoadingWait();
         //送信データ配列取得
-        var xData = aspit.getFormData(formConfigurePdf, null, null);
+        const xData = aspit.getFormData(formConfigurePdf, null, null);
         //Ajax呼び出し
         aspit.ajaxJSON({
             name: "updateConfigurePdfLayer",
@@ -4117,12 +4120,12 @@ if (typeof (window.Aspit) === "undefined") {
             formDownloadPdf.shoriId.value = vShoriId;
             formDownloadPdf.submit();
         } else {
-            var xFileServer = "1";
+            let xFileServer = "1";
             if (vIsFileServer !== undefined && !vIsFileServer) {
                 xFileServer = "0";
             }
             //ポップアップ
-            var xUrl = URL_SHOW_PDF + "?shoriId=" + vShoriId + "&fcmode=" + FC_MODE + "&programId=" + PROGRAMID + "&title=" + vTitle + "&fileServer=" + xFileServer;
+            const xUrl = URL_SHOW_PDF + "?shoriId=" + vShoriId + "&fcmode=" + FC_MODE + "&programId=" + PROGRAMID + "&title=" + vTitle + "&fileServer=" + xFileServer;
             aspit.openWindow(xUrl, "", vWidth, vHeight, vOptions);
         }
     };
@@ -4139,12 +4142,12 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {boolean} [vIsFileServer] ファイルサーバのPDFを表示の場合true（規定値：false）
      */
     Aspit.prototype.showPdf = function (vFile, vTitle, vWidth, vHeight, vOptions, vIsFileServer) {
-        var xFileServer = "0";
+        let xFileServer = "0";
         if (vIsFileServer) {
             xFileServer = "1";
         }
-        var xUrl = URL_SHOW_PDF + "?file=" + vFile + "&title=" + vTitle + "&fileServer=" + xFileServer;
-        var xOptionMap = vOptions;
+        const xUrl = URL_SHOW_PDF + "?file=" + vFile + "&title=" + vTitle + "&fileServer=" + xFileServer;
+        let xOptionMap = vOptions;
         if (xOptionMap) {
             if ("scrollbars" in vOptions) {
                 //指定を優先;
@@ -4187,15 +4190,15 @@ if (typeof (window.Aspit) === "undefined") {
      * @return {object} ウィンドウオブジェクト
      */
     Aspit.prototype.openWindow = function (vUrl, vName, vWidth, vHeight, vOptions) {
-        var xUrl = URL_BLANK;
+        let xUrl = URL_BLANK;
         if (vUrl) {
             xUrl = vUrl;
         }
-        var xName = "";
+        let xName = "";
         if (vName) {
             xName = vName;
         }
-        var xOptionMap = {
+        const xOptionMap = {
             "width": 900,
             "height": 600,
             "left": 50,
@@ -4239,7 +4242,7 @@ if (typeof (window.Aspit) === "undefined") {
                 xOptionMap["scrollbars"] = vOptions["scrollbars"];
             }
         }
-        var xOption = "";
+        let xOption = "";
         _.each(xOptionMap, function (val, key) {
             if (xOption) {
                 xOption += ",";
