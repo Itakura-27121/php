@@ -684,7 +684,7 @@ SQL;
      * @return bool データが存在する場合 true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCountDetail(string $employeeCode, string $targetDate): bool
+    public function selectExistsCountDetail(string $employeeCode, string $targetDate): bool
     {
         // SQL構築
         $sql = <<<SQL
