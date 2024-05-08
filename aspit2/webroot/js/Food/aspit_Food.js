@@ -112,9 +112,6 @@ const HASU_SHORI_METHOD_ROUND = 1;
 const HASU_SHORI_METHOD_CEILING = 2;
 
 
-//----- aspitグローバルオブジェクト
-let aspit;
-
 //----- グローバル初期処理
 history.forward();
 _.mixin(_.str.exports());
@@ -4227,6 +4224,8 @@ if (typeof (window.Aspit) === "undefined") {
 }
 // ASPIT共通ライブラリの初期化（初回のみ実行・ココマデ）
 
+//----- aspitグローバルオブジェクト
+let aspit;
 
 //----- 画面ロード時の初期処理
 $(function () {
