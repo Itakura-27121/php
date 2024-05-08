@@ -4132,7 +4132,7 @@ if (typeof (window.Aspit) === "undefined") {
      *
      * aspit.showPdfByPreviewLog(vShoriId, vTitle[, vWidth[, vHeight[, vOptions]]])
      *
-     * @param {string} vShoriId   [L_プレビューログF].[処理ID]
+     * @param {string} vShoriId   L_プレビューログF.処理ID
      * @param {string} vTitle     タイトル
      * @param {number} [vWidth]   幅（省略可）
      * @param {number} [vHeight]  高さ（省略可）
