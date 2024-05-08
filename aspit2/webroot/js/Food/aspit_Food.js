@@ -89,6 +89,7 @@ const DEVICE_SMARTPHONE = 4; // jshint ignore:line
 const DEVICE_TABLET = 8; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
 const DEVICE_IOS = 16; // jshint ignore:line
+// noinspection JSUnusedGlobalSymbols
 const DEVICE_ANDROID = 32; // jshint ignore:line
 // noinspection JSUnusedGlobalSymbols
 const DEVICE_WINMOBILE = 64; // jshint ignore:line
