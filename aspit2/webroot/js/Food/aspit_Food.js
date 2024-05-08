@@ -1658,7 +1658,7 @@ if (typeof (window.Aspit) === "undefined") {
         if (typeof value !== "string") {
             value = "" + value;
         }
-        return value.replace(/[,]/g, "");
+        return value.replace(/,/g, "");
     };
     /**
      * 中括弧「{」、「}」を除去する。
