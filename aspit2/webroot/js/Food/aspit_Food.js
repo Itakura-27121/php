@@ -2072,58 +2072,6 @@ if (typeof (window.Aspit) === "undefined") {
         const userAgent = window.navigator.userAgent.toLowerCase();
         return (userAgent.indexOf("edge") !== -1);
     };
-    /**
-     * 縦スクロールの存在判定処理。
-     *
-     * aspit.existScrollVertical()
-     *
-     * @returns {boolean} 縦スクロールが存在する場合true
-     */
-    Aspit.prototype.existScrollVertical = function () {
-        const $body = $("body");
-        if (aspit.isPc()) {
-            try {
-                const cHeight = document.body.clientHeight;
-                const sHeight = document.body.scrollHeight;
-                if (isFinite(cHeight) && isFinite(sHeight)) {
-                    if (cHeight !== sHeight) {
-                        return true;
-                    }
-                }
-            } catch (e) {
-            }
-        }
-        try {
-            return ($body.prop("clientHeight") !== $body.prop("scrollHeight"));
-        } catch (e) {
-        }
-        return false;
-    };
-    /**
-     * 横スクロールの存在判定処理。
-     *
-     * aspit.existScrollHorizontal()
-     *
-     * @returns {boolean} 横スクロールが存在する場合true
-     */
-    Aspit.prototype.existScrollHorizontal = function () {
-        const $body = $("body");
-        if (aspit.isPc()) {
-            try {
-                const cWidth = document.body.clientWidth;
-                const sWidth = document.body.scrollWidth;
-                if (isFinite(cWidth) && isFinite(sWidth)) {
-                    return (cWidth !== sWidth);
-                }
-            } catch (e) {
-            }
-        }
-        try {
-            return ($body.prop("scrollWidth") !== $body.prop("clientWidth"));
-        } catch (e) {
-        }
-        return false;
-    };
     //endregion
 
     //region 変換系ユーティリティの中でも入力値チェック処理でよく使われるもの
