@@ -893,8 +893,8 @@ if (typeof (window.Aspit) === "undefined") {
      * @returns {{hour: number, minute: number}} 時刻文字列の情報。
      */
     Aspit.prototype.getTimeData = function (value) {
-        let hour = NaN;
-        let minute = NaN;
+        let hour;
+        let minute;
         const position = value.indexOf(":");
         if (position === -1) {
             switch (value.length) {
