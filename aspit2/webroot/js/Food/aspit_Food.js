@@ -860,10 +860,10 @@ if (typeof (window.Aspit) === "undefined") {
         let sign = value.charAt(0);
         let absoluteValue;
         if (sign === "-") {
-            absoluteValue = value.substr(1);
+            absoluteValue = value.substring(1);
         } else if (sign === "+") {
             sign = "";
-            absoluteValue = value.substr(1);
+            absoluteValue = value.substring(1);
         } else {
             sign = "";
             absoluteValue = value;
@@ -874,8 +874,8 @@ if (typeof (window.Aspit) === "undefined") {
             intString = absoluteValue;
             decString = "";
         } else {
-            intString = absoluteValue.substr(0, position);
-            decString = absoluteValue.substr(position + 1);
+            intString = absoluteValue.substring(0, position);
+            decString = absoluteValue.substring(position + 1);
             if (intString === "") {
                 intString = "0";
             }
@@ -904,12 +904,12 @@ if (typeof (window.Aspit) === "undefined") {
                     minute = 0;
                     break;
                 case 3:
-                    hour = value.substr(0, 1) - 0;
-                    minute = value.substr(1, 2) - 0;
+                    hour = value.substring(0, 1) - 0;
+                    minute = value.substring(1) - 0;
                     break;
                 case 4:
-                    hour = value.substr(0, 2) - 0;
-                    minute = value.substr(2, 2) - 0;
+                    hour = value.substring(0, 2) - 0;
+                    minute = value.substring(2) - 0;
                     break;
                 default:
                     hour = NaN;
@@ -1885,7 +1885,7 @@ if (typeof (window.Aspit) === "undefined") {
         }
         if (/^[+-].+/.test(value)) {
             //先頭に符号が含まれていた場合取り除く
-            value = value.substr(1);
+            value = value.substring(1);
         }
         const matchOfPoint = value.match(/\./g);
         if (!matchOfPoint) {
