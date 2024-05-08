@@ -764,6 +764,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         $displayData = [];
         $existsBusho = '';
+        $existsCount = false;
         try {
             if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
                 if (!$this->notEmpty($request["inputEmployeeCode"]) || !is_numeric($request["inputEmployeeCode"])) {
@@ -803,6 +804,9 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , $displayData["bushoCode"]
             );
 
+            // カウント実績の存在を確認
+            $existsCount = $dao->selectExistCountDetail($request["hidEmployeeCode"], $request["targetDate"]);
+
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
                 . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
                 . $existsBusho . ', '
@@ -826,7 +830,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->response->type('json');
 
         //結果返却
-        $this->set(compact('displayData', 'request', 'errorInfo', 'existsBusho', 'now', 'kintaiMasterData'));
+        $this->set(compact('displayData', 'request', 'errorInfo', 'existsBusho', 'now', 'kintaiMasterData', 'existsCount'));
     }
 
     /**
@@ -1161,29 +1165,23 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->logger->operation('カウント情報取得');
         $this->logger->debug('Tbf230Controller->getCountDetail：カウント情報取得');
 
-        //Dao
+        //DAO
         $dao = new Tbf230Dao($this);
         $request = $this->request->getData();
-
         $countData = [];
-        $errorInfo = ["isError" => "0", "message" => ""];
         try {
             // カウント情報取得
             $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
                 $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
                 $request["exceptWorkBrc"]);
 
-
         } catch (AspitDatabaseException $e) {
             // error
-            $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
-            $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->logger->error('Tbf230Controller->getCountDetail：dao->selectCountDetail：' . $e);
         }
 
         //結果返却
         $this->set(compact('countData'));
-        //$this->set(compact('countData', 'errorInfo')); //TODO: 保留。エラー処理のついての要件が不明なため
     }
 
 

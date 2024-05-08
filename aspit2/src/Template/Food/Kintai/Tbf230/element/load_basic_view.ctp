@@ -232,7 +232,7 @@
                 <div class="c-basic_grid">
                     <ul class="c-basic_items">
                         <?php /* 確定ボタン */ ?>
-                        <li class="c-basic_item c-button c-button--size_7 c-button--color_3">
+                        <li id="dakokuCommitButton" class="c-basic_item c-button c-button--size_6 c-button--color_3">
                             <button type="button" disabled
                                     class="c-button_box dakoku-button basic-dakoku-button-commit dakoku-button-commit disabled-button">
                                     <span class="c-button_cells">
@@ -244,8 +244,8 @@
                         </li>
 
                         <?php /* カウント詳細ボタン */ ?>
-                        <li class="c-basic_item c-button c-button--size_8 c-button--color_4">
-                            <button type="button" disabled
+                        <li id="countDetailButton" class="c-basic_item c-button c-button--size_8 c-button--color_4">
+                            <button type="button"
                                     id="dakokuButtonCountDetail"
                                     class="c-button_box dakoku-button basic-dakoku-button dakoku-button-count-detail">
                                     <span class="c-button_cells">

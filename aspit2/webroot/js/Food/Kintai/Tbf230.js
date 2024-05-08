@@ -647,8 +647,12 @@ function afOnloadOnce() { // jshint ignore:line
      * カウント詳細ボタンイベント割り当て
      */
     $(document).on("click", "#dakokuButtonCountDetail", function () {
+        $("#dakokuButtonCountDetail").prop("disabled", true);
+
         // カウント詳細をアラートで表示
-        asAlertCountDetail(aspit.getFormData($("#formTimeRecorder")));
+        asAlertCountDetail(aspit.getFormData($("#formTimeRecorder"))).always(() => {
+            $("#dakokuButtonCountDetail").prop("disabled", false);
+        });
     });
 
     /*--------------------
@@ -1094,6 +1098,9 @@ function asGetTimeRecorderData(vData) {
             // タイムレコーダー情報の反映
             rewriteTimeRecorderData(jsonData);
 
+            // カウント詳細ボタン表示処理
+            asToggleCountDetailButton(jsonData["existsCount"]);
+
             //サーバー時間再セット
             setServerTime(jsonData);
         }
@@ -1292,6 +1299,36 @@ function asExecKeyboardEvent($obj) {
 }
 
 /**
+ * カウント詳細ボタン表示切替処理<br>
+ *
+ * @param vToShow 表示する場合、true
+ */
+function asToggleCountDetailButton(vToShow) {
+    let $commitButton = $("#dakokuCommitButton");
+    let $countDetailButton = $("#countDetailButton");
+
+    if (vToShow) {
+        // カウント詳細ボタンが非表示の場合、表示処理を行う
+        if ($countDetailButton.is(":hidden")) {
+            // 確定ボタンの高さを低くする
+            $commitButton.removeClass("c-button--size_6");
+            $commitButton.addClass("c-button--size_7");
+
+            $countDetailButton.show();
+        }
+    } else {
+        // カウント詳細ボタンが表示されている場合、非表示処理を行う
+        if ($countDetailButton.is(":visible")) {
+            // 確定ボタンの高さをもとに戻す
+            $commitButton.removeClass("c-button--size_7");
+            $commitButton.addClass("c-button--size_6");
+
+            $countDetailButton.hide();
+        }
+    }
+}
+
+/**
  * カウント情報をダイアログで表示<br>
  * 対象日に打刻を行った全てのカウントを店舗ごとに表示する<br>
  * カウント回数が "0回" の情報は表示しない<br>
@@ -1301,6 +1338,7 @@ function asExecKeyboardEvent($obj) {
 function asAlertCountDetail(vData) {
     let xTempObj = {"name": "exceptWorkBrc", "value": "0"};
     vData.push(xTempObj);
+    let dfd = $.Deferred();
     aspit.ajaxJSON({
         name: "asAlertCountDetail"
         , url: URL_GET_COUNT_DETAIL
@@ -1323,9 +1361,12 @@ function asAlertCountDetail(vData) {
                     }
                 });
                 alert(xCountDetail);
+                dfd.resolve();
             }
         }
+        , error: () => dfd.reject()
     });
+    return dfd.promise();
 }
 
 /**
@@ -1743,6 +1784,8 @@ function asExecuteDakoku() {
             asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
             break;
     }
+    // カウント詳細ボタンを非表示する
+    asToggleCountDetailButton(false);
 }
 
 /**
