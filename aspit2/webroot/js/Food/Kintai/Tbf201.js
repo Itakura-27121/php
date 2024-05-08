@@ -39,6 +39,7 @@
  * @version Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
+ * @version Rev 24.4.10 V2A9-477 勤怠データダウンロードにて[マスタ基本単価_当月度開始時点]項目を追加する件（s-1217） by 川上
  */
 
 //セレクトボックス用のDeferredインタフェース
@@ -898,7 +899,7 @@ function afValidateAdvancedSettingForm(vMoveFlag) {
 
         var $headerItemName = $("#headerItemName_" + xIdx);
         //ヘッダ項目名：最大長チェック
-        if (!aspit.validateMaxLength($headerItemName, "ヘッダ項目名", 30, {"removeComma": true})) {
+        if (!aspit.validateMaxLength($headerItemName, "ヘッダ項目名", 60, {"removeComma": true})) {
             return false;
         }
 
