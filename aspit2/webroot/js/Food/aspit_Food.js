@@ -2969,7 +2969,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {string}        vSelector        セレクトボックスのセレクタ
      * @param {string}        vValueKey        <option>のvalue属性用の識別用キー（"pkey", "code"）
      * @param {string}        vTextKey         <option>のテキスト用の識別用キー（"name"）
-     * @param {function}      vCriteriaFactory 'key:value'形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
+     * @param {function}      vCriteriaFactory 「key:value」形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
      * @param {string|array} [vDefault]        初期選択値。multipleの場合は配列とすること。
      * @param {boolean}      [vKeepSelected]   true指定時は、可能な場合選択項目を引き継ぐ。
      * @param {object}       [vPreData]        先頭追加項目の指定。省略可。選択無しなどの指定用。
@@ -3152,7 +3152,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {string} vSelector          セレクトボックスのセレクタ
      * @param {string} vValueKey          <option>のvalue属性用の識別用キー（"pkey", "code"）
      * @param {string} vTextKey           <option>のテキスト用の識別用キー（"name"）
-     * @param {function} vCriteriaFactory 'key:value'形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
+     * @param {function} vCriteriaFactory 「key:value」形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
      */
     Aspit.prototype.addSearchLayer = function (vType, vTriggerSelector, vLayerLevel, vSelector, vValueKey, vTextKey, vCriteriaFactory) {
         if (!aspit.apiSearch[vType]) {
@@ -3178,7 +3178,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @param vSelector        セレクトボックスのセレクタ
      * @param vValueKey        <option>のvalue属性用の識別用キー（"pkey", "code"）
      * @param vTextKey         <option>のテキスト用の識別用キー（"name"）
-     * @param vCriteriaFactory 'key:value'形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
+     * @param vCriteriaFactory 「key:value」形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
      */
     Aspit.prototype.openSearchLayer = function (vLayerLevel, vType, vSelector, vValueKey, vTextKey, vCriteriaFactory) {
         const $xLayerWrapper = _getLayerWrapper(vLayerLevel);
@@ -3297,7 +3297,7 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {number} vLayerLevel        レイヤ階層値。１～３。
      * @param {string} vTextSelector      テキストのセレクタ
      * @param {string} vLabelSelector     ラベルのセレクタ
-     * @param {function} vCriteriaFactory 'key:value'形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
+     * @param {function} vCriteriaFactory 「key:value」形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
      */
     Aspit.prototype.addTextSearchLayer = function (vType, vTriggerSelector, vLayerLevel, vTextSelector, vLabelSelector, vCriteriaFactory) {
         if (!aspit.apiSearch[vType]) {
