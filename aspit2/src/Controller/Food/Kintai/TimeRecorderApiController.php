@@ -561,6 +561,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
         ];
 
         if (count($data) > 0) {
+            $xIndex = 0;
             $result = [
                 'EmployeeCode'            => $data["employeeCode"],
                 'EmployeeName'            => StringUtility::makeStringForXml($data["employeeName"]),
@@ -606,33 +607,14 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 'BushoUseMode'            => $data["bushoUseMode"],
                 'SelectEmployeeDateTime'  => $currentDateTime,
                 'ExistsCountDetail'       => $data["existsCountDetail"],
-                'CountDetails'            => $this->_addArrayKeys($data["countDetail"], "CountDetail"),
+                'CountDetails'            => array_reduce($data["countDetail"], function ($keyAddedArray, $data) use (&$xIndex) {
+                    $xIndex++;
+                    return $keyAddedArray + ["CountDetail_{$xIndex}" => $data];
+                }, []),
             ];
         }
 
         return $result;
-    }
-
-    /**
-     * 2次元配列の1次元目にキーを追加する<br>
-     * DAO の selectArrayData() で取得したデータでの使用を想定<br>
-     * キー：{$keyName}_{1から始まるインデックス}<br>
-     *
-     * @param array  $arrayData キーを追加したい配列
-     * @param string $keyName   キー名称
-     * @return array キーを追加した配列
-     */
-    private function _addArrayKeys(array $arrayData, string $keyName): array
-    {
-        $keyAddedArray = [];
-        $xIndex = 1;
-        foreach ($arrayData as $data) {
-            $keyAddedArray += [
-                "{$keyName}_{$xIndex}" => $data
-            ];
-            $xIndex++;
-        }
-        return $keyAddedArray;
     }
 
     /**

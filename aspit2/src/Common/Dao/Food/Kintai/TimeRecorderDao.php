@@ -908,16 +908,16 @@ SQL;
  (
  SELECT
   [B_勤怠実績F].[企業CD]
- ,[社員CD]
- ,[年月日]
+ ,[B_勤怠実績F].[社員CD]
+ ,[B_勤怠実績F].[年月日]
  ,[B_勤怠実績F].[店舗CD]
- ,[店舗名称]
- ,[ｶｳﾝﾄ1名称]
- ,[ｶｳﾝﾄ2名称]
- ,[ｶｳﾝﾄ3名称]
- ,[ｶｳﾝﾄ1]
- ,[ｶｳﾝﾄ2]
- ,[ｶｳﾝﾄ3]
+ ,[M_店舗].[店舗名称]
+ ,[TMP_店舗別勤怠基本].[ｶｳﾝﾄ1名称]
+ ,[TMP_店舗別勤怠基本].[ｶｳﾝﾄ2名称]
+ ,[TMP_店舗別勤怠基本].[ｶｳﾝﾄ3名称]
+ ,[B_勤怠実績F].[ｶｳﾝﾄ1]
+ ,[B_勤怠実績F].[ｶｳﾝﾄ2]
+ ,[B_勤怠実績F].[ｶｳﾝﾄ3]
    FROM B_勤怠実績F WITH(NOLOCK)
    LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
           ON TMP_店舗別勤怠基本.企業CD = B_勤怠実績F.企業CD
@@ -925,7 +925,16 @@ SQL;
    LEFT JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = B_勤怠実績F.企業CD
          AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
-  UNION
+  WHERE B_勤怠実績F.企業CD  = :kigyoCode_1
+    AND B_勤怠実績F.店舗CD != :workBrcCode_1
+    AND B_勤怠実績F.社員CD  = :employeeCode_1
+    AND B_勤怠実績F.年月日  = :targetDate_1
+    AND (
+        ｶｳﾝﾄ1 > 0
+     OR ｶｳﾝﾄ2 > 0
+     OR ｶｳﾝﾄ3 > 0
+        )
+  UNION ALL
  SELECT
   [B_応援実績F].[企業CD]
  ,[社員CD]
@@ -945,16 +954,16 @@ SQL;
    LEFT JOIN M_店舗 WITH(NOLOCK)
           ON M_店舗.企業CD = B_応援実績F.企業CD
          AND M_店舗.店舗CD = B_応援実績F.店舗CD
- ) AS カウント実績
-  WHERE カウント実績.企業CD = :kigyoCode
-    AND 店舗CD != :workBrcCode
-    AND 社員CD  = :employeeCode
-    AND 年月日  = :targetDate
+  WHERE B_応援実績F.企業CD  = :kigyoCode_2
+    AND B_応援実績F.店舗CD != :workBrcCode_2
+    AND B_応援実績F.社員CD  = :employeeCode_2
+    AND B_応援実績F.年月日  = :targetDate_2
     AND (
         ｶｳﾝﾄ1 > 0
      OR ｶｳﾝﾄ2 > 0
      OR ｶｳﾝﾄ3 > 0
         )
+ ) AS カウント実績
   GROUP BY 店舗CD
           ,店舗名称
           ,ｶｳﾝﾄ1名称
@@ -965,19 +974,18 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('workBrcCode', $tenpoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('workBrcCode_1', $tenpoCode);
+        $stmt->bindIntValue('workBrcCode_2', $tenpoCode);
+        $stmt->bindIntValue('employeeCode_1', $employeeCode);
+        $stmt->bindIntValue('employeeCode_2', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
 
         //SQL実行
         $returnData["countDetail"] = $stmt->selectArrayData();
-
-        if (count($returnData["countDetail"]) == 0) {
-            $returnData["existsCountDetail"] = "0";
-        } else {
-            $returnData["existsCountDetail"] = "1";
-        }
+        $returnData["existsCountDetail"] = $returnData["countDetail"] ? 1 : 0;
 
         //SQL実行
         return $returnData;
