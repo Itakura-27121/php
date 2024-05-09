@@ -45,6 +45,7 @@ use Exception;
  * @version  Rev 22.9.6   【保守対応】V2A9-430 応援先で打刻したカウントが反映しない不具合 by 松尾
  * @version  Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  * @version  Rev 24.01.15 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
+ * @version  Rev 24.5.8   V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -54,23 +55,23 @@ class TimeRecorderDao extends KintaiDao
     const KANA_KEY_OTHER = 10;
 
     /* 従業員一覧絞込用「その他」ボタンキー */
-    Const WORKING_LIST_STATUS_NORMAL = "0";   // [WB_出勤者一覧2018]打刻区分：通常
-    Const WORKING_LIST_STATUS_SHIFT  = "1";   // [WB_出勤者一覧2018]打刻区分：出勤予定
-    Const WORKING_LIST_STATUS_REST   = "2";   // [WB_出勤者一覧2018]打刻区分：休憩中
-    Const WORKING_LIST_STATUS_GRAY   = "3";   // [WB_出勤者一覧2018]打刻区分：退勤orエラー
+    const WORKING_LIST_STATUS_NORMAL = "0";   // [WB_出勤者一覧2018]打刻区分：通常
+    const WORKING_LIST_STATUS_SHIFT  = "1";   // [WB_出勤者一覧2018]打刻区分：出勤予定
+    const WORKING_LIST_STATUS_REST   = "2";   // [WB_出勤者一覧2018]打刻区分：休憩中
+    const WORKING_LIST_STATUS_GRAY   = "3";   // [WB_出勤者一覧2018]打刻区分：退勤orエラー
 
     /* 勤怠確認区分 */
-    Const KINTAI_CHECK_KUBUN_NONE     = "0";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：なし
-    Const KINTAI_CHECK_KUBUN_EMPLOYEE = "1";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：従業員
-    Const KINTAI_CHECK_KUBUN_SHAIN_PA = "2";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：社員/PA
-    Const KINTAI_CHECK_KUBUN_TENPO    = "3";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：店舗
+    const KINTAI_CHECK_KUBUN_NONE     = "0";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：なし
+    const KINTAI_CHECK_KUBUN_EMPLOYEE = "1";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：従業員
+    const KINTAI_CHECK_KUBUN_SHAIN_PA = "2";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：社員/PA
+    const KINTAI_CHECK_KUBUN_TENPO    = "3";   // [TMP_店舗別勤怠基本設定]勤怠確認区分：店舗
 
     /* 遅刻早退計算区分 */
-    Const EARLY_DELAY_CALC_NONE   = "0";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：なし
-    Const EARLY_DELAY_CALC_SHIFT  = "1";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：シフトから計算
-    Const EARLY_DELAY_CALC_BASIC  = "2";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：勤怠基本情報から計算
-    Const EARLY_DELAY_CALC_PLANED = "3";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：日の所定労働時間から計算
-    Const EARLY_DELAY_CALC_MANUAL = "4";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：手動で入力
+    const EARLY_DELAY_CALC_NONE   = "0";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：なし
+    const EARLY_DELAY_CALC_SHIFT  = "1";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：シフトから計算
+    const EARLY_DELAY_CALC_BASIC  = "2";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：勤怠基本情報から計算
+    const EARLY_DELAY_CALC_PLANED = "3";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：日の所定労働時間から計算
+    const EARLY_DELAY_CALC_MANUAL = "4";   // [TMP_店舗別勤怠基本設定]遅刻早退計算区分：手動で入力
 
     /** パスワード変更対象区分 */
     const CHANGE_PASSWORD_GPS      = "1";
@@ -737,10 +738,10 @@ SQL;
         $timeRecorderDataList = $stmt->selectArrayData();
 
         $this->logger->info('TimeRecorderDao->selectTimeRecorderDisplayData：help10715：部署CD(BﾀｲﾑﾚｺｰﾀﾞｰF2018, M_部署, M_社員) '
-        . '[企業CD:' . $kigyoCode . ', 社員CD:' . $employeeCode . '] '
-        . $timeRecorderDataList[0]["部署CD_TRF"] . ', '
-        . $timeRecorderDataList[0]["部署CD_部署"] . ', '
-        . $timeRecorderDataList[0]["部署CD_社員"]);
+            . '[企業CD:' . $kigyoCode . ', 社員CD:' . $employeeCode . '] '
+            . $timeRecorderDataList[0]["部署CD_TRF"] . ', '
+            . $timeRecorderDataList[0]["部署CD_部署"] . ', '
+            . $timeRecorderDataList[0]["部署CD_社員"]);
 
         // 部署情報
         $returnData["bushoCode"] = $timeRecorderDataList[0]["入力部署CD"];
@@ -890,6 +891,92 @@ SQL;
         if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
             $returnData["buttonBusho"] = "disabled-button";
             $returnData["buttonBushoColor"] = "";
+        }
+
+        // SQL構築
+        $sql = <<<SQL
+ SELECT TOP 5
+  [店舗CD] AS tenpoCode
+ ,[店舗名称] AS tenpoName
+ ,[ｶｳﾝﾄ1名称] AS nameOfCount_1
+ ,[ｶｳﾝﾄ2名称] AS nameOfCount_2
+ ,[ｶｳﾝﾄ3名称] AS nameOfCount_3
+ ,SUM([ｶｳﾝﾄ1]) AS count_1
+ ,SUM([ｶｳﾝﾄ2]) AS count_2
+ ,SUM([ｶｳﾝﾄ3]) AS count_3
+   FROM
+ (
+ SELECT
+  [B_勤怠実績F].[企業CD]
+ ,[社員CD]
+ ,[年月日]
+ ,[B_勤怠実績F].[店舗CD]
+ ,[店舗名称]
+ ,[ｶｳﾝﾄ1名称]
+ ,[ｶｳﾝﾄ2名称]
+ ,[ｶｳﾝﾄ3名称]
+ ,[ｶｳﾝﾄ1]
+ ,[ｶｳﾝﾄ2]
+ ,[ｶｳﾝﾄ3]
+   FROM B_勤怠実績F WITH(NOLOCK)
+   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+          ON TMP_店舗別勤怠基本.企業CD = B_勤怠実績F.企業CD
+         AND TMP_店舗別勤怠基本.店舗CD = B_勤怠実績F.店舗CD
+   LEFT JOIN M_店舗 WITH(NOLOCK)
+          ON M_店舗.企業CD = B_勤怠実績F.企業CD
+         AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
+  UNION
+ SELECT
+  [B_応援実績F].[企業CD]
+ ,[社員CD]
+ ,[年月日]
+ ,[B_応援実績F].[店舗CD]
+ ,[店舗名称]
+ ,[ｶｳﾝﾄ1名称]
+ ,[ｶｳﾝﾄ2名称]
+ ,[ｶｳﾝﾄ3名称]
+ ,[ｶｳﾝﾄ1]
+ ,[ｶｳﾝﾄ2]
+ ,[ｶｳﾝﾄ3]
+   FROM B_応援実績F WITH(NOLOCK)
+   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+          ON TMP_店舗別勤怠基本.企業CD = B_応援実績F.企業CD
+         AND TMP_店舗別勤怠基本.店舗CD = B_応援実績F.店舗CD
+   LEFT JOIN M_店舗 WITH(NOLOCK)
+          ON M_店舗.企業CD = B_応援実績F.企業CD
+         AND M_店舗.店舗CD = B_応援実績F.店舗CD
+ ) AS カウント実績
+  WHERE カウント実績.企業CD = :kigyoCode
+    AND 店舗CD != :workBrcCode
+    AND 社員CD  = :employeeCode
+    AND 年月日  = :targetDate
+    AND (
+        ｶｳﾝﾄ1 > 0
+     OR ｶｳﾝﾄ2 > 0
+     OR ｶｳﾝﾄ3 > 0
+        )
+  GROUP BY 店舗CD
+          ,店舗名称
+          ,ｶｳﾝﾄ1名称
+          ,ｶｳﾝﾄ2名称
+          ,ｶｳﾝﾄ3名称
+  ORDER BY tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('workBrcCode', $tenpoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        //SQL実行
+        $returnData["countDetail"] = $stmt->selectArrayData();
+
+        if (count($returnData["countDetail"]) == 0) {
+            $returnData["existsCountDetail"] = "0";
+        } else {
+            $returnData["existsCountDetail"] = "1";
         }
 
         //SQL実行
@@ -1675,9 +1762,9 @@ SQL;
             $dakokuArray = array_reverse($dakokuArray);
             $bushoCode = $requestData["hidChangeBushoCode"];
             $this->logger->info('TimeRecorderDao->insertB_TimeRecorder_F：help10715：(hidBushoCode, hidChangeBushoCode) '
-            . '[企業CD:' . $requestData["hidKigyoCode"] . ', 社員CD:' . $requestData["hidEmployeeCode"] . '] '
-            . $requestData["hidBushoCode"] . ', '
-            . $requestData["hidChangeBushoCode"]); 
+                . '[企業CD:' . $requestData["hidKigyoCode"] . ', 社員CD:' . $requestData["hidEmployeeCode"] . '] '
+                . $requestData["hidBushoCode"] . ', '
+                . $requestData["hidChangeBushoCode"]);
         }
         // カウント１有り
         if ($requestData["hidCount1"] - 0 > 0) {
@@ -3169,7 +3256,7 @@ sql;
                 $isRestDay = $kintaiDakokuData["勤務種別"] === WorkKubunType::REST || $kintaiDakokuData["勤務種別"] === WorkKubunType::HOLIDAY;
                 $this->updateBKintaiData($isRestDay, $earlyDelayTime);
                 switch ($this->_dakokuData->getDakokuKubun()) {
-                    Case DakokuKubun::OUT :
+                    case DakokuKubun::OUT :
                         $kintaiDakokuData["退勤時間"] = $this->_dakokuData->getRoundTime();
                         break;
                 }
@@ -3307,7 +3394,7 @@ sql;
 
             // 勤怠応援区分の設定値別に処理
             switch ($this->_employeeInfo->getKintaiOuenKubun()) {
-                Case "2" :
+                case "2" :
                     // 前応援込の場合
                     // 出店打刻店舗が所属店舗と異なる場合 ⇒ 応援終了の登録を行う(入店打刻時間で登録)
                     if ($data["入力店舗CD"] !== $this->_dakokuData->getTenpoCode()) {
@@ -3320,7 +3407,7 @@ sql;
                         $storeInTime = $this->_dakokuData->getRoundTime();
                     }
                     break;
-                Case "3" :
+                case "3" :
                     // 後応援込の場合
                     $beforeOutData = [];
                     foreach ($list as $beforeData) {
@@ -3373,12 +3460,12 @@ sql;
                 $oldOuenDakokuData = $this->selectOuenData($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode(), $this->_dakokuData->getNengappi(), $data["入力店舗CD"], $data["入力部署CD"]);
                 if (count($oldOuenDakokuData) > 0) {
                     $oldBushoOuenData = [
-                        "企業CD"     => $this->_dakokuData->getKigyoCode()
-                        , "社員CD"   => $this->_dakokuData->getEmployeeCode()
-                        , "年月日"    => $this->_dakokuData->getNengappi()
+                        "企業CD"       => $this->_dakokuData->getKigyoCode()
+                        , "社員CD"     => $this->_dakokuData->getEmployeeCode()
+                        , "年月日"     => $this->_dakokuData->getNengappi()
                         , "入力店舗CD" => $data["入力店舗CD"]
                         , "入力部署CD" => $data["入力部署CD"]
-                        , "まるめ時刻"  => $oldOuenDakokuData["応援開始時間"]
+                        , "まるめ時刻" => $oldOuenDakokuData["応援開始時間"]
                     ];
                     $this->updateOldBushoOuenData($oldBushoOuenData, $storeOutDakokuTime, $storeOutTime);
                 } else {
@@ -3415,7 +3502,7 @@ sql;
     {
         //退店時かつカウント打刻と同時の場合、カウント処理のみ行う
         //カウント打刻がない場合、何もしない
-        If ($this->_dakokuData->getCount1() !== '0' || $this->_dakokuData->getCount2() !== '0' || $this->_dakokuData->getCount3() !== '0') {
+        if ($this->_dakokuData->getCount1() !== '0' || $this->_dakokuData->getCount2() !== '0' || $this->_dakokuData->getCount3() !== '0') {
             return $this->registerDakokuCount();
         } else {
             return KintaiCommonResultCode::FINISH;
@@ -3621,12 +3708,12 @@ sql;
                         $oldOuenDakokuData = $this->selectOuenData($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode(), $this->_dakokuData->getNengappi(), $this->_dakokuData->getDakokuTenpoCode(), $this->_dakokuData->getBeforeBushoCode());
                         if (count($oldOuenDakokuData) > 0) {
                             $oldBushoOuenData = [
-                                "企業CD"     => $this->_dakokuData->getKigyoCode()
-                                , "社員CD"   => $this->_dakokuData->getEmployeeCode()
-                                , "年月日"    => $this->_dakokuData->getNengappi()
+                                "企業CD"       => $this->_dakokuData->getKigyoCode()
+                                , "社員CD"     => $this->_dakokuData->getEmployeeCode()
+                                , "年月日"     => $this->_dakokuData->getNengappi()
                                 , "入力店舗CD" => $this->_dakokuData->getDakokuTenpoCode()
                                 , "入力部署CD" => $this->_dakokuData->getBeforeBushoCode()
-                                , "まるめ時刻"  => $oldOuenDakokuData["応援開始時間"]
+                                , "まるめ時刻" => $oldOuenDakokuData["応援開始時間"]
                             ];
                             $this->updateOldBushoOuenData($oldBushoOuenData);
                         }
@@ -3777,12 +3864,12 @@ sql;
                         $oldOuenDakokuData = $this->selectOuenData($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode(), $this->_dakokuData->getNengappi(), $this->_dakokuData->getDakokuTenpoCode(), $this->_dakokuData->getBeforeBushoCode());
                         if (count($oldOuenDakokuData) > 0) {
                             $oldBushoOuenData = [
-                                "企業CD"     => $this->_dakokuData->getKigyoCode()
-                                , "社員CD"   => $this->_dakokuData->getEmployeeCode()
-                                , "年月日"    => $this->_dakokuData->getNengappi()
+                                "企業CD"       => $this->_dakokuData->getKigyoCode()
+                                , "社員CD"     => $this->_dakokuData->getEmployeeCode()
+                                , "年月日"     => $this->_dakokuData->getNengappi()
                                 , "入力店舗CD" => $this->_dakokuData->getDakokuTenpoCode()
                                 , "入力部署CD" => $this->_dakokuData->getBeforeBushoCode()
-                                , "まるめ時刻"  => $oldOuenDakokuData["応援開始時間"]
+                                , "まるめ時刻" => $oldOuenDakokuData["応援開始時間"]
                             ];
                             $this->updateOldBushoOuenData($oldBushoOuenData);
                         }
@@ -4004,24 +4091,24 @@ sql;
         }
 
         switch ($this->_dakokuData->getDakokuKubun()) {
-            Case DakokuKubun::IN :
+            case DakokuKubun::IN :
                 $stmt->bindStrValue('dakokuStartTime', $this->_dakokuData->getDakokuTimeWithoutSec());
                 $stmt->bindStrValue('startTime', $this->_dakokuData->getRoundTime());
                 $stmt->bindStrValue('dakokuEndTime', "");
                 $stmt->bindStrValue('EndTime', "");
                 break;
-            Case DakokuKubun::OUT :
+            case DakokuKubun::OUT :
                 $stmt->bindStrValue('dakokuStartTime', "");
                 $stmt->bindStrValue('startTime', "");
                 $stmt->bindStrValue('dakokuEndTime', $this->_dakokuData->getDakokuTimeWithoutSec());
                 $stmt->bindStrValue('EndTime', $this->_dakokuData->getRoundTime());
                 break;
-            Case DakokuKubun::STORE_IN :
-            Case DakokuKubun::STORE_OUT :
-            Case DakokuKubun::COUNT1 :
-            Case DakokuKubun::COUNT2 :
-            Case DakokuKubun::COUNT3 :
-            Case DakokuKubun::BUSHO :
+            case DakokuKubun::STORE_IN :
+            case DakokuKubun::STORE_OUT :
+            case DakokuKubun::COUNT1 :
+            case DakokuKubun::COUNT2 :
+            case DakokuKubun::COUNT3 :
+            case DakokuKubun::BUSHO :
                 $stmt->bindStrValue('dakokuStartTime', "");
                 $stmt->bindStrValue('startTime', "");
                 $stmt->bindStrValue('dakokuEndTime', "");
@@ -4072,11 +4159,11 @@ sql;
             $sql .= "     , ｶｳﾝﾄ3 = ｶｳﾝﾄ3 + :count3 ";
         }
         switch ($this->_dakokuData->getDakokuKubun()) {
-            Case DakokuKubun::IN :
+            case DakokuKubun::IN :
                 $sql .= "     , 打刻出勤時間 = :dakokuTime ";
                 $sql .= "     , 出勤時間 = :roundTime ";
                 break;
-            Case DakokuKubun::OUT :
+            case DakokuKubun::OUT :
                 $sql .= "     , 打刻退勤時間 = :dakokuTime ";
                 $sql .= "     , 退勤時間 = :roundTime ";
                 break;
@@ -4107,8 +4194,8 @@ sql;
             $stmt->bindStrValue('count3', $this->_dakokuData->getCount3());
         }
         switch ($this->_dakokuData->getDakokuKubun()) {
-            Case DakokuKubun::IN :
-            Case DakokuKubun::OUT :
+            case DakokuKubun::IN :
+            case DakokuKubun::OUT :
                 $stmt->bindStrValue('dakokuTime', $this->_dakokuData->getDakokuTimeWithoutSec());
                 $stmt->bindStrValue('roundTime', $this->_dakokuData->getRoundTime());
                 break;
