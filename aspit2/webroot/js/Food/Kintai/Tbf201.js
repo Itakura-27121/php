@@ -899,7 +899,7 @@ function afValidateAdvancedSettingForm(vMoveFlag) {
 
         var $headerItemName = $("#headerItemName_" + xIdx);
         //ヘッダ項目名：最大長チェック
-        if (!aspit.validateMaxLength($headerItemName, "ヘッダ項目名", 60, {"removeComma": true})) {
+        if (!aspit.validateMaxLength($headerItemName, "ヘッダ項目名", 50, {"removeComma": true})) {
             return false;
         }
 
