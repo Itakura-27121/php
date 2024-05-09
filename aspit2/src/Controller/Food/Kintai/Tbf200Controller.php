@@ -48,6 +48,9 @@ class Tbf200Controller extends BaseAspitKintaiController
     private $baseDate = NULL;
 
     //region 定数
+    /** ワーク登録上限件数 */
+    const INSERT_LIMIT = 10000;
+
     //DLパターン区分
     /** @var string DLパターン区分：従業員情報 */
     const DL_PATTERN_EMPLOYEE = '1';
@@ -330,6 +333,9 @@ class Tbf200Controller extends BaseAspitKintaiController
                 'employeeKubun_Part'      => '0',
                 'employeeKubun_Arbeit'    => '0',
                 'employeeCode_To'         => '',
+                'kanriKubun1'             => '',
+                'kanriKubun2'             => '',
+                'kanriKubun3'             => '',
                 'outputNoWork'            => '0',
                 'dlTarget'                => '0',
                 'dlTarget_Error'          => '0',
@@ -341,6 +347,8 @@ class Tbf200Controller extends BaseAspitKintaiController
                 'targetDatePA_To'         => '',
                 'targetDate_From'         => '',
                 'targetDate_To'           => '',
+                'tenpoKubun'              => $this->getTenpoKubun(),
+                'baseDate'                => $this->getBaseDate(),
             ];
         if ($searchFormData['downloadFileName'] === '') {
             $searchFormData['downloadFileName'] = $searchFormData['downloadFileNameLabel'];
@@ -396,6 +404,14 @@ class Tbf200Controller extends BaseAspitKintaiController
                 case self::TARGET_DATA_EMPLOYEE_HISTORY:
                     //従業員履歴
                     $temp = '従業員履歴【' . $searchFormData['downloadPatternName'] . '】';
+                    break;
+                case self::TARGET_DATA_PAIDHOLIDAY_MNG:
+                    // 有休管理表情報
+                    $temp = '有休管理表情報【' . $searchFormData['downloadPatternName'] . '】';
+                    break;
+                case self::TARGET_DATA_PAIDHOLIDAY_HST:
+                    // 有休履歴一覧情報
+                    $temp = '有休履歴一覧情報【' . $searchFormData['downloadPatternName'] . '】';
                     break;
             }
             $this->logger->access($temp);
@@ -505,6 +521,15 @@ class Tbf200Controller extends BaseAspitKintaiController
                 $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternEmp'], 0, 4), '0');
                 //表示対象データ：現在の所属店舗で固定
                 $searchFormData['displayTenpoKubun'] = self::DISPLAY_TENPO_AFFILIATION;
+            }
+
+            //WB_有休管理表登録処理
+            if ($searchFormData['dataKubun'] === self::TARGET_DATA_PAIDHOLIDAY_MNG) {
+                if ($dao->insertWBPaidHolidayKanriHyoByCriteria($searchFormData) > Tbf200Controller::INSERT_LIMIT) {
+                    //上限オーバー
+                    $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+                    $resultMessage = $this->getMessage($resultCode, Tbf200Controller::INSERT_LIMIT);
+                }
             }
 
             //ワークテーブル登録処理
@@ -717,6 +742,11 @@ class Tbf200Controller extends BaseAspitKintaiController
                     break;
                 case self::TARGET_DATA_EMPLOYEE_HISTORY:
                     $this->logger->accessSuccessCount('従業員履歴【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
+                    break;
+                case self::TARGET_DATA_PAIDHOLIDAY_MNG:
+                    $this->logger->accessSuccessCount('有休管理表情報【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
+                case self::TARGET_DATA_PAIDHOLIDAY_HST:
+                    $this->logger->accessSuccessCount('有休履歴一覧情報【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
                     break;
             }
             $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
