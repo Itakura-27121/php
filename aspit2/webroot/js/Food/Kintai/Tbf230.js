@@ -374,25 +374,11 @@ function afOnloadOnce() { // jshint ignore:line
         if ($(this).prop("disabled")) {
             return;
         }
+        // 確定ボタン待機メッセージ制御
+        $("#commitWaitMessage").hide();
 
-        // 他店舗カウント打刻数表示
-        if (isHiddenWorkBrcCount) {
-            asConfirmCountDetail(
-                aspit.getFormData($("#formTimeRecorder"))
-            ).done(vPressedOk => {
-                if (vPressedOk) {
-                    // 確定ボタン待機メッセージ制御
-                    $("#commitWaitMessage").hide();
-                    // 打刻確定処理
-                    asExecuteDakoku();
-                }
-            });
-        } else {
-            // 確定ボタン待機メッセージ制御
-            $("#commitWaitMessage").hide();
-            // 打刻確定処理
-            asExecuteDakoku();
-        }
+        // 打刻確定処理
+        asExecuteDakoku();
     });
 
     /*--------------------
@@ -1407,8 +1393,6 @@ function asConfirmCountDetail(vData) {
                         }
                     }
                 });
-                // 作業店舗カウント打刻数非表示フラグを折る
-                isHiddenWorkBrcCount = false;
                 if (confirm(xCountDetail)) {
                     dfd.resolve(true);
                 } else {
@@ -1439,8 +1423,6 @@ function asOverwriteDakokuInfo($obj) {
     var dakokuKubun = $obj.data("dakoku").toString();
     // 押された数
     var count = 0;
-    // 押された数（既存と合算した数）
-    var countSum = 0;
     // 打刻時刻更新ﾌﾗｸﾞ
     var updateDakokuTime = true;
     // 更新対象の打刻区分
@@ -1543,53 +1525,26 @@ function asOverwriteDakokuInfo($obj) {
     var minuteEndTime = "";
     var $hidChangeBushoCode = $("#hidChangeBushoCode");
     var selectedBushoCode = $hidChangeBushoCode.val();
-    var $hidAlreadyCount1 = $("#hidAlreadyCount1");
-    var $hidAlreadyCount2 = $("#hidAlreadyCount2");
-    var $hidAlreadyCount3 = $("#hidAlreadyCount3");
-    var $hidCount1 = $("#hidCount1");
-    var $hidCount2 = $("#hidCount2");
-    var $hidCount3 = $("#hidCount3");
     var $bushoMoveNameLabel = $("#bushoMoveNameLabel");
     var $bushoMoveTimeLabel = $("#bushoMoveTimeLabel");
     switch (dakokuKubun) {
         case DAKOKU_KUBUN_COUNT1:
-            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
-                break;
-            }
-            count = $hidCount1.val() - 0 + 1;
-            countSum = count + ($hidAlreadyCount1.val() - 0);
-            if (countSum > 99) {
-                alert("カウントの最大値は99です");
-                return;
-            }
-            $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
-            $hidCount1.val(count);
-            break;
         case DAKOKU_KUBUN_COUNT2:
-            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
-                break;
-            }
-            count = $hidCount2.val() - 0 + 1;
-            countSum = count + ($hidAlreadyCount2.val() - 0);
-            if (countSum > 99) {
-                alert("カウントの最大値は99です");
-                return;
-            }
-            $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
-            $hidCount2.val(count);
-            break;
         case DAKOKU_KUBUN_COUNT3:
-            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
-                break;
+            // 作業店舗外カウント打刻数表示
+            if (isHiddenWorkBrcCount) {
+                asConfirmCountDetail(
+                    aspit.getFormData($("#formTimeRecorder"))
+                ).done(vPressedOk => {
+                    if (vPressedOk) {
+                        // 作業店舗カウント打刻数非表示フラグを折り、カウント処理を続行
+                        isHiddenWorkBrcCount = false;
+                        dakokuCount($obj, dakokuKubun);
+                    }
+                });
+            } else {
+                dakokuCount($obj, dakokuKubun);
             }
-            count = $hidCount3.val() - 0 + 1;
-            countSum = count + ($hidAlreadyCount3.val() - 0);
-            if (countSum > 99) {
-                alert("カウントの最大値は99です");
-                return;
-            }
-            $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
-            $hidCount3.val(count);
             break;
         case DAKOKU_KUBUN_BUSHO:
             $bushoMoveNameLabel.text($obj.text());
@@ -1700,6 +1655,48 @@ function asOverwriteDakokuInfo($obj) {
         }
 
     }
+}
+
+/**
+ * カウント打刻処理
+ *
+ * @param $obj 押下ボタンオブジェクト
+ * @param dakokuKubun 打刻区分
+ */
+function dakokuCount($obj, dakokuKubun) {
+    if (dakokuKubun === DAKOKU_KUBUN_BUSHO) {
+        return false;
+    }
+
+    // 表示用項目セット
+    let $hidAlreadyCount;
+    let $hidCount;
+
+    switch (dakokuKubun) {
+        case DAKOKU_KUBUN_COUNT1:
+            $hidAlreadyCount = $("#hidAlreadyCount1");
+            $hidCount = $("#hidCount1");
+            break;
+        case DAKOKU_KUBUN_COUNT2:
+            $hidAlreadyCount = $("#hidAlreadyCount2");
+            $hidCount = $("#hidCount2");
+            break;
+        case DAKOKU_KUBUN_COUNT3:
+            $hidAlreadyCount = $("#hidAlreadyCount3");
+            $hidCount = $("#hidCount3");
+            break;
+    }
+
+    // 押された数
+    let count = $hidCount.val() - 0 + 1;
+    // 押された数（既存と合算した数）
+    let countSum = count + ($hidAlreadyCount.val() - 0);
+    if (countSum > 99) {
+        alert("カウントの最大値は99です");
+        return;
+    }
+    $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
+    $hidCount.val(count);
 }
 
 /**
