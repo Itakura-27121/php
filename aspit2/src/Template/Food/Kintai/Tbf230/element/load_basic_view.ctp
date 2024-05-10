@@ -235,11 +235,11 @@
                         <li id="dakokuCommitButton" class="c-basic_item c-button c-button--size_6 c-button--color_3">
                             <button type="button" disabled
                                     class="c-button_box dakoku-button basic-dakoku-button-commit dakoku-button-commit disabled-button">
-                                    <span class="c-button_cells">
-                                        <span class="c-button_cell">
-                                            <span class="c-button_name">確 定</span>
-                                        </span>
+                                <span class="c-button_cells">
+                                    <span class="c-button_cell">
+                                        <span class="c-button_name">確 定</span>
                                     </span>
+                                </span>
                             </button>
                         </li>
 
@@ -248,11 +248,11 @@
                             <button type="button"
                                     id="dakokuButtonCountDetail"
                                     class="c-button_box dakoku-button basic-dakoku-button dakoku-button-count-detail">
-                                    <span class="c-button_cells">
-                                        <span class="c-button_cell">
-                                            <span class="c-button_name">カウント詳細</span>
-                                        </span>
+                                <span class="c-button_cells">
+                                    <span class="c-button_cell">
+                                        <span class="c-button_name">カウント詳細</span>
                                     </span>
+                                </span>
                             </button>
                         </li>
                     </ul>
