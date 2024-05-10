@@ -30,7 +30,7 @@ function numberFormat(?string $value, int $decimals): string
     } else if (!preg_match('/^\d+\.?\d*|\.\d+$/', $value)) {
         return $value;
     } else if ($decimals === 0) {
-        //「number_format_trim_zero」にバグありのため回避。$decimalsに0を渡すと、整数部の末尾0が消える。
+        //「number_format_trim_zero」の引数[$decimals]に0を渡すと整数部の末尾0が消えるバグがあるため回避。
         return number_format($value, $decimals);
     } else {
         return number_format_trim_zero($value, $decimals);
