@@ -677,30 +677,32 @@ SQL;
 
     /**
      * 対象日のカウント打刻が存在するかチェックする<br>
-     * 所属店舗および応援先店舗でカウントが1件以上あるレコードの存在をチェックする<br>
+     * 作業店舗を除く所属店舗および応援先店舗でカウントが1件以上あるレコードの存在をチェックする<br>
      *
      * @param string $employeeCode 社員CD
      * @param string $targetDate   取得する年月日
      * @return bool データが存在する場合 true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCountDetail(string $employeeCode, string $targetDate): bool
+    public function selectExistsCountDetail(string $employeeCode, string $targetDate): bool
     {
         // SQL構築
         $sql = <<<SQL
  SELECT CASE WHEN EXISTS
  (
      SELECT * FROM [B_勤怠実績F] WITH(NOLOCK)
-      WHERE [企業CD] = :kigyoCode_1
-        AND [社員CD] = :employeeCode_1
-        AND [年月日] = :targetDate_1
+      WHERE [企業CD]  = :kigyoCode_1
+        AND [社員CD]  = :employeeCode_1
+        AND [年月日]  = :targetDate_1
+        AND [店舗CD] != :workBrcCode_1
         AND ([ｶｳﾝﾄ1] > 0 OR [ｶｳﾝﾄ2] > 0 OR [ｶｳﾝﾄ3] > 0)
  ) OR EXISTS
  (
      SELECT * FROM [B_応援実績F] WITH(NOLOCK)
-      WHERE [企業CD] = :kigyoCode_2
-        AND [社員CD] = :employeeCode_2
-        AND [年月日] = :targetDate_2
+      WHERE [企業CD]  = :kigyoCode_2
+        AND [社員CD]  = :employeeCode_2
+        AND [年月日]  = :targetDate_2
+        AND [店舗CD] != :workBrcCode_2
         AND ([ｶｳﾝﾄ1] > 0 OR [ｶｳﾝﾄ2] > 0 OR [ｶｳﾝﾄ3] > 0)
  )
  THEN 1 ELSE 0 END AS 存在チェック
@@ -715,6 +717,8 @@ SQL;
         $stmt->bindIntValue('employeeCode_2', $employeeCode);
         $stmt->bindStrValue('targetDate_1', $targetDate);
         $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindIntValue('workBrcCode_1', $this->getAspitSession()->workBrcCode());
+        $stmt->bindIntValue('workBrcCode_2', $this->getAspitSession()->workBrcCode());
 
         //SQL実行
         try {
