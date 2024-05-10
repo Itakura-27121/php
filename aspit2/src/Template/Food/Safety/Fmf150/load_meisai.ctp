@@ -29,9 +29,6 @@ function numberFormat(?string $value, int $decimals): string
         return '';
     } else if (!preg_match('/^\d+\.?\d*|\.\d+$/', $value)) {
         return $value;
-    } else if ($decimals === 0) {
-        //小数点以下の桁数=0の場合トリミングしない。
-        return number_format($value, $decimals);
     } else {
         return number_format_trim_zero($value, $decimals);
     }
@@ -122,7 +119,7 @@ function numberFormat(?string $value, int $decimals): string
                     <td class="table-cell-left"><?= h($row['業者食材CD']) ?></td>
                     <td class="table-cell-left"><?= h($row['業者食材名称']) ?></td>
                     <td class="table-cell-left"><?= h($row['仕入先名']) ?></td>
-                    <td class="table-cell-right"><?= h(numberFormat($row['調理倍率'], 0)) ?></td>
+                    <td class="table-cell-right"><?= h(numberFormat($row['調理倍率'], 3)) ?></td>
                     <td class="table-cell-left"><?= h($row['単価単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['計算単位']) ?></td>
                     <td>
@@ -140,7 +137,7 @@ function numberFormat(?string $value, int $decimals): string
                         <?php endif; ?>
                     </td>
                     <td class="table-cell-left"><?= h($row['調理単位']) ?></td>
-                    <td class="table-cell-left"><?= h(numberFormat($row['カロリー_表示'], 0)) ?></td>
+                    <td class="table-cell-left"><?= h(numberFormat($row['カロリー_表示'], 3)) ?></td>
                     <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories numeric-10', 'val' => numberFormat($row['カロリー_計算'], 3)]); ?></td>
                     <td class="table-cell-left"><?= h(numberFormat($row['たんぱく質_表示'], 3)) ?></td>
                     <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'class' => 'protein numeric-10', 'val' => numberFormat($row['たんぱく質_計算'], 3)]); ?></td>
