@@ -7,31 +7,8 @@
 
 
 /*region index用 */
-#resultTableArea {
-    padding: 0 20px;
-}
-
-#resultTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
-    width: calc(100% - 5px);
-}
-
-table.result-table tbody tr td {
-    border: 1px solid #cccccc;
-    padding: 2px 5px;
-    vertical-align: middle;
-}
 
 /*抽出条件ラベル列*/
-#resultTable tr td:nth-child(1) {
-    min-width: 120px;
-    width: 120px;
-}
-
-#resultTable tr td:nth-child(2) {
-    width: 400px;
-}
 
 #actionConfirmData {
     display: inline-block;
@@ -45,6 +22,7 @@ table.result-table tbody tr td {
 
 #messageConfirm {
     color: black;
+    font-weight: normal;
 }
 
 /*endregion*/
@@ -59,9 +37,22 @@ table.result-table tbody tr td {
     width: calc(100% - 60px);
 }
 
+#actionEditDataArea {
+    margin-bottom: 10px;
+}
+
+#actionResetCriteriaBase {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+table.criteria-table td {
+    word-break: break-all;
+}
+
 /* 項目名ラベル列 */
-table.criteria-table:not(#baseTable) tr td:nth-child(1),
-table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
+table.criteria-table:not(#baseTable,#criteriaTable_loadLayerSetMenuBunrui) tr td:nth-child(1),
+table.criteria-table:not(#baseTable,#criteriaTable_loadLayerSetMenuBunrui) tr td.criteria-cell-label-width {
     min-width: 120px;
     width: 120px;
 }
@@ -82,13 +73,44 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     width: 200px;
 }
 
+.criteria-cell-label label {
+    display: inline-block;
+    margin-top: 4px;
+}
+
+.required-icon {
+    float: right;
+}
+
 .text-button-size {
     width: 60px;
+    margin-left: 10px;
+    border-radius: 3px;
 }
 
 #oldCopy {
     width: 100px;
-    margin: 0 0 0 10px;
+    float: left;
+}
+
+#menuNameOld, #menuNameNew {
+    margin-bottom: 7px;
+}
+
+.menuName-validation {
+    margin-bottom: 5px;
+}
+
+div.left-button-and-center-label {
+    display: flex;
+    position: relative;
+}
+
+label.label-with-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -80%);
 }
 
 .criteria-table tr td select.width-select {
@@ -104,6 +126,7 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     color: #ea5c52;
     font-weight: bold;
     padding: 20px;
+    font-size: 12pt;
 }
 
 .form-input-information {
@@ -127,6 +150,18 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
 /*endregion*/
 
 /*region layerForm_loadLayerSetMenuBunrui用 */
+#layerLevel1Container {
+    width: 500px;
+}
+
+#layerContainer_loadLayerSetMenuBunrui {
+    border: #FFFFFF;
+}
+
+#buttonAreaContainer_loadLayerSetMenuBunrui {
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
 
 #criteriaTable_loadLayerSetMenuBunrui thead tr td {
     color: white;
@@ -134,6 +169,7 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     border: 1px solid #cccccc;
     padding: 2px 5px;
     vertical-align: middle;
+    text-align: center;
 }
 
 #criteriaTable_loadLayerSetMenuBunrui tbody tr.menu-bunrui-area {
@@ -141,16 +177,22 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width {
     background-color: orange;
 }
 
-#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-check {
-    width: 30px;
+td.menu-bunrui-check {
+    width: 20px;
+    text-align: center;
 }
 
-#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-code {
-    width: 100px;
+td.bunrui-code {
+    width: 50px;
+    text-align: right;
 }
 
-#criteriaTable_loadLayerSetMenuBunrui tbody tr td.menu-bunrui-name {
-    width: 150px;
+td.bunrui-name {
+    width: 250px;
+}
+
+div#actionUpdate_loadLayerSetMenuBunrui {
+    margin-top: 10px;
 }
 
 /*endregion*/

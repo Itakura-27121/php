@@ -2285,6 +2285,16 @@ body {
     height: 295px;
 }
 
+.c-button--size_7 .c-button_box {
+    width: 135px;
+    height: 210px;
+}
+
+.c-button--size_8 .c-button_box {
+    width: 135px;
+    height: 60px;
+}
+
 /* line 250, ../../scss/common/_component.scss */
 .c-button--color_2 .c-button_box {
     background-color: #ebf7eb;
@@ -2303,6 +2313,10 @@ body {
 /* line 260, ../../scss/common/_component.scss */
 .c-button--color_3 .c-button_box[disabled] {
     background-color: #999;
+}
+
+.c-button--color_4 .c-button_box {
+    background-color: #666;
 }
 
 /* line 265, ../../scss/common/_component.scss */
@@ -2338,6 +2352,11 @@ body {
 .c-button--size_4 .c-button_name {
     font-size: 18px;
     color: #666;
+}
+
+.c-button--size_8 .c-button_name {
+    font-size: 18px;
+    color: #fff;
 }
 
 /* line 290, ../../scss/common/_component.scss */
@@ -3182,6 +3201,10 @@ body {
     margin-left: 0;
 }
 
+/* カウント詳細ボタン */
+#countDetailButton {
+    display: none;
+}
 
 /***************************************
  顔認証(常時)領域
@@ -3210,6 +3233,7 @@ body {
     height: 110px;
     margin: auto 0 auto 20px;
 }
+
 #indexCamera {
     max-width: 300px;
     max-height: 239px;

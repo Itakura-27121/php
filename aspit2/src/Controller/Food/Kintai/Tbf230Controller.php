@@ -51,6 +51,7 @@ use Cake\Http\Response;
  * @version  Rev 23.12.26 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
+ * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -260,6 +261,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
         $this->addJsUrlParameter('URL_GET_SEARCH_EMPLOYEE', 'tbf230', 'getSearchEmployee');
         $this->addJsUrlParameter('URL_GET_TIMESTAMP', 'tbf230', 'getTimestamp');
+        $this->addJsUrlParameter('URL_GET_COUNT_DETAIL', 'tbf230', 'getCountDetail');
         $this->addJsUrlParameter('URL_GET_PERSON_IMAGE', 'aize', 'getPersonImage', 'food/api');
         $this->addJsUrlParameter('URL_DELETE_PERSON', 'aize', 'deletePerson', 'food/api');
         $this->addJsUrlParameter('URL_CREATE_PERSON', 'aize', 'createPerson', 'food/api');
@@ -762,6 +764,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $kintaiMasterData = [];
         $displayData = [];
         $existsBusho = '';
+        $existsCount = false;
         try {
             if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
                 if (!$this->notEmpty($request["inputEmployeeCode"]) || !is_numeric($request["inputEmployeeCode"])) {
@@ -801,12 +804,15 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , $displayData["bushoCode"]
             );
 
+            // カウント実績の存在を確認
+            $existsCount = $dao->selectExistsCountDetail($request["hidEmployeeCode"], $request["targetDate"]);
+
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
-            . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
-            . $existsBusho . ', '
-            . $request['hidBushoCode'] . ', '
-            . $request['hidChangeBushoCode'] . ', '
-            . $displayData["bushoCode"]);
+                . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
+                . $existsBusho . ', '
+                . $request['hidBushoCode'] . ', '
+                . $request['hidChangeBushoCode'] . ', '
+                . $displayData["bushoCode"]);
 
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
@@ -824,7 +830,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->response->type('json');
 
         //結果返却
-        $this->set(compact('displayData', 'request', 'errorInfo', 'existsBusho', 'now', 'kintaiMasterData'));
+        $this->set(compact('displayData', 'request', 'errorInfo', 'existsBusho', 'now', 'kintaiMasterData', 'existsCount'));
     }
 
     /**
@@ -1148,6 +1154,34 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         //結果返却
         $this->set(compact('list', 'request', 'errorInfo'));
+    }
+
+    /**
+     * カウント情報JSONデータ取得
+     *  URL:/ASPIT_BASE/food/kintai/tbf230/getCountDetail で呼ばれる。
+     */
+    public function getCountDetail()
+    {
+        $this->logger->operation('カウント情報取得');
+        $this->logger->debug('Tbf230Controller->getCountDetail：カウント情報取得');
+
+        //DAO
+        $dao = new Tbf230Dao($this);
+        $request = $this->request->getData();
+        $countData = [];
+        try {
+            // カウント情報取得
+            $countData = $dao->selectCountDetail($request["hidEmployeeCode"],
+                $request["hidYesterdayFlg"] === "1" ? $request["hidYesterday"] : $request["hidToday"],
+                $request["exceptWorkBrc"]);
+
+        } catch (AspitDatabaseException $e) {
+            // error
+            $this->logger->error('Tbf230Controller->getCountDetail：dao->selectCountDetail：' . $e);
+        }
+
+        //結果返却
+        $this->set(compact('countData'));
     }
 
 

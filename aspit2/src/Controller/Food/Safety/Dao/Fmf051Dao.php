@@ -7,15 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -23,9 +17,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -97,10 +89,54 @@ SQL;
     }
     //endregion
 
-    //region 取引先連絡先マスタ存在チェック
+    //region 取引先連絡先マスタチェック(企業)
+    /**
+     * [FD_ﾒｰﾙ送信ﾘｽﾄ]に存在する食材の仕入先 かつ [M_取引先連絡先]に存在しない仕入先の取得処理。
+     *
+     * 企業ログイン時のみ使用するメソッド
+     *
+     * @return array 仕入先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectNotExistTorihikisakiMaster(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[M_仕入先].[仕入先CD]
+, [M_仕入先].[仕入先名称]
+FROM [M_仕入先] WITH (NOLOCK)
+WHERE [M_仕入先].[仕入先CD] IN (
+    SELECT [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD]
+    FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
+    WHERE [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = :workComCode
+    AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] = '0'
+    AND NOT EXISTS (
+        SELECT *
+        FROM [M_取引先連絡先] WITH (NOLOCK)
+        WHERE [利用者区分] = 3
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = [M_取引先連絡先].[企業CD]
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_取引先連絡先].[取引先CD]
+    )
+    GROUP BY [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD]
+)
+ORDER BY [M_仕入先].[仕入先CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+    //endregion
+
+    //region 取引先連絡先マスタ存在チェック(仕入先)
 
     /**
-     * 取引先連絡先マスタにデータが存在するかのチェック。
+     * ログイン仕入先に取引先連絡先マスタのデータが存在するかのチェック。
+     *
+     * 仕入先ログイン時のみ使用するメソッド
      *
      * @return bool true: 存在する false: 存在しない
      * @throws AspitDatabaseException DBエラー発生時
@@ -111,15 +147,12 @@ SQL;
         $sql = <<<SQL
 SELECT *
 FROM [M_取引先連絡先] WITH(NOLOCK)
-WHERE
-    [利用者区分] = :workUserType
-    AND [企業CD] = :kigyoCode
+WHERE [利用者区分] = 2
+AND [企業CD] = :workComCode
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         return $stmt->selectExistData();
     }
     //endregion
@@ -1901,8 +1934,11 @@ SQL;
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
         // [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ステータスを更新
-        $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
-
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $this->updateSendFlg($createDateTime, $criteria['targetCode'][0]);
+        } else { //本部
+            $this->updateSendFlg($createDateTime);
+        }
         return $rowCount;
     }
 
@@ -2093,7 +2129,7 @@ SQL;
      * @param string $makerCode 依頼先ﾒｰｶｰCD(仕入先ログオン時のみ使用)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateSendFlg(string $createDateTime, string $makerCode)
+    private function updateSendFlg(string $createDateTime, string $makerCode = '0')
     {
         //SQL構築
         $sql = <<<SQL

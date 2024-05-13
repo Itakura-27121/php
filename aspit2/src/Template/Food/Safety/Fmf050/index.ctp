@@ -39,7 +39,9 @@ use App\Common\Enum\UserType;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandOpenWindowFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
+<?php if (!$this->isTablet()): ?>
+    <li id="commandOpenWindowFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
+<?php endif;?>
 <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE): ?>
     <li id="commandOpenWindowFmf051" class="text-button command-button display-none">商品情報<br>登録依頼</li>
 <?php endif;?>

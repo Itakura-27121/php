@@ -36,6 +36,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 23.5.19  No.743 【保守対応】交通費が反映されていない(help-9508) by 松尾
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
+ * @version  Rev 24.4.17  【保守対応】交通費が反映していない原因を教えていただきたい (help-11227) by 廣瀬
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -3486,7 +3487,8 @@ SQL;
         $sql .= ' ,勤怠データ.社員交通費 AS 従業員交通費';
         $sql .= ' ,TMP_店舗別勤怠基本.交通費加算区分';
         $sql .= ' ,CASE WHEN 勤怠データ.交通費変更フラグ = 1 THEN 勤怠データ.自店交通費 ELSE';
-        $sql .= '   CASE WHEN ISNULL(B_勤怠実績F.交通費, 0) = 0 OR B_勤怠実績F.勤務区分 = 2 OR 勤怠データ.対象ﾌﾗｸﾞ = 1 THEN 勤怠データ.自店交通費 ELSE B_勤怠実績F.交通費 END END AS 自店交通費';
+        $sql .= '   CASE WHEN TMP_店舗別勤怠基本.交通費加算区分 = 0 AND ISNULL(他店舗応援有無.他店舗応援数, 0) > 0 THEN 0 ELSE';
+        $sql .= '    CASE WHEN ISNULL(B_勤怠実績F.交通費, 0) = 0 OR B_勤怠実績F.勤務区分 = 2 OR 勤怠データ.対象ﾌﾗｸﾞ = 1 THEN 勤怠データ.自店交通費 ELSE B_勤怠実績F.交通費 END END END AS 自店交通費';
         $sql .= ' ,B_勤怠実績F.交通費';
         $sql .= ' ,B_勤怠実績F.交通費変更ﾌﾗｸﾞ';
         $sql .= ' ,勤怠データ.店舗CD';
@@ -3600,6 +3602,25 @@ SQL;
         $sql .= ' LEFT JOIN M_管理区分 AS M_管理区分3 WITH(NOLOCK)';
         $sql .= ' ON M_管理区分3.企業CD = M_社員.企業CD';
         $sql .= ' AND M_管理区分3.管理区分CD = M_社員.管理区分3';
+        $sql .= ' LEFT JOIN';
+        $sql .= ' (SELECT';
+        $sql .= '   WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
+        $sql .= '  ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD';
+        $sql .= '  ,WB_勤怠実績ﾃﾞｰﾀ更新F.年月日';
+        $sql .= '  ,COUNT(*) 他店舗応援数';
+        $sql .= '  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
+        $sql .= '  WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_3';
+        $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_3';
+        $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 1';
+        $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = :kigyoCode_3';
+        $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = :employeeCode_3';
+        $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi_3';
+        $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD <> WB_勤怠実績ﾃﾞｰﾀ更新F.応援先店舗CD';
+        $sql .= '  GROUP BY 企業CD, 社員CD, 年月日';
+        $sql .= ' ) AS 他店舗応援有無';
+        $sql .= ' ON 応援データ.企業CD = 他店舗応援有無.企業CD';
+        $sql .= ' AND 応援データ.社員CD = 他店舗応援有無.社員CD';
+        $sql .= ' AND 応援データ.年月日 = 他店舗応援有無.年月日';
         $sql .= ' WHERE 勤怠データ.作成日時 = :createDateTime_2';
         $sql .= ' AND 勤怠データ.AspitID = :aspitId_2';
         $sql .= ' AND 勤怠データ.応援ﾌﾗｸﾞ = 0';
@@ -3612,14 +3633,19 @@ SQL;
         $this->bindSelectedOuenTenpoSubQueryValue($stmt, 'prefix', $criteria['hidKigyoCode'], $criteria['hidSelectedTargetDate'], $criteria['hidSelectedEmployeeCode'], '1');
         $stmt->bindStrValue('createDateTime_1', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        $stmt->bindStrValue('createDateTime_3', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode_1', $criteria['hidKigyoCode']);
         $stmt->bindIntValue('kigyoCode_2', $criteria['hidKigyoCode']);
+        $stmt->bindIntValue('kigyoCode_3', $criteria['hidKigyoCode']);
         $stmt->bindIntValue('employeeCode_1', $criteria['hidSelectedEmployeeCode']);
         $stmt->bindIntValue('employeeCode_2', $criteria['hidSelectedEmployeeCode']);
+        $stmt->bindIntValue('employeeCode_3', $criteria['hidSelectedEmployeeCode']);
         $stmt->bindStrValue('nengappi_1', $criteria['hidSelectedTargetDate']);
         $stmt->bindStrValue('nengappi_2', $criteria['hidSelectedTargetDate']);
+        $stmt->bindStrValue('nengappi_3', $criteria['hidSelectedTargetDate']);
         $stmt->bindStrValue('workStartTime_1', $criteria['workStartTime_' . $criteria['hidSelectedIndex']]);
         $stmt->bindStrValue('workEndTime_1', $criteria['workEndTime_' . $criteria['hidSelectedIndex']]);
         if ($criteria['hidSelectedInputControl'] === '0') {

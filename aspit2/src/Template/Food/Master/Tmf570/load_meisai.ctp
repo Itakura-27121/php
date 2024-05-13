@@ -89,7 +89,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['販売チャネルCD']) ?>
                         </td>
                         <td class="packing-material-fee">
-                            <?= h($row['包材代']) ?>
+                            <?= number_format($row['包材代']) ?>
                         </td>
                         <td class="end-date">
                             <?= h($row['終了日']) ?>
@@ -104,10 +104,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['発注ﾘｰﾄﾞﾀｲﾑ']) ?>
                         </td>
                         <td class="baika">
-                            <?= h($row['売価']) ?>
+                            <?= number_format($row['売価']) ?>
                         </td>
                         <td class="genka">
-                            <?= h($row['原価']) ?>
+                            <?= number_format($row['原価']) ?>
                         </td>
                         <td class="genka-rate">
                             <?= h($row['原価率']) ?>
@@ -131,10 +131,10 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= h($row['新発注ﾘｰﾄﾞﾀｲﾑ']) ?>
                         </td>
                         <td class="baika-new">
-                            <?= h($row['新売価']) ?>
+                            <?= $row['新売価'] ? number_format($row['新売価']) : h($row['新売価']) ?>
                         </td>
                         <td class="genka-new">
-                            <?= h($row['新原価']) ?>
+                            <?= $row['新原価'] ? number_format($row['新原価']) : h($row['新原価']) ?>
                         </td>
                         <td class="genka-rate-new">
                             <?= h($row['新原価率']) ?>

@@ -96,7 +96,6 @@ class Tmf670Controller extends BaseAspitMasterController
         parent::initializeForIndexPage(13063, 0);
 
         //・変数初期化処理
-        $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
         $dao = new Tmf670Dao($this);
 
         //[M_勤怠基本]データ取得
@@ -112,6 +111,9 @@ class Tmf670Controller extends BaseAspitMasterController
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf670Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
             $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
+            if ($paidHolidayFlg) {
+                $this->subTitle = $dao->selectSubTitle($this->subTitle);
+            }
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf670Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);

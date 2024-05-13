@@ -147,6 +147,8 @@ SQL;
             case 'showUpdate':
             case 'showCopy':
             case 'cancelDelete':
+            case 'update':
+            case 'insert':
                 $menuData = $this->selectMenuMaster($requestData['tenpoCode'], $requestData['menuCode']);
                 break;
             default:
@@ -251,7 +253,6 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[販売チャネルCD] AS saleChannel
       ,[M_販売チャネル].[販売チャネル名称] AS saleChannelName
       ,メニュー.[包材代] AS packingMaterialFee
-      ,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ] AS menuGenkaDecimalFlg
   FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
   LEFT JOIN [M_店舗] WITH(NOLOCK)
          ON [M_店舗].[企業CD] = メニュー.[企業CD]
@@ -267,8 +268,6 @@ SELECT メニュー.[企業CD] AS kigyoCode
   LEFT JOIN [M_販売チャネル] WITH(NOLOCK)
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
         AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
-  LEFT JOIN [M_企業修正]
-         ON [M_企業修正].[企業CD] = メニュー.[企業CD]
  WHERE メニュー.[企業CD] = :kigyoCode
    AND メニュー.[店舗CD] = :tenpoCode
    AND メニュー.[ﾒﾆｭｰCD] = :menuCode
@@ -338,13 +337,14 @@ SQL;
      * 指定メニューの分類選択区分取得処理
      *
      * @param string $menuCode  メニューCD
+     * @param string $tenpoCode 店舗CD
      * @return string 分類選択区分（
      *                          Key区分 = 1 のレコードが存在せず、Key区分 = 2 のレコードが存在する場合：2
      *                          上記以外の場合：1
      *                          ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMenuBunruiSettingByMenuCode(string $menuCode): string
+    public function selectMenuBunruiSettingByMenuCode(string $menuCode, string $tenpoCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -352,12 +352,14 @@ SELECT TOP 1 *
   FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
  WHERE [企業CD]  = :kigyoCode_1
    AND [ﾒﾆｭｰCD]  = :menuCode_1
+   AND [KeyCD] = (SELECT [業態CD] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode_1)
    AND [Key区分] = 2
    AND NOT EXISTS
       (SELECT *
          FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
-        WHERE [企業CD]  = :kigyoCode_2
+        WHERE [企業CD]  = :kigyoCode_3
           AND [ﾒﾆｭｰCD]  = :menuCode_2
+          AND [KeyCD] = :tenpoCode_2
           AND [Key区分] = 1
       )
 SQL;
@@ -366,6 +368,9 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
         $stmt->bindStrValue('menuCode_1', $menuCode);
         $stmt->bindStrValue('menuCode_2', $menuCode);
 
@@ -1262,20 +1267,32 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_ﾒﾆｭｰ分類選択]
-      WHERE [企業CD]       = :kigyoCode
+      WHERE [企業CD]       = :kigyoCode_01
         AND [ﾒﾆｭｰ分類区分] = :menuBunruiKubun
         AND [ﾒﾆｭｰCD]       = :menuCode
         AND [Key区分]      = :keyKubun
         AND [KeyCD]        = :keyCode
 SQL;
 
+        if ($keyKubun === "2") {
+            //共通選択時、KeyCD＝業態CD
+            $search = ":keyCode";
+            $replace = '(SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)';
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_01', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('menuBunruiKubun', $menuBunruiKubun);
         $stmt->bindStrValue('menuCode', $menuCode);
         $stmt->bindIntValue('keyKubun', $keyKubun);
-        $stmt->bindIntValue('keyCode', $tenpoCode);
+        if ($keyKubun === "1") {
+            $stmt->bindIntValue('keyCode', $tenpoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        }
 
         $stmt->executeSql();
     }
@@ -1297,29 +1314,34 @@ DELETE FROM [M_ﾒﾆｭｰ分類選択]
         AND [ﾒﾆｭｰCD]       = :menuCode
         AND [Key区分]      = 2
         AND [KeyCD]        = (SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] = :tenpoCode)
-        AND NOT EXISTS
-         (SELECT * FROM [M_ﾒﾆｭｰ]
-         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [M_ﾒﾆｭｰ].[企業CD]
-           AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [M_ﾒﾆｭｰ].[業態CD]
-           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ].[ﾒﾆｭｰCD]
-         )
-        AND NOT EXISTS
-         (SELECT * FROM [M_店舗ﾒﾆｭｰ]
-         INNER JOIN [M_店舗]
-            ON [M_店舗].[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]
-           AND [M_店舗].[店舗CD] = [M_店舗ﾒﾆｭｰ].[店舗CD]
-         WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [M_店舗ﾒﾆｭｰ].[企業CD]
-           AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [M_店舗].[業態CD]
-           AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD]
-           AND NOT EXISTS
-               (SELECT * FROM [M_ﾒﾆｭｰ分類選択] AS TMP
-                 WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
-                   AND TMP.[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分]
-                   AND TMP.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
-                   AND TMP.[Key区分] = 1
-                   AND TMP.[KeyCD] = [M_店舗ﾒﾆｭｰ].[店舗CD]
-               )
-         )
+        AND (SELECT COUNT(*)
+                FROM [M_ﾒﾆｭｰ]
+                WHERE [M_ﾒﾆｭｰ].企業CD = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                 AND [M_ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+                 AND [M_ﾒﾆｭｰ].ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+            ) = (SELECT COUNT(DISTINCT TMP.[KeyCD])
+                    FROM [M_ﾒﾆｭｰ分類選択] AS TMP
+                    WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                     AND TMP.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                     AND TMP.[KeyCD] = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+                     AND TMP.[Key区分] = 0
+                )
+            AND (SELECT COUNT(*)
+                FROM [M_店舗ﾒﾆｭｰ]
+                WHERE [M_店舗ﾒﾆｭｰ].企業CD = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                 AND [M_店舗ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+                 AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                 ) = (SELECT COUNT(DISTINCT TMP.[KeyCD])
+                        FROM [M_ﾒﾆｭｰ分類選択] AS TMP
+                        INNER JOIN [M_店舗ﾒﾆｭｰ]
+                            ON [M_店舗ﾒﾆｭｰ].企業CD = TMP.企業CD
+                            AND [M_店舗ﾒﾆｭｰ].ﾒﾆｭｰCD = TMP.ﾒﾆｭｰCD
+                            AND [M_店舗ﾒﾆｭｰ].店舗CD = TMP.KeyCD
+                            AND [M_店舗ﾒﾆｭｰ].業態CD = [M_ﾒﾆｭｰ分類選択].[KeyCD]
+                        WHERE TMP.[企業CD] = [M_ﾒﾆｭｰ分類選択].[企業CD]
+                         AND TMP.[ﾒﾆｭｰCD] = [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD]
+                         AND TMP.[Key区分] = 1
+                    )
 SQL;
 
         //プリペアドステートメント

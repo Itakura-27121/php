@@ -22,6 +22,7 @@
 /*global URL_UPDATE_JOMON_PASSWORD: false */
 /*global URL_GET_SEARCH_EMPLOYEE: false */
 /*global URL_GET_TIMESTAMP: false */
+/*global URL_GET_COUNT_DETAIL: false */
 /*global URL_GET_PERSON_IMAGE: false */
 /*global URL_DELETE_PERSON: false */
 /*global URL_CREATE_PERSON: false */
@@ -84,6 +85,7 @@
  * @version Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
  * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  * @version Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
+ * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 
 //編集フラグ
@@ -121,6 +123,9 @@ var timeRecorderMessageList = [];
 
 // 顔認証有効期限タイムスタンプ
 var faceLimitTimeStamp = 0;
+
+// 作業店舗カウント打刻数非表示フラグ
+let isHiddenWorkBrcCount = true;
 
 //----- 共通定義の上書き
 /**
@@ -357,6 +362,7 @@ function afOnloadOnce() { // jshint ignore:line
             asOpenView03Layer(aspit.getFormData($("#formTimeRecorder"), null, null));
             return;
         }
+
         // 打刻情報のセット
         asOverwriteDakokuInfo($(this));
     });
@@ -621,6 +627,18 @@ function afOnloadOnce() { // jshint ignore:line
                 alert(message);
                 aspit.closeLoadingWait();
             });
+    });
+
+    /*--------------------
+     * カウント詳細ボタンイベント割り当て
+     */
+    $(document).on("click", "#dakokuButtonCountDetail", function () {
+        $("#dakokuButtonCountDetail").prop("disabled", true);
+
+        // カウント詳細をアラートで表示
+        asAlertCountDetail(aspit.getFormData($("#formTimeRecorder"))).always(() => {
+            $("#dakokuButtonCountDetail").prop("disabled", false);
+        });
     });
 
     /*--------------------
@@ -1066,6 +1084,9 @@ function asGetTimeRecorderData(vData) {
             // タイムレコーダー情報の反映
             rewriteTimeRecorderData(jsonData);
 
+            // カウント詳細ボタン表示処理
+            asToggleCountDetailButton(jsonData["existsCount"]);
+
             //サーバー時間再セット
             setServerTime(jsonData);
         }
@@ -1074,6 +1095,9 @@ function asGetTimeRecorderData(vData) {
             alert(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
+            // 作業店舗カウント打刻数非表示フラグを立てる
+            isHiddenWorkBrcCount = true;
+
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1260,6 +1284,128 @@ function asExecKeyboardEvent($obj) {
     }
 }
 
+/**
+ * カウント詳細ボタン表示切替処理<br>
+ *
+ * @param vToShow 表示する場合、true
+ */
+function asToggleCountDetailButton(vToShow) {
+    let $commitButton = $("#dakokuCommitButton");
+    let $countDetailButton = $("#countDetailButton");
+
+    if (vToShow) {
+        // カウント詳細ボタンが非表示の場合、表示処理を行う
+        if ($countDetailButton.is(":hidden")) {
+            // 確定ボタンの高さを低くする
+            $commitButton.removeClass("c-button--size_6");
+            $commitButton.addClass("c-button--size_7");
+
+            $countDetailButton.show();
+        }
+    } else {
+        // カウント詳細ボタンが表示されている場合、非表示処理を行う
+        if ($countDetailButton.is(":visible")) {
+            // 確定ボタンの高さをもとに戻す
+            $commitButton.removeClass("c-button--size_7");
+            $commitButton.addClass("c-button--size_6");
+
+            $countDetailButton.hide();
+        }
+    }
+}
+
+/**
+ * カウント情報をダイアログで表示<br>
+ * 対象日に打刻を行った全てのカウントを店舗ごとに表示する<br>
+ * カウント回数が "0回" の情報は表示しない<br>
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asAlertCountDetail(vData) {
+    let xTempObj = {"name": "exceptWorkBrc", "value": "0"};
+    vData.push(xTempObj);
+    let dfd = $.Deferred();
+    aspit.ajaxJSON({
+        name: "asAlertCountDetail"
+        , url: URL_GET_COUNT_DETAIL
+        , data: vData
+        , success: function (jsonData) {
+            let xCountData = jsonData["countData"];
+            // カウント情報が存在する場合に処理を行う
+            if (xCountData.length > 0) {
+                let xCountDetail = "";
+
+                // カウントを行った店舗ごとに処理を行う
+                xCountData.forEach(vCount => {
+                    xCountDetail += `【${vCount["tenpoName"]}】\n`; // "【店舗名】"
+
+                    // カウントが "0回" 以外のデータを抽出する
+                    for (let xIndex = 1; xIndex <= 3; ++xIndex) {
+                        if (vCount[`count_${xIndex}`] > 0) {
+                            xCountDetail += `　『${vCount[`nameOfCount_${xIndex}`]}』　${vCount[`count_${xIndex}`]}回\n`; // "　『カウント名』　?回"
+                        }
+                    }
+                });
+                alert(xCountDetail);
+                dfd.resolve();
+            }
+        }
+        , error: () => dfd.reject()
+    });
+    return dfd.promise();
+}
+
+/**
+ * カウント情報を確認ダイアログで表示<br>
+ * 対象日に打刻を行った作業店舗以外のカウントを店舗ごとに表示する<br>
+ * カウント回数が "0回" の情報は表示しない<br>
+ *
+ * 確認ダイアログで「はい」選択時、呼び出し元にtrueを返し、後続処理の続行を促す<br>
+ * 確認ダイアログで「いいえ」選択時、呼び出し元にfalseを返し、処理中断を促す<br>
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asConfirmCountDetail(vData) {
+    let xTempObj = {"name": "exceptWorkBrc", "value": "1"};
+    vData.push(xTempObj);
+    let xCountData = [];
+    let dfd = $.Deferred();
+    aspit.ajaxJSON({
+        name: "asConfirmCountDetail"
+        , url: URL_GET_COUNT_DETAIL
+        , data: vData
+        , async: false
+        , success: function (jsonData) {
+            xCountData = jsonData["countData"];
+
+            // カウント情報が存在する場合に処理を行う
+            if (xCountData.length > 0) {
+                let xCountDetail = "以下の店舗で既にカウント打刻がされています。\nこのままカウント打刻を行ってよろしいですか？\n";
+
+                // カウントを行った店舗ごとに処理を行う
+                xCountData.forEach(vCount => {
+                    xCountDetail += `【${vCount["tenpoName"]}】\n`; // "【店舗名】"
+
+                    // カウントが "0回" 以外のデータを抽出する
+                    for (let xIndex = 1; xIndex <= 3; ++xIndex) {
+                        if (vCount[`count_${xIndex}`] > 0) {
+                            xCountDetail += `　『${vCount[`nameOfCount_${xIndex}`]}』　${vCount[`count_${xIndex}`]}回\n`; // "　『カウント名』　?回"
+                        }
+                    }
+                });
+                if (confirm(xCountDetail)) {
+                    dfd.resolve(true);
+                } else {
+                    dfd.resolve(false);
+                }
+            } else {
+                dfd.resolve(true);
+            }
+        }
+        , error: () => dfd.reject()
+    });
+    return dfd.promise();
+}
 
 //----- 打刻処理関数
 
@@ -1277,8 +1423,6 @@ function asOverwriteDakokuInfo($obj) {
     var dakokuKubun = $obj.data("dakoku").toString();
     // 押された数
     var count = 0;
-    // 押された数（既存と合算した数）
-    var countSum = 0;
     // 打刻時刻更新ﾌﾗｸﾞ
     var updateDakokuTime = true;
     // 更新対象の打刻区分
@@ -1381,53 +1525,26 @@ function asOverwriteDakokuInfo($obj) {
     var minuteEndTime = "";
     var $hidChangeBushoCode = $("#hidChangeBushoCode");
     var selectedBushoCode = $hidChangeBushoCode.val();
-    var $hidAlreadyCount1 = $("#hidAlreadyCount1");
-    var $hidAlreadyCount2 = $("#hidAlreadyCount2");
-    var $hidAlreadyCount3 = $("#hidAlreadyCount3");
-    var $hidCount1 = $("#hidCount1");
-    var $hidCount2 = $("#hidCount2");
-    var $hidCount3 = $("#hidCount3");
     var $bushoMoveNameLabel = $("#bushoMoveNameLabel");
     var $bushoMoveTimeLabel = $("#bushoMoveTimeLabel");
     switch (dakokuKubun) {
         case DAKOKU_KUBUN_COUNT1:
-            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
-                break;
-            }
-            count = $hidCount1.val() - 0 + 1;
-            countSum = count + ($hidAlreadyCount1.val() - 0);
-            if (countSum > 99) {
-                alert("カウントの最大値は99です");
-                return;
-            }
-            $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
-            $hidCount1.val(count);
-            break;
         case DAKOKU_KUBUN_COUNT2:
-            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
-                break;
-            }
-            count = $hidCount2.val() - 0 + 1;
-            countSum = count + ($hidAlreadyCount2.val() - 0);
-            if (countSum > 99) {
-                alert("カウントの最大値は99です");
-                return;
-            }
-            $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
-            $hidCount2.val(count);
-            break;
         case DAKOKU_KUBUN_COUNT3:
-            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
-                break;
+            // 作業店舗外カウント打刻数表示
+            if (isHiddenWorkBrcCount) {
+                asConfirmCountDetail(
+                    aspit.getFormData($("#formTimeRecorder"))
+                ).done(vPressedOk => {
+                    if (vPressedOk) {
+                        // 作業店舗カウント打刻数非表示フラグを折り、カウント処理を続行
+                        isHiddenWorkBrcCount = false;
+                        dakokuCount($obj, dakokuKubun);
+                    }
+                });
+            } else {
+                dakokuCount($obj, dakokuKubun);
             }
-            count = $hidCount3.val() - 0 + 1;
-            countSum = count + ($hidAlreadyCount3.val() - 0);
-            if (countSum > 99) {
-                alert("カウントの最大値は99です");
-                return;
-            }
-            $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
-            $hidCount3.val(count);
             break;
         case DAKOKU_KUBUN_BUSHO:
             $bushoMoveNameLabel.text($obj.text());
@@ -1541,6 +1658,48 @@ function asOverwriteDakokuInfo($obj) {
 }
 
 /**
+ * カウント打刻処理
+ *
+ * @param $obj 押下ボタンオブジェクト
+ * @param dakokuKubun 打刻区分
+ */
+function dakokuCount($obj, dakokuKubun) {
+    if (dakokuKubun === DAKOKU_KUBUN_BUSHO) {
+        return false;
+    }
+
+    // 表示用項目セット
+    let $hidAlreadyCount;
+    let $hidCount;
+
+    switch (dakokuKubun) {
+        case DAKOKU_KUBUN_COUNT1:
+            $hidAlreadyCount = $("#hidAlreadyCount1");
+            $hidCount = $("#hidCount1");
+            break;
+        case DAKOKU_KUBUN_COUNT2:
+            $hidAlreadyCount = $("#hidAlreadyCount2");
+            $hidCount = $("#hidCount2");
+            break;
+        case DAKOKU_KUBUN_COUNT3:
+            $hidAlreadyCount = $("#hidAlreadyCount3");
+            $hidCount = $("#hidCount3");
+            break;
+    }
+
+    // 押された数
+    let count = $hidCount.val() - 0 + 1;
+    // 押された数（既存と合算した数）
+    let countSum = count + ($hidAlreadyCount.val() - 0);
+    if (countSum > 99) {
+        alert("カウントの最大値は99です");
+        return;
+    }
+    $obj.find(".dakoku-result-label").text(($obj.find(".dakoku-result-label").text() - 0) + 1);
+    $hidCount.val(count);
+}
+
+/**
  * 表示時刻/部署のリセット
  *
  * @param dakokuKubun 打刻区分
@@ -1622,6 +1781,8 @@ function asExecuteDakoku() {
             asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
             break;
     }
+    // カウント詳細ボタンを非表示する
+    asToggleCountDetailButton(false);
 }
 
 /**
@@ -2685,7 +2846,7 @@ function asUpdateGps(vData) {
             $inputAllowAreaRange.focus();
             return false;
         }
-    
+
         if ($("#hidView05GpsLatitude").val() === "" || $("#hidView05GpsLongitude").val() === "") {
             alert("現在地の取得ができませんでした。");
             return false;

@@ -275,20 +275,3 @@
      */
     Aspit.prototype.eqDeviceType = function (vDeviceType) {
 
-#### aspit.existScrollVertical()
-
-    /**
-     * 縦スクロールの存在判定処理。
-     *
-     * @returns {boolean} 縦スクロールが存在する場合true
-     */
-    Aspit.prototype.existScrollVertical = function () {
-
-#### aspit.existScrollHorizontal()
-
-    /**
-     * 横スクロールの存在判定処理。
-     *
-     * @returns {boolean} 横スクロールが存在する場合true
-     */
-    Aspit.prototype.existScrollHorizontal = function () {

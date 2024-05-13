@@ -1369,25 +1369,23 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 </td>
             <?php endif; ?>
         </tr>
-        <?php if ($shiiresakiMaster['FDB使用区分'] === "1"): ?>
-            <tr>
-                <?php //「JANコード」：テキストボックス ?>
-                <td class="criteria-cell-label">
-                    <label>JANコード</label>
+        <tr>
+            <?php //「JANコード」：テキストボックス ?>
+            <td class="criteria-cell-label">
+                <label>JANコード</label>
+            </td>
+            <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('JANCode')); ?>">
+                <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode', ['value' => $shokuzai->getValue('JANCode')], 'data-validate' => 'JANCode']); ?>
+                <span class="form-input-validation">（半角数字13文字以内）</span>
+            </td>
+            <?php if ($shokuzai->isUpdateMode()): ?>
+                <td class="cell-criteria-field shokuzai-cell-default">
+                    <?php // JANコード（企業） ?>
+                    <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
+                    <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
                 </td>
-                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('JANCode')); ?>">
-                    <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode', ['value' => $shokuzai->getValue('JANCode')], 'data-validate' => 'JANCode']); ?>
-                    <span class="form-input-validation">（半角数字13文字以内）</span>
-                </td>
-                <?php if ($shokuzai->isUpdateMode()): ?>
-                    <td class="cell-criteria-field shokuzai-cell-default">
-                        <?php // JANコード（企業） ?>
-                        <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
-                        <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
-                    </td>
-                <?php endif; ?>
-            </tr>
-        <?php endif; ?>
+            <?php endif; ?>
+        </tr>
 
         <tr>
             <?php //「定貫／不定貫」：ラジオボタン ?>

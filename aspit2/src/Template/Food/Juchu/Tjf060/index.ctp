@@ -49,6 +49,7 @@ use App\View\AspitFoodView;
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
+ * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  */
 
 //タイトルの変更
@@ -1313,3 +1314,6 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 
 <?php /* 消費税計算用JSの追加 */ ?>
 <?php $this->addModuleJsList('Juchu', 'Calculator'); ?>
+
+<!-- 外部サービスの利用 -->
+<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>

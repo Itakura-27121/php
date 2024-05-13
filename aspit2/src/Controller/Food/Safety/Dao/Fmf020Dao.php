@@ -455,13 +455,13 @@ SQL;
     //region 設定情報の取得
 
     /**
-     * レシピマスタ遷移用業者食材CDの取得処理。
+     * レシピマスタ遷移用の企業食材CDの取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return string 業者食材CD（カンマ区切り）
+     * @return string 企業食材CD（カンマ区切り）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShiiresakiShokuzaiCodeAsRecipe(array $requestData): string
+    public function selectShokuzaiCodeAsRecipe(array $requestData): string
     {
         $aspitSession = $this->getAspitSession();
 
@@ -470,23 +470,27 @@ SQL;
             return '';
         }
 
-        //・[M_FDB商品関連_企業]から業者食材CDを取得
+        //・M_FDB商品関連_企業 に紐づく 企業食材CD を取得
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT [業者食材CD]
+SELECT DISTINCT [M_業者企業食材].[企業食材CD]
  FROM [M_FDB商品関連_企業] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[業者CD] = [M_FDB商品関連_企業].[業者CD]
+ AND [M_業者企業食材].[企業CD] = [M_FDB商品関連_企業].[企業CD]
+ AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連_企業].[業者食材CD]
+ WHERE [M_FDB商品関連_企業].[企業CD] = :workComCode
+ AND [M_FDB商品関連_企業].[メーカーコード] = :makerCode
+ AND [M_FDB商品関連_企業].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品関連_企業].[共通商品コード] = :commonShohinCode
+ AND ISNULL([M_業者企業食材].[企業食材CD], '') > ''
 SQL;
         if ($requestData['kigyoCode'] > '0') {
             //・企業登録商品の存在チェック
             $sql .= <<<PARTS
  AND [TBLFLG] = 1
  AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
+  SELECT * FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
   WHERE [企業CD] = [M_FDB商品関連_企業].[企業CD]
   AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
@@ -498,8 +502,7 @@ PARTS;
             $sql .= <<<PARTS
  AND [TBLFLG] = 0
  AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
+  SELECT * FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
   WHERE [業者CD] = CASE WHEN [M_FDB商品関連_企業].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode END
   AND [メーカーコード] = [M_FDB商品関連_企業].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連_企業].[メーカープライベートコード]
@@ -528,30 +531,32 @@ PARTS;
             return '';
         }
 
-        //・[M_FDB商品関連]から業者食材CDを取得
+        //・M_FDB商品関連 に紐づく 企業食材CD を取得
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT [M_FDB商品関連].[業者食材CD]
+SELECT DISTINCT [M_業者企業食材].[企業食材CD]
  FROM [M_FDB商品関連] WITH(NOLOCK)
  INNER JOIN (
-  SELECT TOP 1
-   [業者CD]
-  ,[企業CD]
-  ,[業者食材CD]
-  FROM [M_FDB商品関連] WITH(NOLOCK)
-  WHERE [企業CD] IN (0, :workComCode)
-  AND [メーカーコード] = :makerCode
-  AND [メーカープライベートコード] = :makerPrivateCode
-  AND [共通商品コード] = :commonShohinCode
-  ORDER BY [企業CD] DESC
+  SELECT [業者CD], MAX([企業CD]) AS 企業CD, [業者食材CD]
+  FROM [M_FDB商品関連] WITH (NOLOCK)
+  WHERE [企業CD] IN (0, :workComCode_01)
+  GROUP BY [業者CD], [業者食材CD]
  ) AS [SUB]
- ON [SUB].[業者CD] = [M_FDB商品関連].[業者CD]
- AND [SUB].[企業CD] = [M_FDB商品関連].[企業CD]
- AND [SUB].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+ ON SUB.[業者CD] = [M_FDB商品関連].[業者CD]
+ AND SUB.[企業CD] = [M_FDB商品関連].[企業CD]
+ AND SUB.[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+ INNER JOIN [M_業者企業食材] WITH(NOLOCK)
+ ON [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
+ AND [M_業者企業食材].[企業CD] = :workComCode_02
+ AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+ WHERE [M_FDB商品関連].[メーカーコード] = :makerCode
+ AND [M_FDB商品関連].[メーカープライベートコード] = :makerPrivateCode
+ AND [M_FDB商品関連].[共通商品コード] = :commonShohinCode
+ AND [M_FDB商品関連].[FDBFLG] = CASE WHEN :gyoshaCode_01 = 0 THEN 1 ELSE 0 END
+ AND ISNULL([M_業者企業食材].[企業食材CD], '') > ''
  AND EXISTS (
-  SELECT *
-  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
-  WHERE [業者CD] = CASE WHEN [M_FDB商品関連].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode END
+  SELECT * FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
+  WHERE [業者CD] = CASE WHEN [M_FDB商品関連].[FDBFLG] = 1 THEN 0 ELSE :gyoshaCode_02 END
   AND [メーカーコード] = [M_FDB商品関連].[メーカーコード]
   AND [メーカープライベートコード] = [M_FDB商品関連].[メーカープライベートコード]
   AND [共通商品コード] = [M_FDB商品関連].[共通商品コード]
@@ -559,11 +564,13 @@ SELECT DISTINCT [M_FDB商品関連].[業者食材CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workComCode_01', $aspitSession->workComCode());
+        $stmt->bindIntValue('workComCode_02', $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('gyoshaCode_01', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('gyoshaCode_02', $requestData['gyoshaCode']);
         //１項目の全行取得
         $data = $stmt->selectFirstCol();
         if ($this->notEmpty($data)) {
@@ -996,10 +1003,11 @@ PARTS;
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $exclude       除外する項目連番
+     * @param bool   $isShow        true:[表示区分]=1のレコードのみ
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbColumnListAsTableName(string $masterKeyCode, array $exclude): array
+    private function selectFdbColumnListAsTableName(string $masterKeyCode, array $exclude, bool $isShow = false): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1015,6 +1023,9 @@ SQL;
         if ($this->notEmpty($exclude)) {
             $keys = implode(',', $exclude);
             $sql .= " AND [項目連番] NOT IN ($keys) ";
+        }
+        if ($isShow) {
+            $sql .= " AND [表示区分] = 1 ";
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2100,6 +2111,7 @@ SQL;
             case 'M_FDB商品情報_商品基本他':
                 $columns = array_merge($columns, [
                     '[確認ﾕｰｻﾞID]',
+                    '[登録・更新・削除区分]',
                 ]);
                 //-- 承認前 → 通常 の場合、特定の項目追加
                 if (!$isHistory && $fromTableType === self::FDB_TABLE_TYPE_SHONIN && $toTableType === self::FDB_TABLE_TYPE_MAIN) {
@@ -2118,7 +2130,16 @@ SQL;
                     ]);
                 }
                 break;
+            case 'M_FDBITF情報':
+            case 'M_FDB内訳情報':
+                $columns = array_merge($columns, [
+                    '[登録・更新・削除区分]',
+                ]);
+                break;
             case 'M_FDB画像情報':
+                $columns = array_merge($columns, [
+                    '[登録・更新・削除区分]',
+                ]);
                 if (!$isHistory) {
                     $columns = array_merge($columns, [
                         '[画像ファイル]',
@@ -2826,8 +2847,8 @@ PARTS;
                 $sql = str_replace($search, $replace, $sql);
                 break;
             default:
-                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
-                    //メーカー判定時、[M_ユーザ]で絞り込み
+                if ($makerInfo['関連ﾕｰｻﾞID'] > '') {
+                    //関連ﾕｰｻﾞIDが指定されている時、[M_ユーザ]で絞り込み
                     $search = <<<PARTS
   AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
 PARTS;
@@ -2859,7 +2880,7 @@ PARTS;
                 $stmt->bindIntValue('approvedRequestId', $criteria['approvedRequestId']);
                 break;
             default:
-                if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
+                if ($makerInfo['関連ﾕｰｻﾞID'] > '') {
                     $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID']);
                     $stmt->bindIntValue('workUserType', UserType::MAKER);
                 } else {
@@ -3290,7 +3311,7 @@ INSERT INTO [WM_FDBASPIT使用期間] (
 ,:makerCode
 ,''
 ,''
-,'0000/00/00'
+,CONVERT(VARCHAR, GETDATE(), 111)
 ,'9999/99/99'
 ,:userId
 ,:updateDateTime
@@ -3840,7 +3861,7 @@ SQL;
                 $exclude = [2, 3, 4];
                 break;
         }
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, $exclude);
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, $exclude, true);
         $tableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
@@ -4244,8 +4265,10 @@ SQL;
      * FDB情報ワークの後続レコード更新処理。
      *
      * 必ず更新する項目
-     * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付, 確認ﾕｰｻﾞID, 最新確認日付
-     * - [WM_FDBITF情報]: 新規登録日付, 最新変更日付
+     * - [WM_FDB商品情報_商品基本他]: 新規登録日付, 最新変更日付, 確認ﾕｰｻﾞID, 最新確認日付, 登録・更新・削除区分
+     * - [WM_FDBITF情報]: 新規登録日付, 最新変更日付, 登録・更新・削除区分
+     * - [WM_FDB内訳情報]: 登録・更新・削除区分
+     * - [WM_FDB画像情報]: 登録・更新・削除区分
      *
      * 差異有りの場合に更新する項目
      * - [WM_FDB商品情報_価格他]: 納価・条件情報の更新日
@@ -4287,6 +4310,7 @@ UPDATE [WM_FDB商品情報_商品基本他] SET
 ,[新規登録日付] = :updateDate_2
 ,[確認ﾕｰｻﾞID] = :userId
 ,[最新確認日付] = :updateDate_3
+,[登録・更新・削除区分] = :dataKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -4302,6 +4326,7 @@ SQL;
         }
         $stmt->bindStrValue('userId', $userId);
         $stmt->bindStrValue('updateDate_3', $updateDate);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -4328,6 +4353,7 @@ UPDATE [WM_FDBITF情報] SET
     AND [共通商品コード] = [WM_FDBITF情報].[共通商品コード]
     AND [ITFコード] = [WM_FDBITF情報].[ITFコード]
  ) THEN :updateDate_2 ELSE [新規登録日付] END
+,[登録・更新・削除区分] = :dataKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -4339,6 +4365,39 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDate_1', $updateDate);
         $stmt->bindStrValue('updateDate_2', $updateDate);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB内訳情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB内訳情報] SET
+ [登録・更新・削除区分] = :dataKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB画像情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB画像情報] SET
+ [登録・更新・削除区分] = :dataKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dataKubun', $isUpdate ? '2' : '1');
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -6027,7 +6086,7 @@ SQL;
 
             //-- 比較用に利用するため取得項目追加
             $addList = $this->getColumnNameListNotInTable($tableName, $fromTableType, $mainTableType, false);
-            $mainSelectList = array_merge($mainSelectList, $addList);
+            $mainSelectList = array_unique(array_merge($mainSelectList, $addList));
 
             //比較用
             $diffColumnList = array_merge($tempSelectList, $addList);

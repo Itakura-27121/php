@@ -10,6 +10,7 @@ namespace App\Controller\Food\Kintai\Dao;
 use App\Common\Dao\Food\kintai\TimeRecorderDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Api\Dao\AizeDao;
@@ -23,6 +24,7 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @version  Rev 22.11.8 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version  Rev 24.4.2   V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262）L_タイムレコーダー打刻管理 キー違反対応 by 横尾
+ * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 class Tbf230Dao extends TimeRecorderDao
 {
@@ -40,20 +42,21 @@ class Tbf230Dao extends TimeRecorderDao
      * 打刻区分の取得
      * @return array 打刻区分配列
      */
-    public function getDakokuKubun()
+    public function getDakokuKubun(): array
     {
         return [
-            "in"           => DakokuKubun::IN
-            , "out"        => DakokuKubun::OUT
-            , "storeIn"    => DakokuKubun::STORE_IN
-            , "storeOut"   => DakokuKubun::STORE_OUT
-            , "restStart"  => DakokuKubun::REST_START
-            , "restEnd"    => DakokuKubun::REST_END
-            , "restMinute" => DakokuKubun::REST_MINUTE
-            , "count1"     => DakokuKubun::COUNT1
-            , "count2"     => DakokuKubun::COUNT2
-            , "count3"     => DakokuKubun::COUNT3
-            , "busho"      => DakokuKubun::BUSHO
+            "in"            => DakokuKubun::IN
+            , "out"         => DakokuKubun::OUT
+            , "storeIn"     => DakokuKubun::STORE_IN
+            , "storeOut"    => DakokuKubun::STORE_OUT
+            , "restStart"   => DakokuKubun::REST_START
+            , "restEnd"     => DakokuKubun::REST_END
+            , "restMinute"  => DakokuKubun::REST_MINUTE
+            , "count1"      => DakokuKubun::COUNT1
+            , "count2"      => DakokuKubun::COUNT2
+            , "count3"      => DakokuKubun::COUNT3
+            , "busho"       => DakokuKubun::BUSHO
+            , "countDetail" => DakokuKubun::COUNT_DETAIL
         ];
     }
 
@@ -492,32 +495,32 @@ SQL;
         // SQL構築
         $sql = <<<SQL
 SELECT
-	 TMP.[部署CD]
+     TMP.[部署CD]
 FROM (
-	SELECT
-		 [M_部署].[部署CD]
-		,[M_部署].[部署名称]
-		,[M_部署].[企業CD]
-		,[TMP_店舗別勤怠基本].[店舗CD]
-	FROM [M_部署] WITH(NOLOCK)
-	INNER JOIN [TMP_店舗別勤怠基本] WITH (NOLOCK)
-	ON
-		[TMP_店舗別勤怠基本].[企業CD] = [M_部署].企業CD
-	AND [TMP_店舗別勤怠基本].[店舗CD] = :tenpoCode
-	LEFT JOIN [M_店舗部署設定] WITH (NOLOCK)
-	ON
-		[M_店舗部署設定].[企業CD] = [M_部署].企業CD
-	AND [M_店舗部署設定].[店舗CD] = [TMP_店舗別勤怠基本].店舗CD
-	AND [M_店舗部署設定].[部署CD] = [M_部署].[部署CD]
-	WHERE
-		(ISNULL([TMP_店舗別勤怠基本].[部署管理単位],0) = 0 OR [M_店舗部署設定].[部署表示順] IS NOT NULL)
-	AND [M_部署].企業CD = :kigyoCode
+    SELECT
+         [M_部署].[部署CD]
+        ,[M_部署].[部署名称]
+        ,[M_部署].[企業CD]
+        ,[TMP_店舗別勤怠基本].[店舗CD]
+    FROM [M_部署] WITH(NOLOCK)
+    INNER JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+    ON
+        [TMP_店舗別勤怠基本].[企業CD] = [M_部署].企業CD
+    AND [TMP_店舗別勤怠基本].[店舗CD] = :tenpoCode
+    LEFT JOIN [M_店舗部署設定] WITH(NOLOCK)
+    ON
+        [M_店舗部署設定].[企業CD] = [M_部署].企業CD
+    AND [M_店舗部署設定].[店舗CD] = [TMP_店舗別勤怠基本].店舗CD
+    AND [M_店舗部署設定].[部署CD] = [M_部署].[部署CD]
+    WHERE
+        (ISNULL([TMP_店舗別勤怠基本].[部署管理単位],0) = 0 OR [M_店舗部署設定].[部署表示順] IS NOT NULL)
+    AND [M_部署].企業CD = :kigyoCode
     AND [M_部署].部署CD = :bushoCode
-	GROUP BY
-		 [M_部署].[部署CD]
-		,[M_部署].[部署名称]
-		,[M_部署].[企業CD]
-		,[TMP_店舗別勤怠基本].[店舗CD]
+    GROUP BY
+         [M_部署].[部署CD]
+        ,[M_部署].[部署名称]
+        ,[M_部署].[企業CD]
+        ,[TMP_店舗別勤怠基本].[店舗CD]
 ) AS TMP
 SQL;
 
@@ -574,9 +577,162 @@ SQL;
         }
     }
 
+    /**
+     * 実績打刻されているカウントを取得<br>
+     * 所属店舗および応援先店舗で打刻された全ての実績を店舗ごとに取得する<br>
+     * 全てのカウントが "0" の店舗のデータは取得しない<br>
+     *
+     * @param string $employeeCode  社員CD
+     * @param string $targetDate    取得する年月日
+     * @param string $exceptWorkBrc 作業店舗を除く場合は "1"（デフォルト："0"）
+     * @return array 取得したデータの配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCountDetail(string $employeeCode, string $targetDate, string $exceptWorkBrc = "0"): array
+    {
+        // SQL構築
+        $sql = <<<SQL
+ SELECT TOP 5
+  [店舗CD] AS tenpoCode
+ ,[店舗名称] AS tenpoName
+ ,[ｶｳﾝﾄ1名称] AS nameOfCount_1
+ ,[ｶｳﾝﾄ2名称] AS nameOfCount_2
+ ,[ｶｳﾝﾄ3名称] AS nameOfCount_3
+ ,SUM([ｶｳﾝﾄ1]) AS count_1
+ ,SUM([ｶｳﾝﾄ2]) AS count_2
+ ,SUM([ｶｳﾝﾄ3]) AS count_3
+   FROM
+ (
+ SELECT
+  [B_勤怠実績F].[企業CD]
+ ,[社員CD]
+ ,[年月日]
+ ,[B_勤怠実績F].[店舗CD]
+ ,[店舗名称]
+ ,[ｶｳﾝﾄ1名称]
+ ,[ｶｳﾝﾄ2名称]
+ ,[ｶｳﾝﾄ3名称]
+ ,[ｶｳﾝﾄ1]
+ ,[ｶｳﾝﾄ2]
+ ,[ｶｳﾝﾄ3]
+   FROM B_勤怠実績F WITH(NOLOCK)
+   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+          ON TMP_店舗別勤怠基本.企業CD = B_勤怠実績F.企業CD
+         AND TMP_店舗別勤怠基本.店舗CD = B_勤怠実績F.店舗CD
+   LEFT JOIN M_店舗 WITH(NOLOCK)
+          ON M_店舗.企業CD = B_勤怠実績F.企業CD
+         AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
+  UNION
+ SELECT
+  [B_応援実績F].[企業CD]
+ ,[社員CD]
+ ,[年月日]
+ ,[B_応援実績F].[店舗CD]
+ ,[店舗名称]
+ ,[ｶｳﾝﾄ1名称]
+ ,[ｶｳﾝﾄ2名称]
+ ,[ｶｳﾝﾄ3名称]
+ ,[ｶｳﾝﾄ1]
+ ,[ｶｳﾝﾄ2]
+ ,[ｶｳﾝﾄ3]
+   FROM B_応援実績F WITH(NOLOCK)
+   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+          ON TMP_店舗別勤怠基本.企業CD = B_応援実績F.企業CD
+         AND TMP_店舗別勤怠基本.店舗CD = B_応援実績F.店舗CD
+   LEFT JOIN M_店舗 WITH(NOLOCK)
+          ON M_店舗.企業CD = B_応援実績F.企業CD
+         AND M_店舗.店舗CD = B_応援実績F.店舗CD
+ ) AS カウント実績
+  WHERE カウント実績.企業CD = :kigyoCode
+    AND 店舗CD != :workBrcCode
+    AND 社員CD  = :employeeCode
+    AND 年月日  = :targetDate
+    AND (
+        ｶｳﾝﾄ1 > 0
+     OR ｶｳﾝﾄ2 > 0
+     OR ｶｳﾝﾄ3 > 0
+        )
+  GROUP BY 店舗CD
+          ,店舗名称
+          ,ｶｳﾝﾄ1名称
+          ,ｶｳﾝﾄ2名称
+          ,ｶｳﾝﾄ3名称
+  ORDER BY tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($exceptWorkBrc) {
+            $stmt->bindIntValue('workBrcCode', $this->getAspitSession()->workBrcCode());
+        } else {
+            $stmt->bindIntValue('workBrcCode', -1);
+        }
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 対象日のカウント打刻が存在するかチェックする<br>
+     * 作業店舗を除く所属店舗および応援先店舗でカウントが1件以上あるレコードの存在をチェックする<br>
+     *
+     * @param string $employeeCode 社員CD
+     * @param string $targetDate   取得する年月日
+     * @return bool データが存在する場合 true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsCountDetail(string $employeeCode, string $targetDate): bool
+    {
+        // SQL構築
+        $sql = <<<SQL
+ SELECT CASE WHEN EXISTS
+ (
+     SELECT * FROM [B_勤怠実績F] WITH(NOLOCK)
+      WHERE [企業CD]  = :kigyoCode_1
+        AND [社員CD]  = :employeeCode_1
+        AND [年月日]  = :targetDate_1
+        AND [店舗CD] != :workBrcCode_1
+        AND ([ｶｳﾝﾄ1] > 0 OR [ｶｳﾝﾄ2] > 0 OR [ｶｳﾝﾄ3] > 0)
+ ) OR EXISTS
+ (
+     SELECT * FROM [B_応援実績F] WITH(NOLOCK)
+      WHERE [企業CD]  = :kigyoCode_2
+        AND [社員CD]  = :employeeCode_2
+        AND [年月日]  = :targetDate_2
+        AND [店舗CD] != :workBrcCode_2
+        AND ([ｶｳﾝﾄ1] > 0 OR [ｶｳﾝﾄ2] > 0 OR [ｶｳﾝﾄ3] > 0)
+ )
+ THEN 1 ELSE 0 END AS 存在チェック
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('employeeCode_1', $employeeCode);
+        $stmt->bindIntValue('employeeCode_2', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindIntValue('workBrcCode_1', $this->getAspitSession()->workBrcCode());
+        $stmt->bindIntValue('workBrcCode_2', $this->getAspitSession()->workBrcCode());
+
+        //SQL実行
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData() == 1;
+        } catch (AspitNoRecordException $e) {
+            //発生しない
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
 #endregion
 
-    //region 顔認証関連
+//region 顔認証関連
     /**
      * 従業員情報の取得処理
      *
@@ -632,7 +788,7 @@ SQL;
         $apiData = $dao->selectAizeApiData($kigyoCode);
         return (int)$apiData['最大パターン登録数'];
     }
-    //endregion
+//endregion
 
 
 #region 確定処理

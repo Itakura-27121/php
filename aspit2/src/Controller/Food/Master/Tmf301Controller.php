@@ -204,13 +204,12 @@ class Tmf301Controller extends BaseAspitMasterController
                     $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
                     $resultCode = CODE_NO_RECORD;
                 }
-            } else {
-                try {
-                    $menuData['menuGenkaDecimalFlg'] = $dao->selectGenkaDecimalFlg();
-                } catch (AspitNoRecordException $e) {
-                    $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
-                    $resultCode = CODE_NO_RECORD;
-                }
+            }
+            try {
+                $menuData['menuGenkaDecimalFlg'] = $dao->selectGenkaDecimalFlg();
+            } catch (AspitNoRecordException $e) {
+                $this->logger->error('Tmf301Controller->loadEditable：レコードが存在しないエラー', $e);
+                $resultCode = CODE_NO_RECORD;
             }
             if ($resultCode < 0) {
                 // メニュー分類1、メニュー分類2の取得
@@ -313,12 +312,15 @@ class Tmf301Controller extends BaseAspitMasterController
                 case 'showRefer':
                 case 'cancelDelete':
                 case 'confirmUpdate':
+                case 'update':
+                case 'insert':
+                case 'confirmData':
                     if ($dao->selectExistMenuMaster($gyotaiCode, $menuCode)) {
                         //参照時・更新時・削除時なのでM_メニューにレコードがあればＯＫなければＮＧ
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
                     } else {
-                        if ($requestData['nextMode'] === 'showRefer') {
+                        if (in_array($requestData['mode'], ['showRefer', 'update', 'insert', 'confirmData'])) {
                             $resultCode = CODE_NO_RECORD;
                             $resultMessage = $this->getMessage(CODE_NO_RECORD);
                         } else {
@@ -348,10 +350,6 @@ class Tmf301Controller extends BaseAspitMasterController
                         $resultCode = CODE_SUCCESSFUL;
                         $resultMessage = '';
                     }
-                    break;
-                case "confirmData":
-                    $resultCode = CODE_SUCCESSFUL;
-                    $resultMessage = '';
                     break;
                 default:
                     //想定しない処理モードの場合
@@ -387,15 +385,8 @@ class Tmf301Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf301Dao($this);
 
-        //完了画面表示用
-        $gyotaiName = $requestData['gyotaiName'];
-        $menuCode = $requestData['menuCode'];
-        $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuBunruiName_1 = $requestData['menuBunruiName_1'] ?: "選択なし";
-        $menuBunruiName_2 = $requestData['menuBunruiName_2'] ?: "選択なし";
-        $saleChannelName = $requestData['saleChannelName'] ?: "選択なし";
-
         //登録内容の確認画面表示用
+        $menuCode = $requestData['menuCode'];
         $gyotaiCode = $requestData['gyotaiCode'];
 
         //・更新処理
@@ -423,7 +414,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName', 'gyotaiCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'menuCode', 'gyotaiCode'));
     }
 
     /**
@@ -445,13 +436,6 @@ class Tmf301Controller extends BaseAspitMasterController
         ];
         $dao = new Tmf301Dao($this);
 
-        //完了画面表示用
-        $gyotaiName = $requestData['gyotaiName'];
-        $menuCode = $requestData['menuCode'];
-        $menuBunruiSettingName = $requestData['menuBunruiSettingName'];
-        $menuBunruiName_1 = $requestData['menuBunruiName_1'] ?: "選択なし";
-        $menuBunruiName_2 = $requestData['menuBunruiName_2'] ?: "選択なし";
-        $saleChannelName = $requestData['saleChannelName'] ?: "選択なし";
 
         //・削除処理
         try {
@@ -469,7 +453,7 @@ class Tmf301Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'gyotaiName', 'menuCode', 'menuBunruiSettingName', 'menuBunruiName_1', 'menuBunruiName_2', 'saleChannelName'));
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**

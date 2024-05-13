@@ -34,11 +34,11 @@ use App\Common\Utility\Food\NendoTrait;
  * @version  Rev 19.11.6  保守対応・ShainSettingのメンバ最小化に合わせてselectShainInfo()を最小化 by 吉村
  * @version  Rev 20.2.10  保守対応・No.97 静脈認証で従業員が出てこない（help-5210） by 吉村
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 24.4.8   V2A9-276 有休管理新機能の追加（s-1106） by 吉村
  */
 abstract class BaseKintaiDao extends BaseAspitFoodDao
 {
-    /** 定数宣言  */
-
+    //region 定数
     /** 勤務区分 欠勤 */
     public const WORK_KUBUN_ABSENCE = '5';
 
@@ -72,9 +72,9 @@ abstract class BaseKintaiDao extends BaseAspitFoodDao
 
     /**  ﾀｲﾑﾚｺｰﾀﾞｰF */
     /**  処理ステータス　未処理*/
-    public Const TIME_RECORDER_SHORI_STATUS_NOT_FINISH = "0";
+    public const TIME_RECORDER_SHORI_STATUS_NOT_FINISH = "0";
     /**  処理ステータス　エラー*/
-    public Const TIME_RECORDER_SHORI_STATUS_ERROR = "1";
+    public const TIME_RECORDER_SHORI_STATUS_ERROR = "1";
 
     /** 従業員区分 社員 */
     public const EMPLOYEE_SHAIN = '0';
@@ -82,8 +82,9 @@ abstract class BaseKintaiDao extends BaseAspitFoodDao
     public const EMPLOYEE_PA = '1';
     /** 従業員区分 全員 */
     public const EMPLOYEE_ALL = '2';
+    //endregion
 
-    /** 変数宣言  */
+    //region 変数
     /** 祝祭日リスト  */
     private $publicHolidayCacheList = [];
     /** 祝祭日キャッシュフラグ True : キャッシュに保存したことがある  */
@@ -94,7 +95,9 @@ abstract class BaseKintaiDao extends BaseAspitFoodDao
 
     /** @var string 制限ログオンキー。（通常は空文字・制限ログオンなし） */
     protected $_restrictedLogonKey = '';
+    //endregion
 
+    //region コンストラクタ
     /**
      * コンストラクタ。
      *
@@ -104,6 +107,7 @@ abstract class BaseKintaiDao extends BaseAspitFoodDao
     {
         parent::__construct($info, ConnectionNo::KINTAI);
     }
+    //endregion
 
     /**
      * AspitIDの取得処理。
@@ -254,6 +258,8 @@ SQL;
         return in_array($targetDate, $publicHolidayList);
     }
 
+    //region M_社員
+
     /**
      * 社員情報取得。
      *
@@ -361,13 +367,14 @@ SQL;
         try {
             $TempTable = $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            Throw new AspitDatabaseException ($e->getMessage(), $e->getCode());
+            throw new AspitDatabaseException ($e->getMessage(), $e->getCode());
         }
 
         return new ShainSetting($TempTable);
 
 
     }
+    //endregion
 
     /**
      * 時間丸め処理
@@ -450,6 +457,8 @@ SQL;
         return (substr("00" . $hour, -2, 2)) . ":" . (substr("00" . $Minute, -2, 2));
     }
 
+    //region 所定時間　所定日数取得
+
     /**
      * 所定時間　所定日数取得関数
      *
@@ -467,8 +476,17 @@ SQL;
      * @return array 年月、月度、日数、従業員設定取得ﾌﾗｸﾞ、月所定時間、月所定日数
      * @throws AspitDatabaseException
      */
-    public function getFixedTimeFixedDayCountAdditionShainTenpoGyotaiKigyo(string $kigyoCode, string $shainCode, string $tenpoCodeOld, string $tenpoCodeNew, string $targetNenGetsudo, string $newTenpoStartYMD
-        , string $personalCostTotalStartDate, string $nendoFlag, string $shimeDay, string $getsudoFlag, bool $targetNendoFlag): array
+    public function getFixedTimeFixedDayCountAdditionShainTenpoGyotaiKigyo(string $kigyoCode,
+                                                                           string $shainCode,
+                                                                           string $tenpoCodeOld,
+                                                                           string $tenpoCodeNew,
+                                                                           string $targetNenGetsudo,
+                                                                           string $newTenpoStartYMD,
+                                                                           string $personalCostTotalStartDate,
+                                                                           string $nendoFlag,
+                                                                           string $shimeDay,
+                                                                           string $getsudoFlag,
+                                                                           bool   $targetNendoFlag): array
     {
         //新店舗開始日の月度を取得;
         if ($newTenpoStartYMD !== '9999/99/99' && $newTenpoStartYMD !== '') {
@@ -840,7 +858,7 @@ PARTS;
      */
     public function getNendoGetsudoByNendoForKintai(string $nendo, string $shimeMonth, string $nendoFlag): array
     {
-        if ($shimeMonth === '1') {
+        if ($shimeMonth == 1) {
             $shimeMonth = '12';
         } else {
             $shimeMonth = bcsub($shimeMonth, '1');
@@ -848,8 +866,9 @@ PARTS;
 
         return $this->getNendoGetsudoByNendo($nendo, $shimeMonth, $nendoFlag);
     }
+    //endregion
 
-# region シフトパターン
+    //region シフトパターン
 
     /**
      * [M_ｼﾌﾄﾊﾟﾀｰﾝ]リスト取得
@@ -863,7 +882,7 @@ PARTS;
      */
     public function getShiftPatternList(string $kigyoCode, string $displaySetting, string $selectTenpoCode = "0", string $selectNewTenpoCode = "0")
     {
-        If ($selectTenpoCode === "0") {
+        if ($selectTenpoCode === "0") {
             return [];
         }
         $sql = "";
@@ -925,7 +944,7 @@ PARTS;
         $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_1 ";
         $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = :tenpoCode_1 ";
         $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[業態CD] = 0";
-        If ($displaySetting === "1") {
+        if ($displaySetting === "1") {
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
         }
 
@@ -954,7 +973,7 @@ PARTS;
         $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_2 ";
         $sql .= " AND [M_店舗].[店舗CD] = :tenpoCode_2 ";
         $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = 0";
-        If ($displaySetting === "1") {
+        if ($displaySetting === "1") {
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
         }
 
@@ -980,7 +999,7 @@ PARTS;
         $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_3 ";
         $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = 0";
         $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[業態CD] = 0";
-        If ($displaySetting === "1") {
+        if ($displaySetting === "1") {
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
         }
         $sql .= ") AS ｼﾌﾄﾊﾟﾀｰﾝﾃﾞｰﾀ ";
@@ -988,7 +1007,7 @@ PARTS;
         $sql .= " WHERE 優先順位 = 1 ";
 
         // ■■新所属店舗設定■■
-        If ($selectNewTenpoCode !== "0") {
+        if ($selectNewTenpoCode !== "0") {
             $sql .= " UNION ALL";
             $sql .= " SELECT";
             $sql .= " 優先順位";
@@ -1047,7 +1066,7 @@ PARTS;
             $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_4 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = :tenpoCode_3 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[業態CD] = 0";
-            If ($displaySetting === "1") {
+            if ($displaySetting === "1") {
                 $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
             }
 
@@ -1076,7 +1095,7 @@ PARTS;
             $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_5 ";
             $sql .= " AND [M_店舗].[店舗CD] = :tenpoCode_4 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = 0";
-            If ($displaySetting === "1") {
+            if ($displaySetting === "1") {
                 $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
             }
 
@@ -1102,7 +1121,7 @@ PARTS;
             $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_6 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = 0";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[業態CD] = 0";
-            If ($displaySetting === "1") {
+            if ($displaySetting === "1") {
                 $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
             }
 
@@ -1162,7 +1181,7 @@ PARTS;
             $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_7 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = :tenpoCode_5 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[業態CD] = 0";
-            If ($displaySetting === "1") {
+            if ($displaySetting === "1") {
                 $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
             }
 
@@ -1191,7 +1210,7 @@ PARTS;
             $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_8 ";
             $sql .= " AND [M_店舗].[店舗CD] = :tenpoCode_6 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = 0";
-            If ($displaySetting === "1") {
+            if ($displaySetting === "1") {
                 $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
             }
 
@@ -1217,7 +1236,7 @@ PARTS;
             $sql .= " WHERE [M_ｼﾌﾄﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode_9 ";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[店舗CD] = 0";
             $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[業態CD] = 0";
-            If ($displaySetting === "1") {
+            if ($displaySetting === "1") {
                 $sql .= " AND [M_ｼﾌﾄﾊﾟﾀｰﾝ].[表示制御区分] = 0";
             }
             $sql .= ") AS ｼﾌﾄﾊﾟﾀｰﾝﾃﾞｰﾀ ";
@@ -1240,7 +1259,7 @@ PARTS;
         $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
         $stmt->bindIntValue('tenpoCode_1', $selectTenpoCode);
         $stmt->bindIntValue('tenpoCode_2', $selectTenpoCode);
-        If ($selectNewTenpoCode !== "0") {
+        if ($selectNewTenpoCode !== "0") {
             $stmt->bindIntValue('kigyoCode_4', $kigyoCode);
             $stmt->bindIntValue('kigyoCode_5', $kigyoCode);
             $stmt->bindIntValue('kigyoCode_6', $kigyoCode);
@@ -1296,7 +1315,9 @@ sql;
 
         return $stmt->selectFirstRow();
     }
+    //endregion
 
+    //region L_勤怠共通管理F
     /**
      * [L_勤怠共通管理F]レコード登録処理。
      *
@@ -1380,11 +1401,9 @@ SQL;
         $stmt->bindStrValue('shoriId', $shoriId);
         return $stmt->selectFirstRow();
     }
+    //endregion
 
-# endregion
-
-# region "従業員応援可能店舗情報"
-
+    //region 従業員応援可能店舗情報
     /**
      * 応援可能店舗情報取得SQL作成
      * 従業員別・店舗別の応援先店舗情報を加味し、応援可能店舗の情報を取得するSQLを返す
@@ -1569,9 +1588,7 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-
-
-# endregion
+    //endregion
 
     /**
      * [M_勤怠基本]の存在チェックを行う

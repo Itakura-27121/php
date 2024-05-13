@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerSetMenuBunrui" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">メニュー分類選択レイヤー</div>
+        <div class="title-main">メニュー分類選択</div>
         <div>
             <div id="actionCloseLayer_loadLayerSetMenuBunrui" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -46,8 +46,8 @@ use App\View\AspitFoodView;
                 <thead>
                 <tr>
                     <td class="menu-bunrui-check">選択</td>
-                    <td class="bunrui-code">分類コード</td>
-                    <td class="bunrui-name">分類名称</td>
+                    <td class="bunrui-code">コード</td>
+                    <td class="bunrui-name">名称</td>
                 </tr>
                 </thead>
                 <tbody>

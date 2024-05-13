@@ -512,23 +512,23 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         try {
             switch ($resultCode) {
+                case CODE_PROCESSING:
                 case CODE_SUCCESSFUL:
                     $status = $dao->selectSearchStatus($createDateTime);
                     //・ワークデータの行番号更新
                     if ($status === LStatusCode::SUCCESSFUL) {
                         $dao->deleteFmp080WorkDupData($createDateTime);
                         $dao->updateFmp080WorkRowNumber($createDateTime);
-                    } elseif ($status === LStatusCode::NG) {
-                        throw new AspitDatabaseException("Fmf050Controller->waitFmp080：待ち合わせ処理エラー");
+                    } else {
+                        $resultMessage = LStatusCode::getDisplayName($status);
                     }
-                    break;
-                case CODE_PROCESSING:
-                    //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectSearchStatus($createDateTime);
                     break;
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
+                    $resultMessage = LStatusCode::getDisplayName($status);
+                    //・検索実行ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateSearchLogStatus_ProcessingToFailed($createDateTime);
                     break;
             }
         } catch (AspitDatabaseException $e) {

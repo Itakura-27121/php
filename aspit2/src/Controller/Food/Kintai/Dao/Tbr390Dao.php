@@ -229,6 +229,7 @@ INSERT INTO [WB_有休管理表]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
+,[企業略称]
 ,[社員CD]
 ,[表示用社員CD]
 ,[氏名]
@@ -259,6 +260,7 @@ SELECT TOP $insertLimitPlus1
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[M_社員].[企業CD]
+,[M_企業].[企業略称]
 ,[M_社員].[社員CD]
 ,[M_社員].[表示用社員CD]
 ,[M_社員].[氏名]
@@ -285,6 +287,8 @@ SELECT TOP $insertLimitPlus1
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
 ,:outputBusho AS [部署出力フラグ]
  FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_社員].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_社員].[企業CD]
  AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
@@ -584,6 +588,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  [企業CD]
+,[企業略称]
 ,[社員CD]
 ,[店舗CD]
 ,[店舗名称]
@@ -608,16 +613,8 @@ SELECT
  AND [AspitID] = :aspitId
  AND [企業CD] = :kigyoCode
  AND [店舗CD] = :tenpoCode
-
+ ORDER BY [行番号]
 SQL;
-        switch ($criteria['sortOrder']) {
-            case Tbr390Controller::SORT_ORDER_EMPLOYEE:
-                $sql .= ' ORDER BY [表示用社員CD]';
-                break;
-            case Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE:
-                $sql .= ' ORDER BY [部署CD],[表示用社員CD]';
-                break;
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

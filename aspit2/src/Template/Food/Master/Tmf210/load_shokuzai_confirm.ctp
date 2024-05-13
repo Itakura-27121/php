@@ -1035,25 +1035,23 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 </td>
             <?php endif; ?>
         </tr>
-        <?php if ($shiiresakiMaster['FDB使用区分'] === "1"): ?>
-            <tr>
-                <?php //「JANコード」（仕入先） ?>
-                <td class="criteria-cell-label">
-                    JANコード
+        <tr>
+            <?php //「JANコード」（仕入先） ?>
+            <td class="criteria-cell-label">
+                JANコード
+            </td>
+            <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('JANCode')); ?>">
+                <?= $this->AspitFood->hidden('JANCode', ['value' => $shokuzai->getValue('JANCode')]) ?>
+                <span><?= h($shokuzai->getValue('JANCode')) ?></span>
+            </td>
+            <?php if ($shokuzai->isUpdateMode()): ?>
+                <td class="cell-criteria-field shokuzai-cell-default">
+                    <?php // JANコード（企業） ?>
+                    <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
+                    <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
                 </td>
-                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('JANCode')); ?>">
-                    <?= $this->AspitFood->hidden('JANCode', ['value' => $shokuzai->getValue('JANCode')]) ?>
-                    <span><?= h($shokuzai->getValue('JANCode')) ?></span>
-                </td>
-                <?php if ($shokuzai->isUpdateMode()): ?>
-                    <td class="cell-criteria-field shokuzai-cell-default">
-                        <?php // JANコード（企業） ?>
-                        <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
-                        <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
-                    </td>
-                <?php endif; ?>
-            </tr>
-        <?php endif; ?>
+            <?php endif; ?>
+        </tr>
         <tr>
             <?php //「定貫／不定貫」 ?>
             <td class="criteria-cell-label">

@@ -49,6 +49,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
+        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
 {ButtonsBinding}
             case "commandDummy":
@@ -98,9 +100,12 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    /* TODO: カレンダーから年月日を取得する例
+    /*
+    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
+    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
+    TODO: カレンダーから年月日を取得する例
     targetDate = aspit.getDateObj("targetDate", "年月日", "");
     */
     /*--------------------
@@ -110,6 +115,8 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
 
+    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
+    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */

@@ -17,7 +17,7 @@
  *
  * @version Rev 18.3.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
- *
+ * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 ?>
 
@@ -40,14 +40,14 @@
             <ul class="g-nav-page_items">
                 <li id="simpleTab" class="g-nav-page_item time-recorder-tab-item g-nav-page_item--state_active">
                     <button type="button" class="g-nav-page_box">
-						<span class="g-nav-page_cell">
-							<span class="g-nav-page_name">基　本</span>
-						</span>
+                        <span class="g-nav-page_cell">
+                            <span class="g-nav-page_name">基　本</span>
+                        </span>
                     </button>
                 </li>
 
                 <?php /*カウント使用数判定*/ ?>
-                <?php if ($kintaiMasterData["カウント使用数"] !== "0" AND ($timeRecorderData['ｶｳﾝﾄ1表示区分'] === '1' OR $timeRecorderData['ｶｳﾝﾄ2表示区分'] === '1' OR $timeRecorderData['ｶｳﾝﾄ3表示区分'] === '1')) { ?>
+                <?php if ($kintaiMasterData["カウント使用数"] !== "0" and ($timeRecorderData['ｶｳﾝﾄ1表示区分'] === '1' or $timeRecorderData['ｶｳﾝﾄ2表示区分'] === '1' or $timeRecorderData['ｶｳﾝﾄ3表示区分'] === '1')) { ?>
                     <li id="countTab" class="g-nav-page_item time-recorder-tab-item">
                         <button type="button" class="g-nav-page_box">
                             <span class="g-nav-page_cell">
@@ -58,12 +58,12 @@
                 <?php } ?>
 
                 <?php /* 応援使用判定（表示制御） */ ?>
-                <?php if ($timeRecorderData["入店ﾎﾞﾀﾝ表示区分"] !== "0" OR $timeRecorderData["退店ﾎﾞﾀﾝ表示区分"] !== "0") { ?>
+                <?php if ($timeRecorderData["入店ﾎﾞﾀﾝ表示区分"] !== "0" or $timeRecorderData["退店ﾎﾞﾀﾝ表示区分"] !== "0") { ?>
                     <li id="tenpoTab" class="g-nav-page_item time-recorder-tab-item">
                         <button type="button" class="g-nav-page_box">
-						<span class="g-nav-page_cell">
-							<span class="g-nav-page_name">店舗移動</span>
-						</span>
+                        <span class="g-nav-page_cell">
+                            <span class="g-nav-page_name">店舗移動</span>
+                        </span>
                         </button>
                     </li>
                 <?php } ?>
@@ -83,14 +83,14 @@
                         <li class="c-basic_item c-button c-button--size_1">
                             <button type="button" id="dakokuButtonIn" disabled
                                     class="c-button_box dakoku-button dakoku-button-in"
-                                    data-dakoku="<?= h($dakokuKubunList['in']) ?>">									<span
-                                        class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name">出 勤</span>
-											<span id="timeInLabel"
+                                    data-dakoku="<?= h($dakokuKubunList['in']) ?>">                                    <span
+                                    class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name">出 勤</span>
+                                            <span id="timeInLabel"
                                                   class="c-button_value dakoku-result-label"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                             </button>
                         </li>
                     </ul>
@@ -105,13 +105,13 @@
                             <button type="button" id="dakokuButtonRestStart" disabled
                                     class="c-button_box dakoku-button dakoku-button-rest"
                                     data-dakoku="<?= h($dakokuKubunList['restStart']) ?>">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name">休憩開始</span>
-											<span id="timeRestStartLabel"
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name">休憩開始</span>
+                                            <span id="timeRestStartLabel"
                                                   class="dakoku-result-label c-button_value"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                             </button>
                         </li>
 
@@ -120,13 +120,13 @@
                             <button type="button" id="dakokuButtonRestEnd" disabled
                                     class="c-button_box dakoku-button dakoku-button-rest"
                                     data-dakoku="<?= h($dakokuKubunList['restEnd']) ?>">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name">休憩終了</span>
-											<span id="timeRestEndLabel"
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name">休憩終了</span>
+                                            <span id="timeRestEndLabel"
                                                   class="dakoku-result-label c-button_value"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                             </button>
                         </li>
                     </ul>
@@ -145,14 +145,14 @@
                                     <?php } ?>
                                     "
                                     data-dakoku="<?= h($dakokuKubunList['restMinute']) ?>">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name"><span
-                                                        id="dakokuButtonRestMinute1CountLabel"><?= h($kintaiMasterData["休憩設定時間1"]) ?></span>分休憩</span>
-											<span id="restMinuteLabel1"
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name"><span
+                                                    id="dakokuButtonRestMinute1CountLabel"><?= h($kintaiMasterData["休憩設定時間1"]) ?></span>分休憩</span>
+                                            <span id="restMinuteLabel1"
                                                   class="c-button_value dakoku-result-label"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                             </button>
                         </li>
 
@@ -165,14 +165,14 @@
                                     <?php } ?>
                                     "
                                     data-dakoku="<?= h($dakokuKubunList['restMinute']) ?>">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name"><span
-                                                        id="dakokuButtonRestMinute2CountLabel"><?= h($kintaiMasterData["休憩設定時間2"]) ?></span>分休憩</span>
-											<span id="restMinuteLabel2"
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name"><span
+                                                    id="dakokuButtonRestMinute2CountLabel"><?= h($kintaiMasterData["休憩設定時間2"]) ?></span>分休憩</span>
+                                            <span id="restMinuteLabel2"
                                                   class="c-button_value dakoku-result-label"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                             </button>
                         </li>
                     </ul>
@@ -185,13 +185,13 @@
                             <button type="button" id="dakokuButtonOut" disabled
                                     class="c-button_box dakoku-button dakoku-button-out"
                                     data-dakoku="<?= h($dakokuKubunList['out']) ?>">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name">退 勤</span>
-											<span id="timeOutLabel"
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name">退 勤</span>
+                                            <span id="timeOutLabel"
                                                   class="c-button_value dakoku-result-label"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                             </button>
                         </li>
                     </ul>
@@ -204,11 +204,11 @@
                             <li class="c-basic_item c-button c-button--size_6 c-button--color_3">
                                 <button type="button" disabled
                                         class="c-button_box dakoku-button simple-dakoku-button dakoku-button-commit">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name">確 定</span>
-										</span>
-									</span>
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name">確 定</span>
+                                        </span>
+                                    </span>
                                 </button>
                             </li>
                         </ul>
@@ -236,30 +236,44 @@
                                         class="c-button_box dakoku-button dakoku-button-count"
                                         data-dakoku="<?= h($dakokuKubunList['count' . $i]) ?>">
                                 <span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 0, 5)) ?></span>
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 0, 5)) ?></span>
                                             <?php if (mb_strlen($kintaiMasterData["ｶｳﾝﾄ{$i}名称"]) > 5) { ?>
-                                                <span class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 5, mb_strlen($kintaiMasterData["ｶｳﾝﾄ{$i}名称"]))) ?></span>
+                                                <span
+                                                    class="c-button_name"><?= h(mb_substr($kintaiMasterData["ｶｳﾝﾄ{$i}名称"], 5, mb_strlen($kintaiMasterData["ｶｳﾝﾄ{$i}名称"]))) ?></span>
                                             <?php } ?>
                                             <span id="count<?= h($i) ?>NumLabel"
                                                   class="c-button_value dakoku-result-label"></span>
-										</span>
-									</span>
+                                        </span>
+                                    </span>
                                 </button>
                             </li>
                         </ul>
                     </div><!--grid-->
                 <?php } ?>
 
-                <?php /*カウントタブの確定ボタンはモードにかかわらず表示*/ ?>
                 <div class="c-basic_grid button-commit-grid">
                     <ul class="c-basic_items">
-                        <li class="c-basic_item c-button c-button--size_6 c-button--color_3">
+                        <?php /*カウントタブの確定ボタンはモードにかかわらず表示*/ ?>
+                        <li id="dakokuCommitButton" class="c-basic_item c-button c-button--size_6 c-button--color_3">
                             <button type="button" disabled
                                     class="c-button_box dakoku-button simple-dakoku-button dakoku-button-commit">
                                 <span class="c-button_cells">
                                     <span class="c-button_cell">
                                         <span class="c-button_name">確 定</span>
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+
+                        <?php /* カウント詳細ボタン */ ?>
+                        <li id="countDetailButton" class="c-basic_item c-button c-button--size_8 c-button--color_4">
+                            <button type="button"
+                                    id="dakokuButtonCountDetail"
+                                    class="c-button_box dakoku-button basic-dakoku-button dakoku-button-count-detail">
+                                <span class="c-button_cells">
+                                    <span class="c-button_cell">
+                                        <span class="c-button_name">カウント詳細</span>
                                     </span>
                                 </span>
                             </button>
@@ -328,11 +342,11 @@
                             <li class="c-basic_item c-button c-button--size_6 c-button--color_3">
                                 <button type="button" disabled
                                         class="c-button_box dakoku-button simple-dakoku-button dakoku-button-commit">
-									<span class="c-button_cells">
-										<span class="c-button_cell">
-											<span class="c-button_name">確 定</span>
-										</span>
-									</span>
+                                    <span class="c-button_cells">
+                                        <span class="c-button_cell">
+                                            <span class="c-button_name">確 定</span>
+                                        </span>
+                                    </span>
                                 </button>
                             </li>
                         <?php } ?>

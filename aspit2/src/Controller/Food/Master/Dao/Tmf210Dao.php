@@ -253,10 +253,6 @@ PARTS;
             $sql = str_replace(",'FDB関連情報取得'", '', $sql);
             $search = 'LEFT JOIN M_FDB商品関連 AS 食材企業FDB商品関連 ON M_業者企業食材.業者食材CD=食材企業FDB商品関連.業者食材CD';
             $sql = str_replace($search, '', $sql);
-            $search = ",M_業者企業食材.JANCD AS JANCD";
-            $sql = str_replace($search, '', $sql);
-            $search = ",M_業者企業食材.業者JANCD AS 業者JANCD";
-            $sql = str_replace($search, '', $sql);
         }
 
         //SQL実行
@@ -1570,12 +1566,6 @@ PARTS;
         $replace .= ')'; // 全体の括弧閉じ
         $sql = str_replace($search, $replace, $sql);
 
-        // FDB使用区分 = 0 の場合
-        if ($useFDBKubun === '0') {
-            $search = 'OR M_業者企業食材.業者JANCD <> :JANCode';
-            $sql = str_replace($search, '', $sql);
-        }
-
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiShokuzaiCode', $shokuzaiData->getValue('shiiresakiShokuzaiCode'));
@@ -1620,8 +1610,8 @@ PARTS;
             $stmt->bindIntValue('itemInfoKanriKubun', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
-            $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         }
+        $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         $stmt->bindIntValue('shokuzaiShoninRouteCode', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_00', $shokuzaiData->getValue('newTankaBeginDate'));
         $stmt->bindDecValue('honbuTanka_00', $shokuzaiData->getValue('honbuTanka'));
@@ -1917,13 +1907,8 @@ PARTS;
     OR M_業者企業食材.業者取扱開始日 <> :handlingDateStart
     OR M_業者企業食材.業者取扱終了日 <> :handlingDateEnd
     OR M_業者企業食材.食材承認ルートCD <> :shokuzaiShoninRouteCode
+    OR M_業者企業食材.業者JANCD <> :JANCode
 PARTS;
-        if ($useFDBKubun === '1') {
-            $replace .= ($replace !== '' ? ' OR ' : '');
-            $replace .= <<<PARTS
-        M_業者企業食材.業者JANCD <> :JANCode
-PARTS;
-        }
 
 //業者委任項目のチェック
         if ($otherMaster['業者委任ﾌﾗｸﾞ'] === '1') {
@@ -2019,9 +2004,7 @@ PARTS;
             $stmt->bindStrValue('handlingDateStart', $shokuzaiData->getValue('handlingDateStart'));
             $stmt->bindStrValue('handlingDateEnd', $shokuzaiData->getValue('handlingDateEnd'));
             $stmt->bindIntValue('shokuzaiShoninRouteCode', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
-            if ($useFDBKubun === '1') {
-                $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
-            }
+            $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         }
         if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分']) && $otherMaster['業者委任ﾌﾗｸﾞ'] === '1') {
             $stmt->bindStrValue('kigyoShokuzaiName', $shokuzaiData->getValue('kigyoShokuzaiName'));
@@ -2855,18 +2838,6 @@ SQL;
             $sql = str_replace($search, '', $sql);
         }
 
-        // FDB使用区分 = 0 の場合
-        if ($useFDBKubun === '0') {
-            $search = ',JANCD';
-            $sql = str_replace($search, '', $sql);
-            $search = ',業者JANCD';
-            $sql = str_replace($search, '', $sql);
-            $search = ',:JANCode_kigyo AS JANCD';
-            $sql = str_replace($search, '', $sql);
-            $search = ',:JANCode AS 業者JANCD';
-            $sql = str_replace($search, '', $sql);
-        }
-
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('gyoshaCode_01', (int)$gyoshaCode);
@@ -2891,9 +2862,9 @@ SQL;
             $stmt->bindIntValue('itemInfoKanriKubun', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
-            $stmt->bindStrValue('JANCode_kigyo', $shokuzaiData->getValue('JANCode'));
-            $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         }
+        $stmt->bindStrValue('JANCode_kigyo', $shokuzaiData->getValue('JANCode'));
+        $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         $stmt->bindIntValue('shokuzaiShoninRouteCode', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_00', $shokuzaiData->getValue('newTankaBeginDate'));
         $stmt->bindDecValue('honbuTanka_00', $shokuzaiData->getValue('honbuTanka'));
@@ -3174,17 +3145,9 @@ PARTS;
             $sql = str_replace($search, '', $sql);
         }
 
-        // FDB使用区分 = 0 の場合
-        if ($useFDBKubun === '0') {
-            $search = ',業者JANCD = :JANCode_update';
-            $sql = str_replace($search, '', $sql);
+        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
             $search = ',JANCD = :JANCode_kigyo_update';
             $sql = str_replace($search, '', $sql);
-        } else {
-            if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
-                $search = ',JANCD = :JANCode_kigyo_update';
-                $sql = str_replace($search, '', $sql);
-            }
         }
 
         // 更新対象項目変更チェック
@@ -3464,12 +3427,6 @@ PARTS;
         $replace .= ')'; // 全体の括弧閉じ
         $sql = str_replace($search, $replace, $sql);
 
-        // FDB使用区分 = 0 の場合
-        if ($useFDBKubun === '0') {
-            $search = 'OR M_業者企業食材.業者JANCD <> :JANCode_compare';
-            $sql = str_replace($search, '', $sql);
-        }
-
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiShokuzaiCode_update', $shokuzaiData->getValue('shiiresakiShokuzaiCode'));
@@ -3492,8 +3449,8 @@ PARTS;
             $stmt->bindIntValue('itemInfoKanriKubun_update', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun_update', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
-            $stmt->bindStrValue('JANCode_update', $shokuzaiData->getValue('JANCode'));
         }
+        $stmt->bindStrValue('JANCode_update', $shokuzaiData->getValue('JANCode'));
         $stmt->bindIntValue('shokuzaiShoninRouteCode_update', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_update', $shokuzaiData->getValue('newTankaBeginDate'));
         $stmt->bindDecValue('honbuTanka_update', $shokuzaiData->getValue('honbuTanka'));
@@ -3562,7 +3519,7 @@ PARTS;
                 $stmt->bindIntValue('soubahinKubun_kigyo_update', (int)$shokuzaiData->getValue('soubahinKubun'));
             }
         }
-        if ($useFDBKubun === '1' && $shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+        if ($shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
             $stmt->bindStrValue('JANCode_kigyo_update', $shokuzaiData->getValue('JANCode'));
         }
         if (!$shoninAlertFlag) {
@@ -3583,8 +3540,8 @@ PARTS;
             $stmt->bindIntValue('itemInfoKanriKubun_compare', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun_compare', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
-            $stmt->bindStrValue('JANCode_compare', $shokuzaiData->getValue('JANCode'));
         }
+        $stmt->bindStrValue('JANCode_compare', $shokuzaiData->getValue('JANCode'));
         $stmt->bindIntValue('shokuzaiShoninRouteCode_compare', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_compare', $shokuzaiData->getValue('newTankaBeginDate'));
         $stmt->bindDecValue('honbuTanka_compare', $shokuzaiData->getValue('honbuTanka'));

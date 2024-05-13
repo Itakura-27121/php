@@ -85,6 +85,9 @@ let updatedTenpoCode = null;
 let updatedMenuCode = null;
 let updatedGyotaiCode = null;
 let updatedMenuBumonCode = null;
+// 次へ押下時、原価フォーカスされた場合の小数点切捨て回避用
+let genkaOldErrFlg = false;
+let genkaNewErrFlg = false;
 
 //region 共通定義の上書き関数
 
@@ -97,7 +100,7 @@ let updatedMenuBumonCode = null;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#resultTable").length) {
+    if (!$("#dataArea").length) {
         return false;
     }
 
@@ -166,7 +169,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionResetCriteriaBase":
                 //入力リセット（編集画面コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                     asOnClick_Reset();
                 }
                 break;
@@ -309,8 +312,20 @@ function afOnloadOnce() { // jshint ignore:line
         asChange_tenpo(this);
     });
 
+    //データフォーム：包材代・フォーカスロスト
+    $(document).on("blur", "#packingMaterialFee", function () {
+        const $packingMaterialFee = $("#packingMaterialFee");
+        if ($packingMaterialFee.val() === "") {
+            $packingMaterialFee.val(0);
+        }
+    });
+
     //データフォーム：原価・現フォーカスロスト
     $(document).on("blur", "#genkaOld", function () {
+        if (genkaOldErrFlg) {
+            genkaOldErrFlg = false;
+            return;
+        }
         const $genkaOld = $("#genkaOld");
         const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
         let xValue;
@@ -320,7 +335,13 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             const $numGenkaOld = $genkaOld.val() - 0;
             if (!Number.isInteger($numGenkaOld)) {
-                xValue = aspit.numberFormat($genkaOld.val(), 2, true) - 0;
+                const digit = $genkaOld.val().split(".")[1].length;
+                // 小数点以下2桁まで切捨て
+                if (digit > 2) {
+                    xValue = Math.floor($genkaOld.val() * 100) / 100;
+                } else {
+                    xValue = $genkaOld.val() - 0;
+                }
             } else {
                 xValue = $genkaOld.val() - 0;
             }
@@ -333,6 +354,10 @@ function afOnloadOnce() { // jshint ignore:line
 
     //データフォーム：原価・新フォーカスロスト
     $(document).on("blur", "#genkaNew", function () {
+        if (genkaNewErrFlg) {
+            genkaNewErrFlg = false;
+            return;
+        }
         const $genkaNew = $("#genkaNew");
         const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
         let xValue;
@@ -342,7 +367,13 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             const $numGenkaNew = $genkaNew.val() - 0;
             if (!Number.isInteger($numGenkaNew)) {
-                xValue = aspit.numberFormat($genkaNew.val(), 2, true) - 0;
+                const digit = $genkaNew.val().split(".")[1].length;
+                // 小数点以下2桁まで切捨て
+                if (digit > 2) {
+                    xValue = Math.floor($genkaNew.val() * 100) / 100;
+                } else {
+                    xValue = $genkaNew.val() - 0;
+                }
             } else {
                 xValue = $genkaNew.val() - 0;
             }
@@ -495,11 +526,15 @@ function asOnClick_Reset() {
 
     //セレクトボックス初期化処理
     dfd_tenpo()
-        .then(() => jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew()))
+        .then(() => jQuery.when(dfd_menuBumonOld(), dfd_menuBumonNew())
+            .fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            })
+            .always(aspit.closeLoadingWait)
+        )
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait());
+        });
 }
 
 /**
@@ -582,17 +617,10 @@ function as_loadEditable(vData) {
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
         , complete: () => {
-            switch (nextMode) {
-                case "showUpdate":
-                case "backToUpdate":
-                    break;
-                default:
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                    break;
-            }
         }
     });
 }
@@ -693,6 +721,7 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     const taxKubun = $("#taxKubun" + (isNew ? "New" : "Old")).val();
     const baika = $baika.val();
     let baikaCalc;
+    const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
 
     // 売価入力チェック：半角変換・禁則文字除去・数値(整数6桁、最小値0、最大値999.99)
     aspit.modifyZenkakuToHankaku($baika);
@@ -726,7 +755,6 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     if (genkaToRate) {
         // 原価入力チェック：半角変換・禁則文字除去・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
         aspit.modifyZenkakuToHankaku($genka);
-        const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
         let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
@@ -734,6 +762,11 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             }
             decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
             if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
+                if (isNew) {
+                    genkaNewErrFlg = true;
+                } else {
+                    genkaOldErrFlg = true;
+                }
                 return false;
             }
         }
@@ -768,7 +801,12 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
         $genka.val("");
         const rate = $rate.val();
         if (rate !== "") {
-            let xGenka = Math.floor(baikaCalc * rate / 100);
+            let xGenka;
+            if ($menuGenkaDecimalFlg === 1) {
+                xGenka = aspit.numberFormat(baikaCalc * rate / 100, 2, true) - 0;
+            } else {
+                xGenka = Math.floor(baikaCalc * rate / 100);
+            }
             if (isNaN(xGenka)) {
                 xGenka = 0;
             }
@@ -856,9 +894,6 @@ function recipeGenkaReflect(isNew) {
  */
 function asOnClick_oldCopy() {
     //現情報の内容を新情報に移す
-    $("#reserveDateNew_Y").val($("#reserveDateOld_Y").val());
-    $("#reserveDateNew_M").val($("#reserveDateOld_M").val());
-    $("#reserveDateNew_D").val($("#reserveDateOld_D").val());
     $("#menuNameNew").val($("#menuNameOld").val());
     $("#menuBumonNew").val($("#menuBumonOld").val());
     $("#hacchuLeadTimeNew").val($("#hacchuLeadTimeOld").val());
@@ -1110,6 +1145,10 @@ function asOnClick_loadConfirm() {
         case "confirmCopy":    //編集画面(複写)→確認画面(複写)
             xForm = editableForm;
             break;
+        case "confirmDelete":  //参照画面→確認画面(削除)
+        case "cancelDelete":   //確認画面(削除)→参照画面
+            xForm = confirmForm;
+            break;
         default:               //その他
             xForm = null;
             break;
@@ -1117,8 +1156,6 @@ function asOnClick_loadConfirm() {
     let xMergeData;
     switch (nextMode) {
         case "showRefer":      //TMF570→TMF571（参照画面）
-        case "confirmDelete":  //参照画面→確認画面(削除)
-        case "cancelDelete":   //確認画面(削除)→参照画面
             xMergeData = [
                 {"name": "menuCode", "value": INITIAL_MENU_CODE},
                 {"name": "gyotaiCode", "value": INITIAL_GYOTAI_CODE},
@@ -1133,6 +1170,7 @@ function asOnClick_loadConfirm() {
                 {"name": "tenpoCode", "value": updatedTenpoCode},
                 {"name": "menuBumonOld", "value": updatedMenuBumonCode},
                 {"name": "nextMode", "value": nextMode}];
+            nextMode = "showRefer";
             break;
         default:
             xMergeData = [
@@ -1230,6 +1268,7 @@ function afValidate_loadConfirm() {
     }
     decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
     if (!aspit.validateNumeric($genkaOld, "原価", 6, decDigit, 0)) {
+        genkaOldErrFlg = true;
         return false;
     }
     // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
@@ -1308,6 +1347,7 @@ function afValidate_loadConfirm() {
                 return false;
             }
             if (!aspit.validateNumeric($genkaNew, "原価", 6, decDigit, 0)) {
+                genkaNewErrFlg = true;
                 return false;
             }
             // 原価率：半角変換・必須・数値(整数3桁、小数2桁、最小値0、最大値999.99)
@@ -1336,18 +1376,20 @@ function as_loadConfirm(vData) {
     //コマンドボタンを非表示
     $("#commandLoadConfirm, #commandShowCopy, #commandConfirmDelete, #commandBack, #commandDelete").addClass("display-none");
     //完了画面内容を非表示
-    $("#registerSteps, #deleteSteps, #actionConfirmDataArea, #resultTableArea").addClass("display-none");
+    $("#registerSteps, #deleteSteps, #actionConfirmDataArea").addClass("display-none");
     //処理フェーズを非表示
     $("#registerStepsInput").removeClass("setting-step-current");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
     $("#messageConfirmArea").addClass("display-none");
-    //登録内容の確認画面用変数をクリア
-    updatedTenpoCode = null;
-    updatedMenuCode = null;
-    updatedGyotaiCode = null;
-    updatedMenuBumonCode = null;
+    if ((nextMode !== "update") && (nextMode !== "insert")) {
+        //登録内容の確認画面用変数をクリア
+        updatedTenpoCode = null;
+        updatedMenuCode = null;
+        updatedGyotaiCode = null;
+        updatedMenuBumonCode = null;
+    }
     //Ajax呼び出し
     aspit.load({
         selector: "#dataArea"
@@ -1378,6 +1420,8 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadConfirm").val() - 0) {
         case CODE_SUCCESSFUL:
             const $registerStepsConfirm = $("#registerStepsConfirm");
+            const $actionConfirmDataArea = $("#actionConfirmDataArea");
+            const $messageConfirmArea = $("#messageConfirmArea");
             //コマンドボタン・メッセージ・進歩バーを表示
             switch (nextMode) {
                 case "showRefer":
@@ -1405,6 +1449,20 @@ function as_loadConfirm_success(responseText, textStatus, jqXHR) {
                     $("#commandBack, #commandDelete, #deleteSteps, #messageTextConfirmDelete").removeClass("display-none");
                     //処理フェーズを表示
                     $("#deleteStepsConfirm").addClass("setting-step-current");
+                    break;
+                case "update":
+                    //参照画面→完了画面(更新)
+                    asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+                    $("#registerStepsUpdateComplete").addClass("setting-step-current");
+                    $actionConfirmDataArea.removeClass("display-none");
+                    $messageConfirmArea.removeClass("display-none");
+                    break;
+                case "insert":
+                    //参照画面→完了画面(新規)
+                    asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                    $("#registerStepsInsertComplete").addClass("setting-step-current");
+                    $actionConfirmDataArea.removeClass("display-none");
+                    $messageConfirmArea.removeClass("display-none");
                     break;
             }
             break;
@@ -1487,39 +1545,22 @@ function as_update(vData) {
              */
             switch (json.resultCode - 0) {
                 case CODE_SUCCESSFUL:
-                    switch (nextMode) {
-                        case "update":
-                            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
-                            $("#registerStepsUpdateComplete").addClass("setting-step-current");
-                            break;
-                        case "insert":
-                            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
-                            $("#registerStepsInsertComplete").addClass("setting-step-current");
-                            break;
-                    }
-                    $("#actionConfirmDataArea,#messageConfirmArea,#resultTableArea").removeClass("display-none");
-                    //結果画面に更新したメニューの情報を表示する
-                    //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
-                    $("#tenpoNameResultTable").text(json.tenpoName);
-                    $("#menuCodeResultTable").text(json.menuCode);
-                    $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-                    const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
-                    $menuBunruiName1ResultTable.empty();
-                    json.menuBunruiName_1.split("\n").forEach((name) => {
-                        $menuBunruiName1ResultTable.append($("<div>").text(name));
-                    });
-                    const $menuBunruiName2ResultTable = $("#menuBunruiName2ResultTable");
-                    $menuBunruiName2ResultTable.empty();
-                    json.menuBunruiName_2.split("\n").forEach((name) => {
-                        $menuBunruiName2ResultTable.append($("<div>").text(name));
-                    });
-                    $("#saleChannelNameResultTable").text(json.saleChannelName);
 
                     //「登録内容の確認」ボタン押下時用に、登録/更新成功したメニューの情報を保持しておく
                     updatedTenpoCode = json.tenpoCode;
                     updatedMenuCode = json.menuCode;
                     updatedGyotaiCode = json.gyotaiCode;
                     updatedMenuBumonCode = json.menuBumonOld;
+
+                    //完了画面を表示する
+                    const xMergeData = [
+                        {"name": "menuCode", "value": updatedMenuCode},
+                        {"name": "gyotaiCode", "value": updatedGyotaiCode},
+                        {"name": "tenpoCode", "value": updatedTenpoCode},
+                        {"name": "menuBumonOld", "value": updatedMenuBumonCode},
+                        {"name": "nextMode", "value": nextMode}
+                    ];
+                    as_loadConfirm(aspit.getFormData(null, xMergeData));
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
@@ -1531,8 +1572,6 @@ function as_update(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1573,8 +1612,6 @@ function as_delete(vData) {
     $("#messageTextConfirmDelete").addClass("display-none");
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //データエリアをクリア
-    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_delete"
@@ -1588,25 +1625,9 @@ function as_delete(vData) {
             switch (json.resultCode - 0) {
                 case CODE_SUCCESSFUL:
                     asShowMainMessage(json.resultMessage);
-                    $("#resultTableArea,#messageConfirmArea").removeClass("display-none");
+                    $("#messageConfirmArea").removeClass("display-none");
                     //処理フェーズを表示
                     $("#deleteStepsComplete").addClass("setting-step-current");
-                    //結果画面に削除されたメニューの情報を表示する
-                    //（店舗名称、メニューコード、分類設定区分、メニュー分類1、メニュー分類2、販売チャネル）
-                    $("#tenpoNameResultTable").text(json.tenpoName);
-                    $("#menuCodeResultTable").text(json.menuCode);
-                    $("#menuBunruiSettingNameResultTable").text(json.menuBunruiSettingName);
-                    const $menuBunruiName1ResultTable = $("#menuBunruiName1ResultTable");
-                    $menuBunruiName1ResultTable.empty();
-                    json.menuBunruiName_1.split("\n").forEach((name) => {
-                        $menuBunruiName1ResultTable.append($("<div>").text(name));
-                    });
-                    const $menuBunruiName2ResultTable = $("#menuBunruiName2ResultTable");
-                    $menuBunruiName2ResultTable.empty();
-                    json.menuBunruiName_2.split("\n").forEach((name) => {
-                        $menuBunruiName2ResultTable.append($("<div>").text(name));
-                    });
-                    $("#saleChannelNameResultTable").text(json.saleChannelName);
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);

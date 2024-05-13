@@ -43,6 +43,7 @@ use Cake\Event\Event;
  * @version  Rev 24.1.16 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version  Rev 24.3.10 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） pacageid200番台対応 5641、2250304企業は更新時L_タイムレコーダー打刻管理に参照更新しない by tamura
  * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応(acageid200番台対応 5641、2250304企業についての処理を吸収) by 吉田
+ * @version  Rev 24.5.8   V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
@@ -554,9 +555,13 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             'StoreInCheckTime'        => "00:00",
             'BushoUseMode'            => "0",
             'SelectEmployeeDateTime'  => $currentDateTime,
+            'ExistsCountDetail'       => "0",
+            'CountDetail'             => [],
+
         ];
 
         if (count($data) > 0) {
+            $xIndex = 0;
             $result = [
                 'EmployeeCode'            => $data["employeeCode"],
                 'EmployeeName'            => StringUtility::makeStringForXml($data["employeeName"]),
@@ -601,6 +606,11 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 'StoreInCheckTime'        => $data["timeStoreInCheck"],
                 'BushoUseMode'            => $data["bushoUseMode"],
                 'SelectEmployeeDateTime'  => $currentDateTime,
+                'ExistsCountDetail'       => $data["existsCountDetail"],
+                'CountDetails'            => array_reduce($data["countDetail"], function ($keyAddedArray, $data) use (&$xIndex) {
+                    $xIndex++;
+                    return $keyAddedArray + ["CountDetail_{$xIndex}" => $data];
+                }, []),
             ];
         }
 

@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @var array         $shohinInfoMasterTabMakerRegistrationShohinInfo
  * @var array         $shohinInfoMasterTabSupplierRegisteredShohinInfo
  * @var array         $shohinInfoMasterTabCompanyRegisteredShohinInfo
+ * @var array         $notificationPeriodList
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  */
 ?>
@@ -80,15 +81,12 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">
                 初期表示項目
-
             </td>
             <td>
                 <div id="selectAllSelectButton" class="flexbox-flex-start">
                     <div id="select_all" class="text-button input-button base-color-button">全選択</div>
                     <div id="all_release" class="text-button input-button base-color-button">全解除</div>
                 </div>
-
-
                 <div id="checkbox_all">
                     <span class="initial-display-item-checkbox">
                         <label>
@@ -207,8 +205,8 @@ use App\View\AspitFoodView;
                     更新・確認が行われていないことを通知する期間
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodAllShohinInfo', 3,
-                        ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabAllShohinInfo['未確認商品通知期間']]); ?> 日
+                    <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodAllShohinInfo', $notificationPeriodList,
+                        ['class' => 'width-full', 'multiple' => false, 'value' => $shohinInfoMasterTabAllShohinInfo['未確認商品通知期間']]) ?>
                 </td>
             </tr>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
@@ -265,8 +263,8 @@ use App\View\AspitFoodView;
                     更新・確認が行われていないことを通知する期間
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo', 3,
-                        ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品通知期間']]); ?> 日
+                    <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo', $notificationPeriodList,
+                        ['class' => 'width-full individual-setting', 'multiple' => false, 'value' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品通知期間']]) ?>
                 </td>
             </tr>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
@@ -324,8 +322,8 @@ use App\View\AspitFoodView;
                         更新・確認が行われていないことを通知する期間
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo', 3,
-                            ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['未確認商品通知期間']]); ?> 日
+                        <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo', $notificationPeriodList,
+                            ['class' => 'width-full individual-setting', 'multiple' => false, 'value' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['未確認商品通知期間']]) ?>
                     </td>
                 </tr>
                 <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
@@ -384,8 +382,8 @@ use App\View\AspitFoodView;
                     更新・確認が行われていないことを通知する期間
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo', 3,
-                        ['class' => 'numeric-3 individual-setting', 'value' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['未確認商品通知期間']]); ?> 日
+                    <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo', $notificationPeriodList,
+                        ['class' => 'width-full individual-setting', 'multiple' => false, 'value' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['未確認商品通知期間']]) ?>
                 </td>
             </tr>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>

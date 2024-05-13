@@ -8,7 +8,9 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LDownloadLogDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
@@ -40,6 +42,64 @@ class Tbf200Dao extends BaseKintaiDao
     {
         parent::__construct($info);
     }
+
+
+    //region index等での利用を想定したメソッド群
+
+    /**
+     * システム年度の取得処理。
+     *
+     * @return int システム年度
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSysNendo(): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_勤怠基本].[締日]
+,[M_勤怠基本].[月度ﾌﾗｸﾞ]
+,CASE WHEN [M_勤怠基本].[人件費累計開始日] = 1 THEN 12 ELSE [M_勤怠基本].[人件費累計開始日] - 1 END AS 締月
+,[M_企業].[年度ﾌﾗｸﾞ]
+ FROM [M_勤怠基本] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_勤怠基本].[企業CD]
+ WHERE [M_勤怠基本].[企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //１行の全項目取得
+            $data = $stmt->selectFirstRow();
+            return (int)$this->getNendoByDate(date_create()->format(DateTimeUtility::DATE), $data['締月'], $data['締日'], $data['年度ﾌﾗｸﾞ'], $data['月度ﾌﾗｸﾞ']);
+        } catch (AspitNoRecordException $e) {
+            return (int)date_create()->format('Y');
+        }
+    }
+
+    /**
+     * 有休取得目標警告月数の取得処理
+     *
+     * @return int 有休取得目標警告月数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMonthCount(): int
+    {
+        //SQL構築
+        $sql = 'SELECT [有休取得目標警告月数] FROM [M_勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            return 3;
+        }
+    }
+
+    //endregion
 
     /**
      * [M_勤怠データ_DLパターン]レコード取得処理。
@@ -98,6 +158,390 @@ SQL;
             $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
         }
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * [WB_有休管理表]登録処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWBPaidHolidayKanriHyoByCriteria(array $criteria): int
+    {
+        //事前準備：[TMP_店舗別勤怠基本]のレコード作成
+        $kintaiMasterDao = new KintaiMasterDao($this->info);
+        $kigyoTenpoList = $this->selectKigyoTenpoList($criteria);
+        foreach ($kigyoTenpoList as $kigyoCode => $tenpoCodeList) {
+            //バッチ側で使用するため[TMP_店舗別勤怠基本]のレコードを画面側で作成する
+            $kintaiMasterDao->selectTmpKintaiMaster((string)$kigyoCode, $tenpoCodeList);
+        }
+
+        //事前削除
+        $this->deleteWBPaidHolidayKanriHyo($criteria['createDateTime']);
+        //登録処理
+        return $this->insertWBPaidHolidayKanriHyo($criteria);
+    }
+
+    /**
+     * 企業店舗リスト作成処理（[TMP_店舗別勤怠基本]のレコード作成用）
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 企業店舗リスト（※企業CDでグルーピング）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectKigyoTenpoList(array $criteria): array
+    {
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            //店舗ユーザの場合、自店舗固定
+            return [$aspitSession->workComCode() => [$aspitSession->workBrcCode()]];
+        }
+        //SQL構築（対象の企業店舗取得・insertWBPaidHolidayKanriHyo()と一部共通）
+        $sql = "SELECT 企業CD,店舗CD FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
+        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+        $sql = str_replace($search, $replace, $sql);
+
+        $parameterInfoList = new ParameterInfoList();
+        $conditionList = [];
+        if ($criteria['kigyo'] > 0) {
+            $conditionList[] = "抽出店舗.[企業CD] = :kigyoCode";
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
+        if (!in_array('0', $criteria['tenpo'])) {
+            $tenpoSqlList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
+                $tenpoCode = $criteria['tenpo'][$idx] % 10000;
+                $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoSqlList[] = "(抽出店舗.[企業CD] = :$parameterKigyo AND 抽出店舗.[店舗CD] = :$parameterTenpo)";
+                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+            }
+            $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+        }
+        if ($this->notEmpty($conditionList)) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditionList);
+        }
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $list = $stmt->selectArrayData();
+
+        //リストを企業CDでグループ化
+        return array_reduce($list, function (array $carry, array $item) {
+            if (!array_key_exists($item['企業CD'], $carry)) {
+                $carry[$item['企業CD']] = [];
+            }
+            $carry[$item['企業CD']][] = $item['店舗CD'];
+            return $carry;
+        }, []);
+    }
+
+    /**
+     * [WB_有休管理表]の事前削除
+     *
+     * @param string $createDateTime [作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWBPaidHolidayKanriHyo(string $createDateTime)
+    {
+        $sql = 'DELETE FROM [WB_有休管理表] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WB_有休管理表]登録処理（必要分限定）。
+     *
+     * 登録する項目は
+     * ・バッチ側で使用する[作成日時]～[有休付与基準日]
+     * ・帳票用の[企業Lコード]、[企業L名称]、[企業R名称]、[部署出力フラグ]
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWBPaidHolidayKanriHyo(array $criteria): int
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $insertLimitPlus1 = Tbf200Controller::INSERT_LIMIT + 1;
+        $sql = <<<SQL
+INSERT INTO [WB_有休管理表]
+([作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[表示用社員CD]
+,[氏名]
+,[社員区分]
+,[入社年月日]
+,[退社年月日]
+,[店舗CD]
+,[店舗名称]
+,[部署CD]
+,[部署名称]
+,[FC企業CD]
+,[人件費累計開始日]
+,[締日]
+,[年度フラグ]
+,[月度フラグ]
+,[有休管理設定]
+,[入社前猶予日数]
+,[退社後猶予日数]
+,[初回付与日区分]
+,[二回目以降付与日区分]
+,[有休付与基準日]
+,[企業Lコード]
+,[企業L名称]
+,[企業R名称]
+,[部署出力フラグ]
+)
+SELECT TOP $insertLimitPlus1
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[M_社員].[企業CD]
+,[M_社員].[社員CD]
+,[M_社員].[表示用社員CD]
+,[M_社員].[氏名]
+,[M_社員].[社員区分]
+,[M_社員].[入社年月日]
+,[M_社員].[退社年月日]
+,[M_店舗].[店舗CD]
+,[M_店舗].[店舗名称]
+,[M_部署].[部署CD]
+,[M_部署].[部署名称]
+,FC企業.[企業CD] AS [FC企業CD]
+,[TMP_店舗別勤怠基本].[人件費累計開始日]
+,CASE WHEN [M_社員].[社員区分] = 0 THEN [TMP_店舗別勤怠基本].[締日] ELSE [TMP_店舗別勤怠基本].[締日PA] END AS [締日]
+,FC企業.[年度ﾌﾗｸﾞ]
+,CASE WHEN [M_社員].[社員区分] = 0 THEN [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ] ELSE [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA] END AS [月度フラグ]
+,[TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ] AS [有休管理設定]
+,ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0) AS [入社前猶予日数]
+,ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0) AS [退社後猶予日数]
+,ISNULL(個別有休パターン設定.[初回付与日区分], 企業基本有休パターン設定.[初回付与日区分]) AS [初回付与日区分]
+,ISNULL(個別有休パターン設定.[二回目以降付与日区分], 企業基本有休パターン設定.[二回目以降付与日区分]) AS [二回目以降付与日区分]
+,ISNULL(個別有休パターン設定.[有給付与基準日], 企業基本有休パターン設定.[有給付与基準日]) AS 有休付与基準日
+,帳票表示用.[企業Lコード]
+,帳票表示用.[企業L名称]
+,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
+,0 AS [部署出力フラグ]
+ FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ INNER JOIN [M_部署] WITH(NOLOCK)
+ ON [M_部署].[企業CD] = [M_社員].[企業CD]
+ AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業] AS FC企業 WITH(NOLOCK)
+ ON FC企業.[企業CD] = ISNULL(NULLIF([TMP_店舗別勤怠基本].[FC企業CD],0), [M_社員].[企業CD])
+ LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] AS 個別有休パターン設定 WITH(NOLOCK)
+ ON 個別有休パターン設定.[企業CD] = FC企業.[企業CD]
+ AND 個別有休パターン設定.[有給ﾊﾟﾀｰﾝCD] = [M_社員].[有休ﾊﾟﾀｰﾝCD]
+ AND 個別有休パターン設定.[企業設定区分] = 1
+ LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] AS 企業基本有休パターン設定 WITH(NOLOCK)
+ ON 企業基本有休パターン設定.[企業CD] = FC企業.[企業CD]
+ AND 企業基本有休パターン設定.[有給ﾊﾟﾀｰﾝCD] = -2
+ AND 企業基本有休パターン設定.[企業設定区分] = CASE WHEN [M_社員].[社員区分] = 0 THEN 2 ELSE 3 END
+ LEFT JOIN (SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用
+  ON 帳票表示用.[企業CD] = [M_社員].[企業CD]
+ AND 帳票表示用.[店舗CD] = [M_社員].[店舗CD]
+ WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
+ WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
+ AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
+)
+SQL;
+        $item = $this->selectReportDisplaySetting();
+        $search = "(SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用";
+        $replace = "(" . $this->getReportDisplaySubQuery($criteria['fcmode'], $item, 'forReportDisplay') . ") AS 帳票表示用";
+        $sql = str_replace($search, $replace, $sql);
+        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗";
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+        $sql = str_replace($search, $replace, $sql);
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+
+        //---------------------------------------------------------
+        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
+        // 残りの条件は後述
+        //---------------------------------------------------------
+        $conditionList = [];
+
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            //--------------------
+            // 店舗ユーザ
+            //--------------------
+            $conditionList[] = "[M_店舗].[企業CD] = :kigyoCode";
+            $conditionList[] = "[M_店舗].[店舗CD] = :tenpoCode";
+            $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //--------------------
+            // 企業名(R)
+            //--------------------
+            if ($criteria['kigyo'] > 0) {
+                $conditionList[] = "[M_社員].[企業CD] = :kigyoCode";
+                $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+            }
+
+            //--------------------
+            // 店舗名
+            //--------------------
+            if (!in_array('0', $criteria['tenpo'])) {
+                $tenpoSqlList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
+                    $tenpoCode = $criteria['tenpo'][$idx] % 10000;
+                    $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $tenpoSqlList[] = "([M_店舗].[企業CD] = :$parameterKigyo AND [M_店舗].[店舗CD] = :$parameterTenpo)";
+                    $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                    $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+                }
+                $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+            }
+        }
+
+        //--------------------
+        // 部署名
+        //--------------------
+        if (!in_array('0', $criteria['busho'])) {
+            $bushoSqlList = [];
+            for ($idx = 0; $idx < count($criteria['busho']); $idx++) {
+                $kigyoCode = floor($criteria['busho'][$idx] / 10000);
+                $bushoCode = $criteria['busho'][$idx] % 10000;
+                $parameterKigyo = 'bushoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterBusho = 'bushoBushoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $bushoSqlList[] = "([M_部署].[企業CD] = :$parameterKigyo AND [M_部署].[部署CD] = :$parameterBusho)";
+                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                $parameterInfoList->addIntValue(":$parameterBusho", $bushoCode);
+            }
+            $conditionList[] = '(' . implode(' OR ', $bushoSqlList) . ')';
+        }
+
+        //--------------------
+        // 従業員区分
+        //--------------------
+        if ($criteria['employeeKubun_Shain'] | $criteria['employeeKubun_Part'] | $criteria['employeeKubun_Arbeit']) {
+            $employeeKubun = [];
+            if ($criteria['employeeKubun_Shain']) {
+                $employeeKubun[] = '0';
+            }
+            if ($criteria['employeeKubun_Part']) {
+                $employeeKubun[] = '1';
+            }
+            if ($criteria['employeeKubun_Arbeit']) {
+                $employeeKubun[] = '2';
+            }
+            $employeeKubunCriteria = '[M_社員].[社員区分] IN ( ';
+            for ($idx = 0, $size = count($employeeKubun); $idx < $size; $idx++) {
+                if ($idx == 0) {
+                    $employeeKubunCriteria .= $employeeKubun[0];
+                } else {
+                    $employeeKubunCriteria .= ' ,'.$employeeKubun[$idx];
+                }
+            }
+            $employeeKubunCriteria .= ')';
+            $conditionList[] = $employeeKubunCriteria;
+        }
+
+        //--------------------
+        // 従業員
+        //--------------------
+        if ($this->notEmpty($criteria['employeeCode_From'])) {
+            $conditionList[] = '[M_社員].[表示用社員CD] = :employeeCode';
+            $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode_From']);
+        } else {
+            //従業員指定が無い場合、指定年度に所属している可能性が無い従業員を除外する（※.NET側でさらに絞り込みあり）
+            //例）年度＝2023ならば、2022/01/02～2024/12/30に所属している従業員を抽出
+            //   退社年月日（猶予加味）が2022/01/01以前を除外
+            //   入社年月日（猶予加味）が2024/12/31以降を除外
+            $conditionList[] = "[M_社員].[退社年月日] > FORMAT(DATEADD(day, -1 * ISNULL([TMP_店舗別勤怠基本].[退社後猶予期間], 0), :borderDateFrom), 'yyyy/MM/dd')";
+            $conditionList[] = "[M_社員].[入社年月日] < FORMAT(DATEADD(day, ISNULL([TMP_店舗別勤怠基本].[入社前猶予期間], 0), :borderDateTo), 'yyyy/MM/dd')";
+            $parameterInfoList->addStrValue('borderDateFrom', ($criteria['nendo'] - 1) . '/01/01');
+            $parameterInfoList->addStrValue('borderDateTo', ($criteria['nendo'] + 1) . '/12/31');
+        }
+
+        //--------------------
+        // 管理区分
+        //--------------------
+        if ($criteria['kanriKubun1'] | $criteria['kanriKubun2'] | $criteria['kanriKubun3']) {
+            if ($criteria['kanriKubun1']){
+                $kanriKubunCode = substr($criteria['kanriKubun1'],6,2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode1 AND ([M_社員].[管理区分] = :kanriKubun1 OR [M_社員].[管理区分2] = :kanriKubun2 OR [M_社員].[管理区分3] = :kanriKubun3)';
+                $parameterInfoList->addIntValue('kigyoCode1', substr($criteria['kanriKubun1'],0,6));
+                $parameterInfoList->addIntValue('kanriKubun1', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun2', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun3', $kanriKubunCode);
+            }
+            if ($criteria['kanriKubun2']){
+                $kanriKubunCode = substr($criteria['kanriKubun2'],6,2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode2 AND ([M_社員].[管理区分] = :kanriKubun4 OR [M_社員].[管理区分2] = :kanriKubun5 OR [M_社員].[管理区分3] = :kanriKubun6)';
+                $parameterInfoList->addIntValue('kigyoCode2', substr($criteria['kanriKubun2'],0,6));
+                $parameterInfoList->addIntValue('kanriKubun4', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun5', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun6', $kanriKubunCode);
+            }
+            if ($criteria['kanriKubun3']){
+                $kanriKubunCode = substr($criteria['kanriKubun3'],6,2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode3 AND ([M_社員].[管理区分] = :kanriKubun7 OR [M_社員].[管理区分2] = :kanriKubun8 OR [M_社員].[管理区分3] = :kanriKubun9)';
+                $parameterInfoList->addIntValue('kigyoCode3', substr($criteria['kanriKubun3'],0,6));
+                $parameterInfoList->addIntValue('kanriKubun7', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun8', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun9', $kanriKubunCode);
+            }
+        }
+
+        //--------------------
+        // 氏名
+        //--------------------
+        if ($this->notEmpty($criteria['employeeName'])) {
+            switch ($criteria['employeeName_Method']) {
+                case NameMethod::EXACT_MATCH:
+                    $conditionList[] = '[M_社員].[氏名] = :employeeName';
+                    $parameterInfoList->addStrValue('employeeName', $criteria['employeeName']);
+                    break;
+                case NameMethod::FORWARD_MATCH:
+                    $conditionList[] = '[M_社員].[氏名] LIKE :employeeName';
+                    $parameterInfoList->addStrValue('employeeName', $this->formatToForwardMatch($criteria['employeeName']));
+                    break;
+                case NameMethod::BACKWARD_MATCH:
+                    $conditionList[] = '[M_社員].[氏名] LIKE :employeeName';
+                    $parameterInfoList->addStrValue('employeeName', $this->formatToBackwardMatch($criteria['employeeName']));
+                    break;
+                default:
+                    //FUZZY_SEARCH
+                    $conditionList[] = '[M_社員].[氏名] LIKE :employeeName';
+                    $parameterInfoList->addStrValue('employeeName', $this->formatToFuzzySearch($criteria['employeeName']));
+                    break;
+            }
+        }
+
+        //--------------------
+        // 条件結合
+        //--------------------
+        if ($this->notEmpty($conditionList)) {
+            $sql .= ' AND ' . implode(' AND ', $conditionList);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindReportDisplayValue($stmt, $criteria['fcmode'], $item, 'forReportDisplay');
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
     }
 
     /**
@@ -1268,7 +1712,7 @@ SELECT
  ELSE '失敗'
  END AS 処理結果区分名
 ,TMP.保存先ファイルパス
- FROM 
+ FROM
 (SELECT
  処理ID
 ,パターンCD
@@ -1278,18 +1722,18 @@ SELECT
 ,保存先ファイルパス
 ,ISNULL(M_店舗.店舗名称, '全店') AS 店舗名
 ,処理結果区分
-,DENSE_RANK() OVER (PARTITION BY パターンCD ORDER BY 処理開始日時 DESC) AS ランク  
+,DENSE_RANK() OVER (PARTITION BY パターンCD ORDER BY 処理開始日時 DESC) AS ランク
  FROM L_勤怠データ_定期出力結果 WITH(NOLOCK)
  LEFT JOIN M_店舗 WITH(NOLOCK)
    ON M_店舗.企業CD = L_勤怠データ_定期出力結果.企業CD
   AND M_店舗.店舗CD = L_勤怠データ_定期出力結果.店舗CD
- WHERE EXISTS 
+ WHERE EXISTS
  (SELECT * FROM M_勤怠データ_DLパターン WITH(NOLOCK)
   WHERE M_勤怠データ_DLパターン.パターンCD = L_勤怠データ_定期出力結果.パターンCD
   AND
   (
    (M_勤怠データ_DLパターン.企業CD = :kigyoCode
-    AND 
+    AND
     (
      (M_勤怠データ_DLパターン.DL対象 = 0)
      OR

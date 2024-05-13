@@ -48,9 +48,9 @@ use App\View\AspitFoodView;
             <li>AspitFoodHelper->resetIcon()：<?= $this->AspitFood->resetIcon() ?></li>
             <li>AspitFoodHelper->cautionIcon()：<?= $this->AspitFood->cautionIcon() ?></li>
             <li>AspitFoodHelper->questionIcon()（※デフォルト）：<?= $this->AspitFood->questionIcon() ?></li>
-            <li>AspitFoodHelper->questionIcon(['type'=>'red'])：<?= $this->AspitFood->questionIcon(['type'=>'red']) ?></li>
-            <li>AspitFoodHelper->questionIcon(['type'=>'gray'])：<?= $this->AspitFood->questionIcon(['type'=>'gray']) ?></li>
-            <li>AspitFoodHelper->questionIcon(['type'=>'white'])：<?= $this->AspitFood->questionIcon(['type'=>'white']) ?></li>
+            <li>AspitFoodHelper->questionIcon(['type'=>'red'])：<?= $this->AspitFood->questionIcon(['type' => 'red']) ?></li>
+            <li>AspitFoodHelper->questionIcon(['type'=>'gray'])：<?= $this->AspitFood->questionIcon(['type' => 'gray']) ?></li>
+            <li>AspitFoodHelper->questionIcon(['type'=>'white'])：<?= $this->AspitFood->questionIcon(['type' => 'white']) ?></li>
             <li>AspitFoodHelper->toggleIcon()（※初期非表示）：<?= $this->AspitFood->toggleIcons('test') ?></li>
             <li>AspitFoodHelper->toggleIconOn()：<?= $this->AspitFood->toggleIconOn() ?></li>
             <li>AspitFoodHelper->toggleIconOff()：<?= $this->AspitFood->toggleIconOff() ?></li>
@@ -75,7 +75,9 @@ use App\View\AspitFoodView;
         <ul style="line-height: 25px">
             <li>AspitFoodHelper->fileSelectButton('fileSelectButton')：<?= $this->AspitFood->fileSelectButton('fileSelectButton') ?></li>
             <li>AspitFoodHelper->fileCancelButton('fileCancelButton')：<?= $this->AspitFood->fileCancelButton('fileCancelButton') ?></li>
-            <li>AspitFoodHelper->fileCancelButton('fileCancelButtonFalse', 'text-button file-cancel-button')：<?= $this->AspitFood->fileCancelButton('fileCancelButtonFalse', 'text-button file-cancel-button') ?></li>
+            <li>AspitFoodHelper->fileCancelButton('fileCancelButtonFalse', 'text-button file-cancel-button')：
+                <?= $this->AspitFood->fileCancelButton('fileCancelButtonFalse', 'text-button file-cancel-button') ?>
+            </li>
         </ul>
     </div>
 
@@ -120,15 +122,32 @@ use App\View\AspitFoodView;
 
     <hr>
 
+    <h2>PHPのDateで知っておきたいこと</h2>
+    <div>
+        <ul style="line-height: 25px; font-family: monospace">
+            <li>date_create('2024/00/01')・・・<?= date_create('2024/00/01')->format(DateTimeUtility::DATE) ?></li>
+            <li>date_create('2024/01/00')・・・<?= date_create('2024/01/00')->format(DateTimeUtility::DATE) ?></li>
+            <li>date_create('2024/02/31')・・・<?= date_create('2024/02/31')->format(DateTimeUtility::DATE) ?></li>
+            <li>date_create('2024/04/31')・・・<?= date_create('2024/04/31')->format(DateTimeUtility::DATE) ?></li>
+            <li>date_create('2024/02/32')・・・<?= var_export(date_create('2024/02/32'), true) ?></li>
+            <li>date_create('2024/13/01')・・・<?= var_export(date_create('2024/13/01'), true) ?></li>
+        </ul>
+    </div>
+
+    <hr>
+
     <h2>DateTimeUtilityのメソッド</h2>
     <div>
         <ul style="line-height: 25px; font-family: monospace">
             <li>
-                date_create('now')->format(DateTimeUtility::DATE)：<?= date_create('now')->format(DateTimeUtility::DATE) ?></li>
+                date_create()->format(DateTimeUtility::DATE)：<?= date_create()->format(DateTimeUtility::DATE) ?>
+            </li>
             <li>
-                date_create('now')->format(DateTimeUtility::DATE_TIME)：<?= date_create('now')->format(DateTimeUtility::DATE_TIME) ?></li>
+                date_create()->format(DateTimeUtility::DATE_TIME)：<?= date_create()->format(DateTimeUtility::DATE_TIME) ?>
+            </li>
             <li>
-                date_create('now')->format(DateTimeUtility::DATE_TIME_MS)：<?= date_create('now')->format(DateTimeUtility::DATE_TIME_MS) ?></li>
+                date_create()->format(DateTimeUtility::DATE_TIME_MS)：<?= date_create()->format(DateTimeUtility::DATE_TIME_MS) ?>
+            </li>
         </ul>
     </div>
     <?php $hourList = ['0.0083', '0.0084', '1.25', '2.51', '3.74', '4.99', '5.9916', '5.9917']; ?>
