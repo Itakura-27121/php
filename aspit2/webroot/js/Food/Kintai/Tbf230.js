@@ -124,8 +124,8 @@ var timeRecorderMessageList = [];
 // 顔認証有効期限タイムスタンプ
 var faceLimitTimeStamp = 0;
 
-// 作業店舗カウント打刻数非表示フラグ
-let isHiddenWorkBrcCount = true;
+// 作業店舗外カウント打刻数確認フラグ
+let confirmCountDetail = true;
 
 //----- 共通定義の上書き
 /**
@@ -363,8 +363,31 @@ function afOnloadOnce() { // jshint ignore:line
             return;
         }
 
-        // 打刻情報のセット
-        asOverwriteDakokuInfo($(this));
+        // カウント打刻の場合、作業店舗外カウント打刻数確認表示を行う
+        if (dakokuKubun === DAKOKU_KUBUN_COUNT1 ||
+            dakokuKubun === DAKOKU_KUBUN_COUNT2 ||
+            dakokuKubun === DAKOKU_KUBUN_COUNT3) {
+
+            // 確認表示（confirm）でOKボタンを押された場合、2回目以降表示しないための処理
+            if (confirmCountDetail) {
+                asConfirmCountDetail(
+                    aspit.getFormData($("#formTimeRecorder"))
+                ).done(vPressedOk => {
+                    if (vPressedOk) {
+                        // 作業店舗カウント打刻数非表示フラグを折り、カウント処理を続行
+                        confirmCountDetail = false;
+                        // 打刻情報のセット
+                        asOverwriteDakokuInfo($(this));
+                    }
+                });
+            } else {
+                // 打刻情報のセット
+                asOverwriteDakokuInfo($(this));
+            }
+        } else {
+            // 打刻情報のセット
+            asOverwriteDakokuInfo($(this));
+        }
     });
 
     /*--------------------
@@ -1095,8 +1118,8 @@ function asGetTimeRecorderData(vData) {
             alert(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
-            // 作業店舗カウント打刻数非表示フラグを立てる
-            isHiddenWorkBrcCount = true;
+            // 作業店舗外カウント打刻数確認フラグを立てる
+            confirmCountDetail = true;
 
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -1531,20 +1554,7 @@ function asOverwriteDakokuInfo($obj) {
         case DAKOKU_KUBUN_COUNT1:
         case DAKOKU_KUBUN_COUNT2:
         case DAKOKU_KUBUN_COUNT3:
-            // 作業店舗外カウント打刻数表示
-            if (isHiddenWorkBrcCount) {
-                asConfirmCountDetail(
-                    aspit.getFormData($("#formTimeRecorder"))
-                ).done(vPressedOk => {
-                    if (vPressedOk) {
-                        // 作業店舗カウント打刻数非表示フラグを折り、カウント処理を続行
-                        isHiddenWorkBrcCount = false;
-                        dakokuCount($obj, dakokuKubun);
-                    }
-                });
-            } else {
-                dakokuCount($obj, dakokuKubun);
-            }
+            dakokuCount($obj, dakokuKubun);
             break;
         case DAKOKU_KUBUN_BUSHO:
             $bushoMoveNameLabel.text($obj.text());
