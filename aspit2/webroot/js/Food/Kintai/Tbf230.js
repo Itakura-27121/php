@@ -711,13 +711,6 @@ function onClickDakokuButton(obj) {
                     // 打刻情報のセット
                     asOverwriteDakokuInfo($obj);
                 }
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            }).fail(vRes => {
-                if (vRes) {
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                }
             });
         } else {
             // 打刻情報のセット
@@ -1447,7 +1440,7 @@ function asConfirmCountDetail(vData) {
                 dfd.resolve(true);
             }
         }
-        , error: () => dfd.reject(true)
+        , complete: () => aspit.closeLoadingWait()
     });
     return dfd.promise();
 }
