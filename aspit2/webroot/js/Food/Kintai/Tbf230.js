@@ -347,55 +347,13 @@ function afOnloadOnce() { // jshint ignore:line
      * 打刻ボタンイベント割り当て
      */
     $(document).on("click", ".dakoku-button", function () {
-        if ($(this).prop("disabled")) {
-            return;
-        }
-        var dakokuKubun = $(this).data("dakoku");
-        if (dakokuKubun === undefined || dakokuKubun === "") {
-            return;
-        }
-        dakokuKubun = dakokuKubun.toString();
-
-        // 部署移動の場合
-        if (dakokuKubun === DAKOKU_KUBUN_BUSHO) {
-            //部署選択レイヤ表示
-            asOpenView03Layer(aspit.getFormData($("#formTimeRecorder"), null, null));
-            return;
-        }
-
-        // カウント打刻の場合、作業店舗外カウント打刻数確認表示を行う
-        if (dakokuKubun === DAKOKU_KUBUN_COUNT1 ||
-            dakokuKubun === DAKOKU_KUBUN_COUNT2 ||
-            dakokuKubun === DAKOKU_KUBUN_COUNT3) {
-
-            // 確認表示（confirm）でOKボタンを押された場合、2回目以降表示しないための処理
-            if (confirmCountDetail) {
-                const $countButtons = $(".dakoku-button-count");
-                // ボタン連打防止のため非活性化
-                $countButtons.prop("disabled", true);
-                asConfirmCountDetail(
-                    aspit.getFormData($("#formTimeRecorder"))
-                ).done(vPressedOk => {
-                    if (vPressedOk) {
-                        // 作業店舗カウント打刻数非表示フラグを折り、カウント処理を続行
-                        confirmCountDetail = false;
-                        // 打刻情報のセット
-                        asOverwriteDakokuInfo($(this));
-                    }
-                    $countButtons.prop("disabled", false);
-                }).fail(vErrorOccurred  => {
-                    if (vErrorOccurred) {
-                        $countButtons.prop("disabled", false);
-                    }
-                });
-            } else {
-                // 打刻情報のセット
-                asOverwriteDakokuInfo($(this));
-            }
-        } else {
-            // 打刻情報のセット
-            asOverwriteDakokuInfo($(this));
-        }
+        const $countButtons = $(".dakoku-button-count");
+        $countButtons.prop("disabled", true);
+        onClickDakokuButton(this);
+        window.setTimeout(function () {
+            //100ミリ秒後にdisabledを解除
+            $countButtons.prop("disabled", false);
+        }, 100);
     });
 
     /*--------------------
@@ -713,6 +671,62 @@ function afOnloadOnce() { // jshint ignore:line
 
     return true;
 
+}
+
+/**
+ * 打刻ボタン押下時処理
+ *
+ * @param {object} obj 押下ボタン
+ */
+function onClickDakokuButton(obj) {
+    const $obj = $(obj);
+    let dakokuKubun = $obj.data("dakoku");
+    if (dakokuKubun === undefined || dakokuKubun === "") {
+        return;
+    }
+    dakokuKubun = dakokuKubun.toString();
+
+    // 部署移動の場合
+    if (dakokuKubun === DAKOKU_KUBUN_BUSHO) {
+        //部署選択レイヤ表示
+        asOpenView03Layer(aspit.getFormData($("#formTimeRecorder"), null, null));
+        return;
+    }
+
+    // カウント打刻の場合、作業店舗外カウント打刻数確認表示を行う
+    if (dakokuKubun === DAKOKU_KUBUN_COUNT1 ||
+        dakokuKubun === DAKOKU_KUBUN_COUNT2 ||
+        dakokuKubun === DAKOKU_KUBUN_COUNT3) {
+
+        // 確認表示（confirm）でOKボタンを押された場合、2回目以降表示しないための処理
+        if (confirmCountDetail) {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            asConfirmCountDetail(
+                aspit.getFormData($("#formTimeRecorder"))
+            ).done(vPressedOk => {
+                if (vPressedOk) {
+                    // 作業店舗カウント打刻数非表示フラグを折り、カウント処理を続行
+                    confirmCountDetail = false;
+                    // 打刻情報のセット
+                    asOverwriteDakokuInfo($obj);
+                }
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }).fail(vRes => {
+                if (vRes) {
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }
+            });
+        } else {
+            // 打刻情報のセット
+            asOverwriteDakokuInfo($obj);
+        }
+    } else {
+        // 打刻情報のセット
+        asOverwriteDakokuInfo($obj);
+    }
 }
 
 /**
@@ -1406,7 +1420,7 @@ function asConfirmCountDetail(vData) {
         , url: URL_GET_COUNT_DETAIL
         , data: vData
         , async: false
-        , success: function (jsonData) {
+        , success: jsonData => {
             xCountData = jsonData["countData"];
 
             // カウント情報が存在する場合に処理を行う
