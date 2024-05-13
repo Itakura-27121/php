@@ -370,6 +370,9 @@ function afOnloadOnce() { // jshint ignore:line
 
             // 確認表示（confirm）でOKボタンを押された場合、2回目以降表示しないための処理
             if (confirmCountDetail) {
+                const $countButtons = $(".dakoku-button-count");
+                // ボタン連打防止のため非活性化
+                $countButtons.prop("disabled", true);
                 asConfirmCountDetail(
                     aspit.getFormData($("#formTimeRecorder"))
                 ).done(vPressedOk => {
@@ -378,6 +381,11 @@ function afOnloadOnce() { // jshint ignore:line
                         confirmCountDetail = false;
                         // 打刻情報のセット
                         asOverwriteDakokuInfo($(this));
+                    }
+                    $countButtons.prop("disabled", false);
+                }).fail(vErrorOccurred  => {
+                    if (vErrorOccurred) {
+                        $countButtons.prop("disabled", false);
                     }
                 });
             } else {
@@ -1425,7 +1433,7 @@ function asConfirmCountDetail(vData) {
                 dfd.resolve(true);
             }
         }
-        , error: () => dfd.reject()
+        , error: () => dfd.reject(true)
     });
     return dfd.promise();
 }
