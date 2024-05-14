@@ -190,10 +190,12 @@ use App\Common\Enum\UserType;
                         </td>
 
                         <td class="center">
-                            <div class="text-button select-button normal-color-button"
-                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
-                            </div>
-                            <span style="display:none;">済</span>
+                            <?php if($requestData["pageType"] === "DL"): ?>
+                                <div class="text-button select-button normal-color-button"
+                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
+                                </div>
+                                <span style="display:none;">済</span>
+                            <?php endif; ?>
                         </td>
 
                     </tr>
@@ -299,12 +301,12 @@ use App\Common\Enum\UserType;
                                 <?php endif; ?>
                             </td>
                             <td class="center">
-                                <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] === "1"): ?>
-                                    <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
-                                <?php else: ?>
+                                <?php if ($requestData["pageType"] === "DL"): ?>
                                     <div class="text-button select-button normal-color-button"
                                          data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
                                     </div>
+                                <?php else: ?>
+                                    <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
                                 <?php endif; ?>
                             </td>
                         </tr>
