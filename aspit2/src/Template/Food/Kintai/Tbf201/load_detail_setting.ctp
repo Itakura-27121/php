@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $formatDateForSelect
  * @var mixed[]       $formatTimeForSelect
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @version  Rev 24.4.10 V2A9-477 勤怠データダウンロードにて[マスタ基本単価_当月度開始時点]項目を追加する件（s-1217） by 川上
  */
 ?>
 <div id="detailArea_loadDetailSetting">
@@ -113,7 +114,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidFixOutputType_' . $key, ['val' => h($row['固定出力区分'])]); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('headerItemName_' . $key, 30, ['value' => $row['ヘッダ項目名'], 'class' => 'width-full']); ?>
+                    <?= $this->AspitFood->text('headerItemName_' . $key, 50, ['value' => $row['ヘッダ項目名'], 'class' => 'width-full']); ?>
                 </td>
                 <td>
                     <?php if ($row['固定出力区分'] === TBF201::FIXED_OUTPUT_KUBUN_FORMULA): ?>
