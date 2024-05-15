@@ -503,16 +503,16 @@ class Tbf200Controller extends BaseAspitKintaiController
             // パターンコード取得
             switch ($searchFormData['dataKubun']) {
                 case self::TARGET_DATA_KINTAI: //対象データ：勤怠実績
-                    $downloadPattern = $searchFormData['downloadPatternKin']
+                    $downloadPattern = $searchFormData['downloadPatternKin'];
                     break;
                 case self::TARGET_DATA_PAIDHOLIDAY_MNG://対象データ：有休管理表情報
-                    $downloadPattern = $searchFormData['downloadPatternPaidHolidayMng']
+                    $downloadPattern = $searchFormData['downloadPatternPaidHolidayMng'];
                     break;
                 case self::TARGET_DATA_PAIDHOLIDAY_HST://対象データ：有休履歴一覧情報
-                    $downloadPattern = $searchFormData['downloadPatternPaidHolidayHst']
+                    $downloadPattern = $searchFormData['downloadPatternPaidHolidayHst'];
                     break;
                 default://対象データ：従業員情報、従業員履歴
-                    $downloadPattern = $searchFormData['downloadPatternEmp']
+                    $downloadPattern = $searchFormData['downloadPatternEmp'];
                     break;
             }
             $searchFormData['patternCode'] = ltrim(substr($downloadPattern, 0, 4), '0');
