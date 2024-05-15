@@ -317,6 +317,8 @@ class Tbf200Controller extends BaseAspitKintaiController
      * 登録処理(ダウンロード)。
      *
      * URL:/ASPIT_BASE/food/kintai/tbf200/insertDownLoadLog で呼ばれる。
+     *
+     * ※現在の命名規則・テンプレートに従うならば、「kickExeDownload（ダウンロード開始処理）」と命名すべき処理。
      */
     public function insertDownLoadLog()
     {
