@@ -932,27 +932,30 @@ function asOnClickDownload(vOutputType) {
         aspit.saveCookie("targetRangeKubun", $("input[name=targetRangeKubun]:checked").val());
     }
 
-    //マージデータ編集
-    var xDlPtnName;
-    if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
-        xDlPtnName = jQuery("#downloadPatternKin").children(":selected").text();
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
-        xDlPtnName = jQuery("#downloadPatternPaidHolidayMng").children(":selected").text();
-    } else if($(searchForm.dataKubun).filter(":checked").val() === "5") {
-        xDlPtnName = jQuery("#downloadPatternPaidHolidayHst").children(":selected").text();
-    } else {
-        xDlPtnName = jQuery("#downloadPatternEmp").children(":selected").text();
+    //ダウンロードパターン
+    let $downloadPattern;
+    switch ($(searchForm.dataKubun).filter(":checked").val()) {
+        case "1":// 対象データ：勤怠実績
+            $downloadPattern = $("#downloadPatternKin");
+            break;
+        case "4":// 対象データ：有休管理表情報
+            $downloadPattern = $("#downloadPatternPaidHolidayMng");
+            break;
+        case "5":// 対象データ：有休履歴一覧情報
+            $downloadPattern = $("#downloadPatternPaidHolidayHst");
+            break;
+        default:// 対象データ：従業員情報、従業員履歴
+            $downloadPattern = $("#downloadPatternEmp");
+            break;
     }
-    var $kigyoCode = $("#kigyo");
-    var xKigyoName;
-    if ($kigyoCode.length) {
-        xKigyoName = jQuery("#kigyo").children(":selected").text();
-    }
-    var xMergeData = [
-        {"name": "downloadPatternName", "value": xDlPtnName}
-        ,
-        {"name": "downloadFileNameLabel", "value": $("#downloadFileNameLabel").html()}
-        ,
+    const xDownloadPatternName = $downloadPattern.children(":selected").text();
+    //企業CD
+    const $kigyoCode = $("#kigyo");
+    const xKigyoName = ($kigyoCode.length) ? $kigyoCode.children(":selected").text() : "";
+    //マージデータ
+    const xMergeData = [
+        {"name": "downloadPatternName", "value": xDownloadPatternName},
+        {"name": "downloadFileNameLabel", "value": $("#downloadFileNameLabel").html()},
         {"name": "kigyoName", "value": xKigyoName}
     ];
 
@@ -988,18 +991,20 @@ function afValidateSearchForm() {
     var $downloadPattern;
 
     //ダウンロードパターンの選択必須チェック
-    if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
-        //対象データ：勤怠実績
-        $downloadPattern = jQuery("#downloadPatternKin");
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
-        //対象データ：有休管理表情報
-        $downloadPattern = jQuery("#downloadPatternPaidHolidayMng");
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "5") {
-        //対象データ：有休履歴一覧情報
-        $downloadPattern = jQuery("#downloadPatternPaidHolidayHst");
-    } else {
-        //対象データ：従業員情報、従業員履歴
-        $downloadPattern = jQuery("#downloadPatternEmp");
+    const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+    switch (dataKubun) {
+        case "1": //対象データ：勤怠実績
+            $downloadPattern = $("#downloadPatternKin");
+            break;
+        case "4": //対象データ：有休管理表情報
+            $downloadPattern = $("#downloadPatternPaidHolidayMng");
+            break;
+        case "5": //対象データ：有休履歴一覧情報
+            $downloadPattern = $("#downloadPatternPaidHolidayHst");
+            break;
+        default: //対象データ：従業員情報、従業員履歴
+            $downloadPattern = $("#downloadPatternEmp");
+            break;
     }
     if ($downloadPattern.children(":selected").val() === "0") {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ダウンロードパターン"));
@@ -1018,27 +1023,19 @@ function afValidateSearchForm() {
     }
 
     //検索条件チェック(対象Viewテーブル名に「勤怠集計」を含む場合は、月度選択のみ可能)
-    var xId;
-    if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
-        //対象データ：勤怠実績
-        xId = jQuery("#downloadPatternKin").children(":selected").val();
-        xKintaiPattern = xId.substring(4, 6) - 0;
-        xKintaiSummaryFlag = jQuery("#kintaiSummaryFlagKin_" + xId).val();
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
-        //対象データ：有休管理表情報
-        xId = jQuery("#downloadPatternPaidHolidayMng").children(":selected").val();
-        xKintaiPattern = xId.substring(4, 6) - 0;
-        xKintaiSummaryFlag = 0;
-    } else if ($(searchForm.dataKubun).filter(":checked").val() === "5") {
-        //対象データ：有休履歴一覧情報
-        xId = jQuery("#downloadPatternPaidHolidayHst").children(":selected").val();
-        xKintaiPattern = xId.substring(4, 6) - 0;
-        xKintaiSummaryFlag = 0;
-    } else {
-        //対象データ：従業員情報、従業員履歴
-        xId = jQuery("#downloadPatternEmp").children(":selected").val();
-        xKintaiPattern = xId.substring(4, 6) - 0;
-        xKintaiSummaryFlag = jQuery("#kintaiSummaryFlagEmp_" + xId).val();
+    const downloadPattern = $downloadPattern.val();
+    xKintaiPattern = downloadPattern.substring(4, 6) - 0;
+    switch (dataKubun) {
+        case "4": //対象データ：有休管理表情報
+        case "5": //対象データ：有休履歴一覧情報
+            xKintaiSummaryFlag = 0;
+            break;
+        case "1": //対象データ：勤怠実績
+            xKintaiSummaryFlag = $("#kintaiSummaryFlagKin_" + downloadPattern).val();
+            break;
+        default: //対象データ：従業員情報、従業員履歴
+            xKintaiSummaryFlag = $("#kintaiSummaryFlagEmp_" + downloadPattern).val();
+            break;
     }
     if (xKintaiSummaryFlag === "1") {
         if ($(searchForm.targetRangeKubun).filter(":checked").val() !== "1") {
@@ -1121,8 +1118,10 @@ function afValidateSearchForm() {
         return false;
     }
     //従業員CD：必須チェック
-    if ($(searchForm.dataKubun).filter(":checked").val() === "5" && !aspit.validateNotEmpty($employeeCodeFrom, "従業員コード")) {
-        return false;
+    if (dataKubun === "5") {
+        if (!aspit.validateNotEmpty($employeeCodeFrom, "従業員コード")) {
+            return false;
+        }
     }
     //従業員CD：数値チェック(8,0)
     if (!aspit.validateNumericCode1($employeeCodeFrom, "従業員コード(From)", 8)) {
