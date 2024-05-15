@@ -826,6 +826,21 @@ class Fmf100Controller extends BaseAspitSafetyController
             $workData = $dao->selectSearchMeisai_patternMeisai($createDateTime, $requestData, $existWorkFlag);
 
             foreach ($workData as $value) {
+                $isSetData = "0";
+                //登録済み項目を取得
+                if (($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") ||
+                    ((($requestData['actionType'] === "modify" || $requestData['actionType'] === "duplicate") && $value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "1"))) {
+                    $setListData[] = [
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['表示用項目名'] ?: $value['項目名'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
+                        "表示順_設定"    => $value['表示順_設定'],
+                        "必須区分"       => $value['必須区分'],
+                        "常時表示ﾌﾗｸﾞ" => $value['常時表示ﾌﾗｸﾞ']
+                    ];
+                    $isSetData = "1";
+                }
                 //常時表示項目を取得
                 if (($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "0") || ($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "9")) {
                     $alwaysListData[] = [
@@ -834,17 +849,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                         "項目名"       => $value['項目名'],
                         "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
                         "表示順_設定"  => $value['表示順_設定'],
-                    ];
-                }
-                //登録済み項目を取得
-                if ($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") {
-                    $setListData[] = [
-                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"       => $value['項目連番'],
-                        "表示用項目名"   => $value['表示用項目名'] ?: $value['項目名'],
-                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
-                        "表示順_設定"    => $value['表示順_設定'],
-                        "必須区分"       => $value['必須区分']
+                        "ｾｯﾄ済みﾌﾗｸﾞ" => $isSetData
                     ];
                 }
             }
