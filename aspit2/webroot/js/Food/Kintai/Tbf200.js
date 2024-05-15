@@ -1117,7 +1117,7 @@ function afValidateSearchForm() {
         $(searchForm.employeeKubun_Shain).focus();
         return false;
     }
-    //従業員CD：必須チェック
+    //有休履歴一覧情報の場合、従業員CD：必須チェック
     if (dataKubun === "5") {
         if (!aspit.validateNotEmpty($employeeCodeFrom, "従業員コード")) {
             return false;
