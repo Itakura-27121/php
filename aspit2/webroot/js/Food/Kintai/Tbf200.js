@@ -936,6 +936,10 @@ function asOnClickDownload(vOutputType) {
     var xDlPtnName;
     if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
         xDlPtnName = jQuery("#downloadPatternKin").children(":selected").text();
+    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
+        xDlPtnName = jQuery("#downloadPatternPaidHolidayMng").children(":selected").text();
+    } else if($(searchForm.dataKubun).filter(":checked").val() === "5") {
+        xDlPtnName = jQuery("#downloadPatternPaidHolidayHst").children(":selected").text();
     } else {
         xDlPtnName = jQuery("#downloadPatternEmp").children(":selected").text();
     }
@@ -987,6 +991,12 @@ function afValidateSearchForm() {
     if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
         //対象データ：勤怠実績
         $downloadPattern = jQuery("#downloadPatternKin");
+    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
+        //対象データ：有休管理表情報
+        $downloadPattern = jQuery("#downloadPatternPaidHolidayMng");
+    } else if ($(searchForm.dataKubun).filter(":checked").val() === "5") {
+        //対象データ：有休履歴一覧情報
+        $downloadPattern = jQuery("#downloadPatternPaidHolidayHst");
     } else {
         //対象データ：従業員情報、従業員履歴
         $downloadPattern = jQuery("#downloadPatternEmp");
@@ -1014,6 +1024,16 @@ function afValidateSearchForm() {
         xId = jQuery("#downloadPatternKin").children(":selected").val();
         xKintaiPattern = xId.substring(4, 6) - 0;
         xKintaiSummaryFlag = jQuery("#kintaiSummaryFlagKin_" + xId).val();
+    } else if ($(searchForm.dataKubun).filter(":checked").val() === "4") {
+        //対象データ：有休管理表情報
+        xId = jQuery("#downloadPatternPaidHolidayMng").children(":selected").val();
+        xKintaiPattern = xId.substring(4, 6) - 0;
+        xKintaiSummaryFlag = 0;
+    } else if ($(searchForm.dataKubun).filter(":checked").val() === "5") {
+        //対象データ：有休履歴一覧情報
+        xId = jQuery("#downloadPatternPaidHolidayHst").children(":selected").val();
+        xKintaiPattern = xId.substring(4, 6) - 0;
+        xKintaiSummaryFlag = 0;
     } else {
         //対象データ：従業員情報、従業員履歴
         xId = jQuery("#downloadPatternEmp").children(":selected").val();
@@ -1098,6 +1118,10 @@ function afValidateSearchForm() {
     if (!$(searchForm.employeeKubun_Shain).filter(":checked").val() && !$(searchForm.employeeKubun_Part).filter(":checked").val() && !$(searchForm.employeeKubun_Arbeit).filter(":checked").val()) {
         alert("従業員区分が未選択です");
         $(searchForm.employeeKubun_Shain).focus();
+        return false;
+    }
+    //従業員CD：必須チェック
+    if ($(searchForm.dataKubun).filter(":checked").val() === "5" && !aspit.validateNotEmpty($employeeCodeFrom, "従業員コード")) {
         return false;
     }
     //従業員CD：数値チェック(8,0)
