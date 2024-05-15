@@ -60,11 +60,15 @@
 /*region loadMeisai用 */
 
 #paginationArea_loadMeisai {
-    width: 850px;
+    width: 1000px;
+}
+
+#loadMeisai_preview {
+    width: 70px;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 1000px;
     /*table.detail-table 指定*/
 }
 

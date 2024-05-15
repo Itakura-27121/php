@@ -5,6 +5,8 @@
 /*global URL_GET_DATABASE_TIME: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
+/*global URL_KICK_EXE_CREATE_WORK: false */
+/*global URL_WAIT_CREATE_WORK: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_INSERT_RECORD: false */
@@ -136,6 +138,14 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
+                break;
+            case "actionKickExe":
+                //Exe実行・検索（要求部その他）
+                asOnClick_kickExeCreateWork();
+                break;
+            case "loadMeisai_preview":
+                //データ出力（明細部）
+                asOnClick_meisaiPreview();
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -807,6 +817,119 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
+//region kickExeCreateWork用の関数（Exe実行・検索処理）
+
+function asOnClick_kickExeCreateWork() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力検索条件を検証する
+    if (!afValidate_loadMeisai()) {
+        return;
+    }
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    isModified_meisaiForm = false;
+
+    //クッキー値保存
+    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+
+    //検索実行
+    as_kickExeCreateWork(aspit.getFormData(searchForm));
+}
+
+/**
+ * ワーク生成用Exe起動処理。
+ *
+ * @param {[{name:string, value:*}]} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeCreateWork(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    asToggleSearchBlock(false);
+    //メッセージを非表示
+    asHideMainMessage();
+    aspit.ajaxJSON({
+        name: "as_kickExeCreateWork",
+        url: URL_KICK_EXE_CREATE_WORK,
+        data: vData,
+        success: (json) => {
+            //正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //待ち合わせ（初回は2秒）
+                window.setTimeout(() => as_waitCreateWork(json, vData), 2000);
+            } else {
+                //エラー
+                asShowMainMessage(json.resultMessage);
+                // 処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        },
+        error: () => {
+            //Ajaxエラー時処理
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region waitCreateWork用の関数（Exe実行待ち合わせ処理）
+
+/**
+ * waitCreateWorkの処理。
+ *
+ * @typedef {Object} jsonOfWaiting
+ * @property {string} batchId
+ * @property {string} createDateTime
+ *
+ * @param {jsonOfWaiting}            jsonOfWaiting 待ち合わせ用情報
+ * @param {[{name:string, value:*}]} vData         送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_waitCreateWork(jsonOfWaiting, vData) {
+    //待ち合わせ
+    const xData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfWaiting.batchId}]);
+    aspit.ajaxJSON({
+        name: "as_waitCreateWork",
+        url: URL_WAIT_CREATE_WORK,
+        data: xData,
+        success: (json) => {
+            //正常系処理
+            if (json.status < 100 || json.resultCode === CODE_PROCESSING) {
+                //毎秒更新チェック
+                window.setTimeout(() => as_waitCreateWork(jsonOfWaiting, vData), 1000);
+            } else if (json.status === 100) {
+                //成功
+                const limit = vData.filter(vObj => vObj["name"] === "pageLimit").map(vObj => vObj["value"])[0];
+                vData.push({"name": "createDateTime", "value": jsonOfWaiting.createDateTime});
+                vData.push({"name": "page", "value": 1});
+                vData.push({"name": "limit", "value": limit});
+                as_loadMeisai(vData);
+            } else {
+                //エラー
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        },
+        error: () => {
+            //Ajaxエラー時処理
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
 //region updateRecords用の関数（更新処理）
 
 /**
@@ -1103,6 +1226,14 @@ function afValidate_kickExePreview() {
     }
     //チェックOK
     return true;
+}
+
+/**
+ * loadMeisai_previewボタン押下時処理。
+ */
+function asOnClick_meisaiPreview() {
+    //プレビュー用Exe起動処理要求
+    as_kickExePreview(aspit.getFormData(meisaiForm));
 }
 
 /**

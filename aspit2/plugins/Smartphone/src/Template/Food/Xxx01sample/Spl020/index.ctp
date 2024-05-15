@@ -127,6 +127,10 @@ use App\View\AspitFoodView;
     <div id="actionSearch" class="request-action-button text-button">
         検索
     </div>
+    <div id="actionKickExe" class="request-action-button text-button">
+        検索(Exe)
+    </div>
+    <div id="requestAdditionFlexRight"></div>
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
