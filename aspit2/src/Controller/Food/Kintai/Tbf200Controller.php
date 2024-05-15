@@ -383,13 +383,12 @@ class Tbf200Controller extends BaseAspitKintaiController
         $kintaiMasterDao = new KintaiMasterDao($this);
 
         try {
-            $resultMessage = '';
-            $shoriId = '';
-            $batchId = '';
             //処理IDが発行済(再表示)の場合はDB登録およびバッチ起動を行わずに抜ける
             if ($this->notEmpty($searchFormData['shoriId'])) {
                 $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
                 $shoriId = $searchFormData['shoriId'];
+                $batchId = '';
                 //結果返却
                 $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
                 return;
@@ -501,37 +500,36 @@ class Tbf200Controller extends BaseAspitKintaiController
                     }
                 }
             }
+            // パターンコード取得
+            switch ($searchFormData['dataKubun']) {
+                case self::TARGET_DATA_KINTAI: //対象データ：勤怠実績
+                    $downloadPattern = $searchFormData['downloadPatternKin']
+                    break;
+                case self::TARGET_DATA_PAIDHOLIDAY_MNG://対象データ：有休管理表情報
+                    $downloadPattern = $searchFormData['downloadPatternPaidHolidayMng']
+                    break;
+                case self::TARGET_DATA_PAIDHOLIDAY_HST://対象データ：有休履歴一覧情報
+                    $downloadPattern = $searchFormData['downloadPatternPaidHolidayHst']
+                    break;
+                default://対象データ：従業員情報、従業員履歴
+                    $downloadPattern = $searchFormData['downloadPatternEmp']
+                    break;
+            }
+            $searchFormData['patternCode'] = ltrim(substr($downloadPattern, 0, 4), '0');
+            // 表示対象データの制御
             if ($searchFormData['dataKubun'] === self::TARGET_DATA_KINTAI) {
-                $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternKin'], 0, 4), '0');
                 switch ($kintaiPattern) {
-                    case self::KINTAI_PTN_SUM:
-                        //勤怠集計
-                    case self::KINTAI_PTN_SUM_NENGETSU:
-                        //勤怠集計_年月
-                    case self::KINTAI_PTN_SUM_SIX_APP:
-                        //勤怠集計_六適用区分
-                    case self::KINTAI_PTN_SUM_SIX_APP_M:
-                        //勤怠集計_六適用区分まとめ
-                    case self::KINTAI_PTN_SUM_SIX_APP_CONVERT_M:
-                        //勤怠集計_六適用区分変換まとめ
-                    case self::KINTAI_PTN_SUM_OVERTIME:
-                        //勤怠集計_算出残業時間
+                    case self::KINTAI_PTN_SUM:                  //勤怠集計
+                    case self::KINTAI_PTN_SUM_NENGETSU:         //勤怠集計_年月
+                    case self::KINTAI_PTN_SUM_SIX_APP:          //勤怠集計_六適用区分
+                    case self::KINTAI_PTN_SUM_SIX_APP_M:        //勤怠集計_六適用区分まとめ
+                    case self::KINTAI_PTN_SUM_SIX_APP_CONVERT_M://勤怠集計_六適用区分変換まとめ
+                    case self::KINTAI_PTN_SUM_OVERTIME:         //勤怠集計_算出残業時間
                         //表示対象データ：現在の所属店舗で固定
                         $searchFormData['displayTenpoKubun'] = self::DISPLAY_TENPO_AFFILIATION;
                         break;
                 }
             } else {
-                switch ($searchFormData['dataKubun']) {
-                    case self::TARGET_DATA_PAIDHOLIDAY_MNG:// 対象データ：有休管理表情報
-                        $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternPaidHolidayMng'], 0, 4), '0');
-                        break;
-                    case self::TARGET_DATA_PAIDHOLIDAY_HST:// 対象データ：有休履歴一覧情報
-                        $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternPaidHolidayHst'], 0, 4), '0');
-                        break;
-                    default:// 対象データ：従業員情報、従業員履歴
-                        $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternEmp'], 0, 4), '0');
-                        break;
-                }
                 //表示対象データ：現在の所属店舗で固定
                 $searchFormData['displayTenpoKubun'] = self::DISPLAY_TENPO_AFFILIATION;
             }
@@ -542,7 +540,7 @@ class Tbf200Controller extends BaseAspitKintaiController
                     //上限オーバーの場合はバッチ起動を行わずに抜ける
                     $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
                     $resultMessage = $this->getMessage($resultCode, Tbf200Controller::INSERT_LIMIT);
-                    $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+                    $this->set(compact('resultCode', 'resultMessage'));
                     return;
                 }
             }

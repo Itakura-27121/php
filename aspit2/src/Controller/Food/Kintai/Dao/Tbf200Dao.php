@@ -951,15 +951,22 @@ SQL;
         ];
         //ダウンロードパターン
         $searchCondName = 'ダウンロードパターン';
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_KINTAI) {
-            $searchCondValue = '(' . ltrim(substr($criteria['downloadPatternKin'], 0, 4), '0') . ')' . $criteria['downloadPatternName'];
-        } elseif ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG) {
-            $searchCondValue = '(' . ltrim(substr($criteria['downloadPatternPaidHolidayMng'], 0, 4), '0') . ')' . $criteria['downloadPatternName'];
-        } elseif ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_HST) {
-            $searchCondValue = '(' . ltrim(substr($criteria['downloadPatternPaidHolidayHst'], 0, 4), '0') . ')' . $criteria['downloadPatternName'];
-        } else {
-            $searchCondValue = '(' . ltrim(substr($criteria['downloadPatternEmp'], 0, 4), '0') . ')' . $criteria['downloadPatternName'];
+        switch ($criteria['dataKubun']) {
+            case Tbf200Controller::TARGET_DATA_KINTAI:
+                $downloadPattern = $criteria['downloadPatternKin'];
+                break;
+            case Tbf200Controller::TARGET_DATA_EMPLOYEE_INFO:
+            case Tbf200Controller::TARGET_DATA_EMPLOYEE_HISTORY:
+                $downloadPattern = $criteria['downloadPatternEmp'];
+                break;
+            case Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG:
+                $downloadPattern = $criteria['downloadPatternPaidHolidayMng'];
+                break;
+            case Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_HST:
+                $downloadPattern = $criteria['downloadPatternPaidHolidayHst'];
+                break;
         }
+        $searchCondValue = '(' . ltrim(substr($downloadPattern, 0, 4), '0') . ')' . $criteria['downloadPatternName'];
         $criteriaList[] = [
             'name'  => $searchCondName,
             'value' => $searchCondValue,
