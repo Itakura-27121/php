@@ -162,6 +162,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_GET_DATABASE_TIME', 'spl020', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'spl020', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'spl020', 'loadMeisaiForAppend');
+            $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'spl020', 'kickExeCreateWork');
+            $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'spl020', 'waitCreateWork');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'spl020', 'updateRecords');
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'spl020', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'spl020', 'insertRecord');
@@ -329,6 +331,81 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     }
 
     /**
+     * ワーク生成用Exe起動。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl020/kickExeCreateWork で呼ばれる。
+     */
+    public function kickExeCreateWork()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('ワーク生成用Exe起動');
+        $this->logger->debug('Spl020Controller->kickExeCreateWork：ワーク生成用Exe起動' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData() +
+            [
+                'protoName' => '',
+            ];
+        $dao = new Spl020Dao($this);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $batchId = '';
+
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・ワークに抽出条件を登録
+            $this->logger->debug('Spl020Controller->kickExeCreateWork：[W_バッチ連携抽出条件]へワークデータ登録');
+            $dao->insertWConditionByCriteria($createDateTime, $requestData);
+
+            //・ワーク生成用サンプルバッチを起動： SPL060/SPL060.exe 実行区分（1:検索実行） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 1 {batchId} 0 "' . $createDateTime . '" "' . $this->getAspitSession()->aspitId() . '"';
+            $this->logger->debug('Spl020Controller->kickExeCreateWork：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            $resultMessage = $result['resultMessage'];
+        } catch (AspitException $e) {
+            $this->logger->error('Spl020Controller->kickExeCreateWork：ワーク生成用Exe起動エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime'));
+    }
+
+    /**
+     * ワーク生成待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl020/waitCreateWork で呼ばれる。
+     */
+    public function waitCreateWork()
+    {
+        $this->logger->operation('ワーク生成待ち合わせ処理');
+        $this->logger->debug('Spl020Controller->waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + ['batchId' => ''];
+
+        //・バッチ処理の問い合わせ結果を取得（resultCode、resultMessage、processingRate）
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+        $status = +$batchStatus['processingRate'];
+        if ($status > 100 && empty($resultMessage)) {
+            $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'status'));
+    }
+
+    /**
      * 更新処理。
      *
      * URL:/ASPIT_BASE/food/xxx01sample/spl020/updateRecords で呼ばれる。
@@ -466,7 +543,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'protoName' => '',
+            'createDateTime' => '',
+            'protoName'      => '',
         ];
         $dao = new Spl020Dao($this);
         $shoriId = '';
@@ -474,26 +552,28 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
+            if ($requestData['createDateTime']) {
+                //ワーク作成済：出力のみ
+                $execKubun = '2';
+            } else {
+                //プレビュー：ワーク作成と出力
+                $execKubun = '3';
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            }
 
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-                //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExePreview：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                $createDateTime = $requestData['createDateTime'];
+                //・ワークに抽出条件を登録
+                //TODO: 抽出条件をワークに登録する代わりに、PHP側でワーク登録することも可能
+                $this->logger->debug('Tbr390Controller->kickExeCreateWork：[W_抽出条件]へワークデータ登録');
+                $dao->insertWConditionByCriteria($createDateTime, $requestData, true);
                 //・プレビューログテーブルに保存
-                return $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //帳票出力形式の設定値取得
-            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
-
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 実行区分（2:出力のみ、3:プレビュー） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
             $this->logger->debug('Spl020Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];

@@ -486,8 +486,88 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
+    /**
+     * 検索条件指定による[W_抽出条件]登録処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $createDateTime [W_バッチ連携抽出条件].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWConditionByCriteria(string $createDateTime, array $criteria, bool $isPreview = false)
+    {
+        $aspitSession = $this->getAspitSession();
+        //事前削除
+        $this->deleteWCondition($createDateTime);
 
+        //$optionCriteriaを組み立て
+        if ($this->notEmpty($criteria['protoCodeList'])) {
+            $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
+        } else {
+            $protoCodeList = [];
+        }
+        $optionCriteria = [
+            'protoCodeMethod' => $criteria['protoCodeMethod'],
+            'protoCodeFrom'   => $criteria['protoCodeFrom'] ?: '',
+            'protoCodeTo'     => $criteria['protoCodeTo'] ?: '',
+            'protoCodeList'   => implode(',', $protoCodeList),
+            'protoName'       => $criteria['protoName'] ?: '',
+        ];
+        if ($isPreview) {
+            $configurePdfData = $this->selectConfigurePdfData();
+            $optionCriteria += [
+                'userId'     => $aspitSession->logonUserId(),
+                'formatPage' => $configurePdfData['formatPage'],
+                'formatDate' => $configurePdfData['formatDate'],
+                'formatTime' => $configurePdfData['formatTime'],
+            ];
+        }
+
+        //登録処理
+        $sql = <<<SQL
+INSERT INTO [W_バッチ連携抽出条件]
+([作成日時]
+,[AspitID]
+,[対象期間From]
+,[対象期間To]
+,[オプション条件]
+) VALUES
+(:createDateTime
+,:aspitId
+,''
+,''
+,:optionCriteria
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+        $stmt->bindStrValue('optionCriteria', json_encode($optionCriteria));
+        $stmt->executeSql();
+    }
+
+    /**
+     * [W_バッチ連携抽出条件]の事前削除
+     *
+     * @param string $createDateTime [作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWCondition(string $createDateTime)
+    {
+        $sql = 'DELETE FROM [W_バッチ連携抽出条件] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+    //endregion
+
+    //region updateメソッドでの利用を想定したサンプルメソッド
     /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
@@ -830,12 +910,11 @@ SQL;
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
      * @param string $programId      プログラムID
      * @return string [L_プレビューログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertPreviewLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
     {
         $criteriaList = [];
         $criteria = '';
@@ -889,6 +968,8 @@ SQL;
         }
         $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
 
+        //・設定リストの取得
+        $settingList = $this->selectSettingList();
         if ($settingList['名称検索可否']) {
             if ($this->notEmpty($requestData['protoName'])) {
                 $criteria = $requestData['protoName'];

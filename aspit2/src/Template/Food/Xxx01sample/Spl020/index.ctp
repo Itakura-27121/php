@@ -144,6 +144,9 @@ use App\View\AspitFoodView;
     <div id="actionSearch" class="request-action-button text-button">
         検索
     </div>
+    <div id="actionKickExe" class="request-action-button text-button">
+        検索(Exe)
+    </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>

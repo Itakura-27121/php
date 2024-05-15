@@ -25,6 +25,10 @@
     max-width: 200px;
 }
 
+#protoName {
+    width: calc(100% - 50px);
+}
+
 /*検索ボタン*/
 #requestAdditionFlexContainer {
     margin: 0 0 20px auto;
@@ -34,6 +38,11 @@
     width: 80px;
     height: 20px;
     padding: 3px;
+}
+
+#requestAdditionFlexLeft,
+#requestAdditionFlexRight {
+    width: calc(50% - 150px);
 }
 
 /*endregion*/
