@@ -317,6 +317,8 @@ class Tbf200Controller extends BaseAspitKintaiController
      * 登録処理(ダウンロード)。
      *
      * URL:/ASPIT_BASE/food/kintai/tbf200/insertDownLoadLog で呼ばれる。
+     *
+     * ※現在の命名規則・テンプレートに従うならば、「kickExeDownload（ダウンロード開始処理）」と命名すべき処理。
      */
     public function insertDownLoadLog()
     {
@@ -381,12 +383,13 @@ class Tbf200Controller extends BaseAspitKintaiController
         $kintaiMasterDao = new KintaiMasterDao($this);
 
         try {
+            $resultMessage = '';
+            $shoriId = '';
+            $batchId = '';
             //処理IDが発行済(再表示)の場合はDB登録およびバッチ起動を行わずに抜ける
             if ($this->notEmpty($searchFormData['shoriId'])) {
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = '';
                 $shoriId = $searchFormData['shoriId'];
-                $batchId = '';
                 //結果返却
                 $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
                 return;
@@ -518,7 +521,17 @@ class Tbf200Controller extends BaseAspitKintaiController
                         break;
                 }
             } else {
-                $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternEmp'], 0, 4), '0');
+                switch ($searchFormData['dataKubun']) {
+                    case self::TARGET_DATA_PAIDHOLIDAY_MNG:// 対象データ：有休管理表情報
+                        $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternPaidHolidayMng'], 0, 4), '0');
+                        break;
+                    case self::TARGET_DATA_PAIDHOLIDAY_HST:// 対象データ：有休履歴一覧情報
+                        $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternPaidHolidayHst'], 0, 4), '0');
+                        break;
+                    default:// 対象データ：従業員情報、従業員履歴
+                        $searchFormData['patternCode'] = ltrim(substr($searchFormData['downloadPatternEmp'], 0, 4), '0');
+                        break;
+                }
                 //表示対象データ：現在の所属店舗で固定
                 $searchFormData['displayTenpoKubun'] = self::DISPLAY_TENPO_AFFILIATION;
             }
@@ -526,9 +539,11 @@ class Tbf200Controller extends BaseAspitKintaiController
             //WB_有休管理表登録処理
             if ($searchFormData['dataKubun'] === self::TARGET_DATA_PAIDHOLIDAY_MNG) {
                 if ($dao->insertWBPaidHolidayKanriHyoByCriteria($searchFormData) > Tbf200Controller::INSERT_LIMIT) {
-                    //上限オーバー
+                    //上限オーバーの場合はバッチ起動を行わずに抜ける
                     $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
                     $resultMessage = $this->getMessage($resultCode, Tbf200Controller::INSERT_LIMIT);
+                    $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+                    return;
                 }
             }
 
@@ -723,6 +738,12 @@ class Tbf200Controller extends BaseAspitKintaiController
                     case '従業員履歴':
                         $targetDataKubun = self::TARGET_DATA_EMPLOYEE_HISTORY;
                         break;
+                    case '有休管理表情報':
+                        $targetDataKubun = self::TARGET_DATA_PAIDHOLIDAY_MNG;
+                        break;
+                    case '有休履歴一覧情報':
+                        $targetDataKubun = self::TARGET_DATA_PAIDHOLIDAY_HST;
+                        break;
                 }
             } else {
                 //定期出力実行履歴
@@ -745,6 +766,7 @@ class Tbf200Controller extends BaseAspitKintaiController
                     break;
                 case self::TARGET_DATA_PAIDHOLIDAY_MNG:
                     $this->logger->accessSuccessCount('有休管理表情報【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
+                    break;
                 case self::TARGET_DATA_PAIDHOLIDAY_HST:
                     $this->logger->accessSuccessCount('有休履歴一覧情報【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
                     break;
