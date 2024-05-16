@@ -39,6 +39,7 @@
 /*global TBF080_TARGET_DATE_TO: false */
 /*global TBF080_KIGYO_CODE: false */
 /*global TBF080_UNKNOWN: false */
+/*global DEFAULT_DATE_3MONTHS_LATER: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -62,7 +63,6 @@
  * @property {Object} defaultDate
  * @property {Object} defaultGetsudo
  * @property {Object} defaultDatePrev
- * @property {object} defaultDate3MonthLater
  * @property {Object} isTenpo
  * @property {Object} overNight
  * @property {Object} errorData
@@ -1143,7 +1143,7 @@ function afValidateSearchForm() {
                 return false;
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
-            if (searchForm.defaultDate3MonthLater.value < xDate) {
+            if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
                 alert("対象期間に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
@@ -1169,14 +1169,14 @@ function afValidateSearchForm() {
                 return false;
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
-            if (searchForm.defaultDate3MonthLater.value < xDate) {
-                alert("対象期間(開始)に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
+            if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
+                alert("対象期間(開始)に3か月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
             }
             xDate = $targetDateTo_Y.val() + "/" + $targetDateTo_M.val() + "/" + $targetDateTo_D.val();
-            if (searchForm.defaultDate3MonthLater.value < xDate) {
-                alert("対象期間(終了)に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
+            if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
+                alert("対象期間(終了)に3か月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateTo_Y);
                 return false;
             }

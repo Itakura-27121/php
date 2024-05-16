@@ -164,7 +164,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         //各種日付の設定
         $defaultGetsudo = $this->getGetsudo($defaultDate, $shimeDay, $getsudoFlg);
         $defaultDatePrev = date_create($defaultDate)->modify('-1 day')->format('Y/m/d');
-        $defaultDate3MonthLater = date_create($defaultDate)->modify('3 month')->format('Y/m/d');
+        $defaultDate3MonthsLater = date_create($defaultDate)->modify('3 month')->format('Y/m/d');
         $searchFormData = [
             'targetDateFrom'      => $defaultDate,
             'targetDateTo'        => $defaultDate,
@@ -243,6 +243,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         $this->addJsNumberParameter('MIN_YEAR', $minYear);
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
         $this->addJsNumberParameter('SEARCHED_RECORD_LIMIT_OVER', self::SEARCHED_RECORD_LIMIT_OVER);
+        $this->addJsStringParameter('DEFAULT_DATE_3MONTHS_LATER', $defaultDate3MonthsLater);
         if (array_key_exists('moveFrom', $requestData)) {
             $this->addJsStringParameter('MOVE_FROM', $requestData['moveFrom']);
         }
@@ -285,7 +286,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         }
 
         //画面固有View変数の初期化
-        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'defaultDate3MonthLater', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
+        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
     }
 
     /**
