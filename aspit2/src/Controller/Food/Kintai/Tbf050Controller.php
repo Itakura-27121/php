@@ -54,11 +54,12 @@ use Exception;
  * @version  Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
+ * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.3.12';
+    const REVISION = '24.5.15';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
@@ -163,6 +164,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         //各種日付の設定
         $defaultGetsudo = $this->getGetsudo($defaultDate, $shimeDay, $getsudoFlg);
         $defaultDatePrev = date_create($defaultDate)->modify('-1 day')->format('Y/m/d');
+        $defaultDate3MonthLater = date_create($defaultDate)->modify('3 month')->format('Y/m/d');
         $searchFormData = [
             'targetDateFrom'      => $defaultDate,
             'targetDateTo'        => $defaultDate,
@@ -283,7 +285,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         }
 
         //画面固有View変数の初期化
-        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
+        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'defaultDate3MonthLater', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
     }
 
     /**
@@ -458,9 +460,10 @@ class Tbf050Controller extends BaseAspitKintaiController
                                 $searchDateT = $getsudoT;
                                 //3.当日度を取得
                                 $today = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
-                                //4.当日度より月度終了日が大きい場合、当日度を検索終了日とする
-                                if ($today < $getsudoT) {
-                                    $searchDateT = $today;
+                                //4.3か月後の月度終了日より対象月度の終了日が大きい場合、3か月後の月度終了日を検索終了日とする
+                                $getsudo3MonthsLater = $this->getGetsudoDateByDate(date_create($today)->modify('3 month')->format('Y/m/d'), $employeeConfig['締日']);
+                                if ($getsudo3MonthsLater['to'] < $getsudoT) {
+                                    $searchDateT = $getsudo3MonthsLater['to'];
                                 }
                                 //5.本部・店舗ログイン時かつ店舗選択有りの場合、新店舗開始日を考慮する
                                 if ($meisaiFormData['fcmode'] === "0" && $meisaiFormData['tenpoPkey'] !== "0") {

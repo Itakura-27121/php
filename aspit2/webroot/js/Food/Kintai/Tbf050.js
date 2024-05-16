@@ -62,6 +62,7 @@
  * @property {Object} defaultDate
  * @property {Object} defaultGetsudo
  * @property {Object} defaultDatePrev
+ * @property {object} defaultDate3MonthLater
  * @property {Object} isTenpo
  * @property {Object} overNight
  * @property {Object} errorData
@@ -129,6 +130,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
  * @version Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
+ * @version Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 
 /**
@@ -1134,15 +1136,15 @@ function afValidateSearchForm() {
     var $employeeCode = $("#employeeCode");
     var xDate;
 
-    //対象期間：妥当性チェック・未来日チェック・範囲チェック
+    //対象期間：妥当性チェック・範囲チェック
     switch (searchCondition) {
         case "1": //年月日
             if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間")) {
                 return false;
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
-            if (searchForm.defaultDate.value < xDate) {
-                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_FUTURE, "対象期間"));
+            if (searchForm.defaultDate3MonthLater.value < xDate) {
+                alert("対象期間に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
             }
@@ -1167,14 +1169,14 @@ function afValidateSearchForm() {
                 return false;
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
-            if (searchForm.defaultDate.value < xDate) {
-                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_FUTURE, "対象期間(開始)"));
+            if (searchForm.defaultDate3MonthLater.value < xDate) {
+                alert("対象期間(開始)に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
             }
             xDate = $targetDateTo_Y.val() + "/" + $targetDateTo_M.val() + "/" + $targetDateTo_D.val();
-            if (searchForm.defaultDate.value < xDate) {
-                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_FUTURE, "対象期間(終了)"));
+            if (searchForm.defaultDate3MonthLater.value < xDate) {
+                alert("対象期間(終了)に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateTo_Y);
                 return false;
             }

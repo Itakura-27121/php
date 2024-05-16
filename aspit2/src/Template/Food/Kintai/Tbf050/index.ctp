@@ -25,6 +25,7 @@ use App\View\AspitFoodView;
  * @var string        $defaultDate
  * @var string        $defaultGetsudo
  * @var string        $defaultDatePrev
+ * @var string        $defaultDate3MonthLater
  * @var string        $isTenpoCheck
  * @var string        $bushoKanriUnit
  * @var string        $KintaiShinseiAndKintaiAppUseFlag
@@ -32,6 +33,7 @@ use App\View\AspitFoodView;
  * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  * @version  21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 ?>
 
@@ -88,6 +90,7 @@ use App\View\AspitFoodView;
     <input type="hidden" name="defaultDate" id="defaultDate" value="<?= h($defaultDate) ?>"/>
     <input type="hidden" name="defaultGetsudo" id="defaultGetsudo" value="<?= h($defaultGetsudo) ?>"/>
     <input type="hidden" name="defaultDatePrev" id="defaultDatePrev" value="<?= h($defaultDatePrev) ?>"/>
+    <input type="hidden" name="defaultDate3MonthLater" id="defaultDate3MonthLater" value="<?= h($defaultDate3MonthLater) ?>"/>
     <input type="hidden" name="isTenpo" id="isTenpo" value="<?= h($isTenpo) ?>"/>
     <input type="hidden" name="fcmode" id="fcmode" value="<?= h($fcmode) ?>"/>
     <input type="hidden" name="isTenpoCheck" id="isTenpoCheck" value="<?= h($isTenpoCheck) ?>"/>
