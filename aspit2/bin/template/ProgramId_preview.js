@@ -3,8 +3,6 @@
 
 /**
  * {methodName}ボタン押下時処理。
- *
- * ※wait{methodSuffix}が定義されていない場合、帳票の内容は確認できません。
  */
 function asOnClick_{methodName}() {
     asHideMainMessage();
@@ -20,10 +18,8 @@ function asOnClick_{methodName}() {
         , data: xData
         , success: function (jsonOfPdf) { // 正常系処理
             if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
-                // 2秒後に待ち合わせ処理呼び出し
-                setTimeout(function () {
-                    as_waitPreview{methodSuffix}(jsonOfPdf);
-                }, 2000);
+                // 帳票のダウンロード or ポップアップ表示処理
+                aspit.showPdf(jsonOfPdf.fileName, "帳票サンプル");
             } else {
                 asShowMainMessage(jsonOfPdf.resultMessage);
                 //処理待ち画像非表示化

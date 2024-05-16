@@ -5,6 +5,7 @@
 {globalUrl}
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「{ProgramName}」画面用JavaScriptファイル
@@ -82,6 +83,12 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionSearch":
                 //検索（要求部その他）
                 {actionSearchBinding}
+                break;
+            case "loadMeisai_preview":
+                //データ出力（明細部）
+                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
+                //asOnClick_meisaiPreview();
+                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
                 break;
 {paginateButtonsBinding}
         }

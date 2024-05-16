@@ -101,7 +101,7 @@ use App\View\AspitFoodView;
                             <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                         </span>
                     <td>
-                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
+                        ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
                     </td>
                 </tr>
             <?php endif; ?>
@@ -126,6 +126,7 @@ use App\View\AspitFoodView;
     <div id="actionSearch" class="request-action-button text-button">
         検索
     </div>
+    <div id="requestAdditionFlexRight"></div>
 </div>
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">

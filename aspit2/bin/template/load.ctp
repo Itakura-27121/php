@@ -20,8 +20,11 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_{methodName}" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, '{methodName}_', 'ページ内'); ?>
+    <div id="paginationArea_{methodName}" class="flexbox-flex-start">
+        <div id="{methodName}_preview" class="pagination-button text-button">データ出力</div>
+        <div class="flexbox-space-between width-full">
+            <?= $this->AspitPaginator->create($pagingData, '{methodName}_', 'ページ内'); ?>
+        </div>
     </div>
     <div id="detailArea_{methodName}">
         <table id="detailTable_{methodName}" class="detail-table">

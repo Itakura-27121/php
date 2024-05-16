@@ -2,7 +2,8 @@
     /**
      * {ActionName}。
      *
-     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をバッチ処理にリクエストします。
+     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をリクエストします。
+     * TODO: 成功時は$result['resultCode'] === CODE_SUCCESSFULとなり、$result['fileName']に帳票ファイル名が格納されます。
      *
      * URL:/ASPIT_BASE/food/{category}/{programId}/{methodName} で呼ばれる。
      */

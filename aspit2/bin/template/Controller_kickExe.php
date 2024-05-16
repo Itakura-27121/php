@@ -11,31 +11,24 @@
         $this->logger->debug('{ProgramId}Controller->{methodName}：{ActionName}' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData() +
+            [
+                'protoName' => '',
+            ];
         $dao = new {ProgramId}Dao($this);
-        $shoriId = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $batchId = '';
         
-        //画面から検索値を取得
-        $requestData = $this->request->getData();
-        
+        //TODO: 以下の部分はワーク生成のサンプルなので、業務要件に合わせて改めて実装すること
         try {
-            //TODO: 以下の部分はサンプルなので、実処理に合わせて修正すること
-            
-            //トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                
-                //ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
-                //ダウンロードログテーブルに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
-                
-                return [$batchSqlId, $shoriId];
-            }, $dao->getConnectionNo());
-            
-            //・ダミーバッチを起動： Dummy/Dummy.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Dummy' . DS . 'Dummy.exe ' . $shoriId . ' ' . $batchSqlId;
+            //・ワークに抽出条件を登録
+            $this->logger->debug('{ProgramId}Controller->{methodName}：[W_バッチ連携抽出条件]へワークデータ登録');
+            $dao->insertWConditionByCriteria($createDateTime, $requestData);
+
+            //・ワーク生成用サンプルバッチを起動： SPL060/SPL060.exe 実行区分（1:検索実行） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 1 {batchId} 0 "' . $createDateTime . '" "' . $this->getAspitSession()->aspitId() . '"';
             $this->logger->debug('{ProgramId}Controller->{methodName}：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -44,16 +37,13 @@
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
-            }
-            
+            $resultMessage = $result['resultMessage'];
         } catch (AspitException $e) {
-            $this->logger->error('{ProgramId}Controller->{methodName}：Exe起動処理エラー', $e);
+            $this->logger->error('{ProgramId}Controller->{methodName}：{ActionName}エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime'));
     }
