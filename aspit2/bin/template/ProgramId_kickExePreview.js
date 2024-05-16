@@ -13,7 +13,7 @@ function asOnClick_{methodName}() {
     //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
 
     //プレビュー用Exe起動処理要求
-    as_{methodName}(aspit.getFormData(searchForm, null, null));
+    as_{methodName}(aspit.getFormData(searchForm));
 }
 
 /**
@@ -24,6 +24,14 @@ function asOnClick_{methodName}() {
 function afValidate_{methodName}() {
 {validateLoadFunction}
     return true;
+}
+
+/**
+ * loadMeisai_previewボタン押下時処理。
+ */
+function asOnClick_meisaiPreview() {
+    //プレビュー用Exe起動処理要求
+    as_{methodName}(aspit.getFormData(meisaiForm));
 }
 
 /**

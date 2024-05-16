@@ -30,7 +30,7 @@
 }
 
 #protoName {
-    width: 450px;
+    width: calc(100% - 50px);
 }
 
 #requestAdditionFlexContainer {
@@ -38,12 +38,9 @@
     /* .flexbox-space-between も指定*/
 }
 
-#requestAdditionFlexLeft {
-    width: 400px;
-}
-
+#requestAdditionFlexLeft,
 #requestAdditionFlexRight {
-    width: 400px;
+    width: calc(50% - 150px);
 }
 
 /*endregion*/

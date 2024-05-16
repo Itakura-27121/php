@@ -1152,7 +1152,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
             If xLoadLayerMethodName > "" Then
                 xBufferOfTemp = Replace(xBufferOfTemp, "TODO: このサンプルでは", "TODO: このサンプルではレイヤのフォーム情報を送信する")
                 xBufferOfTemp = Replace(xBufferOfTemp, "{insertForm}", "layerForm_" & xLoadLayerMethodName)
-                xBufferOfTemp = Replace(xBufferOfTemp, "{LayerLevel}", "    var xLayerLevel = 1;")
+                xBufferOfTemp = Replace(xBufferOfTemp, "{LayerLevel}", "    const xLayerLevel = 1;")
                 xBufferOfTemp = Replace(xBufferOfTemp, "{closeLayer}", "            aspit.closeLayer(xLayerLevel);")
                 xValidateLayerFunction = xValidateLayerFunction & "    if (!afValidate_" & xLoadLayerMethodName & "()) {" & vbLf
                 xValidateLayerFunction = xValidateLayerFunction & "        return false;" & vbLf
@@ -1222,11 +1222,11 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
             xLoadHistoryLayerMethodFunction_wait = ""
             If xLoadHistoryLayerMethodName > "" Then
                 xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //履歴レイヤを表示" & vbLf
-                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    var open = $(""#tabArea_" & xLoadHistoryLayerMethodName & " div.criteria-tab-item-on"").data(""tabType"");" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    const open = $(""#tabArea_" & xLoadHistoryLayerMethodName & " div.criteria-tab-item-on"").data(""tabType"");" & vbLf
                 xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    as_" & xLoadHistoryLayerMethodName & "(aspit.getFormData(null, null, null), open, false);"
             Else
                 xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //TODO: 履歴レイヤを表示" & vbLf
-                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //var open = $(""#tabArea_loadHistoryLayer div.criteria-tab-item-on"").data(""tabType"");" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //const open = $(""#tabArea_loadHistoryLayer div.criteria-tab-item-on"").data(""tabType"");" & vbLf
                 xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);"
             End If
             xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", xLoadHistoryLayerMethodFunction_wait)

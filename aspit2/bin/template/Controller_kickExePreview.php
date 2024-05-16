@@ -2,6 +2,8 @@
     /**
      * {ActionName}。
      *
+     * TODO: このサンプルでは、サンプルバッチSPL060/SPL060.exe により帳票生成を行うようにリクエストします。
+     *
      * URL:/ASPIT_BASE/food/{category}/{programId}/{methodName} で呼ばれる。
      */
     public function {methodName}()
@@ -13,36 +15,38 @@
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
+        $requestData = $this->request->getData() +
+            [
+                'createDateTime' => '',
+                'batchId'        => '',
+            ];
         $dao = new {ProgramId}Dao($this);
         $shoriId = '';
         $batchId = '';
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
+            if ($requestData['createDateTime']) {
+                //ワーク作成済：出力のみ
+                $execKubun = '2';
+            } else {
+                //プレビュー：ワーク作成と出力
+                $execKubun = '3';
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            }
 
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-                //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExePreview：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                //・ワークに抽出条件を登録
+                //TODO: 抽出条件をワークに登録する代わりに、PHP側でワーク登録することも可能
+                $this->logger->debug('{ProgramId}Controller->{methodName}：[W_抽出条件]へワークデータ登録');
+                $dao->insertWConditionByCriteria($requestData['createDateTime'], $requestData, true);
                 //・プレビューログテーブルに保存
-                return $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //帳票出力形式の設定値取得
-            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
-
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 実行区分（2:出力のみ、3:プレビュー） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
             $this->logger->debug('{ProgramId}Controller->{methodName}：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -61,5 +65,5 @@
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'batchId', 'shoriId'));
     }

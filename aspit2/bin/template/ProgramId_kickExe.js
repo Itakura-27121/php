@@ -14,18 +14,24 @@ function asOnClick_{methodName}() {
     //if (!afValidate_{methodName}()) {
     //    return;
     //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
     }
+    isModified_meisaiForm = false;
 
-    //Exe起動処理要求
-    as_{methodName}(aspit.getFormData(searchForm, null, null));
+    //クッキー値保存
+    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+
+    //検索実行
+    as_kickExeCreateWork(aspit.getFormData(searchForm));
 }
 
 /**
- * 登録実行処理。
+ * {ActionName}。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {[{name:string, value:*}]} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_{methodName}(vData) {
     //処理待ち画像表示
@@ -36,19 +42,23 @@ function as_{methodName}(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_{methodName}"
-        , url: URL_{METHOD_NAME}
-        , data: vData
-        , success: json => { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
-            // 待ち合わせ（初回は10秒）
-            setTimeout(() => {
-                as_wait_{methodName}(json);
-            }, 10000);
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
+        name: "as_{methodName}",
+        url: URL_{METHOD_NAME},
+        data: vData,
+        success: (json) => {
+            //正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //待ち合わせ（初回は2秒）
+                window.setTimeout(() => as_wait{methodSuffix}(json, vData), 2000);
+            } else {
+                //エラー
+                asShowMainMessage(json.resultMessage);
+                // 処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        },
+        error: () => {
+            //Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
