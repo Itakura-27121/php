@@ -18,12 +18,14 @@ use App\View\AspitFoodView;
  * @var mixed[]       $outputTimeList_M
  * @var mixed[]       $targetDateRangeList
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 //機能区分：全機能(標準パターン) かつ 処理モード：編集の場合、定期出力不可
-$disabled = ($pattern['機能区分'] === Tbf201Dao::NORMAL_PATTERN && $searchFormData['shoriMode'] === Tbf201Dao::SHORI_MODE_EDIT);
+$disabled = (($pattern['機能区分'] === Tbf201Dao::NORMAL_PATTERN && $searchFormData['shoriMode'] === Tbf201Dao::SHORI_MODE_EDIT)
+    || ($pattern['区分'] === Tbf200::DL_PATTERN_PAIDHOLIDAY_MNG || $pattern['区分'] === Tbf200::DL_PATTERN_PAIDHOLIDAY_HST));
 ?>
 <div id="detailArea_loadPeriodicOutputSetting" class="fixed-term-output-setting">
-    <?php if ($disabled): ?>
+    <?php if ($pattern['機能区分'] === Tbf201Dao::NORMAL_PATTERN && $searchFormData['shoriMode'] === Tbf201Dao::SHORI_MODE_EDIT): ?>
         <?php /*機能区分：全機能(標準パターン) かつ 処理モード：編集の場合、定期出力不可*/ ?>
         <div class="periodic-output-message">
             <div class="flexbox-center">
