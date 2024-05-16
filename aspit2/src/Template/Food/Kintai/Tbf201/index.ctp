@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @var string        $editClasses
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 ?>
 
@@ -123,14 +124,25 @@ use App\View\AspitFoodView;
                             </tr>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <?php if ($kubunCode !== $row['区分'] && ($row['区分'] === TBF200::DL_PATTERN_EMPLOYEE || $row['区分'] === TBF200::DL_PATTERN_KINTAI)): ?>
+                    <?php if ($kubunCode !== $row['区分']
+                        && ($row['区分'] === TBF200::DL_PATTERN_EMPLOYEE || $row['区分'] === TBF200::DL_PATTERN_KINTAI
+                            || $row['区分'] === TBF200::DL_PATTERN_PAIDHOLIDAY_MNG || $row['区分'] === TBF200::DL_PATTERN_PAIDHOLIDAY_HST)): ?>
                         <?php
                         $kubunCode = $row['区分'];
-                        if ($row['区分'] === TBF200::DL_PATTERN_EMPLOYEE):
-                            $kubunName = '従業員情報';
-                        elseif ($row['区分'] === TBF200::DL_PATTERN_KINTAI):
-                            $kubunName = '勤怠実績';
-                        endif;
+                        switch ($kubunCode) {
+                            case TBF200::DL_PATTERN_KINTAI:
+                                $kubunName = '勤怠実績';
+                                break;
+                            case TBF200::DL_PATTERN_PAIDHOLIDAY_MNG:
+                                $kubunName = '有休管理表情報';
+                                break;
+                            case TBF200::DL_PATTERN_PAIDHOLIDAY_HST:
+                                $kubunName = '有休履歴一覧情報';
+                                break;
+                            default:
+                                $kubunName = '従業員情報';
+                                break;
+                        }
                         ?>
                         <?php if ($row['企業CD'] === '0'): ?>
                             <tr class="patternGroup_<?= $groupKey ?> display-none">

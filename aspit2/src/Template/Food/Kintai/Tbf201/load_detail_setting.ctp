@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\UserType;
+use App\Controller\Food\Kintai\Tbf200Controller AS TBF200;
 use App\Controller\Food\Kintai\Tbf201Controller AS TBF201;
 use App\View\AspitFoodView;
 
@@ -106,6 +107,7 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
+        <?php $disabledFlg = ($pattern['区分'] === TBF200::DL_PATTERN_PAIDHOLIDAY_MNG || $pattern['区分'] === TBF200::DL_PATTERN_PAIDHOLIDAY_HST) ? 'disabled' : '' ?>
         <?php foreach ($patternDetail as $key => $row): ?>
             <tr id="trPatternMeisai_<?= $key ?>">
                 <td>
@@ -128,7 +130,7 @@ use App\View\AspitFoodView;
                 <td>
                     <?php if (!$row['Isダミー項目'] && $row['項目型'] === TBF201::ITEM_TYPE_NUMERIC): ?>
                         <label for="summaryKubun_<?= $key ?>">
-                            <?= $this->AspitFood->checkbox('summaryKubun_' . $key, ['id' => 'summaryKubun_' . $key, 'checked' => h($row['集計対象'])]) ?>
+                            <?= $this->AspitFood->checkbox('summaryKubun_' . $key, ['id' => 'summaryKubun_' . $key, 'checked' => h($row['集計対象']), 'disabled' => $disabledFlg]) ?>
                             集計
                         </label>
                     <?php endif; ?>

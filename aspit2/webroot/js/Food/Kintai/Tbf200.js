@@ -285,7 +285,7 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：DL対象
     $(document).on("change", "#searchForm input[name=dlTarget]", asChangeDownloadTarget);
     //検索フォーム：DLパターン
-    $(document).on("change", "#downloadPatternEmp, #downloadPatternKin", function () {
+    $(document).on("change", "#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst", function () {
         asChangeDownloadPattern();
         asSetCriteria();
     });
