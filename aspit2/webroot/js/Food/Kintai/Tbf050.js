@@ -1144,7 +1144,7 @@ function afValidateSearchForm() {
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
             if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
-                alert("対象期間に3カ月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
+                alert("対象期間に3か月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
             }
