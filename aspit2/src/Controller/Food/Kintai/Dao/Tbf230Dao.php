@@ -582,13 +582,12 @@ SQL;
      * 所属店舗および応援先店舗で打刻された全ての実績を店舗ごとに取得する<br>
      * 全てのカウントが "0" の店舗のデータは取得しない<br>
      *
-     * @param string $employeeCode  社員CD
-     * @param string $targetDate    取得する年月日
-     * @param string $exceptWorkBrc 作業店舗を除く場合は "1"（デフォルト："0"）
+     * @param string $employeeCode 社員CD
+     * @param string $targetDate   取得する年月日
      * @return array 取得したデータの配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectCountDetail(string $employeeCode, string $targetDate, string $exceptWorkBrc = "0"): array
+    public function selectCountDetail(string $employeeCode, string $targetDate): array
     {
         // SQL構築
         $sql = <<<SQL
@@ -663,11 +662,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($exceptWorkBrc) {
-            $stmt->bindIntValue('workBrcCode', $this->getAspitSession()->workBrcCode());
-        } else {
-            $stmt->bindIntValue('workBrcCode', -1);
-        }
+        $stmt->bindIntValue('workBrcCode', $this->getAspitSession()->workBrcCode());
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('targetDate', $targetDate);
 
