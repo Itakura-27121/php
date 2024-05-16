@@ -267,7 +267,7 @@
                         </li>
 
                         <?php /* カウント詳細ボタン */ ?>
-                        <li id="countDetailButton" class="c-basic_item c-button c-button--size_8 c-button--color_4">
+                        <li id="countDetailButton" class="c-basic_item c-button c-button--size_9 c-button--color_4">
                             <button type="button"
                                     id="dakokuButtonCountDetail"
                                     class="c-button_box dakoku-button basic-dakoku-button dakoku-button-count-detail">
