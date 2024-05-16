@@ -1329,6 +1329,7 @@ function asExecKeyboardEvent($obj) {
  */
 function asToggleCountDetailButton(vToShow) {
     let $commitButton = $("#dakokuCommitButton");
+    let $countButton = $(".count-button");
     let $countDetailButton = $("#countDetailButton");
 
     if (vToShow) {
@@ -1337,6 +1338,10 @@ function asToggleCountDetailButton(vToShow) {
             // 確定ボタンの高さを低くする
             $commitButton.removeClass("c-button--size_6");
             $commitButton.addClass("c-button--size_7");
+            
+            // カウントボタンの高さを低くする
+            $countButton.removeClass("c-button--size_4");
+            $countButton.addClass("c-button--size_8");
 
             $countDetailButton.show();
         }
@@ -1346,6 +1351,10 @@ function asToggleCountDetailButton(vToShow) {
             // 確定ボタンの高さをもとに戻す
             $commitButton.removeClass("c-button--size_7");
             $commitButton.addClass("c-button--size_6");
+            
+            // カウントボタンの高さをもとに戻す
+            $countButton.removeClass("c-button--size_8");
+            $countButton.addClass("c-button--size_4");
 
             $countDetailButton.hide();
         }
