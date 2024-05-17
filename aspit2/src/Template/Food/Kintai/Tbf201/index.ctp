@@ -124,7 +124,7 @@ use App\View\AspitFoodView;
                             </tr>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <?php if ($kubunCode !== $row['区分'] && in_array($row['区分'], [TBF200::DL_PATTERN_EMPLOYEE, TBF200::DL_PATTERN_KINTAI, TBF200::DL_PATTERN_PAIDHOLIDAY_MNG, TBF200::DL_PATTERN_PAIDHOLIDAY_HST], true)): ?> ?>
+                    <?php if ($kubunCode !== $row['区分'] && in_array($row['区分'], [TBF200::DL_PATTERN_EMPLOYEE, TBF200::DL_PATTERN_KINTAI, TBF200::DL_PATTERN_PAIDHOLIDAY_MNG, TBF200::DL_PATTERN_PAIDHOLIDAY_HST], true)): ?>
                         <?php
                         $kubunCode = $row['区分'];
                         switch ($kubunCode) {
