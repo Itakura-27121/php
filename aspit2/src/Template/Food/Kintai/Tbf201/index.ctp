@@ -9,25 +9,25 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
- * @var string        $mainTitle
- * @var string        $subTitle
- * @var string        $module
- * @var bool          $isPopup
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
- * @var bool          $isAspit
- * @var bool          $isTenpo
+ * @var string  $mainTitle
+ * @var string $subTitle
+ * @var string $module
+ * @var bool   $isPopup
+ * @var string $fcmode
+ * @var string $tenpoKubun
+ * @var string $baseDate
+ * @var bool   $isAspit
+ * @var bool   $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $patternSelectFormData
- * @var mixed[]       $dlPattern
- * @var string        $shoriMode
+ * @var array  $patternSelectFormData
+ * @var array  $dlPattern
+ * @var string $shoriMode
  * ・変数
- * @var string        $groupKey
- * @var string        $kubunCode
- * @var string        $kubunName
- * @var string        $trClasses
- * @var string        $editClasses
+ * @var string $groupKey
+ * @var string $kubunCode
+ * @var string $kubunName
+ * @var string $trClasses
+ * @var string $editClasses
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
@@ -124,17 +124,17 @@ use App\View\AspitFoodView;
                             </tr>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <?php if ($kubunCode !== $row['区分'] && in_array($row['区分'], [TBF200::DL_PATTERN_EMPLOYEE, TBF200::DL_PATTERN_KINTAI, TBF200::DL_PATTERN_PAIDHOLIDAY_MNG, TBF200::DL_PATTERN_PAIDHOLIDAY_HST], true)): ?>
+                    <?php if ($kubunCode !== $row['区分'] && in_array($row['区分'], [TBF200::DL_PATTERN_EMPLOYEE, TBF200::DL_PATTERN_KINTAI, TBF200::DL_PATTERN_PAID_HOLIDAY_MNG, TBF200::DL_PATTERN_PAID_HOLIDAY_HST], true)): ?>
                         <?php
                         $kubunCode = $row['区分'];
                         switch ($kubunCode) {
                             case TBF200::DL_PATTERN_KINTAI:
                                 $kubunName = '勤怠実績';
                                 break;
-                            case TBF200::DL_PATTERN_PAIDHOLIDAY_MNG:
+                            case TBF200::DL_PATTERN_PAID_HOLIDAY_MNG:
                                 $kubunName = '有休管理表情報';
                                 break;
-                            case TBF200::DL_PATTERN_PAIDHOLIDAY_HST:
+                            case TBF200::DL_PATTERN_PAID_HOLIDAY_HST:
                                 $kubunName = '有休履歴一覧情報';
                                 break;
                             default:

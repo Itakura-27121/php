@@ -1729,8 +1729,7 @@ SQL;
     private function updateDownloadPatternDetailWork(array $criteria, int $idx): int
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' UPDATE WM_勤怠データ_DLパターン詳細 SET';
+        $sql = ' UPDATE WM_勤怠データ_DLパターン詳細 SET';
         if ($criteria['moveMotoStep'] === '3') {
             //STEP3の場合は以下を更新
             $sql .= '  ヘッダ項目名 = :headerItemName_1';
@@ -2299,7 +2298,7 @@ SQL;
         $stmt->bindIntValue('patternCode_1', $patternCode);
         $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         //INSERT実行
         return $stmt->executeSql();
@@ -2410,7 +2409,7 @@ SQL;
         $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
         $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode_1', $aspitSession->workBrcCode());
@@ -2462,7 +2461,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('patternCode', $patternCode);
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         //UPDATE実行
@@ -2517,7 +2516,7 @@ SQL;
         $stmt->bindIntValue('patternCode_1', $patternCode);
         $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         //INSERT実行
         return $stmt->executeSql();
@@ -2580,7 +2579,7 @@ SQL;
         $stmt->bindIntValue('patternCode_1', $patternCode);
         $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         //INSERT実行
         return $stmt->executeSql();
@@ -2632,7 +2631,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('patternCode', $patternCode);
@@ -2676,7 +2675,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('patternCode', $patternCode);
@@ -2721,7 +2720,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('patternCode', $patternCode);
@@ -2766,7 +2765,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_1', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('patternCode', $patternCode);
@@ -2836,7 +2835,6 @@ SQL;
      * @param array $patternCodeList
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     private function insertDisablePatternList(array $patternCodeList): int
     {
@@ -2874,7 +2872,7 @@ SQL;
         }
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('updateDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
 
 
         //INSERT実行

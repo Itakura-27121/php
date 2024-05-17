@@ -10,33 +10,33 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
- * @var string        $mainTitle
- * @var string        $subTitle
- * @var string        $module
- * @var bool          $isPopup
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
- * @var bool          $isAspit
- * @var bool          $isTenpo
+ * @var string  $mainTitle
+ * @var string  $subTitle
+ * @var string  $module
+ * @var bool    $isPopup
+ * @var string  $fcmode
+ * @var string  $tenpoKubun
+ * @var string  $baseDate
+ * @var bool   $isAspit
+ * @var bool   $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
- * @var string        $minYear
- * @var string        $maxYear
- * @var mixed[]       $dlPatternEmp
- * @var mixed[]       $dlPatternKin
- * @var mixed[]       $dlPatternPaidHolidayMng
- * @var mixed[]       $dlPatternPaidHolidayHst
- * @var mixed[]       $dlPatternEmpKv
- * @var mixed[]       $dlPatternKinKv
- * @var mixed[]       $dlPatternPaidHolidayMngKv
- * @var mixed[]       $dlPatternPaidHolidayHstKv
- * @var mixed[]       $dlPatternEmpKvHid
- * @var mixed[]       $dlPatternKinKvHid
- * @var mixed[]       $dlPatternPaidHolidayMngKvHid
- * @var mixed[]       $dlPatternPaidHolidayHstKvHid
- * @var int           $sysNendo
- * @var int           $monthCount
+ * @var array  $searchFormData
+ * @var string $minYear
+ * @var string $maxYear
+ * @var array  $dlPatternEmp
+ * @var array  $dlPatternKin
+ * @var array  $dlPatternPaidHolidayMng
+ * @var array  $dlPatternPaidHolidayHst
+ * @var array  $dlPatternEmpKv
+ * @var array  $dlPatternKinKv
+ * @var array  $dlPatternPaidHolidayMngKv
+ * @var array  $dlPatternPaidHolidayHstKv
+ * @var array  $dlPatternEmpKvHid
+ * @var array  $dlPatternKinKvHid
+ * @var array  $dlPatternPaidHolidayMngKvHid
+ * @var array  $dlPatternPaidHolidayHstKvHid
+ * @var int    $sysNendo
+ * @var int    $monthCount
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
@@ -100,15 +100,12 @@ use App\View\AspitFoodView;
                     <label>対象データ</label>
                 </td>
                 <td colspan="3">
-                    <?php
-                    if ($fcmode === FcMode::FC_SER || $fcmode === FcMode::SVR) {
-                        //FCザーまたはSVRの場合は有休関連を非表示
-                        $dataKubunList = ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴'];
-                    } else {
-                        $dataKubunList = ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴', '4' => '有休管理表情報', '5' => '有休履歴一覧情報'];
-                    }
-                    ?>
-                    <?= $this->AspitFood->radio('dataKubun', $dataKubunList, ['val' => '1']) ?>
+                    <?php if ($fcmode !== FcMode::FC_SER && $fcmode !== FcMode::SVR): ?>
+                        <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴', '4' => '有休管理表情報', '5' => '有休履歴一覧情報'], ['val' => '1']) ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴'], ['val' => '1']) ?>
+                    <?php endif;?>
+
                 </td>
             </tr>
         </table>
@@ -125,12 +122,10 @@ use App\View\AspitFoodView;
                 <td colspan="3">
                     <?= $this->AspitFood->select('downloadPatternEmp', $dlPatternEmpKv, ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->select('downloadPatternKin', $dlPatternKinKv, ['class' => 'width-full']); ?>
-                    <? //TODO中身仮 ?>
                     <?= $this->AspitFood->select('downloadPatternPaidHolidayMng', $dlPatternPaidHolidayMngKv, ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->select('downloadPatternPaidHolidayHst', $dlPatternPaidHolidayHstKv, ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->select('downloadPatternEmpHid', $dlPatternEmpKvHid, ['class' => 'width-full display-none']); ?>
                     <?= $this->AspitFood->select('downloadPatternKinHid', $dlPatternKinKvHid, ['class' => 'width-full display-none']); ?>
-                    <? //TODO中身仮 ?>
                     <?= $this->AspitFood->select('downloadPatternPaidHolidayMngHid', $dlPatternPaidHolidayMngKvHid, ['class' => 'width-full display-none']); ?>
                     <?= $this->AspitFood->select('downloadPatternPaidHolidayHstHid', $dlPatternPaidHolidayHstKvHid, ['class' => 'width-full display-none']); ?>
                     <?php foreach ($dlPatternKin as $key => $row): ?>

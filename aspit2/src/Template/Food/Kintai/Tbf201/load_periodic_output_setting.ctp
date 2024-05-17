@@ -10,19 +10,19 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var mixed[]       $searchFormData
- * @var mixed[]       $pattern
- * @var mixed[]       $outputSpanDateList
- * @var mixed[]       $outputSpanWeekDateList
- * @var mixed[]       $outputTimeList_H
- * @var mixed[]       $outputTimeList_M
- * @var mixed[]       $targetDateRangeList
+ * @var array         $searchFormData
+ * @var array         $pattern
+ * @var array         $outputSpanDateList
+ * @var array         $outputSpanWeekDateList
+ * @var array         $outputTimeList_H
+ * @var array         $outputTimeList_M
+ * @var array         $targetDateRangeList
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 //機能区分：全機能(標準パターン) かつ 処理モード：編集の場合、定期出力不可
 $disabled = (($pattern['機能区分'] === Tbf201Dao::NORMAL_PATTERN && $searchFormData['shoriMode'] === Tbf201Dao::SHORI_MODE_EDIT)
-    || ($pattern['区分'] === Tbf200::DL_PATTERN_PAIDHOLIDAY_MNG || $pattern['区分'] === Tbf200::DL_PATTERN_PAIDHOLIDAY_HST));
+    || ($pattern['区分'] === Tbf200::DL_PATTERN_PAID_HOLIDAY_MNG || $pattern['区分'] === Tbf200::DL_PATTERN_PAID_HOLIDAY_HST));
 ?>
 <div id="detailArea_loadPeriodicOutputSetting" class="fixed-term-output-setting">
     <?php if ($pattern['機能区分'] === Tbf201Dao::NORMAL_PATTERN && $searchFormData['shoriMode'] === Tbf201Dao::SHORI_MODE_EDIT): ?>

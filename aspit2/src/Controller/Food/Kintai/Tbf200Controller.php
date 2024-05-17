@@ -13,7 +13,6 @@ use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
@@ -57,9 +56,9 @@ class Tbf200Controller extends BaseAspitKintaiController
     /** @var string DLパターン区分：勤怠実績 */
     const DL_PATTERN_KINTAI = '2';
     /** @var string DLパターン区分：有休管理表情報 */
-    const DL_PATTERN_PAIDHOLIDAY_MNG = '3';
+    const DL_PATTERN_PAID_HOLIDAY_MNG = '3';
     /** @var string DLパターン区分：有休履歴一覧情報 */
-    const DL_PATTERN_PAIDHOLIDAY_HST = '4';
+    const DL_PATTERN_PAID_HOLIDAY_HST = '4';
 
     //検索条件：対象データ
     /** @var string 対象データ：勤怠実績 */
@@ -69,9 +68,9 @@ class Tbf200Controller extends BaseAspitKintaiController
     /** @var string 対象データ：従業員履歴 */
     const TARGET_DATA_EMPLOYEE_HISTORY = '3';
     /** @var string 対象データ：有休管理表情報 */
-    const TARGET_DATA_PAIDHOLIDAY_MNG = '4';
+    const TARGET_DATA_PAID_HOLIDAY_MNG = '4';
     /** @var string 対象データ：有休履歴一覧情報 */
-    const TARGET_DATA_PAIDHOLIDAY_HST = '5';
+    const TARGET_DATA_PAID_HOLIDAY_HST = '5';
 
     //検索条件：検索条件(対象範囲区分)
     /** @var string 検索条件：月度 */
@@ -182,8 +181,8 @@ class Tbf200Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
         $dao = new Tbf200Dao($this);
-        $minYear = date_create_immutable('now')->modify('-1 year')->format('Y');
-        $maxYear = date_create_immutable('now')->modify('+1 year')->format('Y');
+        $minYear = date_create_immutable()->modify('-1 year')->format('Y');
+        $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
 
         //[M_勤怠基本]データ取得
         $this->logger->debug('Tbf200Controller->index：[M_勤怠基本]データ取得');
@@ -204,8 +203,8 @@ class Tbf200Controller extends BaseAspitKintaiController
 
         //フォームデータ作成
         $searchFormData = [
-            'targetDate'      => date_create_immutable('now')->format(DateTimeUtility::DATE),
-            'targetYm'        => date_create_immutable('now')->format('Y/m'),
+            'targetDate'      => date_create_immutable()->format(DateTimeUtility::DATE),
+            'targetYm'        => date_create_immutable()->format('Y/m'),
             'tenpo'           => '',
             'requireKigyoFlg' => '0',
         ];
@@ -254,30 +253,30 @@ class Tbf200Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf200Controller->index：[M_勤怠データ_DLパターン]のレコードを取得');
         $dlPatternEmp = $dao->selectDownloadPatternInfo(self::DL_PATTERN_EMPLOYEE);
         $dlPatternKin = $dao->selectDownloadPatternInfo(self::DL_PATTERN_KINTAI);
-        $dlPatternPaidHolidayMng = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAIDHOLIDAY_MNG);
-        $dlPatternPaidHolidayHst = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAIDHOLIDAY_HST);
-        foreach ($dlPatternEmp as $key => $row) {
+        $dlPatternPaidHolidayMng = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAID_HOLIDAY_MNG);
+        $dlPatternPaidHolidayHst = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAID_HOLIDAY_HST);
+        foreach ($dlPatternEmp as $row) {
             $dlPatternEmpKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
-        foreach ($dlPatternKin as $key => $row) {
+        foreach ($dlPatternKin as $row) {
             $dlPatternKinKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
-        foreach ($dlPatternPaidHolidayMng as $key => $row) {
+        foreach ($dlPatternPaidHolidayMng as $row) {
             $dlPatternPaidHolidayMngKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
-        foreach ($dlPatternPaidHolidayHst as $key => $row) {
+        foreach ($dlPatternPaidHolidayHst as $row) {
             $dlPatternPaidHolidayHstKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
-        foreach ($dlPatternEmp as $key => $row) {
+        foreach ($dlPatternEmp as $row) {
             $dlPatternEmpKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
         }
-        foreach ($dlPatternKin as $key => $row) {
+        foreach ($dlPatternKin as $row) {
             $dlPatternKinKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
         }
-        foreach ($dlPatternPaidHolidayMng as $key => $row) {
+        foreach ($dlPatternPaidHolidayMng as $row) {
             $dlPatternPaidHolidayMngKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
         }
-        foreach ($dlPatternPaidHolidayHst as $key => $row) {
+        foreach ($dlPatternPaidHolidayHst as $row) {
             $dlPatternPaidHolidayHstKvHid[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['DLファイル名'];
         }
 
@@ -329,7 +328,7 @@ class Tbf200Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $searchFormData = $this->request->getData()
             + [
-                'createDateTime'          => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS),
+                'createDateTime'          => date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS),
                 'kigyo'                   => '0',
                 'employeeKubun_Shain'     => '0',
                 'employeeKubun_Part'      => '0',
@@ -407,11 +406,11 @@ class Tbf200Controller extends BaseAspitKintaiController
                     //従業員履歴
                     $temp = '従業員履歴【' . $searchFormData['downloadPatternName'] . '】';
                     break;
-                case self::TARGET_DATA_PAIDHOLIDAY_MNG:
+                case self::TARGET_DATA_PAID_HOLIDAY_MNG:
                     // 有休管理表情報
                     $temp = '有休管理表情報【' . $searchFormData['downloadPatternName'] . '】';
                     break;
-                case self::TARGET_DATA_PAIDHOLIDAY_HST:
+                case self::TARGET_DATA_PAID_HOLIDAY_HST:
                     // 有休履歴一覧情報
                     $temp = '有休履歴一覧情報【' . $searchFormData['downloadPatternName'] . '】';
                     break;
@@ -457,7 +456,6 @@ class Tbf200Controller extends BaseAspitKintaiController
                             //[TMP_店舗別勤怠基本]データ取得
                             $this->logger->debug('Tbf200Controller->insertDownLoadLog：[TMP_店舗別勤怠基本]データ取得');
                             $tmpKintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
-                            /* @var KintaiMaster $kintaiMaster_tenpo */
                             $kintaiMaster_tenpo = $tmpKintaiMaster[$this->getWorkBrcCode()];
                             $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
                             $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
@@ -470,7 +468,6 @@ class Tbf200Controller extends BaseAspitKintaiController
                                 $searchFormData['targetDateShain_To'] = $result['to'];
                                 $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDayPa, $getsudoFlgPa);
                                 $searchFormData['targetDatePA_From'] = $result['from'];
-                                $searchFormData['targetDatePA_To'] = $result['to'];
                             } else {
                                 //対象期間が「範囲指定」の場合
                                 $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDay, $getsudoFlg);
@@ -480,8 +477,8 @@ class Tbf200Controller extends BaseAspitKintaiController
                                 $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDayPa, $getsudoFlgPa);
                                 $searchFormData['targetDatePA_From'] = $result['from'];
                                 $result = $this->getGetsudoDate($searchFormData['targetYmTo'], $shimeDayPa, $getsudoFlgPa);
-                                $searchFormData['targetDatePA_To'] = $result['to'];
                             }
+                            $searchFormData['targetDatePA_To'] = $result['to'];
                             break;
                     }
                 } else {
@@ -505,10 +502,10 @@ class Tbf200Controller extends BaseAspitKintaiController
                 case self::TARGET_DATA_KINTAI: //対象データ：勤怠実績
                     $downloadPattern = $searchFormData['downloadPatternKin'];
                     break;
-                case self::TARGET_DATA_PAIDHOLIDAY_MNG://対象データ：有休管理表情報
+                case self::TARGET_DATA_PAID_HOLIDAY_MNG://対象データ：有休管理表情報
                     $downloadPattern = $searchFormData['downloadPatternPaidHolidayMng'];
                     break;
-                case self::TARGET_DATA_PAIDHOLIDAY_HST://対象データ：有休履歴一覧情報
+                case self::TARGET_DATA_PAID_HOLIDAY_HST://対象データ：有休履歴一覧情報
                     $downloadPattern = $searchFormData['downloadPatternPaidHolidayHst'];
                     break;
                 default://対象データ：従業員情報、従業員履歴
@@ -535,7 +532,7 @@ class Tbf200Controller extends BaseAspitKintaiController
             }
 
             //WB_有休管理表登録処理
-            if ($searchFormData['dataKubun'] === self::TARGET_DATA_PAIDHOLIDAY_MNG) {
+            if ($searchFormData['dataKubun'] === self::TARGET_DATA_PAID_HOLIDAY_MNG) {
                 if ($dao->insertWBPaidHolidayKanriHyoByCriteria($searchFormData) > Tbf200Controller::INSERT_LIMIT) {
                     //上限オーバーの場合はバッチ起動を行わずに抜ける
                     $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
@@ -570,7 +567,7 @@ class Tbf200Controller extends BaseAspitKintaiController
             //登録失敗
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf200Controller->insertDownLoadLog：データ登録失敗：' . strval($e));
+            $this->logger->error('Tbf200Controller->insertDownLoadLog：データ登録失敗：' . $e);
         }
 
         //返却形式をJSON指定
@@ -626,7 +623,7 @@ class Tbf200Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf200Controller->waitBatch：処理ステータス取得失敗：' . strval($e));
+            $this->logger->error('Tbf200Controller->waitBatch：処理ステータス取得失敗：' . $e);
         }
 
         //返却形式をJSON指定
@@ -662,7 +659,7 @@ class Tbf200Controller extends BaseAspitKintaiController
             }
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Tbf200Controller->loadLayerDownloadHistory：データ取得失敗：' . strval($e));
+            $this->logger->error('Tbf200Controller->loadLayerDownloadHistory：データ取得失敗：' . $e);
         }
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'searchLog', 'searchCondition'));
@@ -695,7 +692,7 @@ class Tbf200Controller extends BaseAspitKintaiController
             }
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Tbf200Controller->loadLayerPeriodicOutputHistory：データ取得失敗：' . strval($e));
+            $this->logger->error('Tbf200Controller->loadLayerPeriodicOutputHistory：データ取得失敗：' . $e);
         }
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'searchLog', 'downloadPatternList'));
@@ -737,10 +734,10 @@ class Tbf200Controller extends BaseAspitKintaiController
                         $targetDataKubun = self::TARGET_DATA_EMPLOYEE_HISTORY;
                         break;
                     case '有休管理表情報':
-                        $targetDataKubun = self::TARGET_DATA_PAIDHOLIDAY_MNG;
+                        $targetDataKubun = self::TARGET_DATA_PAID_HOLIDAY_MNG;
                         break;
                     case '有休履歴一覧情報':
-                        $targetDataKubun = self::TARGET_DATA_PAIDHOLIDAY_HST;
+                        $targetDataKubun = self::TARGET_DATA_PAID_HOLIDAY_HST;
                         break;
                 }
             } else {
@@ -762,18 +759,17 @@ class Tbf200Controller extends BaseAspitKintaiController
                 case self::TARGET_DATA_EMPLOYEE_HISTORY:
                     $this->logger->accessSuccessCount('従業員履歴【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
                     break;
-                case self::TARGET_DATA_PAIDHOLIDAY_MNG:
+                case self::TARGET_DATA_PAID_HOLIDAY_MNG:
                     $this->logger->accessSuccessCount('有休管理表情報【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
                     break;
-                case self::TARGET_DATA_PAIDHOLIDAY_HST:
+                case self::TARGET_DATA_PAID_HOLIDAY_HST:
                     $this->logger->accessSuccessCount('有休履歴一覧情報【' . $dlPatternName . '】', (int)($downloadInfo['件数']));
                     break;
             }
-            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response;
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (Exception $e) {
-            $this->logger->error('Tbf200Controller->download：ダウンロード失敗：' . strval($e));
+            $this->logger->error('Tbf200Controller->download：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
@@ -795,7 +791,7 @@ class Tbf200Controller extends BaseAspitKintaiController
         $dao = new Tbf200Dao($this);
         $dlPatternDataList = [];
         $tempDlPatternDataList = [];
-        $dlPatternKubunList = [self::DL_PATTERN_EMPLOYEE, self::DL_PATTERN_KINTAI, self::DL_PATTERN_PAIDHOLIDAY_MNG, self::DL_PATTERN_PAIDHOLIDAY_HST];
+        $dlPatternKubunList = [self::DL_PATTERN_EMPLOYEE, self::DL_PATTERN_KINTAI, self::DL_PATTERN_PAID_HOLIDAY_MNG, self::DL_PATTERN_PAID_HOLIDAY_HST];
         foreach ($dlPatternKubunList as $dlPatternKubun) {
             //[M_抽出条件]
             $targetDataInfo = $dao->selectTargetDataInfo($dlPatternKubun);
@@ -855,8 +851,8 @@ class Tbf200Controller extends BaseAspitKintaiController
         $dlPatternDataList[self::TARGET_DATA_KINTAI] = $tempDlPatternDataList[self::DL_PATTERN_KINTAI];
         $dlPatternDataList[self::TARGET_DATA_EMPLOYEE_INFO] = $tempDlPatternDataList[self::DL_PATTERN_EMPLOYEE];
         $dlPatternDataList[self::TARGET_DATA_EMPLOYEE_HISTORY] = $tempDlPatternDataList[self::DL_PATTERN_EMPLOYEE];
-        $dlPatternDataList[self::TARGET_DATA_PAIDHOLIDAY_MNG] = $tempDlPatternDataList[self::DL_PATTERN_PAIDHOLIDAY_MNG];
-        $dlPatternDataList[self::TARGET_DATA_PAIDHOLIDAY_HST] = $tempDlPatternDataList[self::DL_PATTERN_PAIDHOLIDAY_HST];
+        $dlPatternDataList[self::TARGET_DATA_PAID_HOLIDAY_MNG] = $tempDlPatternDataList[self::DL_PATTERN_PAID_HOLIDAY_MNG];
+        $dlPatternDataList[self::TARGET_DATA_PAID_HOLIDAY_HST] = $tempDlPatternDataList[self::DL_PATTERN_PAID_HOLIDAY_HST];
 
         //返却形式をJSON指定
         $this->response->type('json');

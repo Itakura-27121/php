@@ -588,8 +588,8 @@ SQL;
         ];
 
         //セレクトの情報を登録（※有休管理表情報の場合対処済みのため、有休履歴ではdisabledのため対象外）
-        if ($criteria['dataKubun'] != Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG
-            && $criteria['dataKubun'] != Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_HST) {
+        if ($criteria['dataKubun'] != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG
+            && $criteria['dataKubun'] != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
             //[W_抽出条件_選択店舗]事前削除
             $this->logger->debug('Tbf200Dao->deleteCriteriaTenpoWork：[W_抽出条件_選択店舗]事前削除');
             $this->deleteCriteriaTenpoWork($criteria['createDateTime']);
@@ -641,7 +641,7 @@ SQL;
             }
         }
         //対象データ：有休管理表情報の場合、画面「年度」「有休取得情報」の値を追加
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG) {
+        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $optionCriteria['nendo'] = $criteria['nendo'];
             $optionCriteria['filterUnused'] = $criteria['filterUnused'] ?? '0';
         }
@@ -938,10 +938,10 @@ SQL;
             case Tbf200Controller::TARGET_DATA_EMPLOYEE_HISTORY:
                 $searchCondValue = '従業員履歴';
                 break;
-            case Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG:
+            case Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG:
                 $searchCondValue = '有休管理表情報';
                 break;
-            case Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_HST:
+            case Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST:
                 $searchCondValue = '有休履歴一覧情報';
                 break;
         }
@@ -955,15 +955,14 @@ SQL;
             case Tbf200Controller::TARGET_DATA_KINTAI:
                 $downloadPattern = $criteria['downloadPatternKin'];
                 break;
-            case Tbf200Controller::TARGET_DATA_EMPLOYEE_INFO:
-            case Tbf200Controller::TARGET_DATA_EMPLOYEE_HISTORY:
-                $downloadPattern = $criteria['downloadPatternEmp'];
-                break;
-            case Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG:
+            case Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG:
                 $downloadPattern = $criteria['downloadPatternPaidHolidayMng'];
                 break;
-            case Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_HST:
+            case Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST:
                 $downloadPattern = $criteria['downloadPatternPaidHolidayHst'];
+                break;
+            default://TARGET_DATA_EMPLOYEE_INFO, TARGET_DATA_EMPLOYEE_HISTORY
+                $downloadPattern = $criteria['downloadPatternEmp'];
                 break;
         }
         $searchCondValue = '(' . ltrim(substr($downloadPattern, 0, 4), '0') . ')' . $criteria['downloadPatternName'];
@@ -1003,7 +1002,7 @@ SQL;
         if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_EMPLOYEE_INFO) {
             //対象データが「従業員情報」の場合
             $searchCondValue = '指定無し';
-        } elseif ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_MNG) {
+        } elseif ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             // 対象データが「有休管理表情報」の場合
             $searchCondValue = $criteria['nendo'].'年度';
         } else {
@@ -1120,7 +1119,7 @@ SQL;
             'value' => $searchCondValue,
         ];
         //管理区分（対象データ：有休履歴一覧情報の場合、不要
-        if ($criteria['dataKubun'] !== Tbf200Controller::TARGET_DATA_PAIDHOLIDAY_HST) {
+        if ($criteria['dataKubun'] !== Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
             $searchCondName = '管理区分';
             $searchCondValue = $this->selectKanriKubunInfoForDownloadSearchConditionF($criteria['kanriKubun1'], $criteria['kanriKubun2'], $criteria['kanriKubun3']);
             $criteriaList[] = [
@@ -1356,7 +1355,7 @@ SQL;
         $stmt->bindStrValue('kanriKubun3', $kanriKubun3);
         $array = $stmt->selectArrayData();
         if (count($array) > 1) {
-            return $array[0]['管理区分名称'] . '　他' . strval(count($array) - 1) . '管理区分';
+            return $array[0]['管理区分名称'] . '　他' . (count($array) - 1) . '管理区分';
         } else {
             return $array[0]['管理区分名称'];
         }
