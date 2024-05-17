@@ -9,18 +9,19 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var int           $resultCode
- * @var mixed[]       $searchFormData
- * @var mixed[]       $pattern
- * @var mixed[]       $patternDetail
- * @var mixed[]       $convertListForSelect
- * @var mixed[]       $fractionDigit
- * @var mixed[]       $fractionKubun
- * @var mixed[]       $fixOutputType
- * @var mixed[]       $formatDateForSelect
- * @var mixed[]       $formatTimeForSelect
+ * @var int   $resultCode
+ * @var array $searchFormData
+ * @var array $pattern
+ * @var array $patternDetail
+ * @var array $convertListForSelect
+ * @var array $fractionDigit
+ * @var array $fractionKubun
+ * @var array $fixOutputType
+ * @var array $formatDateForSelect
+ * @var array $formatTimeForSelect
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 24.4.10 V2A9-477 勤怠データダウンロードにて[マスタ基本単価_当月度開始時点]項目を追加する件（s-1217） by 川上
+ * @version  Rev 24.4.24 V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 ?>
 <div id="detailArea_loadDetailSetting">
@@ -107,7 +108,7 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <?php $disabledFlg = ($pattern['区分'] === TBF200::DL_PATTERN_PAIDHOLIDAY_MNG || $pattern['区分'] === TBF200::DL_PATTERN_PAIDHOLIDAY_HST) ? 'disabled' : '' ?>
+        <?php $disabledFlg = ($pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_MNG || $pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_HST) ? 'disabled' : '' ?>
         <?php foreach ($patternDetail as $key => $row): ?>
             <tr id="trPatternMeisai_<?= $key ?>">
                 <td>
