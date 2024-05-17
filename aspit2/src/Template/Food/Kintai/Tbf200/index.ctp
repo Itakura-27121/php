@@ -100,7 +100,12 @@ use App\View\AspitFoodView;
                     <label>対象データ</label>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴', '4' => '有休管理表情報', '5' => '有休履歴一覧情報'], ['val' => '1']) ?>
+                    <?php if ($fcmode !== FcMode::FC_SER && $fcmode !== FcMode::SVR): ?>
+                        <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴', '4' => '有休管理表情報', '5' => '有休履歴一覧情報'], ['val' => '1']) ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->radio('dataKubun', ['1' => '勤怠実績', '2' => '従業員情報', '3' => '従業員履歴'], ['val' => '1']) ?>
+                    <?php endif;?>
+
                 </td>
             </tr>
         </table>
