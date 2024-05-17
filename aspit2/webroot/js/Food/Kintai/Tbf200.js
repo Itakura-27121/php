@@ -1112,18 +1112,18 @@ function afValidateSearchForm() {
         }
     }
     //店舗セレクトチェック
-    var $tenpo = $("#tenpo");
-    if ($tenpo.length && !$tenpo.val()) {
-        alert("店舗を選択してください。");
-        $tenpo.focus();
-        return false;
+    const $tenpo = $("#tenpo");
+    if ($tenpo.length) {
+        if (!aspit.validateSelected($tenpo, "店舗", [])) {
+            return false;
+        }
     }
     //部署セレクトチェック
-    var $busho = $("#busho");
-    if ($busho.length && !$busho.val()) {
-        alert("部署を選択してください。");
-        $busho.focus();
-        return false;
+    const $busho = $("#busho");
+    if ($busho.length) {
+        if (!aspit.validateSelected($busho, "部署", [])) {
+            return false;
+        }
     }
     //従業員区分チェック
     if (!$(searchForm.employeeKubun_Shain).filter(":checked").val() && !$(searchForm.employeeKubun_Part).filter(":checked").val() && !$(searchForm.employeeKubun_Arbeit).filter(":checked").val()) {
