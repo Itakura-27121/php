@@ -1111,14 +1111,14 @@ function afValidateSearchForm() {
             }
         }
     }
-    //店舗セレクトチェック
+    //店舗セレクト未選択チェック
     const $tenpo = $("#tenpo");
     if ($tenpo.length) {
         if (!aspit.validateSelected($tenpo, "店舗", [])) {
             return false;
         }
     }
-    //部署セレクトチェック
+    //部署セレクト未選択チェック
     const $busho = $("#busho");
     if ($busho.length) {
         if (!aspit.validateSelected($busho, "部署", [])) {
