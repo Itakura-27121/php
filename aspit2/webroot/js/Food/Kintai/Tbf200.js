@@ -1111,6 +1111,20 @@ function afValidateSearchForm() {
             }
         }
     }
+    //店舗セレクト未選択チェック
+    const $tenpo = $("#tenpo");
+    if ($tenpo.length) {
+        if (!aspit.validateSelected($tenpo, "店舗", [])) {
+            return false;
+        }
+    }
+    //部署セレクト未選択チェック
+    const $busho = $("#busho");
+    if ($busho.length) {
+        if (!aspit.validateSelected($busho, "部署", [])) {
+            return false;
+        }
+    }
     //従業員区分チェック
     if (!$(searchForm.employeeKubun_Shain).filter(":checked").val() && !$(searchForm.employeeKubun_Part).filter(":checked").val() && !$(searchForm.employeeKubun_Arbeit).filter(":checked").val()) {
         alert("従業員区分が未選択です");
