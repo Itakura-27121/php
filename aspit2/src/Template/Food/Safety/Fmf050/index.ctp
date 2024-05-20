@@ -28,6 +28,7 @@ use App\Common\Enum\UserType;
  * @var int           $pageLimit
  * @var array         $searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  */
 ?>
 
@@ -735,3 +736,6 @@ use App\Common\Enum\UserType;
 <?= $this->Form->end(); ?>
 <?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
 <?= $this->Form->end(); ?>
+
+<!-- 外部サービスの利用 -->
+<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>

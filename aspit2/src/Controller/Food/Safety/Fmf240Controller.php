@@ -34,12 +34,13 @@ use Cake\Network\Exception\NotFoundException;
  * @category Controller
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.2.13  V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
+ * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  */
 class Fmf240Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.2.13';
+    const REVISION = '24.5.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */

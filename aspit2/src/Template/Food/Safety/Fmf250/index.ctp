@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @var int           $pageLimit
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  */
 ?>
 
@@ -179,4 +180,5 @@ use App\View\AspitFoodView;
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 
-
+<!-- 外部サービスの利用 -->
+<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>

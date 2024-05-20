@@ -11,6 +11,7 @@
  * 「商品情報承認ルートマスタ」画面用JavaScriptファイル
  *
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  */
 
 /**
@@ -234,6 +235,28 @@ function afOnloadOnce() { // jshint ignore:line
             windowFmf251.close();
         }
     });
+
+    /*--------------------
+     * 外部サービスの利用
+     */
+    //fullstar
+    fs.clear();fs.show("48452144-e98c-4903-af9c-43ec1ca8c41a", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
+    //チャットBOT
+    (function (c, n, s) {
+        if (c[n] === void 0) {
+            c["ULObject"] = n;
+            c[n] = c[n] || function () {
+                (c[n].q = c[n].q || []).push(arguments);
+            };
+            c[n].l = 1 * new Date();
+            var e = document.createElement("script");
+            e.async = 1;
+            e.src = s + "/chatbot.js";
+            var t = document.getElementsByTagName("script")[0];
+            t.parentNode.insertBefore(e, t);
+        }
+    })(window, "ul_widget", "https://support-widget.userlocal.jp");
+    ul_widget("init", {"id": "8b8f9609164a451eb206", "lg_id": ""});
 
     return true;
 }
