@@ -8,28 +8,29 @@ use App\View\AspitFoodView;
 /**
  * Viewクラス
  * @var AspitFoodView $this
- *                                  コントローラーで設定したView変数
- * @var mixed[]       $kintaiResult
+ *
+ * コントローラーで設定したView変数
+ * @var array         $kintaiResult
  * @var int           $resultCode
- * @var mixed[]       $meisaiFormData
- * @var mixed[]       $workKubun
- * @var mixed[]       $workKubunWithoutHalfDay
- * @var mixed[]       $workKubunFc0
- * @var mixed[]       $workKubunFc1
- * @var mixed[]       $workKubunFcWithoutHalfDay0
- * @var mixed[]       $workKubunFcWithoutHalfDay1
- * @var mixed[]       $tankaNameForHeader
- * @var mixed[]       $tankaName
- * @var mixed[]       $countName
- * @var mixed[]       $employeeInfo ※従業員検索のみ使用
- * @var mixed[]       $kintaiSummary
+ * @var array         $meisaiFormData
+ * @var array         $workKubun
+ * @var array         $workKubunWithoutHalfDay
+ * @var array         $workKubunFc0
+ * @var array         $workKubunFc1
+ * @var array         $workKubunFcWithoutHalfDay0
+ * @var array         $workKubunFcWithoutHalfDay1
+ * @var array         $tankaNameForHeader
+ * @var array         $tankaName
+ * @var array         $countName
+ * @var array         $employeeInfo ※従業員検索のみ使用
+ * @var array         $kintaiSummary
  * @var string        $fcmode
  * @var string        $backColor
  * @var string        $tankaNumber
  * @var string        $countNumber
- * @var mixed[]       $meisaiTenpoList
- * @var mixed[]       $meisaiBushoList
- * @var mixed[]       $meisaiEmployeeList
+ * @var array         $meisaiTenpoList
+ * @var array         $meisaiBushoList
+ * @var array         $meisaiEmployeeList
  * @var string        $selectedTenpoCode
  * @var string        $selectedBushoCode
  * @var string        $selectedEmployeeCode
