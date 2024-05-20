@@ -48,7 +48,7 @@ class Tbf200Controller extends BaseAspitKintaiController
 
     //region 定数
     /** ワーク登録上限件数 */
-    const INSERT_LIMIT = 10000;
+    const INSERT_LIMIT = 50000;
 
     //DLパターン区分
     /** @var string DLパターン区分：従業員情報 */
