@@ -206,12 +206,14 @@ use App\View\AspitFoodView;
                                 <span><?= h($tankaNameForHeader['単価時間帯' . $i . '名称']) ?></span>
                             </td>
                             <td class="header-item-value">
-                                <?php if ($kintaiSummary['ﾍｯﾀﾞｰTBL_時間表示方法'] === "1"): ?>
-                                    <span id="headerTanka<?= $i ?>"><?= h(number_format($kintaiSummary['単価' . $i . '時間合計'], 2)) ?></span>
-                                <?php else: ?>
-                                    <span
-                                        id="headerTanka<?= $i ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($kintaiSummary['単価' . $i . '時間合計'])) ?></span>
-                                <?php endif; ?>
+                                <?php
+                                if ($kintaiSummary['ﾍｯﾀﾞｰTBL_時間表示方法'] === "1") {
+                                    $tankaTimeTotal = number_format($kintaiSummary['単価' . $i . '時間合計'], 2);
+                                } else {
+                                    $tankaTimeTotal = DateTimeUtility::convertHourValueToHHMM($kintaiSummary['単価' . $i . '時間合計']);
+                                }
+                                ?>
+                                <span id="headerTanka<?= $i ?>"><?= h($tankaTimeTotal) ?></span>
                             </td>
                         <?php endfor; ?>
                         <td class="header-item-name base-color">実働時間</td>
