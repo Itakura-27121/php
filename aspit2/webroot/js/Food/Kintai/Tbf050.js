@@ -5187,6 +5187,8 @@ function asChangeHeaderTenpoCode() {
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
         ,
+        {"name": "today", "value": $("#hidToday").val()}
+        ,
         {"name": "headerTenpoCode", "value": $headerTenpoCode.val()}
         ,
         {"name": "headerBushoCode", "value": $headerBushoCode.val()}
@@ -5223,6 +5225,8 @@ function asChangeHeaderBushoCode() {
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
         ,
+        {"name": "today", "value": $("#hidToday").val()}
+        ,
         {"name": "headerTenpoCode", "value": $headerTenpoCode.val()}
         ,
         {"name": "headerBushoCode", "value": $headerBushoCode.val()}
@@ -5254,7 +5258,7 @@ function asChangeHeaderEmployeeCode() {
     $hidHeaderTenpoCode.val($headerTenpoCode.val());
     $hidHeaderEmployeeCode.val($headerEmployeeCode.val());
 
-    var xMergeData = [
+    var xMergeData = [  //TODO 他の変更時処理のように"today"を渡す？
         {"name": "changeSelect", "value": "1"}
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
@@ -5287,6 +5291,8 @@ function asOnClickPagePrev() {
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
         ,
+        {"name": "today", "value": $("#hidToday").val()}
+        ,
         {"name": "selectedKigyoName", "value": $("#selectedKigyoName").val()}
         ,
         {"name": "selectedTenpoName", "value": $("#selectedTenpoName").val()}
@@ -5310,6 +5316,8 @@ function asOnClickPageNext() {
         {"name": "pageMove", "value": "1"}
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
+        ,
+        {"name": "today", "value": $("#hidToday").val()}
         ,
         {"name": "selectedKigyoName", "value": $("#selectedKigyoName").val()}
         ,

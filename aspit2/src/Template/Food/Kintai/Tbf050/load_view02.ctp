@@ -8,7 +8,7 @@ use App\View\AspitFoodView;
 /**
  * Viewクラス
  * @var AspitFoodView $this
- * コントローラーで設定したView変数
+ *                                  コントローラーで設定したView変数
  * @var mixed[]       $kintaiResult
  * @var int           $resultCode
  * @var mixed[]       $meisaiFormData
@@ -40,6 +40,7 @@ use App\View\AspitFoodView;
  * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 ?>
 
@@ -207,7 +208,8 @@ use App\View\AspitFoodView;
                                 <?php if ($kintaiSummary['ﾍｯﾀﾞｰTBL_時間表示方法'] === "1"): ?>
                                     <span id="headerTanka<?= $i ?>"><?= h(number_format($kintaiSummary['単価' . $i . '時間合計'], 2)) ?></span>
                                 <?php else: ?>
-                                    <span id="headerTanka<?= $i ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($kintaiSummary['単価' . $i . '時間合計'])) ?></span>
+                                    <span
+                                        id="headerTanka<?= $i ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($kintaiSummary['単価' . $i . '時間合計'])) ?></span>
                                 <?php endif; ?>
                             </td>
                         <?php endfor; ?>
@@ -400,12 +402,12 @@ use App\View\AspitFoodView;
                                 rowspan="<?= $rowSpan ?>">
                                 <?php if ($row['ＦＣ店舗設定'] === "0"): ?>
                                     <?php if ($row['社員区分'] === "0"): ?>
-                                        <?= $this->AspitFood->select('workKubun_' . $key, $workKubun, ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
+                                        <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
                                     <?php else: ?>
                                         <?php if ($row['半休表示'] === "1"): ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubun, ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
+                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
                                         <?php else: ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubunWithoutHalfDay, ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
+                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 <?php else: ?>
@@ -414,33 +416,33 @@ use App\View\AspitFoodView;
                                             class="width-full selWorkKubun">
                                         <?php if ($row['有休管理設定ﾌﾗｸﾞ'] === "0"): ?>
                                             <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc0 ?>
+                                                <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                             <?php else: ?>
                                                 <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc0 ?>
+                                                    <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0 ?>
+                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php else: ?>
                                                     <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc0 ?>
+                                                        <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0 ?>
+                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php endif; ?>
                                                 <?php endif; ?>
                                             <?php endif; ?>
                                         <?php else: ?>
                                             <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc1 ?>
+                                                <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                             <?php else: ?>
                                                 <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc1 ?>
+                                                    <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1 ?>
+                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php else: ?>
                                                     <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc1 ?>
+                                                        <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1 ?>
+                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php endif; ?>
                                                 <?php endif; ?>
                                             <?php endif; ?>
@@ -490,12 +492,12 @@ use App\View\AspitFoodView;
                                 rowspan="<?= $rowSpan ?>">
                                 <?php if ($row['ＦＣ店舗設定'] === "0"): ?>
                                     <?php if ($row['社員区分'] === "0"): ?>
-                                        <?= $this->AspitFood->select('workKubun_' . $key, $workKubun, ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
+                                        <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
                                     <?php else: ?>
                                         <?php if ($row['半休表示'] === "1"): ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubun, ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
+                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
                                         <?php else: ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubunWithoutHalfDay, ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
+                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 <?php else: ?>
@@ -503,33 +505,33 @@ use App\View\AspitFoodView;
                                             class="width-full selWorkKubun" disabled>
                                         <?php if ($row['有休管理設定ﾌﾗｸﾞ'] === "0"): ?>
                                             <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc0 ?>
+                                                <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                             <?php else: ?>
                                                 <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc0 ?>
+                                                    <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0 ?>
+                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php else: ?>
                                                     <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc0 ?>
+                                                        <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0 ?>
+                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php endif; ?>
                                                 <?php endif; ?>
                                             <?php endif; ?>
                                         <?php else: ?>
                                             <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc1 ?>
+                                                <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                             <?php else: ?>
                                                 <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc1 ?>
+                                                    <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1 ?>
+                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                 <?php else: ?>
                                                     <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc1 ?>
+                                                        <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1 ?>
+                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
                                                     <?php endif; ?>
                                                 <?php endif; ?>
                                             <?php endif; ?>
@@ -597,7 +599,8 @@ use App\View\AspitFoodView;
                                     <?php if ($row['時間表示方法'] === "1"): ?>
                                         <span id="tanka<?= $i ?>_<?= $key ?>"><?= h(number_format($row['単価' . $i . '時間'], 2)) ?></span>
                                     <?php else: ?>
-                                        <span id="tanka<?= $i ?>_<?= $key ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($row['単価' . $i . '時間'])) ?></span>
+                                        <span
+                                            id="tanka<?= $i ?>_<?= $key ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($row['単価' . $i . '時間'])) ?></span>
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <span id="tanka<?= $i ?>_<?= $key ?>"></span>
@@ -752,6 +755,7 @@ use App\View\AspitFoodView;
     <input type="hidden" name="hidKigyoCode" id="hidKigyoCode" value="<?= h($meisaiFormData['kigyoCode']) ?>"/>
     <input type="hidden" name="hidCreateDateTime" id="hidCreateDateTime"
            value="<?= h($meisaiFormData['createDateTime']) ?>"/>
+    <input type="hidden" name="hidToday" id="hidToday" value="<?= h($meisaiFormData['today']) ?>"/>
     <input type="hidden" name="hidSelectedEmployeeCode" id="hidSelectedEmployeeCode" value=""/>
     <input type="hidden" name="hidSelectedTargetDate" id="hidSelectedTargetDate" value=""/>
     <input type="hidden" name="hidSelectedInputControl" id="hidSelectedInputControl" value=""/>

@@ -308,6 +308,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                 'tankaAmountOfUsage' => '0',
                 'countAmountOfUsage' => '0',
                 'createDateTime'     => date_create('now')->format('Y/m/d H:i:s'),
+                'today'              => '',
                 'nengappiF'          => '',
                 'nengappiT'          => '',
                 'overNight'          => '',
@@ -421,6 +422,9 @@ class Tbf050Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbf050Controller->loadView02：[WB_勤怠実績ﾃﾞｰﾀ更新F]を事前削除');
                 $dao->deleteWorkForKintaiResultUpdate($meisaiFormData['createDateTime']);
 
+                //当日度を取得
+                $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
+
                 $count = 0;
                 $kintaiResult = "";
                 if ($meisaiFormData['searchCondition'] === $dao::SEARCH_NENGAPPI) {
@@ -459,14 +463,12 @@ class Tbf050Controller extends BaseAspitKintaiController
                                 //2.検索開始日、検索終了日に月度開始日、月度終了日をセット
                                 $searchDateF = $getsudoF;
                                 $searchDateT = $getsudoT;
-                                //3.当日度を取得
-                                $today = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
-                                //4.3か月後の月度終了日より対象月度の終了日が大きい場合、3か月後の月度終了日を検索終了日とする
-                                $getsudo3MonthsLater = $this->getGetsudoDateByDate(date_create($today)->modify('3 month')->format('Y/m/d'), $employeeConfig['締日']);
+                                //3.3か月後の月度終了日より対象月度の終了日が大きい場合、3か月後の月度終了日を検索終了日とする
+                                $getsudo3MonthsLater = $this->getGetsudoDateByDate(date_create($meisaiFormData['today'])->modify('3 month')->format('Y/m/d'), $employeeConfig['締日']);
                                 if ($getsudo3MonthsLater['to'] < $getsudoT) {
                                     $searchDateT = $getsudo3MonthsLater['to'];
                                 }
-                                //5.本部・店舗ログイン時かつ店舗選択有りの場合、新店舗開始日を考慮する
+                                //4.本部・店舗ログイン時かつ店舗選択有りの場合、新店舗開始日を考慮する
                                 if ($meisaiFormData['fcmode'] === "0" && $meisaiFormData['tenpoPkey'] !== "0") {
                                     if ($employeeConfig['店舗CD'] === substr($meisaiFormData['tenpoPkey'], 8, 4) && $employeeConfig['店舗CD'] !== $employeeConfig['新店舗CD']) {
                                         //旧店舗CDが選択店舗で、新店舗開始日+7日が月度終了日より小さい場合は、終了日を新店舗開始日+6日に置き換える
@@ -482,7 +484,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                                         }
                                     }
                                 }
-                                //6.入退社日を考慮する
+                                //5.入退社日を考慮する
                                 if ($employeeConfig['入社年月日'] !== "") {
                                     $entryDate = date_create($employeeConfig['入社年月日'])->modify(-1 * $employeeConfig['入社前猶予期間'] . ' day')->format('Y/m/d');
                                     if ($entryDate > $searchDateF) {
@@ -496,10 +498,9 @@ class Tbf050Controller extends BaseAspitKintaiController
                                     }
                                 }
 
-                                //開始日と終了日と当日度を設定
+                                //開始日と終了日を設定
                                 $meisaiFormData['nengappiF'] = $searchDateF;
                                 $meisaiFormData['nengappiT'] = $searchDateT;
-                                $meisaiFormData['today'] = $today;
 
                                 if ($searchDateF <= $searchDateT) {
                                     //[TMP_日別店舗別単価時間設定]を登録
@@ -790,13 +791,36 @@ class Tbf050Controller extends BaseAspitKintaiController
 
                 //[M_勤怠基本勤務区分設定]のレコードを取得
                 //※有休有無、半休有無それぞれ取得すること
+                //※さらに↑それぞれについて種別:出勤の有無で取得すること
                 $this->logger->debug('Tbf050Controller->loadView02：[M_勤怠基本勤務区分設定]データ取得');
-                $workKubun = $dao->selectWorkKubunInfo('1', $meisaiFormData['kigyoCode']);
-                $workKubunWithoutHalfDay = $dao->selectWorkKubunInfo('0', $meisaiFormData['kigyoCode']);
-                $workKubunFc0 = $dao->selectWorkKubunInfoFc('0', '1', $meisaiFormData['createDateTime']);               //有休無、半休有
-                $workKubunFc1 = $dao->selectWorkKubunInfoFc('1', '1', $meisaiFormData['createDateTime']);               //有休有、半休有
-                $workKubunFcWithoutHalfDay0 = $dao->selectWorkKubunInfoFc('0', '0', $meisaiFormData['createDateTime']); //有休無、半休無
-                $workKubunFcWithoutHalfDay1 = $dao->selectWorkKubunInfoFc('1', '0', $meisaiFormData['createDateTime']); //有休有、半休無
+                $workKubun = [
+                    '0' => $dao->selectWorkKubunInfo('1', '0', $meisaiFormData['kigyoCode']),
+                    '1' => $dao->selectWorkKubunInfo('1', '1', $meisaiFormData['kigyoCode'])
+                ];
+                $workKubunWithoutHalfDay = [
+                    '0' => $dao->selectWorkKubunInfo('0', '0', $meisaiFormData['kigyoCode']),
+                    '1' => $dao->selectWorkKubunInfo('0', '1', $meisaiFormData['kigyoCode'])
+                ];
+                //有休無、半休有
+                $workKubunFc0 = [
+                    '0' => $dao->selectWorkKubunInfoFc('0', '1', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('0', '1', '1', $meisaiFormData['createDateTime'])
+                ];
+                //有休有、半休有
+                $workKubunFc1 = [
+                    '0' => $dao->selectWorkKubunInfoFc('1', '1', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('1', '1', '1', $meisaiFormData['createDateTime'])
+                ];
+                //有休無、半休無
+                $workKubunFcWithoutHalfDay0 = [
+                    '0' => $dao->selectWorkKubunInfoFc('0', '0', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('0', '0', '1', $meisaiFormData['createDateTime'])
+                ];
+                //有休有、半休無
+                $workKubunFcWithoutHalfDay1 = [
+                    '0' => $dao->selectWorkKubunInfoFc('1', '0', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('1', '0', '1', $meisaiFormData['createDateTime'])
+                ];
             }
 
             if ($meisaiFormData['searchCondition'] === $dao::SEARCH_NENGAPPI) {
