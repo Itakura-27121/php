@@ -29,12 +29,13 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  */
 class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.9.26.e';
+    const REVISION = '24.5.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */

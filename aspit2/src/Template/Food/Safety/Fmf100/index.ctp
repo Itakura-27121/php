@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @var array[]       $setListData
  * @var array[]       $alwaysListData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  */
 ?>
 
@@ -241,4 +242,5 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('pageStatus', []); ?>
 <?= $this->AspitFood->hidden('userType', ["value" => $userType]); ?>
 
-
+<!-- 外部サービスの利用 -->
+<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>
