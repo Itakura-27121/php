@@ -47,7 +47,7 @@ class Tbf200Controller extends BaseAspitKintaiController
     private $baseDate = NULL;
 
     //region 定数
-    /** ワーク登録上限件数 */
+    /** 有休データ用ワーク登録上限件数・本番環境のTBP211.configのMaxDataCountと値を合わせておく */
     const INSERT_LIMIT = 50000;
 
     //DLパターン区分
