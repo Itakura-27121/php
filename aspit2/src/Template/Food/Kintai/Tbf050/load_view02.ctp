@@ -608,28 +608,33 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                         <?php for ($i = 1; $i <= $tankaNumber; $i++): ?>
                             <td class="meisai-data-col11-<?= $i ?> <?= $backColor ?>" rowspan="<?= $rowSpan ?>">
-                                <?php if ($row['単価' . $i . '時間'] > 0): ?>
-                                    <?php if ($row['時間表示方法'] === "1"): ?>
-                                        <span id="tanka<?= $i ?>_<?= $key ?>"><?= h(number_format($row['単価' . $i . '時間'], 2)) ?></span>
-                                    <?php else: ?>
-                                        <span
-                                            id="tanka<?= $i ?>_<?= $key ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($row['単価' . $i . '時間'])) ?></span>
-                                    <?php endif; ?>
-                                <?php else: ?>
-                                    <span id="tanka<?= $i ?>_<?= $key ?>"></span>
-                                <?php endif; ?>
+                                <?php
+                                if ($row['単価' . $i . '時間'] > 0) {
+                                    if ($row['時間表示方法'] === "1") {
+                                        $tankaTime = number_format($row['単価' . $i . '時間'], 2);
+                                    } else {
+                                        $tankaTime = DateTimeUtility::convertHourValueToHHMM($row['単価' . $i . '時間']);
+                                    }
+                                } else {
+                                    $tankaTime = '';
+                                }
+                                ?>
+                                <span id="tanka<?= $i ?>_<?= $key ?>"><?= h($tankaTime) ?></span>
                             </td>
                         <?php endfor; ?>
                         <td class="meisai-data-col12 <?= $backColor ?>" rowspan="<?= $rowSpan ?>">
-                            <?php if ($row['実労働時間'] > 0): ?>
-                                <?php if ($row['時間表示方法'] === "1"): ?>
-                                    <span id="workTime_<?= $key ?>"><?= h(number_format($row['実労働時間'], 2)) ?></span>
-                                <?php else: ?>
-                                    <span id="workTime_<?= $key ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($row['実労働時間'])) ?></span>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <span id="workTime_<?= $key ?>"></span>
-                            <?php endif; ?>
+                            <?php
+                            if ($row['実労働時間'] > 0) {
+                                if ($row['時間表示方法'] === "1") {
+                                    $workTime = number_format($row['実労働時間'], 2);
+                                } else {
+                                    $workTime = DateTimeUtility::convertHourValueToHHMM($row['実労働時間']);
+                                }
+                            } else {
+                                $workTime = '';
+                            }
+                            ?>
+                            <span id="workTime_<?= $key ?>"><?= h($workTime) ?></span>
                         </td>
                         <?php if ($row['入力制御'] === "0"): ?>
                             <?php for ($i = 1; $i <= $countNumber; $i++): ?>
