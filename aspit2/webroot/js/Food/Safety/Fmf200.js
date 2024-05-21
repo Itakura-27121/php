@@ -124,7 +124,7 @@ function afOnloadOnce() { // jshint ignore:line
             t.parentNode.insertBefore(e, t);
         }
     })(window, "ul_widget", "https://support-widget.userlocal.jp");
-    ul_widget("init", {"id": "8b8f9609164a451eb206", "lg_id": ""});
+    ul_widget("init", {"id": "7383342945f0bdcb48ab", "lg_id": ""});
 
     return true;
 }
