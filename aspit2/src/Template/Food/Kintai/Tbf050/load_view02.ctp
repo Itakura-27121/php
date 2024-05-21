@@ -520,9 +520,9 @@ use App\View\AspitFoodView;
                                             $workKubunOptions = $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']];
                                         }
                                     }
-                                    $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]
+                                    $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true];
                                     ?>
-                                    <?php $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
+                                    <?= $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
                                 <?php else: ?>
                                     <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
                                             class="width-full selWorkKubun" disabled>
