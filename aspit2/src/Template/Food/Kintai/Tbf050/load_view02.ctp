@@ -218,32 +218,41 @@ use App\View\AspitFoodView;
                         <?php endfor; ?>
                         <td class="header-item-name base-color">実働時間</td>
                         <td class="header-item-value">
-                            <?php if ($kintaiSummary['ﾍｯﾀﾞｰTBL_時間表示方法'] === "1"): ?>
-                                <span id="headerWorkTime"><?= h(number_format($kintaiSummary['実労働時間合計'], 2)) ?></span>
-                            <?php else: ?>
-                                <span id="headerWorkTime"><?= h(DateTimeUtility::convertHourValueToHHMM($kintaiSummary['実労働時間合計'])) ?></span>
-                            <?php endif; ?>
+                            <?php
+                            if ($kintaiSummary['ﾍｯﾀﾞｰTBL_時間表示方法'] === "1") {
+                                $workTimeTotal = number_format($kintaiSummary['実労働時間合計'], 2);
+                            } else {
+                                $workTimeTotal = DateTimeUtility::convertHourValueToHHMM($kintaiSummary['実労働時間合計']);
+                            }
+                            ?>
+                            <span id="headerWorkTime"><?= h($workTimeTotal) ?></span>
                         </td>
                     </tr>
                 </table>
             </div>
         <?php endif; ?>
         <div id="detailArea">
-            <?php if ($meisaiFormData['meisaiDakokuDisplay'] === '1'): ?>
-                <?php $rowSpan = 2 ?>
-            <?php else: ?>
-                <?php $rowSpan = 1 ?>
-            <?php endif; ?>
-            <?php if ($meisaiFormData['searchCondition'] === Tbf050Dao::SEARCH_NENGAPPI): ?>
-                <?php $colSpan = 5 ?>
-            <?php elseif ($meisaiFormData['searchCondition'] === Tbf050Dao::SEARCH_EMPLOYEE): ?>
-                <?php $colSpan = 4 ?>
-            <?php else: ?>
-                <?php $colSpan = 7 ?>
-            <?php endif; ?>
-            <?php if ($kintaiSummary['確認ﾁｪｯｸ表示'] !== '0'): ?>
-                <?php $colSpan += 1 ?>
-            <?php endif; ?>
+            <?php
+            if ($meisaiFormData['meisaiDakokuDisplay'] === '1') {
+                $rowSpan = 2;
+            } else {
+                $rowSpan = 1;
+            }
+            switch ($meisaiFormData['searchCondition']) {
+                case Tbf050Dao::SEARCH_NENGAPPI:
+                    $colSpan = 5;
+                    break;
+                case Tbf050Dao::SEARCH_EMPLOYEE:
+                    $colSpan = 4;
+                    break;
+                default:
+                    $colSpan = 7;
+                    break;
+            }
+            if ($kintaiSummary['確認ﾁｪｯｸ表示'] !== '0') {
+                $colSpan += 1;
+            }
+            ?>
             <table id="detailTableTBF050_meisai" class="detail-table">
                 <thead id="meisaiHead">
                 <tr>
@@ -310,13 +319,15 @@ use App\View\AspitFoodView;
                            value="<?= h($row['単価4時間']) ?>"/>
                     <input type="hidden" name="hidWorkTime_<?= $key ?>" id="hidWorkTime_<?= $key ?>"
                            value="<?= h($row['実労働時間']) ?>"/>
-                    <?php if ($row['応援先部署不明区分'] === "1"): ?>
-                        <?php $backColor = "record-cell-error-ouen" ?>
-                    <?php elseif ($row['応援者'] === "1"): ?>
-                        <?php $backColor = "record-cell-ouen-data" ?>
-                    <?php else: ?>
-                        <?php $backColor = "" ?>
-                    <?php endif; ?>
+                    <?php
+                    if ($row['応援先部署不明区分'] === "1") {
+                        $backColor = "record-cell-error-ouen";
+                    } elseif ($row['応援者'] === "1") {
+                        $backColor = "record-cell-ouen-data";
+                    } else {
+                        $backColor = "";
+                    }
+                    ?>
                     <tr id="tr_<?= $key ?>" class="meisai-data">
                         <input type="hidden" name="hidConfirmFlag_<?= $key ?>" id="hidConfirmFlag_<?= $key ?>"
                                value="<?= h($row['確認ﾌﾗｸﾞ']) ?>"/>
@@ -663,15 +674,18 @@ use App\View\AspitFoodView;
                             <?php endfor; ?>
                         <?php endif; ?>
                         <td class="meisai-data-col14 <?= $backColor ?>" rowspan="<?= $rowSpan ?>">
-                            <?php if ($row['応援時間合計'] !== ""): ?>
-                                <?php if ($row['時間表示方法'] === "1"): ?>
-                                    <span id="ouenTime_<?= $key ?>"><?= h(number_format($row['応援時間合計'], 2)) ?></span>
-                                <?php else: ?>
-                                    <span id="ouenTime_<?= $key ?>"><?= h(DateTimeUtility::convertHourValueToHHMM($row['応援時間合計'])) ?></span>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <span id="ouenTime_<?= $key ?>"></span>
-                            <?php endif; ?>
+                            <?php
+                            if ($row['応援時間合計'] !== "") {
+                                if ($row['時間表示方法'] === "1") {
+                                    $ouenTime = number_format($row['応援時間合計'], 2);
+                                } else {
+                                    $ouenTime = DateTimeUtility::convertHourValueToHHMM($row['応援時間合計']);
+                                }
+                            } else {
+                                $ouenTime = '';
+                            }
+                            ?>
+                            <span id="ouenTime_<?= $key ?>"><?= h($ouenTime) ?></span>
                         </td>
                         <td class="meisai-data-col15 <?= $backColor ?>" rowspan="<?= $rowSpan ?>">
                         <span id="<?= $key ?>" class="link-text link-kintai-detail">確認
