@@ -97,6 +97,7 @@ FROM M_勤怠データ_DLパターン WITH(NOLOCK)
     AND M_勤怠データ_DLパターン.企業CD = 0
 SQL;
         $sql .= ' WHERE M_勤怠データ_DLパターン.企業CD = 0';
+        // FCザー、SVRの場合、有休関連のパターンを取得しない
         if ($fcmode === FcMode::FC_SER || $fcmode === FcMode::SVR) {
             $sql .= ' AND M_勤怠データ_DLパターン.区分 NOT IN (3, 4) ';
         }
