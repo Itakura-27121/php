@@ -404,52 +404,57 @@ use App\View\AspitFoodView;
                             <td class="meisai-data-col5 workKubun <?= $backColor ?>" id="<?= $key ?>"
                                 rowspan="<?= $rowSpan ?>">
                                 <?php if ($row['ＦＣ店舗設定'] === "0"): ?>
-                                    <?php if ($row['社員区分'] === "0"): ?>
-                                        <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
-                                    <?php else: ?>
-                                        <?php if ($row['半休表示'] === "1"): ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
-                                        <?php else: ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])]); ?>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
+                                    <?php
+                                    if ($row['社員区分'] === "0") {
+                                        $workKubunOptions = $workKubun[$row['年月日'] <= $meisaiFormData['today']];
+                                    } else {
+                                        if ($row['半休表示'] === "1") {
+                                            $workKubunOptions = $workKubun[$row['年月日'] <= $meisaiFormData['today']];
+                                        } else {
+                                            $workKubunOptions = $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']];
+                                        }
+                                    }
+                                    $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])];
+                                    ?>
+                                    <?= $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
                                 <?php else: ?>
                                     <label for="workKubun_<?= $key ?>"></label>
                                     <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
                                             class="width-full selWorkKubun">
-                                        <?php if ($row['有休管理設定ﾌﾗｸﾞ'] === "0"): ?>
-                                            <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                            <?php else: ?>
-                                                <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php else: ?>
-                                                    <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php endif; ?>
-                                                <?php endif; ?>
-                                            <?php endif; ?>
-                                        <?php else: ?>
-                                            <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                            <?php else: ?>
-                                                <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php else: ?>
-                                                    <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php endif; ?>
-                                                <?php endif; ?>
-                                            <?php endif; ?>
-                                        <?php endif; ?>
+                                        <?php
+                                        if ($row['社員区分'] === "0") {
+                                            $withHalf = true;
+                                        } else {
+                                            switch ($row['半日所定時間PAﾌﾗｸﾞ_店舗']) {
+                                                case Tbf050Dao::HALF_DAY_WORK_PA_ON:
+                                                    $withHalf = true;
+                                                    break;
+                                                case Tbf050Dao::HALF_DAY_WORK_PA_OFF:
+                                                    $withHalf = false;
+                                                    break;
+                                                default:
+                                                    if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON) {
+                                                        $withHalf = true;
+                                                    } else {
+                                                        $withHalf = false;
+                                                    }
+                                                    break;
+                                            }
+                                        }
+                                        if ($row['有休管理設定ﾌﾗｸﾞ'] === "0") {
+                                            if ($withHalf) {
+                                                $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']];
+                                            } else {
+                                                $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']];
+                                            }
+                                        } else {
+                                            if ($withHalf) {
+                                                $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']];
+                                            } else {
+                                                $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']];
+                                            }
+                                        }
+                                        ?>
                                         <?php foreach ($tempWorkKubun as $key1 => $row1): ?>
                                             <?php if ($row1['FCｵｰﾅｰ企業CD'] === $row['FCｵｰﾅｰ企業CD']): ?>
                                                 <?php if ($row1['区分'] === sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])): ?>
@@ -494,51 +499,56 @@ use App\View\AspitFoodView;
                             <td class="meisai-data-col5 workKubun <?= $backColor ?>" id="<?= $key ?>"
                                 rowspan="<?= $rowSpan ?>">
                                 <?php if ($row['ＦＣ店舗設定'] === "0"): ?>
-                                    <?php if ($row['社員区分'] === "0"): ?>
-                                        <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
-                                    <?php else: ?>
-                                        <?php if ($row['半休表示'] === "1"): ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubun[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
-                                        <?php else: ?>
-                                            <?= $this->AspitFood->select('workKubun_' . $key, $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']], ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]); ?>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
+                                    <?php
+                                    if ($row['社員区分'] === "0") {
+                                        $workKubunOptions = $workKubun[$row['年月日'] <= $meisaiFormData['today']];
+                                    } else {
+                                        if ($row['半休表示'] === "1") {
+                                            $workKubunOptions = $workKubun[$row['年月日'] <= $meisaiFormData['today']];
+                                        } else {
+                                            $workKubunOptions = $workKubunWithoutHalfDay[$row['年月日'] <= $meisaiFormData['today']];
+                                        }
+                                    }
+                                    $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => true]
+                                    ?>
+                                    <?php $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
                                 <?php else: ?>
                                     <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
                                             class="width-full selWorkKubun" disabled>
-                                        <?php if ($row['有休管理設定ﾌﾗｸﾞ'] === "0"): ?>
-                                            <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                            <?php else: ?>
-                                                <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php else: ?>
-                                                    <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php endif; ?>
-                                                <?php endif; ?>
-                                            <?php endif; ?>
-                                        <?php else: ?>
-                                            <?php if ($row['社員区分'] === "0"): ?>
-                                                <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                            <?php else: ?>
-                                                <?php if ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                    <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php elseif ($row['半日所定時間PAﾌﾗｸﾞ_店舗'] === Tbf050Dao::HALF_DAY_WORK_PA_OFF): ?>
-                                                    <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                <?php else: ?>
-                                                    <?php if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON): ?>
-                                                        <?php $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php else: ?>
-                                                        <?php $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']] ?>
-                                                    <?php endif; ?>
-                                                <?php endif; ?>
-                                            <?php endif; ?>
-                                        <?php endif; ?>
+                                        <?php
+                                        if ($row['社員区分'] === "0") {
+                                            $withHalf = true;
+                                        } else {
+                                            switch ($row['半日所定時間PAﾌﾗｸﾞ_店舗']) {
+                                                case Tbf050Dao::HALF_DAY_WORK_PA_ON:
+                                                    $withHalf = true;
+                                                    break;
+                                                case Tbf050Dao::HALF_DAY_WORK_PA_OFF:
+                                                    $withHalf = false;
+                                                    break;
+                                                default:
+                                                    if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON) {
+                                                        $withHalf = true;
+                                                    } else {
+                                                        $withHalf = false;
+                                                    }
+                                                    break;
+                                            }
+                                        }
+                                        if ($row['有休管理設定ﾌﾗｸﾞ'] === "0") {
+                                            if ($withHalf) {
+                                                $tempWorkKubun = $workKubunFc0[$row['年月日'] <= $meisaiFormData['today']];
+                                            } else {
+                                                $tempWorkKubun = $workKubunFcWithoutHalfDay0[$row['年月日'] <= $meisaiFormData['today']];
+                                            }
+                                        } else {
+                                            if ($withHalf) {
+                                                $tempWorkKubun = $workKubunFc1[$row['年月日'] <= $meisaiFormData['today']];
+                                            } else {
+                                                $tempWorkKubun = $workKubunFcWithoutHalfDay1[$row['年月日'] <= $meisaiFormData['today']];
+                                            }
+                                        }
+                                        ?>
                                         <?php foreach ($tempWorkKubun as $key1 => $row1): ?>
                                             <?php if ($row1['FCｵｰﾅｰ企業CD'] === $row['FCｵｰﾅｰ企業CD']): ?>
                                                 <?php if ($row1['区分'] === sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])): ?>
