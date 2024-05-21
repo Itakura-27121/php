@@ -787,7 +787,6 @@ use App\View\AspitFoodView;
     <input type="hidden" name="hidKigyoCode" id="hidKigyoCode" value="<?= h($meisaiFormData['kigyoCode']) ?>"/>
     <input type="hidden" name="hidCreateDateTime" id="hidCreateDateTime"
            value="<?= h($meisaiFormData['createDateTime']) ?>"/>
-    <input type="hidden" name="hidToday" id="hidToday" value="<?= h($meisaiFormData['today']) ?>"/>
     <input type="hidden" name="hidSelectedEmployeeCode" id="hidSelectedEmployeeCode" value=""/>
     <input type="hidden" name="hidSelectedTargetDate" id="hidSelectedTargetDate" value=""/>
     <input type="hidden" name="hidSelectedInputControl" id="hidSelectedInputControl" value=""/>

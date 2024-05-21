@@ -308,7 +308,6 @@ class Tbf050Controller extends BaseAspitKintaiController
                 'tankaAmountOfUsage' => '0',
                 'countAmountOfUsage' => '0',
                 'createDateTime'     => date_create('now')->format('Y/m/d H:i:s'),
-                'today'              => '',
                 'nengappiF'          => '',
                 'nengappiT'          => '',
                 'overNight'          => '',
@@ -344,6 +343,29 @@ class Tbf050Controller extends BaseAspitKintaiController
                 $meisaiFormData["tenpoPkey"] = sprintf('%08d', $this->getWorkComCode()) . sprintf('%04d', $this->getWorkBrcCode());
             }
 
+            //店舗リスト取得
+            $this->logger->debug('Tbf050Controller->loadView02：店舗リスト取得');
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'kigyoCode' => $meisaiFormData['kigyoCode']];
+            $temp = $selectboxTenpoDao->selectList($criteria);
+            $tenpoCodeArray = array();
+            $tenpoCodeArray[] = '0'; //0は企業設定
+            foreach ($temp as $row) {
+                $tenpoCodeArray[] = $row['code'];
+            }
+
+            //[TMP_店舗別勤怠基本]データ取得
+            if ($meisaiFormData['tenpoPkey'] === "0") {
+                $tenpoCode = $meisaiFormData['tenpoPkey'];
+            } else {
+                $tenpoCode = ltrim(substr($meisaiFormData['tenpoPkey'], 8, 4), '0');
+            }
+            $this->logger->debug('Tbf050Controller->loadView02：[TMP_店舗別勤怠基本]データ取得');
+            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+
+            //当日度を取得
+            $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
+
             if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
                 //検索実行時はワークデータを作成する
                 if ($this->notempty($meisaiFormData['employeeCode'])) {
@@ -375,27 +397,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                 }
                 $meisaiFormData["weekdayFlg"] = $weekdayFlg;
 
-                //店舗リスト取得
-                $this->logger->debug('Tbf050Controller->loadView02：店舗リスト取得');
-                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'kigyoCode' => $meisaiFormData['kigyoCode']];
-                $temp = $selectboxTenpoDao->selectList($criteria);
-                $tenpoCodeArray = array();
-                $tenpoCodeArray[] = '0'; //0は企業設定
-                foreach ($temp as $key => $row) {
-                    $tenpoCodeArray[] = $row['code'];
-                }
-
-                //[TMP_店舗別勤怠基本]データ取得
                 $fcTenpoFlg = "0"; //1:FC企業の設定参照必要有
-                if ($meisaiFormData['tenpoPkey'] === "0") {
-                    $tenpoCode = $meisaiFormData['tenpoPkey'];
-                } else {
-                    $tenpoCode = ltrim(substr($meisaiFormData['tenpoPkey'], 8, 4), '0');
-                }
-                $this->logger->debug('Tbf050Controller->loadView02：[TMP_店舗別勤怠基本]データ取得');
-                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
-                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
-
                 //FC企業の設定参照の要否チェック
                 if ($meisaiFormData["isTenpo"] !== "1") {
                     foreach ($tenpoCodeArray as $key => $row) {
@@ -421,9 +423,6 @@ class Tbf050Controller extends BaseAspitKintaiController
                 //[WB_勤怠実績ﾃﾞｰﾀ更新F]を事前削除
                 $this->logger->debug('Tbf050Controller->loadView02：[WB_勤怠実績ﾃﾞｰﾀ更新F]を事前削除');
                 $dao->deleteWorkForKintaiResultUpdate($meisaiFormData['createDateTime']);
-
-                //当日度を取得
-                $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
 
                 $count = 0;
                 $kintaiResult = "";
