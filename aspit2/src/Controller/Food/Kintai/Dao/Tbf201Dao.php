@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -25,6 +26,7 @@ use App\Controller\Food\Kintai\Tbf201Controller;
  * @version  Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 class Tbf201Dao extends BaseKintaiDao
 {
@@ -95,6 +97,10 @@ FROM M_勤怠データ_DLパターン WITH(NOLOCK)
     AND M_勤怠データ_DLパターン.企業CD = 0
 SQL;
         $sql .= ' WHERE M_勤怠データ_DLパターン.企業CD = 0';
+        // FCザー、SVRの場合、有休関連のパターンを取得しない
+        if ($fcmode === FcMode::FC_SER || $fcmode === FcMode::SVR) {
+            $sql .= ' AND M_勤怠データ_DLパターン.区分 NOT IN (3, 4) ';
+        }
         $sql .= ' OR (M_勤怠データ_DLパターン.企業CD = :kigyoCode_2';
         $sql .= '     AND M_勤怠データ_DLパターン.機能区分 IN (9, :fcmode)';
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
