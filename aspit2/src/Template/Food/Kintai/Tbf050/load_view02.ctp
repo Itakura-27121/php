@@ -30,7 +30,6 @@ use App\View\AspitFoodView;
  * @var string        $countNumber
  * @var array         $meisaiTenpoList
  * @var array         $meisaiBushoList
- * @var array         $meisaiEmployeeList
  * @var string        $selectedTenpoCode
  * @var string        $selectedBushoCode
  * @var string        $selectedEmployeeCode
@@ -89,11 +88,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td>従業員：</td>
                             <td>
-                                <?php if ($meisaiEmployeeList): ?>
-                                    <?= $this->AspitFood->select('headerEmployeeCode', $meisaiEmployeeList, ['class' => 'width-full', 'val' => '0']); ?>
-                                <?php else: ?>
-                                    <?= h($meisaiFormData['selectedEmployeeName']) ?>
-                                <?php endif; ?>
+                                <?= h($meisaiFormData['selectedEmployeeName']) ?>
                             </td>
                         </tr>
                     <?php endif; ?>

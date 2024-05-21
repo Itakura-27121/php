@@ -330,7 +330,6 @@ class Tbf050Controller extends BaseAspitKintaiController
         $meisaiBushoList = array();
         $meisaiEmployeeInfo = array();
         $meisaiEmployeeInfoAllTenpo = array();
-        $meisaiEmployeeList = array();
         $selectedTenpoCode = '';
         $selectedBushoCode = '';
         $selectedEmployeeCode = '';
@@ -638,71 +637,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
                 if ($meisaiFormData['searchCondition'] === $dao::SEARCH_EMPLOYEE) {
                     if (!$this->notEmpty($meisaiFormData['employeeCode'])) {
-                        //全ての店舗を指定の場合は、全店舗の従業員情報を取得
-                        if ($meisaiFormData['tenpoPkey'] === '0') {
-                            $meisaiEmployeeInfoAllTenpo = $dao->selectEmployeeInfoFromWork($meisaiFormData['createDateTime'], '');
-                        }
-                        if ($meisaiFormData['changeSelect'] === '1') {
-                            if ($this->notEmpty($meisaiFormData['headerTenpoCode'])) {
-                                $meisaiTenpoCode = $meisaiFormData['headerTenpoCode'];
-                            } else {
-                                $meisaiTenpoCode = substr($meisaiFormData['hidTenpoPkey'], 8, 4);
-                            }
-                        } else {
-                            if ($meisaiFormData['tenpoPkey'] === '0') {
-                                if ($meisaiFormData['pageMove'] === '1') {
-                                    $meisaiTenpoCode = $meisaiEmployeeInfoAllTenpo[$meisaiFormData['pageNumber'] - 1]['店舗CD'];
-                                } else {
-                                    $meisaiTenpoCode = $meisaiTenpoInfo[0]['店舗CD'];
-                                }
-                            } else {
-                                $meisaiTenpoCode = substr($meisaiFormData['tenpoPkey'], 8, 4);
-                            }
-                        }
-                        //対象従業員情報を取得
-                        $this->logger->debug('Tbf050Controller->loadView02：対象従業員情報を取得');
-                        $meisaiEmployeeInfo = $dao->selectEmployeeInfoFromWork($meisaiFormData['createDateTime'], $meisaiTenpoCode);
-                        //明細ヘッダのセレクト用配列を作成
-                        foreach ($meisaiEmployeeInfo as $key => $row) {
-                            $meisaiEmployeeList[$row['社員CD']] = '(' . $row['表示用社員CD'] . ')' . $row['氏名'];
-                        }
-                        if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
-                            //初回検索時
-                            $selectedEmployeeCode = $meisaiEmployeeInfo[0]['社員CD'];
-                        } elseif ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '1') {
-                            //ページ遷移時
-                            if ($meisaiFormData['tenpoPkey'] === '0') {
-                                $selectedTenpoCode = $meisaiEmployeeInfoAllTenpo[$meisaiFormData['pageNumber'] - 1]['店舗CD'];
-                                $selectedEmployeeCode = $meisaiEmployeeInfoAllTenpo[$meisaiFormData['pageNumber'] - 1]['社員CD'];
-                            } else {
-                                $selectedTenpoCode = $meisaiEmployeeInfo[$meisaiFormData['pageNumber'] - 1]['店舗CD'];
-                                $selectedEmployeeCode = $meisaiEmployeeInfo[$meisaiFormData['pageNumber'] - 1]['社員CD'];
-                            }
-                        } else {
-                            if ($meisaiFormData['changeTenpo'] === '0') {
-                                //従業員セレクト変更時
-                                $selectedEmployeeCode = $meisaiFormData['headerEmployeeCode'];
-                            } else {
-                                //店舗名セレクト変更時
-                                $selectedEmployeeCode = $meisaiEmployeeInfo[0]['社員CD'];
-                            }
-                            //ページ番号取得(従業員指定)
-                            if ($meisaiFormData['tenpoPkey'] === '0') {
-                                foreach ($meisaiEmployeeInfoAllTenpo as $key => $row) {
-                                    if ($row['社員CD'] === $selectedEmployeeCode) {
-                                        $meisaiFormData['pageNumber'] = $key + 1;
-                                        break;
-                                    }
-                                }
-                            } else {
-                                foreach ($meisaiEmployeeInfo as $key => $row) {
-                                    if ($row['社員CD'] === $selectedEmployeeCode) {
-                                        $meisaiFormData['pageNumber'] = $key + 1;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
+                        //※注：『従業員指定の場合、従業員コードは必須のため、このブロックに来ることは無い』
                     } else {
                         if ($meisaiFormData['changeSelect'] !== '0' || $meisaiFormData['pageMove'] !== '0') {
                             //ページ遷移の場合は表示用社員CDから社員CDを取得
@@ -848,7 +783,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
         //View変数の初期化
         $this->set(compact('kintaiResult', 'resultCode', 'meisaiFormData', 'workKubun', 'workKubunWithoutHalfDay', 'workKubunFc0', 'workKubunFc1', 'workKubunFcWithoutHalfDay0', 'workKubunFcWithoutHalfDay1', 'tankaNameForHeader', 'tankaName', 'countName', 'employeeInfo', 'kintaiSummary',
-            'fcmode', 'tankaNumber', 'countNumber', 'meisaiTenpoList', 'meisaiBushoList', 'meisaiEmployeeList', 'selectedTenpoCode', 'selectedBushoCode', 'selectedEmployeeCode',
+            'fcmode', 'tankaNumber', 'countNumber', 'meisaiTenpoList', 'meisaiBushoList', 'selectedTenpoCode', 'selectedBushoCode', 'selectedEmployeeCode',
             'pageNumber', 'totalPageNumber'));
 
         $this->logger->accessSuccess('勤怠入力');

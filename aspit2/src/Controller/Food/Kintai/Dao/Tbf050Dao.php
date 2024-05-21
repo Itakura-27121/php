@@ -7111,68 +7111,7 @@ PARTS;
         }
         return $stmt->selectKeyValueData();
     }
-
-    /**
-     * [WB_勤怠実績ﾃﾞｰﾀ更新F]レコード取得処理。
-     * 対象従業員情報を取得する。
-     *
-     * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
-     * @param string $tenpoCode      [WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
-     * @return array
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectEmployeeInfoFromWork(string $createDateTime, string $tenpoCode): array
-    {
-        //SQL構築
-        $sql = '';
-        $sql .= ' SELECT DISTINCT';
-        $sql .= '  WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD';
-        $sql .= ' ,WB_勤怠実績ﾃﾞｰﾀ更新F.表示用社員CD';
-        $sql .= ' ,WB_勤怠実績ﾃﾞｰﾀ更新F.氏名';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' ,ISNULL(応援データ.応援先店舗CD, WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD) AS 店舗CD';
-        } else {
-            $sql .= ' ,WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD';
-        }
-        $sql .= ' FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' LEFT JOIN';
-            $sql .= ' (SELECT 企業CD, 社員CD, 年月日, 応援先店舗CD';
-            $sql .= '  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
-            $sql .= '  WHERE 作成日時 = :createDateTime_1';
-            $sql .= '  AND AspitID = :aspitId_1';
-            $sql .= '  AND 応援ﾌﾗｸﾞ = 1';
-            $sql .= '  AND 店舗CD <> :tenpoCode_1';
-            $sql .= '  GROUP BY 企業CD, 社員CD, 年月日, 応援先店舗CD) AS 応援データ';
-            $sql .= '  ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 応援データ.企業CD';
-            $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 応援データ.社員CD';
-            $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 応援データ.年月日';
-        }
-        $sql .= ' WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2';
-        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_2';
-        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' AND (WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = :tenpoCode_2 OR 応援データ.応援先店舗CD = :tenpoCode_3)';
-        }
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' ORDER BY ISNULL(応援データ.応援先店舗CD, WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD), WB_勤怠実績ﾃﾞｰﾀ更新F.表示用社員CD';
-        } else {
-            $sql .= ' ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD, WB_勤怠実績ﾃﾞｰﾀ更新F.表示用社員CD';
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime_2', $createDateTime);
-        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
-        if ($this->notEmpty($tenpoCode)) {
-            $stmt->bindStrValue('createDateTime_1', $createDateTime);
-            $stmt->bindStrValue('aspitId_1', $this->getAspitID());
-            $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
-            $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
-            $stmt->bindIntValue('tenpoCode_3', $tenpoCode);
-        }
-        return $stmt->selectArrayData();
-    }
-
+    
     /**
      * [M_社員]レコード取得処理。
      * 対象従業員氏名を取得する。
