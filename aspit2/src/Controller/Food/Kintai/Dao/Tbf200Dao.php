@@ -30,6 +30,7 @@ use App\Controller\Food\Kintai\Tbf200Controller;
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 class Tbf200Dao extends BaseKintaiDao
 {
@@ -1240,6 +1241,18 @@ SQL;
                     }
                 }
                 $searchCondValue .= ')';
+            }
+            $criteriaList[] = [
+                'name'  => $searchCondName,
+                'value' => $searchCondValue,
+            ];
+        }
+        //対象データ：有休管理表情報の場合、画面「有休取得状況」の値を追加
+        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
+            $searchCondName = '有休取得状況';
+            if ($criteria['filterUnused']) {
+                $monthCount = mb_convert_kana($criteria['filterUnused'], 'N');
+                $searchCondValue = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
             }
             $criteriaList[] = [
                 'name'  => $searchCondName,
