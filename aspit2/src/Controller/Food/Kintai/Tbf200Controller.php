@@ -39,7 +39,7 @@ use Exception;
 class Tbf200Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.12.16';
+    const REVISION = '24.4.24';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -350,6 +350,7 @@ class Tbf200Controller extends BaseAspitKintaiController
                 'targetDate_To'           => '',
                 'tenpoKubun'              => $this->getTenpoKubun(),
                 'baseDate'                => $this->getBaseDate(),
+                'filterUnused'            => '0',
             ];
         if ($searchFormData['downloadFileName'] === '') {
             $searchFormData['downloadFileName'] = $searchFormData['downloadFileNameLabel'];
