@@ -805,7 +805,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             );
 
             // カウント実績の存在を確認
-            $existsCount = $dao->selectExistsCountDetail($request["hidEmployeeCode"], $request["targetDate"]);
+            $existsCount = $dao->selectExistsCountDetail($realEmployeeCode, $request["targetDate"]);
 
             $this->logger->info('Tbf230Controller->getTimeRecorderDisplayJsonData：help10715：($existsBusho, hidBushoCode, hidChangeBushoCode, bushoCode) '
                 . '[企業CD:' . $request["hidKigyoCode"] . ', 社員CD:' . $request["hidEmployeeCode"] . '] '
