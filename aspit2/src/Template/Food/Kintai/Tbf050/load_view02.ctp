@@ -343,11 +343,11 @@ use App\View\AspitFoodView;
                         <?php if ($kintaiSummary['確認ﾁｪｯｸ表示'] !== "0"): ?>
                             <td class="meisai-data-col1 <?= $backColor ?>" rowspan="<?= $rowSpan ?>">
                                 <?php if (h($row['勤怠ﾁｪｯｸ区分']) === "1" && h($row['勤怠確認区分']) !== "3"): ?>
-                                    <?php if ($row['入力制御'] || !$isTodayOrPast): ?>
-                                        <?= $this->AspitFood->checkbox('confirmFlag_' . $key, ['id' => 'confirmFlag_' . $key, 'class' => 'confirmFlag', 'checked' => $row['確認ﾌﾗｸﾞ'], 'disabled' => true]); ?>
-                                    <?php else: ?>
-                                        <?= $this->AspitFood->checkbox('confirmFlag_' . $key, ['id' => 'confirmFlag_' . $key, 'class' => 'confirmFlag', 'checked' => $row['確認ﾌﾗｸﾞ']]); ?>
-                                    <?php endif; ?>
+                                    <?php
+                                    //入力制御される場合、または未来日の場合、確認チェックボックス編集不可
+                                    $disabled = ($row['入力制御'] || !$isTodayOrPast);
+                                    ?>
+                                    <?= $this->AspitFood->checkbox('confirmFlag_' . $key, ['id' => 'confirmFlag_' . $key, 'class' => 'confirmFlag', 'checked' => $row['確認ﾌﾗｸﾞ'], 'disabled' => $disabled]); ?>
                                 <?php endif; ?>
                             </td>
                         <?php endif; ?>
@@ -420,23 +420,13 @@ use App\View\AspitFoodView;
                                         $workKubunOptions = $workKubunWithoutHalfDay[$isTodayOrPast];
                                     }
                                 }
-                                $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類'])];
-                                if ($row['入力制御']) {
-                                    $workKubunAttributes += ['disabled' => true];
-                                }
+                                $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => $row['入力制御']];
                                 ?>
                                 <?= $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
                             <?php else: ?>
                                 <label for="workKubun_<?= $key ?>"></label>
-                                <?php
-                                if ($row['入力制御']) {
-                                    $disabledAttribute = 'disabled';
-                                } else {
-                                    $disabledAttribute = '';
-                                }
-                                ?>
                                 <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
-                                        class="width-full selWorkKubun <?= $disabledAttribute ?>">
+                                        class="width-full selWorkKubun <?= $row['入力制御'] ? 'disabled' : '' ?>">
                                     <?php
                                     if ($row['社員区分'] === "0") {
                                         $withHalf = true;
