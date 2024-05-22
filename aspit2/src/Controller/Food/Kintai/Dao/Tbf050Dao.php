@@ -15,6 +15,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\Food\GetsudoTrait;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 /**
  * 「勤怠入力」画面のDAOクラス。
@@ -37,6 +38,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  * @version  Rev 24.4.17  【保守対応】交通費が反映していない原因を教えていただきたい (help-11227) by 廣瀬
+ * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -114,11 +116,12 @@ SQL;
      * 半休有無それぞれ取得すること
      *
      * @param string $halfDay   半休有無(0:なし、1:あり)
+     * @param string $working   (種別)出勤有無（0:なし、1:あり）
      * @param string $kigyoCode [M_勤怠基本勤務区分設定].[企業CD]
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    public function selectWorkKubunInfo(string $halfDay, string $kigyoCode): array
+    public function selectWorkKubunInfo(string $halfDay, string $working, string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -145,6 +148,10 @@ SQL;
             $sql .= ' AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 7';
             $sql .= ' AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 8';
         }
+        if (!$working) {
+            //未来日の場合、勤務区分に種別=0:出勤を表示しない
+            $sql .= ' AND ISNULL(M_勤怠基本勤務区分設定_企業固定.種別, M_勤怠基本勤務区分設定.種別) <> 0';
+        }
         $sql .= ' ORDER BY ISNULL(M_勤怠基本勤務区分設定_企業固定.表示順, M_勤怠基本勤務区分設定.表示順)';
         $sql .= ' ,ISNULL(M_勤怠基本勤務区分設定_企業固定.区分, M_勤怠基本勤務区分設定.区分)';
 
@@ -162,11 +169,12 @@ SQL;
      *
      * @param string $holiday        有休有無(0:なし、1:あり)
      * @param string $halfDay        半休有無(0:なし、1:あり)
+     * @param string $working        (種別)出勤有無(0:なし、1:あり)
      * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    public function selectWorkKubunInfoFc(string $holiday, string $halfDay, string $createDateTime): array
+    public function selectWorkKubunInfoFc(string $holiday, string $halfDay, string $working, string $createDateTime): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -199,6 +207,10 @@ SQL;
             //社員区分=PAかつM_所定時間設定.半日所定時間PAﾌﾗｸﾞ=2(設定しない)の場合、勤務区分に半休を表示しない
             $sql .= ' AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 7';
             $sql .= ' AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 8';
+        }
+        if (!$working) {
+            //未来日の場合、勤務区分に種別=0:出勤を表示しない
+            $sql .= ' AND ISNULL(M_勤怠基本勤務区分設定_企業固定.種別, M_勤怠基本勤務区分設定.種別) <> 0';
         }
         $sql .= ' ORDER BY FCｵｰﾅｰ企業CD';
         $sql .= ' ,ISNULL(M_勤怠基本勤務区分設定_企業固定.表示順, M_勤怠基本勤務区分設定.表示順)';
@@ -7102,67 +7114,6 @@ PARTS;
     }
 
     /**
-     * [WB_勤怠実績ﾃﾞｰﾀ更新F]レコード取得処理。
-     * 対象従業員情報を取得する。
-     *
-     * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
-     * @param string $tenpoCode      [WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
-     * @return array
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectEmployeeInfoFromWork(string $createDateTime, string $tenpoCode): array
-    {
-        //SQL構築
-        $sql = '';
-        $sql .= ' SELECT DISTINCT';
-        $sql .= '  WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD';
-        $sql .= ' ,WB_勤怠実績ﾃﾞｰﾀ更新F.表示用社員CD';
-        $sql .= ' ,WB_勤怠実績ﾃﾞｰﾀ更新F.氏名';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' ,ISNULL(応援データ.応援先店舗CD, WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD) AS 店舗CD';
-        } else {
-            $sql .= ' ,WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD';
-        }
-        $sql .= ' FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' LEFT JOIN';
-            $sql .= ' (SELECT 企業CD, 社員CD, 年月日, 応援先店舗CD';
-            $sql .= '  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
-            $sql .= '  WHERE 作成日時 = :createDateTime_1';
-            $sql .= '  AND AspitID = :aspitId_1';
-            $sql .= '  AND 応援ﾌﾗｸﾞ = 1';
-            $sql .= '  AND 店舗CD <> :tenpoCode_1';
-            $sql .= '  GROUP BY 企業CD, 社員CD, 年月日, 応援先店舗CD) AS 応援データ';
-            $sql .= '  ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 応援データ.企業CD';
-            $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 応援データ.社員CD';
-            $sql .= '  AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 応援データ.年月日';
-        }
-        $sql .= ' WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2';
-        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_2';
-        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' AND (WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = :tenpoCode_2 OR 応援データ.応援先店舗CD = :tenpoCode_3)';
-        }
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= ' ORDER BY ISNULL(応援データ.応援先店舗CD, WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD), WB_勤怠実績ﾃﾞｰﾀ更新F.表示用社員CD';
-        } else {
-            $sql .= ' ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD, WB_勤怠実績ﾃﾞｰﾀ更新F.表示用社員CD';
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime_2', $createDateTime);
-        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
-        if ($this->notEmpty($tenpoCode)) {
-            $stmt->bindStrValue('createDateTime_1', $createDateTime);
-            $stmt->bindStrValue('aspitId_1', $this->getAspitID());
-            $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
-            $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
-            $stmt->bindIntValue('tenpoCode_3', $tenpoCode);
-        }
-        return $stmt->selectArrayData();
-    }
-
-    /**
      * [M_社員]レコード取得処理。
      * 対象従業員氏名を取得する。
      *
@@ -7797,6 +7748,24 @@ SQL;
     public function getAspitIdTbf050(): string
     {
         return $this->getAspitID();
+    }
+
+    /**
+     * 店舗リスト取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array 店舗CDのリスト
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectTenpoCodeArray(array $criteria): array
+    {
+        $dao = new SelectboxTenpoDao($this->info);
+        $temp = $dao->selectList($criteria);
+        $tenpoCodeArray = ['0']; //0は企業設定
+        foreach ($temp as $row) {
+            $tenpoCodeArray[] = $row['code'];
+        }
+        return $tenpoCodeArray;
     }
 
     /**

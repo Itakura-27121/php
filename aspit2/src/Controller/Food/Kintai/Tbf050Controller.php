@@ -330,7 +330,6 @@ class Tbf050Controller extends BaseAspitKintaiController
         $meisaiBushoList = array();
         $meisaiEmployeeInfo = array();
         $meisaiEmployeeInfoAllTenpo = array();
-        $meisaiEmployeeList = array();
         $selectedTenpoCode = '';
         $selectedBushoCode = '';
         $selectedEmployeeCode = '';
@@ -342,6 +341,24 @@ class Tbf050Controller extends BaseAspitKintaiController
             if ($meisaiFormData["isTenpo"] === "1") {
                 $meisaiFormData["tenpoPkey"] = sprintf('%08d', $this->getWorkComCode()) . sprintf('%04d', $this->getWorkBrcCode());
             }
+
+            //店舗リスト取得
+            $this->logger->debug('Tbf050Controller->loadView02：店舗リスト取得');
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'kigyoCode' => $meisaiFormData['kigyoCode']];
+            $tenpoCodeArray = $dao->selectTenpoCodeArray($criteria);
+
+            //[TMP_店舗別勤怠基本]データ取得
+            if ($meisaiFormData['tenpoPkey'] === "0") {
+                $tenpoCode = $meisaiFormData['tenpoPkey'];
+            } else {
+                $tenpoCode = ltrim(substr($meisaiFormData['tenpoPkey'], 8, 4), '0');
+            }
+            $this->logger->debug('Tbf050Controller->loadView02：[TMP_店舗別勤怠基本]データ取得');
+            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+
+            //当日度を取得
+            $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
 
             if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
                 //検索実行時はワークデータを作成する
@@ -374,27 +391,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                 }
                 $meisaiFormData["weekdayFlg"] = $weekdayFlg;
 
-                //店舗リスト取得
-                $this->logger->debug('Tbf050Controller->loadView02：店舗リスト取得');
-                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'kigyoCode' => $meisaiFormData['kigyoCode']];
-                $temp = $selectboxTenpoDao->selectList($criteria);
-                $tenpoCodeArray = array();
-                $tenpoCodeArray[] = '0'; //0は企業設定
-                foreach ($temp as $key => $row) {
-                    $tenpoCodeArray[] = $row['code'];
-                }
-
-                //[TMP_店舗別勤怠基本]データ取得
                 $fcTenpoFlg = "0"; //1:FC企業の設定参照必要有
-                if ($meisaiFormData['tenpoPkey'] === "0") {
-                    $tenpoCode = $meisaiFormData['tenpoPkey'];
-                } else {
-                    $tenpoCode = ltrim(substr($meisaiFormData['tenpoPkey'], 8, 4), '0');
-                }
-                $this->logger->debug('Tbf050Controller->loadView02：[TMP_店舗別勤怠基本]データ取得');
-                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
-                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
-
                 //FC企業の設定参照の要否チェック
                 if ($meisaiFormData["isTenpo"] !== "1") {
                     foreach ($tenpoCodeArray as $key => $row) {
@@ -459,14 +456,12 @@ class Tbf050Controller extends BaseAspitKintaiController
                                 //2.検索開始日、検索終了日に月度開始日、月度終了日をセット
                                 $searchDateF = $getsudoF;
                                 $searchDateT = $getsudoT;
-                                //3.当日度を取得
-                                $today = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
-                                //4.3か月後の月度終了日より対象月度の終了日が大きい場合、3か月後の月度終了日を検索終了日とする
-                                $getsudo3MonthsLater = $this->getGetsudoDateByDate(date_create($today)->modify('3 month')->format('Y/m/d'), $employeeConfig['締日']);
+                                //3.3か月後の月度終了日より対象月度の終了日が大きい場合、3か月後の月度終了日を検索終了日とする
+                                $getsudo3MonthsLater = $this->getGetsudoDateByDate(date_create($meisaiFormData['today'])->modify('3 month')->format('Y/m/d'), $employeeConfig['締日']);
                                 if ($getsudo3MonthsLater['to'] < $getsudoT) {
                                     $searchDateT = $getsudo3MonthsLater['to'];
                                 }
-                                //5.本部・店舗ログイン時かつ店舗選択有りの場合、新店舗開始日を考慮する
+                                //4.本部・店舗ログイン時かつ店舗選択有りの場合、新店舗開始日を考慮する
                                 if ($meisaiFormData['fcmode'] === "0" && $meisaiFormData['tenpoPkey'] !== "0") {
                                     if ($employeeConfig['店舗CD'] === substr($meisaiFormData['tenpoPkey'], 8, 4) && $employeeConfig['店舗CD'] !== $employeeConfig['新店舗CD']) {
                                         //旧店舗CDが選択店舗で、新店舗開始日+7日が月度終了日より小さい場合は、終了日を新店舗開始日+6日に置き換える
@@ -482,7 +477,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                                         }
                                     }
                                 }
-                                //6.入退社日を考慮する
+                                //5.入退社日を考慮する
                                 if ($employeeConfig['入社年月日'] !== "") {
                                     $entryDate = date_create($employeeConfig['入社年月日'])->modify(-1 * $employeeConfig['入社前猶予期間'] . ' day')->format('Y/m/d');
                                     if ($entryDate > $searchDateF) {
@@ -496,10 +491,9 @@ class Tbf050Controller extends BaseAspitKintaiController
                                     }
                                 }
 
-                                //開始日と終了日と当日度を設定
+                                //開始日と終了日を設定
                                 $meisaiFormData['nengappiF'] = $searchDateF;
                                 $meisaiFormData['nengappiT'] = $searchDateT;
-                                $meisaiFormData['today'] = $today;
 
                                 if ($searchDateF <= $searchDateT) {
                                     //[TMP_日別店舗別単価時間設定]を登録
@@ -638,71 +632,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
                 if ($meisaiFormData['searchCondition'] === $dao::SEARCH_EMPLOYEE) {
                     if (!$this->notEmpty($meisaiFormData['employeeCode'])) {
-                        //全ての店舗を指定の場合は、全店舗の従業員情報を取得
-                        if ($meisaiFormData['tenpoPkey'] === '0') {
-                            $meisaiEmployeeInfoAllTenpo = $dao->selectEmployeeInfoFromWork($meisaiFormData['createDateTime'], '');
-                        }
-                        if ($meisaiFormData['changeSelect'] === '1') {
-                            if ($this->notEmpty($meisaiFormData['headerTenpoCode'])) {
-                                $meisaiTenpoCode = $meisaiFormData['headerTenpoCode'];
-                            } else {
-                                $meisaiTenpoCode = substr($meisaiFormData['hidTenpoPkey'], 8, 4);
-                            }
-                        } else {
-                            if ($meisaiFormData['tenpoPkey'] === '0') {
-                                if ($meisaiFormData['pageMove'] === '1') {
-                                    $meisaiTenpoCode = $meisaiEmployeeInfoAllTenpo[$meisaiFormData['pageNumber'] - 1]['店舗CD'];
-                                } else {
-                                    $meisaiTenpoCode = $meisaiTenpoInfo[0]['店舗CD'];
-                                }
-                            } else {
-                                $meisaiTenpoCode = substr($meisaiFormData['tenpoPkey'], 8, 4);
-                            }
-                        }
-                        //対象従業員情報を取得
-                        $this->logger->debug('Tbf050Controller->loadView02：対象従業員情報を取得');
-                        $meisaiEmployeeInfo = $dao->selectEmployeeInfoFromWork($meisaiFormData['createDateTime'], $meisaiTenpoCode);
-                        //明細ヘッダのセレクト用配列を作成
-                        foreach ($meisaiEmployeeInfo as $key => $row) {
-                            $meisaiEmployeeList[$row['社員CD']] = '(' . $row['表示用社員CD'] . ')' . $row['氏名'];
-                        }
-                        if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
-                            //初回検索時
-                            $selectedEmployeeCode = $meisaiEmployeeInfo[0]['社員CD'];
-                        } elseif ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '1') {
-                            //ページ遷移時
-                            if ($meisaiFormData['tenpoPkey'] === '0') {
-                                $selectedTenpoCode = $meisaiEmployeeInfoAllTenpo[$meisaiFormData['pageNumber'] - 1]['店舗CD'];
-                                $selectedEmployeeCode = $meisaiEmployeeInfoAllTenpo[$meisaiFormData['pageNumber'] - 1]['社員CD'];
-                            } else {
-                                $selectedTenpoCode = $meisaiEmployeeInfo[$meisaiFormData['pageNumber'] - 1]['店舗CD'];
-                                $selectedEmployeeCode = $meisaiEmployeeInfo[$meisaiFormData['pageNumber'] - 1]['社員CD'];
-                            }
-                        } else {
-                            if ($meisaiFormData['changeTenpo'] === '0') {
-                                //従業員セレクト変更時
-                                $selectedEmployeeCode = $meisaiFormData['headerEmployeeCode'];
-                            } else {
-                                //店舗名セレクト変更時
-                                $selectedEmployeeCode = $meisaiEmployeeInfo[0]['社員CD'];
-                            }
-                            //ページ番号取得(従業員指定)
-                            if ($meisaiFormData['tenpoPkey'] === '0') {
-                                foreach ($meisaiEmployeeInfoAllTenpo as $key => $row) {
-                                    if ($row['社員CD'] === $selectedEmployeeCode) {
-                                        $meisaiFormData['pageNumber'] = $key + 1;
-                                        break;
-                                    }
-                                }
-                            } else {
-                                foreach ($meisaiEmployeeInfo as $key => $row) {
-                                    if ($row['社員CD'] === $selectedEmployeeCode) {
-                                        $meisaiFormData['pageNumber'] = $key + 1;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
+                        //※注：『従業員指定の場合、従業員コードは必須のため、このブロックに来ることは無い』
                     } else {
                         if ($meisaiFormData['changeSelect'] !== '0' || $meisaiFormData['pageMove'] !== '0') {
                             //ページ遷移の場合は表示用社員CDから社員CDを取得
@@ -790,13 +720,36 @@ class Tbf050Controller extends BaseAspitKintaiController
 
                 //[M_勤怠基本勤務区分設定]のレコードを取得
                 //※有休有無、半休有無それぞれ取得すること
+                //※さらに↑それぞれについて種別:出勤の有無で取得すること
                 $this->logger->debug('Tbf050Controller->loadView02：[M_勤怠基本勤務区分設定]データ取得');
-                $workKubun = $dao->selectWorkKubunInfo('1', $meisaiFormData['kigyoCode']);
-                $workKubunWithoutHalfDay = $dao->selectWorkKubunInfo('0', $meisaiFormData['kigyoCode']);
-                $workKubunFc0 = $dao->selectWorkKubunInfoFc('0', '1', $meisaiFormData['createDateTime']);               //有休無、半休有
-                $workKubunFc1 = $dao->selectWorkKubunInfoFc('1', '1', $meisaiFormData['createDateTime']);               //有休有、半休有
-                $workKubunFcWithoutHalfDay0 = $dao->selectWorkKubunInfoFc('0', '0', $meisaiFormData['createDateTime']); //有休無、半休無
-                $workKubunFcWithoutHalfDay1 = $dao->selectWorkKubunInfoFc('1', '0', $meisaiFormData['createDateTime']); //有休有、半休無
+                $workKubun = [
+                    '0' => $dao->selectWorkKubunInfo('1', '0', $meisaiFormData['kigyoCode']),
+                    '1' => $dao->selectWorkKubunInfo('1', '1', $meisaiFormData['kigyoCode'])
+                ];
+                $workKubunWithoutHalfDay = [
+                    '0' => $dao->selectWorkKubunInfo('0', '0', $meisaiFormData['kigyoCode']),
+                    '1' => $dao->selectWorkKubunInfo('0', '1', $meisaiFormData['kigyoCode'])
+                ];
+                //有休無、半休有
+                $workKubunFc0 = [
+                    '0' => $dao->selectWorkKubunInfoFc('0', '1', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('0', '1', '1', $meisaiFormData['createDateTime'])
+                ];
+                //有休有、半休有
+                $workKubunFc1 = [
+                    '0' => $dao->selectWorkKubunInfoFc('1', '1', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('1', '1', '1', $meisaiFormData['createDateTime'])
+                ];
+                //有休無、半休無
+                $workKubunFcWithoutHalfDay0 = [
+                    '0' => $dao->selectWorkKubunInfoFc('0', '0', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('0', '0', '1', $meisaiFormData['createDateTime'])
+                ];
+                //有休有、半休無
+                $workKubunFcWithoutHalfDay1 = [
+                    '0' => $dao->selectWorkKubunInfoFc('1', '0', '0', $meisaiFormData['createDateTime']),
+                    '1' => $dao->selectWorkKubunInfoFc('1', '0', '1', $meisaiFormData['createDateTime'])
+                ];
             }
 
             if ($meisaiFormData['searchCondition'] === $dao::SEARCH_NENGAPPI) {
@@ -825,7 +778,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
         //View変数の初期化
         $this->set(compact('kintaiResult', 'resultCode', 'meisaiFormData', 'workKubun', 'workKubunWithoutHalfDay', 'workKubunFc0', 'workKubunFc1', 'workKubunFcWithoutHalfDay0', 'workKubunFcWithoutHalfDay1', 'tankaNameForHeader', 'tankaName', 'countName', 'employeeInfo', 'kintaiSummary',
-            'fcmode', 'tankaNumber', 'countNumber', 'meisaiTenpoList', 'meisaiBushoList', 'meisaiEmployeeList', 'selectedTenpoCode', 'selectedBushoCode', 'selectedEmployeeCode',
+            'fcmode', 'tankaNumber', 'countNumber', 'meisaiTenpoList', 'meisaiBushoList', 'selectedTenpoCode', 'selectedBushoCode', 'selectedEmployeeCode',
             'pageNumber', 'totalPageNumber'));
 
         $this->logger->accessSuccess('勤怠入力');
