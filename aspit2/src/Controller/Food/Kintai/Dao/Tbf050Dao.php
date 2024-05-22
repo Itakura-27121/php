@@ -15,6 +15,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\Food\GetsudoTrait;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 /**
  * 「勤怠入力」画面のDAOクラス。
@@ -7111,7 +7112,7 @@ PARTS;
         }
         return $stmt->selectKeyValueData();
     }
-    
+
     /**
      * [M_社員]レコード取得処理。
      * 対象従業員氏名を取得する。
@@ -7747,6 +7748,24 @@ SQL;
     public function getAspitIdTbf050(): string
     {
         return $this->getAspitID();
+    }
+
+    /**
+     * 店舗リスト取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array 店舗CDのリスト
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectTenpoCodeArray(array $criteria): array
+    {
+        $dao = new SelectboxTenpoDao($this->info);
+        $temp = $dao->selectList($criteria);
+        $tenpoCodeArray = ['0']; //0は企業設定
+        foreach ($temp as $row) {
+            $tenpoCodeArray[] = $row['code'];
+        }
+        return $tenpoCodeArray;
     }
 
     /**

@@ -344,13 +344,8 @@ class Tbf050Controller extends BaseAspitKintaiController
 
             //店舗リスト取得
             $this->logger->debug('Tbf050Controller->loadView02：店舗リスト取得');
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'kigyoCode' => $meisaiFormData['kigyoCode']];
-            $temp = $selectboxTenpoDao->selectList($criteria);
-            $tenpoCodeArray = array();
-            $tenpoCodeArray[] = '0'; //0は企業設定
-            foreach ($temp as $row) {
-                $tenpoCodeArray[] = $row['code'];
-            }
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'kigyoCode' => $meisaiFormData['kigyoCode']];
+            $tenpoCodeArray = $dao->selectTenpoCodeArray($criteria);
 
             //[TMP_店舗別勤怠基本]データ取得
             if ($meisaiFormData['tenpoPkey'] === "0") {
