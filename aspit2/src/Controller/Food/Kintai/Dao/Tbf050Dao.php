@@ -7301,36 +7301,43 @@ UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
 FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
 INNER JOIN
 (SELECT
-  WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.年月日
- FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
- LEFT JOIN B_勤怠実績F WITH(NOLOCK)
- ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_1
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_1
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_勤怠実績F.企業CD
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_勤怠実績F.社員CD
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = B_勤怠実績F.年月日
+       WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.年月日
+  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
+  LEFT JOIN B_勤怠実績F WITH(NOLOCK)
+    ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_1
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_1
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_勤怠実績F.企業CD
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_勤怠実績F.社員CD
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = B_勤怠実績F.年月日
  WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_2
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
- AND B_勤怠実績F.企業CD IS NOT NULL) AS 更新元
-ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = 更新元.AspitID
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = 更新元.作成日時
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 更新元.企業CD
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 更新元.社員CD
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
+   AND B_勤怠実績F.企業CD IS NOT NULL
+) AS 更新元
+  ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = 更新元.AspitID
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = 更新元.作成日時
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 更新元.企業CD
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 更新元.社員CD
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日
 WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_3
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_3
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
-AND CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締集計 = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締企業 = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締店舗 = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 2
-OR (WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 1)
-OR (WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ﾁｪｯｸ区分 > 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗確認済 = 1)
-OR (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ企業 ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
-THEN 1 ELSE 0 END = 0
+  AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_3
+  AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
+  AND CASE
+      WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締集計 = 1
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締企業 = 1
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締店舗 = 1
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 2
+        OR (WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 1)
+        OR (WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ﾁｪｯｸ区分 > 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗確認済 = 1)
+        OR (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ企業 ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
+      THEN 1
+      ELSE 0
+      END = 0
 
 SQL;
 
