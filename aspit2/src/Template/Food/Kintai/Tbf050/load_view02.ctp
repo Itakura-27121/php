@@ -323,6 +323,7 @@ use App\View\AspitFoodView;
                         $backColor = "";
                     }
                     $isTodayOrPast = $row['年月日'] <= $meisaiFormData['today'];
+                    $isAfter3Months = $row['年月日'] > $meisaiFormData['3MonthsLater'];
                     ?>
                     <tr id="tr_<?= $key ?>" class="meisai-data">
                         <input type="hidden" name="hidConfirmFlag_<?= $key ?>" id="hidConfirmFlag_<?= $key ?>"
@@ -337,6 +338,8 @@ use App\View\AspitFoodView;
                                value="<?= h($row['入力制御']) ?>"/>
                         <input type="hidden" name="hidIsTodayOrPast_<?= $key ?>" id="hidIsTodayOrPast_<?= $key ?>"
                                value="<?= $isTodayOrPast ? 1 : 0 ?>"/>
+                        <input type="hidden" name="hidIsAfter3Months_<?= $key ?>" id="hidIsAfter3Months_<?= $key ?>"
+                               value="<?= $isAfter3Months ? 1 : 0 ?>"/>
                         <td class="<?= $backColor ?>" rowspan="<?= $rowSpan ?>">
                             <div id="actionToggleMeisai_<?= $key ?>"
                                  class="actionToggleMeisai text-button reset-criteria-button toggle-symbol">▼
@@ -418,13 +421,13 @@ use App\View\AspitFoodView;
                                 } else {
                                     $workKubunOptions = $workKubunWithoutHalfDay[$isTodayOrPast];
                                 }
-                                $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => $row['入力制御']];
+                                $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => ($row['入力制御'] || $isAfter3Months)];
                                 ?>
                                 <?= $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
                             <?php else: ?>
                                 <label for="workKubun_<?= $key ?>"></label>
                                 <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
-                                        class="width-full selWorkKubun <?= $row['入力制御'] ? 'disabled' : '' ?>">
+                                        class="width-full selWorkKubun <?= ($row['入力制御'] || $isAfter3Months) ? 'disabled' : '' ?>">
                                     <?php
                                     if ($row['有休管理設定ﾌﾗｸﾞ'] === "0") {
                                         if ($row['半日所定時間フラグ']) {
