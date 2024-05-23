@@ -1171,7 +1171,7 @@ function afValidateSearchForm() {
     //従業員CD
     if (dataKubun === "5") {
         //有休履歴一覧情報の場合、必須チェック
-        if (!aspit.validateNotEmpty($employeeCodeFrom, "従業員コード")) {
+        if (!aspit.validateNotEmpty($employeeCode, "従業員コード")) {
             return false;
         }
         //数値チェック(8,0)

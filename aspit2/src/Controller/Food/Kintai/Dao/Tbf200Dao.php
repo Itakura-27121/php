@@ -587,10 +587,10 @@ SQL;
             'nendo'                   => '0',
             'filterUnused'            => '0',
         ];
-
+        $dataKubun = $criteria['dataKubun'];
         //セレクトの情報を登録（※有休管理表情報の場合対処済みのため、有休履歴ではdisabledのため対象外）
-        if ($criteria['dataKubun'] != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG
-            && $criteria['dataKubun'] != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+        if ($dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG
+            && $dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
             //[W_抽出条件_選択店舗]事前削除
             $this->logger->debug('Tbf200Dao->deleteCriteriaTenpoWork：[W_抽出条件_選択店舗]事前削除');
             $this->deleteCriteriaTenpoWork($criteria['createDateTime']);
@@ -641,10 +641,15 @@ SQL;
                 $optionCriteria['existRecord_KanriKubun'] = '1';
             }
         }
-        //対象データ：有休管理表情報の場合、画面「年度」「有休取得情報」の値を追加
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
+        //対象データ：有休管理表情報の場合、画面「年度」「有休取得状況」の値を追加
+        if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $optionCriteria['nendo'] = $criteria['nendo'];
             $optionCriteria['filterUnused'] = $criteria['filterUnused'] ?? '0';
+        }
+        //対象データ：有休履歴一覧情報の場合、画面「従業員コード」の値をセット
+        if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+            $optionCriteria['employeeCode_From'] = $criteria['employeeCode'];
+            $optionCriteria['employeeCode_To'] = $criteria['employeeCode'];
         }
         //[W_抽出条件]事前削除
         $this->logger->debug('Tbf200Dao->deleteCriteriaWork：[W_抽出条件]事前削除');
@@ -929,7 +934,8 @@ SQL;
         //対象データ
         $searchCondName = '対象データ';
         $searchCondValue = '';
-        switch ($criteria['dataKubun']) {
+        $dataKubun = $criteria['dataKubun'];
+        switch ($dataKubun) {
             case Tbf200Controller::TARGET_DATA_KINTAI:
                 $searchCondValue = '勤怠実績';
                 break;
@@ -952,7 +958,7 @@ SQL;
         ];
         //ダウンロードパターン
         $searchCondName = 'ダウンロードパターン';
-        switch ($criteria['dataKubun']) {
+        switch ($dataKubun) {
             case Tbf200Controller::TARGET_DATA_KINTAI:
                 $downloadPattern = $criteria['downloadPatternKin'];
                 break;
@@ -1000,10 +1006,10 @@ SQL;
         ];
         //対象期間
         $searchCondName = '対象期間';
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_EMPLOYEE_INFO) {
+        if ($dataKubun === Tbf200Controller::TARGET_DATA_EMPLOYEE_INFO) {
             //対象データが「従業員情報」の場合
             $searchCondValue = '指定無し';
-        } elseif ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
+        } elseif ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             // 対象データが「有休管理表情報」の場合
             $searchCondValue = $criteria['nendo'].'年度';
         } else {
@@ -1054,135 +1060,148 @@ SQL;
                 'value' => $searchCondValue,
             ];
         }
-        //店舗
-        if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
-            $searchCondName = '店舗';
+        //：有休履歴一覧情報の場合不要
+        if ($dataKubun !== Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+            //店舗
+            if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+                $searchCondName = '店舗';
+                try {
+                    $searchCondValue = $this->selectTenpoInfoForDownloadSearchConditionF($criteria['createDateTime']);
+                } catch (AspitNoRecordException $e) {
+                    $searchCondValue = '全ての店舗';
+                }
+                $criteriaList[] = [
+                    'name'  => $searchCondName,
+                    'value' => $searchCondValue,
+                ];
+            }
+            //表示対象データ
+            if ($dataKubun === Tbf200Controller::TARGET_DATA_KINTAI) {
+                $searchCondName = '表示対象データ';
+                if ($criteria['displayTenpoKubun'] === Tbf200Controller::DISPLAY_TENPO_AFFILIATION) {
+                    $searchCondValue = '現在の所属店舗';
+                } else {
+                    $searchCondValue = '入力店舗';
+                }
+                $criteriaList[] = [
+                    'name'  => $searchCondName,
+                    'value' => $searchCondValue,
+                ];
+            }
+            //部署
+            $searchCondName = '部署';
             try {
-                $searchCondValue = $this->selectTenpoInfoForDownloadSearchConditionF($criteria['createDateTime']);
+                $searchCondValue = $this->selectBushoInfoForDownloadSearchConditionF($criteria['createDateTime']);
             } catch (AspitNoRecordException $e) {
-                $searchCondValue = '全ての店舗';
+                $searchCondValue = '全ての部署';
             }
             $criteriaList[] = [
                 'name'  => $searchCondName,
                 'value' => $searchCondValue,
             ];
-        }
-        //表示対象データ
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_KINTAI) {
-            $searchCondName = '表示対象データ';
-            if ($criteria['displayTenpoKubun'] === Tbf200Controller::DISPLAY_TENPO_AFFILIATION) {
-                $searchCondValue = '現在の所属店舗';
+            //従業員区分
+            $searchCondName = '従業員区分';
+            $searchCondList = [];
+            if ($criteria['employeeKubun_Shain']) {
+                $searchCondList[] = '社員';
+            }
+            if ($criteria['employeeKubun_Part']) {
+                $searchCondList[] = 'パート';
+            }
+            if ($criteria['employeeKubun_Arbeit']) {
+                $searchCondList[] = 'アルバイト';
+            }
+            $searchCondValue = implode('、', $searchCondList);
+            $criteriaList[] = [
+                'name'  => $searchCondName,
+                'value' => $searchCondValue,
+            ];
+            //退職者
+            $searchCondName = '退職者';
+            if ($criteria['retireeDisplay'] === Tbf200Controller::RETIREE_DISPLAY) {
+                $searchCondValue = '表示';
             } else {
-                $searchCondValue = '入力店舗';
+                $searchCondValue = '非表示';
             }
             $criteriaList[] = [
                 'name'  => $searchCondName,
                 'value' => $searchCondValue,
             ];
-        }
-        //部署
-        $searchCondName = '部署';
-        try {
-            $searchCondValue = $this->selectBushoInfoForDownloadSearchConditionF($criteria['createDateTime']);
-        } catch (AspitNoRecordException $e) {
-            $searchCondValue = '全ての部署';
-        }
-        $criteriaList[] = [
-            'name'  => $searchCondName,
-            'value' => $searchCondValue,
-        ];
-        //従業員区分
-        $searchCondName = '従業員区分';
-        $searchCondList = [];
-        if ($criteria['employeeKubun_Shain']) {
-            $searchCondList[] = '社員';
-        }
-        if ($criteria['employeeKubun_Part']) {
-            $searchCondList[] = 'パート';
-        }
-        if ($criteria['employeeKubun_Arbeit']) {
-            $searchCondList[] = 'アルバイト';
-        }
-        $searchCondValue = implode('、', $searchCondList);
-        $criteriaList[] = [
-            'name'  => $searchCondName,
-            'value' => $searchCondValue,
-        ];
-        //退職者
-        $searchCondName = '退職者';
-        if ($criteria['retireeDisplay'] === Tbf200Controller::RETIREE_DISPLAY) {
-            $searchCondValue = '表示';
-        } else {
-            $searchCondValue = '非表示';
-        }
-        $criteriaList[] = [
-            'name'  => $searchCondName,
-            'value' => $searchCondValue,
-        ];
-        //管理区分（対象データ：有休履歴一覧情報の場合、不要
-        if ($criteria['dataKubun'] !== Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+            //管理区分
             $searchCondName = '管理区分';
             $searchCondValue = $this->selectKanriKubunInfoForDownloadSearchConditionF($criteria['kanriKubun1'], $criteria['kanriKubun2'], $criteria['kanriKubun3']);
             $criteriaList[] = [
                 'name'  => $searchCondName,
                 'value' => $searchCondValue,
             ];
-        }
-        //従業員コード
-        $searchCondName = '従業員コード';
-        if ($criteria['employeeCode_Method'] === Tbf200Controller::EMPLOYEE_CODE_VALUE) {
-            //値指定の場合
-            if ($this->notEmpty($criteria['employeeCode_From'])) {
-                $searchCondValue = $criteria['employeeCode_From'];
-            } else {
-                $searchCondValue = '指定無し';
-            }
-        } else {
-            //範囲指定の場合
-            if ($this->notEmpty($criteria['employeeCode_From'])) {
-                if ($this->notEmpty($criteria['employeeCode_To'])) {
-                    $searchCondValue = $criteria['employeeCode_From'] . ' ～ ' . $criteria['employeeCode_To'];
-                } else {
-                    $searchCondValue = $criteria['employeeCode_From'] . ' ～';
-                }
-            } else {
-                if ($this->notEmpty($criteria['employeeCode_To'])) {
-                    $searchCondValue = '～ ' . $criteria['employeeCode_To'];
+            //従業員コード
+            $searchCondName = '従業員コード';
+            if ($criteria['employeeCode_Method'] === Tbf200Controller::EMPLOYEE_CODE_VALUE) {
+                //値指定の場合
+                if ($this->notEmpty($criteria['employeeCode_From'])) {
+                    $searchCondValue = $criteria['employeeCode_From'];
                 } else {
                     $searchCondValue = '指定無し';
                 }
+            } else {
+                //範囲指定の場合
+                if ($this->notEmpty($criteria['employeeCode_From'])) {
+                    if ($this->notEmpty($criteria['employeeCode_To'])) {
+                        $searchCondValue = $criteria['employeeCode_From'] . ' ～ ' . $criteria['employeeCode_To'];
+                    } else {
+                        $searchCondValue = $criteria['employeeCode_From'] . ' ～';
+                    }
+                } else {
+                    if ($this->notEmpty($criteria['employeeCode_To'])) {
+                        $searchCondValue = '～ ' . $criteria['employeeCode_To'];
+                    } else {
+                        $searchCondValue = '指定無し';
+                    }
+                }
             }
-        }
-        $criteriaList[] = [
-            'name'  => $searchCondName,
-            'value' => $searchCondValue,
-        ];
-        //氏名
-        $searchCondName = '氏名';
-        if (!$this->notEmpty($criteria['employeeName'])) {
-            $searchCondValue = '指定無し';
+            $criteriaList[] = [
+                'name'  => $searchCondName,
+                'value' => $searchCondValue,
+            ];
+            //氏名
+            $searchCondName = '氏名';
+            if (!$this->notEmpty($criteria['employeeName'])) {
+                $searchCondValue = '指定無し';
+            } else {
+                switch ($criteria['employeeName_Method']) {
+                    case NameMethod::FUZZY_SEARCH:
+                        $searchCondValue = $criteria['employeeName'] . '(部分一致)';
+                        break;
+                    case NameMethod::EXACT_MATCH:
+                        $searchCondValue = $criteria['employeeName'] . '(完全一致)';
+                        break;
+                    case NameMethod::FORWARD_MATCH:
+                        $searchCondValue = $criteria['employeeName'] . '(前方一致)';
+                        break;
+                    case NameMethod::BACKWARD_MATCH:
+                        $searchCondValue = $criteria['employeeName'] . '(後方一致)';
+                        break;
+                }
+            }
+            $criteriaList[] = [
+                'name'  => $searchCondName,
+                'value' => $searchCondValue,
+            ];
         } else {
-            switch ($criteria['employeeName_Method']) {
-                case NameMethod::FUZZY_SEARCH:
-                    $searchCondValue = $criteria['employeeName'] . '(部分一致)';
-                    break;
-                case NameMethod::EXACT_MATCH:
-                    $searchCondValue = $criteria['employeeName'] . '(完全一致)';
-                    break;
-                case NameMethod::FORWARD_MATCH:
-                    $searchCondValue = $criteria['employeeName'] . '(前方一致)';
-                    break;
-                case NameMethod::BACKWARD_MATCH:
-                    $searchCondValue = $criteria['employeeName'] . '(後方一致)';
-                    break;
+            //従業員コード
+            $searchCondName = '従業員コード';
+            if ($this->notEmpty($criteria['employeeCode'])) {
+                $searchCondValue = $criteria['employeeCode'];
+            } else {
+                $searchCondValue = '指定無し';
             }
+            $criteriaList[] = [
+                'name'  => $searchCondName,
+                'value' => $searchCondValue,
+            ];
         }
-        $criteriaList[] = [
-            'name'  => $searchCondName,
-            'value' => $searchCondValue,
-        ];
         //勤怠実績なし
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_KINTAI) {
+        if ($dataKubun === Tbf200Controller::TARGET_DATA_KINTAI) {
             //対象データ：勤怠実績の場合
             switch ($kintaiPattern) {
                 case Tbf200Controller::KINTAI_PTN_SUM:
@@ -1248,7 +1267,7 @@ SQL;
             ];
         }
         //対象データ：有休管理表情報の場合、画面「有休取得状況」の値を追加
-        if ($criteria['dataKubun'] === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
+        if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $searchCondName = '有休取得状況';
             if ($criteria['filterUnused']) {
                 $monthCount = mb_convert_kana($criteria['filterUnused'], 'N');
