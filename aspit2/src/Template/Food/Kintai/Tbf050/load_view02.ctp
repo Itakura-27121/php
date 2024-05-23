@@ -411,14 +411,10 @@ use App\View\AspitFoodView;
                             rowspan="<?= $rowSpan ?>">
                             <?php if ($row['ＦＣ店舗設定'] === "0"): ?>
                                 <?php
-                                if ($row['社員区分'] === "0") {
+                                if ($row['半休あり']) {
                                     $workKubunOptions = $workKubun[$isTodayOrPast];
                                 } else {
-                                    if ($row['半休表示'] === "1") {
-                                        $workKubunOptions = $workKubun[$isTodayOrPast];
-                                    } else {
-                                        $workKubunOptions = $workKubunWithoutHalfDay[$isTodayOrPast];
-                                    }
+                                    $workKubunOptions = $workKubunWithoutHalfDay[$isTodayOrPast];
                                 }
                                 $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => $row['入力制御']];
                                 ?>
@@ -428,33 +424,14 @@ use App\View\AspitFoodView;
                                 <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
                                         class="width-full selWorkKubun <?= $row['入力制御'] ? 'disabled' : '' ?>">
                                     <?php
-                                    if ($row['社員区分'] === "0") {
-                                        $withHalf = true;
-                                    } else {
-                                        switch ($row['半日所定時間PAﾌﾗｸﾞ_店舗']) {
-                                            case Tbf050Dao::HALF_DAY_WORK_PA_ON:
-                                                $withHalf = true;
-                                                break;
-                                            case Tbf050Dao::HALF_DAY_WORK_PA_OFF:
-                                                $withHalf = false;
-                                                break;
-                                            default:
-                                                if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON) {
-                                                    $withHalf = true;
-                                                } else {
-                                                    $withHalf = false;
-                                                }
-                                                break;
-                                        }
-                                    }
                                     if ($row['有休管理設定ﾌﾗｸﾞ'] === "0") {
-                                        if ($withHalf) {
+                                        if ($row['半日所定時間フラグ']) {
                                             $tempWorkKubun = $workKubunFc0[$isTodayOrPast];
                                         } else {
                                             $tempWorkKubun = $workKubunFcWithoutHalfDay0[$isTodayOrPast];
                                         }
                                     } else {
-                                        if ($withHalf) {
+                                        if ($row['半日所定時間フラグ']) {
                                             $tempWorkKubun = $workKubunFc1[$isTodayOrPast];
                                         } else {
                                             $tempWorkKubun = $workKubunFcWithoutHalfDay1[$isTodayOrPast];
