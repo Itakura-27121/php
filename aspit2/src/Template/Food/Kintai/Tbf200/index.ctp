@@ -260,7 +260,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('busho', [], ['class' => 'width-full', 'val' => '0', 'size' => '4', 'multiple' => 'true']); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td class="criteria-cell-label">
                     <label>従業員区分</label>
                 </td>
@@ -303,15 +303,11 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('kanriKubun3', [], ['class' => 'width-full', 'val' => '0']); ?>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label employeeNotSearch">
+            <tr class="hide-for-kubun-5">
+                <td class="criteria-cell-label">
                     <label>従業員コード</label>
                 </td>
-                <td class="criteria-cell-label-search employeeSearchContainer" id="employeeSearchContainer">
-                    従業員コード<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('employee'); ?>
-                </td>
-                <td colspan="3" class="employeeNotSearch">
+                <td colspan="3">
                     <?= $this->AspitFood->text('employeeCode_From', 8, ['class' => 'numeric-8']); ?>
                     <span>～</span>
                     <?= $this->AspitFood->text('employeeCode_To', 8, ['class' => 'numeric-8']); ?>
@@ -320,7 +316,13 @@ use App\View\AspitFoodView;
                     </span>
                     <span id="displayEmpCodeMethodText">値指定</span>
                 </td>
-                <td colspan="3" class="employeeSearchContainer">
+            </tr>
+            <tr class="show-for-kubun-5">
+                <td class="criteria-cell-label-search" id="employeeSearchContainer">
+                    従業員コード<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('employee'); ?>
+                </td>
+                <td colspan="3">
                     <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
                     <label id="displayEmployeeName"></label>
                 </td>

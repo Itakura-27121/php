@@ -526,22 +526,20 @@ function asChangeDataKubun() {
     // 店舗名
     const $tenpoSearchIcon = $("idTenpoSearch");
     const $tenpoName = $("#tenpo");
+    // 従業員区分
+    const $employeeKubun_Shain = $("#employeeKubun_Shain");
+    const $employeeKubun_Part = $("#employeeKubun_Part");
+    const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
     //従業員CD
     const $empNotSearch = $(".employeeNotSearch");
     const $empSearch = $(".employeeSearchContainer");
     const $employeeCodeTo = $("#employeeCode_To");
     const $empCodeArea = $("#displayEmpCodeMethodArea");
     const $empCodeText = $("#displayEmpCodeMethodText");
-    // 従業員区分
-    const $employeeKubun_Shain = $("#employeeKubun_Shain");
-    const $employeeKubun_Part = $("#employeeKubun_Part");
-    const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
     //氏名
     const $empName = $("#employeeName");
     // 有休取得状況
     const $displayFilterUnused = $("#tr_filterUnused");
-    // 有休履歴一覧情報の場合に非表示とする要素
-    const $hideForKubun5 = $("#criteriaTable tr.hide-for-kubun-5");
 
     // 各種一括非教示制御
     // ダウンロードパターン
@@ -592,9 +590,10 @@ function asChangeDataKubun() {
     $empCodeArea.removeClass("display-none");
     $empCodeText.addClass("display-none");
     asChangeEmployeeCodeMethod();
-    $hideForKubun5.removeClass("display-none");
 
-    switch ($(searchForm.dataKubun).filter(":checked").val()) {
+    // 対象データ
+    const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+    switch (dataKubun) {
         case "1": // 勤怠実績
             $downloadPatternKin.removeClass("display-none");
             $downloadFileNameLabel.html(jQuery("#downloadPatternKin").children(":selected").text());
@@ -692,8 +691,6 @@ function asChangeDataKubun() {
             $img_targetDateFrom_calender.removeClass("display-none");
             $img_targetDateTo_calender.removeClass("display-none");
             asChangeTargetDateRange();
-            // 不要項目の非表示制御
-            $hideForKubun5.addClass("display-none");
             // 店舗名
             $tenpoSearchIcon.prop("disabled", true);
             $tenpoName.prop("disabled", true);
@@ -708,8 +705,6 @@ function asChangeDataKubun() {
             $(searchForm.kanriKubun2).prop("disabled", true);
             $(searchForm.kanriKubun3).prop("disabled", true);
             //従業員コード
-            $empNotSearch.addClass("display-none");
-            $empSearch.removeClass("display-none");
             $("#employeeCode").val("");
             $("#displayEmployeeName").text("");
             $employeeCodeTo.prop("disabled", true);
@@ -718,6 +713,14 @@ function asChangeDataKubun() {
             $(searchForm.employeeName_Method).prop("disabled", true);
             // 有休取得状況 一括制御済み
             break;
+    }
+    //有休履歴一覧情報の固有表示制御
+    if (dataKubun === "5") {
+        $("#criteriaTable tr.hide-for-kubun-5").addClass("display-none");
+        $("#criteriaTable tr.show-for-kubun-5").removeClass("display-none");
+    } else {
+        $("#criteriaTable tr.hide-for-kubun-5").removeClass("display-none");
+        $("#criteriaTable tr.show-for-kubun-5").addClass("display-none");
     }
     // ダウンロードパターン変更時処理
     asChangeDownloadPattern();
