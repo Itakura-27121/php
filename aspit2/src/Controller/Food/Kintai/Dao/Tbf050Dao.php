@@ -3465,7 +3465,35 @@ SQL;
             $stmt->bindIntValue('employeeCode_1', $employeeCode);
             $stmt->bindIntValue('employeeCode_2', $employeeCode);
         }
-        return $stmt->selectArrayData();
+        return array_map(function ($row) {
+            //「半休あり」を追加
+            if ($row['社員区分'] === "0" || $row['半休表示'] === "1") {
+                $row['半休あり'] = 1;
+            } else {
+                $row['半休あり'] = 0;
+            }
+            //「半日所定時間フラグ」を追加
+            if ($row['社員区分'] === "0") {
+                $row['半日所定時間フラグ'] = true;
+            } else {
+                switch ($row['半日所定時間PAﾌﾗｸﾞ_店舗']) {
+                    case Tbf050Dao::HALF_DAY_WORK_PA_ON:
+                        $row['半日所定時間フラグ'] = true;
+                        break;
+                    case Tbf050Dao::HALF_DAY_WORK_PA_OFF:
+                        $row['半日所定時間フラグ'] = false;
+                        break;
+                    default:
+                        if ($row['半日所定時間PAﾌﾗｸﾞ_FC企業'] === Tbf050Dao::HALF_DAY_WORK_PA_ON) {
+                            $row['半日所定時間フラグ'] = true;
+                        } else {
+                            $row['半日所定時間フラグ'] = false;
+                        }
+                        break;
+                }
+            }
+            return $row;
+        }, $stmt->selectArrayData());
     }
 
     /**

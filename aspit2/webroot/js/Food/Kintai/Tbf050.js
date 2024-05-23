@@ -1124,17 +1124,17 @@ function asOnClickSearchExecute(vKbn) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateSearchForm() {
-    var searchCondition = $(searchForm.searchCondition).filter(":checked").val();
-    var $targetDateFrom_Y = $("#targetDateFrom_Y");
-    var $targetDateFrom_M = $("#targetDateFrom_M");
-    var $targetDateFrom_D = $("#targetDateFrom_D");
-    var $targetDateTo_Y = $("#targetDateTo_Y");
-    var $targetDateTo_M = $("#targetDateTo_M");
-    var $targetDateTo_D = $("#targetDateTo_D");
-    var $tenpoPkey = $("#tenpoPkey");
-    var $bushoPkey = $("#bushoPkey");
-    var $employeeCode = $("#employeeCode");
-    var xDate;
+    const searchCondition = $(searchForm.searchCondition).filter(":checked").val();
+    const $targetDateFrom_Y = $("#targetDateFrom_Y");
+    const $targetDateFrom_M = $("#targetDateFrom_M");
+    const $targetDateFrom_D = $("#targetDateFrom_D");
+    const $targetDateTo_Y = $("#targetDateTo_Y");
+    const $targetDateTo_M = $("#targetDateTo_M");
+    const $targetDateTo_D = $("#targetDateTo_D");
+    const $tenpoPkey = $("#tenpoPkey");
+    const $bushoPkey = $("#bushoPkey");
+    const $employeeCode = $("#employeeCode");
+    let xDate;
 
     //対象期間：妥当性チェック・範囲チェック
     switch (searchCondition) {
@@ -1224,73 +1224,83 @@ function afValidateSearchForm() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisaiForm(vKbn) {
-    var xMeisaiCount = $("#hidMeisaiCount").val();
-    var xWorkType;
-    var xErrFlg = false;
-    var xDayFlg = false;
-    var xStart;
-    var xEnd;
-    var xChange;
-    var xMsg;
-    var xTraining = false;
+    const xMeisaiCount = $("#hidMeisaiCount").val();
+    let xWorkType;
+    let xErrFlg = false;
+    let xDayFlg = false;
+    let xStart;
+    let xEnd;
+    let xChange;
+    let xMsg;
+    let xTraining = false;
 
-    for (var xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
+    for (let xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
+        const xIsTodayOrPast = $("#hidIsTodayOrPast_" + xIdx).val();
         if ($("#hidInputControl_" + xIdx).val() === "0") {
-            var $workKubun = $("#workKubun_" + xIdx);
-            var $workStartTime = $("#workStartTime_" + xIdx);
-            var $workEndTime = $("#workEndTime_" + xIdx);
-            var $rest1StartTime = $("#rest1StartTime_" + xIdx);
-            var $rest1EndTime = $("#rest1EndTime_" + xIdx);
-            var $rest2StartTime = $("#rest2StartTime_" + xIdx);
-            var $rest2EndTime = $("#rest2EndTime_" + xIdx);
-            var $rest3StartTime = $("#rest3StartTime_" + xIdx);
-            var $rest3EndTime = $("#rest3EndTime_" + xIdx);
-            var $count1 = $("#count1_" + xIdx);
-            var $count2 = $("#count2_" + xIdx);
-            var $count3 = $("#count3_" + xIdx);
-            var $count4 = $("#count4_" + xIdx);
-            var $count5 = $("#count5_" + xIdx);
-            var $hidWorkTime = $("#hidWorkTime_" + xIdx);
-            var $hidOuenDisplayKubun = $("#hidOuenDisplayKubun_" + xIdx);
-            var $hidDateChangeTime = $("#hidDateChangeTime_" + xIdx);
-            var $hidDefaultWorkKubun = $("#hidDefaultWorkKubun_" + xIdx);
-            var $hidEmployeeCode = $("#hidEmployeeCode_" + xIdx);
-            var $hidErrorFlg = $("#hidErrorFlg_" + xIdx);
-            var $hidPaidHolidayConfig = $("#hidPaidHolidayConfig_" + xIdx);
-            var $hidPaidHolidayManagement = $("#hidPaidHolidayManagement_" + xIdx);
-            var $cell = $("#tr_" + xIdx + " td");
+            const $workKubun = $("#workKubun_" + xIdx);
+            const $workStartTime = $("#workStartTime_" + xIdx);
+            const $workEndTime = $("#workEndTime_" + xIdx);
+            const $rest1StartTime = $("#rest1StartTime_" + xIdx);
+            const $rest1EndTime = $("#rest1EndTime_" + xIdx);
+            const $rest2StartTime = $("#rest2StartTime_" + xIdx);
+            const $rest2EndTime = $("#rest2EndTime_" + xIdx);
+            const $rest3StartTime = $("#rest3StartTime_" + xIdx);
+            const $rest3EndTime = $("#rest3EndTime_" + xIdx);
+            const $count1 = $("#count1_" + xIdx);
+            const $count2 = $("#count2_" + xIdx);
+            const $count3 = $("#count3_" + xIdx);
+            const $count4 = $("#count4_" + xIdx);
+            const $count5 = $("#count5_" + xIdx);
+            const $hidWorkTime = $("#hidWorkTime_" + xIdx);
+            const $hidOuenDisplayKubun = $("#hidOuenDisplayKubun_" + xIdx);
+            const $hidDateChangeTime = $("#hidDateChangeTime_" + xIdx);
+            const $hidDefaultWorkKubun = $("#hidDefaultWorkKubun_" + xIdx);
+            const $hidEmployeeCode = $("#hidEmployeeCode_" + xIdx);
+            const $hidErrorFlg = $("#hidErrorFlg_" + xIdx);
+            const $hidPaidHolidayConfig = $("#hidPaidHolidayConfig_" + xIdx);
+            const $hidPaidHolidayManagement = $("#hidPaidHolidayManagement_" + xIdx);
+            const $cell = $("#tr_" + xIdx + " td");
 
-            if ($cell.hasClass("record-cell-error-data") === false) {
-                //単価時間、労働時間の計算(※エラーデータ以外が対象)
-                asCalculateWorkTime(xIdx);
-            }
-
-            //勤務種別(出勤 or 欠勤)を取得
-            xWorkType = $workKubun.val();
-            xWorkType = xWorkType.substring(2, 3);
-            //勤務種別が欠勤で、出勤・退勤・休憩・カウント項目に入力がある場合
-            if (xWorkType !== "0") {
-                if ($workStartTime.val() !== "" || $workEndTime.val() !== "" ||
-                    $rest1StartTime.val() !== "" || $rest1EndTime.val() !== "" ||
-                    $rest2StartTime.val() !== "" || $rest2EndTime.val() !== "" ||
-                    $rest3StartTime.val() !== "" || $rest3EndTime.val() !== "" ||
-                    ($count1.val() !== "" && $count1.val() !== undefined) ||
-                    ($count2.val() !== "" && $count2.val() !== undefined) ||
-                    ($count3.val() !== "" && $count3.val() !== undefined) ||
-                    ($count4.val() !== "" && $count4.val() !== undefined) ||
-                    ($count5.val() !== "" && $count5.val() !== undefined)) {
-                    alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "正しい勤務区分"));
-                    $workKubun.focus();
-                    return false;
+            if (xIsTodayOrPast === "1") {
+                //未来日でない場合のみ行う
+                if ($cell.hasClass("record-cell-error-data") === false) {
+                    //単価時間、労働時間の計算(※エラーデータ以外が対象)
+                    asCalculateWorkTime(xIdx);
                 }
             }
 
-            //応援データが存在する場合、勤務種別が欠勤であれば強制的に通常にセットする
-            if (xWorkType !== "0" && $hidOuenDisplayKubun.val() === "2") {
-                $workKubun.val(WORK_TYPE_NORMAL);
-                $hidErrorFlg.val("1");
-                asSetBGColor(xIdx);
-                xWorkType = "0";
+            if (xIsTodayOrPast === "1") {
+                //未来日でない場合のみ行う
+                //勤務種別(出勤 or 欠勤)を取得
+                xWorkType = $workKubun.val();
+                xWorkType = xWorkType.substring(2, 3);
+                //勤務種別が欠勤で、出勤・退勤・休憩・カウント項目に入力がある場合
+                if (xWorkType !== "0") {
+                    if ($workStartTime.val() !== "" || $workEndTime.val() !== "" ||
+                        $rest1StartTime.val() !== "" || $rest1EndTime.val() !== "" ||
+                        $rest2StartTime.val() !== "" || $rest2EndTime.val() !== "" ||
+                        $rest3StartTime.val() !== "" || $rest3EndTime.val() !== "" ||
+                        ($count1.val() !== "" && $count1.val() !== undefined) ||
+                        ($count2.val() !== "" && $count2.val() !== undefined) ||
+                        ($count3.val() !== "" && $count3.val() !== undefined) ||
+                        ($count4.val() !== "" && $count4.val() !== undefined) ||
+                        ($count5.val() !== "" && $count5.val() !== undefined)) {
+                        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "正しい勤務区分"));
+                        $workKubun.focus();
+                        return false;
+                    }
+                }
+            }
+
+            if (xIsTodayOrPast === "1") {
+                //未来日でない場合のみ行う
+                //応援データが存在する場合、勤務種別が欠勤であれば強制的に通常にセットする
+                if (xWorkType !== "0" && $hidOuenDisplayKubun.val() === "2") {
+                    $workKubun.val(WORK_TYPE_NORMAL);
+                    $hidErrorFlg.val("1");
+                    asSetBGColor(xIdx);
+                    xWorkType = "0";
+                }
             }
 
             //有休残管理ありの場合
@@ -1302,18 +1312,18 @@ function afValidateMeisaiForm(vKbn) {
                 }
                 //有休残の初期化
                 if (xIdx === 0) {
-                    for (var xIdx0 = 0; xIdx0 < xMeisaiCount; xIdx0++) {
-                        var $hidPaidHolidayCount = $("#hidPaidHolidayCount_" + xIdx0);
-                        var $hidDefaultPaidHolidayCount = $("#hidDefaultPaidHolidayCount_" + xIdx0);
+                    for (let xIdx0 = 0; xIdx0 < xMeisaiCount; xIdx0++) {
+                        const $hidPaidHolidayCount = $("#hidPaidHolidayCount_" + xIdx0);
+                        const $hidDefaultPaidHolidayCount = $("#hidDefaultPaidHolidayCount_" + xIdx0);
                         $hidPaidHolidayCount.val($hidDefaultPaidHolidayCount.val());
                     }
                 }
                 //勤務区分が「有休」に変更された場合
                 if ($hidDefaultWorkKubun.val() !== $workKubun.val() && $workKubun.val().substring(3, 5) === "05") {
-                    for (var xIdx1 = 0; xIdx1 < xMeisaiCount; xIdx1++) {
-                        var $hidEmployeeCode1 = $("#hidEmployeeCode_" + xIdx1);
-                        var $hidPaidHolidayCount1 = $("#hidPaidHolidayCount_" + xIdx1);
-                        var $hidPaidHolidayManagement1 = $("#hidPaidHolidayManagement_" + xIdx1);
+                    for (let xIdx1 = 0; xIdx1 < xMeisaiCount; xIdx1++) {
+                        const $hidEmployeeCode1 = $("#hidEmployeeCode_" + xIdx1);
+                        const $hidPaidHolidayCount1 = $("#hidPaidHolidayCount_" + xIdx1);
+                        const $hidPaidHolidayManagement1 = $("#hidPaidHolidayManagement_" + xIdx1);
                         //社員CDが最初にヒットした行の有休残を減算する
                         if ($hidEmployeeCode.val() === $hidEmployeeCode1.val() && $hidPaidHolidayManagement1.val() === "1") {
                             $hidPaidHolidayCount1.val($hidPaidHolidayCount1.val() - 1);
@@ -1323,10 +1333,10 @@ function afValidateMeisaiForm(vKbn) {
                 }
                 //勤務区分が「半日休暇」に変更された場合
                 if ($hidDefaultWorkKubun.val() !== $workKubun.val() && $workKubun.val().substring(3, 5) === "07") {
-                    for (var xIdx2 = 0; xIdx2 < xMeisaiCount; xIdx2++) {
-                        var $hidEmployeeCode2 = $("#hidEmployeeCode_" + xIdx2);
-                        var $hidPaidHolidayCount2 = $("#hidPaidHolidayCount_" + xIdx2);
-                        var $hidPaidHolidayManagement2 = $("#hidPaidHolidayManagement_" + xIdx2);
+                    for (let xIdx2 = 0; xIdx2 < xMeisaiCount; xIdx2++) {
+                        const $hidEmployeeCode2 = $("#hidEmployeeCode_" + xIdx2);
+                        const $hidPaidHolidayCount2 = $("#hidPaidHolidayCount_" + xIdx2);
+                        const $hidPaidHolidayManagement2 = $("#hidPaidHolidayManagement_" + xIdx2);
                         //社員CDが最初にヒットした行の有休残を減算する
                         if ($hidEmployeeCode.val() === $hidEmployeeCode2.val() && $hidPaidHolidayManagement2.val() === "1") {
                             $hidPaidHolidayCount2.val($hidPaidHolidayCount2.val() - 0.5);
@@ -1336,10 +1346,10 @@ function afValidateMeisaiForm(vKbn) {
                 }
                 //勤務区分が「有休」から変更された場合
                 if ($hidDefaultWorkKubun.val() !== $workKubun.val() && $hidDefaultWorkKubun.val().substring(3, 5) === "05") {
-                    for (var xIdx3 = 0; xIdx3 < xMeisaiCount; xIdx3++) {
-                        var $hidEmployeeCode3 = $("#hidEmployeeCode_" + xIdx3);
-                        var $hidPaidHolidayCount3 = $("#hidPaidHolidayCount_" + xIdx3);
-                        var $hidPaidHolidayManagement3 = $("#hidPaidHolidayManagement_" + xIdx3);
+                    for (let xIdx3 = 0; xIdx3 < xMeisaiCount; xIdx3++) {
+                        const $hidEmployeeCode3 = $("#hidEmployeeCode_" + xIdx3);
+                        const $hidPaidHolidayCount3 = $("#hidPaidHolidayCount_" + xIdx3);
+                        const $hidPaidHolidayManagement3 = $("#hidPaidHolidayManagement_" + xIdx3);
                         //社員CDが最初にヒットした行の有休残を加算する
                         if ($hidEmployeeCode.val() === $hidEmployeeCode3.val() && $hidPaidHolidayManagement3.val() === "1") {
                             $hidPaidHolidayCount3.val(($hidPaidHolidayCount3.val() - 0) + 1);
@@ -1349,10 +1359,10 @@ function afValidateMeisaiForm(vKbn) {
                 }
                 //勤務区分が「半日休暇」から変更された場合
                 if ($hidDefaultWorkKubun.val() !== $workKubun.val() && $hidDefaultWorkKubun.val().substring(3, 5) === "07") {
-                    for (var xIdx4 = 0; xIdx4 < xMeisaiCount; xIdx4++) {
-                        var $hidEmployeeCode4 = $("#hidEmployeeCode_" + xIdx4);
-                        var $hidPaidHolidayCount4 = $("#hidPaidHolidayCount_" + xIdx4);
-                        var $hidPaidHolidayManagement4 = $("#hidPaidHolidayManagement_" + xIdx4);
+                    for (let xIdx4 = 0; xIdx4 < xMeisaiCount; xIdx4++) {
+                        const $hidEmployeeCode4 = $("#hidEmployeeCode_" + xIdx4);
+                        const $hidPaidHolidayCount4 = $("#hidPaidHolidayCount_" + xIdx4);
+                        const $hidPaidHolidayManagement4 = $("#hidPaidHolidayManagement_" + xIdx4);
                         //社員CDが最初にヒットした行の有休残を加算する
                         if ($hidEmployeeCode.val() === $hidEmployeeCode4.val() && $hidPaidHolidayManagement4.val() === "1") {
                             $hidPaidHolidayCount4.val(($hidPaidHolidayCount4.val() - 0) + 0.5);
@@ -1391,8 +1401,8 @@ function afValidateMeisaiForm(vKbn) {
     }
 
     //有休残の判定
-    for (var xIdx5 = 0; xIdx5 < xMeisaiCount; xIdx5++) {
-        var $hidPaidHolidayCount5 = $("#hidPaidHolidayCount_" + xIdx5);
+    for (let xIdx5 = 0; xIdx5 < xMeisaiCount; xIdx5++) {
+        const $hidPaidHolidayCount5 = $("#hidPaidHolidayCount_" + xIdx5);
         if ($hidPaidHolidayCount5.val() < 0) {
             alert("有休日数が不足しています。");
             return false;
@@ -5161,12 +5171,12 @@ function asHideView04Message() {
  *
  */
 function asChangeHeaderTenpoCode() {
-    var $headerTenpoCode = $("#headerTenpoCode");
-    var $hidHeaderTenpoCode = $("#hidHeaderTenpoCode");
-    var $headerBushoCode = $("#headerBushoCode");
-    var $hidHeaderBushoCode = $("#hidHeaderBushoCode");
-    var $headerEmployeeCode = $("#headerEmployeeCode");
-    var $hidHeaderEmployeeCode = $("#hidHeaderEmployeeCode");
+    const $headerTenpoCode = $("#headerTenpoCode");
+    const $hidHeaderTenpoCode = $("#hidHeaderTenpoCode");
+    const $headerBushoCode = $("#headerBushoCode");
+    const $hidHeaderBushoCode = $("#hidHeaderBushoCode");
+    const $headerEmployeeCode = $("#headerEmployeeCode");
+    const $hidHeaderEmployeeCode = $("#hidHeaderEmployeeCode");
 
     //入力検索条件を検証する
     if (!afValidateMeisaiForm("2")) {
@@ -5180,7 +5190,7 @@ function asChangeHeaderTenpoCode() {
     $hidHeaderBushoCode.val($headerBushoCode.val());
     $hidHeaderEmployeeCode.val($headerEmployeeCode.val());
 
-    var xMergeData = [
+    const xMergeData = [
         {"name": "changeSelect", "value": "1"}
         ,
         {"name": "changeTenpo", "value": "1"}
@@ -5203,10 +5213,10 @@ function asChangeHeaderTenpoCode() {
  *
  */
 function asChangeHeaderBushoCode() {
-    var $headerTenpoCode = $("#headerTenpoCode");
-    var $hidHeaderTenpoCode = $("#hidHeaderTenpoCode");
-    var $headerBushoCode = $("#headerBushoCode");
-    var $hidHeaderBushoCode = $("#hidHeaderBushoCode");
+    const $headerTenpoCode = $("#headerTenpoCode");
+    const $hidHeaderTenpoCode = $("#hidHeaderTenpoCode");
+    const $headerBushoCode = $("#headerBushoCode");
+    const $hidHeaderBushoCode = $("#hidHeaderBushoCode");
 
     //入力検索条件を検証する
     if (!afValidateMeisaiForm("2")) {
@@ -5218,7 +5228,7 @@ function asChangeHeaderBushoCode() {
     $hidHeaderTenpoCode.val($headerTenpoCode.val());
     $hidHeaderBushoCode.val($headerBushoCode.val());
 
-    var xMergeData = [
+    const xMergeData = [
         {"name": "changeSelect", "value": "1"}
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
@@ -5282,7 +5292,7 @@ function asOnClickPagePrev() {
     isModified_meisaiForm = false;
 
     searchForm.pageNumber.value = parseInt(searchForm.pageNumber.value) - 1;
-    var xMergeData = [
+    const xMergeData = [
         {"name": "pageMove", "value": "1"}
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
@@ -5306,7 +5316,7 @@ function asOnClickPageNext() {
     isModified_meisaiForm = false;
 
     searchForm.pageNumber.value = parseInt(searchForm.pageNumber.value) + 1;
-    var xMergeData = [
+    const xMergeData = [
         {"name": "pageMove", "value": "1"}
         ,
         {"name": "createDateTime", "value": $("#hidCreateDateTime").val()}
