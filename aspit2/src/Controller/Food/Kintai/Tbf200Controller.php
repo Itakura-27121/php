@@ -376,6 +376,10 @@ class Tbf200Controller extends BaseAspitKintaiController
             }
         }
         //検索条件：従業員コード
+        if ($searchFormData['dataKubun'] === '5') {
+            $searchFormData['employeeCode_From'] = $searchFormData['employeeCode'];
+            $searchFormData['employeeCode_To'] = $searchFormData['employeeCode_From'];
+        }
         if ($searchFormData['employeeCode_Method'] === self::EMPLOYEE_CODE_VALUE) {
             //従業員コード：値指定
             $searchFormData['employeeCode_To'] = $searchFormData['employeeCode_From'];
