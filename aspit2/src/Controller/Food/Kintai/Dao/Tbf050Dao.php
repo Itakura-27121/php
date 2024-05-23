@@ -5148,7 +5148,7 @@ SQL;
     {
         $count = 0;
         for ($i = 0; $i < $meisaiData['hidMeisaiCount']; $i++) {
-            if ($meisaiData['hidInputControl_' . $i] === "0") {
+            if ($meisaiData['hidInputControl_' . $i] === "0" && $meisaiData['hidIsAfter3Months_' . $i] === "0") {
                 $array = [
                     'checkFlg'       => $meisaiData['hidConfirmFlag_' . $i],
                     'workKbn'        => $meisaiData['workKubun_' . $i],
@@ -7286,7 +7286,7 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]更新処理。
-     * 強制更新時に入力制御を除く全て(実績データありに限る)のデータを更新対象にする。
+     * 強制更新時に入力制御と3か月以上先を除く全て(実績データありに限る)のデータを更新対象にする。
      *
      * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
      * @return int
@@ -7331,6 +7331,7 @@ OR (WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 AND WB_勤怠実績ﾃ�
 OR (WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ﾁｪｯｸ区分 > 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗確認済 = 1)
 OR (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ企業 ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
 THEN 1 ELSE 0 END = 0
+
 SQL;
 
         //プリペアドステートメント

@@ -357,8 +357,9 @@ class Tbf050Controller extends BaseAspitKintaiController
             $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
             $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
 
-            //当日度を取得
+            //当日度・その3カ月後を取得
             $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
+            $meisaiFormData['3MonthsLater'] = date_create($meisaiFormData['today'])->modify('3 month')->format('Y/m/d');
 
             if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
                 //検索実行時はワークデータを作成する
@@ -457,7 +458,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                                 $searchDateF = $getsudoF;
                                 $searchDateT = $getsudoT;
                                 //3.3か月後の月度終了日より対象月度の終了日が大きい場合、3か月後の月度終了日を検索終了日とする
-                                $getsudo3MonthsLater = $this->getGetsudoDateByDate(date_create($meisaiFormData['today'])->modify('3 month')->format('Y/m/d'), $employeeConfig['締日']);
+                                $getsudo3MonthsLater = $this->getGetsudoDateByDate($meisaiFormData['3MonthsLater'], $employeeConfig['締日']);
                                 if ($getsudo3MonthsLater['to'] < $getsudoT) {
                                     $searchDateT = $getsudo3MonthsLater['to'];
                                 }
@@ -928,7 +929,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                 $dao->updateWorkForKintaiResultUpdateTrafficCost($meisaiFormData['hidCreateDateTime']);
             }
 
-            //強制更新時に入力制御を除く全てのデータを更新対象にする
+            //強制更新時に入力制御と3か月以上先を除く全てのデータを更新対象にする
             if ($meisaiFormData['updateKbn'] === '1') {
                 $count += $dao->updateWorkForKintaiResultUpdateForAll($meisaiFormData['hidCreateDateTime']);
             }
