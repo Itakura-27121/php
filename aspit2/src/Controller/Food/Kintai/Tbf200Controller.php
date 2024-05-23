@@ -307,6 +307,7 @@ class Tbf200Controller extends BaseAspitKintaiController
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
         $this->addJsStringParameter('FC_MODE', $this->getFCMode());
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
+        $this->addJsNumberParameter('SYSTEM_NENDO', $sysNendo);
 
         //・画面固有View変数の初期化
         $this->set(compact('searchFormData', 'minYear', 'maxYear', 'dlPatternEmpKv', 'dlPatternKinKv', 'dlPatternEmpKvHid', 'dlPatternKinKvHid', 'dlPatternEmp', 'dlPatternKin', 'dlPatternPaidHolidayMngKv', 'dlPatternPaidHolidayMngKvHid', 'dlPatternPaidHolidayHstKv', 'dlPatternPaidHolidayHstKvHid', 'sysNendo', 'monthCount'));

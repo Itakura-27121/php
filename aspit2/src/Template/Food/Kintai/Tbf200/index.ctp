@@ -231,7 +231,7 @@ use App\View\AspitFoodView;
                 </tr>
             <?php endif; ?>
             <?php if (!$isTenpo): ?>
-                <tr>
+                <tr class="hide-for-kubun-5">
                     <td class="criteria-cell-label-search" id="idTenpoSearch">
                         店舗名<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('tenpo'); ?>
@@ -241,7 +241,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php endif; ?>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td class="criteria-cell-label">
                     <label>表示対象データ</label>
                 </td>
@@ -252,7 +252,7 @@ use App\View\AspitFoodView;
                     <span id="displayTenpoKubunText">現在の所属店舗</span>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td class="criteria-cell-label">
                     <br><label>部署名</label>
                 </td>
@@ -285,7 +285,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('retireeDisplay', ['1' => '表示', '0' => '非表示'], ['val' => '1']) ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td class="criteria-cell-label" rowspan="3">
                     <label>管理区分</label>
                 </td>
@@ -293,21 +293,25 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('kanriKubun1', [], ['class' => 'width-full', 'val' => '0']); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td colspan="3">
                     <?= $this->AspitFood->select('kanriKubun2', [], ['class' => 'width-full', 'val' => '0']); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td colspan="3">
                     <?= $this->AspitFood->select('kanriKubun3', [], ['class' => 'width-full', 'val' => '0']); ?>
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label employeeNotSearch">
                     <label>従業員コード</label>
                 </td>
-                <td colspan="3">
+                <td class="criteria-cell-label-search employeeSearchContainer" id="employeeSearchContainer">
+                    従業員コード<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('employee'); ?>
+                </td>
+                <td colspan="3" class="employeeNotSearch">
                     <?= $this->AspitFood->text('employeeCode_From', 8, ['class' => 'numeric-8']); ?>
                     <span>～</span>
                     <?= $this->AspitFood->text('employeeCode_To', 8, ['class' => 'numeric-8']); ?>
@@ -316,8 +320,12 @@ use App\View\AspitFoodView;
                     </span>
                     <span id="displayEmpCodeMethodText">値指定</span>
                 </td>
+                <td colspan="3" class="employeeSearchContainer">
+                    <?= $this->AspitFood->text('employeeCode_From', 8, ['class' => 'numeric-8']); ?>
+                    <label id="displayEmployeeName"></label>
+                </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-5">
                 <td class="criteria-cell-label">
                     <label>氏名</label>
                 </td>
