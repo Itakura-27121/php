@@ -296,6 +296,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", dateTargetDateFrom.setWeekName);
     //検索フォーム：対象期間To
     $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", dateTargetDateTo.setWeekName);
+    //検索フォーム：従業員コード（対象データ=5：有休履歴一覧情報）
+    $(document).on("change", "#employeeCode", asChangeEmployeeCodeForDataKubun5);
     //検索フォーム：従業員コード(指定方法)
     $(document).on("change", "#searchForm input[name=employeeCode_Method]", asChangeEmployeeCodeMethod);
     //検索フォーム：DL対象
@@ -304,6 +306,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst", function () {
         asChangeDownloadPattern();
         asSetCriteria();
+        asChangeEmployeeCodeForDataKubun5();
     });
 
     /*--------------------
@@ -705,8 +708,6 @@ function asChangeDataKubun() {
             $(searchForm.kanriKubun2).prop("disabled", true);
             $(searchForm.kanriKubun3).prop("disabled", true);
             //従業員コード
-            $("#employeeCode").val("");
-            $("#displayEmployeeName").text("");
             $employeeCodeTo.prop("disabled", true);
             // 氏名
             $empName.prop("disabled", true);
@@ -796,6 +797,17 @@ function asChangeTargetDateRange() {
             $targetYmTo_M.prop("disabled", false);
             dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
             break;
+    }
+}
+
+
+/**
+ * 従業員コード(対象データ=5：有休履歴一覧情報)の変更時処理。
+ *
+ */
+function asChangeEmployeeCodeForDataKubun5() {
+    if (!aspit.notEmpty($("#employeeCode").val())) {
+        $("#displayEmployeeName").text("");
     }
 }
 
@@ -1010,6 +1022,7 @@ function afValidateSearchForm() {
     var $kigyoCode = $("#kigyo");
     var $employeeCodeFrom = $("#employeeCode_From");
     var $employeeCodeTo = $("#employeeCode_To");
+    const $employeeCode = $("#employeeCode");
     var $employeeName = $("#employeeName");
     var $downloadFileName = $("#downloadFileName");
     var $downloadPattern;
@@ -1155,22 +1168,28 @@ function afValidateSearchForm() {
         $(searchForm.employeeKubun_Shain).focus();
         return false;
     }
-    //有休履歴一覧情報の場合、従業員CD：必須チェック
+    //従業員CD
     if (dataKubun === "5") {
+        //有休履歴一覧情報の場合、必須チェック
         if (!aspit.validateNotEmpty($employeeCodeFrom, "従業員コード")) {
             return false;
         }
-    }
-    //従業員CD：数値チェック(8,0)
-    if (!aspit.validateNumericCode1($employeeCodeFrom, "従業員コード(From)", 8)) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
-        return false;
-    }
-    //従業員CD：大小比較チェック
-    if (!aspit.validateCompareNumeric($employeeCodeFrom, $employeeCodeTo, "従業員コード")) {
-        return false;
+        //数値チェック(8,0)
+        if (!aspit.validateNumericCode1($employeeCode, "従業員コード", 8)) {
+            return false;
+        }
+    } else {
+        //数値チェック(8,0)
+        if (!aspit.validateNumericCode1($employeeCodeFrom, "従業員コード(From)", 8)) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
+            return false;
+        }
+        //大小比較チェック
+        if (!aspit.validateCompareNumeric($employeeCodeFrom, $employeeCodeTo, "従業員コード")) {
+            return false;
+        }
     }
     //氏名：最大長チェック
     if (!aspit.validateMaxLength($employeeName, "氏名", 20)) {
@@ -1623,6 +1642,8 @@ function asSetCriteria() {
     //従業員コード
     $("#employeeCode_From").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_From"]);
     $("#employeeCode_To").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_To"]);
+    //従業員コード（対象データ=5：有休履歴一覧情報）
+    $("#employeeCode").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_From"]);
     $("#employeecode-method-" + dlPatternDataList[dataKubun][patternCode]["employeeCode_Method"]).prop("checked", true);
     //氏名
     $("#employeeName").val(dlPatternDataList[dataKubun][patternCode]["employeeName"]);
