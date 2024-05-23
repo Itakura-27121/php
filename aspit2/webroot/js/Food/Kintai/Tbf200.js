@@ -9,6 +9,7 @@
 /*global MAX_YEAR: false */
 /*global FC_MODE: false */
 /*global IS_POPUP: false */
+/*global SYSTEM_NENDO: false */
 
 
 /**
@@ -262,7 +263,22 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    //年度セレクト変更時、有休取得状況チェックボックスの活性状態変更
+    $(document).on("change", "#nendo", (event) => {
+        $("#filterUnused").prop("disabled", +$(event.currentTarget).val() !== SYSTEM_NENDO);
+    });
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    //従業員検索レイヤ表示
+    const employeeCriteriaFactory = () => {
+        if ($kigyo.length) {
+            if (!aspit.validateSelected($kigyo, "企業")) {
+                return false;
+            }
+        }
+        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
+        return {"kigyoCode": kigyoCode};
+    };
+    aspit.addTextSearchLayer("employee", "#employeeSearchContainer", 1, "#employeeCode", "#displayEmployeeName", employeeCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -498,12 +514,6 @@ function asChangeDataKubun() {
     const $downloadPatternPaidHolidayMng = $("#downloadPatternPaidHolidayMng");
     const $downloadPatternPaidHolidayHst = $("#downloadPatternPaidHolidayHst");
     var $downloadFileNameLabel = $("#downloadFileNameLabel");
-    //氏名
-    const $empName = $("#employeeName");
-    //従業員CD
-    const $employeeCodeTo = $("#employeeCode_To");
-    const $empCodeArea = $("#displayEmpCodeMethodArea");
-    const $empCodeText = $("#displayEmpCodeMethodText");
     //検索条件
     const $searchConditionArea = $("#displaySearchConditionArea");
     const $searchConditionText = $("#displaySearchConditionText");
@@ -520,6 +530,14 @@ function asChangeDataKubun() {
     const $employeeKubun_Shain = $("#employeeKubun_Shain");
     const $employeeKubun_Part = $("#employeeKubun_Part");
     const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
+    //従業員CD
+    const $empNotSearch = $(".employeeNotSearch");
+    const $empSearch = $(".employeeSearchContainer");
+    const $employeeCodeTo = $("#employeeCode_To");
+    const $empCodeArea = $("#displayEmpCodeMethodArea");
+    const $empCodeText = $("#displayEmpCodeMethodText");
+    //氏名
+    const $empName = $("#employeeName");
     // 有休取得状況
     const $displayFilterUnused = $("#tr_filterUnused");
 
@@ -566,13 +584,16 @@ function asChangeDataKubun() {
     // 氏名
     $empName.prop("disabled", false);
     $(searchForm.employeeName_Method).prop("disabled", false);
-
-    // 従業員コード 初期化
+    // 従業員コード：初期化
+    $empNotSearch.removeClass("display-none");
+    $empSearch.addClass("display-none");
     $empCodeArea.removeClass("display-none");
     $empCodeText.addClass("display-none");
     asChangeEmployeeCodeMethod();
 
-    switch ($(searchForm.dataKubun).filter(":checked").val()) {
+    // 対象データ
+    const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+    switch (dataKubun) {
         case "1": // 勤怠実績
             $downloadPatternKin.removeClass("display-none");
             $downloadFileNameLabel.html(jQuery("#downloadPatternKin").children(":selected").text());
@@ -652,11 +673,7 @@ function asChangeDataKubun() {
             // 従業員区分 一括制御済み
             // 退職者 一括制御済み
             // 管理区分 一括制御済み
-            // 従業員コード
-            $empCodeArea.addClass("display-none");
-            $empCodeText.removeClass("display-none");
-            $employeeCodeTo.val("");
-            $employeeCodeTo.prop("disabled", true);
+            // 従業員コード 初期化済み
             // 氏名 一括制御済み
             // 有休取得状況
             $displayFilterUnused.removeClass("display-none");
@@ -688,15 +705,22 @@ function asChangeDataKubun() {
             $(searchForm.kanriKubun2).prop("disabled", true);
             $(searchForm.kanriKubun3).prop("disabled", true);
             //従業員コード
-            $empCodeArea.addClass("display-none");
-            $empCodeText.removeClass("display-none");
-            $employeeCodeTo.val("");
+            $("#employeeCode").val("");
+            $("#displayEmployeeName").text("");
             $employeeCodeTo.prop("disabled", true);
             // 氏名
             $empName.prop("disabled", true);
             $(searchForm.employeeName_Method).prop("disabled", true);
             // 有休取得状況 一括制御済み
             break;
+    }
+    //有休履歴一覧情報の固有表示制御
+    if (dataKubun === "5") {
+        $("#criteriaTable tr.hide-for-kubun-5").addClass("display-none");
+        $("#criteriaTable tr.show-for-kubun-5").removeClass("display-none");
+    } else {
+        $("#criteriaTable tr.hide-for-kubun-5").removeClass("display-none");
+        $("#criteriaTable tr.show-for-kubun-5").addClass("display-none");
     }
     // ダウンロードパターン変更時処理
     asChangeDownloadPattern();
