@@ -164,7 +164,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         //各種日付の設定
         $defaultGetsudo = $this->getGetsudo($defaultDate, $shimeDay, $getsudoFlg);
         $defaultDatePrev = date_create($defaultDate)->modify('-1 day')->format('Y/m/d');
-        $defaultDate3MonthsLater = date_create($defaultDate)->modify('3 month')->format('Y/m/d');
+        $defaultDate3MonthsLater = date_create($defaultDate)->modify('+3 month')->format('Y/m/d');
         $searchFormData = [
             'targetDateFrom'      => $defaultDate,
             'targetDateTo'        => $defaultDate,
@@ -359,7 +359,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
             //当日度・その3カ月後を取得
             $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
-            $meisaiFormData['3MonthsLater'] = date_create($meisaiFormData['today'])->modify('3 month')->format('Y/m/d');
+            $meisaiFormData['3MonthsLater'] = date_create($meisaiFormData['today'])->modify('+3 month')->format('Y/m/d');
 
             if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
                 //検索実行時はワークデータを作成する
