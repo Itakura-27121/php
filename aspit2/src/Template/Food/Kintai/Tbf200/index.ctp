@@ -321,7 +321,7 @@ use App\View\AspitFoodView;
                     <span id="displayEmpCodeMethodText">値指定</span>
                 </td>
                 <td colspan="3" class="employeeSearchContainer">
-                    <?= $this->AspitFood->text('employeeCode_From', 8, ['class' => 'numeric-8']); ?>
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
                     <label id="displayEmployeeName"></label>
                 </td>
             </tr>

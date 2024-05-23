@@ -278,7 +278,7 @@ function afOnloadOnce() { // jshint ignore:line
         const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
         return {"kigyoCode": kigyoCode};
     };
-    aspit.addTextSearchLayer("employee", "#employeeSearchContainer", 1, "#employeeCode_From", "#displayEmployeeName", employeeCriteriaFactory);
+    aspit.addTextSearchLayer("employee", "#employeeSearchContainer", 1, "#employeeCode", "#displayEmployeeName", employeeCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -514,14 +514,6 @@ function asChangeDataKubun() {
     const $downloadPatternPaidHolidayMng = $("#downloadPatternPaidHolidayMng");
     const $downloadPatternPaidHolidayHst = $("#downloadPatternPaidHolidayHst");
     var $downloadFileNameLabel = $("#downloadFileNameLabel");
-    //氏名
-    const $empName = $("#employeeName");
-    //従業員CD
-    const $empNotSearch = $(".employeeNotSearch");
-    const $empSearch = $(".employeeSearchContainer");
-    const $employeeCodeTo = $("#employeeCode_To");
-    const $empCodeArea = $("#displayEmpCodeMethodArea");
-    const $empCodeText = $("#displayEmpCodeMethodText");
     //検索条件
     const $searchConditionArea = $("#displaySearchConditionArea");
     const $searchConditionText = $("#displaySearchConditionText");
@@ -534,10 +526,18 @@ function asChangeDataKubun() {
     // 店舗名
     const $tenpoSearchIcon = $("idTenpoSearch");
     const $tenpoName = $("#tenpo");
+    //従業員CD
+    const $empNotSearch = $(".employeeNotSearch");
+    const $empSearch = $(".employeeSearchContainer");
+    const $employeeCodeTo = $("#employeeCode_To");
+    const $empCodeArea = $("#displayEmpCodeMethodArea");
+    const $empCodeText = $("#displayEmpCodeMethodText");
     // 従業員区分
     const $employeeKubun_Shain = $("#employeeKubun_Shain");
     const $employeeKubun_Part = $("#employeeKubun_Part");
     const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
+    //氏名
+    const $empName = $("#employeeName");
     // 有休取得状況
     const $displayFilterUnused = $("#tr_filterUnused");
     // 有休履歴一覧情報の場合に非表示とする要素
@@ -710,8 +710,8 @@ function asChangeDataKubun() {
             //従業員コード
             $empNotSearch.addClass("display-none");
             $empSearch.removeClass("display-none");
-            $employeeCodeTo.val("");
-            $("#displayEmployeeName").val("");
+            $("#employeeCode").val("");
+            $("#displayEmployeeName").text("");
             $employeeCodeTo.prop("disabled", true);
             // 氏名
             $empName.prop("disabled", true);
