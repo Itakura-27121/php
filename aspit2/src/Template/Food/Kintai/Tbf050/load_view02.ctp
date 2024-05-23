@@ -335,6 +335,8 @@ use App\View\AspitFoodView;
                                value="<?= h($row['年月日']) ?>"/>
                         <input type="hidden" name="hidInputControl_<?= $key ?>" id="hidInputControl_<?= $key ?>"
                                value="<?= h($row['入力制御']) ?>"/>
+                        <input type="hidden" name="hidIsTodayOrPast_<?= $key ?>" id="hidIsTodayOrPast_<?= $key ?>"
+                               value="<?= $isTodayOrPast ? 1 : 0 ?>"/>
                         <td class="<?= $backColor ?>" rowspan="<?= $rowSpan ?>">
                             <div id="actionToggleMeisai_<?= $key ?>"
                                  class="actionToggleMeisai text-button reset-criteria-button toggle-symbol">▼

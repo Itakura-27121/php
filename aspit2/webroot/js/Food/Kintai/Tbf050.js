@@ -1235,6 +1235,7 @@ function afValidateMeisaiForm(vKbn) {
     var xTraining = false;
 
     for (var xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
+        let xIsTodayOrPast = $("#hidIsTodayOrPast_" + xIdx).val();
         if ($("#hidInputControl_" + xIdx).val() === "0") {
             var $workKubun = $("#workKubun_" + xIdx);
             var $workStartTime = $("#workStartTime_" + xIdx);
@@ -1260,37 +1261,46 @@ function afValidateMeisaiForm(vKbn) {
             var $hidPaidHolidayManagement = $("#hidPaidHolidayManagement_" + xIdx);
             var $cell = $("#tr_" + xIdx + " td");
 
-            if ($cell.hasClass("record-cell-error-data") === false) {
-                //単価時間、労働時間の計算(※エラーデータ以外が対象)
-                asCalculateWorkTime(xIdx);
-            }
-
-            //勤務種別(出勤 or 欠勤)を取得
-            xWorkType = $workKubun.val();
-            xWorkType = xWorkType.substring(2, 3);
-            //勤務種別が欠勤で、出勤・退勤・休憩・カウント項目に入力がある場合
-            if (xWorkType !== "0") {
-                if ($workStartTime.val() !== "" || $workEndTime.val() !== "" ||
-                    $rest1StartTime.val() !== "" || $rest1EndTime.val() !== "" ||
-                    $rest2StartTime.val() !== "" || $rest2EndTime.val() !== "" ||
-                    $rest3StartTime.val() !== "" || $rest3EndTime.val() !== "" ||
-                    ($count1.val() !== "" && $count1.val() !== undefined) ||
-                    ($count2.val() !== "" && $count2.val() !== undefined) ||
-                    ($count3.val() !== "" && $count3.val() !== undefined) ||
-                    ($count4.val() !== "" && $count4.val() !== undefined) ||
-                    ($count5.val() !== "" && $count5.val() !== undefined)) {
-                    alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "正しい勤務区分"));
-                    $workKubun.focus();
-                    return false;
+            if (xIsTodayOrPast === "1") {
+                //未来日でない場合のみ行う
+                if ($cell.hasClass("record-cell-error-data") === false) {
+                    //単価時間、労働時間の計算(※エラーデータ以外が対象)
+                    asCalculateWorkTime(xIdx);
                 }
             }
 
-            //応援データが存在する場合、勤務種別が欠勤であれば強制的に通常にセットする
-            if (xWorkType !== "0" && $hidOuenDisplayKubun.val() === "2") {
-                $workKubun.val(WORK_TYPE_NORMAL);
-                $hidErrorFlg.val("1");
-                asSetBGColor(xIdx);
-                xWorkType = "0";
+            if (xIsTodayOrPast === "1") {
+                //未来日でない場合のみ行う
+                //勤務種別(出勤 or 欠勤)を取得
+                xWorkType = $workKubun.val();
+                xWorkType = xWorkType.substring(2, 3);
+                //勤務種別が欠勤で、出勤・退勤・休憩・カウント項目に入力がある場合
+                if (xWorkType !== "0") {
+                    if ($workStartTime.val() !== "" || $workEndTime.val() !== "" ||
+                        $rest1StartTime.val() !== "" || $rest1EndTime.val() !== "" ||
+                        $rest2StartTime.val() !== "" || $rest2EndTime.val() !== "" ||
+                        $rest3StartTime.val() !== "" || $rest3EndTime.val() !== "" ||
+                        ($count1.val() !== "" && $count1.val() !== undefined) ||
+                        ($count2.val() !== "" && $count2.val() !== undefined) ||
+                        ($count3.val() !== "" && $count3.val() !== undefined) ||
+                        ($count4.val() !== "" && $count4.val() !== undefined) ||
+                        ($count5.val() !== "" && $count5.val() !== undefined)) {
+                        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "正しい勤務区分"));
+                        $workKubun.focus();
+                        return false;
+                    }
+                }
+            }
+
+            if (xIsTodayOrPast === "1") {
+                //未来日でない場合のみ行う
+                //応援データが存在する場合、勤務種別が欠勤であれば強制的に通常にセットする
+                if (xWorkType !== "0" && $hidOuenDisplayKubun.val() === "2") {
+                    $workKubun.val(WORK_TYPE_NORMAL);
+                    $hidErrorFlg.val("1");
+                    asSetBGColor(xIdx);
+                    xWorkType = "0";
+                }
             }
 
             //有休残管理ありの場合
