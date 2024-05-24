@@ -390,7 +390,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                         <label>
                             <?= $this->AspitFood->checkbox('checkFilter_required',
                                 ['value' => Fmf020Define::FILTER_REQUIRED, 'checked' => $requestData['checkFilter_required']]); ?>
-                            必須項目
+                            自社設定必須項目
                         </label>
                         <label>
                             <?= $this->AspitFood->checkbox('checkFilter_none',
