@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -7298,11 +7299,12 @@ SQL;
      * ・(CASE WHEN 勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN 勤怠ｺﾝﾄﾛｰﾙ企業 ELSE 勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
      * ○3か月以上先のデータは対象外
      *
-     * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+     * @param string $createDateTime   [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+     * @param string $threeMonthsLater 3か月後の日付
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    public function updateWorkForKintaiResultUpdateForAll(string $createDateTime): int
+    public function updateWorkForKintaiResultUpdateForAll(string $createDateTime, string $threeMonthsLater): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -7345,10 +7347,10 @@ WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_3
         OR (WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 1)
         OR (WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ﾁｪｯｸ区分 > 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗確認済 = 1)
         OR (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ企業 ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 > :threeMonthsLater
       THEN 1
       ELSE 0
       END = 0
-
 SQL;
 
         //プリペアドステートメント
@@ -7359,6 +7361,7 @@ SQL;
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
         $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('threeMonthsLater', $threeMonthsLater);
 
         //UPDATE実行
         return $stmt->executeSql();
@@ -7812,6 +7815,20 @@ SQL;
             $tenpoCodeArray[] = $row['code'];
         }
         return $tenpoCodeArray;
+    }
+
+    /**
+     * [TMP_店舗別勤怠基本]リスト取得処理。
+     *
+     * @param string $kigyoCode      企業CD
+     * @param array  $tenpoCodeArray 店舗CDのリスト
+     * @return array [TMP_店舗別勤怠基本]のリスト
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectTmpKintaiMaster(string $kigyoCode, array $tenpoCodeArray): array
+    {
+        $dao = new KintaiMasterDao($this->info);
+        return $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeArray);
     }
 
     /**
