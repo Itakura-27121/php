@@ -180,7 +180,10 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td class="criteria-cell-label">
-            <label>対象期間</label>
+            <label for="targetDate" class="description">
+                対象期間
+                <input type="hidden" class="id" value="description_targetDate">
+            </label>
         </td>
         <td class="cell-criteria-field">
                 <span id="targetDateFromArea">
@@ -366,6 +369,19 @@ use App\View\AspitFoodView;
         　　打刻差異…タイムレコーダーの打刻実績があり、修正された勤怠データ
         <br>
         　　打刻なし…タイムレコーダーの打刻実績がなく、入力された勤怠データ
+    </div>
+</div>
+<div class="layer-description" id="description_targetDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「対象期間」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        休暇情報は３か月先まで入力が可能です。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
