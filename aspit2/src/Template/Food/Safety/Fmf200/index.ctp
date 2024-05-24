@@ -129,7 +129,7 @@ use App\View\AspitFoodView;
                     <span class="initial-display-item-checkbox">
                         <label>
                             <?= $this->AspitFood->checkbox('requiredItem', ['checked' => $shohinInfoMaster['初期表示_必須項目']]) ?>
-                            必須項目
+                            自社設定必須項目
                         </label>
                     </span>
                     <span class="initial-display-item-checkbox">
