@@ -115,6 +115,8 @@ class AspitFoodView extends AspitView
     /**
      * 検索レイヤ種別の追加処理。
      *
+     * index.ctpでの使用が前提。明細部や検索レイヤでは使用できない。
+     *
      * @param string $searchLayerType 検索レイヤ種別
      */
     public function addSearchLayerList(string $searchLayerType)
