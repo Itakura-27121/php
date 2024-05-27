@@ -1577,6 +1577,15 @@ class Tbf050Controller extends BaseAspitKintaiController
             }, $dao->getConnectionNo());
 
             //[WB_勤怠実績ﾃﾞｰﾀ更新F]取得処理(シフト勤怠データ取得)
+            //当日度を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
+            if ($meisaiFormData['hidTenpoPkey'] === "0") {
+                $tenpoCode = $meisaiFormData['hidTenpoPkey'];
+            } else {
+                $tenpoCode = ltrim(substr($meisaiFormData['hidTenpoPkey'], 8, 4), '0');
+            }
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['hidKigyoCode'], ['0' => $tenpoCode]);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+            $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['hidCreateDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
             $this->logger->debug('Tbf050Controller->getShiftData：[WB_勤怠実績ﾃﾞｰﾀ更新F]取得処理(シフト勤怠データ取得)');
             $shiftKintai = $dao->selectShiftKintaiData($meisaiFormData);
 

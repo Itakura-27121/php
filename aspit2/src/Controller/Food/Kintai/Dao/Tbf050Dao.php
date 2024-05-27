@@ -6540,13 +6540,16 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]レコード取得処理。
+     *
      * シフト勤怠データを取得する。
+     * 未来日かつ種別 = 0:出勤のシフトは取得しない。
      *
      * @param array $meisaiData 明細データ
      *                          [
      *                          'hidCreateDateTime =>'作成日時',
      *                          'hidKigyoCode      =>'企業CD',
      *                          'hidTenpoPkey      =>'店舗CD',
+     *                          'today'            =>'当日度'
      *                          ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -6602,6 +6605,22 @@ SQL;
         $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = E_勤怠F.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = E_勤怠F.社員CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = E_勤怠F.年月日';
+        $sql .= ' AND NOT EXISTS (';
+        $sql .= '   SELECT *';
+        $sql .= '   FROM E_勤怠F AS TMP WITH (NOLOCK)';
+        $sql .= '   WHERE TMP.企業CD = E_勤怠F.企業CD';
+        $sql .= '     AND TMP.社員CD = E_勤怠F.社員CD';
+        $sql .= '     AND TMP.年月日 = E_勤怠F.年月日';
+        $sql .= '     AND TMP.年月日 > :today';
+        $sql .= '     AND EXISTS (';
+        $sql .= '       SELECT *';
+        $sql .= '       FROM VM_勤怠基本勤務区分設定2018 WITH (NOLOCK)';
+        $sql .= '       WHERE VM_勤怠基本勤務区分設定2018.企業CD = TMP.企業CD';
+        $sql .= '         AND VM_勤怠基本勤務区分設定2018.店舗CD = TMP.店舗CD';
+        $sql .= '         AND VM_勤怠基本勤務区分設定2018.区分 = TMP.勤務区分';
+        $sql .= '         AND VM_勤怠基本勤務区分設定2018.種別 = 0'; //0:出勤
+        $sql .= '       )';
+        $sql .= '   )';
         $sql .= ' LEFT JOIN VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)';
         $sql .= ' ON VM_勤怠基本勤務区分設定2018.企業CD = (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.FC店舗設定 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.FCｵｰﾅｰ企業CD END)';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = VM_勤怠基本勤務区分設定2018.店舗CD';
@@ -6657,6 +6676,7 @@ SQL;
             $stmt->bindIntValue('tenpoCode_1', substr($meisaiData['hidTenpoPkey'], 8, 4));
         }
         $stmt->bindIntValue('shiftKubun_1', $meisaiData['shiftKbn']);
+        $stmt->bindStrValue('today', $meisaiData['today']);
 
         return $stmt->selectArrayData();
     }
