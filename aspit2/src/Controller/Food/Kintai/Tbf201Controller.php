@@ -34,7 +34,7 @@ use App\Controller\Food\Kintai\Dao\Tbf201Dao;
 class Tbf201Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.4.10';
+    const REVISION = '24.4.24';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
