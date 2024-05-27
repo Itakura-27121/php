@@ -29,6 +29,7 @@ use App\Controller\Food\Kintai\Dao\Tbf201Dao;
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version  Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  * @version  Rev 24.4.10 V2A9-477 勤怠データダウンロードにて[マスタ基本単価_当月度開始時点]項目を追加する件（s-1217） by 川上
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 class Tbf201Controller extends BaseAspitKintaiController
 {
