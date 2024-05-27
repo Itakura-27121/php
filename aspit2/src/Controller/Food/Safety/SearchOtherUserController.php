@@ -23,12 +23,13 @@ use App\Controller\Food\Safety\Dao\SearchOtherUserDao;
  *
  * @category Controller
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 24.5.27  V2A9-98食の安心情報サービス　リニューアル 検索結果が0件の場合のエラーに対応 by 村山
  */
 class SearchOtherUserController extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.6.28';
+    const REVISION = '24.5.27';
     //endregion
 
     /** @var string FCMode。 */
@@ -87,7 +88,7 @@ class SearchOtherUserController extends BaseAspitSafetyController
         try {
             $dao = new SearchOtherUserDao($this);
             if ($dao->useCustomErrorPage($requestData)) {
-                $errorTemplate = $requestData['type'] . '_error';
+                $errorTemplate = $requestData['type'] . 'error';
             }
             $pagingData = new PagingItem();
             if (!($requestData['limit'])) {
