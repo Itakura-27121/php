@@ -135,6 +135,10 @@ class Tbf200Controller extends BaseAspitKintaiController
     const KINTAI_PTN_KINTAI_OUEN_SUM = '10';
     /** @var string 勤怠パターン：勤怠集計_六適用区分変換まとめ */
     const KINTAI_PTN_SUM_SIX_APP_CONVERT_M = '11';
+    /** @var string 勤怠パターン：有休管理表情報 */
+    const KINTAI_PTN_PAID_HOLIDAY_MNG = '12';
+    /** @var string 勤怠パターン：有休履歴一覧情報 */
+    const KINTAI_PTN_PAID_HOLIDAY_HST = '13';
 
     //[L_勤怠データ_定期出力結果].[処理結果区分]
     /** @var string 処理結果区分：処理中 */

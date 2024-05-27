@@ -9,6 +9,7 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\DateTimeUtility;
@@ -28,11 +29,12 @@ use App\Controller\Food\Kintai\Dao\Tbf201Dao;
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version  Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  * @version  Rev 24.4.10 V2A9-477 勤怠データダウンロードにて[マスタ基本単価_当月度開始時点]項目を追加する件（s-1217） by 川上
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 class Tbf201Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.4.10';
+    const REVISION = '24.4.24';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -418,6 +420,16 @@ class Tbf201Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $dao = new Tbf201Dao($this);
+
+        //・有休取得目標警告月数の取得
+        try {
+            $monthCount = $dao->selectMonthCount();
+            $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
+        } catch (AspitDatabaseException $e) {
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $this->logger->error('Tbf201Controller->loadCriteriaSetting：データ取得失敗：' . strval($e));
+        }
+
         $searchFormData = $this->request->getData();
         switch ($searchFormData['hidKintaiPattern']) {
             case Tbf200Controller::KINTAI_PTN_SUM:
@@ -432,6 +444,10 @@ class Tbf201Controller extends BaseAspitKintaiController
                 //勤怠集計_六適用区分変換まとめ
             case Tbf200Controller::KINTAI_PTN_SUM_OVERTIME:
                 //勤怠集計_算出残業時間
+            case Tbf200Controller::KINTAI_PTN_PAID_HOLIDAY_MNG:
+                //有休管理表情報
+            case Tbf200Controller::KINTAI_PTN_PAID_HOLIDAY_HST:
+                //有休履歴一覧情報
                 //表示対象データ：現在の所属店舗で固定
                 $searchFormData['notSelectDisplayTenpoKubun'] = true;
                 break;
@@ -486,7 +502,7 @@ class Tbf201Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'searchFormData', 'criteria'));
+        $this->set(compact('resultCode', 'searchFormData', 'criteria', 'monthCount'));
     }
 
     /**
