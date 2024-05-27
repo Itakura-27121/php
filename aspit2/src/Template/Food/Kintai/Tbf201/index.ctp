@@ -193,3 +193,4 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <?php /*ステップ５：抽出条件設定で使用する検索レイヤのjs*/ ?>
 <?php $this->addSearchLayerList('tenpo'); ?>
+<?php $this->addSearchLayerList('employee'); ?>

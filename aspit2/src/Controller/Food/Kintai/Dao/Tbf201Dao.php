@@ -365,6 +365,27 @@ SQL;
         return $stmt->selectArrayData();
     }
 
+    /**
+     * 有休取得目標警告月数の取得処理
+     *
+     * @return int 有休取得目標警告月数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMonthCount(): int
+    {
+        //SQL構築
+        $sql = 'SELECT [有休取得目標警告月数] FROM [M_勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            return 3;
+        }
+    }
+
     //endregion
 
     //region マスタテーブル削除処理

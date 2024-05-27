@@ -13,8 +13,10 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var mixed[]       $searchFormData
  * @var mixed[]       $criteria
+ * @var int           $monthCount
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 ?>
 <div id="detailArea_loadCriteriaSetting">
@@ -52,7 +54,7 @@ use App\View\AspitFoodView;
                 </tr>
             <?php endif; ?>
             <?php if (!$criteria['isTenpo']): ?>
-                <tr>
+                <tr class="hide-for-kubun-4">
                     <td class="criteria-cell-label-search" id="idTenpoSearch">
                         店舗名<?= $this->AspitFood->loupeIcon(); ?>
                     </td>
@@ -62,7 +64,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php endif; ?>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td class="criteria-cell-label">
                     <label>表示対象データ</label>
                 </td>
@@ -75,7 +77,7 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td class="criteria-cell-label">
                     <br><label>部署名</label>
                 </td>
@@ -84,7 +86,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidBusho', ['val' => h($criteria['busho'])]); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td class="criteria-cell-label">
                     <label>従業員区分</label>
                 </td>
@@ -109,7 +111,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('retireeDisplay', ['1' => '表示', '0' => '非表示'], ['val' => h($criteria['retireeDisplay'])]) ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td class="criteria-cell-label" rowspan="3">
                     <label>管理区分</label>
                 </td>
@@ -118,19 +120,19 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidKanriKubun1', ['val' => h($criteria['kanriKubun1'])]); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td colspan="3">
                     <?= $this->AspitFood->select('kanriKubun2', [], ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->hidden('hidKanriKubun2', ['val' => h($criteria['kanriKubun2'])]); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td colspan="3">
                     <?= $this->AspitFood->select('kanriKubun3', [], ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->hidden('hidKanriKubun3', ['val' => h($criteria['kanriKubun3'])]); ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="hide-for-kubun-4">
                 <td class="criteria-cell-label">
                     <label>従業員コード</label>
                 </td>
@@ -141,7 +143,16 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('employeeCode_Method', CodeMethod::getLimitedList(), ['val' => h($criteria['employeeCode_Method'])]) ?>
                 </td>
             </tr>
-            <tr>
+            <tr class="show-for-kubun-4">
+                <td class="criteria-cell-label-search" id="employeeSearchContainer">
+                    従業員コード<?= $this->AspitFood->loupeIcon(); ?>
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
+                    <label id="displayEmployeeName"></label>
+                </td>
+            </tr>
+            <tr class="hide-for-kubun-4">
                 <td class="criteria-cell-label">
                     <label>氏名</label>
                 </td>
@@ -198,6 +209,19 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                 <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($searchFormData['hidKubun'] === TBF200::DL_PATTERN_PAID_HOLIDAY_MNG) : ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        有休取得状況
+                    </td>
+                    <td colspan="3" class="cell-criteria-field">
+                        <label for="filterUnused">
+                            <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused', 'value' => $monthCount]); ?>
+                            次回付与日まで残り<?= h(mb_convert_kana($monthCount, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員を表示する
+                        </label>
+                    </td>
+                </tr>
             <?php endif; ?>
         </table>
     </div>

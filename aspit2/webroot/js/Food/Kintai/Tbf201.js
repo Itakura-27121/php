@@ -40,6 +40,7 @@
  * @version Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  * @version Rev 24.4.10 V2A9-477 勤怠データダウンロードにて[マスタ基本単価_当月度開始時点]項目を追加する件（s-1217） by 川上
+ * @version Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 
 //セレクトボックス用のDeferredインタフェース
@@ -1214,6 +1215,8 @@ function as_loadCriteriaSetting_success() {
             asChangeTargetDateRange();
             asChangeEmployeeCodeMethod();
             asChangeDownloadTarget();
+            //有休履歴一覧情報の固有表示制御
+            asToggleForKubun4();
             //ステップの背景色変更
             $(".setting-step").removeClass("setting-step-current");
             $("#step5").addClass("setting-step-current");
@@ -1335,6 +1338,12 @@ function afValidateCriteriaSettingForm() {
     }
     if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
         return false;
+    }
+    if ($("hidKubun").val === "4") {
+        // 有休履歴一覧情報の場合
+        if (!aspit.validateNumericCode1($("#employeeCode"), "従業員コード", 8)) {
+            return false;
+        }
     }
     //従業員コード：大小比較チェック
     if (!aspit.validateCompareNumeric($employeeCodeFrom, $employeeCodeTo, "従業員コード")) {
@@ -1899,6 +1908,60 @@ function asChangeDownloadTarget() {
             break;
     }
 }
+/**
+ * 有休履歴一覧情報の固有表示制御処理。
+ *
+ */
+function asToggleForKubun4() {
+    // 店舗名
+    const $tenpoSearchIcon = $("idTenpoSearch");
+    const $tenpoName = $("#tenpo");
+    // 従業員区分
+    const $employeeKubun_Shain = $("#employeeKubun_Shain");
+    const $employeeKubun_Part = $("#employeeKubun_Part");
+    const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
+    // 従業員CD
+    const $employeeCodeTo = $("#employeeCode_To");
+    // 氏名
+    const $empName = $("#employeeName");
+
+    // [M_勤怠データ_DLパターン].[区分]
+    const $dlPatternKubun = $("#hidKubun");
+
+    // 非活性処理
+    switch ($dlPatternKubun.val()) {
+        case "4": //有休履歴一覧情報
+            // 店舗名
+            $tenpoSearchIcon.prop("disabled", true);
+            $tenpoName.prop("disabled", true);
+            // 従業員区分
+            $employeeKubun_Shain.prop("disabled", true);
+            $employeeKubun_Part.prop("disabled", true);
+            $employeeKubun_Arbeit.prop("disabled", true);
+            // 退職者
+            $("#retireeDisplay").prop("disabled", true);
+            // 管理区分
+            $("#kanriKubun1").prop("disabled", true);
+            $("#kanriKubun2").prop("disabled", true);
+            $("#kanriKubun3").prop("disabled", true);
+            // 従業員コード
+            $employeeCodeTo.prop("disabled", true);
+            // 氏名
+            $empName.prop("disabled", true);
+            $("#employeeName_Method").prop("disabled", true);
+            break;
+        default:
+            break;
+    }
+    // 非表示処理
+    if ($dlPatternKubun.val() === "4") {
+        $("#criteriaTable tr.hide-for-kubun-4").addClass("display-none");
+        $("#criteriaTable tr.show-for-kubun-4").removeClass("display-none");
+    } else {
+        $("#criteriaTable tr.hide-for-kubun-4").removeClass("display-none");
+        $("#criteriaTable tr.show-for-kubun-4").addClass("display-none");
+    }
+}
 
 /**
  * セレクトボックス作成処理。
@@ -1994,7 +2057,20 @@ function asCreateSelectBox() {
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    // 店舗検索レイヤ表示
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);    //従業員検索レイヤ表示
+    //　従業員検索レイヤ表示
+    const employeeCriteriaFactory = () => {
+        if ($kigyo.length) {
+            if (!aspit.validateSelected($kigyo, "企業")) {
+                return false;
+            }
+        }
+        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
+        return {"kigyoCode": kigyoCode};
+    };
+    aspit.addTextSearchLayer("employee", "#employeeSearchContainer", 1, "#employeeCode", "#displayEmployeeName", employeeCriteriaFactory);
+
 
     //セレクトボックスクリア
     $("#kigyo, #tenpo, #busho, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
