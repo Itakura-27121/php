@@ -420,16 +420,6 @@ class Tbf201Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $dao = new Tbf201Dao($this);
-
-        //・有休取得目標警告月数の取得
-        try {
-            $monthCount = $dao->selectMonthCount();
-            $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
-        } catch (AspitDatabaseException $e) {
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Tbf201Controller->loadCriteriaSetting：データ取得失敗：' . strval($e));
-        }
-
         $searchFormData = $this->request->getData();
         switch ($searchFormData['hidKintaiPattern']) {
             case Tbf200Controller::KINTAI_PTN_SUM:
@@ -456,6 +446,9 @@ class Tbf201Controller extends BaseAspitKintaiController
                 break;
         }
         try {
+            //・有休取得目標警告月数の取得
+            $monthCount = $dao->selectMonthCount();
+            $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
             if (!$searchFormData['resetFlag']) {
                 //パターン詳細ワーク更新処理
                 $this->logger->debug('Tbf201Controller->loadCriteriaSetting：パターン詳細ワーク更新処理');
