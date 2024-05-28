@@ -6201,6 +6201,7 @@ SQL;
                     'kigyoCode'      => $meisaiData['hidKigyoCode'],
                     'employeeCode'   => $row['社員CD'],
                     'nengappi'       => $row['年月日'],
+                    'today'          => $meisaiData['today'],
                 ];
                 // [WB_勤怠実績ﾃﾞｰﾀ更新F]登録(シフト応援データを登録)
                 $this->logger->debug('Tbf050Dao->insertWorkForKintaiResultUpdateForShift：[WB_勤怠実績ﾃﾞｰﾀ更新F]更新(シフト応援データを登録)');
@@ -6267,7 +6268,9 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]登録処理。
+     *
      * シフト応援データを登録する。(DELETE → INSERT)
+     * 未来日のデータは登録しない。
      *
      * @param array $meisaiData 明細データ
      *                          [
@@ -6276,6 +6279,7 @@ SQL;
      *                          'employeeCode   =>'社員CD',
      *                          'nengappi       =>'年月日',
      *                          'shiftKbn       =>'シフト区分',
+     *                          'today'         =>'当日度',
      *                          ]
      * @throws AspitException DBエラー発生時
      */
@@ -6514,6 +6518,7 @@ SQL;
             $sql .= ' AND 応援ﾃﾞｰﾀ.企業CD IS NULL';
         }
         $sql .= ' AND ｼﾌﾄﾃﾞｰﾀ.企業CD IS NOT NULL';
+        $sql .= ' AND ｼﾌﾄﾃﾞｰﾀ.年月日 <= :today';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -6533,6 +6538,7 @@ SQL;
         $stmt->bindStrValue('nengappi_1', $meisaiData['nengappi']);
         $stmt->bindStrValue('nengappi_2', $meisaiData['nengappi']);
         $stmt->bindStrValue('nengappi_3', $meisaiData['nengappi']);
+        $stmt->bindStrValue('today', $meisaiData['today']);
 
         //INSERT実行
         $stmt->executeSql();
