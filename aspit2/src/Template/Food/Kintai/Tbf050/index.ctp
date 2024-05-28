@@ -180,10 +180,10 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td class="criteria-cell-label">
-            <label for="targetDate" class="description">
+            <span class="description">
                 対象期間
                 <input type="hidden" class="id" value="description_targetDate">
-            </label>
+            </span>
         </td>
         <td class="cell-criteria-field">
                 <span id="targetDateFromArea">
