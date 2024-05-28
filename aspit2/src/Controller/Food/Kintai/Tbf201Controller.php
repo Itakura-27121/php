@@ -446,9 +446,12 @@ class Tbf201Controller extends BaseAspitKintaiController
                 break;
         }
         try {
-            //・有休取得目標警告月数の取得
-            $monthCount = $dao->selectMonthCount();
-            $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
+            //・有休管理表情報の場合、有休取得目標警告月数の取得
+            $monthCount = '';
+            if ($searchFormData['hidKintaiPattern'] === Tbf200Controller::KINTAI_PTN_PAID_HOLIDAY_MNG) {
+                $monthCount = $dao->selectMonthCount();
+                $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
+            }
             if (!$searchFormData['resetFlag']) {
                 //パターン詳細ワーク更新処理
                 $this->logger->debug('Tbf201Controller->loadCriteriaSetting：パターン詳細ワーク更新処理');
