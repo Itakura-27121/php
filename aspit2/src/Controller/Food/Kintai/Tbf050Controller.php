@@ -924,7 +924,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                 $dao->updateWorkForKintaiResultUpdateTrafficCost($meisaiFormData['hidCreateDateTime']);
             }
 
-            //強制更新時に入力制御と3か月以上先を除く全てのデータを更新対象にする
+            //強制更新時に入力制御と「年月日 > 3か月後」を除く全てのデータを更新対象にする
             if ($meisaiFormData['updateKbn'] === '1') {
                 //3か月後の日付を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
                 if ($meisaiFormData['hidTenpoPkey'] === "0") {

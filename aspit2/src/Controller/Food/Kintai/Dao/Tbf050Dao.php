@@ -7323,7 +7323,7 @@ SQL;
      * ・社員区分 = 0(社員) AND WEB修正区分 = 1(P/Aのみ修正可)
      * ・勤怠ﾁｪｯｸ区分 > 0 AND 店舗確認済 = 1
      * ・(CASE WHEN 勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN 勤怠ｺﾝﾄﾛｰﾙ企業 ELSE 勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
-     * ○3か月以上先のデータは対象外
+     * ○「年月日 > 3か月後」のデータは対象外
      *
      * @param string $createDateTime   [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
      * @param string $threeMonthsLater 3か月後の日付
