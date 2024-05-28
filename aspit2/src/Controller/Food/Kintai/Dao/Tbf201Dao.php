@@ -1380,6 +1380,7 @@ SQL;
     public function updateWorkTableForDownloadPatternDetail(array $criteria)
     {
         $moveMotoStep = $criteria['moveMotoStep'];
+        $dataKubun = $criteria['hidKubun'];
         if ($moveMotoStep === '3') {
             //ステップ3からの遷移時に実施
             $criteria += [
@@ -1404,16 +1405,27 @@ SQL;
                 'fixedTermOutput'        => '0',
             ];
             //対象データ
-            if ($criteria['hidKubun'] === Tbf200Controller::DL_PATTERN_KINTAI) {
-                //DLパターン区分：勤怠実績
-                $criteria += [
-                    'employeeDataKubun' => '1',
-                ];
-            } else {
-                //DLパターン区分：従業員情報
-                $criteria += [
-                    'employeeDataKubun' => '2',
-                ];
+            switch ($dataKubun) {
+                case Tbf200Controller::DL_PATTERN_KINTAI: //DLパターン区分：勤怠実績
+                    $criteria += [
+                        'employeeDataKubun' => '1',
+                    ];
+                    break;
+                case Tbf200Controller::DL_PATTERN_PAID_HOLIDAY_MNG: // DLパターン区分：有休管理表情報
+                    $criteria += [
+                        'employeeDataKubun' => '3',
+                    ];
+                    break;
+                case Tbf200Controller::DL_PATTERN_PAID_HOLIDAY_HST: // DLパターン区分：有休履歴一覧情報
+                    $criteria += [
+                        'employeeDataKubun' => '4',
+                    ];
+                    break;
+                default://DLパターン区分：従業員情報
+                    $criteria += [
+                        'employeeDataKubun' => '2',
+                    ];
+                    break;
             }
             //出力時間
             if ($criteria['outputTimeList_H'] === '') {
@@ -1499,55 +1511,69 @@ SQL;
                 'existRecord_Tenpo'       => '0',
                 'existRecord_Busho'       => '0',
                 'existRecord_KanriKubun'  => '0',
+                'filterUnused'            => '0',
             ];
+            // DLパターン区分：有休管理表情報の場合、「有休取得状況」の値を追加
+            if ($dataKubun === Tbf200Controller::DL_PATTERN_PAID_HOLIDAY_MNG) {
+                $optionCriteria['filterUnused'] = $criteria['filterUnused'] ?? '0';
+            }
+            // DLパターン区分：有休履歴一覧情報の場合、画面「従業員コード」の値をセット
+            if ($dataKubun === Tbf200Controller::DL_PATTERN_PAID_HOLIDAY_HST) {
+                $optionCriteria['employeeCode_From'] = $criteria['employeeCode'];
+                $optionCriteria['employeeCode_To'] = $criteria['employeeCode'];
+            }
+
             $dao = new Tbf200Dao($this->info);
-            //[W_抽出条件_選択店舗]削除
-            $this->logger->debug('Tbf200Dao->deleteCriteriaTenpoWork：[W_抽出条件_選択店舗]削除');
-            $dao->deleteCriteriaTenpoWork($criteria['hidCreateDateTime']);
-            if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
-                if (!in_array('0', $criteria['tenpo'], true)) {
-                    foreach ($criteria['tenpo'] as $tenpo) {
-                        $kigyoCode = substr($tenpo, 0, 8);
-                        $tenpoCode = substr($tenpo, -4);
-                        //[W_抽出条件_選択店舗]登録
-                        $this->logger->debug('Tbf200Dao->insertCriteriaTenpoWork：[W_抽出条件_選択店舗]登録');
-                        $dao->insertCriteriaTenpoWork($kigyoCode, $tenpoCode, $criteria['hidCreateDateTime']);
+            //セレクトの情報を登録（※有休履歴一覧情報ではdisabledのため対象外）
+            if ($dataKubun != Tbf200Controller::DL_PATTERN_PAID_HOLIDAY_HST) {
+                //[W_抽出条件_選択店舗]削除
+                $this->logger->debug('Tbf200Dao->deleteCriteriaTenpoWork：[W_抽出条件_選択店舗]削除');
+                $dao->deleteCriteriaTenpoWork($criteria['hidCreateDateTime']);
+                if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+                    if (!in_array('0', $criteria['tenpo'], true)) {
+                        foreach ($criteria['tenpo'] as $tenpo) {
+                            $kigyoCode = substr($tenpo, 0, 8);
+                            $tenpoCode = substr($tenpo, -4);
+                            //[W_抽出条件_選択店舗]登録
+                            $this->logger->debug('Tbf200Dao->insertCriteriaTenpoWork：[W_抽出条件_選択店舗]登録');
+                            $dao->insertCriteriaTenpoWork($kigyoCode, $tenpoCode, $criteria['hidCreateDateTime']);
+                        }
+                        $optionCriteria['existRecord_Tenpo'] = '1';
                     }
-                    $optionCriteria['existRecord_Tenpo'] = '1';
                 }
-            }
-            if ($criteria['busho'] !== '') {
-                //[W_抽出条件_選択部署]削除
-                $this->logger->debug('Tbf200Dao->deleteCriteriaBushoWork：[W_抽出条件_選択部署]削除');
-                $dao->deleteCriteriaBushoWork($criteria['hidCreateDateTime']);
-                if (!in_array('0', $criteria['busho'], true)) {
-                    foreach ($criteria['busho'] as $busho) {
-                        $kigyoCode = substr($busho, 0, 8);
-                        $bushoCode = substr($busho, -4);
-                        //[W_抽出条件_選択部署]登録
-                        $this->logger->debug('Tbf200Dao->insertCriteriaBushoWork：[W_抽出条件_選択部署]登録');
-                        $dao->insertCriteriaBushoWork($kigyoCode, $bushoCode, $criteria['hidCreateDateTime']);
+                if ($criteria['busho'] !== '') {
+                    //[W_抽出条件_選択部署]削除
+                    $this->logger->debug('Tbf200Dao->deleteCriteriaBushoWork：[W_抽出条件_選択部署]削除');
+                    $dao->deleteCriteriaBushoWork($criteria['hidCreateDateTime']);
+                    if (!in_array('0', $criteria['busho'], true)) {
+                        foreach ($criteria['busho'] as $busho) {
+                            $kigyoCode = substr($busho, 0, 8);
+                            $bushoCode = substr($busho, -4);
+                            //[W_抽出条件_選択部署]登録
+                            $this->logger->debug('Tbf200Dao->insertCriteriaBushoWork：[W_抽出条件_選択部署]登録');
+                            $dao->insertCriteriaBushoWork($kigyoCode, $bushoCode, $criteria['hidCreateDateTime']);
+                        }
+                        $optionCriteria['existRecord_Busho'] = '1';
                     }
-                    $optionCriteria['existRecord_Busho'] = '1';
                 }
-            }
-            //[W_抽出条件_選択管理区分]削除
-            $this->logger->debug('Tbf200Dao->deleteCriteriaKanriKubunWork：[W_抽出条件_選択管理区分]削除');
-            $dao->deleteCriteriaKanriKubunWork($criteria['hidCreateDateTime']);
-            $kanriKubunList = [];
-            for ($i = 1; $i <= 3; $i++) {
-                if ($criteria['kanriKubun' . $i] !== '0') {
-                    $kanriKubunList[] = $criteria['kanriKubun' . $i];
+                //[W_抽出条件_選択管理区分]削除
+                $this->logger->debug('Tbf200Dao->deleteCriteriaKanriKubunWork：[W_抽出条件_選択管理区分]削除');
+                $dao->deleteCriteriaKanriKubunWork($criteria['hidCreateDateTime']);
+                $kanriKubunList = [];
+                for ($i = 1; $i <= 3; $i++) {
+                    if ($criteria['kanriKubun' . $i] !== '0') {
+                        $kanriKubunList[] = $criteria['kanriKubun' . $i];
+                    }
                 }
-            }
-            $kanriKubunList = array_unique($kanriKubunList);
-            foreach ($kanriKubunList as $kanriKubun) {
-                $kigyoCode = substr($kanriKubun, 0, 8);
-                $kanriKubunCode = substr($kanriKubun, -2);
-                //[W_抽出条件_選択管理区分]の登録
-                $this->logger->debug('Tbf200Dao->insertCriteriaKanriKubunWork：[W_抽出条件_選択管理区分]登録');
-                $dao->insertCriteriaKanriKubunWork($kigyoCode, $kanriKubunCode, $criteria['hidCreateDateTime']);
-                $optionCriteria['existRecord_KanriKubun'] = '1';
+                $kanriKubunList = array_unique($kanriKubunList);
+                foreach ($kanriKubunList as $kanriKubun) {
+                    $kigyoCode = substr($kanriKubun, 0, 8);
+                    $kanriKubunCode = substr($kanriKubun, -2);
+                    //[W_抽出条件_選択管理区分]の登録
+                    $this->logger->debug('Tbf200Dao->insertCriteriaKanriKubunWork：[W_抽出条件_選択管理区分]登録');
+                    $dao->insertCriteriaKanriKubunWork($kigyoCode, $kanriKubunCode, $criteria['hidCreateDateTime']);
+                    $optionCriteria['existRecord_KanriKubun'] = '1';
+                }
             }
             //[W_抽出条件]の削除
             $this->logger->debug('Tbf200Dao->deleteCriteriaWork：[W_抽出条件]削除');
