@@ -6628,7 +6628,7 @@ SQL;
         $sql .= '       )';
         $sql .= '   )';
         $sql .= ' LEFT JOIN VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)';
-        $sql .= ' ON VM_勤怠基本勤務区分設定2018.企業CD = (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.FC店舗設定 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.FCｵｰﾅｰ企業CD END)';
+        $sql .= ' ON VM_勤怠基本勤務区分設定2018.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = VM_勤怠基本勤務区分設定2018.店舗CD';
         $sql .= ' AND E_勤怠F.勤務区分 = VM_勤怠基本勤務区分設定2018.区分';
         $sql .= ' LEFT JOIN';
