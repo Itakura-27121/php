@@ -122,7 +122,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    as_loadCriteriaSetting(aspit.getFormData(patternSelectForm, null, null));
+                    const $resetFlag = $("#resetFlag");
+                    $resetFlag.val("1");
+                    as_loadCriteriaSetting(aspit.getFormData(patternSelectForm));
+                    $resetFlag.val("0");
                 }
                 break;
             case "backToStep1_top":
@@ -1299,7 +1302,7 @@ function asOnClickUpdatePatternSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateCriteriaSettingForm() {
-    const $dataKubun = $("hidKubun");
+    const dataKubun = $("hidKubun").val();
     //店舗セレクトチェック
     var $tenpo = $("#tenpo");
     if ($tenpo.length && !$tenpo.val()) {
@@ -1314,10 +1317,10 @@ function afValidateCriteriaSettingForm() {
         $busho.focus();
         return false;
     }
-    if ($dataKubun.val === "4") {
+    if (dataKubun === "4") {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
-        var $employeeKubunShain = $("#employeeKubun_Shain");
+        const $employeeKubunShain = $("#employeeKubun_Shain");
         if (!$employeeKubunShain.filter(":checked").val() && !$("#employeeKubun_Part").filter(":checked").val() && !$("#employeeKubun_Arbeit").filter(":checked").val()) {
             alert("従業員区分が未選択です");
             $employeeKubunShain.focus();
@@ -1333,7 +1336,7 @@ function afValidateCriteriaSettingForm() {
     if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
         return false;
     }
-    if ($dataKubun.val === "4") {
+    if (dataKubun === "4") {
         // 有休履歴一覧情報の場合
         if (!aspit.validateNumericCode1($("#employeeCode"), "従業員コード", 8)) {
             return false;
