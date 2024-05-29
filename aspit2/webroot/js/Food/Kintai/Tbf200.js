@@ -594,6 +594,10 @@ function asChangeDataKubun() {
     $empCodeText.addClass("display-none");
     asChangeEmployeeCodeMethod();
 
+    // 検索条件, 対象期間：初期化
+    $("input[name=targetRangeKubun]").val(["2"]);
+    $("input[name=targetDateRange]").val(["2"]);
+
     // 対象データ
     const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
     switch (dataKubun) {
