@@ -594,10 +594,6 @@ function asChangeDataKubun() {
     $empCodeText.addClass("display-none");
     asChangeEmployeeCodeMethod();
 
-    // 検索条件, 対象期間：初期化
-    $("input[name=targetRangeKubun]").val(["2"]);
-    $("input[name=targetDateRange]").val(["2"]);
-
     // 対象データ
     const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
     switch (dataKubun) {
@@ -692,11 +688,13 @@ function asChangeDataKubun() {
             // 検索条件
             $searchConditionArea.addClass("display-none");
             $searchConditionText.removeClass("display-none");
+            $("input[name=targetRangeKubun]").val(["2"]); // ラベルに合わせて固定
             //対象期間
             $targetDateRangeArea.addClass("display-none");
             $targetDateRangeText.removeClass("display-none");
             $img_targetDateFrom_calender.removeClass("display-none");
             $img_targetDateTo_calender.removeClass("display-none");
+            $("input[name=targetDateRange]").val(["2"]); // ラベルに合わせて固定
             asChangeTargetDateRange();
             // 店舗名
             $tenpoSearchIcon.prop("disabled", true);
