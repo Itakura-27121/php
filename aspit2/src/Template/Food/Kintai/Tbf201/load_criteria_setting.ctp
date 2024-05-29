@@ -148,7 +148,7 @@ use App\View\AspitFoodView;
                     従業員コード<?= $this->AspitFood->loupeIcon(); ?>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => h($criteria['employeeCode_From'])]); ?>
                     <label id="displayEmployeeName"></label>
                 </td>
             </tr>
