@@ -41,6 +41,8 @@ class Tbf201Controller extends BaseAspitKintaiController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
+    //region 定数
+
     //固定出力区分
     /** @var string 固定出力区分：DB値 */
     const FIXED_OUTPUT_KUBUN_DB = '0';
@@ -88,6 +90,7 @@ class Tbf201Controller extends BaseAspitKintaiController
     //ステップ４のファイル名の注釈
     //※警告回避の為、定数化
     const FILE_NAME_COMMENTS = '（9999は店舗コードになります）';
+
     //endregion
 
     /**
