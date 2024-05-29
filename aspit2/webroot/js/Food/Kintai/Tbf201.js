@@ -1317,7 +1317,7 @@ function afValidateCriteriaSettingForm() {
         $busho.focus();
         return false;
     }
-    if ($dataKubun === "4") {
+    if (dataKubun === "4") {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
         const $employeeKubunShain = $("#employeeKubun_Shain");
@@ -1336,7 +1336,7 @@ function afValidateCriteriaSettingForm() {
     if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
         return false;
     }
-    if ($dataKubun === "4") {
+    if (dataKubun === "4") {
         // 有休履歴一覧情報の場合
         if (!aspit.validateNumericCode1($("#employeeCode"), "従業員コード", 8)) {
             return false;
