@@ -688,13 +688,13 @@ function asChangeDataKubun() {
             // 検索条件
             $searchConditionArea.addClass("display-none");
             $searchConditionText.removeClass("display-none");
-            $("input[name=targetRangeKubun]").val(["2"]); // ラベルに合わせて固定
+            $("input[name=targetRangeKubun]").val(["2"]); // 「日付」固定
             //対象期間
             $targetDateRangeArea.addClass("display-none");
             $targetDateRangeText.removeClass("display-none");
             $img_targetDateFrom_calender.removeClass("display-none");
             $img_targetDateTo_calender.removeClass("display-none");
-            $("input[name=targetDateRange]").val(["2"]); // ラベルに合わせて固定
+            $("input[name=targetDateRange]").val(["2"]); // 「範囲指定」固定
             asChangeTargetDateRange();
             // 店舗名
             $tenpoSearchIcon.prop("disabled", true);
