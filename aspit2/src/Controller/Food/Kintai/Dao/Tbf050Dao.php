@@ -6708,6 +6708,10 @@ SQL;
     {
         $trafficCostAdditionKubun = '';
         for ($i = 0; $i < $meisaiData['hidMeisaiCount']; $i++) {
+            if ($meisaiData['hidInputControl_' . $i] || $meisaiData['hidIsAfter3Months_' . $i]) {
+                //入力制御される行である場合、または「年月日 > 3か月後」の場合、処理を行わない
+                continue;
+            }
             if (($meisaiData['shiftKbn'] === "0" && substr($meisaiData['workKubun_' . $i], 1, 1) === "2") || $meisaiData['shiftKbn'] === "1") {
                 //交通費加算区分など取得
                 foreach ($shiftData as $key => $row) {
