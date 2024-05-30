@@ -6549,6 +6549,7 @@ SQL;
      *
      * シフト勤怠データを取得する。
      * 未来日かつ種別 = 0:出勤のシフトは取得しない。
+     * 「年月日 > 3か月後」のシフトは取得しない。
      *
      * @param array $meisaiData 明細データ
      *                          [
@@ -6627,6 +6628,14 @@ SQL;
         $sql .= '         AND VM_勤怠基本勤務区分設定2018.種別 = 0'; //0:出勤
         $sql .= '       )';
         $sql .= '   )';
+        $sql .= ' AND NOT EXISTS (';
+        $sql .= '   SELECT *';
+        $sql .= '   FROM E_勤怠F AS TMP WITH (NOLOCK)';
+        $sql .= '   WHERE TMP.企業CD = E_勤怠F.企業CD';
+        $sql .= '     AND TMP.社員CD = E_勤怠F.社員CD';
+        $sql .= '     AND TMP.年月日 = E_勤怠F.年月日';
+        $sql .= '     AND TMP.年月日 > :threeMonthsLater';
+        $sql .= '   )';
         $sql .= ' LEFT JOIN VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)';
         $sql .= ' ON VM_勤怠基本勤務区分設定2018.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = VM_勤怠基本勤務区分設定2018.店舗CD';
@@ -6683,6 +6692,7 @@ SQL;
         }
         $stmt->bindIntValue('shiftKubun_1', $meisaiData['shiftKbn']);
         $stmt->bindStrValue('today', $meisaiData['today']);
+        $stmt->bindStrValue('threeMonthsLater', date_create($meisaiData['today'])->modify('+3 month')->format('Y/m/d'));
 
         return $stmt->selectArrayData();
     }
@@ -6698,6 +6708,10 @@ SQL;
     {
         $trafficCostAdditionKubun = '';
         for ($i = 0; $i < $meisaiData['hidMeisaiCount']; $i++) {
+            if ($meisaiData['hidInputControl_' . $i] || $meisaiData['hidIsAfter3Months_' . $i]) {
+                //入力制御される行である場合、または「年月日 > 3か月後」の場合、処理を行わない
+                continue;
+            }
             if (($meisaiData['shiftKbn'] === "0" && substr($meisaiData['workKubun_' . $i], 1, 1) === "2") || $meisaiData['shiftKbn'] === "1") {
                 //交通費加算区分など取得
                 foreach ($shiftData as $key => $row) {
