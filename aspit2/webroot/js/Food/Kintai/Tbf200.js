@@ -617,48 +617,36 @@ function asChangeDataKubun() {
         }
     }
 
+    const $hideForKubun5 = $("#criteriaTable tr.hide-for-kubun-5");
     const $showForKubun5 = $("#criteriaTable tr.show-for-kubun-5");
     if (dataKubun === "5") {
         // 有休履歴一覧情報の場合：従業員を単一指定（必須）として他を非表示にする
         // ・店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：非表示＆編集不可
-        $("#criteriaTable tr.hide-for-kubun-5").addClass("display-none");
-        $showForKubun5.find("input, select").prop("disabled", true);
-        // 有休取得状況：非表示、編集不可
-        $("#tr_filterUnused").addClass("display-none");
-        $("#filterUnused").prop("disabled", true);
+        $hideForKubun5.addClass("display-none");
+        $hideForKubun5.find("input, select").prop("disabled", true);
         // ・従業員コード（検索）：表示＆編集可
         $showForKubun5.removeClass("display-none");
         $showForKubun5.find("input, select").prop("disabled", false);
     } else {
         // 有休履歴一覧情報でない場合は、基本的に逆
         // ・店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：表示＆編集可
-        $("#criteriaTable tr.hide-for-kubun-5").removeClass("display-none");
-        $showForKubun5.find("input, select").prop("disabled", false);
+        $hideForKubun5.removeClass("display-none");
+        $hideForKubun5.find("input, select").prop("disabled", false);
         // ・従業員コード（検索）：非表示＆編集不可
         $showForKubun5.addClass("display-none");
         $showForKubun5.find("input, select").prop("disabled", true);
         // ・従業員コード(指定方法)変更時処理
         asChangeEmployeeCodeMethod();
     }
-
     // 有休取得状況の表示制御
     if (dataKubun === "4") {
         // 有休管理表情報の場合：表示、編集可
         $("#tr_filterUnused").removeClass("display-none");
         $("#filterUnused").prop("disabled", false);
     } else {
-        // 有休管理表情報の場合は逆：非表示、編集不可
+        // 有休管理表情報でない場合は逆：非表示、編集不可
         $("#tr_filterUnused").addClass("display-none");
         $("#filterUnused").prop("disabled", true);
-    }
-
-    // 有休履歴一覧情報の固有表示制御
-    if (dataKubun === "5") {
-        $("#criteriaTable tr.hide-for-kubun-5").addClass("display-none");
-        $showForKubun5.removeClass("display-none");
-    } else {
-        $("#criteriaTable tr.hide-for-kubun-5").removeClass("display-none");
-        $showForKubun5.addClass("display-none");
     }
 }
 
@@ -704,38 +692,41 @@ function asChangeTargetRangeKubun(targetRangeKubun) {
  * @param {string} targetDateRange 対象期間の選択値・省略時は画面から取得する
  */
 function asChangeTargetDateRange(targetDateRange) {
-    const xTargetDateRange = targetDateRange ? targetDateRange : $(searchForm.targetDateRange).filter(":checked").val();
-    var $targetDateTo_Y = $("#targetDateTo_Y");
-    var $targetDateTo_M = $("#targetDateTo_M");
-    var $targetDateTo_D = $("#targetDateTo_D");
-    var $img_targetDateTo_calender = $("#img_targetDateTo_calender");
-    var $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
-    var $targetYmTo_Y = $("#targetYmTo_Y");
-    var $targetYmTo_M = $("#targetYmTo_M");
+    // 対象データ＝２:従業員情報以外の場合、変更時処理
+    if ($(searchForm.dataKubun).filter(":checked").val() !== "2") {
+        const xTargetDateRange = targetDateRange ? targetDateRange : $(searchForm.targetDateRange).filter(":checked").val();
+        var $targetDateTo_Y = $("#targetDateTo_Y");
+        var $targetDateTo_M = $("#targetDateTo_M");
+        var $targetDateTo_D = $("#targetDateTo_D");
+        var $img_targetDateTo_calender = $("#img_targetDateTo_calender");
+        var $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
+        var $targetYmTo_Y = $("#targetYmTo_Y");
+        var $targetYmTo_M = $("#targetYmTo_M");
 
-    switch (xTargetDateRange) {
-        case "1":
-            //単日(月)指定
-            $targetDateTo_Y.prop("disabled", true);
-            $targetDateTo_M.prop("disabled", true);
-            $targetDateTo_D.prop("disabled", true);
-            $img_targetDateTo_calender.addClass("display-none");
-            $img_targetDateTo_calender_off.removeClass("display-none");
-            $targetYmTo_Y.prop("disabled", true);
-            $targetYmTo_M.prop("disabled", true);
-            dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間");
-            break;
-        case "2":
-            //範囲指定
-            $targetDateTo_Y.prop("disabled", false);
-            $targetDateTo_M.prop("disabled", false);
-            $targetDateTo_D.prop("disabled", false);
-            $img_targetDateTo_calender.removeClass("display-none");
-            $img_targetDateTo_calender_off.addClass("display-none");
-            $targetYmTo_Y.prop("disabled", false);
-            $targetYmTo_M.prop("disabled", false);
-            dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
-            break;
+        switch (xTargetDateRange) {
+            case "1":
+                //単日(月)指定
+                $targetDateTo_Y.prop("disabled", true);
+                $targetDateTo_M.prop("disabled", true);
+                $targetDateTo_D.prop("disabled", true);
+                $img_targetDateTo_calender.addClass("display-none");
+                $img_targetDateTo_calender_off.removeClass("display-none");
+                $targetYmTo_Y.prop("disabled", true);
+                $targetYmTo_M.prop("disabled", true);
+                dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間");
+                break;
+            case "2":
+                //範囲指定
+                $targetDateTo_Y.prop("disabled", false);
+                $targetDateTo_M.prop("disabled", false);
+                $targetDateTo_D.prop("disabled", false);
+                $img_targetDateTo_calender.removeClass("display-none");
+                $img_targetDateTo_calender_off.addClass("display-none");
+                $targetYmTo_Y.prop("disabled", false);
+                $targetYmTo_M.prop("disabled", false);
+                dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
+                break;
+        }
     }
 }
 
