@@ -73,6 +73,10 @@ use App\View\AspitFoodView;
         <?php else: ?>
             <input type="hidden" id="hidIsEdge" value="false">
         <?php endif; ?>
+        <?php
+        //入力制御される明細行、または未来日だが種別:出勤のデータが登録済みである明細行からの場合、編集不可
+        $editable = ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']);
+        ?>
         <table id="insertTable_1">
             <tr>
                 <td class="header-item-name base-color"><label>対象日</label></td>
@@ -97,7 +101,7 @@ use App\View\AspitFoodView;
                 </td>
                 <?php if ($kintaiDetail[0]['交通費区分'] === "1" || $kintaiDetail[0]['交通費区分'] === "2"): ?>
                     <td class="header-value-trafficCost">
-                        <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                        <?php if ($editable): ?>
                             <?= $this->AspitFood->text('trafficCost', 5, ['class' => 'numeric-6', 'val' => number_format($kintaiDetail[0]['自店交通費'], 0)]); ?>円
                             <input type="hidden" name="hidTrafficCost" id="hidTrafficCost"
                                    value="<?= h(str_replace(',', '', number_format($kintaiDetail[0]['自店交通費'], 0))) ?>"/>
@@ -186,7 +190,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->hidden('ouenCountName' . $i, ['val' => h($meisaiFormData['countName' . $i])]); ?>
                         </td>
                     <?php endfor; ?>
-                    <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                    <?php if ($editable): ?>
                         <td class="header-item-name base-color"><label>クリア</label></td>
                     <?php endif; ?>
                 </tr>
@@ -195,7 +199,7 @@ use App\View\AspitFoodView;
                 <?php $bushoCreatedList = []; ?>
                 <?php foreach ($kintaiDetail as $key => $row): ?>
                     <tr>
-                        <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                        <?php if ($editable): ?>
                             <td class="ouenSakiTenpo ouen-value-ouenSakiTenpo">
                                 <?= $this->AspitFood->select('ouenSakiTenpo_' . $key, $ouenSakiTenpoList, ['val' => $row['応援先店舗CD'], 'class' => 'width-full ouen-saki-tenpo']) ?>
                             </td>
@@ -301,7 +305,7 @@ use App\View\AspitFoodView;
                 <?php endforeach; ?>
                 </tbody>
             </table>
-            <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+            <?php if ($editable): ?>
                 <div class="flexbox-space-between">
                     <div>
                         <div id="actionRowInsert" class="reset-criteria-button text-button">
@@ -323,7 +327,7 @@ use App\View\AspitFoodView;
                         <td class="lateEarly-value-hour-minute">
                             <div>
                                 <?php $minute = sprintf('%02d', ceil(bcmul(substr(explode('.', $kintaiDetail[0]['遅刻早退時間'])[1], 0, 2), '0.6', 1))) ?>
-                                <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                                <?php if ($editable): ?>
                                     <?= $this->AspitFood->text('lateEarly_Hour', 2, ['class' => 'numeric-4', 'val' => floor($kintaiDetail[0]['遅刻早退時間'])]); ?> 時間
                                     <?= $this->AspitFood->text('lateEarly_Minute', 2, ['class' => 'numeric-4', 'val' => $minute]); ?> 分
                                 <?php else: ?>
@@ -334,7 +338,7 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                 </table>
-                <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                <?php if ($editable): ?>
                     <div id="actionLateEarlyRecalculation" class="request-action-button text-button">
                         遅刻早退再計算
                     </div>
@@ -362,7 +366,7 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->hidden('personnelExpensesName' . $i, ['val' => h($kintaiDetail[0]['調整人件費' . $i . '名称'])]); ?>
                             </td>
                             <td class="personnelExpenses adjust-value-personnelExpenses">
-                                <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                                <?php if ($editable): ?>
                                     <?php if ($this->isTablet()): ?>
                                         <div id="personnelExpenses<?= $i ?>"
                                              class="numeric-6 input-personnelExpenses number-text number11"><?= h(number_format($kintaiDetail[0]['調整金額' . $i], 0)) ?>
@@ -378,7 +382,7 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <td class="adjust-value-personnelExpensesPayment">
-                                <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+                                <?php if ($editable): ?>
                                     <?= $this->AspitFood->radio('personnelExpensesPayment' . $i, ['1' => '支払（＋）', '2' => '徴収（－）'], ['val' => $kintaiDetail[0]['支払徴収' . $i]]) ?>
                                 <?php else: ?>
                                     <?php if ($kintaiDetail[0]['支払徴収' . $i] === "1"): ?>
@@ -401,7 +405,7 @@ use App\View\AspitFoodView;
             </div>
         <?php endif; ?>
         <div class="flexbox-center line-space">
-            <?php if ($inputControl === "0" && !$meisaiFormData['hidSelectedIsFutureWorking']): ?>
+            <?php if ($editable): ?>
                 <div id="actionTemporarilySave" class="request-action-button text-button">
                     一時保存
                 </div>
