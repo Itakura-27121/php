@@ -498,223 +498,158 @@ function asShowCriticalErrorMessage(vCode) {
  *
  */
 function asChangeDataKubun() {
-    var $targetDateFrom_Y = $("#targetDateFrom_Y");
-    var $targetDateFrom_M = $("#targetDateFrom_M");
-    var $targetDateFrom_D = $("#targetDateFrom_D");
-    var $img_targetDateFrom_calender = $("#img_targetDateFrom_calender");
-    var $img_targetDateFrom_calender_off = $("#img_targetDateFrom_calender_off");
-    var $targetDateTo_Y = $("#targetDateTo_Y");
-    var $targetDateTo_M = $("#targetDateTo_M");
-    var $targetDateTo_D = $("#targetDateTo_D");
-    var $img_targetDateTo_calender = $("#img_targetDateTo_calender");
-    var $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
-    var $targetYmFrom_Y = $("#targetYmFrom_Y");
-    var $targetYmFrom_M = $("#targetYmFrom_M");
-    var $targetYmTo_Y = $("#targetYmTo_Y");
-    var $targetYmTo_M = $("#targetYmTo_M");
-    var $downloadPatternEmp = $("#downloadPatternEmp");
-    var $downloadPatternKin = $("#downloadPatternKin");
-    const $downloadPatternPaidHolidayMng = $("#downloadPatternPaidHolidayMng");
-    const $downloadPatternPaidHolidayHst = $("#downloadPatternPaidHolidayHst");
-    var $downloadFileNameLabel = $("#downloadFileNameLabel");
-    //検索条件
-    const $searchConditionArea = $("#displaySearchConditionArea");
-    const $searchConditionText = $("#displaySearchConditionText");
-    const $searchConditionNendo = $("#displaySearchConditionNendo");
-    //対象期間
-    const $displayNotNendo = $(".tr_notNendo");
-    const $displayNendo = $("#tr_Nendo");
-    const $targetDateRangeArea = $("#displayTargetDateRangeArea");
-    const $targetDateRangeText = $("#displayTargetDateRangeText");
-    // 店舗名
-    const $tenpoSearchIcon = $("idTenpoSearch");
-    const $tenpoName = $("#tenpo");
-    // 従業員区分
-    const $employeeKubun_Shain = $("#employeeKubun_Shain");
-    const $employeeKubun_Part = $("#employeeKubun_Part");
-    const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
-    //従業員CD
-    const $empNotSearch = $(".employeeNotSearch");
-    const $empSearch = $(".employeeSearchContainer");
-    const $employeeCodeTo = $("#employeeCode_To");
-    const $empCodeArea = $("#displayEmpCodeMethodArea");
-    const $empCodeText = $("#displayEmpCodeMethodText");
-    //氏名
-    const $empName = $("#employeeName");
-    // 有休取得状況
-    const $displayFilterUnused = $("#tr_filterUnused");
 
-    // 各種一括非教示制御
-    // ダウンロードパターン
-    $("#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst").addClass("display-none");
-    // 検索条件
-    $("#displaySearchConditionText, #displaySearchConditionNendo").addClass("display-none");
-    $(searchForm.targetRangeKubun).prop("disabled", true);
-    // 対象期間
-    $("#tr_Nendo, #displayTargetDateRangeText, #img_targetDateFrom_calender, #img_targetDateFrom_calender_off, #img_targetDateTo_calender, #img_targetDateTo_calender_off").addClass("display-none");
-    $(searchForm.targetDateRange).prop("disabled", true);
-    // 有休取得状況
-    $displayFilterUnused.addClass("display-none");
-
-    // 各種一括表示制御
-    // 検索条件
-    $searchConditionArea.removeClass("display-none");
-    // 対象期間
-    $(".tr_notNendo, #displayTargetDateRangeArea").removeClass("display-none");
-    $targetDateFrom_Y.prop("disabled", false);
-    $targetDateFrom_M.prop("disabled", false);
-    $targetDateFrom_D.prop("disabled", false);
-    $targetDateTo_Y.prop("disabled", false);
-    $targetDateTo_M.prop("disabled", false);
-    $targetDateTo_D.prop("disabled", false);
-    $targetYmFrom_Y.prop("disabled", false);
-    $targetYmFrom_M.prop("disabled", false);
-    $targetYmTo_Y.prop("disabled", false);
-    $targetYmTo_M.prop("disabled", false);
-    // 店舗名
-    $tenpoSearchIcon.prop("disabled", false);
-    $tenpoName.prop("disabled", false);
-    // 従業員区分
-    $employeeKubun_Shain.prop("disabled", false);
-    $employeeKubun_Part.prop("disabled", false);
-    $employeeKubun_Arbeit.prop("disabled", false);
-    // 退職者
-    $(searchForm.retireeDisplay).prop("disabled", false);
-    // 管理区分
-    $(searchForm.kanriKubun1).prop("disabled", false);
-    $(searchForm.kanriKubun2).prop("disabled", false);
-    $(searchForm.kanriKubun3).prop("disabled", false);
-    // 氏名
-    $empName.prop("disabled", false);
-    $(searchForm.employeeName_Method).prop("disabled", false);
-    // 従業員コード：初期化
-    $empNotSearch.removeClass("display-none");
-    $empSearch.addClass("display-none");
-    $empCodeArea.removeClass("display-none");
-    $empCodeText.addClass("display-none");
-    asChangeEmployeeCodeMethod();
-
-    // 対象データ
+    // 対象データの取得
     const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+
+    //ダウンロードパターンの表示制御
+    const $downloadPatternKin = $("#downloadPatternKin");
+    const $downloadFileNameLabel = $("#downloadFileNameLabel");
+    $("#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst").addClass("display-none");
+
     switch (dataKubun) {
         case "1": // 勤怠実績
             $downloadPatternKin.removeClass("display-none");
-            $downloadFileNameLabel.html(jQuery("#downloadPatternKin").children(":selected").text());
-            // 検索条件
-            $(searchForm.targetRangeKubun).prop("disabled", false);
-            // 対象期間
-            $(searchForm.targetDateRange).prop("disabled", false);
-            $img_targetDateFrom_calender.removeClass("display-none");
-            $img_targetDateTo_calender.removeClass("display-none");
-            asChangeTargetDateRange();
-            // 店舗名 一括制御済み
-            // 従業員区分 一括制御済み
-            // 退職者 一括制御済み
-            // 管理区分 一括制御済み
-            // 従業員コード 初期化済み
-            // 氏名 一括制御済み
-            // 有休取得状況 一括制御済み
+            $downloadFileNameLabel.text($downloadPatternKin.children(":selected").text());
             break;
-
-        case "2": //従業員情報
-            $downloadPatternEmp.removeClass("display-none");
-            $downloadFileNameLabel.html("従業員情報");
-            //検索条件 一括制御済み
-            //対象期間
-            $targetDateFrom_Y.prop("disabled", true);
-            $targetDateFrom_M.prop("disabled", true);
-            $targetDateFrom_D.prop("disabled", true);
-            $img_targetDateFrom_calender_off.removeClass("display-none");
-            $targetDateTo_Y.prop("disabled", true);
-            $targetDateTo_M.prop("disabled", true);
-            $targetDateTo_D.prop("disabled", true);
-            $img_targetDateTo_calender_off.removeClass("display-none");
-            $targetYmFrom_Y.prop("disabled", true);
-            $targetYmFrom_M.prop("disabled", true);
-            $targetYmTo_Y.prop("disabled", true);
-            $targetYmTo_M.prop("disabled", true);
-            asChangeTargetDateRange();
-            // 店舗名 一括制御済み
-            // 従業員区分 一括制御済み
-            // 退職者 一括制御済み
-            // 管理区分 一括制御済み
-            // 従業員コード 初期化済み
-            // 氏名 一括制御済み
-            // 有休取得状況 一括制御済み
+        case "2": // 従業員情報
+        case "3": // 従業員履歴
+            $("#downloadPatternEmp").removeClass("display-none");
+            $downloadFileNameLabel.text("従業員情報");
             break;
-
-        case "3": //従業員履歴
-            $downloadPatternEmp.removeClass("display-none");
-            $downloadFileNameLabel.html("従業員情報");
-            // 検索条件
-            $(searchForm.targetRangeKubun).prop("disabled", false);
-            // 対象期間
-            $(searchForm.targetDateRange).prop("disabled", false);
-            $img_targetDateFrom_calender.removeClass("display-none");
-            $img_targetDateTo_calender.removeClass("display-none");
-            asChangeTargetDateRange();
-            // 店舗名 一括制御済み
-            // 従業員区分 一括制御済み
-            // 退職者 一括制御済み
-            // 管理区分 一括制御済み
-            // 従業員コード 初期化済み
-            // 氏名 一括制御済み
-            // 有休取得状況 一括制御済み
-            break;
-
         case "4": //有休管理表情報
-            $downloadPatternPaidHolidayMng.removeClass("display-none");
-            $downloadFileNameLabel.html("有休管理表情報");
-            // 検索条件
-            $searchConditionArea.addClass("display-none");
-            $searchConditionNendo.removeClass("display-none");
-            // 対象期間
-            $displayNotNendo.addClass("display-none");
-            $displayNendo.removeClass("display-none");
-            asChangeTargetDateRange();
-            // 店舗名 一括制御済み
-            // 従業員区分 一括制御済み
-            // 退職者 一括制御済み
-            // 管理区分 一括制御済み
-            // 従業員コード 初期化済み
-            // 氏名 一括制御済み
-            // 有休取得状況
-            $displayFilterUnused.removeClass("display-none");
+            $("#downloadPatternPaidHolidayMng").removeClass("display-none");
+            $downloadFileNameLabel.text("有休管理表情報");
             break;
+        case "5": //有休履歴一覧情報
+            $("#downloadPatternPaidHolidayHst").removeClass("display-none");
+            $downloadFileNameLabel.text("有休履歴一覧情報");
+            break;
+    }
+    //ダウンロードパターンの変更時処理を呼び、DLファイル名・表示対象データ・部署名・勤怠実績なし・DL対象の表示制御を行う
+    asChangeDownloadPattern();
 
+    // 検索条件,対象期間の表示制御
+    // ■　検索条件
+    const $targetRangeKubunRadioArea = $("#targetRangeKubun_radioArea");
+    const $rdoTargetRangeKubun = $("#targetRangeKubun_radioArea input[name=targetRangeKubun]");
+    const $targetRangeKubunLabelDate = $("#targetRangeKubun_labelDate");
+    //　■　対象期間
+    const $targetDateRangeRadioArea = $("#targetDateRange_radioArea");
+    const $rdoTargetDateRange = $("#targetDateRange_radioArea input[name=targetDateRange]");
+    const $targetDateRangeLabelRange = $("#targetDateRange_labelRange");
+    const $selectTargetDataRange = $("#criteriaTable .tr_notNendo input, #criteriaTable .tr_notNendo select");
+    const $imgTargetDateCalender = $("#img_targetDateFrom_calender, #img_targetDateTo_calender");
+    const $imgTargetDateCalenderOff = $("#img_targetDateFrom_calender_off, #img_targetDateTo_calender_off");
+
+    if (dataKubun === "4") {
+        // 有休管理表情報の場合：年度固定（通常の月度・日付などを非表示）
+        // ・検索条件：年度以外を非表示・ラジオボタンを編集不可
+        $("#targetRangeKubun_radioArea, #targetRangeKubun_labelDate").addClass("display-none");
+        $rdoTargetRangeKubun.prop("disabled", true);
+        // ・対象期間：年度以外を非表示・セレクトボックスなどを編集不可
+        $("#criteriaTable .tr_notNendo").addClass("display-none");
+        $selectTargetDataRange.prop("disabled", true);
+        // ・検索条件：年度を表示
+        $("#targetRangeKubun_labelNendo").removeClass("display-none");
+        // ・対象期間：年度を表示・セレクトボックスを編集可にする
+        $("#tr_Nendo").removeClass("display-none");
+        $("#nendo").prop("disabled", false);
+    } else {
+        // 年度を非表示にし、編集不可にする
+        // ・検索条件：年度を非表示
+        $("#targetRangeKubun_labelNendo").addClass("display-none");
+        // ・対象期間：年度を非表示・セレクトボックスを編集不可にする
+        $("#tr_Nendo").addClass("display-none");
+        $("#nendo").prop("disabled", true);
+        // ・検索条件：どれを表示するか、後続処理で判断
+        // ・対象期間：ひとまず、年度以外を表示・編集可否は後続処理で判断
+        $("#criteriaTable .tr_notNendo").removeClass("display-none");
+
+        switch (dataKubun) {
+            case "2":
+                // 従業員情報の場合：検索条件＆対象期間は編集不可。対象期間の表示はラジオボタンを表示
+                // ・検索条件：日付ラベルを非表示、ラジオボタンを表示、ラジオボタンを編集不可
+                $targetRangeKubunLabelDate.addClass("display-none");
+                $targetRangeKubunRadioArea.removeClass("display-none");
+                $rdoTargetRangeKubun.prop("disabled", true);
+                // ・対象期間：ラジオボタン、セレクトボックスを編集不可にする
+                $selectTargetDataRange.prop("disabled", true);
+                $imgTargetDateCalender.addClass("display-none");
+                $imgTargetDateCalenderOff.removeClass("display-none");
+                break;
+            case "5":
+                // 有休履歴一覧情報の場合：日付固定・範囲指定固定
+                // ・検索条件：ラジオボタンを非表示、ラジオボタンを日付固定、日付ラベルを表示
+                $targetRangeKubunRadioArea.addClass("display-none");
+                $rdoTargetRangeKubun.val(["2"]).prop("disabled", true);
+                $targetRangeKubunLabelDate.removeClass("display-none");
+                // ・対象期間：ラジオボタンを非表示、ラジオボタンを範囲指定固定、範囲指定ラベルを表示
+                $targetDateRangeRadioArea.addClass("display-none");
+                $rdoTargetDateRange.val(["2"]).prop("disabled", true);
+                $targetDateRangeLabelRange.removeClass("display-none");
+                // ・セレクトボックス対象期間：編集可
+                $selectTargetDataRange.prop("disabled", false);
+                $imgTargetDateCalender.removeClass("display-none");
+                $imgTargetDateCalenderOff.addClass("display-none");
+                // 検索条件変更時処理
+                asChangeTargetRangeKubun("2");
+                // 対象期間変更時処理
+                asChangeTargetDateRange("2");
+                break;
+            default:
+                // その他（勤怠実績／従業員履歴）の場合：ラジオボタンを表示
+                // ・検索条件：日付ラベルを非表示、ラジオボタンを表示、ラジオボタンを編集可
+                $targetRangeKubunLabelDate.addClass("display-none");
+                $targetRangeKubunRadioArea.removeClass("display-none");
+                $rdoTargetRangeKubun.prop("disabled", false);
+                // ・対象期間：範囲指定ラベルを非表示、ラジオボタンを表示、セレクトボックス・ラジオボタンを編集可
+                $targetDateRangeLabelRange.addClass("display-none");
+                $targetDateRangeRadioArea.removeClass("display-none");
+                // ・セレクトボックス対象期間：編集可
+                $selectTargetDataRange.prop("disabled", false);
+                $imgTargetDateCalender.removeClass("display-none");
+                $imgTargetDateCalenderOff.addClass("display-none");
+                // 検索条件変更時処理
+                asChangeTargetRangeKubun();
+                // 対象期間変更時処理
+                asChangeTargetDateRange();
+                break;
+        }
+    }
+
+    // 各種初期化
+    // ・店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集可
+    const $hideForKubun5 = $("#criteriaTable tr.hide-for-kubun-5 input, #criteriaTable tr.hide-for-kubun-5 select");
+    $hideForKubun5.prop("disabled", false);
+    // ・有休取得状況：非教示、チェックボックス編集不可
+    const $displayFilterUnused = $("#tr_filterUnused");
+    const $chkFilterUnused = $("#filterUnused");
+    $displayFilterUnused.addClass("display-none");
+    $chkFilterUnused.prop("disabled", true);
+    // 従業員コード：初期化
+    // ・従業員コード（レイヤなし）：表示
+    $("#criteriaTable .employeeNotSearch, #displayEmpCodeMethodArea").removeClass("display-none");
+    // ・従業員コード（レイヤあり）：非表示
+    $("#criteriaTable .employeeSearchContainer, #displayEmpCodeMethodText").addClass("display-none");
+    // 従業員コード(指定方法)変更時処理
+    asChangeEmployeeCodeMethod();
+
+    // 対象データにより制御
+    switch (dataKubun) {
+        case "4": //有休管理表情報
+            // 店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集可（制御済み）
+            // 有休取得状況：表示、編集可
+            $displayFilterUnused.removeClass("display-none");
+            $chkFilterUnused.prop("disabled", false);
+            break;
         case "5"://有休履歴一覧情報
-            $downloadPatternPaidHolidayHst.removeClass("display-none");
-            $downloadFileNameLabel.html("有休履歴一覧情報");
-            // 検索条件
-            $searchConditionArea.addClass("display-none");
-            $searchConditionText.removeClass("display-none");
-            $("input[name=targetRangeKubun]").val(["2"]); // 「日付」固定
-            //対象期間
-            $targetDateRangeArea.addClass("display-none");
-            $targetDateRangeText.removeClass("display-none");
-            $img_targetDateFrom_calender.removeClass("display-none");
-            $img_targetDateTo_calender.removeClass("display-none");
-            $("input[name=targetDateRange]").val(["2"]); // 「範囲指定」固定
-            asChangeTargetDateRange();
-            // 店舗名
-            $tenpoSearchIcon.prop("disabled", true);
-            $tenpoName.prop("disabled", true);
-            // 従業員区分
-            $employeeKubun_Shain.prop("disabled", true);
-            $employeeKubun_Part.prop("disabled", true);
-            $employeeKubun_Arbeit.prop("disabled", true);
-            // 退職者
-            $(searchForm.retireeDisplay).prop("disabled", true);
-            // 管理区分
-            $(searchForm.kanriKubun1).prop("disabled", true);
-            $(searchForm.kanriKubun2).prop("disabled", true);
-            $(searchForm.kanriKubun3).prop("disabled", true);
-            //従業員コード
-            $employeeCodeTo.prop("disabled", true);
-            // 氏名
-            $empName.prop("disabled", true);
-            $(searchForm.employeeName_Method).prop("disabled", true);
-            // 有休取得状況 一括制御済み
+            // 店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集不可
+            // 有休取得状況 制御済み
+            break;
+        default:// 勤怠実績、従業員情報、従業員履歴
+            // 店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集可（制御済み）
+            // 有休取得状況：非表示、編集不可（制御済み）
             break;
     }
     //有休履歴一覧情報の固有表示制御
@@ -725,15 +660,15 @@ function asChangeDataKubun() {
         $("#criteriaTable tr.hide-for-kubun-5").removeClass("display-none");
         $("#criteriaTable tr.show-for-kubun-5").addClass("display-none");
     }
-    // ダウンロードパターン変更時処理
-    asChangeDownloadPattern();
 }
 
 /**
  * 検索条件の変更時処理。
  *
+ * @param {string} targetRangeKubun 検索条件の選択値・省略時は画面から取得する
  */
-function asChangeTargetRangeKubun() {
+function asChangeTargetRangeKubun(targetRangeKubun) {
+    const xTargetRangeKubun = targetRangeKubun ? targetRangeKubun : $(searchForm.targetRangeKubun).filter(":checked").val();
     var $targetDateFromArea = $("#targetDateFromArea");
     var $targetDateToArea = $("#targetDateToArea");
     var $targetYmFromArea = $("#targetYmFromArea");
@@ -742,7 +677,7 @@ function asChangeTargetRangeKubun() {
     var $parent = $(targetDateSingle).parent();
     var parentHtml = $parent.html();
     var tempTargetDateRange = $(searchForm.targetDateRange).filter(":checked").val();
-    switch ($(searchForm.targetRangeKubun).filter(":checked").val()) {
+    switch (xTargetRangeKubun) {
         case "1":
             //月度
             $targetDateFromArea.addClass("display-none");
@@ -766,8 +701,10 @@ function asChangeTargetRangeKubun() {
 /**
  * 対象期間の変更時処理。
  *
+ * @param {string} targetDateRange 対象期間の選択値・省略時は画面から取得する
  */
-function asChangeTargetDateRange() {
+function asChangeTargetDateRange(targetDateRange) {
+    const xTargetDateRange = targetDateRange ? targetDateRange : $(searchForm.targetDateRange).filter(":checked").val();
     var $targetDateTo_Y = $("#targetDateTo_Y");
     var $targetDateTo_M = $("#targetDateTo_M");
     var $targetDateTo_D = $("#targetDateTo_D");
@@ -776,7 +713,7 @@ function asChangeTargetDateRange() {
     var $targetYmTo_Y = $("#targetYmTo_Y");
     var $targetYmTo_M = $("#targetYmTo_M");
 
-    switch ($(searchForm.targetDateRange).filter(":checked").val()) {
+    switch (xTargetDateRange) {
         case "1":
             //単日(月)指定
             $targetDateTo_Y.prop("disabled", true);
