@@ -719,7 +719,8 @@ function asChangeTargetDateRange(targetDateRange) {
             break;
         case "2"://範囲指定
             $targetDateTo_Y.prop("disabled", false);
-            $targetDateTo_M.prop("disabled", false);$targetDateTo_D.prop("disabled", false);
+            $targetDateTo_M.prop("disabled", false);
+            $targetDateTo_D.prop("disabled", false);
             $img_targetDateTo_calender.removeClass("display-none");
             $img_targetDateTo_calender_off.addClass("display-none");
             $targetYmTo_Y.prop("disabled", false);
