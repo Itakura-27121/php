@@ -618,93 +618,38 @@ function asChangeDataKubun() {
         }
     }
 
-    // 店舗名
-    const $tenpoSearchIcon = $("idTenpoSearch");
-    const $tenpoName = $("#tenpo");
-    // 従業員区分
-    const $employeeKubun_Shain = $("#employeeKubun_Shain");
-    const $employeeKubun_Part = $("#employeeKubun_Part");
-    const $employeeKubun_Arbeit = $("#employeeKubun_Arbeit");
-    //従業員CD
-    const $empNotSearch = $(".employeeNotSearch");
-    const $empSearch = $(".employeeSearchContainer");
-    const $employeeCodeTo = $("#employeeCode_To");
-    const $empCodeArea = $("#displayEmpCodeMethodArea");
-    const $empCodeText = $("#displayEmpCodeMethodText");
-    //氏名
-    const $empName = $("#employeeName");
-    // 有休取得状況
+    // 各種初期化
+    // ・店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集可
+    const $hideForKubun5 = $("#criteriaTable tr.hide-for-kubun-5 input, #criteriaTable tr.hide-for-kubun-5 select");
+    $hideForKubun5.prop("disabled", false);
+    // ・有休取得状況：非教示、チェックボックス編集不可
     const $displayFilterUnused = $("#tr_filterUnused");
-
-    // 各種一括非教示制御
-    // 有休取得状況
+    const $chkFilterUnused = $("#filterUnused");
     $displayFilterUnused.addClass("display-none");
-
-    // 各種一括表示制御
-    // 店舗名
-    $tenpoSearchIcon.prop("disabled", false);
-    $tenpoName.prop("disabled", false);
-    // 従業員区分
-    $employeeKubun_Shain.prop("disabled", false);
-    $employeeKubun_Part.prop("disabled", false);
-    $employeeKubun_Arbeit.prop("disabled", false);
-    // 退職者
-    $(searchForm.retireeDisplay).prop("disabled", false);
-    // 管理区分
-    $(searchForm.kanriKubun1).prop("disabled", false);
-    $(searchForm.kanriKubun2).prop("disabled", false);
-    $(searchForm.kanriKubun3).prop("disabled", false);
-    // 氏名
-    $empName.prop("disabled", false);
-    $(searchForm.employeeName_Method).prop("disabled", false);
+    $chkFilterUnused.prop("disabled", true);
     // 従業員コード：初期化
-    $empNotSearch.removeClass("display-none");
-    $empSearch.addClass("display-none");
-    $empCodeArea.removeClass("display-none");
-    $empCodeText.addClass("display-none");
+    // ・従業員コード（レイヤなし）：表示
+    $("#criteriaTable .employeeNotSearch, #displayEmpCodeMethodArea").removeClass("display-none");
+    // ・従業員コード（レイヤあり）：非表示
+    $("#criteriaTable .employeeSearchContainer, #displayEmpCodeMethodText").addClass("display-none");
+    // 従業員コード(指定方法)変更時処理
     asChangeEmployeeCodeMethod();
 
-    // 対象データ
+    // 対象データにより制御
     switch (dataKubun) {
         case "4": //有休管理表情報
-            // 店舗名 一括制御済み
-            // 従業員区分 一括制御済み
-            // 退職者 一括制御済み
-            // 管理区分 一括制御済み
-            // 従業員コード 初期化済み
-            // 氏名 一括制御済み
-            // 有休取得状況
+            // 店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集可（制御済み）
+            // 有休取得状況：表示、編集可
             $displayFilterUnused.removeClass("display-none");
+            $chkFilterUnused.prop("disabled", false);
             break;
         case "5"://有休履歴一覧情報
-            // 店舗名
-            $tenpoSearchIcon.prop("disabled", true);
-            $tenpoName.prop("disabled", true);
-            // 従業員区分
-            $employeeKubun_Shain.prop("disabled", true);
-            $employeeKubun_Part.prop("disabled", true);
-            $employeeKubun_Arbeit.prop("disabled", true);
-            // 退職者
-            $(searchForm.retireeDisplay).prop("disabled", true);
-            // 管理区分
-            $(searchForm.kanriKubun1).prop("disabled", true);
-            $(searchForm.kanriKubun2).prop("disabled", true);
-            $(searchForm.kanriKubun3).prop("disabled", true);
-            //従業員コード
-            $employeeCodeTo.prop("disabled", true);
-            // 氏名
-            $empName.prop("disabled", true);
-            $(searchForm.employeeName_Method).prop("disabled", true);
-            // 有休取得状況 一括制御済み
+            // 店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集不可
+            // 有休取得状況 制御済み
             break;
         default:// 勤怠実績、従業員情報、従業員履歴
-            // 店舗名 一括制御済み
-            // 従業員区分 一括制御済み
-            // 退職者 一括制御済み
-            // 管理区分 一括制御済み
-            // 従業員コード 初期化済み
-            // 氏名 一括制御済み
-            // 有休取得状況 一括制御済み
+            // 店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：編集可（制御済み）
+            // 有休取得状況：非表示、編集不可（制御済み）
             break;
     }
     //有休履歴一覧情報の固有表示制御
