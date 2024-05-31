@@ -693,40 +693,40 @@ function asChangeTargetRangeKubun(targetRangeKubun) {
  */
 function asChangeTargetDateRange(targetDateRange) {
     // 対象データ＝２:従業員情報以外の場合、変更時処理
-    if ($(searchForm.dataKubun).filter(":checked").val() !== "2") {
-        const xTargetDateRange = targetDateRange ? targetDateRange : $(searchForm.targetDateRange).filter(":checked").val();
-        var $targetDateTo_Y = $("#targetDateTo_Y");
-        var $targetDateTo_M = $("#targetDateTo_M");
-        var $targetDateTo_D = $("#targetDateTo_D");
-        var $img_targetDateTo_calender = $("#img_targetDateTo_calender");
-        var $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
-        var $targetYmTo_Y = $("#targetYmTo_Y");
-        var $targetYmTo_M = $("#targetYmTo_M");
+    if ($(searchForm.dataKubun).filter(":checked").val() === "2") {
+        //対象データ＝２:従業員情報の場合は何もしない
+        return;
+    }
+    const xTargetDateRange = targetDateRange ? targetDateRange : $(searchForm.targetDateRange).filter(":checked").val();
+    var $targetDateTo_Y = $("#targetDateTo_Y");
+    var $targetDateTo_M = $("#targetDateTo_M");
+    var $targetDateTo_D = $("#targetDateTo_D");
+    var $img_targetDateTo_calender = $("#img_targetDateTo_calender");
+    var $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
+    var $targetYmTo_Y = $("#targetYmTo_Y");
+    var $targetYmTo_M = $("#targetYmTo_M");
 
-        switch (xTargetDateRange) {
-            case "1":
-                //単日(月)指定
-                $targetDateTo_Y.prop("disabled", true);
-                $targetDateTo_M.prop("disabled", true);
-                $targetDateTo_D.prop("disabled", true);
-                $img_targetDateTo_calender.addClass("display-none");
-                $img_targetDateTo_calender_off.removeClass("display-none");
-                $targetYmTo_Y.prop("disabled", true);
-                $targetYmTo_M.prop("disabled", true);
-                dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間");
-                break;
-            case "2":
-                //範囲指定
-                $targetDateTo_Y.prop("disabled", false);
-                $targetDateTo_M.prop("disabled", false);
-                $targetDateTo_D.prop("disabled", false);
-                $img_targetDateTo_calender.removeClass("display-none");
-                $img_targetDateTo_calender_off.addClass("display-none");
-                $targetYmTo_Y.prop("disabled", false);
-                $targetYmTo_M.prop("disabled", false);
-                dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
-                break;
-        }
+    switch (xTargetDateRange) {
+        case "1":
+            //単日(月)指定
+            $targetDateTo_Y.prop("disabled", true);
+            $targetDateTo_M.prop("disabled", true);
+            $targetDateTo_D.prop("disabled", true);
+            $img_targetDateTo_calender.addClass("display-none");
+            $img_targetDateTo_calender_off.removeClass("display-none");
+            $targetYmTo_Y.prop("disabled", true);
+            $targetYmTo_M.prop("disabled", true);
+            dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間");
+            break;
+        case "2"://範囲指定
+            $targetDateTo_Y.prop("disabled", false);
+            $targetDateTo_M.prop("disabled", false);$targetDateTo_D.prop("disabled", false);
+            $img_targetDateTo_calender.removeClass("display-none");
+            $img_targetDateTo_calender_off.addClass("display-none");
+            $targetYmTo_Y.prop("disabled", false);
+            $targetYmTo_M.prop("disabled", false);
+            dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
+            break;
     }
 }
 
