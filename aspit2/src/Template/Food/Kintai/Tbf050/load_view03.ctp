@@ -13,12 +13,12 @@ use App\View\AspitFoodView;
  * @var string        $inputControl
  * @var mixed[]       $ouenSakiTenpoList
  * @var mixed[]       $meisaiFormData
- * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
- * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
- * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
- * @version  20.5.12  No.112 テストデータ作成自動化 by 松尾
- * @version  22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
- * @version  24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ * @version  Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
+ * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
+ * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 ?>
 <div id="view03LayerContainer">
