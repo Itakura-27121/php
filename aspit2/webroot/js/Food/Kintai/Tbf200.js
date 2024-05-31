@@ -692,7 +692,6 @@ function asChangeTargetRangeKubun(targetRangeKubun) {
  * @param {string} targetDateRange 対象期間の選択値・省略時は画面から取得する
  */
 function asChangeTargetDateRange(targetDateRange) {
-    // 対象データ＝２:従業員情報以外の場合、変更時処理
     if ($(searchForm.dataKubun).filter(":checked").val() === "2") {
         //対象データ＝２:従業員情報の場合は何もしない
         return;
