@@ -523,6 +523,7 @@ function afOnloadOnce() { // jshint ignore:line
         $("#hidSelectedEmployeeCode").val($(this).find("#hidEmployeeCodeForDetail").val());
         $("#hidSelectedTargetDate").val($(this).find("#hidTargetDateForDetail").val());
         $("#hidSelectedInputControl").val($(this).find("#hidInputControlForDetail").val());
+        $("#hidSelectedIsFutureWorking").val($(this).find("#hidIsFutureWorkingForDetail").val());
         $("#hidSelectedIndex").val(this.id);
         asOnClickCheckKintaiDetail(this.id);
 
@@ -1236,7 +1237,7 @@ function afValidateMeisaiForm(vKbn) {
 
     for (let xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
         const xIsTodayOrPast = $("#hidIsTodayOrPast_" + xIdx).val();
-        if ($("#hidInputControl_" + xIdx).val() === "0" && $("#hidIsAfter3Months_" + xIdx).val() === "0") {
+        if ($("#hidInputControl_" + xIdx).val() === "0" && $("#hidIsAfter3Months_" + xIdx).val() === "0" && $("#hidIsFutureWorking_" + xIdx).val() === "0") {
             const $workKubun = $("#workKubun_" + xIdx);
             const $workStartTime = $("#workStartTime_" + xIdx);
             const $workEndTime = $("#workEndTime_" + xIdx);
