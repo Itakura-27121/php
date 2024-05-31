@@ -314,7 +314,6 @@ use App\View\AspitFoodView;
                     <span id="displayEmpCodeMethodArea">
                         <?= $this->AspitFood->radio('employeeCode_Method', CodeMethod::getLimitedList(), ['val' => '1']) ?>
                     </span>
-                    <span id="displayEmpCodeMethodText">値指定</span>
                 </td>
             </tr>
             <tr class="show-for-kubun-5">
