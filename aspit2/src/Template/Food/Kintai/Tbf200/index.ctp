@@ -170,11 +170,11 @@ use App\View\AspitFoodView;
                     <label>検索条件</label>
                 </td>
                 <td colspan="3">
-                    <span id="displaySearchConditionArea">
+                    <span id="targetRangeKubun_radioArea">
                         <?= $this->AspitFood->radio('targetRangeKubun', ['1' => '月度', '2' => '日付']) ?>
                     </span>
-                    <span id="displaySearchConditionText">日付</span>
-                    <span id="displaySearchConditionNendo">年度</span>
+                    <span id="targetRangeKubun_labelDate">日付</span>
+                    <span id="targetRangeKubun_labelNendo">年度</span>
                 </td>
             </tr>
             <tr class="tr_notNendo">
@@ -182,10 +182,10 @@ use App\View\AspitFoodView;
                     <label>対象期間</label>
                 </td>
                 <td colspan="3">
-                    <span id="displayTargetDateRangeArea">
+                    <span id="targetDateRange_radioArea">
                         <?= $this->AspitFood->radio('targetDateRange', ['1' => '単日指定', '2' => '範囲指定'], ['val' => '2']) ?>
                     </span>
-                    <span id="displayTargetDateRangeText">範囲指定</span>
+                    <span id="targetDateRange_labelRange">範囲指定</span>
                 </td>
             </tr>
             <tr class="tr_notNendo">
