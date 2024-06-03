@@ -15,6 +15,11 @@
     width: calc(100% - 5px);
 }
 
+#commandShowLayerDlUlHistory {
+    width: 116px;
+    min-width: 116px;
+}
+
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     width: 100px;

@@ -93,7 +93,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //アップロード（コマンドリスト）
                 asOnClick_loadUploadLayer();
                 break;
-            case "commandLoadHistoryLayer":
+            case "commandShowLayerDlUlHistory":
                 //履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
@@ -331,7 +331,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerInsert,#commandGotoTmfg21,#commandKickExeDownload,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerInsert,#commandGotoTmfg21,#commandKickExeDownload,#commandLoadUploadLayer,#commandShowLayerDlUlHistory,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。

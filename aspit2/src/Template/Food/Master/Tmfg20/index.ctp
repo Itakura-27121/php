@@ -33,8 +33,8 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerInsert" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandGotoTmfg21" class="text-button command-button display-none">画面遷移</li>
+<li id="commandLoadLayerInsert" class="text-button command-button display-none">複写登録</li>
+<li id="commandGotoTmfg21" class="text-button command-button display-none">端数設定</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
 <li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
 <li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandLoadUploadLayer" class="text-button command-button display-none">アップ<br>ロード</li>
-<li id="commandLoadHistoryLayer" class="text-button command-button display-none">履歴<br>レイヤ</li>
+<li id="commandShowLayerDlUlHistory" class="text-button command-button display-none">ダウンロード/<br>アップロード<br>履歴</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
