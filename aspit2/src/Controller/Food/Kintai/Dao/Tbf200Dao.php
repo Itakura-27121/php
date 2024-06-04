@@ -641,10 +641,16 @@ SQL;
                 $optionCriteria['existRecord_KanriKubun'] = '1';
             }
         }
-        //対象データ：有休管理表情報の場合、画面「年度」「有休取得状況」の値を追加
+        //対象データ：有休管理表情報の場合、画面「年度」「有休取得状況」の値を追加、各種対象期間に固定値を追加
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $optionCriteria['nendo'] = $criteria['nendo'];
             $optionCriteria['filterUnused'] = $criteria['filterUnused'] ?? '0';
+            $optionCriteria['targetDate_From'] = '9999/99/99';
+            $optionCriteria['targetDate_To'] = '9999/99/99';
+            $optionCriteria['targetDateShain_From'] = '9999/99/99';
+            $optionCriteria['targetDateShain_To'] = '9999/99/99';
+            $optionCriteria['targetDatePA_From'] = '9999/99/99';
+            $optionCriteria['targetDatePA_To'] = '9999/99/99';
         }
         //対象データ：有休履歴一覧情報の場合、画面「従業員コード」の値をセット
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
