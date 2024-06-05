@@ -360,7 +360,13 @@ class Tbf200Controller extends BaseAspitKintaiController
         if ($searchFormData['downloadFileName'] === '') {
             $searchFormData['downloadFileName'] = $searchFormData['downloadFileNameLabel'];
         }
-        if ($searchFormData['targetRangeKubun'] === self::SEARCH_CONDITION_GETSUDO) {
+        if ($searchFormData['dataKubun'] == self::TARGET_DATA_PAID_HOLIDAY_HST) {
+            // 有休履歴一覧情報の場合、右記固定...検索条件：日付、対象期間：範囲指定
+            $searchFormData['targetRangeKubun'] = self::SEARCH_CONDITION_DATE;
+            $searchFormData['targetDateRange'] = self::TARGET_PERIOD_RANGE;
+        }
+        switch ($searchFormData['targetRangeKubun']) {
+            case self::SEARCH_CONDITION_GETSUDO:
             //検索条件：月度
             if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
                 $searchFormData['targetDate_From'] = $searchFormData['targetYmFrom'];
@@ -369,7 +375,8 @@ class Tbf200Controller extends BaseAspitKintaiController
                 $searchFormData['targetDate_From'] = $searchFormData['targetYmFrom'];
                 $searchFormData['targetDate_To'] = $searchFormData['targetYmTo'];
             }
-        } else {
+            break;
+        case self::SEARCH_CONDITION_DATE:
             //検索条件：日付
             if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
                 $searchFormData['targetDate_From'] = $searchFormData['targetDateFrom'];
@@ -378,6 +385,10 @@ class Tbf200Controller extends BaseAspitKintaiController
                 $searchFormData['targetDate_From'] = $searchFormData['targetDateFrom'];
                 $searchFormData['targetDate_To'] = $searchFormData['targetDateTo'];
             }
+            break;
+        default:
+            //検索条件：年度 または 対象データ=2:従業員情報（disabledのためnull）の場合、空文字登録
+            break;
         }
         //検索条件：従業員コード
         if ($searchFormData['dataKubun'] === '5') {
@@ -429,13 +440,14 @@ class Tbf200Controller extends BaseAspitKintaiController
 
             $kintaiPattern = ltrim(substr($searchFormData['downloadPatternKin'], 4, 2), '0');
             //対象期間の算出
-            if ($searchFormData['dataKubun'] === self::TARGET_DATA_EMPLOYEE_INFO) {
-                //対象データが「従業員情報」の場合
-                $createDateTime = date_create_immutable($searchFormData['createDateTime'])->format(DateTimeUtility::DATE);
-                $searchFormData['targetDateShain_From'] = $createDateTime;
-                $searchFormData['targetDateShain_To'] = $createDateTime;
-                $searchFormData['targetDatePA_From'] = $createDateTime;
-                $searchFormData['targetDatePA_To'] = $createDateTime;
+            //対象データが「従業員情報」「有休管理情報」でない場合
+            //...対象データが「従業員情報」の場合、年月日条件は無し
+            //...対象データが「有休管理表情報」の場合、年度でワークに登録済みなので、年月日条件は無し
+            if ($searchFormData['dataKubun'] === self::TARGET_DATA_EMPLOYEE_INFO || $searchFormData['dataKubun'] === self::TARGET_DATA_PAID_HOLIDAY_MNG) {
+                $searchFormData['targetDateShain_From'] = '';
+                $searchFormData['targetDateShain_To'] = '';
+                $searchFormData['targetDatePA_From'] = '';
+                $searchFormData['targetDatePA_To'] = '';
             } else {
                 if ($searchFormData['targetRangeKubun'] === self::SEARCH_CONDITION_GETSUDO) {
                     //検索条件が「月度」の場合
