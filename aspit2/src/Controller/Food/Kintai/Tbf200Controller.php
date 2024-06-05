@@ -440,15 +440,15 @@ class Tbf200Controller extends BaseAspitKintaiController
 
             $kintaiPattern = ltrim(substr($searchFormData['downloadPatternKin'], 4, 2), '0');
             //対象期間の算出
-            //対象データが「従業員情報」「有休管理情報」でない場合
-            //...対象データが「従業員情報」の場合、年月日条件は無し
-            //...対象データが「有休管理表情報」の場合、年度でワークに登録済みなので、年月日条件は無し
             if ($searchFormData['dataKubun'] === self::TARGET_DATA_EMPLOYEE_INFO || $searchFormData['dataKubun'] === self::TARGET_DATA_PAID_HOLIDAY_MNG) {
+                //対象データが「従業員情報」の場合、年月日条件は無し
+                //対象データが「有休管理表情報」の場合、年度でワークに登録済みなので、年月日条件は無し
                 $searchFormData['targetDateShain_From'] = '';
                 $searchFormData['targetDateShain_To'] = '';
                 $searchFormData['targetDatePA_From'] = '';
                 $searchFormData['targetDatePA_To'] = '';
             } else {
+                //対象データが「従業員情報」「有休管理情報」でない場合
                 if ($searchFormData['targetRangeKubun'] === self::SEARCH_CONDITION_GETSUDO) {
                     //検索条件が「月度」の場合
                     switch ($kintaiPattern) {
