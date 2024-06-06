@@ -455,7 +455,7 @@ SQL;
                 if ($idx == 0) {
                     $employeeKubunCriteria .= $employeeKubun[0];
                 } else {
-                    $employeeKubunCriteria .= ' ,'.$employeeKubun[$idx];
+                    $employeeKubunCriteria .= ' ,' . $employeeKubun[$idx];
                 }
             }
             $employeeKubunCriteria .= ')';
@@ -483,29 +483,32 @@ SQL;
         // 管理区分
         //--------------------
         if ($criteria['kanriKubun1'] | $criteria['kanriKubun2'] | $criteria['kanriKubun3']) {
-            if ($criteria['kanriKubun1']){
-                $kanriKubunCode = substr($criteria['kanriKubun1'],8,2);
-                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode1 AND ([M_社員].[管理区分] = :kanriKubun1 OR [M_社員].[管理区分2] = :kanriKubun2 OR [M_社員].[管理区分3] = :kanriKubun3)';
-                $parameterInfoList->addIntValue('kigyoCode1', substr($criteria['kanriKubun1'],0,8));
-                $parameterInfoList->addIntValue('kanriKubun1', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun2', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun3', $kanriKubunCode);
+            if ($criteria['kanriKubun1']) {
+                $kigyoCode = substr($criteria['kanriKubun1'], 0, 8);
+                $kanriKubunCode = substr($criteria['kanriKubun1'], 8, 2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode1 AND ([M_社員].[管理区分] = :kanriKubun11 OR [M_社員].[管理区分2] = :kanriKubun12 OR [M_社員].[管理区分3] = :kanriKubun13)';
+                $parameterInfoList->addIntValue('kigyoCode1', $kigyoCode);
+                $parameterInfoList->addIntValue('kanriKubun11', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun12', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun13', $kanriKubunCode);
             }
-            if ($criteria['kanriKubun2']){
-                $kanriKubunCode = substr($criteria['kanriKubun2'],8,2);
-                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode2 AND ([M_社員].[管理区分] = :kanriKubun4 OR [M_社員].[管理区分2] = :kanriKubun5 OR [M_社員].[管理区分3] = :kanriKubun6)';
-                $parameterInfoList->addIntValue('kigyoCode2', substr($criteria['kanriKubun2'],0,8));
-                $parameterInfoList->addIntValue('kanriKubun4', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun5', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun6', $kanriKubunCode);
+            if ($criteria['kanriKubun2']) {
+                $kigyoCode = substr($criteria['kanriKubun2'], 0, 8);
+                $kanriKubunCode = substr($criteria['kanriKubun2'], 8, 2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode2 AND ([M_社員].[管理区分] = :kanriKubun21 OR [M_社員].[管理区分2] = :kanriKubun22 OR [M_社員].[管理区分3] = :kanriKubun23)';
+                $parameterInfoList->addIntValue('kigyoCode2', substr($criteria['kanriKubun2'], 0, 8));
+                $parameterInfoList->addIntValue('kanriKubun21', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun22', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun23', $kanriKubunCode);
             }
-            if ($criteria['kanriKubun3']){
-                $kanriKubunCode = substr($criteria['kanriKubun3'],8,2);
-                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode3 AND ([M_社員].[管理区分] = :kanriKubun7 OR [M_社員].[管理区分2] = :kanriKubun8 OR [M_社員].[管理区分3] = :kanriKubun9)';
-                $parameterInfoList->addIntValue('kigyoCode3', substr($criteria['kanriKubun3'],0,8));
-                $parameterInfoList->addIntValue('kanriKubun7', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun8', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun9', $kanriKubunCode);
+            if ($criteria['kanriKubun3']) {
+                $kigyoCode = substr($criteria['kanriKubun3'], 0, 8);
+                $kanriKubunCode = substr($criteria['kanriKubun3'], 8, 2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode3 AND ([M_社員].[管理区分] = :kanriKubun31 OR [M_社員].[管理区分2] = :kanriKubun32 OR [M_社員].[管理区分3] = :kanriKubun33)';
+                $parameterInfoList->addIntValue('kigyoCode3', substr($criteria['kanriKubun3'], 0, 8));
+                $parameterInfoList->addIntValue('kanriKubun31', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun32', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun33', $kanriKubunCode);
             }
         }
 
@@ -1021,7 +1024,7 @@ SQL;
             $searchCondValue = '指定無し';
         } elseif ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             // 対象データが「有休管理表情報」の場合
-            $searchCondValue = $criteria['nendo'].'年度';
+            $searchCondValue = $criteria['nendo'] . '年度';
         } else {
             if ($criteria['targetRangeKubun'] === Tbf200Controller::SEARCH_CONDITION_GETSUDO) {
                 //月度の場合
