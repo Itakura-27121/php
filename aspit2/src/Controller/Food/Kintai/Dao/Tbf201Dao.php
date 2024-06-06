@@ -250,6 +250,10 @@ SQL;
                 $sql .= ' AND sys.columns.name <> \'遅刻時間_SP3\'';
                 $sql .= ' AND sys.columns.name <> \'早退時間_SP3\'';
                 break;
+            case 'VB_勤怠データDL_有休管理表情報':
+            case 'VB_勤怠データDL_有休履歴一覧情報':
+                $sql .= ' AND sys.columns.name <> \'行番号\'';
+                break;
         }
         $sql .= ' ORDER BY ソート用, column_id';
 
