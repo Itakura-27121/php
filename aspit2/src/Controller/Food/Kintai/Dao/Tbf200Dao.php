@@ -466,8 +466,22 @@ SQL;
         // 従業員
         //--------------------
         if ($this->notEmpty($criteria['employeeCode_From'])) {
-            $conditionList[] = '[M_社員].[表示用社員CD] = :employeeCode';
-            $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode_From']);
+            if ($criteria['employeeCode_Method'] === Tbf200Controller::EMPLOYEE_CODE_VALUE) {
+                // 従業員コード（区分）＝１：値指定
+                $conditionList[] = '[M_社員].[表示用社員CD] = :employeeCode';
+                $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode_From']);
+            } else {
+                // 従業員コード（区分）＝４：範囲指定
+                if ($this->notEmpty($criteria['employeeCode_To'])) {
+                    $conditionList[] = '[M_社員].[表示用社員CD] BETWEEN :employeeCodeFrom AND :employeeCodeTo';
+                    $parameterInfoList->addIntValue('employeeCodeFrom', $criteria['employeeCode_From']);
+                    $parameterInfoList->addIntValue('employeeCodeTo', $criteria['employeeCode_To']);
+                } else {
+                    // 従業員コードToが空欄の場合、【条件】From以降の従業員CD
+                    $conditionList[] = '[M_社員].[表示用社員CD] >= :employeeCodeFrom';
+                    $parameterInfoList->addIntValue('employeeCodeFrom', $criteria['employeeCode_From']);
+                }
+            }
         } else {
             //従業員指定が無い場合、指定年度に所属している可能性が無い従業員を除外する（※.NET側でさらに絞り込みあり）
             //例）年度＝2023ならば、2022/01/02～2024/12/30に所属している従業員を抽出
