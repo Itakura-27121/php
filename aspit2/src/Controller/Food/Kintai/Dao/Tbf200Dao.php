@@ -609,9 +609,8 @@ SQL;
             'filterUnused'            => '0',
         ];
         $dataKubun = $criteria['dataKubun'];
-        //セレクトの情報を登録（※有休管理表情報の場合対処済みのため、有休履歴ではdisabledのため対象外）
-        if ($dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG
-            && $dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+        //セレクトの情報を登録（※有休履歴ではdisabledのため対象外）
+        if ($dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
             //[W_抽出条件_選択店舗]事前削除
             $this->logger->debug('Tbf200Dao->deleteCriteriaTenpoWork：[W_抽出条件_選択店舗]事前削除');
             $this->deleteCriteriaTenpoWork($criteria['createDateTime']);
