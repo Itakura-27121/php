@@ -92,6 +92,7 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  *   承認時は仕入先側の申請した設定値が入力側となるため、項目によっては値の左右入替が必要
  *   一度でも1次承認された食材は [TMP_M_業者企業食材_1次承認] のデータが入力側となることにも注意
  *   （上記処理は基本的にはDaoにて食材データの取得時、SQLの置換によって実装しています）
+ * 　業者企業食材の大分類と中分類データもupdateGyoshaKigyoShokuzai_2ndで更新する。
  *
  * @category Controller
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
@@ -100,6 +101,7 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version  Rev 21.8.19  No.273 【保守対応】,が入っている食材がエラーにならない（help-6575） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
