@@ -22,9 +22,10 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var mixed[]       $searchFormData
- * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
- * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
+ * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 ?>
 
@@ -37,7 +38,8 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（右側）-->
 <?php if (!$isTenpo): ?>
     <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
-    <li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
+    <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
+    <li id="commandShowLayerDlUlHistory" class="text-button command-button">ダウンロード/<br>アップロード<br>履歴</li>
 <?php endif; ?>
 <li id="commandApprove" class="text-button command-button command-important display-none">承認</li>
 <?php if (!$isTenpo): ?>
@@ -224,14 +226,14 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <?php if ((h($searchFormData['勤怠シフトアプリ使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
-            <tr>
-                <td class="criteria-cell-label" nowrap>
-                    <label>アプリパスワード</label>
-                </td>
-                <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('appPassword', ['0' => '未設定のみ', '1' => '設定済のみ', '2' => '全員']); ?>
-                </td>
-            </tr>
+                <tr>
+                    <td class="criteria-cell-label" nowrap>
+                        <label>アプリパスワード</label>
+                    </td>
+                    <td class="cell-criteria-field" colspan="3">
+                        <?= $this->AspitFood->radio('appPassword', ['0' => '未設定のみ', '1' => '設定済のみ', '2' => '全員']); ?>
+                    </td>
+                </tr>
             <?php endif; ?>
         </table>
     </div>

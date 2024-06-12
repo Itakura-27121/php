@@ -11,6 +11,7 @@ use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
@@ -41,11 +42,12 @@ use Exception;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
+ * @version  Rev 24.6.10   V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 class Tmf610Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.10.26';
+    const REVISION = '24.6.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** プログラムID */
@@ -63,6 +65,12 @@ class Tmf610Controller extends BaseAspitMasterController
     private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
+
+    /** ダウンロード履歴表示　直近3日 */
+    const DOWNLOAD_HISTORY_LIMIT = 3;
+
+    /** アップロード履歴表示　直近3日 */
+    const UPLOAD_HISTORY_LIMIT = 3;
 
     /** @var array 社員マスタ項目リスト。 */
     private $employeeMasterItemList = [
@@ -377,6 +385,7 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_DELETE', 'tmf610', 'delete');
         $this->addJsUrlParameter('URL_INSERT_DOWNLOAD', 'tmf610', 'insertDownload');
         $this->addJsUrlParameter('URL_UPDATE_CHECK_DOWNLOAD', 'tmf610', 'updateCheckDownload');
+        $this->addJsUrlParameter('URL_LOAD_LAYER_DL_UL_HISTORY', 'tmf610', 'loadLayerDlUlHistory');
         $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
         $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
         $this->addJsStringParameter('ALL_TENPO_ALL', Tmf610Dao::ALL_TENPO_ALL);
@@ -870,6 +879,65 @@ class Tmf610Controller extends BaseAspitMasterController
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         }
+    }
+
+    /**
+     * DL/UL履歴レイヤーHTML読み込み処理
+     *
+     * URL:/ASPIT_BASE/food/master/tmf610/loadLayerDlUlHistory で呼ばれる。
+     */
+    public function loadLayerDlUlHistory()
+    {
+        $this->logger->operation('DL/UL履歴レイヤーHTML読み込み処理');
+        $this->logger->debug('Tmf610Controller->loadLayerDlUlHistory：DL/UL履歴レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        $openTimestamp = date_create_immutable('now')->getTimestamp();
+        $existsProcessing = false;
+        try {
+
+            //・変数初期化処理
+            $dao = new Tmf610Dao($this);
+
+            //[L_ダウンロードログF]のレコード取得
+            $this->logger->debug('Tmf610Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
+            if ($downloadLogList) {
+                //[L_ダウンロード検索条件F]のレコード取得
+                $this->logger->debug('Tmf610Controller->loadLayerDownloadHistory：[L_ダウンロード検索条件F]のレコード取得');
+                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
+            }
+
+            //[L_アップロードログF]のレコード取得
+            $uploadLogList = $dao->selectUploadHistory(self::UPLOAD_HISTORY_LIMIT);
+
+            //現在日時-1時間のタイムスタンプ
+            $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
+
+            foreach ($downloadLogList as $downloadLog) {
+                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+                    $existsProcessing = true;
+                    break;
+                }
+            }
+            if (!$existsProcessing) {
+                foreach ($uploadLogList as $uploadLog) {
+                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
+                        $existsProcessing = true;
+                        break;
+                    }
+                }
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf610Controller->loadLayerDlUlHistory：レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp'));
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド

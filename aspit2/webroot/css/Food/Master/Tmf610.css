@@ -2,8 +2,9 @@
 /************************************************************************
  *  ファイル名  : Tmf610.css
  *  機能概要    : 「従業員マスタ」画面用レイアウト調整用スタイルシート
- *  備考        : 
+ *  備考        :
  *  更新履歴    : Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ *             : Rev 24.6.10   V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  ************************************************************************/
 
 /***********************************************************************
@@ -117,3 +118,126 @@ table.detail-table tbody tr td.group-header {
     text-align: left;
     background-color: lightsalmon;
 }
+
+/*DL/UL履歴コマンドボタン*/
+#commandShowLayerDlUlHistory {
+    width: 116px;
+    min-width: 116px;
+}
+
+/*region loadLayerDlUlHistory用 */
+#layerContainer_loadLayerDlUlHistory {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadLayerDlUlHistory {
+    margin-top: 8px;
+}
+
+#tabArea_loadLayerDlUlHistory {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_download, #criteriaTabContent_upload {
+    min-height: 50px;
+}
+
+.table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* ダウンロードテーブル */
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+1) > td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+3) > td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadLayerDlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerDlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerDlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerDlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerDlHistory td.td-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* アップロードテーブル */
+#detailTable_loadLayerUlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerUlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerUlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerUlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerUlHistory td.td-target-count,
+#detailTable_loadLayerUlHistory td.td-processed-count,
+#detailTable_loadLayerUlHistory td.td-error-count,
+#detailTable_loadLayerUlHistory td.td-target-detail {
+    width: 75px;
+}
+
+/* ステータスカラー */
+#detailTable_loadLayerDlHistory td.status-processing, #detailTable_loadLayerUlHistory td.status-processing {
+    color: blue;
+}
+
+#detailTable_loadLayerDlHistory td.status-processing-error, #detailTable_loadLayerUlHistory td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/

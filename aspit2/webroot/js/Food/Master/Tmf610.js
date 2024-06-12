@@ -14,6 +14,7 @@
 /*global URL_UPDATE_CHECK_DOWNLOAD: false */
 /*global ALL_TENPO_ALL: false */
 /*global ALL_TENPO_SHAIN: false */
+/*global URL_LOAD_LAYER_DL_UL_HISTORY: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -54,6 +55,7 @@
  * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 
 //DateObj
@@ -71,6 +73,8 @@ var dfd_kanriKubun2;
 var dfd_kanriKubun3;
 //TMF611の画面
 var windowTMF611;
+// レイヤを開いた時刻
+let openTimestamp;
 
 //----- 共通定義の上書き
 /**
@@ -169,6 +173,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "meisaiUnder_last":
                 //ページネーション処理（明細部）
                 asStartMeisaiPagination(this, "last");
+                break;
+            case "commandShowLayerDlUlHistory":
+                //ダウンロード/アップロード履歴（コマンドリスト）
+                asOnClick_loadLayerDlUlHistory();
                 break;
         }
         window.setTimeout(function () {
@@ -667,6 +675,7 @@ function asSearchMeisai(vData) {
     $("#commandDelete").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
+    console.log(URL_LOAD_VIEW02);
     aspit.load({
         selector: "#resultContainer"
         , name: "asSearchMeisai"
@@ -691,7 +700,6 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
             //明細Div・コマンドボタンを表示
             $("#resultContainer").show();
             $("#commandDelete").removeClass("display-none");
-            $("#commandDownload").removeClass("display-none");
             if ($(".approve-flag").length) {
                 $("#commandApprove").removeClass("display-none");
             } else {
@@ -1080,7 +1088,7 @@ function asUpdateDownload(vData) {
             } else if (json.exeStatusFlag === "retry") {
                 //バッチ起動チェックエラー（1秒後リトライ）
                 var objRetryCount = $("#retryCount");
-                var numRetryCount = parseInt(objRetryCount.val(),10) + 1;
+                var numRetryCount = parseInt(objRetryCount.val(), 10) + 1;
                 objRetryCount.val(numRetryCount);
                 if (objRetryCount.val() >= 3) {
                     asShowMainMessage(json.resultMessage);
@@ -1126,4 +1134,139 @@ function asDownloadFile(vFileName, vFilePath) {
     $(downloadFileForm.fileName).prop("value", vFileName);
     $(downloadFileForm.filePath).prop("value", vFilePath);
     downloadFileForm.submit();
+}
+
+/**
+ * ダウンロード/アップロード履歴ボタン押下時処理。
+ *
+ */
+function asOnClick_loadLayerDlUlHistory() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //レイヤ表示
+    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "download", false);
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string} open         初期表示タブ
+ * @param {bool}   isProcessing 処理中フラグ
+ */
+function as_loadLayerDlUlHistory(vData, open, isProcessing) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerDlUlHistory"
+        , url: URL_LOAD_LAYER_DL_UL_HISTORY
+        , data: vData
+        , success: function () {
+            const resultCode = $("#resultCode_loadLayerDlUlHistory").val() - 0;
+            initializeDlUlHistoryLayer(resultCode, open, isProcessing);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * DL/UL履歴レイヤーの初期化処理。
+ *
+ * @param {numeric} resultCode   結果コード
+ * @param {string}  open         初期表示タブ
+ * @param {bool}    isProcessing 処理中フラグ
+ */
+function initializeDlUlHistoryLayer(resultCode, open, isProcessing) {
+    const xLayerLevel = 1;
+    switch (resultCode) {
+        case CODE_SUCCESSFUL:
+        case CODE_PROCESSING:
+            //グローバル変数に格納
+            openTimestamp = $("#openTimestamp_loadLayerDlUlHistory").val();
+            const xExistsProcessing = $("#existsProcessing_loadLayerDlUlHistory").val();
+
+            //レイヤを初期化して表示
+            const $progressMessage = $("#progressMessage_loadLayerDlUlHistory");
+            if (isProcessing) {
+                $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
+                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから「ダウンロード/アップロード履歴」画面から状況をご確認ください。"));
+                $progressMessage.removeClass("display-none");
+            } else {
+                $progressMessage.empty().addClass("display-none");
+            }
+            aspit.openLayer(xLayerLevel);
+            //初期表示タブを指定
+            asOnClickTab(open);
+
+            // 処理中データが存在するとき再表示
+            if (xExistsProcessing) {
+                setTimeout(function () {
+                    // 出力履歴レイヤを表示し続けているとき
+                    if ($("#layerLevel1Container").css("display") === "block" && openTimestamp === $("#openTimestamp_loadLayerDlUlHistory").val()) {
+                        const open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                        const progress = !$("#progressMessage_loadLayerDlUlHistory").hasClass("display-none");
+                        as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, progress);
+                    }
+                }, 60000);
+            }
+            break;
+        default:
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+    }
+}
+
+/**
+ * タブ切替処理。
+ *
+ * @param {object} obj 押下されたタブのオブジェクト
+ */
+$(document).on("click", ".criteria-tab-item-off", function () {
+    let open = "";
+    switch (this.id) {
+        case "criteriaTab_download":
+            open = "download";
+            break;
+        case "criteriaTab_upload":
+            open = "upload";
+            break;
+    }
+    asOnClickTab(open);
+});
+
+function asOnClickTab(open) {
+    let $criteriaTab_download = $("#criteriaTab_download");
+    let $criteriaTab_upload = $("#criteriaTab_upload");
+    let $criteriaTabContent_download = $("#criteriaTabContent_download");
+    let $criteriaTabContent_upload = $("#criteriaTabContent_upload");
+    switch (open) {
+        case "download":
+            //ダウンロード
+            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_download.removeClass("display-none");
+            $criteriaTabContent_upload.addClass("display-none");
+            break;
+        case "upload":
+            //アップロード
+            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_upload.removeClass("display-none");
+            $criteriaTabContent_download.addClass("display-none");
+            break;
+    }
 }

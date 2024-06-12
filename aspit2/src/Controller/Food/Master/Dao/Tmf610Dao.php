@@ -10,11 +10,13 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\NameMethod;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
@@ -33,6 +35,7 @@ use App\Controller\Food\Master\Tmf610Controller;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
+ * @version  Rev 24.6.10   V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 class Tmf610Dao extends BaseKintaiDao
 {
@@ -1681,4 +1684,82 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;
     }
+    //region 履歴レイヤ用
+
+    /**
+     * [L_ダウンロードログF] の取得処理
+     *
+     * @param string $fcmode
+     * @param int    $keepDays
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadLog(string $fcmode, int $keepDays): array
+    {
+        $dao = new LDownloadLogDao($this->info);
+        return $dao->selectListOfDownloadLog($fcmode, $this->programId, $keepDays);
+    }
+
+    /**
+     * [L_ダウンロード検索条件F] の取得処理（ダウンロード実行履歴の検索条件の取得）
+     *
+     * @param string $fcmode
+     * @param int    $keepDays
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadCriteria(string $fcmode, int $keepDays): array
+    {
+        $dao = new LDownloadLogDao($this->info);
+        return $dao->selectListOfDownloadCriteria($fcmode, $this->programId, $keepDays);
+    }
+
+    /**
+     * アップロード履歴の取得
+     *
+     * @param int $keepDays
+     * @return array 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUploadHistory(int $keepDays): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[実行日時]
+,[実行ユーザID]
+,[ファイル名]
+,[処理ｽﾃｰﾀｽ]
+,[対象件数]
+,[処理件数]
+,[エラー件数]
+,[処理対象ファイルパス]
+,[バックアップファイルパス]
+,[エラーファイルパス]
+ FROM aspit.dbo.L_アップロードログF AS ログ WITH(NOLOCK)
+ WHERE ログ.[作業ユーザ企業CD] = :kigyoCode
+ AND ログ.[作業ユーザ店舗CD] = :tenpoCode
+ AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ ORDER BY ログ.[実行日時] DESC
+SQL;
+        $aspitSession = $this->getAspitSession();
+        $sql = str_replace('100', strval(intval(Tmf610Controller::UPLOAD_HISTORY_LIMIT)), $sql);
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴を参照可能
+            $sql = str_replace('AND ログ.[ログオン利用者区分] = :logonUserType', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('keepDays', $keepDays);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        //複数項目取得
+        return $stmt->selectArrayData();
+
+    }
+    //endregion
 }
