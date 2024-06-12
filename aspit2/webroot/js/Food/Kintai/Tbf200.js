@@ -1600,6 +1600,12 @@ function asSetCriteria() {
     } else {
         $("#dlTarget_NotExistDakoku").prop("checked", false);
     }
+    // 有休取得状況
+    if (dlPatternDataList[dataKubun][patternCode]["filterUnused"] === "1") {
+        $("#filterUnused").prop("checked", true);
+    } else {
+        $("#filterUnused").prop("checked", false);
+    }
     asChangeDownloadPattern();
     asChangeDataKubun();
     asChangeTargetRangeKubun();
