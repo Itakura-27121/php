@@ -382,7 +382,7 @@ class Tbf320Controller extends BaseAspitKintaiController
                 case Tbf320Dao::SHAIN_KUBUN_SHAIN:
                     //従業員区分：社員
                     $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('-2 month')->format('Y/m');
-                    $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('-2 month')->format('Y/m');
+                    $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('3 month')->format('Y/m');
                     $shimeDay = $meisaiFormData['shimeDay'];
                     $getsudoFlag = $meisaiFormData['getsudoFlag'];
                     break;
