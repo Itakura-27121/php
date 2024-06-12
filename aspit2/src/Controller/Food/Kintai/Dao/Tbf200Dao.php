@@ -1549,6 +1549,7 @@ SELECT
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_Error'), '0') AS dlTarget_Error
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_Modify'), '0') AS dlTarget_Modify
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_NotExistDakoku'), '0') AS dlTarget_NotExistDakoku
+,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.filterUnused'), '0') AS filterUnused
 FROM [M_勤怠データ_DLパターン] WITH(NOLOCK)
 LEFT JOIN [M_抽出条件] WITH(NOLOCK)
 ON [M_抽出条件].[パターンCD] = [M_勤怠データ_DLパターン].[パターンCD]
