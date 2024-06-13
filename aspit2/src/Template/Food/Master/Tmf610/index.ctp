@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var bool          $paidHolidayFlg
  * ・コントローラーで設定したView変数
  * @var mixed[]       $searchFormData
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
@@ -37,6 +38,9 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <?php if (!$isTenpo): ?>
+    <li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
+    <li id="commandLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>履歴</li>
+
     <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
     <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
     <li id="commandShowLayerDlUlHistory" class="text-button command-button">ダウンロード/<br>アップロード<br>履歴</li>
@@ -276,6 +280,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf671Form', 'type' => 'post', 'url' => '/food/master/tmf670?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileYukyu', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

@@ -147,12 +147,12 @@ use App\View\AspitFoodView;
                         <tbody>
                         <?php foreach ($uploadLogList as $uploadLog): ?>
                             <?php
-                            $statusColorClass = Tmf610ColumnDefine::getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = Tmf610ColumnDefine::getUploadStatusName($uploadLog['処理ｽﾃｰﾀｽ']);
+                            $statusColorClass = Tmf610ColumnDefine::getStatusColorClass($uploadLog["処理ステータス"]);
+                            $statusName = Tmf610ColumnDefine::getUploadStatusName($uploadLog['処理ステータス']);
                             ?>
                             <tr>
                                 <td class="td-file-name table-cell-left">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file"><?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?></span>
                                             <input type="hidden" class="sourceType" value="upload"/>
@@ -166,7 +166,7 @@ use App\View\AspitFoodView;
                                     <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
                                 </td>
                                 <td class="td-execute-user-id table-cell-center">
-                                    <?= h($uploadLog['実行ﾕｰｻﾞID']) ?>
+                                    <?= h($uploadLog['実行ユーザID']) ?>
                                 </td>
                                 <td class="td-process-status table-cell-center <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusUpload_<?= h($uploadLog['処理ID']) ?>">
@@ -174,22 +174,22 @@ use App\View\AspitFoodView;
                                     </div>
                                 </td>
                                 <td class="td-target-count table-cell-right">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?= number_format($uploadLog['対象件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="td-processed-count table-cell-right">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?= number_format($uploadLog['処理件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="td-error-count table-cell-right">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?= number_format($uploadLog['ｴﾗｰ件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="td-error-detail table-cell-center">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
                                             <input type="hidden" class="sourceType" value="uploadError"/>
