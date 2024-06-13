@@ -63,6 +63,8 @@ var urlString = FC_MODE === 0 ? "" : "?fcmode=" + FC_MODE;
 if (IS_POPUP) {
     urlString += urlString === "" ? "?popup=1" : "&popup=1";
 }
+// DLパターン区分：有休履歴一覧情報
+const DL_PATTERN_PAID_HOLIDAY_HST = "4";
 
 //region 共通定義の上書き関数
 
@@ -1302,7 +1304,7 @@ function asOnClickUpdatePatternSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateCriteriaSettingForm() {
-    const dataKubun = $("hidKubun").val();
+    const dlPatternKubun = $("#hidKubun").val();
     //店舗セレクトチェック
     var $tenpo = $("#tenpo");
     if ($tenpo.length && !$tenpo.val()) {
@@ -1317,7 +1319,7 @@ function afValidateCriteriaSettingForm() {
         $busho.focus();
         return false;
     }
-    if (dataKubun === "4") {
+    if (dlPatternKubun !== DL_PATTERN_PAID_HOLIDAY_HST) {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
         const $employeeKubunShain = $("#employeeKubun_Shain");
@@ -1336,7 +1338,7 @@ function afValidateCriteriaSettingForm() {
     if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
         return false;
     }
-    if (dataKubun === "4") {
+    if (dlPatternKubun === DL_PATTERN_PAID_HOLIDAY_HST) {
         // 有休履歴一覧情報の場合
         if (!aspit.validateNumericCode1($("#employeeCode"), "従業員コード", 8)) {
             return false;
