@@ -967,13 +967,13 @@ function afValidateSearchForm() {
     //ダウンロードパターンの選択必須チェック
     const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
     switch (dataKubun) {
-        case "1": //対象データ：勤怠実績
+        case DATA_KUBUN_KINTAI: //対象データ：勤怠実績
             $downloadPattern = $("#downloadPatternKin");
             break;
-        case "4": //対象データ：有休管理表情報
+        case DATA_KUBUN_PAID_HOLIDAY_MNG: //対象データ：有休管理表情報
             $downloadPattern = $("#downloadPatternPaidHolidayMng");
             break;
-        case "5": //対象データ：有休履歴一覧情報
+        case DATA_KUBUN_PAID_HOLIDAY_HST: //対象データ：有休履歴一覧情報
             $downloadPattern = $("#downloadPatternPaidHolidayHst");
             break;
         default: //対象データ：従業員情報、従業員履歴
@@ -1000,11 +1000,11 @@ function afValidateSearchForm() {
     const downloadPattern = $downloadPattern.val();
     xKintaiPattern = downloadPattern.substring(4, 6) - 0;
     switch (dataKubun) {
-        case "4": //対象データ：有休管理表情報
-        case "5": //対象データ：有休履歴一覧情報
+        case DATA_KUBUN_PAID_HOLIDAY_MNG: //対象データ：有休管理表情報
+        case DATA_KUBUN_PAID_HOLIDAY_HST: //対象データ：有休履歴一覧情報
             xKintaiSummaryFlag = 0;
             break;
-        case "1": //対象データ：勤怠実績
+        case DATA_KUBUN_KINTAI: //対象データ：勤怠実績
             xKintaiSummaryFlag = $("#kintaiSummaryFlagKin_" + downloadPattern).val();
             break;
         default: //対象データ：従業員情報、従業員履歴
@@ -1020,7 +1020,7 @@ function afValidateSearchForm() {
     }
 
     //対象日付チェック(従業員情報以外の場合のみ行う)
-    if ($(searchForm.dataKubun).filter(":checked").val() !== "2") {
+    if (dataKubun !== DATA_KUBUN_EMPLOYEE_INFO) {
         //対象日付From
         switch ($(searchForm.targetRangeKubun).filter(":checked").val()) {
             case "1": //月度
@@ -1099,7 +1099,7 @@ function afValidateSearchForm() {
             return false;
         }
     }
-    if (dataKubun !== "5") {
+    if (dataKubun !== DATA_KUBUN_PAID_HOLIDAY_HST) {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
         if (!$(searchForm.employeeKubun_Shain).filter(":checked").val() && !$(searchForm.employeeKubun_Part).filter(":checked").val() && !$(searchForm.employeeKubun_Arbeit).filter(":checked").val()) {
@@ -1109,7 +1109,7 @@ function afValidateSearchForm() {
         }
     }
     //従業員CD
-    if (dataKubun === "5") {
+    if (dataKubun === DATA_KUBUN_PAID_HOLIDAY_HST) {
         //有休履歴一覧情報の場合、必須チェック
         if (!aspit.validateNotEmpty($employeeCode, "従業員コード")) {
             return false;
@@ -1517,13 +1517,13 @@ function asSetCriteria() {
     var dataKubun = $(searchForm.dataKubun).filter(":checked").val();
     let $downloadPattern;
     switch (dataKubun) {
-        case "1": //対象データ：勤怠実績
+        case DATA_KUBUN_KINTAI: //対象データ：勤怠実績
             $downloadPattern = $("#downloadPatternKin");
             break;
-        case "4":// 対象データ：有休管理表情報
+        case DATA_KUBUN_PAID_HOLIDAY_MNG:// 対象データ：有休管理表情報
             $downloadPattern = $("#downloadPatternPaidHolidayMng");
             break;
-        case "5":// 対象データ：有休管理表情報
+        case DATA_KUBUN_PAID_HOLIDAY_HST:// 対象データ：有休管理表情報
             $downloadPattern = $("#downloadPatternPaidHolidayHst");
             break;
         default:// 対象データ：従業員情報、従業員履歴
