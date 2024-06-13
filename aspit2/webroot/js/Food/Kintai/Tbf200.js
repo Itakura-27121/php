@@ -1092,7 +1092,7 @@ function afValidateSearchForm() {
             return false;
         }
     }
-    if (dataKubun === "4") {
+    if (dataKubun !== "5") {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
         if (!$(searchForm.employeeKubun_Shain).filter(":checked").val() && !$(searchForm.employeeKubun_Part).filter(":checked").val() && !$(searchForm.employeeKubun_Arbeit).filter(":checked").val()) {

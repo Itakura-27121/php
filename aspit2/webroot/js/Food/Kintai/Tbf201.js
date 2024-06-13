@@ -1302,7 +1302,7 @@ function asOnClickUpdatePatternSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateCriteriaSettingForm() {
-    const dataKubun = $("hidKubun").val();
+    const dataKubun = $("#hidKubun").val();
     //店舗セレクトチェック
     var $tenpo = $("#tenpo");
     if ($tenpo.length && !$tenpo.val()) {
@@ -1317,7 +1317,7 @@ function afValidateCriteriaSettingForm() {
         $busho.focus();
         return false;
     }
-    if (dataKubun === "4") {
+    if (dataKubun !== "4") {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
         const $employeeKubunShain = $("#employeeKubun_Shain");
