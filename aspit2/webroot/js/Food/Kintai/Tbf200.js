@@ -647,9 +647,9 @@ function asChangeDataKubun() {
     }
     // 有休取得状況の表示制御
     if (dataKubun === DATA_KUBUN_PAID_HOLIDAY_MNG) {
-        // 有休管理表情報の場合：表示、編集可
+        // 有休管理表情報の場合：表示、編集可（選択された「年度」が当年度の場合のみ）
         $("#tr_filterUnused").removeClass("display-none");
-        $("#filterUnused").prop("disabled", false);
+        $("#filterUnused").prop("disabled", +$("#nendo").val() !== SYSTEM_NENDO);
     } else {
         // 有休管理表情報でない場合は逆：非表示、編集不可
         $("#tr_filterUnused").addClass("display-none");
