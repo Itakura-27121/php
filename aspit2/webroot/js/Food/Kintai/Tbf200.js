@@ -1019,7 +1019,7 @@ function afValidateSearchForm() {
         }
     }
 
-    //対象日付チェック(従業員情報以外の場合のみ行う)
+    //対象日付チェック(従業員情報、有休管理表情報 以外の場合のみ行う)
     if (dataKubun !== DATA_KUBUN_EMPLOYEE_INFO && dataKubun !== DATA_KUBUN_PAID_HOLIDAY_MNG ) {
         //対象日付From
         switch ($(searchForm.targetRangeKubun).filter(":checked").val()) {
