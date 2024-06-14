@@ -20,51 +20,69 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="meisai_note">※「適用後単価」は目安です。食材設定によっては、実際の単価と異なる場合があります。</div>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
         <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
         </div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td rowspan="2" class="taniSetting">単位設定</td>
+                <td rowspan="2" class="code">コード</td>
+                <td rowspan="2" class="name">名称【規格】</td>
+                <?php /* ▼▼▼ TODO: 検索表示指定で 食材 選択時　*/ ?>
+                <td colspan="3" class="shokuzaiMaster">マスタ情報</td>
+                <?php /* ▲▲▲ TODO: 検索表示指定で・・　<?php endif; ?>　*/ ?>
+                <td colspan="3" class="currentData">現情報</td>
+                <td colspan="4" class="newData">新情報</td>
+            </tr>
+            <tr>
+                <?php /* ▼▼▼ TODO: 検索表示指定で 食材 選択時　*/ ?>
+                <td class="masterTanka">マスタ単価</td>
+                <td class="tankaStartDate_new">新単価開始日</td>
+                <td class="masterTanka_new">新マスタ単価</td>
+                <?php /* ▲▲▲ TODO: 検索表示指定で・・　<?php endif; ?>　*/ ?>
+                <td class="settingKubun">設定区分</td>
+                <td class="priceSetting">価格設定</td>
+                <td class="appliedTanka">適用後単価</td>
+                <td class="applyStartDate_new">適用開始日</td>
+                <td class="settingKubun_new">設定区分</td>
+                <td class="priceSetting_new">価格設定</td>
+                <td class="appliedTanka_new">適用後単価</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                <?php /* ▼▼▼ TODO: 単位設定によって背景色を変える */ ?>
+                <tr class="cell_field_fcOwner_tenpo">
+                    <td class="taniSetting cell_field">
+                        <span>FCｵｰﾅｰ</span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <?= $this->AspitFood->hidden('taniSetting_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    </td>
+                    <td class="code">
+                        <span class="code-link link-text">9999999999999</span>
                         <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
                     </td>
                     <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                        <span class="name-link link-text">あいうえおかきくけこさしすせそたちつてとなにぬねの</span>
+                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <?php /* ▼▼▼ TODO: 検索表示指定で 食材 選択時　*/ ?>
+                    <td class="masterTanka">1234567890</td>
+                    <td class="tankaStartDate_new">9999/99/99</td>
+                    <td class="masterTanka_new">1234567890</td>
+                    <?php /* ▲▲▲ TODO: 検索表示指定で・・　<?php endif; ?>　*/ ?>
+                    <td class="settingKubun">UP率(%)</td>
+                    <td class="priceSetting">1234567890％</td>
+                    <td class="appliedTanka">1234567890</td>
+                    <td class="applyStartDate_new">9999/99/99</td>
+                    <td class="settingKubun_new">UP率(%)N</td>
+                    <td class="priceSetting_new">1234567890％N</td>
+                    <td class="appliedTanka_new">1234567890N</td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

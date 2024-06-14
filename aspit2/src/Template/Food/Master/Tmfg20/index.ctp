@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
@@ -84,46 +84,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -131,6 +92,118 @@ use App\View\AspitFoodView;
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                価格設定単位
+            </td>
+            <td>
+                <div id="priceSettingTani">
+                    <?= $this->AspitFood->radio('priceSettingTani', [0 => 'FC', 1 => 'FC + 仕入先', 2 => '店舗', 3 => '店舗 + 仕入先'], ['val' => 0]); ?>
+                </div>
+            </td>
+        </tr>
+        <?php /* ▼▼▼ TODO: 価格設定単位で FC/FC＋仕入先 選択時　*/ ?>
+        <tr>
+            <td id="fcOwnerNameLabel" class="criteria-cell-label-search">
+                <span>FCｵｰﾅｰ名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('fcOwnerName'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('fcOwnerName', [],
+                    ['class' => 'width-full', 'size' => 5, 'multiple' => true]) ?>
+            </td>
+        </tr>
+        <?php /* ▼▼▼ TODO: 価格設定単位で 店舗/店舗＋仕入先 選択時　*/ ?>
+        <tr>
+            <td id="tenpoNameLabel" class="criteria-cell-label-search">
+                <span>店舗名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('tenpoName'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('tenpoName', [],
+                    ['class' => 'width-full', 'size' => 5, 'multiple' => true]) ?>
+            </td>
+        </tr>
+        <?php /* ▲▲▲ TODO: 価格設定単位で・・　<?php endif; ?>　*/ ?>
+        <tr>
+            <td id="shiiresakiLabel" class="criteria-cell-label-search">
+                <span>仕入先<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('shiiresaki'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('shiiresaki', [],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td id="daibunruiLabel" class="criteria-cell-label-search">
+                <span>大分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('daibunrui'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('daibunrui', [],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                食材コード
+            </td>
+            <td>
+                <div id="shokuzaiCodeRangeArea">
+                    <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet numeric-13']); ?>
+                    ～
+                    <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet numeric-13']); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                食材名称
+            <td>
+                ＊ <?= $this->AspitFood->text('shokuzaiName', 25); ?> ＊
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                価格設定
+            </td>
+            <td>
+                <div id="priceSettingExists">
+                    <?php /* ▼▼▼ TODO: 共通使うと 未設定/設定済/全て の順番だけどOKか？ */ ?>
+                    <?= $this->AspitFood->radio('priceSettingExists', ExistsFilter::getList(), ['val' => ExistsFilter::ALL]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                検索表示指定
+            </td>
+            <td>
+                <label id="kensakuDisplay_daibunruiLabel">
+                    <?= $this->AspitFood->checkbox('kensakuDisplay_daibunrui',
+                        ['checked' => false]); ?>
+                    大分類
+                </label>
+                <label id="kensakuDisplay_shokuzaiLabel">
+                    <?= $this->AspitFood->checkbox('kensakuDisplay_shokuzai',
+                        ['checked' => true]); ?>
+                    食材
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                取扱終了
+            </td>
+            <td>
+                <label id="handingEndLabel">
+                    <?= $this->AspitFood->checkbox('handingEnd',
+                        ['checked' => false]); ?>
+                    含む
+                </label>
             </td>
         </tr>
     </table>
@@ -149,7 +222,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_getDatabaseTime" value="getDatabaseTime">
+    <input type="button" id="dummy_getDatabaseTime" value="getDatabaseTime">
     <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_loadLayerInsert" value="loadLayerInsert">
     <input type="button" id="dummy_loadLayerInsertCopy" value="loadLayerInsertCopy">
