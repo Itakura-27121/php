@@ -326,7 +326,7 @@ SQL;
         //--------------------
         // 承認担当
         //--------------------
-        if ($criteria['approvalFilter'] === ExistsFilter::EXISTS) {
+        if ($criteria['approvalFilter'] === '1') {
             $sql .= <<<'PARTS'
  AND EXISTS (
 SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)

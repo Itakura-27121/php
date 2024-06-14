@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\MKigyoDao;
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -60,6 +59,9 @@ class Tbf370Controller extends BaseAspitKintaiController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 
@@ -154,7 +156,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData() + [
                 'createDateTime'    => '',
                 'pageLimit'         => '15',
-                'approvalFilter'    => ExistsFilter::ALL,
+                'approvalFilter'    => '0',
                 'status_unapproved' => '0',
                 'status_approved'   => '0',
                 'status_rejected'   => '0',
