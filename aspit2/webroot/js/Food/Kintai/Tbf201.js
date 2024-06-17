@@ -289,6 +289,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ステップ５：抽出条件設定フォームイベント割り当て
      */
+    //検索フォーム：企業
+    $(document).on("change", "#kigyo", asOnChangeKigyo);
     //ステップ５：従業員コード(指定方法)
     $(document).on("change", "#patternSelectForm input[name=employeeCode_Method]", asChangeEmployeeCodeMethod);
     //ステップ５：DL対象
@@ -1849,6 +1851,14 @@ function asChangeEmployeeDataKubun() {
             asChangeTargetDateRange();
             break;
     }
+}
+
+/**
+ * 企業セレクト変更時処理
+ */
+function asOnChangeKigyo() {
+    $("#employeeCode").val("");
+    $("#displayEmployeeName").text("");
 }
 
 /**
