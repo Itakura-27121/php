@@ -33,6 +33,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  * @version  Rev 23.11.15 V2A9-512 時間外計算機能の機能向上（s-1216）・help-9399 勤怠承認が反映しない件 の対応 by 吉村
  * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
+ * @version  Rev 24.6.17  V2A9-1012 休暇申請承認時の勤怠データ更新仕様改修（s-1311） by 白水
  */
 class Tbf370Dao extends BaseKintaiDao
 {
@@ -658,12 +659,18 @@ SELECT
 ,[WTB_勤怠承認].[店舗名称]
 ,[WTB_勤怠承認].[部署名称]
 ,[WTB_勤怠承認].[行番号]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[企業CD] IS NULL THEN 1 ELSE 0 END AS [出勤ﾌﾗｸﾞ]
  FROM [WTB_勤怠承認] WITH(NOLOCK)
-INNER JOIN [B_勤怠実績申請F] WITH(NOLOCK)
+ INNER JOIN [B_勤怠実績申請F] WITH(NOLOCK)
  ON [B_勤怠実績申請F].[企業CD] = [WTB_勤怠承認].[企業CD]
  AND [B_勤怠実績申請F].[年月日] = [WTB_勤怠承認].[年月日]
  AND [B_勤怠実績申請F].[社員CD] = [WTB_勤怠承認].[社員CD]
  AND [B_勤怠実績申請F].[申請日時] = [WTB_勤怠承認].[申請日時]
+ LEFT JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+ ON [VM_勤怠基本勤務区分設定2018].[企業CD] = [WTB_勤怠承認].[企業CD]
+ AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [WTB_勤怠承認].[店舗CD]
+ AND [VM_勤怠基本勤務区分設定2018].[区分] = [B_勤怠実績申請F].[勤務区分]
+ AND [VM_勤怠基本勤務区分設定2018].[種別] = 0
  WHERE [WTB_勤怠承認].[作成日時] = :createDateTime
  AND [WTB_勤怠承認].[AspitID] = :aspitId
  AND [WTB_勤怠承認].[行番号] = :rowNumber
@@ -1505,7 +1512,10 @@ SQL;
 
         //[B_勤怠実績申請F]と[B_応援実績申請F]より、[WB_勤怠実績ﾃﾞｰﾀ更新F]登録
         $this->insertWBKintaiUpdateTableFromApplyKintai($summary, $updateKintaiDateTime);
-        $this->insertWBKintaiUpdateTableFromApplyOuen($summary, $updateKintaiDateTime);
+        //休暇申請時は[WB_勤怠実績ﾃﾞｰﾀ更新F]に応援データを登録しない
+        if ($summary['出勤ﾌﾗｸﾞ'] === '0') {
+            $this->insertWBKintaiUpdateTableFromApplyOuen($summary, $updateKintaiDateTime);
+        }
         //『他店応援ありで交通費加算区分＝０の場合の交通費クリア更新』
         $this->updateWorkForKintaiResultUpdateTrafficCost($updateKintaiDateTime);
     }
@@ -1655,14 +1665,14 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[B_勤怠実績F].[打刻休憩2終了時間]
 ,[B_勤怠実績F].[打刻休憩3開始時間]
 ,[B_勤怠実績F].[打刻休憩3終了時間]
-,[B_勤怠実績申請F].[出勤時間]
-,[B_勤怠実績申請F].[退勤時間]
-,[B_勤怠実績申請F].[休憩1開始時間]
-,[B_勤怠実績申請F].[休憩1終了時間]
-,[B_勤怠実績申請F].[休憩2開始時間]
-,[B_勤怠実績申請F].[休憩2終了時間]
-,[B_勤怠実績申請F].[休憩3開始時間]
-,[B_勤怠実績申請F].[休憩3終了時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[出勤時間] ELSE '' END AS [出勤時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[退勤時間] ELSE '' END AS [退勤時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[休憩1開始時間] ELSE '' END AS [休憩1開始時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[休憩1終了時間] ELSE '' END AS [休憩1終了時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[休憩2開始時間] ELSE '' END AS [休憩2開始時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[休憩2終了時間] ELSE '' END AS [休憩2終了時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[休憩3開始時間] ELSE '' END AS [休憩3開始時間]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[種別] = 0 THEN [B_勤怠実績申請F].[休憩3終了時間] ELSE '' END AS [休憩3終了時間]
 ,0 AS [実労働時間]
 ,0 AS [単価1時間]
 ,0 AS [単価2時間]
