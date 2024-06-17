@@ -291,6 +291,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索フォーム：企業
     $(document).on("change", "#kigyo", asOnChangeKigyo);
+    //検索フォーム：従業員コード（対象データ=5：有休履歴一覧情報）
+    $(document).on("change", "#employeeCode", () => {$("#displayEmployeeName").text("");});
     //ステップ５：従業員コード(指定方法)
     $(document).on("change", "#patternSelectForm input[name=employeeCode_Method]", asChangeEmployeeCodeMethod);
     //ステップ５：DL対象
