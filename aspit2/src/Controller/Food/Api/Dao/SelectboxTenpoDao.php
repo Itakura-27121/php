@@ -61,6 +61,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'fcmode'           => 'FCMode',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
      *                        'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
+     *                        'tankaKubunFilter' => '絞込用店舗単価適用区分（0:店舗単価適用しない店舗のみ、1:店舗単価適用する店舗のみ、9:全て(※規定値)）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -99,6 +100,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'shiiresakiCode'   => '仕入先CD',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
      *                        'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
+     *                        'tankaKubunFilter' => '絞込用店舗単価適用区分（0:店舗単価適用しない店舗のみ、1:店舗単価適用する店舗のみ、9:全て(※規定値)）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -151,6 +153,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                               'shiiresakiCode'   => '仕入先CD',
      *                               'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
      *                               'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
+     *                               'tankaKubunFilter' => '絞込用店舗単価適用区分（0:店舗単価適用しない店舗のみ、1:店舗単価適用する店舗のみ、9:全て(※規定値)）',
      *                               ]
      *                               仕入先ユーザログオン時：
      *                               [
@@ -217,6 +220,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'fcSeikyuTenpo'    => '0 or 1（M_FC管理2023.請求書出力単位が店舗単位の店舗のみ表示する場合1）',
      *                        'fcKigyoCode'      => 'FC企業CD（※カンマ区切りで複数指定可）',
      *                        'hasMenuBumon'     => '0:絞り込み無し 1:[M_店舗メニュー部門]に存在する店舗のみ抽出',
+     *                        'tankaKubunFilter' => '絞込用店舗単価適用区分（0:店舗単価適用しない店舗のみ、1:店舗単価適用する店舗のみ、9:全て(※規定値)）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
