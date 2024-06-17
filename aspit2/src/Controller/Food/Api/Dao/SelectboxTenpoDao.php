@@ -467,10 +467,10 @@ PARTS;
         switch ($criteria['tankaKubunFilter']) {
             case 0:
                 $replace = ' AND [M_店舗].[FC区分] = 0';
-        break;
+                break;
             case 1:
                 $replace = ' AND [M_店舗].[FC区分] = 1';
-        break;
+                break;
             default:
                 $replace = '';
                 break;
