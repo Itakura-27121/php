@@ -38,6 +38,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 24.1.26  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 横尾
  * @version  Rev 24.3.19  V2A9-861 業態・地区に「全て」が選択されたときの考慮漏れを対応 by 廣瀬
  * @version  Rev 24.3.19  V2A9-514 メニューマスタ内におけるレシピ原価反映の改修 by 山下
+ * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） by 川上
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -262,6 +263,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'excludeUnavailable' => 0,
             'fcKigyoCode'        => '0',
             'hasMenuBumon'       => False,
+            'tankaKubunFilter'   => 9,
         ];
         $option = [
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
@@ -317,6 +319,7 @@ SELECT
  AND '__fcSeikyuTenpoFilter__'
  AND '__fcKigyoCodeFilter__'
  AND '__hasMenuBumon__'
+ AND '__tankaKubunFilter__'
  ORDER BY
  抽出店舗.[ソート用企業]
 ,抽出店舗.[店舗CD]
@@ -459,6 +462,20 @@ PARTS;
 PARTS;
         }
         $sql = str_replace(" AND '__hasMenuBumon__'", $replace, $sql);
+
+        //絞込用店舗単価適用区分
+        switch ($criteria['tankaKubunFilter']) {
+            case 0:
+                $replace = ' AND [M_店舗].[FC区分] = 0';
+        break;
+            case 1:
+                $replace = ' AND [M_店舗].[FC区分] = 1';
+        break;
+            default:
+                $replace = '';
+                break;
+        }
+        $sql = str_replace(" AND '__tankaKubunFilter__'", $replace, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
