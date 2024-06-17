@@ -304,6 +304,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", dateTargetDateFrom.setWeekName);
     //検索フォーム：対象期間To
     $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", dateTargetDateTo.setWeekName);
+    //検索フォーム：企業
+    $(document).on("change", "#kigyo", asChangeEmployeeCodeForDataKubun5);
+    $(document).on("change", "#kigyo", () => {$("#employeeCode").val("");});
     //検索フォーム：従業員コード（対象データ=5：有休履歴一覧情報）
     $(document).on("change", "#employeeCode", asChangeEmployeeCodeForDataKubun5);
     //検索フォーム：従業員コード(指定方法)
@@ -312,9 +315,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=dlTarget]", asChangeDownloadTarget);
     //検索フォーム：DLパターン
     $(document).on("change", "#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst", function () {
+        asChangeEmployeeCodeForDataKubun5();
         asChangeDownloadPattern();
         asSetCriteria();
-        asChangeEmployeeCodeForDataKubun5();
     });
 
     /*--------------------
@@ -743,9 +746,7 @@ function asChangeTargetDateRange(targetDateRange) {
  *
  */
 function asChangeEmployeeCodeForDataKubun5() {
-    if (!aspit.notEmpty($("#employeeCode").val())) {
-        $("#displayEmployeeName").text("");
-    }
+    $("#displayEmployeeName").text("");
 }
 
 /**
