@@ -16,6 +16,8 @@
 /*global URL_LOAD_LAYER_UPLOAD: false */
 /*global URL_UPLOAD_FORM: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
+/*global pageMoveToTbf320Form: false */
+/*global URL_WAIT_UPLOAD: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -394,6 +396,16 @@ function afOnloadOnce() { // jshint ignore:line
                 $("#delete_" + key).val("notDelete");
             }
         }
+    });
+
+    /*--------------------
+     * DL/UL履歴レイヤーイベント割り当て
+     */
+    $(document).on("click", ".show-detail", function () {
+        showDetail_downloadUploadHistoryLayer($(this));
+    });
+    $(document).on("click", "#detailTable_loadLayerDlHistory .download-file, #detailTable_loadLayerUlHistory .download-file", function () {
+        asDownloadFile_downloadUploadHistoryLayer(this);
     });
 
     return true;
@@ -1009,8 +1021,16 @@ function asOnClickDownload() {
     //リトライカウント初期化
     $("#retryCount").val("0");
 
-    var xMergeData = [
-        {"name": "employeeCodeList", "value": $("#employeeCodeList").val()}
+    const xMergeData = [
+        {"name": "employeeCodeList", "value": $("#employeeCodeList").val()},
+        {"name": "kigyoName", "value": $("#kigyo").find("option:selected").text()},
+        {"name": "tenpoName", "value": $("#tenpo").find("option:selected").text()},
+        {"name": "bushoName", "value": $("#busho").find("option:selected").text()},
+        {"name": "kanriKubunName", "value": $("#kanriKubun").find("option:selected").text()},
+        {"name": "kanriKubunName1", "value": $("#kanriKubun1").find("option:selected").text()},
+        {"name": "kanriKubunName2", "value": $("#kanriKubun2").find("option:selected").text()},
+        {"name": "kanriKubunName3", "value": $("#kanriKubun3").find("option:selected").text()},
+        {"name": "pageLimit", "value": $("#pageLimit").find("option:selected").text()},
     ];
     //データ登録
     asInsertDownload(aspit.getFormData(meisaiForm, xMergeData, null));
@@ -1053,6 +1073,17 @@ function asInsertDownload(vData) {
                     asUpdateDownload(aspit.getFormData(searchForm, xMergeData, null));
                 }, 1000);
             }
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //レイヤ表示
+                as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "download", true);
+                // 待ち合わせ（初回は10秒）
+                setTimeout(function () {
+                    as_waitDownload(json);
+                }, 10000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                asToggleSearchBlock(false);
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1061,6 +1092,51 @@ function asInsertDownload(vData) {
             aspit.closeLoadingWait();
         }
         , complete: function () { // 共通後処理
+        }
+    });
+}
+
+/**
+ * waitDownloadの処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfPdf
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} batchId
+ * @property {string} fileName
+ */
+function as_waitDownload(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId}
+        ,
+        {"name": "batchId", "value": jsonOfWaiting.batchId}
+    ];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitDownload"
+        , url: URL_WAIT_DOWNLOAD
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if ($("#layerLevel1Container").css("display") === "block") {
+                if (json.status < 100) {
+                    setTimeout(function () {
+                        //毎秒更新チェック
+                        as_waitDownload(jsonOfWaiting);
+                    }, 1000);
+                } else {
+                    //レイヤ再表示
+                    var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, false);
+                }
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }
@@ -1160,7 +1236,7 @@ function asOnClick_loadLayerDlUlHistory() {
 }
 
 /**
- * レイヤ表示処理。
+ * ダウンロード/アップロード履歴レイヤ表示処理。
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {string} open         初期表示タブ
@@ -1296,7 +1372,7 @@ function asOnClick_loadLayerUpload() {
 }
 
 /**
- * レイヤ表示処理。
+ * アップロードレイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1341,6 +1417,7 @@ function as_loadLayerUpload(vData) {
  * @param {object} iFrame アップロード用<iframe>
  */
 function asInitialize_iFrameUpload(iFrame) {
+    const xLayerLevel = 1;
     const FILE_NAME_MAX = 60;
     // <iframe>ロード時の処理をバインドする
     iFrame.onload = function () {
@@ -1416,17 +1493,20 @@ function asInitialize_iFrameUpload(iFrame) {
             case "uploadFile":
                 //ファイルアップロード後画面
                 if ($iFrameContents.find("#resultCode").val() - 0 === CODE_SUCCESSFUL) {
+                    //アップロード成功＝＞このレイヤを閉じて、履歴レイヤを表示する。
+                    aspit.closeLayer(xLayerLevel);
                     const dataType = $iFrameContents.find("#dataType").val() - 0;
+                    const uploadBatchId = $iFrameContents.find("#uploadBatchId").val();
+                    const uploadShoriId = $iFrameContents.find("#uploadShoriId").val();
+                    const jsonOfWaiting = {
+                        "batchId": uploadBatchId,
+                        "shoriId": uploadShoriId,
+                        "dataType": dataType
+                    };
                     switch (dataType) {
                         case 2: //有休情報
                             //履歴レイヤを表示する
                             as_loadHistoryLayer(aspit.getFormData(null, null, null), "upload", true);
-                            const uploadBatchId = $iFrameContents.find("#uploadBatchId").val();
-                            const uploadShoriId = $iFrameContents.find("#uploadShoriId").val();
-                            const jsonOfWaiting = {
-                                "batchId": uploadBatchId,
-                                "shoriId": uploadShoriId
-                            };
                             // 待ち合わせ（初回は10秒）
                             setTimeout(() => {
                                 as_waitUpload(jsonOfWaiting);
@@ -1443,6 +1523,10 @@ function asInitialize_iFrameUpload(iFrame) {
                                     $actionMoveToTbf320.prop("disabled", false);
                                 }, 100);
                             });
+                            // 待ち合わせ（初回は10秒）
+                            setTimeout(() => {
+                                as_waitUpload(jsonOfWaiting);
+                            }, 10000);
                             break;
                     }
                 } else {
@@ -1563,6 +1647,8 @@ function as_waitUpload(jsonOfWaiting) {
         {"name": "shoriId", "value": jsonOfWaiting.shoriId}
         ,
         {"name": "batchId", "value": jsonOfWaiting.batchId}
+        ,
+        {"name": "dataType", "value": jsonOfWaiting.dataType}
     ];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
@@ -1624,7 +1710,7 @@ function asOnClick_loadHistoryLayer() {
 }
 
 /**
- * 履歴レイヤ表示処理。
+ * 有給情報履歴レイヤ表示処理。
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {string} open         初期表示タブ
@@ -1769,3 +1855,29 @@ function downloadFile(vObj) {
 //endregion
 
 //endregion
+
+/**
+ * 詳細の表示/非表示
+ *
+ * @param {object} $Obj 押下されたオブジェクト
+ */
+function showDetail_downloadUploadHistoryLayer($Obj) {
+    const $targetRow = $Obj.parents("tr").next();
+    if ($targetRow.hasClass("display-none")) {
+        $targetRow.removeClass("display-none");
+    } else {
+        $targetRow.addClass("display-none");
+    }
+}
+
+/**
+ * ファイルダウンロード処理
+ *
+ * @param vObj クリックされた対象のspanオブジェクト
+ */
+function asDownloadFile_downloadUploadHistoryLayer(vObj) {
+    const $targetTd = $(vObj).parent();
+    downloadFileForm.sourceType.value = $targetTd.find(".sourceType").val();
+    downloadFileForm.shoriId.value = $targetTd.find(".shoriId").val();
+    downloadFileForm.submit();
+}

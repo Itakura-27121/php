@@ -1690,31 +1690,343 @@ SQL;
     //region 履歴レイヤ用
 
     /**
-     * [L_ダウンロードログF] の取得処理
+     * [L_ダウンロード検索条件F] への登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $shoriId        処理ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertDownloadLogTables(string $createDateTime, array $requestData, string $shoriId)
+    {
+        $criteriaList = [];
+
+        if ($requestData['fcmode'] === FcMode::FC_SEE) {
+            //・企業名(R)
+            $criteria = $requestData['kigyoName'];
+            $criteriaList[] = ['name' => '企業名(R)', 'value' => $criteria];
+        }
+
+        if ($requestData['isTenpo']) {
+            //・店舗名
+            $criteria = $requestData['tenpoName'];
+            $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+        }
+
+        //・部署名
+        $criteria = $requestData['bushoName'];
+        $criteriaList[] = ['name' => '部署名', 'value' => $criteria];
+
+        //・管理区分条件
+        switch ($requestData['kanriKubunConditions']) {
+            case '0': // OR
+                $criteria = 'OR';
+                break;
+            case '1': // AND
+                $criteria = 'AND';
+                break;
+        }
+        $criteriaList[] = ['name' => '管理区分条件', 'value' => $criteria];
+
+        //・管理区分
+        switch ($requestData['kanriKubunConditions']) {
+            case '0': // OR
+                $criteria = $requestData['kanriKubunName'];
+                $criteriaList[] = ['name' => '管理区分', 'value' => $criteria];
+                break;
+            case '1': // AND
+                $criteriaList[] = ['name' => '管理区分1', 'value' => $requestData['kanriKubunName1']];
+                $criteriaList[] = ['name' => '管理区分2', 'value' => $requestData['kanriKubunName2']];
+                $criteriaList[] = ['name' => '管理区分3', 'value' => $requestData['kanriKubunName3']];
+                break;
+        }
+
+        //・従業員コード
+        switch ($requestData['employeeCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($requestData['employeeCodeFrom'])) {
+                    $criteria = $requestData['employeeCodeFrom'] . '（値指定）';
+                } else {
+                    $criteria = '指定無し';
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($requestData['employeeCodeFrom'])) {
+                    $criteria = $requestData['employeeCodeFrom'];
+                    $criteria .= ' ～ ';
+                    if ($this->notEmpty($requestData['employeeCodeTo'])) {
+                        $criteria .= $requestData['employeeCodeTo'];
+                    }
+                } else {
+                    if ($this->notEmpty($requestData['employeeCodeTo'])) {
+                        $criteria = ' ～ ' . $requestData['employeeCodeTo'];
+                    } else {
+                        $criteria = '指定無し';
+                    }
+                }
+                break;
+        }
+        $criteriaList[] = ['name' => '従業員コード', 'value' => $criteria];
+
+        //・氏名
+        ////改行・全角空白を半角空白に変換後、半角空白で分割
+        $shokuzaiNameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['employeeName'])))), function ($var) {
+            return $this->notEmpty($var);
+        });
+        if ($shokuzaiNameList) {
+            $criteria = implode(' ', $shokuzaiNameList);
+            switch ($requestData['employeeNameMethod']) {
+                case NameMethod::FUZZY_SEARCH:
+                    $criteria .= '（部分一致）';
+                    break;
+                case NameMethod::EXACT_MATCH:
+                    $criteria .= '（完全一致）';
+                    break;
+                case NameMethod::FORWARD_MATCH:
+                    $criteria .= '（前方一致）';
+                    break;
+                case NameMethod::BACKWARD_MATCH:
+                    $criteria .= '（後方一致）';
+                    break;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '氏名', 'value' => $criteria];
+
+        //・年齢
+        if ($requestData['ageBaseDate']) {
+            $criteria = $requestData['ageBaseDate'];
+            $criteria .= ' ' . $requestData['age'] . '歳';
+            switch ($requestData['ageConditions']) {
+                case self::AGE_CONDITIONS_UNDER:
+                    $criteria .= '（未満）';
+                    break;
+                case self::AGE_CONDITIONS_ABOVE:
+                    $criteria .= '（以上）';
+                    break;
+                case self::AGE_CONDITIONS_ONLY:
+                    $criteria .= '（のみ）';
+                    break;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '年齢', 'value' => $criteria];
+
+        //・勤怠実績
+        if ($requestData['kintaiDataMonth']) {
+            $criteria = $requestData['kintaiDataMonth'];
+            $criteria .= 'カ月';
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '勤怠実績', 'value' => $criteria];
+
+        //・退職者
+        switch ($requestData['retireeDisplay']) {
+            case self::RETIREE_DISPLAY:
+                $criteria = '含める';
+                break;
+            case self::RETIREE_HIDE:
+                $criteria = '含めない';
+                break;
+        }
+        $criteriaList[] = ['name' => '退職者', 'value' => $criteria];
+
+        //・承認結果
+        if ($requestData['approvalResult']) {
+            switch ($requestData['approvalResult']) {
+                case self::APPROVAL_RESULT_UNAPPROVED:
+                    $criteria = '未承認のみ';
+                    break;
+                case self::APPROVAL_RESULT_APPROVED:
+                    $criteria = '承認のみ';
+                    break;
+                case self::APPROVAL_RESULT_ALL:
+                    $criteria = '全員';
+                    break;
+            }
+            $criteriaList[] = ['name' => '承認結果', 'value' => $criteria];
+        }
+
+
+        //・外国人
+        $criteria = '必要書類の有効期限設定による表示：' . $requestData['foreignerDisplay'];
+        if ($requestData['foreignerDisplay'] == self::FOREIGNER_DISPLAY_REGISTERED) {
+            if ($requestData['expirationDate']) {
+                $criteria .= '、必要書類の有効期限：' . $requestData['expirationDate'];
+            }
+        }
+        $criteriaList[] = ['name' => '外国人', 'value' => $criteria];
+
+        //・アプリパスワード
+        if ($requestData['appPassword']) {
+            switch ($requestData['appPassword']) {
+                case self::APP_SETTEI_NOTSET:
+                    $criteria = '未設定のみ';
+                    break;
+                case self::APP_SETTEI_SET:
+                    $criteria = '設定済のみ';
+                    break;
+                case self::APP_SETTEI__ALL:
+                    $criteria = '全員';
+                    break;
+            }
+            $criteriaList[] = ['name' => 'アプリパスワード', 'value' => $criteria];
+        }
+
+        //・表示件数
+        $criteria = $requestData['pageLimit'];
+        $criteriaList[] = ['name' => '表示件数', 'value' => $criteria];
+
+        //・表示順
+        switch ($requestData['displayOrder']) {
+            case self::DISPLAY_ORDER_TENPO:
+                $criteria = '店舗コード';
+                break;
+            case self::DISPLAY_ORDER_SHAIN:
+                $criteria = '従業員コード';
+                break;
+            case self::DISPLAY_ORDER_HIRE_DATE:
+                $criteria = '入社日(降順)';
+                break;
+        }
+        $criteriaList[] = ['name' => '表示順', 'value' => $criteria];
+
+        $dao = new LDownloadLogDao($this->info);
+        $dao->insertDownloadCriteria($shoriId, $createDateTime, $criteriaList);
+    }
+
+    /**
+     * [L_CSVダウンロード管理F] の取得処理
      *
      * @param string $fcmode
      * @param int    $keepDays
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadLog(string $fcmode, int $keepDays): array
+    public
+    function selectDownloadLog(int $keepDays): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadLog($fcmode, $this->programId, $keepDays);
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[処理ID]
+,ログ.[実行日時]
+,ログ.[実行ユーザID]
+,ログ.[処理ステータス]
+,ログ.[ファイル名称]
+,ログ.[保存先ファイルパス]
+FROM [L_CSVダウンロード管理F] AS ログ WITH(NOLOCK)
+WHERE ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND ログ.[ProgramId] = :programId
+ AND ログ.[企業CD] = :comCode
+ ORDER BY ログ.[実行日時] DESC
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindStrValue('programId', Tmf610Controller::PROGRAM_ID);
+        $stmt->bindIntValue('comCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [L_CSVダウンロード管理F].[処理ステータス] の取得処理。
+     *
+     * @param string $shoriId 処理ID
+     * @return string [L_CSVダウンロード管理F].[処理ステータス]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadStatus(string $shoriId): string
+    {
+        //SQL構築
+        $sql = 'SELECT [処理ステータス] FROM [L_CSVダウンロード管理F] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        //単一項目取得用
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
+    }
+
+    /**
+     * [L_CSVダウンロード管理F].[処理ステータス]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_CSVダウンロード管理F].[処理ID]
+     * @return int 更新行数
+     */
+    public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
+    {
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_CSVダウンロード管理F] SET
+ [処理ステータス] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ステータス] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
     }
 
     /**
      * [L_ダウンロード検索条件F] の取得処理（ダウンロード実行履歴の検索条件の取得）
      *
-     * @param string $fcmode
-     * @param int    $keepDays
+     * @param int $keepDays
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadCriteria(string $fcmode, int $keepDays): array
+    public function selectDownloadCriteria(int $keepDays): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadCriteria($fcmode, $this->programId, $keepDays);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+ FROM [L_ダウンロード検索条件F] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM [L_CSVダウンロード管理F] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = [L_ダウンロード検索条件F].[処理ID]
+ AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND ログ.[ProgramId] = :programId
+ AND ログ.[企業CD] = :workComCode
+)
+ ORDER BY
+ [処理ID] DESC
+,[表示順]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindStrValue('programId', Tmf610Controller::PROGRAM_ID);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        //２次元配列取得用
+        $list = $stmt->selectArrayData();
+
+        //処理IDをキーとした３次元配列にする
+        $resultList = [];
+        foreach ($list as $item) {
+            $resultList[$item['処理ID']][] = $item;
+        }
+        return $resultList;
     }
 
     /**
@@ -1814,9 +2126,9 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
-    //endregion
+//endregion
 
-    //region アップロード用
+//region アップロード用
     /**
      * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
      *
@@ -1870,11 +2182,11 @@ SQL;
      * @param string $default デフォルトのサブタイトル
      * @return string [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ]
      */
-    public function selectSubTitle(string $default): string
+    public function selectSubTitle(string $default, bool $paidHolidayFlg): string
     {
         try {
             $dao = new MntSubtitleDao($this->info);
-            $row = $dao->selectTitle(13063, 1);
+            $row = $dao->selectTitle(13063, ($paidHolidayFlg) ? 1 : 0);
             if ($row['ｻﾌﾞﾀｲﾄﾙ']) {
                 return $row['ｻﾌﾞﾀｲﾄﾙ'];
             }
@@ -1882,9 +2194,10 @@ SQL;
         }
         return $default;
     }
-    //endregion
 
-    //region uploadFileメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region uploadFileメソッドでの利用を想定したサンプルメソッド
 
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]レコード登録処理
@@ -2004,12 +2317,33 @@ SQL;
     }
 
     /**
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員].[処理ステータス]を異常終了に更新する処理。
+     *
+     * @param string $shoriId [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateUploadLogStatusFailed(string $shoriId)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] SET
+ [処理ステータス] = 999
+ WHERE [処理ID] = :shoriId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shoriId', $shoriId);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [L_アップロードログF_社員有休].[処理ステータス]を異常終了に更新する処理。
      *
      * @param string $shoriId [L_アップロードログF_社員有休].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateUploadLogStatusFailed(string $shoriId)
+    public function updateUploadLogStatusFailedYukyu(string $shoriId)
     {
         //SQL構築
         $sql = <<<SQL
@@ -2023,9 +2357,10 @@ SQL;
         //UPDATE実行
         $stmt->executeSql();
     }
-    //endregion
 
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region waitUploadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_アップロードログF_社員有休].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -2033,10 +2368,18 @@ SQL;
      * @return string [L_アップロードログF_社員有休].[処理ステータス]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadLogStatus(string $shoriId): string
+    public function selectUploadLogStatus(string $shoriId, string $dataType): string
     {
+        switch ($dataType) {
+            case "2": //有休情報
+                $table = '[L_アップロードログF_社員有休]';
+                break;
+            default:
+                $table = '[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]';
+                break;
+        }
         //SQL構築
-        $sql = 'SELECT [処理ステータス] FROM [L_アップロードログF_社員有休] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        $sql = 'SELECT [処理ステータス] FROM ' . $table . ' WITH(NOLOCK) WHERE [処理ID] = :shoriId';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
@@ -2057,12 +2400,20 @@ SQL;
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @return int 更新行数
      */
-    public function updateUploadLogStatus_ProcessingToFailed(string $shoriId): int
+    public function updateUploadLogStatus_ProcessingToFailed(string $shoriId, int $dataType): int
     {
+        switch ($dataType) {
+            case "2": //有休情報
+                $table = '[L_アップロードログF_社員有休]';
+                break;
+            default:
+                $table = '[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]';
+                break;
+        }
         try {
             //SQL構築
             $sql = <<<SQL
-UPDATE [L_アップロードログF_社員有休] SET
+UPDATE $table SET
  [処理ステータス] = 999
  WHERE [処理ID] = :shoriId
    AND [処理ステータス] < 100
@@ -2076,7 +2427,8 @@ SQL;
             return 0;
         }
     }
-    //endregion
+
+//endregion
 
     /**
      * [L_アップロードログF_社員有休].[バックアップファイルパス]、[L_アップロードログF_社員有休].[エラーファイルパス]のレコード取得処理。

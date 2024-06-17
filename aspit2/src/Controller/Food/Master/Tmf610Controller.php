@@ -389,6 +389,9 @@ class Tmf610Controller extends BaseAspitMasterController
             $searchFormData['displayOrderDefault'] = Tmf610Dao::DISPLAY_ORDER_TENPO;
         }
 
+        //有休管理設定ﾌﾗｸﾞ取得
+        $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
+
         //・画面JavaScriptの変数初期化用配列への追加
         $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tmf610', 'loadView02');
         $this->addJsUrlParameter('URL_UPDATE_FOR_APPROVAL', 'tmf610', 'updateForApproval');
@@ -400,13 +403,14 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tmf610', 'uploadForm');
         $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmf610', 'waitUpload');
         $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmf610', 'loadHistoryLayer');
+        $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'tmf610', 'waitDownload');
         $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
         $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
         $this->addJsStringParameter('ALL_TENPO_ALL', Tmf610Dao::ALL_TENPO_ALL);
         $this->addJsStringParameter('ALL_TENPO_SHAIN', Tmf610Dao::ALL_TENPO_SHAIN);
 
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData'));
+        $this->set(compact('searchFormData', 'paidHolidayFlg'));
     }
 
     /**
@@ -722,6 +726,8 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+    //region ダウンロード関連
+
     /**
      * 登録実行処理(ダウンロード)。
      *
@@ -782,6 +788,8 @@ class Tmf610Controller extends BaseAspitMasterController
 
             if ($shoriId <> 'fixedError') {
                 //バッチ起動
+                //[L_ダウンロード検索条件F]に保存
+                $dao->insertDownloadLogTables($createDateTime, $requestData, $shoriId);
                 $command = Configure::read('Aspit.path.batch.dotNet') . '\TWP460\TWP460.exe ' . $shoriId;
                 $result = $this->requestBatchCommand($command);
                 $batchId = $result['batchId'];
@@ -897,6 +905,55 @@ class Tmf610Controller extends BaseAspitMasterController
     }
 
     /**
+     * ダウンロード待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf610/waitDownload で呼ばれる。
+     */
+    public function waitDownload()
+    {
+        $this->logger->operation('ダウンロード待ち合わせ処理');
+        $this->logger->debug('Tmf610Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+
+        // バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            $dao = new Tmf610Dao($this);
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectDownloadStatus($shoriId);
+                    break;
+                default:
+                    //バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //[L_ダウンロードログF].[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf610Controller->waitDownload：ダウンロード待ち合わせ要求失敗', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
+    }
+    //endregion
+
+    /**
      * DL/UL履歴レイヤーHTML読み込み処理
      *
      * URL:/ASPIT_BASE/food/master/tmf610/loadLayerDlUlHistory で呼ばれる。
@@ -915,11 +972,11 @@ class Tmf610Controller extends BaseAspitMasterController
 
             //[L_ダウンロードログF]のレコード取得
             $this->logger->debug('Tmf610Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
+            $downloadLogList = $dao->selectDownloadLog(self::DOWNLOAD_HISTORY_LIMIT);
             if ($downloadLogList) {
                 //[L_ダウンロード検索条件F]のレコード取得
                 $this->logger->debug('Tmf610Controller->loadLayerDownloadHistory：[L_ダウンロード検索条件F]のレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
+                $downloadCriteriaList = $dao->selectDownloadCriteria(self::DOWNLOAD_HISTORY_LIMIT);
             }
 
             //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]のレコード取得
@@ -929,7 +986,7 @@ class Tmf610Controller extends BaseAspitMasterController
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
 
             foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+                if ($downloadLog['処理ステータス'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['実行日時'])) {
                     $existsProcessing = true;
                     break;
                 }
@@ -1023,9 +1080,7 @@ class Tmf610Controller extends BaseAspitMasterController
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf610Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
             $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
-            if ($paidHolidayFlg) {
-                $subTitle = $dao->selectSubTitle($this->subTitle);
-            }
+            $subTitle = $dao->selectSubTitle($this->subTitle, $paidHolidayFlg);
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf610Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
@@ -1136,9 +1191,21 @@ class Tmf610Controller extends BaseAspitMasterController
                 case 1: //従業員マスタ
                     //・従業員アップロードバッチを起動： TMP671/TMP671.exe 処理ID
                     $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe ' . $shoriId;
+                    $this->logger->debug('Tmf610Controller->uploadFile：TMP671バッチ起動：' . $command);
                     $result = $this->requestBatchCommand($command);
-                    $resultCode = $result['resultCode'];
-                    $resultMessage = $result['resultMessage'];
+                    if ($result['batchId'] === '') {
+                        $this->logger->debug('Tmf610Controller->uploadFile：TMP671バッチ起動エラー');
+                        $resultCode = $result['resultCode'];
+                        $resultMessage = $result['resultMessage'];
+                    } else {
+                        $batchId = $result['batchId'];
+                        $resultCode = CODE_SUCCESSFUL;
+                        $resultMessage = '';
+                    }
+                    if ($resultCode !== CODE_SUCCESSFUL) {
+                        //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
+                        $dao->updateUploadLogStatusFailed($shoriId);
+                    }
                     break;
                 case 2: //有休情報
                     //・有休アップロードバッチを起動： TMP680/TMP680.exe 処理ID
@@ -1156,7 +1223,7 @@ class Tmf610Controller extends BaseAspitMasterController
                     }
                     if ($resultCode !== CODE_SUCCESSFUL) {
                         //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
-                        $dao->updateUploadLogStatusFailed($shoriId);
+                        $dao->updateUploadLogStatusFailedYukyu($shoriId);
                     }
                     break;
                 default:
@@ -1186,7 +1253,7 @@ class Tmf610Controller extends BaseAspitMasterController
     public function waitUpload()
     {
         $this->logger->operation('アップロード待ち合わせ処理');
-        $this->logger->debug('Tmf670Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf610Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -1194,6 +1261,7 @@ class Tmf610Controller extends BaseAspitMasterController
             'batchId' => '',
             'shoriId' => '',
         ];
+        $dataType = $requestData['dataType'];
         $dao = new Tmf610Dao($this);
         $batchId = $requestData['batchId'];
         $shoriId = $requestData['shoriId'];
@@ -1208,18 +1276,18 @@ class Tmf610Controller extends BaseAspitMasterController
                 case CODE_SUCCESSFUL:
                 case CODE_PROCESSING:
                     //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectUploadLogStatus($shoriId);
+                    $status = $dao->selectUploadLogStatus($shoriId, $dataType);
                     break;
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
                     //・アップロードログテーブルの[処理ステータス]を999(異常終了)に更新
-                    $dao->updateUploadLogStatus_ProcessingToFailed($shoriId);
+                    $dao->updateUploadLogStatus_ProcessingToFailed($shoriId, $dataType);
                     break;
             }
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf670Controller->waitUpload：アップロード待ち合わせ処理エラー', $e);
+            $this->logger->error('Tmf610Controller->waitUpload：アップロード待ち合わせ処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             $status = LStatusCode::NG;

@@ -8,6 +8,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $subTitle
+ * @var string        $fcmode
  * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 ?>
@@ -32,3 +33,7 @@ use App\View\AspitFoodView;
     </div>
     <iframe id="iframeUpload" name="iframeUpload" scrolling="no"></iframe>
 </div>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->formEnd(); ?>

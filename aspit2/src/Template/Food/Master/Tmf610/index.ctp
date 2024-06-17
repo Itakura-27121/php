@@ -20,9 +20,9 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * @var bool          $paidHolidayFlg
  * ・コントローラーで設定したView変数
  * @var mixed[]       $searchFormData
+ * @var bool          $paidHolidayFlg
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
@@ -38,8 +38,10 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <?php if (!$isTenpo): ?>
-    <li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
-    <li id="commandLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>履歴</li>
+    <?php if ($paidHolidayFlg): ?>
+        <li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
+        <li id="commandLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>履歴</li>
+    <?php endif; ?>
 
     <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
     <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
@@ -268,6 +270,9 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('fcmode', ['val' => h($searchFormData['fcMode'])]); ?>
 <?= $this->AspitFood->hidden('workUserType', ['val' => $this->getAspitSession()->workUserType()]); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('isTenpo', ['val' => $isTenpo]); ?>
+<?= $this->AspitFood->hidden('shoninFlg', ['val' => $searchFormData['承認フラグ']]); ?>
+<?= $this->AspitFood->hidden('kintaiShiftFlg', ['val' => $searchFormData['勤怠シフトアプリ使用フラグ']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(null, ['id' => 'tmf611Form', 'target' => 'TMF611', 'url' => '/food/master/tmf611']); ?>

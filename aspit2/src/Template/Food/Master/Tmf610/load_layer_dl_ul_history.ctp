@@ -67,22 +67,22 @@ use App\View\AspitFoodView;
                         <tbody>
                         <?php foreach ($downloadLogList as $downloadLog): ?>
                             <?php
-                            $statusColorClass = Tmf610ColumnDefine::getStatusColorClass($downloadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = Tmf610ColumnDefine::getDownloadStatusName($downloadLog['処理ｽﾃｰﾀｽ']);
+                            $statusColorClass = Tmf610ColumnDefine::getStatusColorClass($downloadLog["処理ステータス"]);
+                            $statusName = Tmf610ColumnDefine::getDownloadStatusName($downloadLog['処理ステータス']);
                             ?>
                             <tr>
                                 <td class="td-file-name table-cell-left">
-                                    <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <span class="link-text download-file"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
+                                    <?php if ($downloadLog['処理ステータス'] === LStatusCode::SUCCESSFUL): ?>
+                                        <span class="link-text download-file"><?= h($downloadLog['ファイル名称']) ?></span>
                                         <input type="hidden" class="sourceType" value="download"/>
                                         <input type="hidden" class="shoriId" value="<?= h($downloadLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
                                 <td class="td-create-time table-cell-center">
-                                    <?= h(substr($downloadLog['作成日時'], 0, 19)) ?>
+                                    <?= h(substr($downloadLog['実行日時'], 0, 19)) ?>
                                 </td>
                                 <td class="td-execute-user-id table-cell-center">
-                                    <?= h($downloadLog['実行ﾕｰｻﾞID']) ?>
+                                    <?= h($downloadLog['実行ユーザID']) ?>
                                 </td>
                                 <td class="td-process-status table-cell-center <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusDownload_<?= h($downloadLog['処理ID']) ?>">
