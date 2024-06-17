@@ -41,7 +41,7 @@ class Tbf370Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.2.20';
+    const REVISION = '24.6.17';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
