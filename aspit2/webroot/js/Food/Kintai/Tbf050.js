@@ -523,6 +523,7 @@ function afOnloadOnce() { // jshint ignore:line
         $("#hidSelectedEmployeeCode").val($(this).find("#hidEmployeeCodeForDetail").val());
         $("#hidSelectedTargetDate").val($(this).find("#hidTargetDateForDetail").val());
         $("#hidSelectedInputControl").val($(this).find("#hidInputControlForDetail").val());
+        $("#hidSelectedIsFutureWorking").val($(this).find("#hidIsFutureWorkingForDetail").val());
         $("#hidSelectedIndex").val(this.id);
         asOnClickCheckKintaiDetail(this.id);
 
@@ -1144,7 +1145,7 @@ function afValidateSearchForm() {
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
             if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
-                alert("対象期間に3か月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
+                alert(`対象期間には${DEFAULT_DATE_3MONTHS_LATER}までの日付を入力してください。`);
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
             }
@@ -1170,13 +1171,13 @@ function afValidateSearchForm() {
             }
             xDate = $targetDateFrom_Y.val() + "/" + $targetDateFrom_M.val() + "/" + $targetDateFrom_D.val();
             if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
-                alert("対象期間(開始)に3か月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
+                alert(`対象期間(開始)には${DEFAULT_DATE_3MONTHS_LATER}までの日付を入力してください。`);
                 aspit.setFocus($targetDateFrom_Y);
                 return false;
             }
             xDate = $targetDateTo_Y.val() + "/" + $targetDateTo_M.val() + "/" + $targetDateTo_D.val();
             if (DEFAULT_DATE_3MONTHS_LATER < xDate) {
-                alert("対象期間(終了)に3か月以上先の日付は入力できません。"); //TODO 文言は仮。要検討
+                alert(`対象期間(終了)には${DEFAULT_DATE_3MONTHS_LATER}までの日付を入力してください。`);
                 aspit.setFocus($targetDateTo_Y);
                 return false;
             }
@@ -1236,7 +1237,7 @@ function afValidateMeisaiForm(vKbn) {
 
     for (let xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
         const xIsTodayOrPast = $("#hidIsTodayOrPast_" + xIdx).val();
-        if ($("#hidInputControl_" + xIdx).val() === "0" && $("#hidIsAfter3Months_" + xIdx).val() === "0") {
+        if ($("#hidInputControl_" + xIdx).val() === "0" && $("#hidIsAfter3Months_" + xIdx).val() === "0" && $("#hidIsFutureWorking_" + xIdx).val() === "0") {
             const $workKubun = $("#workKubun_" + xIdx);
             const $workStartTime = $("#workStartTime_" + xIdx);
             const $workEndTime = $("#workEndTime_" + xIdx);

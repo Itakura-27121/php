@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Dao\Food\Hacchu\HacchuDao;
 use App\Common\Dao\Food\Kintai\KintaiDao;
-use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\Kintai\TankaTimeConfigDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\FcMode;
@@ -102,7 +101,6 @@ class Tbf050Controller extends BaseAspitKintaiController
         $minYear = date_create('now')->modify('-2 year')->format('Y');
         $maxYear = date_create('now')->modify('+1 year')->format('Y');
         $dao = new Tbf050Dao($this);
-        $KintaiMasterDao = new KintaiMasterDao($this);
         $selectboxTenpoDao = new SelectboxTenpoDao($this);
         $requestData = $this->request->getData() + [
                 'moveFrom'     => '', //遷移元プログラムID
@@ -130,11 +128,11 @@ class Tbf050Controller extends BaseAspitKintaiController
         foreach ($temp as $key => $row) {
             $tenpoCodeArray[] = $row['code'];
         }
-        $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), $tenpoCodeArray);
+        $dao->selectTmpKintaiMaster($this->getWorkComCode(), $tenpoCodeArray);
 
         //[TMP_店舗別勤怠基本]データ取得
         $this->logger->debug('Tbf050Controller->index：[TMP_店舗別勤怠基本]データ取得');
-        $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+        $tmpKintaiMaster = $dao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
         $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
         $bushoKanriUnit = $kintaiMaster_tenpo->getByColName('部署管理単位');
         $dateChangeTime = $kintaiMaster_tenpo->getByColName('日付切替時刻');
@@ -164,7 +162,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         //各種日付の設定
         $defaultGetsudo = $this->getGetsudo($defaultDate, $shimeDay, $getsudoFlg);
         $defaultDatePrev = date_create($defaultDate)->modify('-1 day')->format('Y/m/d');
-        $defaultDate3MonthsLater = date_create($defaultDate)->modify('3 month')->format('Y/m/d');
+        $defaultDate3MonthsLater = date_create($defaultDate)->modify('+3 month')->format('Y/m/d');
         $searchFormData = [
             'targetDateFrom'      => $defaultDate,
             'targetDateTo'        => $defaultDate,
@@ -321,8 +319,6 @@ class Tbf050Controller extends BaseAspitKintaiController
             ];
         $dao = new Tbf050Dao($this);
         $hacDao = new HacchuDao($this);
-        $selectboxTenpoDao = new SelectboxTenpoDao($this);
-        $KintaiMasterDao = new KintaiMasterDao($this);
         $tankaTimeConfigDao = new TankaTimeConfigDao($this);
         $fcmode = $meisaiFormData['fcmode'];
         $meisaiTenpoInfo = array();
@@ -354,12 +350,12 @@ class Tbf050Controller extends BaseAspitKintaiController
                 $tenpoCode = ltrim(substr($meisaiFormData['tenpoPkey'], 8, 4), '0');
             }
             $this->logger->debug('Tbf050Controller->loadView02：[TMP_店舗別勤怠基本]データ取得');
-            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['kigyoCode'], $tenpoCodeArray);
             $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
 
             //当日度・その3カ月後を取得
             $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['createDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
-            $meisaiFormData['3MonthsLater'] = date_create($meisaiFormData['today'])->modify('3 month')->format('Y/m/d');
+            $meisaiFormData['3MonthsLater'] = date_create($meisaiFormData['today'])->modify('+3 month')->format('Y/m/d');
 
             if ($meisaiFormData['changeSelect'] === '0' && $meisaiFormData['pageMove'] === '0') {
                 //検索実行時はワークデータを作成する
@@ -800,7 +796,6 @@ class Tbf050Controller extends BaseAspitKintaiController
         $inputControl = $meisaiFormData['hidSelectedInputControl'];
         $dao = new Tbf050Dao($this);
         $ouenDao = new Tbf010Dao($this);
-        $KintaiMasterDao = new KintaiMasterDao($this);
         $fcmode = $meisaiFormData['fcmode'];
 
         try {
@@ -832,7 +827,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
                 //[TMP_店舗別勤怠基本]データ取得
                 $this->logger->debug('Tbf050Controller->loadView03：[TMP_店舗別勤怠基本]データ取得');
-                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($kintaiDetail[0]['企業CD'], ['0' => $kintaiDetail[0]['店舗CD']]);
+                $tmpKintaiMaster = $dao->selectTmpKintaiMaster($kintaiDetail[0]['企業CD'], ['0' => $kintaiDetail[0]['店舗CD']]);
                 $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $kintaiDetail[0]['店舗CD']);
                 if ($kintaiDetail[0]['社員区分'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
                     $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
@@ -929,9 +924,19 @@ class Tbf050Controller extends BaseAspitKintaiController
                 $dao->updateWorkForKintaiResultUpdateTrafficCost($meisaiFormData['hidCreateDateTime']);
             }
 
-            //強制更新時に入力制御と3か月以上先を除く全てのデータを更新対象にする
+            //強制更新時に入力制御と「年月日 > 3か月後」を除く全てのデータを更新対象にする
             if ($meisaiFormData['updateKbn'] === '1') {
-                $count += $dao->updateWorkForKintaiResultUpdateForAll($meisaiFormData['hidCreateDateTime']);
+                //3か月後の日付を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
+                if ($meisaiFormData['hidTenpoPkey'] === "0") {
+                    $tenpoCode = $meisaiFormData['hidTenpoPkey'];
+                } else {
+                    $tenpoCode = ltrim(substr($meisaiFormData['hidTenpoPkey'], 8, 4), '0');
+                }
+                $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['hidKigyoCode'], ['0' => $tenpoCode]);
+                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+                $threeMonthsLater = date_create($dao->getTodayDate($meisaiFormData['hidCreateDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分')))->modify('+3 month')->format('Y/m/d');
+                //強制更新
+                $count += $dao->updateWorkForKintaiResultUpdateForAll($meisaiFormData['hidCreateDateTime'], $threeMonthsLater);
             }
 
             //ページ遷移で更新された件数を取得
@@ -1442,13 +1447,12 @@ class Tbf050Controller extends BaseAspitKintaiController
             $getsudo = $tenpoCheckFormData['hidGetsudo_' . $idx];
         }
         $dao = new Tbf050Dao($this);
-        $KintaiMasterDao = new KintaiMasterDao($this);
         $result = false;
 
         try {
             //[TMP_店舗別勤怠基本]データ取得
             $this->logger->debug('Tbf050Controller->getKintaiErrorData：[TMP_店舗別勤怠基本]データ取得');
-            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($kigyoCode, ['0' => $tenpoCode]);
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($kigyoCode, ['0' => $tenpoCode]);
             $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
             $kintaiCheckErrFlg = $kintaiMaster_tenpo->getByColName('勤怠確認ｴﾗｰﾌﾗｸﾞ');
             $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
@@ -1566,6 +1570,16 @@ class Tbf050Controller extends BaseAspitKintaiController
         $dao = new Tbf050Dao($this);
 
         try {
+            //当日度を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
+            if ($meisaiFormData['hidTenpoPkey'] === "0") {
+                $tenpoCode = $meisaiFormData['hidTenpoPkey'];
+            } else {
+                $tenpoCode = ltrim(substr($meisaiFormData['hidTenpoPkey'], 8, 4), '0');
+            }
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['hidKigyoCode'], ['0' => $tenpoCode]);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+            $meisaiFormData['today'] = $dao->getTodayDate($meisaiFormData['hidCreateDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
+
             //[WB_勤怠実績ﾃﾞｰﾀ更新F]登録処理(シフト反映 or シフト上書反映)
             $this->logger->debug('Tbf050Controller->getShiftData：[WB_勤怠実績ﾃﾞｰﾀ更新F]登録処理(シフト反映 or シフト上書反映)');
             $this->transaction(function () use ($dao, $meisaiFormData) {

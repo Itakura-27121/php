@@ -35,7 +35,7 @@ use Cake\Http\Response;
 class Tmf670Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.3.8';
+    const REVISION = '24.5.27';
     /** アップロードファイル名。 */
     const UPLOAD_FILE_NAME_JUGYOIN = 'jugyoin.csv';
     const UPLOAD_FILE_NAME_YUKYU   = 'yukyu.csv';

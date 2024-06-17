@@ -148,7 +148,7 @@ use App\View\AspitFoodView;
                     従業員コード<?= $this->AspitFood->loupeIcon(); ?>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => h($criteria['employeeCode_From'])]); ?>
                     <label id="displayEmployeeName"></label>
                 </td>
             </tr>
@@ -217,7 +217,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td colspan="3" class="cell-criteria-field">
                         <label for="filterUnused">
-                            <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused', 'value' => $monthCount]); ?>
+                            <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused', 'checked' => ($criteria['filterUnused'] === '1')]); ?>
                             次回付与日まで残り<?= h(mb_convert_kana($monthCount, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員を表示する
                         </label>
                     </td>

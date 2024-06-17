@@ -63,6 +63,8 @@ var urlString = FC_MODE === 0 ? "" : "?fcmode=" + FC_MODE;
 if (IS_POPUP) {
     urlString += urlString === "" ? "?popup=1" : "&popup=1";
 }
+// DLパターン区分：有休履歴一覧情報
+const DL_PATTERN_PAID_HOLIDAY_HST = "4";
 
 //region 共通定義の上書き関数
 
@@ -122,7 +124,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
+                    const $resetFlag = $("#resetFlag");
+                    $resetFlag.val("1");
+                    as_loadCriteriaSetting(aspit.getFormData(patternSelectForm));
+                    $resetFlag.val("0");
                 }
                 break;
             case "backToStep1_top":
@@ -321,43 +326,33 @@ function afOnloadOnce() { // jshint ignore:line
  * 表示初期処理。
  *
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
- * ★共通定義の画面上書き★
- *
- * @param vResetFlg リセット時のみtrue
+ * ★共通定義の画面上書きのため、「jshint ignore:line」★
  */
-function asInitialize(vResetFlg) {
-    var $resetFlag = $("#resetFlag");
-    if (vResetFlg) {
-        //ステップ５：抽出条件設定画面再表示
-        $resetFlag.val("1");
-        as_loadCriteriaSetting(aspit.getFormData(patternSelectForm, null, null));
-    } else {
-        var $shoriMode = $("#shoriMode");
-        switch ($shoriMode.val()) {
-            case SHORI_MODE_EDIT:
-                //編集
-                asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
-                break;
-            case SHORI_MODE_COPY:
-                //複写
-                asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
-                break;
-            case SHORI_MODE_DELETE:
-                //削除
-                asShowMainMessage(getAspitMessage(CODE_DELETE_SUCCESSFUL));
-                break;
-            case SHORI_MODE_UPDATE_USE_DL:
-                //DL使用一括更新
-                asShowMainMessage("ダウンロード使用設定の一括更新が完了しました。");
-                break;
-            default:
-                asHideMainMessage();
-                break;
-        }
-        $shoriMode.val("");
-        aspit.closeLoadingWait();
+function asInitialize() { // jshint ignore:line
+    var $shoriMode = $("#shoriMode");
+    switch ($shoriMode.val()) {
+        case SHORI_MODE_EDIT:
+            //編集
+            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+            break;
+        case SHORI_MODE_COPY:
+            //複写
+            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+            break;
+        case SHORI_MODE_DELETE:
+            //削除
+            asShowMainMessage(getAspitMessage(CODE_DELETE_SUCCESSFUL));
+            break;
+        case SHORI_MODE_UPDATE_USE_DL:
+            //DL使用一括更新
+            asShowMainMessage("ダウンロード使用設定の一括更新が完了しました。");
+            break;
+        default:
+            asHideMainMessage();
+            break;
     }
-    $resetFlag.val("0");
+    $shoriMode.val("");
+    aspit.closeLoadingWait();
 }
 
 /**
@@ -1309,6 +1304,7 @@ function asOnClickUpdatePatternSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateCriteriaSettingForm() {
+    const dlPatternKubun = $("#hidKubun").val();
     //店舗セレクトチェック
     var $tenpo = $("#tenpo");
     if ($tenpo.length && !$tenpo.val()) {
@@ -1323,12 +1319,15 @@ function afValidateCriteriaSettingForm() {
         $busho.focus();
         return false;
     }
-    //従業員区分チェック
-    var $employeeKubunShain = $("#employeeKubun_Shain");
-    if (!$employeeKubunShain.filter(":checked").val() && !$("#employeeKubun_Part").filter(":checked").val() && !$("#employeeKubun_Arbeit").filter(":checked").val()) {
-        alert("従業員区分が未選択です");
-        $employeeKubunShain.focus();
-        return false;
+    if (dlPatternKubun !== DL_PATTERN_PAID_HOLIDAY_HST) {
+        // 有休履歴一覧情報以外の場合
+        //従業員区分チェック
+        const $employeeKubunShain = $("#employeeKubun_Shain");
+        if (!$employeeKubunShain.filter(":checked").val() && !$("#employeeKubun_Part").filter(":checked").val() && !$("#employeeKubun_Arbeit").filter(":checked").val()) {
+            alert("従業員区分が未選択です");
+            $employeeKubunShain.focus();
+            return false;
+        }
     }
     //従業員コード：数値チェック(8,0)
     var $employeeCodeFrom = $("#employeeCode_From");
@@ -1339,7 +1338,7 @@ function afValidateCriteriaSettingForm() {
     if (!aspit.validateNumericCode1($employeeCodeTo, "従業員コード(To)", 8)) {
         return false;
     }
-    if ($("hidKubun").val === "4") {
+    if (dlPatternKubun === DL_PATTERN_PAID_HOLIDAY_HST) {
         // 有休履歴一覧情報の場合
         if (!aspit.validateNumericCode1($("#employeeCode"), "従業員コード", 8)) {
             return false;

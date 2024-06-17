@@ -279,6 +279,7 @@ INSERT INTO [WB_有休管理表]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
+,[企業略称]
 ,[社員CD]
 ,[表示用社員CD]
 ,[氏名]
@@ -309,6 +310,7 @@ SELECT TOP $insertLimitPlus1
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[M_社員].[企業CD]
+,[M_企業].[企業略称]
 ,[M_社員].[社員CD]
 ,[M_社員].[表示用社員CD]
 ,[M_社員].[氏名]
@@ -335,6 +337,8 @@ SELECT TOP $insertLimitPlus1
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
 ,0 AS [部署出力フラグ]
  FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_社員].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_社員].[企業CD]
  AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
@@ -451,7 +455,7 @@ SQL;
                 if ($idx == 0) {
                     $employeeKubunCriteria .= $employeeKubun[0];
                 } else {
-                    $employeeKubunCriteria .= ' ,'.$employeeKubun[$idx];
+                    $employeeKubunCriteria .= ' ,' . $employeeKubun[$idx];
                 }
             }
             $employeeKubunCriteria .= ')';
@@ -462,8 +466,22 @@ SQL;
         // 従業員
         //--------------------
         if ($this->notEmpty($criteria['employeeCode_From'])) {
-            $conditionList[] = '[M_社員].[表示用社員CD] = :employeeCode';
-            $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode_From']);
+            if ($criteria['employeeCode_Method'] === Tbf200Controller::EMPLOYEE_CODE_VALUE) {
+                // 従業員コード（区分）＝１：値指定
+                $conditionList[] = '[M_社員].[表示用社員CD] = :employeeCode';
+                $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode_From']);
+            } else {
+                // 従業員コード（区分）＝４：範囲指定
+                if ($this->notEmpty($criteria['employeeCode_To'])) {
+                    $conditionList[] = '[M_社員].[表示用社員CD] BETWEEN :employeeCodeFrom AND :employeeCodeTo';
+                    $parameterInfoList->addIntValue('employeeCodeFrom', $criteria['employeeCode_From']);
+                    $parameterInfoList->addIntValue('employeeCodeTo', $criteria['employeeCode_To']);
+                } else {
+                    // 従業員コードToが空欄の場合、【条件】From以降の従業員CD
+                    $conditionList[] = '[M_社員].[表示用社員CD] >= :employeeCodeFrom';
+                    $parameterInfoList->addIntValue('employeeCodeFrom', $criteria['employeeCode_From']);
+                }
+            }
         } else {
             //従業員指定が無い場合、指定年度に所属している可能性が無い従業員を除外する（※.NET側でさらに絞り込みあり）
             //例）年度＝2023ならば、2022/01/02～2024/12/30に所属している従業員を抽出
@@ -479,29 +497,32 @@ SQL;
         // 管理区分
         //--------------------
         if ($criteria['kanriKubun1'] | $criteria['kanriKubun2'] | $criteria['kanriKubun3']) {
-            if ($criteria['kanriKubun1']){
-                $kanriKubunCode = substr($criteria['kanriKubun1'],6,2);
-                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode1 AND ([M_社員].[管理区分] = :kanriKubun1 OR [M_社員].[管理区分2] = :kanriKubun2 OR [M_社員].[管理区分3] = :kanriKubun3)';
-                $parameterInfoList->addIntValue('kigyoCode1', substr($criteria['kanriKubun1'],0,6));
-                $parameterInfoList->addIntValue('kanriKubun1', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun2', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun3', $kanriKubunCode);
+            if ($criteria['kanriKubun1']) {
+                $kigyoCode = substr($criteria['kanriKubun1'], 0, 8);
+                $kanriKubunCode = substr($criteria['kanriKubun1'], 8, 2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode1 AND ([M_社員].[管理区分] = :kanriKubun11 OR [M_社員].[管理区分2] = :kanriKubun12 OR [M_社員].[管理区分3] = :kanriKubun13)';
+                $parameterInfoList->addIntValue('kigyoCode1', $kigyoCode);
+                $parameterInfoList->addIntValue('kanriKubun11', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun12', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun13', $kanriKubunCode);
             }
-            if ($criteria['kanriKubun2']){
-                $kanriKubunCode = substr($criteria['kanriKubun2'],6,2);
-                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode2 AND ([M_社員].[管理区分] = :kanriKubun4 OR [M_社員].[管理区分2] = :kanriKubun5 OR [M_社員].[管理区分3] = :kanriKubun6)';
-                $parameterInfoList->addIntValue('kigyoCode2', substr($criteria['kanriKubun2'],0,6));
-                $parameterInfoList->addIntValue('kanriKubun4', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun5', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun6', $kanriKubunCode);
+            if ($criteria['kanriKubun2']) {
+                $kigyoCode = substr($criteria['kanriKubun2'], 0, 8);
+                $kanriKubunCode = substr($criteria['kanriKubun2'], 8, 2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode2 AND ([M_社員].[管理区分] = :kanriKubun21 OR [M_社員].[管理区分2] = :kanriKubun22 OR [M_社員].[管理区分3] = :kanriKubun23)';
+                $parameterInfoList->addIntValue('kigyoCode2', substr($criteria['kanriKubun2'], 0, 8));
+                $parameterInfoList->addIntValue('kanriKubun21', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun22', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun23', $kanriKubunCode);
             }
-            if ($criteria['kanriKubun3']){
-                $kanriKubunCode = substr($criteria['kanriKubun3'],6,2);
-                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode3 AND ([M_社員].[管理区分] = :kanriKubun7 OR [M_社員].[管理区分2] = :kanriKubun8 OR [M_社員].[管理区分3] = :kanriKubun9)';
-                $parameterInfoList->addIntValue('kigyoCode3', substr($criteria['kanriKubun3'],0,6));
-                $parameterInfoList->addIntValue('kanriKubun7', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun8', $kanriKubunCode);
-                $parameterInfoList->addIntValue('kanriKubun9', $kanriKubunCode);
+            if ($criteria['kanriKubun3']) {
+                $kigyoCode = substr($criteria['kanriKubun3'], 0, 8);
+                $kanriKubunCode = substr($criteria['kanriKubun3'], 8, 2);
+                $conditionList[] = '[M_社員].[企業CD] = :kigyoCode3 AND ([M_社員].[管理区分] = :kanriKubun31 OR [M_社員].[管理区分2] = :kanriKubun32 OR [M_社員].[管理区分3] = :kanriKubun33)';
+                $parameterInfoList->addIntValue('kigyoCode3', substr($criteria['kanriKubun3'], 0, 8));
+                $parameterInfoList->addIntValue('kanriKubun31', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun32', $kanriKubunCode);
+                $parameterInfoList->addIntValue('kanriKubun33', $kanriKubunCode);
             }
         }
 
@@ -588,9 +609,8 @@ SQL;
             'filterUnused'            => '0',
         ];
         $dataKubun = $criteria['dataKubun'];
-        //セレクトの情報を登録（※有休管理表情報の場合対処済みのため、有休履歴ではdisabledのため対象外）
-        if ($dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG
-            && $dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+        //セレクトの情報を登録（※有休履歴ではdisabledのため対象外）
+        if ($dataKubun != Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
             //[W_抽出条件_選択店舗]事前削除
             $this->logger->debug('Tbf200Dao->deleteCriteriaTenpoWork：[W_抽出条件_選択店舗]事前削除');
             $this->deleteCriteriaTenpoWork($criteria['createDateTime']);
@@ -641,7 +661,7 @@ SQL;
                 $optionCriteria['existRecord_KanriKubun'] = '1';
             }
         }
-        //対象データ：有休管理表情報の場合、画面「年度」「有休取得状況」の値を追加
+        //対象データ：有休管理表情報の場合、画面「年度」「有休取得状況」の値を追加、各種対象期間に固定値を追加
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $optionCriteria['nendo'] = $criteria['nendo'];
             $optionCriteria['filterUnused'] = $criteria['filterUnused'] ?? '0';
@@ -1011,7 +1031,7 @@ SQL;
             $searchCondValue = '指定無し';
         } elseif ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             // 対象データが「有休管理表情報」の場合
-            $searchCondValue = $criteria['nendo'].'年度';
+            $searchCondValue = $criteria['nendo'] . '年度';
         } else {
             if ($criteria['targetRangeKubun'] === Tbf200Controller::SEARCH_CONDITION_GETSUDO) {
                 //月度の場合
@@ -1523,6 +1543,7 @@ SELECT
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_Error'), '0') AS dlTarget_Error
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_Modify'), '0') AS dlTarget_Modify
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_NotExistDakoku'), '0') AS dlTarget_NotExistDakoku
+,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.filterUnused'), '0') AS filterUnused
 FROM [M_勤怠データ_DLパターン] WITH(NOLOCK)
 LEFT JOIN [M_抽出条件] WITH(NOLOCK)
 ON [M_抽出条件].[パターンCD] = [M_勤怠データ_DLパターン].[パターンCD]

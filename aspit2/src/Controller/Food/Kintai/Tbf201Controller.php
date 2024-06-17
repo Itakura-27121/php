@@ -41,6 +41,8 @@ class Tbf201Controller extends BaseAspitKintaiController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
+    //region 定数
+
     //固定出力区分
     /** @var string 固定出力区分：DB値 */
     const FIXED_OUTPUT_KUBUN_DB = '0';
@@ -88,6 +90,7 @@ class Tbf201Controller extends BaseAspitKintaiController
     //ステップ４のファイル名の注釈
     //※警告回避の為、定数化
     const FILE_NAME_COMMENTS = '（9999は店舗コードになります）';
+
     //endregion
 
     /**
@@ -420,16 +423,6 @@ class Tbf201Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $dao = new Tbf201Dao($this);
-
-        //・有休取得目標警告月数の取得
-        try {
-            $monthCount = $dao->selectMonthCount();
-            $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
-        } catch (AspitDatabaseException $e) {
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Tbf201Controller->loadCriteriaSetting：データ取得失敗：' . strval($e));
-        }
-
         $searchFormData = $this->request->getData();
         switch ($searchFormData['hidKintaiPattern']) {
             case Tbf200Controller::KINTAI_PTN_SUM:
@@ -456,6 +449,12 @@ class Tbf201Controller extends BaseAspitKintaiController
                 break;
         }
         try {
+            //・有休管理表情報の場合、有休取得目標警告月数の取得
+            $monthCount = '';
+            if ($searchFormData['hidKintaiPattern'] === Tbf200Controller::KINTAI_PTN_PAID_HOLIDAY_MNG) {
+                $monthCount = $dao->selectMonthCount();
+                $this->logger->debug('Tbf201Controller->loadCriteriaSetting：$monthCount＝' . $monthCount);
+            }
             if (!$searchFormData['resetFlag']) {
                 //パターン詳細ワーク更新処理
                 $this->logger->debug('Tbf201Controller->loadCriteriaSetting：パターン詳細ワーク更新処理');

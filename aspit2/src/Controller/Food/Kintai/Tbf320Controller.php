@@ -36,11 +36,12 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  * @version  Rev 21.7.19  No222_勤怠データ再計算における人件費処理の改修 by 倉元
+ * @version  Rev 24.6.12  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉田
  */
 class Tbf320Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '18.8.29';
+    const REVISION = '24.6.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
@@ -381,13 +382,13 @@ class Tbf320Controller extends BaseAspitKintaiController
                 case Tbf320Dao::SHAIN_KUBUN_SHAIN:
                     //従業員区分：社員
                     $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('-2 month')->format('Y/m');
-                    $meisaiFormData['getsudoTo'] = $meisaiFormData['getsudo'];
+                    $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('3 month')->format('Y/m');
                     $shimeDay = $meisaiFormData['shimeDay'];
                     $getsudoFlag = $meisaiFormData['getsudoFlag'];
                     break;
                 default :
                     $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('-2 month')->format('Y/m');
-                    $meisaiFormData['getsudoTo'] = $meisaiFormData['getsudoPA'];
+                    $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('3 month')->format('Y/m');
                     $shimeDay = $meisaiFormData['shimeDayPA'];
                     $getsudoFlag = $meisaiFormData['getsudoFlagPA'];
                     break;

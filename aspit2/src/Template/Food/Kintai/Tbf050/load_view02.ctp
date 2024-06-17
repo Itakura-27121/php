@@ -37,10 +37,10 @@ use App\View\AspitFoodView;
  * @var string        $totalPageNumber
  * @var int           $rowSpan
  * @var int           $colSpan
- * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
- * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
- * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
- * @version  24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ * @version  Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
+ * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 ?>
 
@@ -324,6 +324,7 @@ use App\View\AspitFoodView;
                     }
                     $isTodayOrPast = $row['年月日'] <= $meisaiFormData['today'];
                     $isAfter3Months = $row['年月日'] > $meisaiFormData['3MonthsLater'];
+                    $isFutureWorking = !$isTodayOrPast && $row['workKubunExtraOption']; //店舗ごとの日付切替のずれにより、未来日でも種別:出勤のデータが存在するケース
                     ?>
                     <tr id="tr_<?= $key ?>" class="meisai-data">
                         <input type="hidden" name="hidConfirmFlag_<?= $key ?>" id="hidConfirmFlag_<?= $key ?>"
@@ -340,6 +341,8 @@ use App\View\AspitFoodView;
                                value="<?= $isTodayOrPast ? 1 : 0 ?>"/>
                         <input type="hidden" name="hidIsAfter3Months_<?= $key ?>" id="hidIsAfter3Months_<?= $key ?>"
                                value="<?= $isAfter3Months ? 1 : 0 ?>"/>
+                        <input type="hidden" name="hidIsFutureWorking_<?= $key ?>" id="hidIsFutureWorking_<?= $key ?>"
+                               value="<?= $isFutureWorking ? 1 : 0 ?>"/>
                         <td class="<?= $backColor ?>" rowspan="<?= $rowSpan ?>">
                             <div id="actionToggleMeisai_<?= $key ?>"
                                  class="actionToggleMeisai text-button reset-criteria-button toggle-symbol">▼
@@ -421,13 +424,16 @@ use App\View\AspitFoodView;
                                 } else {
                                     $workKubunOptions = $workKubunWithoutHalfDay[$isTodayOrPast];
                                 }
-                                $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => ($row['入力制御'] || $isAfter3Months)];
+                                if ($isFutureWorking) {
+                                    $workKubunOptions += $row['workKubunExtraOption'];
+                                }
+                                $workKubunAttributes = ['class' => 'width-full selWorkKubun', 'val' => sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']), 'disabled' => ($row['入力制御'] || $isAfter3Months || $isFutureWorking)];
                                 ?>
                                 <?= $this->AspitFood->select('workKubun_' . $key, $workKubunOptions, $workKubunAttributes); ?>
                             <?php else: ?>
                                 <label for="workKubun_<?= $key ?>"></label>
                                 <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
-                                        class="width-full selWorkKubun <?= ($row['入力制御'] || $isAfter3Months) ? 'disabled' : '' ?>">
+                                        class="width-full selWorkKubun <?= ($row['入力制御'] || $isAfter3Months || $isFutureWorking) ? 'disabled' : '' ?>">
                                     <?php
                                     if ($row['有休管理設定ﾌﾗｸﾞ'] === "0") {
                                         if ($row['半日所定時間フラグ']) {
@@ -441,6 +447,9 @@ use App\View\AspitFoodView;
                                         } else {
                                             $tempWorkKubun = $workKubunFcWithoutHalfDay1[$isTodayOrPast];
                                         }
+                                    }
+                                    if ($isFutureWorking) {
+                                        $tempWorkKubun += $row['workKubunExtraOption'];
                                     }
                                     ?>
                                     <?php foreach ($tempWorkKubun as $key1 => $row1): ?>
@@ -596,7 +605,7 @@ use App\View\AspitFoodView;
                             <span id="ouenTime_<?= $key ?>"><?= h($ouenTime) ?></span>
                         </td>
                         <td class="meisai-data-col15 <?= $backColor ?>" rowspan="<?= $rowSpan ?>">
-                            <?php if ($isTodayOrPast): ?>
+                            <?php if ($isTodayOrPast || $isFutureWorking): ?>
                                 <span id="<?= $key ?>" class="link-text link-kintai-detail">確認
                                 <input type="hidden" name="hidEmployeeCodeForDetail" id="hidEmployeeCodeForDetail"
                                        value="<?= h($row['社員CD']) ?>"/>
@@ -606,6 +615,8 @@ use App\View\AspitFoodView;
                                        value="<?= h($row['年月日']) ?>"/>
                                 <input type="hidden" name="hidInputControlForDetail" id="hidInputControlForDetail"
                                        value="<?= h($row['入力制御']) ?>"/>
+                                <input type="hidden" name="hidIsFutureWorkingForDetail" id="hidIsFutureWorkingForDetail"
+                                       value="<?= $isFutureWorking ? 1 : 0 ?>"/>
                                 </span>
                             <? else: ?>
                                 <span></span>
@@ -702,6 +713,7 @@ use App\View\AspitFoodView;
     <input type="hidden" name="hidSelectedEmployeeCode" id="hidSelectedEmployeeCode" value=""/>
     <input type="hidden" name="hidSelectedTargetDate" id="hidSelectedTargetDate" value=""/>
     <input type="hidden" name="hidSelectedInputControl" id="hidSelectedInputControl" value=""/>
+    <input type="hidden" name="hidSelectedIsFutureWorking" id="hidSelectedIsFutureWorking" value=""/>
     <input type="hidden" name="hidSelectedIndex" id="hidSelectedIndex" value=""/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <input type="hidden" name="hidMeisaiCount" id="hidMeisaiCount" value="<?= h(count($kintaiResult)) ?>"/>

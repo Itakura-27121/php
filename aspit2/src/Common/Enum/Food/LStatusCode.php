@@ -15,6 +15,7 @@ use App\Common\Enum\BaseEnumTrait;
  * @category Enum
  * @version  Rev 18.7.31  No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760)・新規作成 by 吉村
  * @version  Rev 19.3.15  EXISTS_ERROR_DATA と FORMAT_ERROR を追加など by 吉村
+ * @version  Rev 24.5.29  V2A9-98 食の安心情報サービス リニューアル NO_FILE_NAME を追加 by 村山
  */
 final class LStatusCode
 {
@@ -42,6 +43,8 @@ final class LStatusCode
     const SUCCESSFUL = '100';
     /** FTPエラー */
     const FTP_ERROR = '800';
+    /** 対象ファイル名がありません */
+    const NO_FILE_NAME = '993';
     /** エラーデータ有 */
     const EXISTS_ERROR_DATA = '994';
     /** ファイルフォーマットエラー */
@@ -130,6 +133,8 @@ final class LStatusCode
                     return "正常終了";
                 case self::FTP_ERROR:
                     return "FTPエラー";
+                case self::NO_FILE_NAME:
+                    return "対象ファイル名がありません";
                 case self::EXISTS_ERROR_DATA:
                     return "エラーデータ有";
                 case self::FORMAT_ERROR:

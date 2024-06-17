@@ -28,10 +28,11 @@ use App\View\AspitFoodView;
  * @var string        $isTenpoCheck
  * @var string        $bushoKanriUnit
  * @var string        $KintaiShinseiAndKintaiAppUseFlag
- * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
- * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
- * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
- * @version  21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ * @version  Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
+ * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 ?>
 
@@ -180,7 +181,10 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td class="criteria-cell-label">
-            <label>対象期間</label>
+            <span class="description">
+                対象期間
+                <input type="hidden" class="id" value="description_targetDate">
+            </span>
         </td>
         <td class="cell-criteria-field">
                 <span id="targetDateFromArea">
@@ -366,6 +370,19 @@ use App\View\AspitFoodView;
         　　打刻差異…タイムレコーダーの打刻実績があり、修正された勤怠データ
         <br>
         　　打刻なし…タイムレコーダーの打刻実績がなく、入力された勤怠データ
+    </div>
+</div>
+<div class="layer-description" id="description_targetDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「対象期間」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        休暇情報は３か月先まで入力が可能です。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

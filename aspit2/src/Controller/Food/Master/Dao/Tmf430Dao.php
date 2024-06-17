@@ -27,6 +27,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -70,7 +71,7 @@ SQL;
     /**
      * M_食材承認ルートから使用承認段階を取得する
      *
-     * @param  string $shokuzaiId 食材ID
+     * @param string $shokuzaiId 食材ID
      * @return string 使用承認段階
      * @throws AspitDatabaseException DBエラー発生時、レコード無し時
      */
@@ -146,7 +147,7 @@ SQL;
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [
-                '存在ﾌﾗｸﾞ'    => '0',
+                '存在ﾌﾗｸﾞ'          => '0',
                 '小分け入力利用区分' => '0',
             ];
         }
@@ -285,8 +286,8 @@ SQL;
         foreach ($tempResult as $data) {
             if (!array_key_exists($data['食材承認担当CD'], $result)) {
                 $result[$data['食材承認担当CD']] = [
-                    '食材承認担当名'  => $data['食材承認担当名'],
-                    '関連付けﾕｰｻﾞ' => []
+                    '食材承認担当名' => $data['食材承認担当名'],
+                    '関連付けﾕｰｻﾞ'    => []
                 ];
             }
             $result[$data['食材承認担当CD']]['関連付けﾕｰｻﾞ'] += [
@@ -373,8 +374,8 @@ SQL;
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [
-                'ステータス'  => '0',
-                '差し戻しID' => '',
+                'ステータス'      => '0',
+                '差し戻しID'   => '',
                 '差し戻し理由' => '',
                 '更新日時'   => '',
             ];
@@ -1597,8 +1598,8 @@ SQL;
     /**
      * 承認ルート設定から承認権限の有無を取得する
      *
-     * @param  string $shoninRouteCode  承認ﾙｰﾄCD
-     * @param  int    $shoninRouteKubun 承認段階
+     * @param string $shoninRouteCode  承認ﾙｰﾄCD
+     * @param int    $shoninRouteKubun 承認段階
      * @return string 0:承認権限無し、1:承認権限あり
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -4374,12 +4375,12 @@ PARTS;
     /**
      * [M_業者企業食材] の更新処理（２回目）
      *
-     * @param string $updateDateTime    更新日付
-     * @param string $kigyoShokuzaiCode 企業食材CD
+     * @param string $updateDateTime 更新日付
+     * @param array  $shokuzaiData   食材データ
      * @return int 処理件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateGyoshaKigyoShokuzai_2nd(string $updateDateTime, string $kigyoShokuzaiCode): int
+    public function updateGyoshaKigyoShokuzai_2nd(array $shokuzaiData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -4387,6 +4388,8 @@ UPDATE [M_業者企業食材] SET
        [企業反映ﾕｰｻﾞID] = :userId
       ,[企業反映日付] = :updateDateTime
       ,[企業更新ﾌﾗｸﾞ] = 1
+      ,[大分類CD] = :daibunruiCode
+      ,[中分類CD] = :chubunruiCode
   FROM [M_業者企業食材]
  INNER JOIN [M_企業食材]
     ON [M_企業食材].[新食材ID] = [M_業者企業食材].[食材ID]
@@ -4408,7 +4411,9 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
+        $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+        $stmt->bindIntValue('daibunruiCode', $shokuzaiData['企業食材']['daibunruiCode']);
+        $stmt->bindIntValue('chubunruiCode', $shokuzaiData['企業食材']['chubunruiCode']);
         return $stmt->executeSql();
     }
 

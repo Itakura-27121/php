@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -2931,6 +2932,10 @@ SQL;
         $sql .= '  WHERE VM_勤怠基本勤務区分設定2018.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
         $sql .= '  AND VM_勤怠基本勤務区分設定2018.店舗CD = WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD';
         $sql .= '  AND VM_勤怠基本勤務区分設定2018.区分 = WB_勤怠実績ﾃﾞｰﾀ更新F.勤務区分) AS 勤務分類';
+        $sql .= ',(SELECT 略称 FROM VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)';
+        $sql .= '  WHERE VM_勤怠基本勤務区分設定2018.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
+        $sql .= '  AND VM_勤怠基本勤務区分設定2018.店舗CD = WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD';
+        $sql .= '  AND VM_勤怠基本勤務区分設定2018.区分 = WB_勤怠実績ﾃﾞｰﾀ更新F.勤務区分) AS 勤務区分名称';
         $sql .= ',WB_勤怠実績ﾃﾞｰﾀ更新F.出勤ﾌﾗｸﾞ';
         $sql .= ',WB_勤怠実績ﾃﾞｰﾀ更新F.出勤時間';
         $sql .= ',WB_勤怠実績ﾃﾞｰﾀ更新F.退勤時間';
@@ -3492,6 +3497,13 @@ SQL;
                         break;
                 }
             }
+            //勤務区分セレクトの補足分を追加
+            //店舗ごとの日付切替のずれにより未来日に種別:出勤のデータが存在するケースのため
+            if ($row['勤務種別'] === '0') { //0:出勤
+                $row['workKubunExtraOption'] = [
+                    sprintf('%02d', $row['勤務区分']) . $row['勤務種別'] . sprintf('%02d', $row['勤務分類']) => $row['勤務区分名称']
+                ];
+            }
             return $row;
         }, $stmt->selectArrayData());
     }
@@ -3688,7 +3700,7 @@ SQL;
         $stmt->bindStrValue('nengappi_3', $criteria['hidSelectedTargetDate']);
         $stmt->bindStrValue('workStartTime_1', $criteria['workStartTime_' . $criteria['hidSelectedIndex']]);
         $stmt->bindStrValue('workEndTime_1', $criteria['workEndTime_' . $criteria['hidSelectedIndex']]);
-        if ($criteria['hidSelectedInputControl'] === '0') {
+        if ($criteria['hidSelectedInputControl'] === '0' && !$criteria['hidSelectedIsFutureWorking']) {
             $stmt->bindStrValue('workKubun_1', ltrim(substr($criteria['workKubun_' . $criteria['hidSelectedIndex']], 3, 2), '0'));
         } else {
             $stmt->bindStrValue('workKubun_1', ltrim(substr($criteria['hidDefaultWorkKubun_' . $criteria['hidSelectedIndex']], 3, 2), '0'));
@@ -5148,7 +5160,7 @@ SQL;
     {
         $count = 0;
         for ($i = 0; $i < $meisaiData['hidMeisaiCount']; $i++) {
-            if ($meisaiData['hidInputControl_' . $i] === "0" && $meisaiData['hidIsAfter3Months_' . $i] === "0") {
+            if ($meisaiData['hidInputControl_' . $i] === '0' && $meisaiData['hidIsAfter3Months_' . $i] === '0' && $meisaiData['hidIsFutureWorking_' . $i] === '0') {
                 $array = [
                     'checkFlg'       => $meisaiData['hidConfirmFlag_' . $i],
                     'workKbn'        => $meisaiData['workKubun_' . $i],
@@ -6200,6 +6212,7 @@ SQL;
                     'kigyoCode'      => $meisaiData['hidKigyoCode'],
                     'employeeCode'   => $row['社員CD'],
                     'nengappi'       => $row['年月日'],
+                    'today'          => $meisaiData['today'],
                 ];
                 // [WB_勤怠実績ﾃﾞｰﾀ更新F]登録(シフト応援データを登録)
                 $this->logger->debug('Tbf050Dao->insertWorkForKintaiResultUpdateForShift：[WB_勤怠実績ﾃﾞｰﾀ更新F]更新(シフト応援データを登録)');
@@ -6266,7 +6279,9 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]登録処理。
+     *
      * シフト応援データを登録する。(DELETE → INSERT)
+     * 未来日のデータは登録しない。
      *
      * @param array $meisaiData 明細データ
      *                          [
@@ -6275,6 +6290,7 @@ SQL;
      *                          'employeeCode   =>'社員CD',
      *                          'nengappi       =>'年月日',
      *                          'shiftKbn       =>'シフト区分',
+     *                          'today'         =>'当日度',
      *                          ]
      * @throws AspitException DBエラー発生時
      */
@@ -6513,6 +6529,7 @@ SQL;
             $sql .= ' AND 応援ﾃﾞｰﾀ.企業CD IS NULL';
         }
         $sql .= ' AND ｼﾌﾄﾃﾞｰﾀ.企業CD IS NOT NULL';
+        $sql .= ' AND ｼﾌﾄﾃﾞｰﾀ.年月日 <= :today';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -6532,6 +6549,7 @@ SQL;
         $stmt->bindStrValue('nengappi_1', $meisaiData['nengappi']);
         $stmt->bindStrValue('nengappi_2', $meisaiData['nengappi']);
         $stmt->bindStrValue('nengappi_3', $meisaiData['nengappi']);
+        $stmt->bindStrValue('today', $meisaiData['today']);
 
         //INSERT実行
         $stmt->executeSql();
@@ -6539,13 +6557,18 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]レコード取得処理。
+     *
      * シフト勤怠データを取得する。
+     * 未来日かつ種別 = 0:出勤のシフトは反映しないため取得しない。
+     * 「年月日 > 3か月後」のシフトは反映しないため取得しない。
+     * 未来日かつシフト反映前のワークで種別 = 0:出勤である行に対するシフトは反映しないため取得しない。
      *
      * @param array $meisaiData 明細データ
      *                          [
      *                          'hidCreateDateTime =>'作成日時',
      *                          'hidKigyoCode      =>'企業CD',
      *                          'hidTenpoPkey      =>'店舗CD',
+     *                          'today'            =>'当日度'
      *                          ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -6601,8 +6624,58 @@ SQL;
         $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = E_勤怠F.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = E_勤怠F.社員CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = E_勤怠F.年月日';
+        $sql .= ' AND NOT EXISTS (';
+        $sql .= '   SELECT *';
+        $sql .= '   FROM E_勤怠F AS TMP WITH (NOLOCK)';
+        $sql .= '   WHERE TMP.企業CD = E_勤怠F.企業CD';
+        $sql .= '     AND TMP.社員CD = E_勤怠F.社員CD';
+        $sql .= '     AND TMP.年月日 = E_勤怠F.年月日';
+        $sql .= '     AND TMP.年月日 > :today_1';
+        $sql .= '     AND EXISTS (';
+        $sql .= '       SELECT *';
+        $sql .= '       FROM VM_勤怠基本勤務区分設定2018 WITH (NOLOCK)';
+        $sql .= '       WHERE VM_勤怠基本勤務区分設定2018.企業CD = TMP.企業CD';
+        $sql .= '         AND VM_勤怠基本勤務区分設定2018.店舗CD = TMP.店舗CD';
+        $sql .= '         AND VM_勤怠基本勤務区分設定2018.区分 = TMP.勤務区分';
+        $sql .= '         AND VM_勤怠基本勤務区分設定2018.種別 = 0'; //0:出勤
+        $sql .= '       )';
+        $sql .= '   )';
+        $sql .= ' AND NOT EXISTS (';
+        $sql .= '   SELECT *';
+        $sql .= '   FROM E_勤怠F AS TMP WITH (NOLOCK)';
+        $sql .= '   WHERE TMP.企業CD = E_勤怠F.企業CD';
+        $sql .= '     AND TMP.社員CD = E_勤怠F.社員CD';
+        $sql .= '     AND TMP.年月日 = E_勤怠F.年月日';
+        $sql .= '     AND TMP.年月日 > :threeMonthsLater';
+        $sql .= '   )';
+        $sql .= ' AND NOT EXISTS (';
+        $sql .= '   SELECT *';
+        $sql .= '   FROM E_勤怠F AS TMP WITH (NOLOCK)';
+        $sql .= '   WHERE TMP.企業CD = E_勤怠F.企業CD';
+        $sql .= '     AND TMP.社員CD = E_勤怠F.社員CD';
+        $sql .= '     AND TMP.年月日 = E_勤怠F.年月日';
+        $sql .= '     AND TMP.年月日 > :today_2';
+        $sql .= '     AND EXISTS (';
+        $sql .= '       SELECT *';
+        $sql .= '       FROM WB_勤怠実績ﾃﾞｰﾀ更新F AS 反映前ワーク WITH (NOLOCK)';
+        $sql .= '       WHERE 反映前ワーク.AspitID = :aspitId_1';
+        $sql .= '         AND 反映前ワーク.作成日時 = :createDateTime_1';
+        $sql .= '         AND 反映前ワーク.企業CD = TMP.企業CD';
+        $sql .= '         AND 反映前ワーク.社員CD = TMP.社員CD';
+        $sql .= '         AND 反映前ワーク.年月日 = TMP.年月日';
+        $sql .= '         AND 反映前ワーク.応援ﾌﾗｸﾞ = 0';
+        $sql .= '         AND EXISTS (';
+        $sql .= '           SELECT *';
+        $sql .= '           FROM VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)';
+        $sql .= '           WHERE VM_勤怠基本勤務区分設定2018.企業CD = 反映前ワーク.企業CD';
+        $sql .= '             AND VM_勤怠基本勤務区分設定2018.店舗CD = 反映前ワーク.店舗CD';
+        $sql .= '             AND VM_勤怠基本勤務区分設定2018.区分 = 反映前ワーク.勤務区分';
+        $sql .= '             AND VM_勤怠基本勤務区分設定2018.種別 = 0'; //0:出勤
+        $sql .= '           )';
+        $sql .= '       )';
+        $sql .= '   )';
         $sql .= ' LEFT JOIN VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)';
-        $sql .= ' ON VM_勤怠基本勤務区分設定2018.企業CD = (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.FC店舗設定 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.FCｵｰﾅｰ企業CD END)';
+        $sql .= ' ON VM_勤怠基本勤務区分設定2018.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = VM_勤怠基本勤務区分設定2018.店舗CD';
         $sql .= ' AND E_勤怠F.勤務区分 = VM_勤怠基本勤務区分設定2018.区分';
         $sql .= ' LEFT JOIN';
@@ -6611,8 +6684,8 @@ SQL;
         $sql .= '  ,社員CD';
         $sql .= '  ,年月日';
         $sql .= '  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
-        $sql .= '  WHERE AspitID = :aspitId_1';
-        $sql .= '  AND 作成日時 = :createDateTime_1';
+        $sql .= '  WHERE AspitID = :aspitId_2';
+        $sql .= '  AND 作成日時 = :createDateTime_2';
         $sql .= '  AND 応援ﾌﾗｸﾞ = 1';
         $sql .= '  AND ｼﾌﾄ反映済 = 1';
         $sql .= '  GROUP BY 企業CD, 社員CD, 年月日) AS 応援ｼﾌﾄﾃﾞｰﾀ';
@@ -6632,8 +6705,8 @@ SQL;
         $sql .= ' LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)';
         $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = TMP_店舗別勤怠基本.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = TMP_店舗別勤怠基本.店舗CD';
-        $sql .= ' WHERE AspitID = :aspitId_2';
-        $sql .= ' AND 作成日時 = :createDateTime_2';
+        $sql .= ' WHERE AspitID = :aspitId_3';
+        $sql .= ' AND 作成日時 = :createDateTime_3';
         $sql .= ' AND 応援ﾌﾗｸﾞ = 0';
         if ($meisaiData['hidSearchCondition'] === self::SEARCH_NENGAPPI) {
             if ($meisaiData['hidTenpoPkey'] !== "0") {
@@ -6649,13 +6722,18 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_1', $meisaiData['hidCreateDateTime']);
         $stmt->bindStrValue('createDateTime_2', $meisaiData['hidCreateDateTime']);
+        $stmt->bindStrValue('createDateTime_3', $meisaiData['hidCreateDateTime']);
         $stmt->bindIntValue('kigyoCode_1', $meisaiData['hidKigyoCode']);
         if ($meisaiData['hidTenpoPkey'] !== "0") {
             $stmt->bindIntValue('tenpoCode_1', substr($meisaiData['hidTenpoPkey'], 8, 4));
         }
         $stmt->bindIntValue('shiftKubun_1', $meisaiData['shiftKbn']);
+        $stmt->bindStrValue('today_1', $meisaiData['today']);
+        $stmt->bindStrValue('today_2', $meisaiData['today']);
+        $stmt->bindStrValue('threeMonthsLater', date_create($meisaiData['today'])->modify('+3 month')->format('Y/m/d'));
 
         return $stmt->selectArrayData();
     }
@@ -6671,6 +6749,10 @@ SQL;
     {
         $trafficCostAdditionKubun = '';
         for ($i = 0; $i < $meisaiData['hidMeisaiCount']; $i++) {
+            if ($meisaiData['hidInputControl_' . $i] || $meisaiData['hidIsAfter3Months_' . $i] || $meisaiData['hidIsFutureWorking_' . $i]) {
+                //入力制御される行である場合、または「年月日 > 3か月後」の場合、または未来日だが勤務区分が種別:出勤の行である場合、処理を行わない
+                continue;
+            }
             if (($meisaiData['shiftKbn'] === "0" && substr($meisaiData['workKubun_' . $i], 1, 1) === "2") || $meisaiData['shiftKbn'] === "1") {
                 //交通費加算区分など取得
                 foreach ($shiftData as $key => $row) {
@@ -7286,13 +7368,24 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]更新処理。
-     * 強制更新時に入力制御と3か月以上先を除く全て(実績データありに限る)のデータを更新対象にする。
      *
-     * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+     * 強制更新時に以下の例外を除く、実績があるすべてのデータを更新対象にする
+     * ○入力制御対象のデータは対象外
+     * ・勤怠締集計 = 1([B_勤怠実績締集計F]のレコード有)
+     * ・勤怠締企業 = 1(企業単位の[B_勤怠実績締F]レコード有)
+     * ・勤怠締店舗 = 1(店舗単位の[B_勤怠実績締F]レコード有)
+     * ・WEB修正区分 = 2(全員修正不可）
+     * ・社員区分 = 0(社員) AND WEB修正区分 = 1(P/Aのみ修正可)
+     * ・勤怠ﾁｪｯｸ区分 > 0 AND 店舗確認済 = 1
+     * ・(CASE WHEN 勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN 勤怠ｺﾝﾄﾛｰﾙ企業 ELSE 勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
+     * ○「年月日 > 3か月後」のデータは対象外
+     *
+     * @param string $createDateTime   [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+     * @param string $threeMonthsLater 3か月後の日付
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    public function updateWorkForKintaiResultUpdateForAll(string $createDateTime): int
+    public function updateWorkForKintaiResultUpdateForAll(string $createDateTime, string $threeMonthsLater): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -7301,37 +7394,44 @@ UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
 FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
 INNER JOIN
 (SELECT
-  WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD
- ,WB_勤怠実績ﾃﾞｰﾀ更新F.年月日
- FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
- LEFT JOIN B_勤怠実績F WITH(NOLOCK)
- ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_1
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_1
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_勤怠実績F.企業CD
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_勤怠実績F.社員CD
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = B_勤怠実績F.年月日
+       WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD
+      ,WB_勤怠実績ﾃﾞｰﾀ更新F.年月日
+  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
+  LEFT JOIN B_勤怠実績F WITH(NOLOCK)
+    ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_1
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_1
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_勤怠実績F.企業CD
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_勤怠実績F.社員CD
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = B_勤怠実績F.年月日
  WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_2
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
- AND B_勤怠実績F.企業CD IS NOT NULL) AS 更新元
-ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = 更新元.AspitID
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = 更新元.作成日時
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 更新元.企業CD
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 更新元.社員CD
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
+   AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
+   AND B_勤怠実績F.企業CD IS NOT NULL
+) AS 更新元
+  ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = 更新元.AspitID
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = 更新元.作成日時
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 更新元.企業CD
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 更新元.社員CD
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日
 WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_3
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_3
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
-AND CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締集計 = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締企業 = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締店舗 = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 2
-OR (WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 1)
-OR (WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ﾁｪｯｸ区分 > 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗確認済 = 1)
-OR (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ企業 ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
-THEN 1 ELSE 0 END = 0
-
+  AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_3
+  AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0
+  AND CASE
+      WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締集計 = 1
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締企業 = 1
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠締店舗 = 1
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 2
+        OR (WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.WEB修正区分 = 1)
+        OR (WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ﾁｪｯｸ区分 > 0 AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗確認済 = 1)
+        OR (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 = 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ企業 ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.勤怠ｺﾝﾄﾛｰﾙ店舗 END) = 2
+        OR WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 > :threeMonthsLater
+      THEN 1
+      ELSE 0
+      END = 0
 SQL;
 
         //プリペアドステートメント
@@ -7342,6 +7442,7 @@ SQL;
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
         $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('threeMonthsLater', $threeMonthsLater);
 
         //UPDATE実行
         return $stmt->executeSql();
@@ -7795,6 +7896,20 @@ SQL;
             $tenpoCodeArray[] = $row['code'];
         }
         return $tenpoCodeArray;
+    }
+
+    /**
+     * [TMP_店舗別勤怠基本]リスト取得処理。
+     *
+     * @param string $kigyoCode      企業CD
+     * @param array  $tenpoCodeArray 店舗CDのリスト
+     * @return array [TMP_店舗別勤怠基本]のリスト
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectTmpKintaiMaster(string $kigyoCode, array $tenpoCodeArray): array
+    {
+        $dao = new KintaiMasterDao($this->info);
+        return $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeArray);
     }
 
     /**
