@@ -304,18 +304,16 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", dateTargetDateFrom.setWeekName);
     //検索フォーム：対象期間To
     $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", dateTargetDateTo.setWeekName);
+    //検索フォーム：企業
+    $(document).on("change", "#kigyo", asOnChangeKigyo);
     //検索フォーム：従業員コード（対象データ=5：有休履歴一覧情報）
-    $(document).on("change", "#employeeCode", asChangeEmployeeCodeForDataKubun5);
+    $(document).on("change", "#employeeCode", asOnChangeEmployeeCodeForDataKubun5);
     //検索フォーム：従業員コード(指定方法)
     $(document).on("change", "#searchForm input[name=employeeCode_Method]", asChangeEmployeeCodeMethod);
     //検索フォーム：DL対象
     $(document).on("change", "#searchForm input[name=dlTarget]", asChangeDownloadTarget);
     //検索フォーム：DLパターン
-    $(document).on("change", "#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst", function () {
-        asChangeDownloadPattern();
-        asSetCriteria();
-        asChangeEmployeeCodeForDataKubun5();
-    });
+    $(document).on("change", "#downloadPatternEmp, #downloadPatternKin, #downloadPatternPaidHolidayMng, #downloadPatternPaidHolidayHst", asOnChangeDownloadPattern);
 
     /*--------------------
      * ダウンロード実行履歴レイヤイベント割り当て
@@ -499,6 +497,15 @@ function asShowCriticalErrorMessage(vCode) {
     //各種ボタンを無効化してメッセージを表示する
     $("#commandInsertNewData, #actionToggleCriteria, #criteriaArea, #requestAdditionContainer").addClass("display-none");
     asShowMainMessage(getAspitMessage(vCode));
+}
+
+/**
+ * ダウンロードパターンセレクト変更時処理
+ */
+function asOnChangeDownloadPattern() {
+    asOnChangeEmployeeCodeForDataKubun5();
+    asChangeDownloadPattern();
+    asSetCriteria();
 }
 
 /**
@@ -737,15 +744,20 @@ function asChangeTargetDateRange(targetDateRange) {
     }
 }
 
+/**
+ * 企業セレクト変更時処理
+ */
+function asOnChangeKigyo() {
+    $("#employeeCode").val("");
+    $("#displayEmployeeName").text("");
+}
 
 /**
  * 従業員コード(対象データ=5：有休履歴一覧情報)の変更時処理。
  *
  */
-function asChangeEmployeeCodeForDataKubun5() {
-    if (!aspit.notEmpty($("#employeeCode").val())) {
-        $("#displayEmployeeName").text("");
-    }
+function asOnChangeEmployeeCodeForDataKubun5() {
+    $("#displayEmployeeName").text("");
 }
 
 /**
