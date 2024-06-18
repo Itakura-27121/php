@@ -48,6 +48,11 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+//todo:const?
+var dfd_fcOwner;
+var dfd_tenpo;
+var dfd_shiiresaki;
+var dfd_daibunrui;
 
 //region 共通定義の上書き関数
 
@@ -255,9 +260,70 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //FCｵｰﾅｰ名セレクト用
+    const fcOwnerCriteriaFactory = function () {
+        return {"fcmode":1};
+    };
+    dfd_fcOwner = aspit.createSelectboxDeferred(
+        "tenpo",
+        "#fcOwner",
+        "pkey",
+        "name",
+        fcOwnerCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
+    //店舗セレクト用
+    const tenpoCriteriaFactory = function () {
+        return {"tankaKubunFilter":1};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred(
+        "tenpo",
+        "#tenpo",
+        "pkey",
+        "name",
+        tenpoCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
+    //仕入先セレクト用
+    const shiiresakiCriteriaFactory = function () {
+        return {"flagRefineOnlyKigyo":0};
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred(
+        "shiiresaki",
+        "#shiiresaki",
+        "pkey",
+        "name",
+        shiiresakiCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
+    //大分類セレクト用
+    const daibunruiCriteriaFactory = function () {
+        return {"kigyoCode":0};
+    };
+    dfd_daibunrui = aspit.createSelectboxDeferred(
+        "daibunrui",
+        "#daibunrui",
+        "pkey",
+        "name",
+        daibunruiCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "pkey", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
+    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "pkey", "name", daibunruiCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -333,6 +399,8 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerInsert,#commandGotoTmfg21,#commandKickExeDownload,#commandLoadUploadLayer,#commandShowLayerDlUlHistory,#commandDummy").removeClass("display-none");
     }
+    //セレクトボックス全部クリア
+    $("#fcOwner, #tenpo, #shiiresaki, #daibunrui").empty();
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -344,6 +412,14 @@ function asInitialize(vResetFlg) {
     //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     //TODO:         })
     //TODO:         .always(aspit.closeLoadingWait);
+    dfd_fcOwner()
+        .then(dfd_tenpo)
+        .then(dfd_shiiresaki)
+        .then(dfd_daibunrui)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
     //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
     //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
     //TODO:     dfd_kigyo()
@@ -363,7 +439,7 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    //aspit.closeLoadingWait();
 }
 
 /**
@@ -414,7 +490,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 

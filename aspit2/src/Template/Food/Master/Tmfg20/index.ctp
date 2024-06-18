@@ -106,45 +106,49 @@ use App\View\AspitFoodView;
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で FC/FC＋仕入先 選択時　*/ ?>
         <tr>
-            <td id="fcOwnerNameLabel" class="criteria-cell-label-search">
-                <span>FCｵｰﾅｰ名<?= $this->AspitFood->loupeIcon(); ?></span>
-                <?php $this->addSearchLayerList('fcOwnerName'); ?>
+            <td class="criteria-cell-label-search" id="idFcOwnerSearch">
+                <label for="fcOwner">FCｵｰﾅｰ名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <?php $this->addSearchLayerList('fcOwner'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('fcOwnerName', [],
-                    ['class' => 'width-full', 'size' => 5, 'multiple' => true]) ?>
+                <select name="fcOwner" id="fcOwner" class="width-full" multiple>
+                    <option>選択なし</option>
+                </select>
             </td>
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で 店舗/店舗＋仕入先 選択時　*/ ?>
         <tr>
-            <td id="tenpoNameLabel" class="criteria-cell-label-search">
-                <span>店舗名<?= $this->AspitFood->loupeIcon(); ?></span>
-                <?php $this->addSearchLayerList('tenpoName'); ?>
+            <td class="criteria-cell-label-search" id="idTenpoSearch">
+                <label for="tenpo">店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('tenpoName', [],
-                    ['class' => 'width-full', 'size' => 5, 'multiple' => true]) ?>
+                <select name="tenpo" id="tenpo" class="width-full" multiple>
+                    <option>選択なし</option>
+                </select>
             </td>
         </tr>
         <?php /* ▲▲▲ TODO: 価格設定単位で・・　<?php endif; ?>　*/ ?>
         <tr>
-            <td id="shiiresakiLabel" class="criteria-cell-label-search">
-                <span>仕入先<?= $this->AspitFood->loupeIcon(); ?></span>
+            <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                <label for="shiiresaki">仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresaki', [],
-                    ['class' => 'width-full', 'multiple' => false]) ?>
+                <select name="shiiresaki" id="shiiresaki" class="width-full" >
+                    <option>選択なし</option>
+                </select>
             </td>
         </tr>
         <tr>
-            <td id="daibunruiLabel" class="criteria-cell-label-search">
-                <span>大分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+            <td class="criteria-cell-label-search" id="idDaibunruiSearch">
+                <label for="daibunrui">大分類名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('daibunrui'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('daibunrui', [],
-                    ['class' => 'width-full', 'multiple' => false]) ?>
+                <select name="daibunrui" id="daibunrui" class="width-full" >
+                    <option>選択なし</option>
+                </select>
             </td>
         </tr>
         <tr>
