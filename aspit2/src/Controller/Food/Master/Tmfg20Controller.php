@@ -237,8 +237,11 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'           => '',//←TODO：テンプレート
+            'protoName'                => '',//←TODO：テンプレート
+            'kensakuDisplay_daibunrui' => '0',
+            'kensakuDisplay_shokuzai'  => '0',
+            'handingEnd'               => '0',
         ];
         $dao = new Tmfg20Dao($this);
         $pagingData = new PagingItem();

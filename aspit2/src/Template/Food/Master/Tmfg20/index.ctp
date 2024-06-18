@@ -135,7 +135,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <select name="shiiresaki" id="shiiresaki" class="width-full" >
+                <select name="shiiresaki" id="shiiresaki" class="width-full">
                     <option>選択なし</option>
                 </select>
             </td>
@@ -146,7 +146,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('daibunrui'); ?>
             </td>
             <td>
-                <select name="daibunrui" id="daibunrui" class="width-full" >
+                <select name="daibunrui" id="daibunrui" class="width-full">
                     <option>選択なし</option>
                 </select>
             </td>
