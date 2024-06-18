@@ -130,23 +130,25 @@ use App\View\AspitFoodView;
         </tr>
         <?php /* ▲▲▲ TODO: 価格設定単位で・・　<?php endif; ?>　*/ ?>
         <tr>
-            <td id="shiiresakiLabel" class="criteria-cell-label-search">
-                <span>仕入先<?= $this->AspitFood->loupeIcon(); ?></span>
+            <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                <label for="shiiresaki">仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresaki', [],
-                    ['class' => 'width-full', 'multiple' => false]) ?>
+                <select name="shiiresaki" id="shiiresaki" class="width-full" >
+                    <option>選択なし</option>
+                </select>
             </td>
         </tr>
         <tr>
-            <td id="daibunruiLabel" class="criteria-cell-label-search">
-                <span>大分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+            <td class="criteria-cell-label-search" id="idDaibunruiSearch">
+                <label for="daibunrui">大分類名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('daibunrui'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('daibunrui', [],
-                    ['class' => 'width-full', 'multiple' => false]) ?>
+                <select name="daibunrui" id="daibunrui" class="width-full" >
+                    <option>選択なし</option>
+                </select>
             </td>
         </tr>
         <tr>

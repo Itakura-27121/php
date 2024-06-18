@@ -262,7 +262,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {"checkTrueFcKubun":1,"fcKigyoCode": 0};
+        return {"fcmode":1};
     };
     dfd_fcOwner = aspit.createSelectboxDeferred(
         "tenpo",
@@ -276,7 +276,7 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
-        return {"kigyoCode": 0,"fcmode":1};
+        return {"tankaKubunFilter":1};
     };
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
@@ -288,12 +288,42 @@ function afOnloadOnce() { // jshint ignore:line
         false,
         [{value: "0", text: "選択無し"}]
     );
+    //仕入先セレクト用
+    const shiiresakiCriteriaFactory = function () {
+        return {"flagRefineOnlyKigyo":0};
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred(
+        "shiiresaki",
+        "#shiiresaki",
+        "pkey",
+        "name",
+        shiiresakiCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
+    //大分類セレクト用
+    const daibunruiCriteriaFactory = function () {
+        return {"kigyoCode":0};
+    };
+    dfd_daibunrui = aspit.createSelectboxDeferred(
+        "daibunrui",
+        "#daibunrui",
+        "pkey",
+        "name",
+        daibunruiCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "pkey", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
+    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "pkey", "name", daibunruiCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -370,7 +400,7 @@ function asInitialize(vResetFlg) {
         $("#commandLoadLayerInsert,#commandGotoTmfg21,#commandKickExeDownload,#commandLoadUploadLayer,#commandShowLayerDlUlHistory,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス全部クリア
-    $("#fcOwner, #tenpo, #daibunruiCode").empty();
+    $("#fcOwner, #tenpo, #shiiresaki, #daibunrui").empty();
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -384,6 +414,8 @@ function asInitialize(vResetFlg) {
     //TODO:         .always(aspit.closeLoadingWait);
     dfd_fcOwner()
         .then(dfd_tenpo)
+        .then(dfd_shiiresaki)
+        .then(dfd_daibunrui)
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
