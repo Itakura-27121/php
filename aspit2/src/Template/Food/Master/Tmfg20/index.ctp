@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で FC/FC＋仕入先 選択時　*/ ?>
-        <tr>
+        <tr id="fcOwnerSelectArea">
             <td class="criteria-cell-label-search" id="idFcOwnerSearch">
                 <label for="fcOwner">FCｵｰﾅｰ名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('fcOwner'); ?>
@@ -117,7 +117,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で 店舗/店舗＋仕入先 選択時　*/ ?>
-        <tr>
+        <tr id="tenpoSelectArea">
             <td class="criteria-cell-label-search" id="idTenpoSearch">
                 <label for="tenpo">店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('tenpo'); ?>

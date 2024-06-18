@@ -40,7 +40,7 @@
  * @property {Object} protoCodeFrom
  * @property {Object} protoCodeTo
  * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
+ * @property {Object} priceSettingTani
  * @property {Object} pageLimit
  */
 
@@ -331,7 +331,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=priceSettingTani]", asChangePriceSettingTani);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -393,7 +393,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangePriceSettingTani();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -495,36 +495,23 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 価格設定単位の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangePriceSettingTani() {
+    const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
+    const $tenpoSelectArea = $("#tenpoSelectArea");
+    switch ($(searchForm.priceSettingTani).filter(":checked").val()) {
+        case "0":
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //FC or FC+仕入先
+            $tenpoSelectArea.hide();
+            $fcOwnerSelectArea.show();
             break;
         case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+        case "3":
+            //店舗 or 店舗+仕入先
+            $fcOwnerSelectArea.hide();
+            $tenpoSelectArea.show();
             break;
     }
 }
