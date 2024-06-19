@@ -70,6 +70,10 @@ use App\View\AspitFoodView;
                             <span>
                                 正常終了
                             </span>
+                        <?php elseif ($row1['処理ｽﾃｰﾀｽ'] === '996'): ?>
+                            <span class="shori-status-error">
+                                時間切れ
+                            </span>
                         <?php elseif ($row1['処理ｽﾃｰﾀｽ'] === '997'): ?>
                             <span class="shori-status-error">
                                 件数超過
