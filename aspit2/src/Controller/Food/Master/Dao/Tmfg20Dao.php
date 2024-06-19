@@ -502,7 +502,7 @@ SQL;
                 $sql .= $sql_FC;
                 break;
             case 2;                                // 店舗
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql .= $sql_Tenpo;
                 break;
             case 3;                                 // FC＋仕入先
@@ -525,7 +525,7 @@ SQL;
                 $sql .= '         ,仕入先CD';
                 break;
             case 4;                              // 店舗＋仕入先
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
 
                 $sql .= ' SELECT * FROM';
@@ -563,7 +563,7 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 6;                                 // 店舗＋大分類
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
@@ -601,7 +601,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 8;                                  // 店舗＋食材
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
@@ -645,7 +645,7 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 10;                                 // 店舗＋仕入先＋大分類
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
@@ -695,7 +695,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 12;                                 // 店舗＋仕入先＋食材
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
@@ -745,7 +745,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 14;                                 // 店舗＋大分類＋食材
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
@@ -801,7 +801,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 16;                                 // 店舗＋仕入先＋大分類＋食材
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
@@ -841,6 +841,9 @@ SQL;
         //TODO:createSqlMeisai_FCOwnerの分
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('fcOwner', $requestData['fcOwner']);
+        //TODO:createSqlMeisai_Tenpoの分
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpo']);
 
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
@@ -971,11 +974,87 @@ SQL;
      * 明細取得用SQL作成(価格設定) ◆店舗単位◆
      *
      *
+     * @param array $criteria
      * @return string 明細取得用SQL
      */
-    private function createSqlMeisai_Tenpo(): string
+    private function createSqlMeisai_Tenpo(array $criteria): string
     {
-        $sql_Tenpo = '';
+        $sql_Tenpo = ' SELECT TOP 1001'; //TODO: & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Tenpo .= '        2 AS 単位NO';
+        $sql_Tenpo .= '      , M_店舗.企業CD';
+        $sql_Tenpo .= '      , M_店舗.店舗CD';
+        $sql_Tenpo .= '      , NULL AS 仕入先CD';
+        $sql_Tenpo .= '      , NULL AS 大分類CD';
+        $sql_Tenpo .= '      , NULL AS 企業食材CD';
+        $sql_Tenpo .= '      , M_店舗.店舗名称 AS 名称';
+        $sql_Tenpo .= '      , "" AS 規格';
+        $sql_Tenpo .= '      , 現情報.UP率 AS 現_UP率';
+        $sql_Tenpo .= '      , 現情報.UP額 AS 現_UP額';
+        $sql_Tenpo .= '      , NULL AS 現_適用後単価';
+        $sql_Tenpo .= '      , 新情報.開始日 AS 新_開始日';
+        $sql_Tenpo .= '      , 新情報.UP率 AS 新_UP率';
+        $sql_Tenpo .= '      , 新情報.UP額 AS 新_UP額';
+        $sql_Tenpo .= '      , NULL AS 新_適用後単価';
+        $sql_Tenpo .= '      , M_店舗.店舗名称 AS FC_店舗名';
+        $sql_Tenpo .= '      , "" AS 仕入先名称';
+        $sql_Tenpo .= '      , "" AS 大分類名称';
+
+        //***** FROM *****
+        $sql_Tenpo .= '   FROM M_店舗';
+
+        //***** JOIN 現情報 *****
+        $sql_Tenpo .= '   LEFT JOIN';
+        $sql_Tenpo .= '        M_店舗仕入単価設定 現情報';
+        $sql_Tenpo .= '     ON M_店舗.企業CD = 現情報.企業CD';
+        $sql_Tenpo .= '    AND M_店舗.店舗CD = 現情報.店舗CD';
+        $sql_Tenpo .= '    AND 現情報.FCｵｰﾅｰ企業CD = 0';
+        $sql_Tenpo .= '    AND 現情報.仕入先CD = 0';
+        $sql_Tenpo .= '    AND 現情報.大分類CD = 0';
+        $sql_Tenpo .= '    AND 現情報.企業食材CD = ""';
+        $sql_Tenpo .= '    AND 現情報.開始日 = "0000/00/00"';
+
+        //***** JOIN 新情報 *****
+        $sql_Tenpo .= '   LEFT JOIN';
+        $sql_Tenpo .= '        M_店舗仕入単価設定 新情報';
+        $sql_Tenpo .= '     ON M_店舗.企業CD = 新情報.企業CD';
+        $sql_Tenpo .= '    AND M_店舗.店舗CD = 新情報.店舗CD';
+        $sql_Tenpo .= '    AND 新情報.FCｵｰﾅｰ企業CD = 0';
+        $sql_Tenpo .= '    AND 新情報.仕入先CD = 0';
+        $sql_Tenpo .= '    AND 新情報.大分類CD = 0';
+        $sql_Tenpo .= '    AND 新情報.企業食材CD = ""';
+        $sql_Tenpo .= '    AND 新情報.開始日 <> "0000/00/00"';
+
+        //***** WHERE *****
+        $sql_Tenpo .= ' WHERE';
+        $sql_Tenpo .= '         M_店舗.企業CD = :kigyoCode';
+        if ($criteria['tenpo'] <> '0') {
+            $sql_Tenpo .= ' AND M_店舗.店舗CD IN (:tenpoCode)';
+        }
+        $sql_Tenpo .= '     AND M_店舗.FC区分 = 1';
+        //--- 価格設定
+        switch ($criteria['priceSettingExists']) {
+            case 1;  //--- 全て
+            case 2;  //--- 未設定
+                $sql_Tenpo .= '         AND 現情報.企業CD Is Null';
+                break;
+            case 3;  //--- 設定済
+                $sql_Tenpo .= '         AND 現情報.企業CD Is Not Null';
+                break;
+        }
+
+        //***** GROUP BY *****
+        $sql_Tenpo .= ' GROUP BY';
+        $sql_Tenpo .= '        M_店舗.企業CD';
+        $sql_Tenpo .= '      , M_店舗.店舗CD';
+        $sql_Tenpo .= '      , M_店舗.店舗名称';
+        $sql_Tenpo .= '      , 現情報.UP率';
+        $sql_Tenpo .= '      , 現情報.UP額';
+        $sql_Tenpo .= '      , 新情報.開始日';
+        $sql_Tenpo .= '      , 新情報.UP率';
+        $sql_Tenpo .= '      , 新情報.UP額';
+        $sql_Tenpo .= '      , M_店舗.店舗名称';
+
+
         return $sql_Tenpo;
     }
 
