@@ -388,6 +388,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('downloadLayerClose', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('downloadLayerFirst', ['val' => '1']); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('monthCount', ['val' => $monthCount]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

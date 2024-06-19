@@ -1290,7 +1290,7 @@ SQL;
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $searchCondName = '有休取得状況';
             if ($criteria['filterUnused']) {
-                $monthCount = mb_convert_kana($criteria['filterUnused'], 'N');
+                $monthCount = mb_convert_kana($criteria['monthCount'], 'N');
                 $searchCondValue = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
             } else {
                 $searchCondValue = '指定無し';

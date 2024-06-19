@@ -356,6 +356,7 @@ class Tbf200Controller extends BaseAspitKintaiController
                 'tenpoKubun'              => $this->getTenpoKubun(),
                 'baseDate'                => $this->getBaseDate(),
                 'filterUnused'            => '0',
+                'monthCount'              => '',
             ];
         if ($searchFormData['downloadFileName'] === '') {
             $searchFormData['downloadFileName'] = $searchFormData['downloadFileNameLabel'];
