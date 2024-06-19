@@ -500,16 +500,16 @@ SQL;
 
         switch ($priceSettingTaniFlg) {
             case 1;                                 // FC
-                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
                 $sql .= $sql_FC;
                 break;
             case 2;                                // 店舗
-                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
                 $sql .= $sql_Tenpo;
                 break;
             case 3;                                 // FC＋仕入先
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -527,8 +527,8 @@ SQL;
                 $sql .= '         ,仕入先CD';
                 break;
             case 4;                              // 店舗＋仕入先
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -546,8 +546,8 @@ SQL;
                 $sql .= '         ,仕入先CD';
                 break;
             case 5;     // FC＋大分類
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -565,8 +565,8 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 6;                                 // 店舗＋大分類
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -584,8 +584,8 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 7;                                  // FC＋食材
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -603,8 +603,8 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 8;                                  // 店舗＋食材
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -622,9 +622,9 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 9;                                 // FC＋仕入先＋大分類
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -647,9 +647,9 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 10;                                 // 店舗＋仕入先＋大分類
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -672,9 +672,9 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 11;                                 // FC＋仕入先＋食材
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -697,9 +697,9 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 12;                                 // 店舗＋仕入先＋食材
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -722,9 +722,9 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 13;                                // FC＋大分類＋食材
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -747,9 +747,9 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 14;                                 // 店舗＋大分類＋食材
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -772,10 +772,10 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 15;                                // FC＋仕入先＋大分類＋食材
-                $sql_FC = createSqlMeisai_FCOwner();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -803,10 +803,10 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 16;                                 // 店舗＋仕入先＋大分類＋食材
-                $sql_Tenpo = createSqlMeisai_Tenpo();
-                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
-                $sql_Daibunrui = createSqlMeisai_Daibunrui();
-                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+                $sql_Tenpo = $this->createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -853,6 +853,67 @@ SQL;
 
         return $pagingData;
     }
+
+    /**
+     * 明細取得用SQL作成(価格設定) ◆FC単位◆
+     *
+     *
+     * @return string 明細取得用SQL
+     */
+    private function createSqlMeisai_FCOwner(): string
+    {
+        $sql_FC = '';
+        return $sql_FC;
+    }
+
+    /**
+     * 明細取得用SQL作成(価格設定) ◆店舗単位◆
+     *
+     *
+     * @return string 明細取得用SQL
+     */
+    private function createSqlMeisai_Tenpo(): string
+    {
+        $sql_Tenpo = '';
+        return $sql_Tenpo;
+    }
+
+    /**
+     * 明細取得用SQL作成(価格設定) ◆仕入単位◆
+     *
+     *
+     * @return string 明細取得用SQL
+     */
+    private function createSqlMeisai_Shiiresaki(): string
+    {
+        $sql_Shiiresaki = '';
+        return $sql_Shiiresaki;
+    }
+
+    /**
+     * 明細取得用SQL作成(価格設定) ◆大分類単位◆
+     *
+     *
+     * @return string 明細取得用SQL
+     */
+    private function createSqlMeisai_Daibunrui(): string
+    {
+        $sql_Daibunrui = '';
+        return $sql_Daibunrui;
+    }
+
+    /**
+     * 明細取得用SQL作成(価格設定) ◆食材単位◆
+     *
+     *
+     * @return string 明細取得用SQL
+     */
+    private function createSqlMeisai_Shokuzai(): string
+    {
+        $sql_Shokuzai = '';
+        return $sql_Shokuzai;
+    }
+
     //endregion
 
     //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
@@ -1903,4 +1964,5 @@ SQL;
         return [$fileName, $filePath];
     }
     //endregion
+
 }
