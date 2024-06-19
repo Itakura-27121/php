@@ -496,11 +496,9 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = 'WITH NumberedRows AS (';
 
-        //■SQL作成
-
         switch ($priceSettingTaniFlg) {
             case 1;                                 // FC
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql .= $sql_FC;
                 break;
             case 2;                                // 店舗
@@ -508,7 +506,7 @@ SQL;
                 $sql .= $sql_Tenpo;
                 break;
             case 3;                                 // FC＋仕入先
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
 
                 $sql .= ' SELECT * FROM';
@@ -546,7 +544,7 @@ SQL;
                 $sql .= '         ,仕入先CD';
                 break;
             case 5;     // FC＋大分類
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
@@ -584,7 +582,7 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 7;                                  // FC＋食材
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
@@ -622,7 +620,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 9;                                 // FC＋仕入先＋大分類
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
@@ -672,7 +670,7 @@ SQL;
                 $sql .= '         ,大分類CD';
                 break;
             case 11;                                 // FC＋仕入先＋食材
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
@@ -722,7 +720,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 13;                                // FC＋大分類＋食材
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
@@ -772,7 +770,7 @@ SQL;
                 $sql .= '         ,企業食材CD';
                 break;
             case 15;                                // FC＋仕入先＋大分類＋食材
-                $sql_FC = $this->createSqlMeisai_FCOwner();
+                $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
                 $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
@@ -840,6 +838,10 @@ SQL;
         $sql .= 'WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        //TODO:createSqlMeisai_FCOwnerの分
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('fcOwner', $requestData['fcOwner']);
+
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
@@ -858,11 +860,110 @@ SQL;
      * 明細取得用SQL作成(価格設定) ◆FC単位◆
      *
      *
+     * @param array $criteria
      * @return string 明細取得用SQL
      */
-    private function createSqlMeisai_FCOwner(): string
+    private function createSqlMeisai_FCOwner(array $criteria): string
     {
-        $sql_FC = '';
+
+        $sql_FC = ' SELECT TOP 1001'; //TODO & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_FC .= '     1 AS 単位NO';
+        $sql_FC .= '     ,WK_マスタ.企業CD';
+        $sql_FC .= '     ,WK_マスタ.FCｵｰﾅｰ企業CD';
+        $sql_FC .= '     ,Null AS 仕入先CD';
+        $sql_FC .= '     ,Null AS 大分類CD';
+        $sql_FC .= '     ,Null AS 企業食材CD';
+        $sql_FC .= '     ,WK_マスタ.企業略称 AS 名称';
+        $sql_FC .= '     ,"" AS 規格';
+        $sql_FC .= '     ,現情報.UP率 AS 現_UP率';
+        $sql_FC .= '     ,現情報.UP額 AS 現_UP額';
+        $sql_FC .= '     ,Null AS 現_適用後単価';
+        $sql_FC .= '     ,新情報.開始日 AS 新_開始日';
+        $sql_FC .= '     ,新情報.UP率 AS 新_UP率';
+        $sql_FC .= '     ,新情報.UP額 AS 新_UP額';
+        $sql_FC .= '     ,Null AS 新_適用後単価';
+        $sql_FC .= '     ,WK_マスタ.企業略称 AS FC_店舗名';
+        $sql_FC .= '     ,"" AS 仕入先名';
+        $sql_FC .= '     ,"" AS 大分類名';
+
+        //***** FROM *****
+        $sql_FC .= ' FROM';
+        $sql_FC .= ' (';
+        $sql_FC .= '     SELECT';
+        $sql_FC .= '         M_店舗.企業CD';
+        $sql_FC .= '         ,M_店舗.店舗CD';
+        $sql_FC .= '         ,M_店舗.FCｵｰﾅｰ企業CD';
+        $sql_FC .= '         ,M_企業.企業略称';
+        $sql_FC .= '         ,M_店舗.FC区分';
+        $sql_FC .= '     FROM';
+        $sql_FC .= '     (';
+        $sql_FC .= $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'tenpo_');
+        $sql_FC .= '     ) WK_選択店舗';
+        $sql_FC .= '     LEFT JOIN';
+        $sql_FC .= '     M_店舗';
+        $sql_FC .= '     ON';
+        $sql_FC .= '         WK_選択店舗.企業CD = M_店舗.企業CD';
+        $sql_FC .= '     AND WK_選択店舗.店舗CD = M_店舗.店舗CD';
+        $sql_FC .= '     LEFT JOIN';
+        $sql_FC .= '     M_企業';
+        $sql_FC .= '     ON';
+        $sql_FC .= '         M_店舗.FCｵｰﾅｰ企業CD = M_企業.企業CD';
+        $sql_FC .= ' )';
+        $sql_FC .= ' WK_マスタ';
+
+        //***** JOIN 現情報 *****
+        $sql_FC .= '   LEFT JOIN';
+        $sql_FC .= '        M_店舗仕入単価設定 現情報';
+        $sql_FC .= '     ON WK_マスタ.企業CD = 現情報.企業CD';
+        $sql_FC .= '    AND WK_マスタ.FCｵｰﾅｰ企業CD = 現情報.FCｵｰﾅｰ企業CD';
+        $sql_FC .= '    AND 現情報.店舗CD = 0';
+        $sql_FC .= '    AND 現情報.仕入先CD = 0';
+        $sql_FC .= '    AND 現情報.大分類CD = 0';
+        $sql_FC .= '    AND 現情報.企業食材CD = ""';
+        $sql_FC .= '    AND 現情報.開始日 = "0000/00/00"';
+
+        //***** JOIN 新情報 *****
+        $sql_FC .= '   LEFT JOIN';
+        $sql_FC .= '        M_店舗仕入単価設定 新情報';
+        $sql_FC .= '     ON WK_マスタ.企業CD = 新情報.企業CD';
+        $sql_FC .= '    AND WK_マスタ.FCｵｰﾅｰ企業CD = 新情報.FCｵｰﾅｰ企業CD';
+        $sql_FC .= '    AND 新情報.店舗CD = 0';
+        $sql_FC .= '    AND 新情報.仕入先CD = 0';
+        $sql_FC .= '    AND 新情報.大分類CD = 0';
+        $sql_FC .= '    AND 新情報.企業食材CD = ""';
+        $sql_FC .= '    AND 新情報.開始日 <> "0000/00/00"';
+
+        //***** WHERE *****
+        $sql_FC .= ' WHERE';
+        $sql_FC .= '         WK_マスタ.企業CD = :kigyoCode';
+        $sql_FC .= '     AND WK_マスタ.FCｵｰﾅｰ企業CD > 0';
+        if ($criteria['fcOwner'] <> '0') {
+            $sql_FC .= ' AND WK_マスタ.FCｵｰﾅｰ企業CD IN (:fcOwner)';
+        }
+        $sql_FC .= '     AND WK_マスタ.FC区分 = 1';
+        // 価格設定
+        switch ($criteria['priceSettingExists']) {
+            case 1;  // 全て
+            case 2;  // 未設定
+                $sql_FC .= '         AND 現情報.企業CD Is Null';
+                break;
+            case 3;  // 設定済
+                $sql_FC .= '         AND 現情報.企業CD Is Not Null';
+                break;
+        }
+
+        //***** GROUP BY *****
+        $sql_FC .= ' GROUP BY';
+        $sql_FC .= '     WK_マスタ.企業CD';
+        $sql_FC .= '     ,WK_マスタ.FCｵｰﾅｰ企業CD';
+        $sql_FC .= '     ,WK_マスタ.企業略称';
+        $sql_FC .= '     ,現情報.UP率';
+        $sql_FC .= '     ,現情報.UP額';
+        $sql_FC .= '     ,新情報.開始日';
+        $sql_FC .= '     ,新情報.UP率';
+        $sql_FC .= '     ,新情報.UP額';
+        $sql_FC .= '     ,WK_マスタ.企業略称';
+
         return $sql_FC;
     }
 
