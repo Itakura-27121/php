@@ -17,6 +17,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
@@ -29,7 +30,9 @@ use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf610Dao;
 use Cake\Core\Configure;
 use Cake\Event\Event;
+use Cake\Filesystem\File;
 use Cake\Http\Response;
+use Cake\Network\Exception\NotFoundException;
 
 
 /**
@@ -740,7 +743,7 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->access('従業員マスタ(ダウンロード)');
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + self::getSearchFormDefault();
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
@@ -1000,6 +1003,8 @@ class Tmf610Controller extends BaseAspitMasterController
                 }
             }
 
+            $fcmode = $this->getFCMode();
+
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
         } catch (AspitException $e) {
@@ -1009,7 +1014,7 @@ class Tmf610Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'fcmode'));
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
@@ -1392,5 +1397,102 @@ class Tmf610Controller extends BaseAspitMasterController
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         }
+    }
+
+    /**
+     * 指定ファイルのダウンロードレスポンス生成
+     *
+     * URL:/ASPIT_BASE/food/master/tmf610/downloadFileFormDlUlHistory で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     * @throws AspitException ダウンロードファイル取得エラー時
+     */
+    public function downloadFileFormDlUlHistory()
+    {
+        $this->logger->operation('ファイルダウンロード処理');
+        $this->logger->debug('Tmf610Controller->downloadFileFormDlUlHistory：ファイルダウンロード処理：' . var_export($this->request->getData(), TRUE));
+
+        $requestData = $this->request->getData();
+
+        try {
+            $dao = new Tmf610Dao($this);
+
+            //処理IDをもとにﾌｧｲﾙ名・保存先ファイルパスを取得
+            switch ($requestData['sourceType']) {
+                case 'download':
+                    list($fileName, $filePath) = $dao->selectDownloadFilePaths($requestData['shoriId'], $this->getProgramId());
+                    break;
+                case 'upload':
+                    list($fileName, $filePath) = $dao->selectUploadFileInfo($requestData['shoriId']);
+                    break;
+                case 'uploadError':
+                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($requestData['shoriId']);
+                    break;
+                default:
+                    throw new AspitUnexpectedException();
+            }
+
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+            if (!$file->readable()) {
+                $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：ファイルの読み込みができません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $response;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        } catch (NotFoundException $e) {
+            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
+
+    /**
+     * 検索条件フォームの初期値を返す（未定義対策用）。
+     *
+     * @return array
+     */
+    private function getSearchFormDefault(): array
+    {
+        return [
+            'createDateTime'       => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
+            'limit'                => self::PAGE_LIMIT_DEFAULT,
+            'displayOrder'         => 0,
+            'kigyo'                => $this->getWorkComCode(),
+            'tenpo'                => Tmf610Dao::ALL_TENPO_ALL,
+            'busho'                => 0,
+            'kanriKubunConditions' => 0,
+            'kanriKubun'           => 0,
+            'kanriKubun1'          => 0,
+            'kanriKubun2'          => 0,
+            'kanriKubun3'          => 0,
+            'employeeCodeFrom'     => '',
+            'employeeCodeTo'       => '',
+            'employeeCodeMethod'   => 4,
+            'employeeName'         => '',
+            'employeeNameMethod'   => 1,
+            'ageBaseDate'          => '',
+            'age'                  => '',
+            'ageConditions'        => 1,
+            'kintaiDataMonth'      => '',
+            'retireeDisplay'       => 0,
+            'approvalResult'       => 1,
+            'foreignerDisplay'     => 3,
+            'expirationDate'       => '',
+            'appPassword'          => '',
+
+        ];
     }
 }

@@ -363,3 +363,9 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 #commandLoadHistoryLayer {
     font-size: 11px;
 }
+
+#uploadCompMessage_loadLayerDlUlHistory {
+    padding-top: 10px;
+    border-left: 1px solid #cccccc;
+    border-right: 1px solid #cccccc;
+}

@@ -47,6 +47,7 @@
  * ダウンロードファイルフォームの要素定義
  *
  * @typedef {Object} downloadFileForm
+ * @typedef {Object} downloadFileFormDlUlHistory
  * @property {Object} fileName
  * @property {Object} filePath
  */
@@ -1033,7 +1034,7 @@ function asOnClickDownload() {
         {"name": "pageLimit", "value": $("#pageLimit").find("option:selected").text()},
     ];
     //データ登録
-    asInsertDownload(aspit.getFormData(meisaiForm, xMergeData, null));
+    asInsertDownload(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -1127,7 +1128,7 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //レイヤ再表示
-                    var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                    const open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
                     as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -1241,8 +1242,9 @@ function asOnClick_loadLayerDlUlHistory() {
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {string} open         初期表示タブ
  * @param {bool}   isProcessing 処理中フラグ
+ * @param {bool}   isUploadComp アップロード完了フラグ
  */
-function as_loadLayerDlUlHistory(vData, open, isProcessing) {
+function as_loadLayerDlUlHistory(vData, open, isProcessing, isUploadComp = false) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1256,7 +1258,7 @@ function as_loadLayerDlUlHistory(vData, open, isProcessing) {
         , data: vData
         , success: function () {
             const resultCode = $("#resultCode_loadLayerDlUlHistory").val() - 0;
-            initializeDlUlHistoryLayer(resultCode, open, isProcessing);
+            initializeDlUlHistoryLayer(resultCode, open, isProcessing, isUploadComp);
         }
         , error: function () {
             //Ajaxエラー
@@ -1275,8 +1277,9 @@ function as_loadLayerDlUlHistory(vData, open, isProcessing) {
  * @param {numeric} resultCode   結果コード
  * @param {string}  open         初期表示タブ
  * @param {bool}    isProcessing 処理中フラグ
+ * @param {bool}   isUploadComp アップロード完了フラグ
  */
-function initializeDlUlHistoryLayer(resultCode, open, isProcessing) {
+function initializeDlUlHistoryLayer(resultCode, open, isProcessing, isUploadComp) {
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -1284,6 +1287,22 @@ function initializeDlUlHistoryLayer(resultCode, open, isProcessing) {
             //グローバル変数に格納
             openTimestamp = $("#openTimestamp_loadLayerDlUlHistory").val();
             const xExistsProcessing = $("#existsProcessing_loadLayerDlUlHistory").val();
+
+            //アップロード後、「違算人件費チェック/再計算へ」ボタン表示
+            if (isUploadComp) {
+                $("#uploadCompMessage_loadLayerDlUlHistory").removeClass("display-none");
+                const $actionMoveToTbf320 = $("#actionMoveToTbf320");
+                //・違算人件費チェック/再計算へ
+                $actionMoveToTbf320.on("click", () => {
+                    $actionMoveToTbf320.prop("disabled", true);
+                    pageMoveToTbf320Form.submit();
+                    window.setTimeout(() => {
+                        $actionMoveToTbf320.prop("disabled", false);
+                    }, 100);
+                });
+            } else {
+                $("#uploadCompMessage_loadLayerDlUlHistory").addClass("display-none");
+            }
 
             //レイヤを初期化して表示
             const $progressMessage = $("#progressMessage_loadLayerDlUlHistory");
@@ -1514,15 +1533,8 @@ function asInitialize_iFrameUpload(iFrame) {
                             $iframeUpload.attr("src", URL_UPLOAD_FORM);
                             break;
                         default://従業員マスタ、データ種別非表示
-                            const $actionMoveToTbf320 = $iFrameContents.find("#actionMoveToTbf320");
-                            //・違算人件費チェック/再計算へ
-                            $actionMoveToTbf320.on("click", () => {
-                                $actionMoveToTbf320.prop("disabled", true);
-                                pageMoveToTbf320Form.submit();
-                                window.setTimeout(() => {
-                                    $actionMoveToTbf320.prop("disabled", false);
-                                }, 100);
-                            });
+                            //DL/UL履歴レイヤを表示する
+                            as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "upload", true, true);
                             // 待ち合わせ（初回は10秒）
                             setTimeout(() => {
                                 as_waitUpload(jsonOfWaiting);
@@ -1841,7 +1853,7 @@ function asSwitch_loadHistoryLayer_tab(open) {
 /**
  * downloadFileの処理。
  *
- * ファイルダウンロード処理。
+ * 有給情報履歴レイヤファイルダウンロード処理。
  *
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
@@ -1850,6 +1862,18 @@ function downloadFile(vObj) {
     downloadFileForm.sourceType.value = $this.data("sourceType");
     downloadFileForm.shoriId.value = $this.data("shoriId");
     downloadFileForm.submit();
+}
+
+/**
+ * DL/UL履歴レイヤファイルダウンロード処理
+ *
+ * @param vObj クリックされた対象のspanオブジェクト
+ */
+function asDownloadFile_downloadUploadHistoryLayer(vObj) {
+    const $this = $(vObj).parent();
+    downloadFileFormDlUlHistory.sourceType.value = $this.find(".sourceType").val();
+    downloadFileFormDlUlHistory.shoriId.value = $this.find(".shoriId").val();
+    downloadFileFormDlUlHistory.submit();
 }
 
 //endregion
@@ -1868,16 +1892,4 @@ function showDetail_downloadUploadHistoryLayer($Obj) {
     } else {
         $targetRow.addClass("display-none");
     }
-}
-
-/**
- * ファイルダウンロード処理
- *
- * @param vObj クリックされた対象のspanオブジェクト
- */
-function asDownloadFile_downloadUploadHistoryLayer(vObj) {
-    const $targetTd = $(vObj).parent();
-    downloadFileForm.sourceType.value = $targetTd.find(".sourceType").val();
-    downloadFileForm.shoriId.value = $targetTd.find(".shoriId").val();
-    downloadFileForm.submit();
 }

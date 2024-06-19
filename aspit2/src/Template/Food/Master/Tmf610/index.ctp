@@ -290,6 +290,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileFormDlUlHistory', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileFormDlUlHistory', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>

@@ -10,6 +10,8 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this
+ * ・BaseAspitFoodControllerで設定したView変数
+ * @var bool          $isPopup
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $resultMessage
@@ -18,6 +20,7 @@ use App\View\AspitFoodView;
  * @var array         $uploadLogList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
+ * @var string        $fcmode
  * @version Rev 24.6.10   V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 
@@ -48,6 +51,26 @@ use App\View\AspitFoodView;
         </div>
 
         <div id="detailArea_loadLayerDlUlHistory">
+            <div id="uploadCompMessage_loadLayerDlUlHistory" class="display-none">
+                <div class="flexbox-center" id="jugyoinUploadResult">
+                    <div class="notice-message">
+                        <div>
+                            正常に送信されました。
+                        </div>
+                        <div>
+                            所属区分、または人件費項目(交通費区分含む)、単価項目を変更された場合は<br>
+                            変更前に人件費に関わるメニューにて更新処理を行っている場合など、<br>
+                            計算結果が異なってくる場合がありますので、<br>
+                            必要に応じて「違算人件費チェック/再計算」で再計算処理を行ってください。
+                        </div>
+                    </div>
+                </div>
+                <div class="flexbox-center">
+                    <div id="actionMoveToTbf320" class="clear-layer-criteria-button text-button">
+                        違算人件費チェック/再計算へ
+                    </div>
+                </div>
+            </div>
             <?php
             //★ダウンロード履歴の領域・ココカラ
             ?>
@@ -219,3 +242,6 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadLayerDlUlHistory" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="existsProcessing_loadLayerDlUlHistory" value="<?= h($existsProcessing) ?>"/>
 <input type="hidden" id="openTimestamp_loadLayerDlUlHistory" value="<?= h($openTimestamp) ?>"/>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->formEnd(); ?>
