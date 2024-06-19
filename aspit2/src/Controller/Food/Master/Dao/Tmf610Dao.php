@@ -1817,7 +1817,7 @@ SQL;
         //・勤怠実績
         if ($requestData['kintaiDataMonth']) {
             $criteria = $requestData['kintaiDataMonth'];
-            $criteria .= 'カ月';
+            $criteria .= 'か月';
         } else {
             $criteria = '指定無し';
         }
@@ -1852,19 +1852,19 @@ SQL;
 
 
         //・外国人
-        $criteriaForeigner = '';
+        $criteria = '必要書類の有効期限設定による表示：';
         switch ($requestData['foreignerDisplay']) {
             case self::FOREIGNER_DISPLAY_REGISTERED:
-                $criteriaForeigner = '登録ありのみ';
+                $criteria .= '登録ありのみ';
                 break;
             case self::FOREIGNER_DISPLAY_UNREGISTERED:
-                $criteriaForeigner = '登録なしのみ';
+                $criteria .= '登録なしのみ';
                 break;
             case self::FOREIGNER_DISPLAY_ALL:
-                $criteriaForeigner = '全員';
+                $criteria .= '全員';
                 break;
         }
-        $criteria = '必要書類の有効期限設定による表示：' . $criteriaForeigner;
+
         if ($requestData['foreignerDisplay'] == self::FOREIGNER_DISPLAY_REGISTERED) {
             if ($requestData['expirationDate']) {
                 $criteria .= '、必要書類の有効期限：' . $requestData['expirationDate'];
@@ -1951,8 +1951,7 @@ SQL;
     /**
      * [L_CSVダウンロード管理F] の取得処理
      *
-     * @param string $fcmode
-     * @param int    $keepDays
+     * @param int $keepDays
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2200,6 +2199,7 @@ SELECT
  FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員 AS ログ WITH(NOLOCK)
  WHERE ログ.[企業CD] = :kigyoCode
  AND ログ.[店舗CD] = :tenpoCode
+ AND ログ.[利用者区分] = :logonUserType
  AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
  ORDER BY ログ.[実行日時] DESC
 SQL;
@@ -2207,7 +2207,7 @@ SQL;
         $sql = str_replace('100', strval(intval(Tmf610Controller::UPLOAD_HISTORY_LIMIT)), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ログオン利用者区分] = :logonUserType', '', $sql);
+            $sql = str_replace('AND ログ.[利用者区分] = :logonUserType', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2509,22 +2509,22 @@ SQL;
     /**
      * [L_アップロードログF_社員有休].[処理ｽﾃｰﾀｽ] の取得処理。
      *
-     * @param string $shoriId 処理ID
+     * @param string $shoriId  処理ID
+     * @param string $dataType データ種別
      * @return string [L_アップロードログF_社員有休].[処理ステータス]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectUploadLogStatus(string $shoriId, string $dataType): string
     {
+        //SQL構築
         switch ($dataType) {
             case "2": //有休情報
-                $table = '[L_アップロードログF_社員有休]';
+                $sql = 'SELECT [処理ステータス] FROM [L_アップロードログF_社員有休] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
                 break;
             default:
-                $table = '[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]';
+                $sql = 'SELECT [処理ステータス] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
                 break;
         }
-        //SQL構築
-        $sql = 'SELECT [処理ステータス] FROM ' . $table . ' WITH(NOLOCK) WHERE [処理ID] = :shoriId';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
@@ -2542,27 +2542,32 @@ SQL;
      * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_アップロードログF].[処理ID]
+     * @param string $shoriId  [L_アップロードログF].[処理ID]
+     * @param string $dataType データ種別
      * @return int 更新行数
      */
     public function updateUploadLogStatus_ProcessingToFailed(string $shoriId, int $dataType): int
     {
-        switch ($dataType) {
-            case "2": //有休情報
-                $table = '[L_アップロードログF_社員有休]';
-                break;
-            default:
-                $table = '[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]';
-                break;
-        }
         try {
             //SQL構築
-            $sql = <<<SQL
-UPDATE $table SET
+            switch ($dataType) {
+                case "2": //有休情報
+                    $sql = <<<SQL
+UPDATE [L_アップロードログF_社員有休] SET
  [処理ステータス] = 999
  WHERE [処理ID] = :shoriId
    AND [処理ステータス] < 100
 SQL;
+                    break;
+                default:
+                    $sql = <<<SQL
+UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] SET
+ [処理ステータス] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ステータス] < 100
+SQL;
+                    break;
+            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shoriId', $shoriId);
