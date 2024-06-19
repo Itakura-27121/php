@@ -507,7 +507,7 @@ SQL;
                 break;
             case 3;                                 // FC＋仕入先
                 $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -526,7 +526,7 @@ SQL;
                 break;
             case 4;                              // 店舗＋仕入先
                 $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
 
                 $sql .= ' SELECT * FROM';
                 $sql .= ' ( ';
@@ -621,7 +621,7 @@ SQL;
                 break;
             case 9;                                 // FC＋仕入先＋大分類
                 $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
@@ -646,7 +646,7 @@ SQL;
                 break;
             case 10;                                 // 店舗＋仕入先＋大分類
                 $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
 
                 $sql .= ' SELECT * FROM';
@@ -671,7 +671,7 @@ SQL;
                 break;
             case 11;                                 // FC＋仕入先＋食材
                 $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
@@ -696,7 +696,7 @@ SQL;
                 break;
             case 12;                                 // 店舗＋仕入先＋食材
                 $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
                 $sql .= ' SELECT * FROM';
@@ -771,7 +771,7 @@ SQL;
                 break;
             case 15;                                // FC＋仕入先＋大分類＋食材
                 $sql_FC = $this->createSqlMeisai_FCOwner($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
@@ -802,7 +802,7 @@ SQL;
                 break;
             case 16;                                 // 店舗＋仕入先＋大分類＋食材
                 $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
-                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki();
+                $sql_Shiiresaki = $this->createSqlMeisai_Shiiresaki($requestData);
                 $sql_Daibunrui = $this->createSqlMeisai_Daibunrui();
                 $sql_Shokuzai = $this->createSqlMeisai_Shokuzai();
 
@@ -844,6 +844,12 @@ SQL;
         //TODO:createSqlMeisai_Tenpoの分
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $requestData['tenpo']);
+        //TODO:createSqlMeisai_Shiiresakiの分
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('fcOwner', $requestData['fcOwner']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpo']);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresaki']);
+        $stmt->bindStrValue('sysDate', $requestData['createDateTime']);
 
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
@@ -1062,11 +1068,156 @@ SQL;
      * 明細取得用SQL作成(価格設定) ◆仕入単位◆
      *
      *
+     * @param array $criteria
      * @return string 明細取得用SQL
      */
-    private function createSqlMeisai_Shiiresaki(): string
+    private function createSqlMeisai_Shiiresaki(array $criteria): string
     {
-        $sql_Shiiresaki = '';
+        $sql_Shiiresaki = ' SELECT TOP 1001'; //TODO :& (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Shiiresaki .= '     3 AS 単位NO';
+        $sql_Shiiresaki .= '     ,M_店舗.企業CD';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' ,M_店舗.FCｵｰﾅｰ企業CD';
+        } else {
+            $sql_Shiiresaki .= ' ,M_店舗.店舗CD';
+        }
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先CD';
+        $sql_Shiiresaki .= '     ,Null AS 大分類CD';
+        $sql_Shiiresaki .= '     ,Null AS 企業食材CD';
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称 AS 名称';
+        $sql_Shiiresaki .= '     ,"" AS 規格';
+        $sql_Shiiresaki .= '     ,現情報.UP率 AS 現_UP率';
+        $sql_Shiiresaki .= '     ,現情報.UP額 AS 現_UP額';
+        $sql_Shiiresaki .= '     ,Null AS 現_適用後単価';
+        $sql_Shiiresaki .= '     ,新情報.開始日 AS 新_開始日';
+        $sql_Shiiresaki .= '     ,新情報.UP率 AS 新_UP率';
+        $sql_Shiiresaki .= '     ,新情報.UP額 AS 新_UP額';
+        $sql_Shiiresaki .= '     ,Null AS 新_適用後単価';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' ,M_企業.企業略称 AS FC_店舗名';
+        } else {
+            $sql_Shiiresaki .= ' ,M_店舗.店舗名称 AS FC_店舗名';
+        }
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称 AS 仕入先名';
+        $sql_Shiiresaki .= '     ,"" AS 大分類名';
+
+        //***** FROM *****
+        $sql_Shiiresaki .= ' FROM M_企業仕入先';
+
+        //***** JOIN *****
+        $sql_Shiiresaki .= ' LEFT JOIN';
+        $sql_Shiiresaki .= '    M_店舗';
+        $sql_Shiiresaki .= ' ON M_店舗.企業CD = M_企業仕入先.企業CD';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' LEFT JOIN';
+            $sql_Shiiresaki .= ' M_企業';
+            $sql_Shiiresaki .= ' ON';
+            $sql_Shiiresaki .= '     M_店舗.FCｵｰﾅｰ企業CD = M_企業.企業CD';
+        }
+        $sql_Shiiresaki .= ' LEFT JOIN';
+        $sql_Shiiresaki .= '    M_店舗仕入先選択';
+        $sql_Shiiresaki .= ' ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
+        $sql_Shiiresaki .= ' AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
+        $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = M_店舗仕入先選択.仕入先CD';
+
+        //***** JOIN 現情報 *****
+        $sql_Shiiresaki .= ' LEFT JOIN';
+        $sql_Shiiresaki .= '    M_店舗仕入単価設定 現情報';
+        $sql_Shiiresaki .= ' ON M_店舗.企業CD = 現情報.企業CD';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD = 現情報.FCｵｰﾅｰ企業CD';
+            $sql_Shiiresaki .= ' AND 現情報.店舗CD = 0';
+        } else {
+            $sql_Shiiresaki .= ' AND 現情報.FCｵｰﾅｰ企業CD = 0';
+            $sql_Shiiresaki .= ' AND M_店舗.店舗CD = 現情報.店舗CD';
+        }
+        $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = 現情報.仕入先CD';
+        $sql_Shiiresaki .= ' AND 現情報.大分類CD = 0';
+        $sql_Shiiresaki .= ' AND 現情報.企業食材CD = ""';
+        $sql_Shiiresaki .= ' AND 現情報.開始日 = "0000/00/00"';
+
+        //***** JOIN 新情報 *****
+        $sql_Shiiresaki .= ' LEFT JOIN';
+        $sql_Shiiresaki .= '    M_店舗仕入単価設定 新情報';
+        $sql_Shiiresaki .= ' ON M_店舗.企業CD = 新情報.企業CD';
+
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD = 現情報.FCｵｰﾅｰ企業CD';
+            $sql_Shiiresaki .= ' AND 現情報.店舗CD = 0';
+        } else {
+            $sql_Shiiresaki .= ' AND 現情報.FCｵｰﾅｰ企業CD = 0';
+            $sql_Shiiresaki .= ' AND M_店舗.店舗CD = 現情報.店舗CD';
+        }
+        $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = 新情報.仕入先CD';
+        $sql_Shiiresaki .= ' AND 新情報.大分類CD = 0';
+        $sql_Shiiresaki .= ' AND 新情報.企業食材CD = ""';
+        $sql_Shiiresaki .= ' AND 新情報.開始日 <> "0000/00/00"';
+
+        //***** WHERE *****
+        $sql_Shiiresaki .= ' WHERE';
+        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCode';
+        $sql_Shiiresaki .= '     AND M_店舗.FC区分 = 1';
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            //--- FCｵｰﾅｰ選択
+            $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD > 0';
+            if ($criteria['fcOwner'] <> '0') {
+                $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (:fcOwner)';
+            }
+        } else {
+            //--- 店舗選択
+            if ($criteria['tenpo'] <> '0') {
+                $sql_Shiiresaki .= ' AND M_店舗.店舗CD IN (:tenpo)';
+            }
+        }
+        //--- 仕入先選択
+        if ($criteria['shiiresaki'] <> '0') {
+            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD IN (:shiiresaki)'; //TODO:& clng(right(apstrSelShiire,8)) & ')'; ・・・・IN?
+        }
+        //--- 検索条件「取扱終了」　含まない場合の条件
+        if ($criteria['handingEnd'] <> 1) {
+            $sql_Shiiresaki .= ' AND (M_店舗仕入先選択.取引終了日 IS NULL';
+            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDate)';
+        }
+        //--- 価格設定
+        switch ($criteria['priceSettingExists']) {
+            case 1;  //--- 全て
+            case 2;  //--- 未設定
+                $sql_Shiiresaki .= '         AND 現情報.企業CD Is Null';
+                break;
+            case 3;  //--- 設定済
+                $sql_Shiiresaki .= '         AND 現情報.企業CD Is Not Null';
+                break;
+        }
+
+        //***** GROUP BY *****
+        $sql_Shiiresaki .= ' GROUP BY';
+        $sql_Shiiresaki .= '     M_店舗.企業CD';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' ,M_店舗.FCｵｰﾅｰ企業CD';
+        } else {
+            $sql_Shiiresaki .= ' ,M_店舗.店舗CD';
+        }
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先CD';
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称';
+        $sql_Shiiresaki .= '     ,現情報.UP率';
+        $sql_Shiiresaki .= '     ,現情報.UP額';
+        $sql_Shiiresaki .= '     ,新情報.開始日';
+        $sql_Shiiresaki .= '     ,新情報.UP率';
+        $sql_Shiiresaki .= '     ,新情報.UP額';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+            $sql_Shiiresaki .= ' ,M_企業.企業略称';
+        } else {
+            $sql_Shiiresaki .= ' ,M_店舗.店舗名称';
+        }
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称';
+
         return $sql_Shiiresaki;
     }
 
