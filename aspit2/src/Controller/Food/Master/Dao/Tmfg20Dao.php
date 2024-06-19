@@ -202,7 +202,7 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region 明細表示（ワークテーブルの操作関連のサンプルメソッド群）
     /**
      * ワークテーブル登録処理。
      *
@@ -456,30 +456,30 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * 明細データ取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
+     * @param PagingItem $pagingData  ページネーション用
+     * @param array      $requestData リクエストデータ
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(PagingItem $pagingData, array $requestData): PagingItem
     {
-        //SQL構築(件数取得)
+        $aspitSession = $this->getAspitSession();
+        //TODO:■価格設定単位の判断(16パターン)
+        $priceSettingTaniFlg = 1;
+        //TODO:■設定単位数
+        //SQL構築(件数取得) TODO:件数確認ややこしいそう・・・（絞込条件によって件数0のとき、1000超えるとき）
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
  FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ WHERE [AspitID] = :aspitId
  AND [行番号] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -488,31 +488,358 @@ SQL;
         }
         if ($pagingData->total === 0) {
             return $pagingData;
+        } elseif ($pagingData->total > 1000) {
+            //TODO:1000件を超えるときはエラー
+            return $pagingData;
         }
 
         //SQL構築(表示用リスト取得)
-        $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
-SQL;
+        $sql = 'WITH NumberedRows AS (';
+
+        //■SQL作成
+
+        switch ($priceSettingTaniFlg) {
+            case 1;                                 // FC
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql .= $sql_FC;
+                break;
+            case 2;                                // 店舗
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql .= $sql_Tenpo;
+                break;
+            case 3;                                 // FC＋仕入先
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,仕入先CD';
+                break;
+            case 4;                              // 店舗＋仕入先
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,仕入先CD';
+                break;
+            case 5;     // FC＋大分類
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,大分類CD';
+                break;
+            case 6;                                 // 店舗＋大分類
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,大分類CD';
+                break;
+            case 7;                                  // FC＋食材
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 8;                                  // 店舗＋食材
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 9;                                 // FC＋仕入先＋大分類
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,仕入先CD';
+                $sql .= '         ,大分類CD';
+                break;
+            case 10;                                 // 店舗＋仕入先＋大分類
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,仕入先CD';
+                $sql .= '         ,大分類CD';
+                break;
+            case 11;                                 // FC＋仕入先＋食材
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,仕入先CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 12;                                 // 店舗＋仕入先＋食材
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,仕入先CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 13;                                // FC＋大分類＋食材
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,大分類CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 14;                                 // 店舗＋大分類＋食材
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,大分類CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 15;                                // FC＋仕入先＋大分類＋食材
+                $sql_FC = createSqlMeisai_FCOwner();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_FC;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,FCｵｰﾅｰ企業CD';
+                $sql .= '         ,仕入先CD';
+                $sql .= '         ,大分類CD';
+                $sql .= '         ,企業食材CD';
+                break;
+            case 16;                                 // 店舗＋仕入先＋大分類＋食材
+                $sql_Tenpo = createSqlMeisai_Tenpo();
+                $sql_Shiiresaki = createSqlMeisai_Shiiresaki();
+                $sql_Daibunrui = createSqlMeisai_Daibunrui();
+                $sql_Shokuzai = createSqlMeisai_Shokuzai();
+
+                $sql .= ' SELECT * FROM';
+                $sql .= ' ( ';
+
+                $sql .= $sql_Tenpo;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shiiresaki;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Daibunrui;
+
+                $sql .= ' UNION ';
+
+                $sql .= $sql_Shokuzai;
+
+                $sql .= ' ) WK_Meisai';
+                $sql .= '     ORDER BY';
+                $sql .= '         企業CD';
+                $sql .= '         ,店舗CD';
+                $sql .= '         ,仕入先CD';
+                $sql .= '         ,大分類CD';
+                $sql .= '         ,企業食材CD';
+                break;
+        }
+        $sql .= ')';
+        $sql .= 'SELECT *';
+        $sql .= 'FROM NumberedRows';
+        $sql .= 'WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得

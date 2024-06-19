@@ -252,33 +252,33 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                //・ワークデータを登録　TODO：ワーク使用しない予定
+                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                //$dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //・ワークデータ更新 TODO：ワーク使用しない予定
+                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                //$dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            //レコードを取得
+            $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定データを取得');
+            $pagingData = $dao->selectSearchMeisai($pagingData,$requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfg20Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmfg20Controller->loadMeisai：マスタ操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
