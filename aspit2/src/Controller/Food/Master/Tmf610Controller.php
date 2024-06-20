@@ -17,6 +17,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
@@ -30,7 +31,7 @@ use App\Controller\Food\Master\Dao\Tmf610Dao;
 use Cake\Core\Configure;
 use Cake\Event\Event;
 use Cake\Http\Response;
-use Exception;
+use Cake\Network\Exception\NotFoundException;
 
 
 /**
@@ -741,7 +742,35 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->access('従業員マスタ(ダウンロード)');
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + self::getSearchFormDefault();
+        $requestData = $this->request->getData() +
+            [
+                'createDateTime'       => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
+                'limit'                => self::PAGE_LIMIT_DEFAULT,
+                'displayOrder'         => 0,
+                'kigyo'                => $this->getWorkComCode(),
+                'tenpo'                => Tmf610Dao::ALL_TENPO_ALL,
+                'busho'                => 0,
+                'kanriKubunConditions' => 0,
+                'kanriKubun'           => 0,
+                'kanriKubun1'          => 0,
+                'kanriKubun2'          => 0,
+                'kanriKubun3'          => 0,
+                'employeeCodeFrom'     => '',
+                'employeeCodeTo'       => '',
+                'employeeCodeMethod'   => 4,
+                'employeeName'         => '',
+                'employeeNameMethod'   => 1,
+                'ageBaseDate'          => '',
+                'age'                  => '',
+                'ageConditions'        => 1,
+                'kintaiDataMonth'      => '',
+                'retireeDisplay'       => 0,
+                'approvalResult'       => 1,
+                'foreignerDisplay'     => 3,
+                'expirationDate'       => '',
+                'appPassword'          => '',
+
+            ];
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
@@ -794,7 +823,6 @@ class Tmf610Controller extends BaseAspitMasterController
                 $command = Configure::read('Aspit.path.batch.dotNet') . '\TWP460\TWP460.exe ' . $shoriId;
                 $result = $this->requestBatchCommand($command);
                 $batchId = $result['batchId'];
-
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             } else {
@@ -931,7 +959,12 @@ class Tmf610Controller extends BaseAspitMasterController
             }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (Exception $e) {
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        } catch (NotFoundException $e) {
             $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
@@ -1332,43 +1365,6 @@ class Tmf610Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'limitCount', 'uploadFileName'));
-    }
-
-    /**
-     * 検索条件フォームの初期値を返す（未定義対策用）。
-     *
-     * @return array
-     */
-    private function getSearchFormDefault(): array
-    {
-        return [
-            'createDateTime'       => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
-            'limit'                => self::PAGE_LIMIT_DEFAULT,
-            'displayOrder'         => 0,
-            'kigyo'                => $this->getWorkComCode(),
-            'tenpo'                => Tmf610Dao::ALL_TENPO_ALL,
-            'busho'                => 0,
-            'kanriKubunConditions' => 0,
-            'kanriKubun'           => 0,
-            'kanriKubun1'          => 0,
-            'kanriKubun2'          => 0,
-            'kanriKubun3'          => 0,
-            'employeeCodeFrom'     => '',
-            'employeeCodeTo'       => '',
-            'employeeCodeMethod'   => 4,
-            'employeeName'         => '',
-            'employeeNameMethod'   => 1,
-            'ageBaseDate'          => '',
-            'age'                  => '',
-            'ageConditions'        => 1,
-            'kintaiDataMonth'      => '',
-            'retireeDisplay'       => 0,
-            'approvalResult'       => 1,
-            'foreignerDisplay'     => 3,
-            'expirationDate'       => '',
-            'appPassword'          => '',
-
-        ];
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド

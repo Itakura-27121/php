@@ -704,7 +704,6 @@ function asSearchMeisai(vData) {
     $("#commandDelete").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
-    console.log(URL_LOAD_VIEW02);
     aspit.load({
         selector: "#resultContainer"
         , name: "asSearchMeisai"
@@ -1607,8 +1606,7 @@ function afValidate_uploadForm($iFrameContents) {
         alert("ファイル名が全角100文字以内のファイルを選択してください");
         return false;
     }
-    const dotSplit = fileInfo.name.split(".");
-    if (dotSplit[dotSplit.length - 1].toLowerCase() !== "csv") {
+    if (fileInfo.name.substring(fileInfo.name.length - 4).toLowerCase() !== ".csv") {
         alert("ファイル名が***.csvではありません");
         return false;
     }

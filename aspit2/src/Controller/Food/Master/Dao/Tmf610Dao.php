@@ -1951,8 +1951,8 @@ SQL;
     /**
      * [L_CSVダウンロード管理F] の取得処理
      *
-     * @param int $keepDays
-     * @return array
+     * @param int $keepDays 履歴表示用　3日
+     * @return array [L_CSVダウンロード管理F]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDownloadLog(int $keepDays): array
@@ -2034,8 +2034,8 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] の取得処理（ダウンロード実行履歴の検索条件の取得）
      *
-     * @param int $keepDays
-     * @return array
+     * @param int $keepDays 履歴表示用　3日
+     * @return array [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDownloadCriteria(int $keepDays): array
@@ -2176,7 +2176,7 @@ SQL;
     /**
      * アップロード履歴の取得
      *
-     * @param int $keepDays
+     * @param int $keepDays 履歴表示用　3日
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2324,7 +2324,8 @@ SQL;
     /**
      * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
      *
-     * @param string $default デフォルトのサブタイトル
+     * @param string $default        デフォルトのサブタイトル
+     * @param bool   $paidHolidayFlg 有休管理設定ﾌﾗｸﾞ
      * @return string [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ]
      */
     public function selectSubTitle(string $default, bool $paidHolidayFlg): string
