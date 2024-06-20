@@ -510,7 +510,7 @@ function getDownloadPatternCode(dataKubun) {
  *
  */
 function asOnChangeDataKubun() {
-    asSetCriteria();
+    asSetCriteria(true);
     asChangeDataKubun();
     initializeSelectbox();
 }
@@ -520,7 +520,7 @@ function asOnChangeDataKubun() {
  */
 function asOnChangeDownloadPattern() {
     asOnChangeEmployeeCodeForDataKubun5();
-    asSetCriteria();
+    asSetCriteria(false);
     asChangeDownloadPattern();
 }
 
@@ -1529,7 +1529,7 @@ function asGetTargetDataInfo(vData) {
         , success: function (jsonData) {
             dlPatternDataList = jsonData["dlPatternDataList"];
             // 検索フォームへの値のセット
-            asSetCriteria();
+            asSetCriteria(true);
             // 対象データ変更時処理
             asOnChangeDataKubun();
             // セレクトボックスの初期化
@@ -1547,8 +1547,9 @@ function asGetTargetDataInfo(vData) {
 /**
  * 対象データとパターンCDに応じた抽出条件セット処理。
  *
+ * @param vBoolean セレクトボックスの値を...True：セットしない ／ False：セットする
  */
-function asSetCriteria() {
+function asSetCriteria(vBoolean) {
     var dataKubun = $(searchForm.dataKubun).filter(":checked").val();
     let $downloadPattern;
     switch (dataKubun) {
@@ -1571,8 +1572,31 @@ function asSetCriteria() {
     $("#downloadFileName").val("");
     //圧縮形式
     $("#archivetype-" + dlPatternDataList[dataKubun][patternCode]["archiveType"]).prop("checked", true);
+    if (!vBoolean) {
+        //企業
+        var $kigyo = $("#kigyo");
+        if ($kigyo.length) {
+            $kigyo.val(dlPatternDataList[dataKubun][patternCode]["kigyo"]);
+        }
+        //店舗
+        var tenpo = dlPatternDataList[dataKubun][patternCode]["tenpo"].split(",");
+        var $tenpo = $("#tenpo");
+        $tenpo.find("option").prop("selected", false);
+        $.each(tenpo, function (i, val) {
+            $tenpo.find("option[value='" + val + "']").prop("selected", true);
+        });
+    }
     //表示対象データ
     $("#displaytenpokubun-" + dlPatternDataList[dataKubun][patternCode]["displayTenpoKubun"]).prop("checked", true);
+    if (!vBoolean) {
+        //部署
+        var busho = dlPatternDataList[dataKubun][patternCode]["busho"].split(",");
+        var $busho = $("#busho");
+        $busho.find("option").prop("selected", false);
+        $.each(busho, function (i, val) {
+            $busho.find("option[value='" + val + "']").prop("selected", true);
+        });
+    }
     // 従業員区分
     if (dlPatternDataList[dataKubun][patternCode]["employeeKubun_Shain"] === "1") {
         $("#employeeKubun_Shain").prop("checked", true);
@@ -1591,6 +1615,12 @@ function asSetCriteria() {
     }
     // 退職者
     $("#retireedisplay-" + dlPatternDataList[dataKubun][patternCode]["retireeDisplay"]).prop("checked", true);
+    if (!vBoolean) {
+        //管理区分
+        $("#kanriKubun1").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun1"]);
+        $("#kanriKubun2").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun2"]);
+        $("#kanriKubun3").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun3"]);
+    }
     //従業員コード
     $("#employeeCode_From").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_From"]);
     $("#employeeCode_To").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_To"]);
