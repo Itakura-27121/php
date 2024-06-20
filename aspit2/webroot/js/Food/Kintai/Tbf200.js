@@ -619,7 +619,7 @@ function asChangeDataKubun() {
                 $targetDateRange.val(["2"]).prop("disabled", true);
                 $targetDateRangeLabelRange.removeClass("display-none");
                 // ・セレクトボックス対象期間：編集可
-                $tr_notNendo.find("select").prop("disabled", false);
+                $tr_notNendo.find("input, select").prop("disabled", false);
                 $imgTargetDateCalender.removeClass("display-none");
                 $imgTargetDateCalenderOff.addClass("display-none");
                 // 検索条件変更時処理
