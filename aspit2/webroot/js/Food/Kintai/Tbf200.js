@@ -510,7 +510,7 @@ function getDownloadPatternCode(dataKubun) {
  *
  */
 function asOnChangeDataKubun() {
-    asSetCriteria(true);
+    asSetCriteria(false);
     asChangeDataKubun();
     initializeSelectbox();
 }
@@ -520,7 +520,7 @@ function asOnChangeDataKubun() {
  */
 function asOnChangeDownloadPattern() {
     asOnChangeEmployeeCodeForDataKubun5();
-    asSetCriteria(false);
+    asSetCriteria(true);
     asChangeDownloadPattern();
 }
 
@@ -1528,12 +1528,8 @@ function asGetTargetDataInfo(vData) {
         , data: vData
         , success: function (jsonData) {
             dlPatternDataList = jsonData["dlPatternDataList"];
-            // 検索フォームへの値のセット
-            asSetCriteria(true);
             // 対象データ変更時処理
             asOnChangeDataKubun();
-            // セレクトボックスの初期化
-            initializeSelectbox();
         }
         , error: function () {
             //Ajaxエラー
@@ -1547,7 +1543,7 @@ function asGetTargetDataInfo(vData) {
 /**
  * 対象データとパターンCDに応じた抽出条件セット処理。
  *
- * @param vBoolean セレクトボックスの値を...True：セットしない ／ False：セットする
+ * @param vBoolean セレクトボックスの値を...True：セットする ／ False：セットしない
  */
 function asSetCriteria(vBoolean) {
     var dataKubun = $(searchForm.dataKubun).filter(":checked").val();
@@ -1572,7 +1568,7 @@ function asSetCriteria(vBoolean) {
     $("#downloadFileName").val("");
     //圧縮形式
     $("#archivetype-" + dlPatternDataList[dataKubun][patternCode]["archiveType"]).prop("checked", true);
-    if (!vBoolean) {
+    if (vBoolean) {
         //企業
         var $kigyo = $("#kigyo");
         if ($kigyo.length) {
@@ -1588,7 +1584,7 @@ function asSetCriteria(vBoolean) {
     }
     //表示対象データ
     $("#displaytenpokubun-" + dlPatternDataList[dataKubun][patternCode]["displayTenpoKubun"]).prop("checked", true);
-    if (!vBoolean) {
+    if (vBoolean) {
         //部署
         var busho = dlPatternDataList[dataKubun][patternCode]["busho"].split(",");
         var $busho = $("#busho");
@@ -1615,7 +1611,7 @@ function asSetCriteria(vBoolean) {
     }
     // 退職者
     $("#retireedisplay-" + dlPatternDataList[dataKubun][patternCode]["retireeDisplay"]).prop("checked", true);
-    if (!vBoolean) {
+    if (vBoolean) {
         //管理区分
         $("#kanriKubun1").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun1"]);
         $("#kanriKubun2").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun2"]);
