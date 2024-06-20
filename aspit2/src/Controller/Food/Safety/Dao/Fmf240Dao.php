@@ -2058,8 +2058,10 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType() === UserType::TENPO ? UserType::HONBU : $this->getAspitSession()->workUserType());
+            $stmt->bindIntValue('workUserType', $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType());
         }
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+
         //２次元配列取得用
         return $stmt->selectArrayData();
     }
@@ -2101,7 +2103,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType() === UserType::TENPO ? UserType::HONBU : $this->getAspitSession()->workUserType());
+            $stmt->bindIntValue('workUserType', $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType());
         }
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //２次元配列取得用
