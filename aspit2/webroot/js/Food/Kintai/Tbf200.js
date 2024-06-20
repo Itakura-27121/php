@@ -188,8 +188,10 @@ function afOnloadOnce() { // jshint ignore:line
     var $tenpo = $("#tenpo");
     //企業セレクト用
     if ($kigyo.length) {
-        var kigyoCriteriaFactory = function () {
-            return {};
+        const kigyoCriteriaFactory = function () {
+            const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+            const patternCode = getDownloadPatternCode(dataKubun);
+            return {"defaultValue": dlPatternDataList[dataKubun][patternCode]["kigyo"]};
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
             value: "0",
@@ -199,34 +201,39 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_kigyo = aspit.createDummyDeferred();
     }
     //店舗セレクト用
-    var tenpoCriteriaFactory = function () {
-        var kigyoCode = 0;
-        if ($kigyo.length) {
-            kigyoCode = $kigyo.val();
-        }
+    const tenpoCriteriaFactory = function () {
+        const kigyoCode = ($kigyo.length) ? $kigyo.val() : 0;
+        const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+        const patternCode = getDownloadPatternCode(dataKubun);
         return {
-            "kigyoCode": kigyoCode
+            "kigyoCode": kigyoCode,
+            "defaultValue": dlPatternDataList[dataKubun][patternCode]["tenpo"].split(",")
+
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての店舗"
-    }]);
+    if ($tenpo.length) {
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての店舗"
+        }]);
+    } else {
+        dfd_tenpo = aspit.createDummyDeferred();
+    }
     //部署セレクト用
-    var bushoCriteriaFactory = function () {
-        var kigyoCode = 0;
-        if ($kigyo.length) {
-            kigyoCode = $kigyo.val();
-        }
-        var tenpoPKey = $tenpo.val();
+    const bushoCriteriaFactory = function () {
+        const kigyoCode = ($kigyo.length) ? $kigyo.val() : 0;
+        let tenpoPKey = $tenpo.val();
         if (tenpoPKey) {
             tenpoPKey = tenpoPKey.join(",");
         } else {
             tenpoPKey = "";
         }
+        const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+        const patternCode = getDownloadPatternCode(dataKubun);
         return {
             "kigyoCode": kigyoCode,
-            "tenpoPKey": tenpoPKey
+            "tenpoPKey": tenpoPKey,
+            "defaultValue": dlPatternDataList[dataKubun][patternCode]["busho"].split(",")
         };
     };
     dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", bushoCriteriaFactory, "0", false, [{
@@ -234,23 +241,43 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての部署"
     }]);
     //管理区分セレクト用
-    var kanriKubunCriteriaFactory = function () {
-        var kigyoCode = 0;
-        if ($kigyo.length) {
-            kigyoCode = $kigyo.val();
-        }
+    const kanriKubun1CriteriaFactory = function () {
+        const kigyoCode = ($kigyo.length) ? $kigyo.val() : 0;
+        const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+        const patternCode = getDownloadPatternCode(dataKubun);
         return {
-            "kigyoCode": kigyoCode
-            , "pkey": 1
+            "kigyoCode": kigyoCode,
+            "pkey": 1,
+            "defaultValue": dlPatternDataList[dataKubun][patternCode]["kanriKubun1"]
+        };
+    };
+    const kanriKubun2CriteriaFactory = function () {
+        const kigyoCode = ($kigyo.length) ? $kigyo.val() : 0;
+        const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+        const patternCode = getDownloadPatternCode(dataKubun);
+        return {
+            "kigyoCode": kigyoCode,
+            "pkey": 1,
+            "defaultValue": dlPatternDataList[dataKubun][patternCode]["kanriKubun2"]
+        };
+    };
+    const kanriKubun3CriteriaFactory = function () {
+        const kigyoCode = ($kigyo.length) ? $kigyo.val() : 0;
+        const dataKubun = $(searchForm.dataKubun).filter(":checked").val();
+        const patternCode = getDownloadPatternCode(dataKubun);
+        return {
+            "kigyoCode": kigyoCode,
+            "pkey": 1,
+            "defaultValue": dlPatternDataList[dataKubun][patternCode]["kanriKubun3"]
         };
     };
     var xKanriKubunPreData = [{
         value: "0",
         text: "全ての管理区分"
     }];
-    dfd_kanriKubun1 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun1", "pkey", "name", kanriKubunCriteriaFactory, "0", false, xKanriKubunPreData);
-    dfd_kanriKubun2 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun2", "pkey", "name", kanriKubunCriteriaFactory, "0", false, xKanriKubunPreData);
-    dfd_kanriKubun3 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun3", "pkey", "name", kanriKubunCriteriaFactory, "0", false, xKanriKubunPreData);
+    dfd_kanriKubun1 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun1", "pkey", "name", kanriKubun1CriteriaFactory, "0", false, xKanriKubunPreData);
+    dfd_kanriKubun2 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun2", "pkey", "name", kanriKubun2CriteriaFactory, "0", false, xKanriKubunPreData);
+    dfd_kanriKubun3 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun3", "pkey", "name", kanriKubun3CriteriaFactory, "0", false, xKanriKubunPreData);
 
     /*--------------------
      * セレクトボックス連動設定
@@ -292,10 +319,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：対象データ
-    $(document).on("change", "#searchForm input[name=dataKubun]", function () {
-        asChangeDataKubun();
-        asSetCriteria();
-    });
+    $(document).on("change", "#searchForm input[name=dataKubun]", asOnChangeDataKubun);
     //検索フォーム：検索条件
     $(document).on("change", "#searchForm input[name=targetRangeKubun]", () => asChangeTargetRangeKubun());
     //検索フォーム：対象期間
@@ -373,21 +397,13 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $("#targetrangekubun-" + aspit.loadCookie("targetRangeKubun", 2)).prop("checked", true);
-    //表示制御
-    asChangeDownloadPattern();
-    asChangeDataKubun();
-    asChangeTargetRangeKubun();
-    asChangeTargetDateRange();
-    dateTargetDateFrom.setWeekName();
-    dateTargetDateTo.setWeekName();
-    asChangeEmployeeCodeMethod();
-    asChangeDownloadTarget();
 
     if (vResetFlg) {
-        initializeSelectbox();
+        //対象データ変更時処理呼び出し
+        asOnChangeDataKubun();
     } else {
-        //初回はDLパターン情報リストを取得してからセレクトボックスを初期化
-        asGetTargetDataInfo(aspit.getFormData(null, null, null));
+        //初回はDLパターン情報リストの取得が先
+        asGetTargetDataInfo(aspit.getFormData());
     }
 }
 
@@ -395,65 +411,31 @@ function asInitialize(vResetFlg) {
  * セレクトボックス初期化処理
  */
 function initializeSelectbox() {
-//セレクトボックスクリア
+    //セレクトボックスクリア
     $("#kigyo, #tenpo, #busho, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
     //セレクトボックス初期化処理
-    if ($(searchForm.fcmode).val() === "1" || $(searchForm.fcmode).val() === "2") {
-        //企業初期化
-        //->店舗＆管理区分初期化
-        //->部署初期化
-        //->処理待ち画像非表示化
-        dfd_kigyo()
-            .then(function () {
-                return jQuery.when(dfd_tenpo().then(function () {
-                    return jQuery.when(dfd_busho());
-                }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3());
-            })
-            .fail(function () {
-                asShowCriticalErrorMessage(CODE_DB_ERROR);
-            })
-            .always(function () {
-                //検索部に値をセット
-                asSetCriteria();
-                aspit.closeLoadingWait();
-            });
-    } else {
-        if ($(searchForm.workUserType).val() !== "4") {
-            //店舗初期化
-            //->管理区分初期化
-            //->部署初期化
-            //->処理待ち画像非表示化
-            dfd_tenpo()
-                .then(function () {
-                    return jQuery.when(dfd_busho().then(function () {
-                    }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3());
-                })
-                .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
-                })
-                .always(function () {
-                    //検索部に値をセット
-                    asSetCriteria();
-                    aspit.closeLoadingWait();
-                });
-        } else {
-            //管理区分初期化
-            //->部署初期化
-            //->処理待ち画像非表示化
-            dfd_busho()
-                .then(function () {
-                    return jQuery.when(dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3());
-                })
-                .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
-                })
-                .always(function () {
-                    //検索部に値をセット
-                    asSetCriteria();
-                    aspit.closeLoadingWait();
-                });
-        }
-    }
+    // 企業 -> 店舗 -> 部署
+    //      -> 管理区分1
+    //      -> 管理区分2
+    //      -> 管理区分3
+    //      -> 企業変更時処理
+    dfd_kigyo()
+        .then(() => jQuery.when(
+                dfd_tenpo().then(dfd_busho),
+                dfd_kanriKubun1(),
+                dfd_kanriKubun2(),
+                dfd_kanriKubun3(),
+                () => {
+                    if ($("#kigyo").length) {
+                        asOnChangeKigyo();
+                    }
+                }
+            )
+        )
+        .fail(() => {
+            asShowCriticalErrorMessage(CODE_DB_ERROR);
+        })
+        .always(aspit.closeLoadingWait());
 }
 
 /**
@@ -500,12 +482,46 @@ function asShowCriticalErrorMessage(vCode) {
 }
 
 /**
+ * ダウンロードパターンのパターンコード取得。
+ *
+ * @param {string} dataKubun 対象データの区分値
+ */
+function getDownloadPatternCode(dataKubun) {
+    let $downloadPattern;
+    switch (dataKubun) {
+        case DATA_KUBUN_KINTAI: //対象データ：勤怠実績
+            $downloadPattern = $("#downloadPatternKin");
+            break;
+        case DATA_KUBUN_PAID_HOLIDAY_MNG:// 対象データ：有休管理表情報
+            $downloadPattern = $("#downloadPatternPaidHolidayMng");
+            break;
+        case DATA_KUBUN_PAID_HOLIDAY_HST:// 対象データ：有休管理表情報
+            $downloadPattern = $("#downloadPatternPaidHolidayHst");
+            break;
+        default:// 対象データ：従業員情報、従業員履歴
+            $downloadPattern = $("#downloadPatternEmp");
+            break;
+    }
+    return $downloadPattern.val().substring(0, 4) - 0;
+}
+
+/**
+ * 対象データの変更時処理。
+ *
+ */
+function asOnChangeDataKubun() {
+    asSetCriteria(false);
+    asChangeDataKubun();
+    initializeSelectbox();
+}
+
+/**
  * ダウンロードパターンセレクト変更時処理
  */
 function asOnChangeDownloadPattern() {
     asOnChangeEmployeeCodeForDataKubun5();
+    asSetCriteria(true);
     asChangeDownloadPattern();
-    asSetCriteria();
 }
 
 /**
@@ -592,7 +608,7 @@ function asChangeDataKubun() {
                 $imgTargetDateCalender.addClass("display-none");
                 $imgTargetDateCalenderOff.removeClass("display-none");
                 break;
-            case DATA_KUBUN_PAID_HOLIDAY_MNG:
+            case DATA_KUBUN_PAID_HOLIDAY_HST:
                 // 有休履歴一覧情報の場合：日付固定・範囲指定固定
                 // ・検索条件：ラジオボタンを非表示、ラジオボタンを日付固定、日付ラベルを表示
                 $targetRangeKubunRadioArea.addClass("display-none");
@@ -695,6 +711,8 @@ function asChangeTargetRangeKubun(targetRangeKubun) {
             $targetYmFromArea.addClass("display-none");
             $targetYmToArea.addClass("display-none");
             $parent.html(parentHtml.replace("単月", "単日"));
+            dateTargetDateFrom.setWeekName();
+            dateTargetDateTo.setWeekName();
             break;
     }
     $("#targetdaterange-" + tempTargetDateRange).prop("checked", true);
@@ -1032,7 +1050,7 @@ function afValidateSearchForm() {
     }
 
     //対象日付チェック(従業員情報、有休管理表情報 以外の場合のみ行う)
-    if (dataKubun !== DATA_KUBUN_EMPLOYEE_INFO && dataKubun !== DATA_KUBUN_PAID_HOLIDAY_MNG ) {
+    if (dataKubun !== DATA_KUBUN_EMPLOYEE_INFO && dataKubun !== DATA_KUBUN_PAID_HOLIDAY_MNG) {
         //対象日付From
         switch ($(searchForm.targetRangeKubun).filter(":checked").val()) {
             case "1": //月度
@@ -1510,7 +1528,8 @@ function asGetTargetDataInfo(vData) {
         , data: vData
         , success: function (jsonData) {
             dlPatternDataList = jsonData["dlPatternDataList"];
-            initializeSelectbox();
+            // 対象データ変更時処理
+            asOnChangeDataKubun();
         }
         , error: function () {
             //Ajaxエラー
@@ -1524,8 +1543,9 @@ function asGetTargetDataInfo(vData) {
 /**
  * 対象データとパターンCDに応じた抽出条件セット処理。
  *
+ * @param vBoolean セレクトボックスの値を...True：セットする ／ False：セットしない
  */
-function asSetCriteria() {
+function asSetCriteria(vBoolean) {
     var dataKubun = $(searchForm.dataKubun).filter(":checked").val();
     let $downloadPattern;
     switch (dataKubun) {
@@ -1548,27 +1568,31 @@ function asSetCriteria() {
     $("#downloadFileName").val("");
     //圧縮形式
     $("#archivetype-" + dlPatternDataList[dataKubun][patternCode]["archiveType"]).prop("checked", true);
-    //企業
-    var $kigyo = $("#kigyo");
-    if ($kigyo.length) {
-        $kigyo.val(dlPatternDataList[dataKubun][patternCode]["kigyo"]);
+    if (vBoolean) {
+        //企業
+        var $kigyo = $("#kigyo");
+        if ($kigyo.length) {
+            $kigyo.val(dlPatternDataList[dataKubun][patternCode]["kigyo"]);
+        }
+        //店舗
+        var tenpo = dlPatternDataList[dataKubun][patternCode]["tenpo"].split(",");
+        var $tenpo = $("#tenpo");
+        $tenpo.find("option").prop("selected", false);
+        $.each(tenpo, function (i, val) {
+            $tenpo.find("option[value='" + val + "']").prop("selected", true);
+        });
     }
-    //店舗
-    var tenpo = dlPatternDataList[dataKubun][patternCode]["tenpo"].split(",");
-    var $tenpo = $("#tenpo");
-    $tenpo.find("option").prop("selected", false);
-    $.each(tenpo, function (i, val) {
-        $tenpo.find("option[value='" + val + "']").prop("selected", true);
-    });
     //表示対象データ
     $("#displaytenpokubun-" + dlPatternDataList[dataKubun][patternCode]["displayTenpoKubun"]).prop("checked", true);
-    //部署
-    var busho = dlPatternDataList[dataKubun][patternCode]["busho"].split(",");
-    var $busho = $("#busho");
-    $busho.find("option").prop("selected", false);
-    $.each(busho, function (i, val) {
-        $busho.find("option[value='" + val + "']").prop("selected", true);
-    });
+    if (vBoolean) {
+        //部署
+        var busho = dlPatternDataList[dataKubun][patternCode]["busho"].split(",");
+        var $busho = $("#busho");
+        $busho.find("option").prop("selected", false);
+        $.each(busho, function (i, val) {
+            $busho.find("option[value='" + val + "']").prop("selected", true);
+        });
+    }
     // 従業員区分
     if (dlPatternDataList[dataKubun][patternCode]["employeeKubun_Shain"] === "1") {
         $("#employeeKubun_Shain").prop("checked", true);
@@ -1587,10 +1611,12 @@ function asSetCriteria() {
     }
     // 退職者
     $("#retireedisplay-" + dlPatternDataList[dataKubun][patternCode]["retireeDisplay"]).prop("checked", true);
-    //管理区分
-    $("#kanriKubun1").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun1"]);
-    $("#kanriKubun2").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun2"]);
-    $("#kanriKubun3").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun3"]);
+    if (vBoolean) {
+        //管理区分
+        $("#kanriKubun1").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun1"]);
+        $("#kanriKubun2").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun2"]);
+        $("#kanriKubun3").val(dlPatternDataList[dataKubun][patternCode]["kanriKubun3"]);
+    }
     //従業員コード
     $("#employeeCode_From").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_From"]);
     $("#employeeCode_To").val(dlPatternDataList[dataKubun][patternCode]["employeeCode_To"]);
@@ -1625,14 +1651,6 @@ function asSetCriteria() {
     } else {
         $("#filterUnused").prop("checked", false);
     }
-    asChangeDownloadPattern();
-    asChangeDataKubun();
-    asChangeTargetRangeKubun();
-    asChangeTargetDateRange();
-    dateTargetDateFrom.setWeekName();
-    dateTargetDateTo.setWeekName();
-    asChangeEmployeeCodeMethod();
-    asChangeDownloadTarget();
 }
 
 //region 画面遷移用の関数
