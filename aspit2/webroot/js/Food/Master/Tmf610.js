@@ -1855,9 +1855,9 @@ function asSwitch_loadHistoryLayer_tab(open) {
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
 function downloadFile(vObj) {
-    const $this = $(vObj).parent();
-    downloadFileForm.sourceType.value = $this.find(".sourceType").val();
-    downloadFileForm.shoriId.value = $this.find(".shoriId").val();
+    const $this = $(vObj);
+    downloadFileForm.sourceType.value = $this.data("sourceType");
+    downloadFileForm.shoriId.value = $this.data("shoriId");
     downloadFileForm.submit();
 }
 

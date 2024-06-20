@@ -96,9 +96,8 @@ use App\View\AspitFoodView;
                             <tr>
                                 <td class="td-file-name table-cell-left">
                                     <?php if ($downloadLog['処理ステータス'] === LStatusCode::SUCCESSFUL): ?>
-                                        <span class="link-text download-file"><?= h($downloadLog['ファイル名称']) ?></span>
-                                        <input type="hidden" class="sourceType" value="download"/>
-                                        <input type="hidden" class="shoriId" value="<?= h($downloadLog["処理ID"]) ?>"/>
+                                        <span class="link-text download-file" data-source-type="download"
+                                              data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['ファイル名称']) ?></span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="td-create-time table-cell-center">
@@ -177,9 +176,8 @@ use App\View\AspitFoodView;
                                 <td class="td-file-name table-cell-left">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
-                                            <span class="link-text download-file"><?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?></span>
-                                            <input type="hidden" class="sourceType" value="uploadDlUlHistory"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                            <span class="link-text download-file" data-source-type="upload"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>">jugyoin.csv</span>
                                         <?php else: ?>
                                             <?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?>
                                         <?php endif; ?>
@@ -214,9 +212,8 @@ use App\View\AspitFoodView;
                                 <td class="td-error-detail table-cell-center">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙ名']): ?>
-                                            <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
-                                            <input type="hidden" class="sourceType" value="uploadErrorDlUlHistory"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                            <span class="link-text download-file" data-source-type="uploadError"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>

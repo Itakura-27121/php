@@ -914,7 +914,6 @@ class Tmf610Controller extends BaseAspitMasterController
     public function downloadFile(): ?Response
     {
         $this->logger->operation('ダウンロード処理');
-        $this->logger->debug('Tmf610Controller->downloadFile：ダウンロード処理：' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $downloadFileFormData = $this->request->getData();
@@ -923,35 +922,29 @@ class Tmf610Controller extends BaseAspitMasterController
         $fileName = '';
 
         try {
+            $this->logger->debug('Tmf610Controller->downloadFile：ログテーブルよりファイル名・ファイルパスを取得');
             switch ($downloadFileFormData['sourceType']) {
-                //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
-                case 'template':
-                    $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'tmf670' . DS . self::UPLOAD_FILE_NAME_YUKYU;
+                case 'template': //有休のテンプレート
                     $fileName = self::UPLOAD_FILE_NAME_YUKYU;
+                    $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'tmf670' . DS . self::UPLOAD_FILE_NAME_YUKYU;
                     break;
-                case 'upload':
-                case 'uploadError':
-                    $this->logger->debug('Tmf610Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
+                case 'uploadYukyu': //有休履歴のULファイル名
                     $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
-                    switch ($downloadFileFormData['sourceType']) {
-                        case 'upload':
-                            $filePath = $downloadInfo['バックアップファイルパス'];
-                            $fileName = self::UPLOAD_FILE_NAME_YUKYU;
-                            break;
-                        case 'uploadError':
-                            $filePath = $downloadInfo['エラーファイルパス'];
-                            $fileName = pathinfo($filePath, PATHINFO_BASENAME);
-                            break;
-                    }
+                    $fileName = self::UPLOAD_FILE_NAME_YUKYU;
+                    $filePath = $downloadInfo['バックアップファイルパス'];
                     break;
-                //・DL/UL履歴
-                case 'download':
+                case 'uploadErrorYukyu': //有休履歴のエラー情報
+                    $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
+                    $fileName = pathinfo($filePath, PATHINFO_BASENAME);
+                    $filePath = $downloadInfo['エラーファイルパス'];
+                    break;
+                case 'download': //DL/UL履歴のDLファイル名
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
                     break;
-                case 'uploadDlUlHistory':
+                case 'upload': //DL/UL履歴のULファイル名
                     list($fileName, $filePath) = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
                     break;
-                case 'uploadErrorDlUlHistory':
+                case 'uploadError': //DL/UL履歴のエラー情報
                     list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($downloadFileFormData['shoriId']);
                     break;
                 default:

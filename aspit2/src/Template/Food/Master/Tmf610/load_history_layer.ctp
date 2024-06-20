@@ -105,8 +105,7 @@ $getStatusName = function (?string $shoriStatus) {
                     <tbody>
                     <tr>
                         <td class="table-cell-template-file-name">
-                            <span class="link-text download-file"> yukyu.csv </span>
-                            <input type="hidden" class="sourceType" value="template"/>
+                            <span class="link-text download-file" data-source-type="template"> yukyu.csv </span>
                         </td>
                     </tr>
                     </tbody>
@@ -145,9 +144,8 @@ $getStatusName = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-file"><?= h($uploadFileName) ?></span>
-                                            <input type="hidden" class="sourceType" value="upload"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                            <span class="link-text download-file" data-source-type="uploadYukyu"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadFileName) ?></span>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -182,9 +180,8 @@ $getStatusName = function (?string $shoriStatus) {
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
-                                            <input type="hidden" class="sourceType" value="uploadError"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                            <span class="link-text download-file" data-source-type="uploadErrorYukyu"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
