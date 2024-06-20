@@ -1735,9 +1735,7 @@ SQL;
                 $criteriaList[] = ['name' => '管理区分', 'value' => $criteria];
                 break;
             case '1': // AND
-                $criteriaList[] = ['name' => '管理区分1', 'value' => $requestData['kanriKubunName1']];
-                $criteriaList[] = ['name' => '管理区分2', 'value' => $requestData['kanriKubunName2']];
-                $criteriaList[] = ['name' => '管理区分3', 'value' => $requestData['kanriKubunName3']];
+                $criteriaList[] = ['name' => '管理区分', 'value' => $requestData['kanriKubunName1'] . ' AND ' . $requestData['kanriKubunName2'] . ' AND ' . $requestData['kanriKubunName3']];
                 break;
         }
 
@@ -2547,7 +2545,7 @@ SQL;
      * @param string $dataType データ種別
      * @return int 更新行数
      */
-    public function updateUploadLogStatus_ProcessingToFailed(string $shoriId, int $dataType): int
+    public function updateUploadLogStatus_ProcessingToFailed(string $shoriId, string $dataType): int
     {
         try {
             //SQL構築

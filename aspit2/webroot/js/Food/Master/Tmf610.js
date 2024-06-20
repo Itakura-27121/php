@@ -1615,16 +1615,14 @@ function afValidate_uploadForm($iFrameContents) {
     const dataType = $iFrameContents.find("input[name=dataType]:checked").val() - 0;
     switch (dataType) {
         case 2:
-            const index2 = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_YUKYU);
-            if (index2 === -1) {
+            if (!$uploadFile.val().endsWith(UPLOAD_FILE_NAME_YUKYU)) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_YUKYU + "」のみ設定可能です。");
                 $uploadFile.focus();
                 return false;
             }
             break;
         default:
-            const index = $uploadFile.val().indexOf(UPLOAD_FILE_NAME_JUGYOIN);
-            if (index === -1) {
+            if (!$uploadFile.val().endsWith(UPLOAD_FILE_NAME_JUGYOIN)) {
                 alert("送信ファイルは「" + UPLOAD_FILE_NAME_JUGYOIN + "」のみ設定可能です。");
                 $uploadFile.focus();
                 return false;

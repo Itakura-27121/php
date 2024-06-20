@@ -20,7 +20,6 @@ use App\View\AspitFoodView;
  * @var array         $uploadLogList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
- * @var string        $fcmode
  * @version Rev 24.6.10   V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 
@@ -239,6 +238,3 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadLayerDlUlHistory" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="existsProcessing_loadLayerDlUlHistory" value="<?= h($existsProcessing) ?>"/>
 <input type="hidden" id="openTimestamp_loadLayerDlUlHistory" value="<?= h($openTimestamp) ?>"/>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
-<?= $this->AspitFood->formEnd(); ?>

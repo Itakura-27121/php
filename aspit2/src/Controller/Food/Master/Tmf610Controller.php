@@ -1059,7 +1059,6 @@ class Tmf610Controller extends BaseAspitMasterController
                 }
             }
 
-            $fcmode = $this->getFCMode();
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -1070,7 +1069,7 @@ class Tmf610Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'fcmode'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp'));
     }
 
     //region アップロード関連

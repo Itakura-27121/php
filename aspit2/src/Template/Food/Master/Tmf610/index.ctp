@@ -270,7 +270,6 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('fcmode', ['val' => h($searchFormData['fcMode'])]); ?>
 <?= $this->AspitFood->hidden('workUserType', ['val' => $this->getAspitSession()->workUserType()]); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
-<?= $this->AspitFood->hidden('isTenpo', ['val' => $isTenpo]); ?>
 <?= $this->AspitFood->hidden('shoninFlg', ['val' => $searchFormData['承認フラグ']]); ?>
 <?= $this->AspitFood->hidden('kintaiShiftFlg', ['val' => $searchFormData['勤怠シフトアプリ使用フラグ']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
@@ -289,6 +288,9 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
