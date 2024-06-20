@@ -178,7 +178,7 @@ use App\View\AspitFoodView;
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file"><?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?></span>
-                                            <input type="hidden" class="sourceType" value="upload"/>
+                                            <input type="hidden" class="sourceType" value="uploadDlUlHistory"/>
                                             <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php else: ?>
                                             <?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?>
@@ -215,7 +215,7 @@ use App\View\AspitFoodView;
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
-                                            <input type="hidden" class="sourceType" value="uploadError"/>
+                                            <input type="hidden" class="sourceType" value="uploadErrorDlUlHistory"/>
                                             <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php endif; ?>
                                     <?php endif; ?>

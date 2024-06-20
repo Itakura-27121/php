@@ -47,7 +47,6 @@
  * ダウンロードファイルフォームの要素定義
  *
  * @typedef {Object} downloadFileForm
- * @typedef {Object} downloadFileFormDlUlHistory
  * @property {Object} fileName
  * @property {Object} filePath
  */
@@ -406,7 +405,14 @@ function afOnloadOnce() { // jshint ignore:line
         showDetail_downloadUploadHistoryLayer($(this));
     });
     $(document).on("click", "#detailTable_loadLayerDlHistory .download-file, #detailTable_loadLayerUlHistory .download-file", function () {
-        asDownloadFile_downloadUploadHistoryLayer(this);
+        downloadFile(this);
+    });
+
+    /*--------------------
+     * アップロード履歴レイヤイベント割り当て
+     */
+    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
+        downloadFile(this);
     });
 
     return true;
@@ -1746,13 +1752,6 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
             $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
                 asOnClick_loadHistoryLayer_tab(this);
             });
-
-            /*--------------------
-             * アップロード履歴レイヤイベント割り当て
-             */
-            $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-                downloadFile(this);
-            });
         }
         , error: () => {
             //Ajaxエラー
@@ -1853,27 +1852,15 @@ function asSwitch_loadHistoryLayer_tab(open) {
 /**
  * downloadFileの処理。
  *
- * 有給情報履歴レイヤファイルダウンロード処理。
+ * レイヤファイルダウンロード処理。
  *
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
 function downloadFile(vObj) {
-    const $this = $(vObj);
-    downloadFileForm.sourceType.value = $this.data("sourceType");
-    downloadFileForm.shoriId.value = $this.data("shoriId");
-    downloadFileForm.submit();
-}
-
-/**
- * DL/UL履歴レイヤファイルダウンロード処理
- *
- * @param vObj クリックされた対象のspanオブジェクト
- */
-function asDownloadFile_downloadUploadHistoryLayer(vObj) {
     const $this = $(vObj).parent();
-    downloadFileFormDlUlHistory.sourceType.value = $this.find(".sourceType").val();
-    downloadFileFormDlUlHistory.shoriId.value = $this.find(".shoriId").val();
-    downloadFileFormDlUlHistory.submit();
+    downloadFileForm.sourceType.value = $this.find(".sourceType").val();
+    downloadFileForm.shoriId.value = $this.find(".shoriId").val();
+    downloadFileForm.submit();
 }
 
 //endregion

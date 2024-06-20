@@ -17,7 +17,6 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
@@ -30,9 +29,7 @@ use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf610Dao;
 use Cake\Core\Configure;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Cake\Network\Exception\NotFoundException;
 use Exception;
 
 
@@ -893,11 +890,47 @@ class Tmf610Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $downloadFileFormData = $this->request->getData();
+        $dao = new Tmf610Dao($this);
+        $filePath = '';
+        $fileName = '';
 
         try {
-            $filePath = $downloadFileFormData['filePath'];
+            switch ($downloadFileFormData['sourceType']) {
+                //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
+                case 'template':
+                    $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'tmf670' . DS . self::UPLOAD_FILE_NAME_YUKYU;
+                    $fileName = self::UPLOAD_FILE_NAME_YUKYU;
+                    break;
+                case 'upload':
+                case 'uploadError':
+                    $this->logger->debug('Tmf610Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
+                    $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
+                    switch ($downloadFileFormData['sourceType']) {
+                        case 'upload':
+                            $filePath = $downloadInfo['バックアップファイルパス'];
+                            $fileName = self::UPLOAD_FILE_NAME_YUKYU;
+                            break;
+                        case 'uploadError':
+                            $filePath = $downloadInfo['エラーファイルパス'];
+                            $fileName = pathinfo($filePath, PATHINFO_BASENAME);
+                            break;
+                    }
+                    break;
+                //・DL/UL履歴
+                case 'download':
+                    list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
+                    break;
+                case 'uploadDlUlHistory':
+                    list($fileName, $filePath) = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    break;
+                case 'uploadErrorDlUlHistory':
+                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($downloadFileFormData['shoriId']);
+                    break;
+                default:
+                    throw new AspitUnexpectedException();
+            }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response = $this->response->withFile($filePath, ['download' => true, 'name' => 'jugyoin.csv']);
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (Exception $e) {
             $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
             $this->viewBuilder()->setTemplate('error');
@@ -1299,117 +1332,6 @@ class Tmf610Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'limitCount', 'uploadFileName'));
-    }
-
-    /**
-     * 指定ファイルのダウンロード。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf610/downloadFileYukyu で呼ばれる。
-     *
-     * @return Response|null ダウンロードレスポンス
-     */
-    public function downloadFileYukyu(): ?Response
-    {
-        $this->logger->operation('ダウンロード処理');
-        $this->logger->debug('Tbf200Controller->download：ダウンロード処理：' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $downloadFileFormData = $this->request->getData();
-        $dao = new Tmf610Dao($this);
-        $filePath = '';
-        $fileName = '';
-
-        try {
-            //[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得
-            switch ($downloadFileFormData['sourceType']) {
-                case 'template':
-                    $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'tmf670' . DS . self::UPLOAD_FILE_NAME_YUKYU;
-                    $fileName = self::UPLOAD_FILE_NAME_YUKYU;
-                    break;
-                case 'upload':
-                case 'uploadError':
-                    $this->logger->debug('Tmf610Controller->downloadFile：[L_アップロードログF_社員有休]よりダウンロードファイルに関する情報を取得');
-                    $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
-                    switch ($downloadFileFormData['sourceType']) {
-                        case 'upload':
-                            $filePath = $downloadInfo['バックアップファイルパス'];
-                            $fileName = self::UPLOAD_FILE_NAME_YUKYU;
-                            break;
-                        case 'uploadError':
-                            $filePath = $downloadInfo['エラーファイルパス'];
-                            $fileName = pathinfo($filePath, PATHINFO_BASENAME);
-                            break;
-                    }
-                    break;
-            }
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf610Controller->download：ダウンロード失敗：' . $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        }
-    }
-
-    /**
-     * 指定ファイルのダウンロードレスポンス生成
-     *
-     * URL:/ASPIT_BASE/food/master/tmf610/downloadFileFormDlUlHistory で呼ばれる。
-     *
-     * @return Response|null ダウンロードレスポンス
-     * @throws AspitException ダウンロードファイル取得エラー時
-     */
-    public function downloadFileFormDlUlHistory()
-    {
-        $this->logger->operation('ファイルダウンロード処理');
-        $this->logger->debug('Tmf610Controller->downloadFileFormDlUlHistory：ファイルダウンロード処理：' . var_export($this->request->getData(), TRUE));
-
-        $requestData = $this->request->getData();
-
-        try {
-            $dao = new Tmf610Dao($this);
-
-            //処理IDをもとにﾌｧｲﾙ名・保存先ファイルパスを取得
-            switch ($requestData['sourceType']) {
-                case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFilePaths($requestData['shoriId'], $this->getProgramId());
-                    break;
-                case 'upload':
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($requestData['shoriId']);
-                    break;
-                case 'uploadError':
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($requestData['shoriId']);
-                    break;
-                default:
-                    throw new AspitUnexpectedException();
-            }
-
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            }
-            if (!$file->readable()) {
-                $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：ファイルの読み込みができません：' . $filePath);
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            }
-            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response;
-        } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (NotFoundException $e) {
-            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        }
     }
 
     /**

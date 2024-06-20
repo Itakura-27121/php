@@ -4,7 +4,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」の履歴レイヤのCTPファイル。
+ * 「有休情報アップロードテンプレート/アップロード」の履歴レイヤのCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $openTimestamp
  * @var int           $limitCount
  * @var string        $uploadFileName
- * version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
+ * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO: 一般的な画面では、ダウンロード・アップロード・帳票の履歴が全て必要になることはありません。必要なもの以外は削除してください。
@@ -105,8 +105,8 @@ $getStatusName = function (?string $shoriStatus) {
                     <tbody>
                     <tr>
                         <td class="table-cell-template-file-name">
-                                <span class="link-text download-file" data-source-type="template"
-                                > yukyu.csv </span>
+                            <span class="link-text download-file"> yukyu.csv </span>
+                            <input type="hidden" class="sourceType" value="template"/>
                         </td>
                     </tr>
                     </tbody>
@@ -145,8 +145,9 @@ $getStatusName = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadFileName) ?></span>
+                                            <span class="link-text download-file"><?= h($uploadFileName) ?></span>
+                                            <input type="hidden" class="sourceType" value="upload"/>
+                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -181,8 +182,9 @@ $getStatusName = function (?string $shoriStatus) {
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-file" data-source-type="uploadError"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <input type="hidden" class="sourceType" value="uploadError"/>
+                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>

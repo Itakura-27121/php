@@ -286,11 +286,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf671Form', 'type' => 'post', 'url' => '/food/master/tmf670?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileYukyu', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileFormDlUlHistory', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileFormDlUlHistory', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>

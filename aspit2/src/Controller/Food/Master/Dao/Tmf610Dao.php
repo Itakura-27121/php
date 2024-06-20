@@ -2342,7 +2342,7 @@ SQL;
 
 //endregion
 
-//region uploadFileメソッドでの利用を想定したサンプルメソッド
+//region uploadFileメソッドでの利用
 
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]レコード登録処理
@@ -2505,7 +2505,7 @@ SQL;
 
 //endregion
 
-//region waitUploadメソッドでの利用を想定したサンプルメソッド
+//region waitUploadメソッドでの利用
     /**
      * [L_アップロードログF_社員有休].[処理ｽﾃｰﾀｽ] の取得処理。
      *
