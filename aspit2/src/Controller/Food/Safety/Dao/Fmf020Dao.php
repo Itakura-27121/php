@@ -3680,7 +3680,7 @@ SQL;
             //SQL構築
             $sql = <<<SQL
 UPDATE [WM_FDBITF情報] SET
- [ＩＴＦコード識別区分] = CASE LEN([ITFコード]) WHEN 14 THEN 1 WHEN 16 THEN 2 ELSE [ＩＴＦコード識別区分] END
+ [ＩＴＦコード識別区分] = CASE WHEN LEN([ITFコード]) = 14 THEN 1 ELSE 2 END
 ,[パック（中装）容積] = CASE
     WHEN ISNULL([パック（中装）容積], 0) > 0
          THEN [パック（中装）容積]
