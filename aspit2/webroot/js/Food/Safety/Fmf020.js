@@ -58,6 +58,7 @@
  *
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  */
 
 /**
@@ -582,7 +583,19 @@ function afOnloadOnce() { // jshint ignore:line
      * 外部サービスの利用
      */
     //fullstar
-    fs.clear();fs.show("bbf7c7db-d235-4818-ac7e-4fc712a34a54", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
+    fs.clear();
+    fs.show("bbf7c7db-d235-4818-ac7e-4fc712a34a54", "ユーザーのUUID", {
+        company_name: "ユーザーの会社名",
+        user_name: "ユーザーの氏名",
+        user_email: "ユーザーのEmail",
+        plan_name: "ユーザーのプラン名",
+        tags: ""
+    });
+    fs.tracking();
+    fs.survey();
+    fs.guide();
+    fs.checklist();
+    fs.tooltip();
     //チャットBOT
     (function (c, n, s) {
         if (c[n] === void 0) {
@@ -2211,6 +2224,43 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     };
 
     /**
+     * ITF情報特有のチェックを行う。
+     *
+     * @param {Object} $target 検証対象オブジェクト
+     * @param {string} vName 判定対象の名称。
+     * @param {string} vType 判定対象の要素タイプ (text, numeric, date)。
+     * @returns {string} エラーメッセージ（チェックOKは空文字）
+     */
+    const _validateITF = function ($target, vName, vType) {
+        if (vName !== "ITFコード") {
+            //ITFコードが未入力 または ITF情報が未登録 のとき他のITF情報は入力不可
+            if ($("#" + af_getIdOfFdbInput("1_0_1")).val() === "" && $("#itfCodeList").children().length === 0) {
+                switch (vType) {
+                    case "text":
+                    case "numeric":
+                        if ($target.val() > "") {
+                            //NG
+                            return vName + "を登録したい場合は、ITFコードを入力してください";
+                        }
+                        break;
+                    case "select":
+                        if ($target.children("option:first-child").val() === "") {
+                            if ($target.val() > "") {
+                                //NG
+                                return vName + "を登録したい場合は、ITFコードを入力してください";
+                            }
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+        //OK
+        return "";
+    };
+
+    /**
      * 入力値を検証
      * @param {Object} $param 追加パラメータ要素
      * @return {function}
@@ -2228,6 +2278,21 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                 const xNumber = xKey.split("_")[2];
                 let $obj = $("#" + af_getIdOfFdbInput(xKey));
                 let xErrMsg = "";
+
+                //・ﾏｽﾀ識別ごとの入力チェック
+                switch (xMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        xErrMsg = _validateITF($obj, xColumnName, $param.data("type"));
+                        break;
+                    default:
+                        break;
+                }
+                if (xErrMsg !== "") {
+                    //NG
+                    _alertError($obj, xErrMsg, xMasterKeyCode, xCategoryCode);
+                    d.reject();
+                    return;
+                }
 
                 //・要素ごとの入力チェック
                 switch ($param.data("type")) {
