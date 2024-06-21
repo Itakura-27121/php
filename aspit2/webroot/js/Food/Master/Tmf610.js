@@ -1600,18 +1600,7 @@ function afValidate_uploadForm($iFrameContents) {
         return false;
     }
 
-    //ファイル名チェック(上限全角100文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
-    const FILE_NAME_LIMIT = 200;
-    if (aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
-        alert("ファイル名が全角100文字以内のファイルを選択してください");
-        return false;
-    }
-    if (fileInfo.name.substring(fileInfo.name.length - 4).toLowerCase() !== ".csv") {
-        alert("ファイル名が***.csvではありません");
-        return false;
-    }
-
-    //送信ファイル名チェック
+    //ファイル名チェック(後方一致チェック・上限全角100文字)
     const dataType = $iFrameContents.find("input[name=dataType]:checked").val() - 0;
     switch (dataType) {
         case 2:
@@ -1628,6 +1617,12 @@ function afValidate_uploadForm($iFrameContents) {
                 return false;
             }
             break;
+    }
+    const FILE_NAME_LIMIT = 200;
+    if (aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
+        alert("ファイル名が全角100文字以内のファイルを選択してください");
+        $uploadFile.focus();
+        return false;
     }
 
     //ファイルサイズチェック（０＜fileInfo.size・上限は一応なし）

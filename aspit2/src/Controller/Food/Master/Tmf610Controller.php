@@ -914,6 +914,7 @@ class Tmf610Controller extends BaseAspitMasterController
     public function downloadFile(): ?Response
     {
         $this->logger->operation('ダウンロード処理');
+        $this->logger->debug('Tmf610Controller->downloadFile：ダウンロード処理：' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $downloadFileFormData = $this->request->getData();
