@@ -774,11 +774,12 @@ class Tmf610Controller extends BaseAspitMasterController
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
+        $resultCode = 0;
 
         try {
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList, $resultCode) {
 
                 //SQL用に文字列を配列にする
                 if (!is_array($requestData['busho'])) {
@@ -810,13 +811,14 @@ class Tmf610Controller extends BaseAspitMasterController
                         }
                     } else {
                         //FC企業とザー企業の人件費累計開始日が異なる場合
-                        return 'fixedError';
+                        $resultCode = CODE_DOWNLOAD_FAILED;
+                        return;
                     }
                 }
                 return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList, $nendoAndGetsudoMonthList);
             }, $dao->getConnectionNo());
 
-            if ($shoriId <> 'fixedError') {
+            if ($resultCode <> CODE_DOWNLOAD_FAILED) {
                 //バッチ起動
                 //[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]に保存
                 $dao->insertDownloadLogTables($createDateTime, $requestData, $shoriId);
