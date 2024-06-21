@@ -9,7 +9,6 @@
 /*global URL_UPDATE_FOR_APPROVAL: false */
 /*global URL_DELETE: false */
 /*global URL_INSERT_DOWNLOAD: false */
-/*global URL_UPDATE_CHECK_DOWNLOAD: false */
 /*global ALL_TENPO_ALL: false */
 /*global ALL_TENPO_SHAIN: false */
 /*global URL_LOAD_LAYER_DL_UL_HISTORY: false */
@@ -1050,8 +1049,6 @@ function asOnClickDownload() {
 function asInsertDownload(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタン・メッセージを非表示
-    $("#commandUpload, #commandDownload").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1070,25 +1067,17 @@ function asInsertDownload(vData) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             } else {
-                var xMergeData = [
-                    {"name": "shoriId", "value": json.shoriId}
-                    ,
-                    {"name": "batchId", "value": json.batchId}
-                ];
-                window.setTimeout(function () {
-                    asUpdateDownload(aspit.getFormData(searchForm, xMergeData, null));
-                }, 1000);
-            }
-            if (json.resultCode === CODE_SUCCESSFUL) {
-                //レイヤ表示
-                as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "download", true);
-                // 待ち合わせ（初回は10秒）
-                setTimeout(function () {
-                    as_waitDownload(json);
-                }, 10000);
-            } else {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                asToggleSearchBlock(false);
+                if (json.resultCode === CODE_SUCCESSFUL) {
+                    //レイヤ表示
+                    as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "download", true);
+                    // 待ち合わせ（初回は10秒）
+                    setTimeout(function () {
+                        as_waitDownload(json);
+                    }, 10000);
+                } else {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    asToggleSearchBlock(false);
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
@@ -1145,87 +1134,6 @@ function as_waitDownload(jsonOfWaiting) {
             aspit.closeLoadingWait();
         }
     });
-}
-
-/**
- * 処理ステータス更新チェック処理(ダウンロード)。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function asUpdateDownload(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "asUpdateDownload"
-        , url: URL_UPDATE_CHECK_DOWNLOAD
-        , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             * @property {string} exeStatusFlag
-             * @property {string} fileName
-             * @property {string} filePath
-             */
-            if (json.exeStatusFlag === "success") {
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-                //コマンドボタンを表示
-                $("#commandUpload, #commandDownload").removeClass("display-none");
-                //CSVダウンロード
-                asDownloadFile(json.fileName, json.filePath);
-            } else if (json.exeStatusFlag === "process") {
-                setTimeout(function () {
-                    asUpdateDownload(vData);
-                }, 5000);
-            } else if (json.exeStatusFlag === "retry") {
-                //バッチ起動チェックエラー（1秒後リトライ）
-                var objRetryCount = $("#retryCount");
-                var numRetryCount = parseInt(objRetryCount.val(), 10) + 1;
-                objRetryCount.val(numRetryCount);
-                if (objRetryCount.val() >= 3) {
-                    asShowMainMessage(json.resultMessage);
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                    //明細Divを非表示
-                    $("#resultContainer").empty().hide();
-                    //コマンドボタンを表示
-                    $("#commandUpload, #commandDownload").removeClass("display-none");
-                } else {
-                    setTimeout(function () {
-                        asUpdateDownload(vData);
-                    }, 1000);
-                }
-            } else {
-                asShowMainMessage(json.resultMessage);
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-                //明細Divを非表示
-                $("#resultContainer").empty().hide();
-                //コマンドボタンを表示
-                $("#commandUpload, #commandDownload").removeClass("display-none");
-            }
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-        , complete: function () { // 共通後処理
-        }
-    });
-}
-
-/**
- * ダウンロードファイルを取得する。
- *
- * @param vFileName 対象ファイル名
- * @param vFilePath 対象ファイル保存先
- */
-function asDownloadFile(vFileName, vFilePath) {
-    $(downloadFileForm.fileName).prop("value", vFileName);
-    $(downloadFileForm.filePath).prop("value", vFilePath);
-    downloadFileForm.submit();
 }
 
 /**
@@ -1537,7 +1445,7 @@ function asInitialize_iFrameUpload(iFrame) {
                             }, 10000);
                             $iframeUpload.attr("src", URL_UPLOAD_FORM);
                             break;
-                        default://従業員マスタ、データ種別非表示
+                        default: //従業員マスタ、データ種別非表示
                             //DL/UL履歴レイヤを表示する
                             as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "upload", true, true);
                             // 待ち合わせ（初回は10秒）

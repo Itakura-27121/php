@@ -280,11 +280,6 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('fcmode', ['val' => h($searchFormData['fcMode'])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf670Form', 'type' => 'post', 'url' => '/food/master/tmf670' . ($isPopup ? '?popup=1' : '')]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf671Form', 'type' => 'post', 'url' => '/food/master/tmf670?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
-<?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
