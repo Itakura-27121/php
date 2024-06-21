@@ -170,7 +170,15 @@
 }
 
 .input-fdb-column textarea {
-    min-width: 474px;
+    min-width: 100%;
+}
+
+.input-fdb-column div:has(textarea) {
+    width: 100%;
+}
+
+.input-fdb-column > span {
+    white-space: nowrap;
 }
 
 /* 入力補助ボタン */
@@ -179,6 +187,7 @@
     padding: 3px;
     border-radius: 3px;
     font-size: 10pt;
+    min-width: 56px;
 }
 
 /* カテゴリヘッダ上のボタン */
