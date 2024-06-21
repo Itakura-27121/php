@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」のファイルアップロード処理によるアップロード<iframe>内のファイルアップロード処理後画面のCTPファイル。
+ * 「従業員マスタ」のファイルアップロード処理によるアップロード<iframe>内のファイルアップロード処理後画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -19,9 +19,6 @@ use App\View\AspitFoodView;
  * @var string        $dataType
  * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※アップロード<iframe>が複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 ?>
 <!DOCTYPE html>
 <html>
@@ -56,26 +53,6 @@ use App\View\AspitFoodView;
 <?php if ($resultMessage): ?>
     <div class="flexbox-center message-container">
         <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
-    </div>
-<?php endif; ?>
-<?php if (($dataType === '1' || is_null($dataType)) && $resultCode === CODE_SUCCESSFUL): ?>
-    <div class="flexbox-center" id="jugyoinUploadResult">
-        <div class="notice-message">
-            <div>
-                正常に送信されました。
-            </div>
-            <div>
-                所属区分、または人件費項目(交通費区分含む)、単価項目を変更された場合は<br>
-                変更前に人件費に関わるメニューにて更新処理を行っている場合など、<br>
-                計算結果が異なってくる場合がありますので、<br>
-                必要に応じて「違算人件費チェック/再計算」で再計算処理を行ってください。
-            </div>
-        </div>
-    </div>
-    <div class="flexbox-center">
-        <div id="actionMoveToTbf320" class="clear-layer-criteria-button text-button">
-            違算人件費チェック/再計算へ
-        </div>
     </div>
 <?php endif; ?>
 <input type="hidden" id="uploadMode" value="uploadFile">
