@@ -1115,20 +1115,32 @@ function afValidateSearchForm() {
             }
         }
     }
-    //店舗セレクト未選択チェック
-    const $tenpo = $("#tenpo");
-    if ($tenpo.length) {
-        if (!aspit.validateSelected($tenpo, "店舗", [])) {
-            return false;
+    //企業セレクト未選択チェック
+    if (dataKubun === DATA_KUBUN_PAID_HOLIDAY_HST) {
+        //有休履歴一覧情報の場合、必須チェック（「全ての企業」を許容しない）
+        const $kigyo = $("#kigyo");
+        if ($kigyo.length) {
+            if (!aspit.validateSelected($kigyo, "企業名(R)")) {
+                return false;
+            }
+        }
+    } else {
+        //店舗セレクト未選択チェック
+        const $tenpo = $("#tenpo");
+        if ($tenpo.length) {
+            if (!aspit.validateSelected($tenpo, "店舗", [])) {
+                return false;
+            }
+        }
+        //部署セレクト未選択チェック
+        const $busho = $("#busho");
+        if ($busho.length) {
+            if (!aspit.validateSelected($busho, "部署", [])) {
+                return false;
+            }
         }
     }
-    //部署セレクト未選択チェック
-    const $busho = $("#busho");
-    if ($busho.length) {
-        if (!aspit.validateSelected($busho, "部署", [])) {
-            return false;
-        }
-    }
+
     if (dataKubun !== DATA_KUBUN_PAID_HOLIDAY_HST) {
         // 有休履歴一覧情報以外の場合
         //従業員区分チェック
