@@ -37,22 +37,29 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} priceSettingTani
+ * @property {Object} fcOwner
+ * @property {Object} tenpo
+ * @property {Object} shiiresaki
+ * @property {Object} daibunrui
+ * @property {Object} shokuzaiCodeFrom
+ * @property {Object} shokuzaiCodeTo
+ * @property {Object} shokuzaiName
+ * @property {Object} priceSettingExists
+ * @property {Object} kensakuDisplay_daibunrui
+ * @property {Object} kensakuDisplay_shokuzai
+ * @property {Object} handingEnd
  */
 
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-//todo:const?
-var dfd_fcOwner;
-var dfd_tenpo;
-var dfd_shiiresaki;
-var dfd_daibunrui;
+let dfd_fcOwner;
+let dfd_tenpo;
+let dfd_shiiresaki;
+let dfd_daibunrui;
 
 //region 共通定義の上書き関数
 
@@ -262,7 +269,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {"fcmode":1};
+        return {"fcmode": 1};
+        //TODO:条件不十分
     };
     dfd_fcOwner = aspit.createSelectboxDeferred(
         "tenpo",
@@ -276,7 +284,7 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
-        return {"tankaKubunFilter":1};
+        return {"tankaKubunFilter": 1};
     };
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
@@ -290,7 +298,8 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //仕入先セレクト用
     const shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo":0};
+        return {"flagRefineOnlyKigyo": 0};
+        //TODO:条件不十分
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred(
         "shiiresaki",
@@ -304,7 +313,7 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //大分類セレクト用
     const daibunruiCriteriaFactory = function () {
-        return {"kigyoCode":0};
+        return {"kigyoCode": 0};
     };
     dfd_daibunrui = aspit.createSelectboxDeferred(
         "daibunrui",
@@ -331,7 +340,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=priceSettingTani]", asChangePriceSettingTani);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -393,7 +402,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangePriceSettingTani();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -495,36 +504,23 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 価格設定単位の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangePriceSettingTani() {
+    const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
+    const $tenpoSelectArea = $("#tenpoSelectArea");
+    switch ($(searchForm.priceSettingTani).filter(":checked").val()) {
+        case "0":
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //FC or FC+仕入先
+            $tenpoSelectArea.hide();
+            $fcOwnerSelectArea.show();
             break;
         case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+        case "3":
+            //店舗 or 店舗+仕入先
+            $fcOwnerSelectArea.hide();
+            $tenpoSelectArea.show();
             break;
     }
 }
@@ -608,17 +604,25 @@ function asOnClick_loadMeisai() {
 
     //入力検索条件を検証する
     if (!afValidate_loadMeisai()) {
+        //TODO:後回し
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
+
+    /**
+     * TODO：明細画面で値変更は無いので要らない？
+     if (isModified_meisaiForm) {
+     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+     return;
+     }
+     }
+     isModified_meisaiForm = false;
+     */
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).val());
+    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).val());
+    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -785,7 +789,7 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
+    //スマートフォン用の明細追加可否フラグを初期化　TODO：必要？
     appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({

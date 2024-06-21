@@ -67,6 +67,8 @@ class Tmfg20Controller extends BaseAspitMasterController
     const REVISION = '24.5.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 検索結果上限値。 */
+    const SEARCH_RESULT_LIMIT = 1000;
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
     const FIRST_LOAD_COUNT = 50;
     //TODO: 不要な場合は削除してください
@@ -178,6 +180,7 @@ class Tmfg20Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tmfg20', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmfg20', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmfg20', 'loadHistoryLayer');
+            $this->addJsNumberParameter('SEARCH_RESULT_LIMIT', self::SEARCH_RESULT_LIMIT);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -237,8 +240,14 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'           => '',//←TODO：テンプレート
+            'protoName'                => '',//←TODO：テンプレート
+            'kensakuDisplay_daibunrui' => '0',
+            'kensakuDisplay_shokuzai'  => '0',
+            'handingEnd'               => '0',
+            'fcmode'                   => $this->getFCMode(),
+            'tenpoKubun'               => $this->getTenpoKubun(),
+            'baseDate'                 => $this->getBaseDate(),
         ];
         $dao = new Tmfg20Dao($this);
         $pagingData = new PagingItem();
@@ -249,33 +258,36 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                //・ワークデータを登録　TODO：ワーク使用しない予定
+                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                //$dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //・ワークデータ更新 TODO：ワーク使用しない予定
+                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                //$dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            //レコードを取得
+            $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定明細を取得');
+            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
-            } else {
+            } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                //TODO:表示件数越えのメッセージ表示上手くいってない
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+            }else{
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfg20Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmfg20Controller->loadMeisai：マスタ操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
