@@ -497,8 +497,13 @@ function afOnloadOnce() { // jshint ignore:line
     //ITFコード
     $(document).on("change", "#fdbInput_1_0_1", function () {
         //・[WM_FDBITF情報].[ＩＴＦコード識別区分]の更新条件と合わせる
-        $("#" + af_getIdOfFdbSpan("1_1_8")).text($(this).val().length === 14 ? "ＩＴＦコード１４桁" : "ＩＴＦコード１６桁");
-
+        const xVal = $(this).val();
+        const $target = $("#" + af_getIdOfFdbSpan("1_1_8"));
+        if (xVal === "00000000000000" || xVal === "0000000000000000") {
+            $target.text("ＩＴＦコードなし");
+        } else {
+            $target.text((xVal.length === 14) ? "ＩＴＦコード１４桁" : "ＩＴＦコード１６桁");
+        }
     });
     //販売対象国コード
     $(document).on("change", "#fdbInput_0_1_61", function () {
