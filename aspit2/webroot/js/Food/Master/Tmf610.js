@@ -1062,8 +1062,8 @@ function asInsertDownload(vData) {
              * @property {string} shoriId
              * @property {string} batchId
              */
-            if (json.resultMessage !== "") {
-                asShowMainMessage(json.resultMessage);
+            if (json.shoriId === "fixedError") {
+                asShowMainMessage("所定時間の出力範囲が異なる従業員がいます。\n検索条件で店舗または従業員を指定し、再度検索実行処理を行ってください。");
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             } else {

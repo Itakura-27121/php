@@ -832,10 +832,6 @@ class Tmf610Controller extends BaseAspitMasterController
                     //バッチエラー時、ログから削除
                     $dao->deleteDownloadLogAndCriteria($shoriId);
                 }
-                $resultMessage = '';
-            } else {
-                //FC企業とザー企業の人件費累計開始日が異なる場合
-                $resultMessage = "所定時間の出力範囲が異なる従業員がいます。\n検索条件で店舗または従業員を指定し、再度検索実行処理を行ってください。";
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
@@ -845,7 +841,7 @@ class Tmf610Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+        $this->set(compact('resultCode', 'shoriId', 'batchId'));
     }
 
     /**
