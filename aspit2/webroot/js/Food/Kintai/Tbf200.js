@@ -1118,9 +1118,8 @@ function afValidateSearchForm() {
     //企業セレクト未選択チェック
     if (dataKubun === DATA_KUBUN_PAID_HOLIDAY_HST) {
         //有休履歴一覧情報の場合、必須チェック（「全ての企業」を許容しない）
-        const $kigyo = $("#kigyo");
-        if ($kigyo.length) {
-            if (!aspit.validateSelected($kigyo, "企業名(R)")) {
+        if ($kigyoCode.length) {
+            if (!aspit.validateSelected($kigyoCode, "企業名(R)")) {
                 return false;
             }
         }
