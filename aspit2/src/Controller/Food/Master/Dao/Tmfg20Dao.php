@@ -467,8 +467,74 @@ SQL;
     public function selectSearchMeisai(PagingItem $pagingData, array $requestData): PagingItem
     {
         $aspitSession = $this->getAspitSession();
-        //TODO:■価格設定単位の判断(16パターン)
-        $priceSettingTaniFlg = 1;
+        $priceSettingTaniFlg = 0;
+
+        //価格設定単位
+        define("PRICE_SETTING_TANI_1", 1);  //--- FC
+        define("PRICE_SETTING_TANI_2", 2);  //--- 店舗
+        define("PRICE_SETTING_TANI_3", 3);  //--- FC＋仕入先
+        define("PRICE_SETTING_TANI_4", 4); //--- 店舗＋仕入先
+        define("PRICE_SETTING_TANI_5", 5);  //--- FC＋大分類
+        define("PRICE_SETTING_TANI_6", 6);  //--- 店舗＋大分類
+        define("PRICE_SETTING_TANI_7", 7);  //--- FC＋食材
+        define("PRICE_SETTING_TANI_8", 8);  //--- 店舗＋食材
+        define("PRICE_SETTING_TANI_9", 9);  //--- FC＋仕入先＋大分類
+        define("PRICE_SETTING_TANI_10", 10); //--- 店舗＋仕入先＋大分類
+        define("PRICE_SETTING_TANI_11", 11); //--- FC＋仕入先＋食材
+        define("PRICE_SETTING_TANI_12", 12); //--- 店舗＋仕入先＋食材
+        define("PRICE_SETTING_TANI_13", 13); //--- FC＋大分類＋食材
+        define("PRICE_SETTING_TANI_14", 14); //--- 店舗＋大分類＋食材
+        define("PRICE_SETTING_TANI_15", 15); //--- FC＋仕入先＋大分類＋食材
+        define("PRICE_SETTING_TANI_16", 16); //--- 店舗＋仕入先＋大分類＋食材
+
+        //■価格設定単位の判断
+        switch ($requestData['priceSettingTani']) {
+            case 1;
+                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_1;        //--- FC
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_5;        //--- FC＋大分類
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_7;        //--- FC＋食材
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_13;      //--- FC＋大分類＋食材
+                }
+                break;
+            case 2;
+                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_3;        //--- FC＋仕入先
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_9;        //--- FC＋仕入先＋大分類
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_11;       //--- FC＋仕入先＋食材
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_15;       //--- FC＋仕入先＋大分類＋食材
+                }
+                break;
+            case 3;
+                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_2;        //--- 店舗
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_6;        //--- 店舗＋大分類
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_8;        //--- 店舗＋食材
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_14;       //--- 店舗＋大分類＋食材
+            }
+                break;
+            case 4;
+                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_4;        //--- 店舗＋仕入先
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_10;       //--- 店舗＋仕入先＋大分類
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_12;       //--- 店舗＋仕入先＋食材
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_16;       //--- 店舗＋仕入先＋大分類＋食材
+            }
+                break;
+        }
+
         //TODO:■設定単位数
         //SQL構築(件数取得) TODO:件数確認ややこしいそう・・・（絞込条件によって件数0のとき、1000超えるとき）
 //        $sql = <<<SQL
@@ -895,7 +961,7 @@ SQL;
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Shiiresaki)) {
             //TODO:createSqlMeisai_Shiiresakiの分
             $stmt->bindIntValue('kigyoCodeForShiiresaki', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {//TODO:3?
+            if ($requestData['priceSettingTani'] < 3) {
                 if ($requestData['fcOwner'] <> '0') {
                     $stmt->bindIntValue('fcOwnerForShiiresaki', $requestData['fcOwner']);
                 }
@@ -916,7 +982,7 @@ SQL;
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Daibunrui)) {
             //TODO:createSqlMeisai_Daibunruiの分
             $stmt->bindIntValue('kigyoCodeForDaibunrui', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {//TODO:3?
+            if ($requestData['priceSettingTani'] < 3) {
                 if ($requestData['fcOwner'] <> '0') {
                     $stmt->bindIntValue('fcOwnerForDaibunrui', $requestData['fcOwner']);
                 }
@@ -958,7 +1024,7 @@ SQL;
                 $stmt->bindStrValue('sysDateForShokuzai_04', $requestData['createDateTime']);
             }
             $stmt->bindIntValue('kigyoCodeForShokuzai_01', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {//TODO:3?
+            if ($requestData['priceSettingTani'] < 3) {
                 if ($requestData['fcOwner'] <> '0') {
                     $stmt->bindIntValue('fcOwnerForShokuzai', $requestData['fcOwner']);
                 }
@@ -1210,7 +1276,7 @@ SQL;
         $sql_Shiiresaki .= '     3 AS 単位NO';
         $sql_Shiiresaki .= '     ,M_店舗.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' ,M_店舗.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Shiiresaki .= ' ,M_店舗.店舗CD';
@@ -1228,7 +1294,7 @@ SQL;
         $sql_Shiiresaki .= '     ,新情報.UP額 AS 新_UP額';
         $sql_Shiiresaki .= '     ,Null AS 新_適用後単価';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' ,M_企業.企業略称 AS FC_店舗名';
         } else {
             $sql_Shiiresaki .= ' ,M_店舗.店舗名称 AS FC_店舗名';
@@ -1244,7 +1310,7 @@ SQL;
         $sql_Shiiresaki .= '    M_店舗';
         $sql_Shiiresaki .= ' ON M_店舗.企業CD = M_企業仕入先.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' LEFT JOIN';
             $sql_Shiiresaki .= ' M_企業';
             $sql_Shiiresaki .= ' ON';
@@ -1261,7 +1327,7 @@ SQL;
         $sql_Shiiresaki .= '    M_店舗仕入単価設定 現情報';
         $sql_Shiiresaki .= ' ON M_店舗.企業CD = 現情報.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD = 現情報.FCｵｰﾅｰ企業CD';
             $sql_Shiiresaki .= ' AND 現情報.店舗CD = 0';
         } else {
@@ -1279,7 +1345,7 @@ SQL;
         $sql_Shiiresaki .= ' ON M_店舗.企業CD = 新情報.企業CD';
 
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD = 現情報.FCｵｰﾅｰ企業CD';
             $sql_Shiiresaki .= ' AND 現情報.店舗CD = 0';
         } else {
@@ -1295,7 +1361,7 @@ SQL;
         $sql_Shiiresaki .= ' WHERE';
         $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCodeForShiiresaki';
         $sql_Shiiresaki .= '     AND M_店舗.FC区分 = 1';
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
             $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD > 0';
             if ($criteria['fcOwner'] <> '0') {
@@ -1331,7 +1397,7 @@ SQL;
         $sql_Shiiresaki .= ' GROUP BY';
         $sql_Shiiresaki .= '     M_店舗.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' ,M_店舗.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Shiiresaki .= ' ,M_店舗.店舗CD';
@@ -1344,7 +1410,7 @@ SQL;
         $sql_Shiiresaki .= '     ,新情報.UP率';
         $sql_Shiiresaki .= '     ,新情報.UP額';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shiiresaki .= ' ,M_企業.企業略称';
         } else {
             $sql_Shiiresaki .= ' ,M_店舗.店舗名称';
@@ -1367,7 +1433,7 @@ SQL;
         $sql_Daibunrui .= '    4 AS 単位NO';
         $sql_Daibunrui .= '    ,M_店舗.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= ',M_店舗.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Daibunrui .= ',M_店舗.店舗CD';
@@ -1390,7 +1456,7 @@ SQL;
         $sql_Daibunrui .= '    ,新情報.UP額 AS 新_UP額';
         $sql_Daibunrui .= '    ,Null AS 新_適用後単価';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= ',M_企業.企業略称 AS FC_店舗名';
         } else {
             $sql_Daibunrui .= ',M_店舗.店舗名称 AS FC_店舗名';
@@ -1411,7 +1477,7 @@ SQL;
         $sql_Daibunrui .= '   M_店舗';
         $sql_Daibunrui .= ' ON M_店舗.企業CD = M_大分類.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= ' LEFT JOIN';
             $sql_Daibunrui .= ' M_企業';
             $sql_Daibunrui .= ' ON';
@@ -1436,7 +1502,7 @@ SQL;
         $sql_Daibunrui .= '   M_店舗仕入単価設定 現情報';
         $sql_Daibunrui .= ' ON M_店舗.企業CD = 現情報.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD = 現情報.FCｵｰﾅｰ企業CD';
             $sql_Daibunrui .= ' AND 現情報.店舗CD = 0';
         } else {
@@ -1458,7 +1524,7 @@ SQL;
         $sql_Daibunrui .= '   M_店舗仕入単価設定 新情報';
         $sql_Daibunrui .= ' ON M_店舗.企業CD = 新情報.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD = 新情報.FCｵｰﾅｰ企業CD';
             $sql_Daibunrui .= ' AND 新情報.店舗CD = 0';
         } else {
@@ -1479,7 +1545,7 @@ SQL;
         $sql_Daibunrui .= ' WHERE';
         $sql_Daibunrui .= '        M_店舗.企業CD = :kigyoCodeForDaibunrui';
         $sql_Daibunrui .= '    AND M_店舗.FC区分 = 1';
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
             $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD > 0';
             if ($criteria['fcOwner'] <> '0') {
@@ -1524,7 +1590,7 @@ SQL;
         $sql_Daibunrui .= ' GROUP BY';
         $sql_Daibunrui .= '    M_店舗.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= '    ,M_店舗.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Daibunrui .= '    ,M_店舗.店舗CD';
@@ -1541,7 +1607,7 @@ SQL;
         $sql_Daibunrui .= '    ,新情報.UP率';
         $sql_Daibunrui .= '    ,新情報.UP額';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Daibunrui .= ',M_企業.企業略称';
         } else {
             $sql_Daibunrui .= ',M_店舗.店舗名称';
@@ -1567,7 +1633,7 @@ SQL;
         $sql_Shokuzai = 'SELECT TOP 1001'; //TODO & (Cint(P_CON_MEISAI_MAX_COUNT) + 1);
         $sql_Shokuzai .= '       5 AS 単位NO';
         $sql_Shokuzai .= '     , WK_食材.企業CD';
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '     , WK_食材.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Shokuzai .= '     , WK_食材.店舗CD';
@@ -1651,7 +1717,7 @@ SQL;
         //■FROM
         $sql_Shokuzai .= '  FROM (SELECT WK_マスタ.企業CD';
         $sql_Shokuzai .= '             , WK_マスタ.FCｵｰﾅｰ企業CD';
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '             , M_企業.企業略称 AS FC_店舗名';
         } else {
             $sql_Shokuzai .= '             , WK_マスタ.店舗CD';
@@ -1692,7 +1758,7 @@ SQL;
         //***** FROM *****
         $sql_Shokuzai .= '          FROM (SELECT VM_店舗使用食材一覧.企業CD';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
-        if ($criteria['priceSettingTani'] >= 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] >= 3) {
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗CD';
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗名称';
         }
@@ -1739,7 +1805,7 @@ SQL;
         $sql_Shokuzai .= '                 GROUP BY';
         $sql_Shokuzai .= '                       VM_店舗使用食材一覧.企業CD';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
-        if ($criteria['priceSettingTani'] >= 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] >= 3) {
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗CD';
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗名称';
         }
@@ -1772,7 +1838,7 @@ SQL;
         $sql_Shokuzai .= '               (SELECT *';
         $sql_Shokuzai .= '                  FROM M_店舗仕入単価設定 WITH(NOLOCK)';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD <> 0';
             $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD = 0';
         } else {
@@ -1791,7 +1857,7 @@ SQL;
         $sql_Shokuzai .= '               ) WK_店舗仕入単価設定_食材_現';
         $sql_Shokuzai .= '            ON WK_マスタ.企業CD = WK_店舗仕入単価設定_食材_現.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = WK_店舗仕入単価設定_食材_現.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Shokuzai .= '           AND WK_マスタ.店舗CD = WK_店舗仕入単価設定_食材_現.店舗CD';
@@ -1806,7 +1872,7 @@ SQL;
         $sql_Shokuzai .= '               (SELECT *';
         $sql_Shokuzai .= '                  FROM M_店舗仕入単価設定 WITH(NOLOCK)';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD <> 0';
             $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD = 0';
         } else {
@@ -1825,7 +1891,7 @@ SQL;
         $sql_Shokuzai .= '               ) WK_店舗仕入単価設定_食材_新';
         $sql_Shokuzai .= '            ON WK_マスタ.企業CD = WK_店舗仕入単価設定_食材_新.企業CD';
         //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = WK_店舗仕入単価設定_食材_新.FCｵｰﾅｰ企業CD';
         } else {
             $sql_Shokuzai .= '           AND WK_マスタ.店舗CD = WK_店舗仕入単価設定_食材_新.店舗CD';
@@ -1837,7 +1903,7 @@ SQL;
         $sql_Shokuzai .= '           AND WK_マスタ.企業食材CD = WK_店舗仕入単価設定_食材_新.企業食材CD';
         //****** その他JOIN ******
         //--- FC
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             $sql_Shokuzai .= '          LEFT JOIN';
             $sql_Shokuzai .= '               M_企業 WITH(NOLOCK)';
             $sql_Shokuzai .= '            ON WK_マスタ.FCｵｰﾅｰ企業CD = M_企業.企業CD';
@@ -1877,7 +1943,7 @@ SQL;
         }
         $sql_Shokuzai .= '       ) WK_食材';
         $sql_Shokuzai .= ' WHERE WK_食材.企業CD = :kigyoCodeForShokuzai_01';
-        if ($criteria['priceSettingTani'] < 3) {//TODO:3?
+        if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
             $sql_Shokuzai .= '   AND WK_食材.FCｵｰﾅｰ企業CD > 0';
             if ($criteria['fcOwner'] <> '0') {

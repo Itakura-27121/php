@@ -100,7 +100,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div id="priceSettingTani">
-                    <?= $this->AspitFood->radio('priceSettingTani', [0 => 'FC', 1 => 'FC + 仕入先', 2 => '店舗', 3 => '店舗 + 仕入先'], ['val' => 0]); ?>
+                    <?= $this->AspitFood->radio('priceSettingTani', [1 => 'FC', 2 => 'FC + 仕入先', 3 => '店舗', 4 => '店舗 + 仕入先'], ['val' => 1]); ?>
                 </div>
             </td>
         </tr>
