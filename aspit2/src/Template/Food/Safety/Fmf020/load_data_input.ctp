@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  * @var array         $shoninRouteCodeList
  * @var string        $latestRejectReason
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  */
 
 /**
@@ -71,7 +72,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                 'value' => $fdbData->getDataAsSelect($column),
             ]);
         case '2': //・テキストエリア
-            return $this->AspitFood->textarea($inputName, 2, [
+            return $this->AspitFood->textarea($inputName, 3, [
                 'value' => $fdbData->getData($key),
             ]);
         case '0':
