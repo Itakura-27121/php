@@ -67,6 +67,8 @@ class Tmfg20Controller extends BaseAspitMasterController
     const REVISION = '24.5.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 検索結果上限値。 */
+    const SEARCH_RESULT_LIMIT = 1000;
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
     const FIRST_LOAD_COUNT = 50;
     //TODO: 不要な場合は削除してください
@@ -178,6 +180,7 @@ class Tmfg20Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tmfg20', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmfg20', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmfg20', 'loadHistoryLayer');
+            $this->addJsNumberParameter('SEARCH_RESULT_LIMIT', self::SEARCH_RESULT_LIMIT);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -273,11 +276,14 @@ class Tmfg20Controller extends BaseAspitMasterController
             }
 
             //レコードを取得
-            $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定データを取得');
+            $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定明細を取得');
             $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
-            } else {
+            } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                //TODO:表示件数越えのメッセージ表示上手くいってない
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+            }else{
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
