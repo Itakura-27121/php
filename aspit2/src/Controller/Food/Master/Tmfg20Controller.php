@@ -242,6 +242,8 @@ class Tmfg20Controller extends BaseAspitMasterController
             'kensakuDisplay_daibunrui' => '0',
             'kensakuDisplay_shokuzai'  => '0',
             'handingEnd'               => '0',
+            'fcmode'               => $this->getFCMode(),
+            'tenpoKubun'               => $this->getTenpoKubun(),
         ];
         $dao = new Tmfg20Dao($this);
         $pagingData = new PagingItem();
