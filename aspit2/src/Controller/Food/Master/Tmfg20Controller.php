@@ -242,8 +242,9 @@ class Tmfg20Controller extends BaseAspitMasterController
             'kensakuDisplay_daibunrui' => '0',
             'kensakuDisplay_shokuzai'  => '0',
             'handingEnd'               => '0',
-            'fcmode'               => $this->getFCMode(),
+            'fcmode'                   => $this->getFCMode(),
             'tenpoKubun'               => $this->getTenpoKubun(),
+            'baseDate'                 => $this->getBaseDate(),
         ];
         $dao = new Tmfg20Dao($this);
         $pagingData = new PagingItem();
@@ -273,7 +274,7 @@ class Tmfg20Controller extends BaseAspitMasterController
 
             //レコードを取得
             $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定データを取得');
-            $pagingData = $dao->selectSearchMeisai($pagingData,$requestData);
+            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {

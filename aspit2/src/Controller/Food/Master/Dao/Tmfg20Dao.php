@@ -14,6 +14,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -874,6 +875,7 @@ SQL;
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
             //TODO:createSqlMeisai_FCOwnerの分
+            $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
             $stmt->bindIntValue('kigyoCodeForFcOwner', $aspitSession->workComCode());
             if ($requestData['fcOwner'] <> '0') {
                 $stmt->bindIntValue('fcOwnerForFcOwner', $requestData['fcOwner']);
@@ -1037,7 +1039,7 @@ SQL;
         $sql_FC .= '         ,M_店舗.FC区分';
         $sql_FC .= '     FROM';
         $sql_FC .= '     (';
-        $sql_FC .= $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['createDateTime'], 'tenpo_');
+        $sql_FC .= $this->getSelectedTenpoSubQuery($criteria['fcmode'], TenpoKubun::TENPO, $criteria['baseDate'], 'prefix');
         $sql_FC .= '     ) WK_選択店舗';
         $sql_FC .= '     LEFT JOIN';
         $sql_FC .= '     M_店舗';
