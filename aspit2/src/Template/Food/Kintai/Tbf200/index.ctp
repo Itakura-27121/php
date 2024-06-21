@@ -371,7 +371,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="3" class="cell-criteria-field">
                     <label for="filterUnused">
-                        <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused', 'value' => $monthCount]); ?>
+                        <?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused', 'checked' => false]); ?>
                         次回付与日まで残り<?= h(mb_convert_kana($monthCount, 'N')); ?>か月以内かつ有休取得日数が５日に満たない従業員を表示する
                     </label>
                 </td>
@@ -388,6 +388,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('downloadLayerClose', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('downloadLayerFirst', ['val' => '1']); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('monthCount', ['val' => $monthCount]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

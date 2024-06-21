@@ -1,7 +1,6 @@
 <?php
 //インポート
 use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
@@ -86,20 +85,6 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
         <?php if ($isTenpo): ?>
             <tr>
                 <td class="criteria-cell-label">
-                    承認担当
-                </td>
-                <td class="cell-criteria-field">
-                    <?php
-                    $approvalFilterList = [
-                        ExistsFilter::EXISTS => 'ログインユーザーが担当する従業員の勤怠データのみ',
-                        ExistsFilter::ALL    => '全員の勤怠データ',
-                    ];
-                    ?>
-                    <?= $this->AspitFood->radio('approvalFilter', $approvalFilterList, ['val' => ExistsFilter::ALL]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
                     抽出対象
                 </td>
                 <td class="cell-criteria-field">
@@ -111,6 +96,20 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
                     ];
                     ?>
                     <?= $this->AspitFood->radio('targetFilter', $targetFilterList, ['val' => ExistsFilter::ALL]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span class="description">
+                        承認担当
+                        <input type="hidden" class="id" value="description_approvalFilter">
+                    </span>
+                </td>
+                <td class="cell-criteria-field">
+                    <label for="approvalFilter">
+                        <?= $this->AspitFood->checkbox('approvalFilter', ['id' => 'approvalFilter', 'checked' => '0']); ?>
+                        ログインユーザーが担当する従業員の勤怠データのみを表示する
+                    </label>
                 </td>
             </tr>
         <?php endif; ?>
@@ -247,6 +246,23 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
     <div id="requestAdditionFlexRight"></div>
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_approvalFilter">
+    <div class="flexbox-space-between">
+        <div class="title-main">「承認担当」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        ログオン店舗に所属している従業員の勤怠申請データを対象に、抽出条件を指定します。<br/>
+        チェックを入れた場合、 従業員マスタで店舗ユーザによる承認が許可されているデータのみを絞り込み表示します。<br/>
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">

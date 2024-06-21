@@ -163,6 +163,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
+    //検索フォーム：抽出対象
+    $(document).on("change", "#searchForm input[name=targetFilter]", asChangeTargetFilter);
     //検索フォーム：検索条件
     $(document).on("change", "#searchForm input[name=targetRangeKubun]", asChangeTargetRangeKubun);
     //検索フォーム：対象期間
@@ -224,6 +226,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.targetFilter).val([aspit.loadCookie("targetFilter", "9")]);
     //表示制御
     asToggleSearchBlock(true);
+    asChangeTargetFilter();
     asChangeTargetDateRange();
     asChangeTargetRangeKubun();
     dateTargetDateFrom.setWeekName();
@@ -265,6 +268,19 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 function asToggleSearchBlock(vFlg) {
     aspit.toggleSearchBlock(vFlg);
 }
+
+/**
+ * 抽出対象の変更時処理。
+ *
+ */
+function asChangeTargetFilter() {
+    if ($("input[name=targetFilter]:checked").val() == 1) {
+        $("input[name=approvalFilter]").prop("disabled", true);
+    } else {
+        $("input[name=approvalFilter]").prop("disabled", false);
+    }
+}
+
 
 /**
  * 検索条件の変更時処理。

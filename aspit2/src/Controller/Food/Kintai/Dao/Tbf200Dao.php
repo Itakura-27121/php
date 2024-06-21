@@ -665,12 +665,6 @@ SQL;
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $optionCriteria['nendo'] = $criteria['nendo'];
             $optionCriteria['filterUnused'] = $criteria['filterUnused'] ?? '0';
-            $optionCriteria['targetDate_From'] = '9999/99/99';
-            $optionCriteria['targetDate_To'] = '9999/99/99';
-            $optionCriteria['targetDateShain_From'] = '9999/99/99';
-            $optionCriteria['targetDateShain_To'] = '9999/99/99';
-            $optionCriteria['targetDatePA_From'] = '9999/99/99';
-            $optionCriteria['targetDatePA_To'] = '9999/99/99';
         }
         //対象データ：有休履歴一覧情報の場合、画面「従業員コード」の値をセット
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
@@ -1296,7 +1290,7 @@ SQL;
         if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_MNG) {
             $searchCondName = '有休取得状況';
             if ($criteria['filterUnused']) {
-                $monthCount = mb_convert_kana($criteria['filterUnused'], 'N');
+                $monthCount = mb_convert_kana($criteria['monthCount'], 'N');
                 $searchCondValue = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
             } else {
                 $searchCondValue = '指定無し';
@@ -1549,6 +1543,7 @@ SELECT
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_Error'), '0') AS dlTarget_Error
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_Modify'), '0') AS dlTarget_Modify
 ,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.dlTarget_NotExistDakoku'), '0') AS dlTarget_NotExistDakoku
+,ISNULL(JSON_VALUE([M_抽出条件].[オプション条件],'$.filterUnused'), '0') AS filterUnused
 FROM [M_勤怠データ_DLパターン] WITH(NOLOCK)
 LEFT JOIN [M_抽出条件] WITH(NOLOCK)
 ON [M_抽出条件].[パターンCD] = [M_勤怠データ_DLパターン].[パターンCD]

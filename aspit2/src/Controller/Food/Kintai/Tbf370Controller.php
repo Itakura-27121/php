@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\MKigyoDao;
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -35,12 +34,13 @@ use App\Controller\Food\Kintai\Dao\Tbf370StandardDao;
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.11.15 V2A9-512 時間外計算機能の機能向上（s-1216）・help-9399 勤怠承認が反映しない件 の対応 by 吉村
  * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
+ * @version  Rev 24.6.17  V2A9-1012 休暇申請承認時の勤怠データ更新仕様改修（s-1311） by 白水
  */
 class Tbf370Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.2.20';
+    const REVISION = '24.6.17';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -60,6 +60,9 @@ class Tbf370Controller extends BaseAspitKintaiController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 
@@ -154,7 +157,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData() + [
                 'createDateTime'    => '',
                 'pageLimit'         => '15',
-                'approvalFilter'    => ExistsFilter::ALL,
+                'approvalFilter'    => '0',
                 'status_unapproved' => '0',
                 'status_approved'   => '0',
                 'status_rejected'   => '0',

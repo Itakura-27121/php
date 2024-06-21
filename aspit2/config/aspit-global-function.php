@@ -1,4 +1,14 @@
 <?php
+/**
+ * グローバル定数・グローバル関数の定義ファイル
+ *
+ * 履歴コメント
+ * ・number_format_trim_zero()を修正。小数点以下0桁にすると整数部末尾0が消えるバグの対応。（Rev 24.6.13）
+ *
+ * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 24.6.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 川村
+ */
+
 //グローバル定数設定
 /**
  * 標準のアップロードファイルサイズ最大値（単位：MB）
@@ -57,7 +67,11 @@ if (!function_exists('number_format_trim_zero')) {
      */
     function number_format_trim_zero($number, int $decimals, bool $separate = FALSE): string
     {
-        return preg_replace("/\.?0+$/", "", number_format($number, $decimals, ".", ($separate ? "," : "")));
+        if ($decimals > 0) {
+            return preg_replace("/\.?0+$/", "", number_format($number, $decimals, ".", ($separate ? "," : "")));
+        } else {
+            return number_format($number, $decimals, ".", ($separate ? "," : ""));
+        }
     }
 }
 if (!function_exists('get_holidays_aspit_js')) {

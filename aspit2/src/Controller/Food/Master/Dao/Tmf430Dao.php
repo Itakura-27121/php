@@ -27,6 +27,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -4374,8 +4375,8 @@ PARTS;
     /**
      * [M_業者企業食材] の更新処理（２回目）
      *
-     * @param string $updateDateTime    更新日付
-     * @param string $kigyoShokuzaiCode 企業食材CD
+     * @param string $updateDateTime 更新日付
+     * @param array  $shokuzaiData   食材データ
      * @return int 処理件数
      * @throws AspitDatabaseException DBエラー発生時
      */
