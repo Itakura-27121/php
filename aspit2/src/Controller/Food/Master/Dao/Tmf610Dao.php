@@ -1717,17 +1717,6 @@ SQL;
         $criteria = $requestData['bushoName'];
         $criteriaList[] = ['name' => '部署名', 'value' => $criteria];
 
-        //・管理区分条件
-        switch ($requestData['kanriKubunConditions']) {
-            case '0': // OR
-                $criteria = 'OR';
-                break;
-            case '1': // AND
-                $criteria = 'AND';
-                break;
-        }
-        $criteriaList[] = ['name' => '管理区分条件', 'value' => $criteria];
-
         //・管理区分
         switch ($requestData['kanriKubunConditions']) {
             case '0': // OR
