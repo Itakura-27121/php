@@ -490,46 +490,46 @@ SQL;
         //■価格設定単位の判断
         switch ($requestData['priceSettingTani']) {
             case 1;
-                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_1;        //--- FC
-                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_5;        //--- FC＋大分類
-                } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_7;        //--- FC＋食材
-                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_13;      //--- FC＋大分類＋食材
                 }
                 break;
             case 2;
-                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_3;        //--- FC＋仕入先
-                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_9;        //--- FC＋仕入先＋大分類
-                } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_11;       //--- FC＋仕入先＋食材
-                } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_15;       //--- FC＋仕入先＋大分類＋食材
                 }
                 break;
             case 3;
-                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_2;        //--- 店舗
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_6;        //--- 店舗＋大分類
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_8;        //--- 店舗＋食材
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_14;       //--- 店舗＋大分類＋食材
             }
                 break;
             case 4;
-                if ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_4;        //--- 店舗＋仕入先
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "0") {
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_10;       //--- 店舗＋仕入先＋大分類
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === "0" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_12;       //--- 店舗＋仕入先＋食材
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === "1" && $requestData['kensakuDisplay_shokuzai'] === "1") {
+            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_16;       //--- 店舗＋仕入先＋大分類＋食材
             }
                 break;
@@ -981,7 +981,7 @@ PARTS;
                     $stmt->bindStrValue('sysDateForDaibunrui', $requestData['createDateTime']);
                 }
             }
-            if ($requestData['kensakuDisplay_daibunrui'] === 1 && $requestData['daibunrui'] <> '0') {
+            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
                 $stmt->bindStrValue('daibunruiForDaibunrui', $requestData['daibunrui']);
             }
         }
@@ -991,10 +991,10 @@ PARTS;
             //TODO:createSqlMeisai_Shokuzaiの分
             $stmt->bindStrValue('sysDateForShokuzai_00', $requestData['createDateTime']);
             $stmt->bindIntValue('kigyoCodeForShokuzai_00', $aspitSession->workComCode());
-            if (($requestData['priceSettingTani'] % 2) <> 0 && $requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shiiresaki'] <> '0') {
+            if (($requestData['priceSettingTani'] % 2) <> 0 && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shiiresaki'] <> '0') {
                 $stmt->bindIntValue('shiiresakiCodeForShokuzai_00', $requestData['shiiresaki']);
             }
-            if ($requestData['kensakuDisplay_daibunrui'] === 0 && $requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['daibunrui'] <> '0') {
+            if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['daibunrui'] <> '0') {
                 $stmt->bindStrValue('daibunruiForShokuzai_00', $requestData['daibunrui']);
             }
             if (($requestData['priceSettingTani'] % 2) <> 0) {
@@ -1018,16 +1018,16 @@ PARTS;
             if ($requestData['shiiresaki'] <> '0' && ($requestData['priceSettingTani'] % 2) === 0) {
                 $stmt->bindIntValue('shiiresakiCodeForShokuzai_01', $requestData['shiiresaki']);
             }
-            if ($requestData['kensakuDisplay_daibunrui'] === 1 && $requestData['daibunrui'] <> '0') {
+            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
                 $stmt->bindStrValue('daibunruiForShokuzai_01', $requestData['daibunrui']);
             }
-            if ($requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shokuzaiCodeFrom'] <> '') {
+            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeFrom'] <> '') {
                 $stmt->bindIntValue('shokuzaiCodeFrom', $requestData['shokuzaiCodeFrom']);
             }
-            if ($requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shokuzaiCodeTo'] <> '') {
+            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeTo'] <> '') {
                 $stmt->bindStrValue('shokuzaiCodeTo', $requestData['shokuzaiCodeTo']);
             }
-            if ($requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shokuzaiName'] <> '') {
+            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiName'] <> '') {
                 $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
             }
         }
@@ -1119,7 +1119,7 @@ PARTS;
                     $stmt->bindStrValue('sysDateForDaibunrui', $requestData['createDateTime']);
                 }
             }
-            if ($requestData['kensakuDisplay_daibunrui'] === 1 && $requestData['daibunrui'] <> '0') {
+            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
                 $stmt->bindStrValue('daibunruiForDaibunrui', $requestData['daibunrui']);
             }
         }
@@ -1129,10 +1129,10 @@ PARTS;
             //TODO:createSqlMeisai_Shokuzaiの分
             $stmt->bindStrValue('sysDateForShokuzai_00', $requestData['createDateTime']);
             $stmt->bindIntValue('kigyoCodeForShokuzai_00', $aspitSession->workComCode());
-            if (($requestData['priceSettingTani'] % 2) <> 0 && $requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shiiresaki'] <> '0') {
+            if (($requestData['priceSettingTani'] % 2) <> 0 && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shiiresaki'] <> '0') {
                 $stmt->bindIntValue('shiiresakiCodeForShokuzai_00', $requestData['shiiresaki']);
             }
-            if ($requestData['kensakuDisplay_daibunrui'] === 0 && $requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['daibunrui'] <> '0') {
+            if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['daibunrui'] <> '0') {
                 $stmt->bindStrValue('daibunruiForShokuzai_00', $requestData['daibunrui']);
             }
             if (($requestData['priceSettingTani'] % 2) <> 0) {
@@ -1156,16 +1156,16 @@ PARTS;
             if ($requestData['shiiresaki'] <> '0' && ($requestData['priceSettingTani'] % 2) === 0) {
                 $stmt->bindIntValue('shiiresakiCodeForShokuzai_01', $requestData['shiiresaki']);
             }
-            if ($requestData['kensakuDisplay_daibunrui'] === 1 && $requestData['daibunrui'] <> '0') {
+            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
                 $stmt->bindStrValue('daibunruiForShokuzai_01', $requestData['daibunrui']);
             }
-            if ($requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shokuzaiCodeFrom'] <> '') {
+            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeFrom'] <> '') {
                 $stmt->bindIntValue('shokuzaiCodeFrom', $requestData['shokuzaiCodeFrom']);
             }
-            if ($requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shokuzaiCodeTo'] <> '') {
+            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeTo'] <> '') {
                 $stmt->bindStrValue('shokuzaiCodeTo', $requestData['shokuzaiCodeTo']);
             }
-            if ($requestData['kensakuDisplay_shokuzai'] === 1 && $requestData['shokuzaiName'] <> '') {
+            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiName'] <> '') {
                 $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
             }
         }
@@ -1174,6 +1174,8 @@ PARTS;
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
         $data = $stmt->selectArrayData();
+
+
 
         $pagingData->data = $data;
 
@@ -1688,7 +1690,7 @@ PARTS;
             }
         }
         //--- 大分類選択
-        if ($criteria['kensakuDisplay_daibunrui'] === 1 && $criteria['daibunrui'] <> '0') {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
             $sql_Daibunrui .= ' AND M_大分類.大分類CD IN (:daibunruiForDaibunrui)';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
         }
         //--- 価格設定
@@ -1759,7 +1761,7 @@ PARTS;
         } else {
             $sql_Shokuzai .= '     , Null AS 仕入先CD';
         }
-        if ($criteria['kensakuDisplay_daibunrui'] === 1) {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
             $sql_Shokuzai .= '     , WK_食材.大分類CD';
         } else {
             $sql_Shokuzai .= '     , Null AS 大分類CD';
@@ -1825,7 +1827,7 @@ PARTS;
             $sql_Shokuzai .= "     , '' AS 仕入先略称";
         }
         //--- 大分類も単位指定の場合
-        if ($criteria['kensakuDisplay_daibunrui'] === 1) {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
             $sql_Shokuzai .= '     , WK_食材.大分類名';
         } else {
             $sql_Shokuzai .= "     , '' AS 大分類名";
@@ -1847,7 +1849,7 @@ PARTS;
             $sql_Shokuzai .= "             , '' AS 仕入先名";
         }
         //--- 大分類も単位指定の場合
-        if ($criteria['kensakuDisplay_daibunrui'] === 1) {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
             $sql_Shokuzai .= '             , WK_マスタ.大分類CD';
             $sql_Shokuzai .= '             , M_大分類.大分類名称 AS 大分類名';
         } else {
@@ -1881,7 +1883,7 @@ PARTS;
         if (($criteria['priceSettingTani'] % 2) === 0) {
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.仕入先CD';
         }
-        if ($criteria['kensakuDisplay_daibunrui'] === 1) {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.大分類CD';
         }
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材CD';
@@ -1906,11 +1908,11 @@ PARTS;
         $sql_Shokuzai .= '                   AND M_店舗.FC区分 = 1';
         $sql_Shokuzai .= '                   AND 半製品区分 = 0';
         //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
-        if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === 1 && $criteria['shiiresaki'] <> '0') {
+        if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {
             $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD IN (:shiiresakiCodeForShokuzai_00)';//TODO:' & clng(right(apstrSelShiire,8)) & '
         }
         //大分類ﾁｪｯｸなし、食材ﾁｪｯｸありで大分類ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の大分類で絞込み
-        if ($criteria['kensakuDisplay_daibunrui'] === 0 && $criteria['kensakuDisplay_shokuzai'] === 1 && $criteria['daibunrui'] <> '0') {
+        if ($criteria['kensakuDisplay_daibunrui'] === '0' && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['daibunrui'] <> '0') {
             $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD IN (:daibunruiForShokuzai_00)';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
         }
         //仕入先の単位指定ではない場合 ⇒ システム日時点の仕入先を選択
@@ -1929,7 +1931,7 @@ PARTS;
         if (($criteria['priceSettingTani'] % 2) === 0) {
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.仕入先CD';
         }
-        if ($criteria['kensakuDisplay_daibunrui'] === 1) {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
             $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.大分類CD';
         }
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材CD';
@@ -2032,7 +2034,7 @@ PARTS;
             $sql_Shokuzai .= '           AND WK_マスタ.仕入先CD =M_企業仕入先.仕入先CD';
         }
         //--- 大分類も単位指定の場合
-        if ($criteria['kensakuDisplay_daibunrui'] === 1) {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
             $sql_Shokuzai .= '          LEFT JOIN';
             $sql_Shokuzai .= '               M_大分類 WITH(NOLOCK)';
             $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_大分類.企業CD';
@@ -2076,19 +2078,19 @@ PARTS;
             $sql_Shokuzai .= '   AND WK_食材.仕入先CD IN (:shiiresakiCodeForShokuzai_01)';//TODO:' & clng(right(apstrSelShiire,8)) & '
         }
         //--- 大分類選択
-        if ($criteria['kensakuDisplay_daibunrui'] === 1 && $criteria['daibunrui'] <> '0') {
+        if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
             $sql_Shokuzai .= '   AND WK_食材.大分類CD IN (:daibunruiForShokuzai_01)';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
         }
         //--- 食材ｺｰﾄﾞ（From）
-        if ($criteria['kensakuDisplay_shokuzai'] === 1 && $criteria['shokuzaiCodeFrom'] <> '') {
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeFrom'] <> '') {
             $sql_Shokuzai .= '   AND (WK_食材.企業食材CD >= :shokuzaiCodeFrom)';
         }
         //--- 食材ｺｰﾄﾞ（To）
-        if ($criteria['kensakuDisplay_shokuzai'] === 1 && $criteria['shokuzaiCodeTo'] <> '') {
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeTo'] <> '') {
             $sql_Shokuzai .= '   AND (WK_食材.企業食材CD <= :shokuzaiCodeTo)';
         }
         //--- 食材名称
-        if ($criteria['kensakuDisplay_shokuzai'] === 1 && $criteria['shokuzaiName'] <> '') {
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiName'] <> '') {
             $sql_Shokuzai .= '   AND WK_食材.企業食材名称 like % :shokuzaiName %';
         }
 

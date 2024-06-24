@@ -239,6 +239,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
+        //TODO: 渡ってくる値の調整
         $requestData += [
             'createDateTime'           => '',//←TODO：テンプレート
             'protoName'                => '',//←TODO：テンプレート
