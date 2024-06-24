@@ -1540,32 +1540,38 @@ SQL;
     }
 
     /**
-     * [L_CSVダウンロード管理F]の取得処理。
+     * [L_CSVダウンロード管理F]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] の削除処理。
      *
-     * @param string $shoriId 処理ID
-     * @return array
-     * @throws AspitNoRecordException レコードなし時。
-     * @throws AspitDatabaseException DBエラー発生時
+     * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_CSVダウンロード管理F].[処理ID]
+     * @return int 削除行数
      */
-    public function selectCsvDownloadManagement(string $shoriId): array
+    public function deleteDownloadLogAndCriteria(string $shoriId): int
     {
-        $sql = <<<SQL
-SELECT
- 処理ステータス
-,ファイル名称
-,保存先ファイルパス
-,レコード件数
-FROM L_CSVダウンロード管理F WITH (NOLOCK)
-WHERE 処理ID = :shoriId
-AND 企業CD = :kigyoCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        return $stmt->selectFirstRow();
+        $rowCount = 0;
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_CSVダウンロード管理F] WHERE dbo.[L_CSVダウンロード管理F].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WHERE dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        return $rowCount;
     }
 
     /**

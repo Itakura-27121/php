@@ -774,11 +774,12 @@ class Tmf610Controller extends BaseAspitMasterController
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
+        $resultCode = 0;
 
         try {
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList, $resultCode) {
 
                 //SQL用に文字列を配列にする
                 if (!is_array($requestData['busho'])) {
@@ -810,100 +811,39 @@ class Tmf610Controller extends BaseAspitMasterController
                         }
                     } else {
                         //FC企業とザー企業の人件費累計開始日が異なる場合
-                        return 'fixedError';
+                        $resultCode = CODE_DOWNLOAD_FAILED;
+                        return;
                     }
                 }
                 return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList, $nendoAndGetsudoMonthList);
             }, $dao->getConnectionNo());
 
-            if ($shoriId <> 'fixedError') {
+            if ($resultCode <> CODE_DOWNLOAD_FAILED) {
                 //バッチ起動
                 //[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]に保存
                 $dao->insertDownloadLogTables($createDateTime, $requestData, $shoriId);
                 $command = Configure::read('Aspit.path.batch.dotNet') . '\TWP460\TWP460.exe ' . $shoriId;
                 $result = $this->requestBatchCommand($command);
                 $batchId = $result['batchId'];
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = '';
-            } else {
-                //FC企業とザー企業の人件費累計開始日が異なる場合
-                $resultMessage = "所定時間の出力範囲が異なる従業員がいます。\n検索条件で店舗または従業員を指定し、再度検索実行処理を行ってください。";
+                if ($batchId === '') {
+                    $resultCode = $result['resultCode'];
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
+                if ($resultCode !== CODE_SUCCESSFUL) {
+                    //バッチエラー時、ログから削除
+                    $dao->deleteDownloadLogAndCriteria($shoriId);
+                }
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
             $this->logger->error('Tmf610Controller->insertDownload：データ登録失敗：' . strval($e));
         }
 
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
-    }
-
-    /**
-     * 処理ステータス更新チェック処理(ダウンロード)。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf610/updateCheckDownload で呼ばれる。
-     */
-    public function updateCheckDownload()
-    {
-        $this->logger->operation('処理ステータス更新チェック処理(ダウンロード)');
-        $this->logger->debug('Tmf610Controller->updateCheckDownload：処理ステータス更新チェック処理(ダウンロード)：' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $searchFormData = $this->request->getData();
-        $dao = new Tmf610Dao($this);
-
-        try {
-            //バッチの処理ステータスを取得
-            if ($this->notEmpty($searchFormData['batchId'])) {
-                $result = $this->selectBatchStatus($searchFormData['batchId']);
-                if ($result['resultCode'] === CODE_COMMAND_ERROR) {
-                    $this->logger->error('Tmf610Controller->updateCheckDownload：バッチ起動失敗：' . $result['resultMessage']);
-                    $exeStatusFlag = 'retry';
-                    $resultMessage = $result['resultMessage'];
-                    //View変数の初期化
-                    $this->set(compact('resultMessage', 'exeStatusFlag'));
-                    return;
-                }
-            }
-
-            //[L_CSVダウンロード管理F]より処理ステータスを取得
-            $this->logger->debug('Tmf610Controller->updateCheckDownload：[L_CSVダウンロード管理F]より処理ステータスを取得');
-            $shoriStatus = $dao->selectCsvDownloadManagement($searchFormData['shoriId']);
-
-            //データチェック
-            switch ($shoriStatus['処理ステータス']) {
-                case self::SHORI_STATUS_NORMAL:
-                    $exeStatusFlag = 'success';
-                    $resultMessage = '';
-                    $fileName = $shoriStatus['ファイル名称'];
-                    $filePath = $shoriStatus['保存先ファイルパス'];
-                    $this->logger->accessSuccessCount('従業員マスタ(ダウンロード)', (int)$shoriStatus['レコード件数']);
-                    break;
-                case self::SHORI_STATUS_NO_RECORD:
-                    $exeStatusFlag = 'error';
-                    $resultMessage = $this->getMessage(CODE_NO_RECORD);
-                    break;
-                case self::SHORI_STATUS_NO_ERROR:
-                    $exeStatusFlag = 'error';
-                    $resultMessage = $this->getMessage(CODE_DB_ERROR);
-                    break;
-                default:
-                    $exeStatusFlag = 'process';
-                    $resultMessage = '';
-            }
-        } catch (AspitException $e) {
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf610Controller->updateCheckDownload：処理ステータス取得失敗：' . strval($e));
-        }
-
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'exeStatusFlag', 'fileName', 'filePath'));
+        $this->set(compact('resultCode', 'shoriId', 'batchId'));
     }
 
     /**
