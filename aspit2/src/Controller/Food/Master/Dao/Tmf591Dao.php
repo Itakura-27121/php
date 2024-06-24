@@ -28,6 +28,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.12.7  No.310 【保守】単価時間帯設定で「データの取得に失敗しました」となる(help-7303) by 松尾
  * @version  Rev 22.1.21  No.324 【保守】単価時間帯設定を新規登録しようとするとエラーとなる不具合(help-7438) by 松尾
+ * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf591Dao extends BaseAspitFoodDao
 {
@@ -145,8 +146,8 @@ SELECT
 ,ISNULL([M_地区].[地区名称], '') AS 地区名称
 ,ISNULL(対象設定.設定フラグ, 0) AS 設定フラグ
 , 3 AS 企業業態店舗区分
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -159,12 +160,12 @@ SELECT
  LEFT JOIN
   (SELECT 0 AS 設定フラグ, 0 AS 企業CD, 0 AS 業態CD, 0 AS 店舗CD) AS 対象設定
  ON 対象設定.企業CD = [M_店舗].企業CD
- AND 対象設定.店舗CD = [M_店舗].店舗CD 
+ AND 対象設定.店舗CD = [M_店舗].店舗CD
  AND 対象設定.業態CD = 0
  WHERE [M_店舗].[店舗CD] BETWEEN :tenpoSearchCodeFrom3 AND :tenpoSearchCodeTo3
  AND [M_店舗].[店舗名称] LIKE :tenpoSearchNameLike3
  AND [M_店舗].[企業CD] = :tenpoSearchKigyoCode3
- 
+
 SQL;
         $sql .= ' ) AS 全検索設定 ';
         $sql .= ' WHERE 1 = 1 ';
@@ -290,7 +291,7 @@ SQL;
         $sql = <<<SQL
 SELECT * FROM (
 --===基本設定====
-SELECT 
+SELECT
     M_企業.企業CD
   , ISNULL(M_業態.業態CD, 0) AS 業態CD
   , ISNULL(M_店舗.店舗CD, 0) AS 店舗CD
@@ -349,7 +350,7 @@ SELECT
       AND M_単価時間設定.適用区分 = M_単価時間設定適用期間.適用区分
     FOR XML PATH('')
   ) AS 適用対象期間
-  , CASE WHEN ISNULL(M_単価時間設定.企業CD, 0) <> 0 
+  , CASE WHEN ISNULL(M_単価時間設定.企業CD, 0) <> 0
           THEN 1
           ELSE 0
     END AS 設定ﾌﾗｸﾞ
@@ -492,10 +493,10 @@ SELECT
   , CASE WHEN ISNULL(M_単価時間設定.単価1UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価1UP設定 * 100))  END AS 時間帯単価乗算係数1
   , CASE WHEN ISNULL(M_単価時間設定.単価1UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価1UP設定)) END AS 時間帯単価加算係数1
   , ISNULL(M_単価時間設定.単価1UP設定区分, 1)AS 時間帯単価UP設定区分1
-  , CASE WHEN ISNULL(M_単価時間設定.単価2開始時間, '9999') = '9999' THEN '22:00' 
+  , CASE WHEN ISNULL(M_単価時間設定.単価2開始時間, '9999') = '9999' THEN '22:00'
           WHEN ISNULL(M_単価時間設定.単価2開始時間, '') = '' THEN '' ELSE M_単価時間設定.単価2開始時間 END  AS 時間帯単価開始時間2
   , ISNULL(M_単価時間設定.深夜区分2, 1) AS 深夜区分2
-  , CASE WHEN ISNULL(M_単価時間設定.単価2UP設定, -1) = -1 THEN '25' 
+  , CASE WHEN ISNULL(M_単価時間設定.単価2UP設定, -1) = -1 THEN '25'
           WHEN ISNULL(M_単価時間設定.単価2UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価2UP設定 * 100)) END AS 時間帯単価乗算係数2
   , CASE WHEN ISNULL(M_単価時間設定.単価2UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価2UP設定)) END AS 時間帯単価加算係数2
   , ISNULL(M_単価時間設定.単価2UP設定区分, 1)AS 時間帯単価UP設定区分2
@@ -588,10 +589,10 @@ SELECT
   , CASE WHEN ISNULL(M_単価時間設定.単価1UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価1UP設定 * 100))  END AS 時間帯単価乗算係数1
   , CASE WHEN ISNULL(M_単価時間設定.単価1UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価1UP設定)) END AS 時間帯単価加算係数1
   , ISNULL(M_単価時間設定.単価1UP設定区分, 1)AS 時間帯単価UP設定区分1
-  , CASE WHEN ISNULL(M_単価時間設定.単価2開始時間, '9999') = '9999' THEN '22:00' 
+  , CASE WHEN ISNULL(M_単価時間設定.単価2開始時間, '9999') = '9999' THEN '22:00'
           WHEN ISNULL(M_単価時間設定.単価2開始時間, '') = '' THEN '' ELSE M_単価時間設定.単価2開始時間 END  AS 時間帯単価開始時間2
   , ISNULL(M_単価時間設定.深夜区分2, 1) AS 深夜区分2
-  , CASE WHEN ISNULL(M_単価時間設定.単価2UP設定, -1) = -1 THEN '25' 
+  , CASE WHEN ISNULL(M_単価時間設定.単価2UP設定, -1) = -1 THEN '25'
           WHEN ISNULL(M_単価時間設定.単価2UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価2UP設定 * 100)) END AS 時間帯単価乗算係数2
   , CASE WHEN ISNULL(M_単価時間設定.単価2UP設定, 0) = 0 THEN '' ELSE CONVERT(VARCHAR,CONVERT(INT,M_単価時間設定.単価2UP設定)) END AS 時間帯単価加算係数2
   , ISNULL(M_単価時間設定.単価2UP設定区分, 1)AS 時間帯単価UP設定区分2
@@ -716,9 +717,9 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
+SELECT *
 FROM M_単価時間設定
-WHERE M_単価時間設定.企業CD = :kigyoCode 
+WHERE M_単価時間設定.企業CD = :kigyoCode
 AND M_単価時間設定.店舗CD = :tenpoCode
 AND M_単価時間設定.業態CD = :gyotaiCode
 AND M_単価時間設定.適用区分 <> :applyKubun
@@ -746,9 +747,9 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
+SELECT *
 FROM M_単価時間設定
-WHERE M_単価時間設定.企業CD = :kigyoCode 
+WHERE M_単価時間設定.企業CD = :kigyoCode
 AND M_単価時間設定.店舗CD = :tenpoCode
 AND M_単価時間設定.業態CD = :gyotaiCode
 AND M_単価時間設定.適用区分 = :applyKubun
@@ -1203,7 +1204,7 @@ SQL;
 DELETE FROM [dbo].M_単価時間設定
 WHERE [dbo].M_単価時間設定.企業CD = :kigyoCode
   AND [dbo].M_単価時間設定.業態CD = :gyotaiCode
-  AND [dbo].M_単価時間設定.店舗CD = :tenpoCode 
+  AND [dbo].M_単価時間設定.店舗CD = :tenpoCode
   AND [dbo].M_単価時間設定.適用区分 = :applyKubun
 SQL;
 
@@ -1231,7 +1232,7 @@ SQL;
 DELETE FROM [dbo].M_単価時間設定
 WHERE [dbo].M_単価時間設定.企業CD = :kigyoCode
   AND [dbo].M_単価時間設定.業態CD = :gyotaiCode
-  AND [dbo].M_単価時間設定.店舗CD = :tenpoCode 
+  AND [dbo].M_単価時間設定.店舗CD = :tenpoCode
 SQL;
 
         $stmt = $this->prepare($sql);
@@ -1258,7 +1259,7 @@ DELETE FROM [dbo].M_単価時間設定適用期間
 WHERE [dbo].M_単価時間設定適用期間.企業CD = :kigyoCode
   AND [dbo].M_単価時間設定適用期間.業態CD = :gyotaiCode
   AND [dbo].M_単価時間設定適用期間.店舗CD = :tenpoCode
-  
+
 SQL;
         if ($mode === '1') {
             $sql .= 'AND [dbo].M_単価時間設定適用期間.適用区分 = :applyKubun';
@@ -1290,7 +1291,7 @@ SQL;
     {
 
         $sql = <<<SQL
-INSERT INTO [M_単価時間設定適用期間] ( 
+INSERT INTO [M_単価時間設定適用期間] (
   企業CD
   , [業態CD]
   , [店舗CD]
@@ -1303,8 +1304,8 @@ INSERT INTO [M_単価時間設定適用期間] (
 
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , :gyotaiCode
   , :tenpoCode
@@ -1313,10 +1314,10 @@ VALUES (
   , :applyTermUnitKubun
   , :applyTermRangeKubun
   , :applyTermSettingDateFrom
-  , :applyTermSettingDateTo 
+  , :applyTermSettingDateTo
   , :userId
   , :updateDatetime
-) 
+)
 SQL;
 
 
@@ -1456,10 +1457,10 @@ SQL;
         $sql = <<<SQL
 DELETE FROM [dbo].TMP_日別店舗別単価時間設定
 WHERE [dbo].TMP_日別店舗別単価時間設定.企業CD = :kigyoCode1
-    OR EXISTS (SELECT * 
-     FROM M_店舗 
-    WHERE M_店舗.企業CD = [dbo].TMP_日別店舗別単価時間設定.企業CD 
-      AND M_店舗.店舗CD = [dbo].TMP_日別店舗別単価時間設定.店舗CD 
+    OR EXISTS (SELECT *
+     FROM M_店舗
+    WHERE M_店舗.企業CD = [dbo].TMP_日別店舗別単価時間設定.企業CD
+      AND M_店舗.店舗CD = [dbo].TMP_日別店舗別単価時間設定.店舗CD
       AND M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode2
     )
 SQL;
@@ -1487,44 +1488,44 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
+SELECT *
 FROM M_単価時間設定
 WHERE [M_単価時間設定].[企業CD] = :kigyoCode
  AND [M_単価時間設定].[業態CD] = :gyotaiCode
  AND [M_単価時間設定].[店舗CD] = :tenpoCode
- AND M_単価時間設定.適用区分 = :applyKubun 
- AND M_単価時間設定.優先順位 = :priorityRanking 
- AND M_単価時間設定.基本単価UP設定 = :weekDayTankaUpSetting 
- AND M_単価時間設定.基本単価UP設定区分 = :weekDayTankaUpKubun 
- AND M_単価時間設定.特定単価UP区分 = :specialTankaUpApply 
- AND M_単価時間設定.単価1開始時間 = :timeRangeStartTime1 
- AND M_単価時間設定.深夜区分1 = :midnightSetting1 
- AND M_単価時間設定.単価1UP設定 = :timeRangeTanka1 
- AND M_単価時間設定.単価1UP設定区分 = :timeRangeTankaKubun1 
- AND M_単価時間設定.単価2開始時間 = :timeRangeStartTime2 
- AND M_単価時間設定.深夜区分2 = :midnightSetting2 
- AND M_単価時間設定.単価2UP設定 = :timeRangeTanka2 
- AND M_単価時間設定.単価2UP設定区分 = :timeRangeTankaKubun2 
- AND M_単価時間設定.単価3開始時間 = :timeRangeStartTime3 
- AND M_単価時間設定.深夜区分3 = :midnightSetting3 
- AND M_単価時間設定.単価3UP設定 = :timeRangeTanka3 
- AND M_単価時間設定.単価3UP設定区分 = :timeRangeTankaKubun3 
- AND M_単価時間設定.単価4開始時間 = :timeRangeStartTime4 
- AND M_単価時間設定.深夜区分4 = :midnightSetting4 
- AND M_単価時間設定.単価4UP設定 = :timeRangeTanka4 
- AND M_単価時間設定.単価4UP設定区分 = :timeRangeTankaKubun4 
- AND M_単価時間設定.残業UP設定 = :overtimeWorkTankaUpSetting  
- AND M_単価時間設定.残業UP設定区分 = :overtimeWorkTankaUpKubun 
- AND M_単価時間設定.適用対象月曜 = :applyTargetMonday 
- AND M_単価時間設定.適用対象火曜 = :applyTargetTuesday 
- AND M_単価時間設定.適用対象水曜 = :applyTargetWednesday 
- AND M_単価時間設定.適用対象木曜 = :applyTargetThursday 
- AND M_単価時間設定.適用対象金曜 = :applyTargetFriday 
- AND M_単価時間設定.適用対象土曜 = :applyTargetSaturday 
- AND M_単価時間設定.適用対象日曜 = :applyTargetSunday 
- AND M_単価時間設定.適用対象祝前日 = :applyTargetHolidayYesterday 
- AND M_単価時間設定.適用対象祝日 = :applyTargetHoliday 
- AND M_単価時間設定.適用対象期間区分 = :applyTargetTermKubun 
+ AND M_単価時間設定.適用区分 = :applyKubun
+ AND M_単価時間設定.優先順位 = :priorityRanking
+ AND M_単価時間設定.基本単価UP設定 = :weekDayTankaUpSetting
+ AND M_単価時間設定.基本単価UP設定区分 = :weekDayTankaUpKubun
+ AND M_単価時間設定.特定単価UP区分 = :specialTankaUpApply
+ AND M_単価時間設定.単価1開始時間 = :timeRangeStartTime1
+ AND M_単価時間設定.深夜区分1 = :midnightSetting1
+ AND M_単価時間設定.単価1UP設定 = :timeRangeTanka1
+ AND M_単価時間設定.単価1UP設定区分 = :timeRangeTankaKubun1
+ AND M_単価時間設定.単価2開始時間 = :timeRangeStartTime2
+ AND M_単価時間設定.深夜区分2 = :midnightSetting2
+ AND M_単価時間設定.単価2UP設定 = :timeRangeTanka2
+ AND M_単価時間設定.単価2UP設定区分 = :timeRangeTankaKubun2
+ AND M_単価時間設定.単価3開始時間 = :timeRangeStartTime3
+ AND M_単価時間設定.深夜区分3 = :midnightSetting3
+ AND M_単価時間設定.単価3UP設定 = :timeRangeTanka3
+ AND M_単価時間設定.単価3UP設定区分 = :timeRangeTankaKubun3
+ AND M_単価時間設定.単価4開始時間 = :timeRangeStartTime4
+ AND M_単価時間設定.深夜区分4 = :midnightSetting4
+ AND M_単価時間設定.単価4UP設定 = :timeRangeTanka4
+ AND M_単価時間設定.単価4UP設定区分 = :timeRangeTankaKubun4
+ AND M_単価時間設定.残業UP設定 = :overtimeWorkTankaUpSetting
+ AND M_単価時間設定.残業UP設定区分 = :overtimeWorkTankaUpKubun
+ AND M_単価時間設定.適用対象月曜 = :applyTargetMonday
+ AND M_単価時間設定.適用対象火曜 = :applyTargetTuesday
+ AND M_単価時間設定.適用対象水曜 = :applyTargetWednesday
+ AND M_単価時間設定.適用対象木曜 = :applyTargetThursday
+ AND M_単価時間設定.適用対象金曜 = :applyTargetFriday
+ AND M_単価時間設定.適用対象土曜 = :applyTargetSaturday
+ AND M_単価時間設定.適用対象日曜 = :applyTargetSunday
+ AND M_単価時間設定.適用対象祝前日 = :applyTargetHolidayYesterday
+ AND M_単価時間設定.適用対象祝日 = :applyTargetHoliday
+ AND M_単価時間設定.適用対象期間区分 = :applyTargetTermKubun
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1552,8 +1553,8 @@ SQL;
         //SQL構築
         /** @noinspection SqlResolve */
         $sql = <<<SQL
-SELECT 
-  M_企業.企業CD 
+SELECT
+  M_企業.企業CD
 , M_勤怠基本.締日
 , M_勤怠基本.締日PA
 , M_勤怠基本.月度ﾌﾗｸﾞ
@@ -1566,8 +1567,8 @@ FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_企業修正 WITH(NOLOCK)
  ON M_企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
- ON M_勤怠基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR ISNULL(M_店舗.店舗CD, 0) = 0 
-                              THEN M_企業.企業CD 
+ ON M_勤怠基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR ISNULL(M_店舗.店舗CD, 0) = 0
+                              THEN M_企業.企業CD
                               ELSE M_店舗.FCｵｰﾅｰ企業CD
                         END
 WHERE M_企業.企業CD = :kigyoCode
@@ -1597,8 +1598,8 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-SELECT 
-  M_勤怠基本.企業CD 
+SELECT
+  M_勤怠基本.企業CD
   , M_勤怠基本.[有休管理設定ﾌﾗｸﾞ]
   , M_勤怠基本.ｼﾌﾄ使用区分
 FROM M_勤怠基本 WITH(NOLOCK)
@@ -1626,10 +1627,10 @@ SQL;
      * @param bool   $isShain     true:社員 false:PA
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculatePersonalCost_Work(array $dataList,
+    public function insertKintaiReCalculatePersonalCost_Work(array  $dataList,
                                                              string $getsudo,
-                                                             array $getsudoDate,
-                                                             bool $isShain)
+                                                             array  $getsudoDate,
+                                                             bool   $isShain)
     {
         if ($isShain) {
             $sqlShainKubun = ' AND [TMP_社員].[社員区分] = 0';
@@ -1641,16 +1642,16 @@ SQL;
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ]
 )
 SELECT
@@ -1673,23 +1674,23 @@ WHERE [TMP_社員].[参照企業CD] = :kigyoCode
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
  AND [B_勤怠実績再計算対象].[時間まるめ再計算ﾌﾗｸﾞ] >= :timeRoundReCalculateFlag2 --[時間まるめ再計算ﾌﾗｸﾞ]が1の場合、0のレコードは必要なし
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 
 SQL;
@@ -1851,21 +1852,21 @@ SELECT
   , [適用開始日]
   , [適用終了日]
 FROM [M_単価時間設定適用期間] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode 
-  AND [業態CD] = :gyotaiCode 
-  AND [店舗CD] = :tenpoCode 
-  AND [適用区分] = :applyKubun 
-  
+WHERE [企業CD] = :kigyoCode
+  AND [業態CD] = :gyotaiCode
+  AND [店舗CD] = :tenpoCode
+  AND [適用区分] = :applyKubun
+
   AND (
   ([適用開始日] >= :getsudoFrom1
   AND [適用開始日] <= :getsudoTo1)
-  
+
   OR ( CASE WHEN [適用終了日] = '' THEN [適用開始日] ELSE [適用終了日] END >= :getsudoFrom2
   AND CASE WHEN [適用終了日] = '' THEN [適用開始日] ELSE [適用終了日] END <= :getsudoTo2)
-  
+
   OR (  [適用開始日] >= :getsudoFrom3
   AND CASE WHEN [適用終了日] = '' THEN [適用開始日] ELSE [適用終了日] END <= :getsudoTo3)
-  
+
   OR (  [適用開始日] <= :getsudoFrom4
   AND CASE WHEN [適用終了日] = '' THEN [適用開始日] ELSE [適用終了日] END >= :getsudoFrom5)
   )
@@ -1943,21 +1944,21 @@ INSERT INTO [B_勤怠実績再計算対象]
     ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
     AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
     AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
-    WHERE [B_勤怠実績F].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    WHERE [B_勤怠実績F].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
-         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6, 9)) --有休、欠勤
   )
  AND
   NOT EXISTS (
     SELECT *
     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-    WHERE [B_勤怠実績再計算対象].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+    WHERE [B_勤怠実績再計算対象].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
+    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度]
+    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分]
+    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
   )
 SQL;
         $result = 0;
