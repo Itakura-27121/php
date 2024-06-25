@@ -272,7 +272,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_fcOwner = aspit.createSelectboxDeferred(
         "tenpo",
         "#fcOwner",
-        "pkey",
+        "code",
         "name",
         fcOwnerCriteriaFactory,
         "0",
@@ -286,7 +286,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
         "#tenpo",
-        "pkey",
+        "code",
         "name",
         tenpoCriteriaFactory,
         "0",
@@ -315,7 +315,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_daibunrui = aspit.createSelectboxDeferred(
         "daibunrui",
         "#daibunrui",
-        "pkey",
+        "code",
         "name",
         daibunruiCriteriaFactory,
         "0",
@@ -326,10 +326,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "pkey", "name", fcOwnerCriteriaFactory);
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
-    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "pkey", "name", daibunruiCriteriaFactory);
+    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！

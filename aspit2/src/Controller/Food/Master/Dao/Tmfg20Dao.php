@@ -539,6 +539,7 @@ SQL;
 
         // 明細レコード取得用SQLの構築
         $meisai_select = "";
+        $params = [];
 
         switch ($priceSettingTaniFlg) {
             case 1;                                 // FC
@@ -553,7 +554,10 @@ SQL;
                 $meisai_select .= ' unNumberedRows';
                 break;
             case 2;                                // 店舗
-                $sql_Tenpo = $this->createSqlMeisai_Tenpo($requestData);
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ')';
@@ -920,117 +924,17 @@ PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
-        $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
-            $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
-            $stmt->bindIntValue('kigyoCodeForFcOwner', $aspitSession->workComCode());
-            if ($requestData['fcOwner'] <> '0') {
-                $stmt->bindIntValue('fcOwnerForFcOwner', $requestData['fcOwner']);
-            }
-        }
-
-        $priceSettingTaniFlg_Tenpo = [2, 4, 6, 8, 10, 12, 14, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Tenpo)) {
-            //TODO:createSqlMeisai_Tenpoの分
-            $stmt->bindIntValue('kigyoCodeForTenpo', $aspitSession->workComCode());
-            if ($requestData['tenpo'] <> '0') {
-                $stmt->bindIntValue('tenpoCodeForTenpo', $requestData['tenpo']);
-            }
-        }
-
-        $priceSettingTaniFlg_Shiiresaki = [3, 4, 9, 10, 11, 12, 15, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Shiiresaki)) {
-            //TODO:createSqlMeisai_Shiiresakiの分
-            $stmt->bindIntValue('kigyoCodeForShiiresaki', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {
-                if ($requestData['fcOwner'] <> '0') {
-                    $stmt->bindIntValue('fcOwnerForShiiresaki', $requestData['fcOwner']);
-                }
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } elseif ($value['type'] === 'like') {
+                $value['value'] = $this->formatToFuzzySearch($value['value']);
+                $stmt->bindStrValue($key, $value['value']);
             } else {
-                if ($requestData['tenpo'] <> '0') {
-                    $stmt->bindIntValue('tenpoCodeForShiiresaki', $requestData['tenpo']);
-                }
-            }
-            if ($requestData['shiiresaki'] <> '0') {
-                $stmt->bindIntValue('shiiresakiCodeForShiiresaki', $requestData['shiiresaki']);
-            }
-            if ($requestData['handingEnd'] <> 1) {
-                $stmt->bindStrValue('sysDateForShiiresaki', $requestData['createDateTime']);
+                $stmt->bindStrValue($key, $value['value']);
             }
         }
 
-        $priceSettingTaniFlg_Daibunrui = [5, 6, 9, 10, 13, 14, 15, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Daibunrui)) {
-            //TODO:createSqlMeisai_Daibunruiの分
-            $stmt->bindIntValue('kigyoCodeForDaibunrui', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {
-                if ($requestData['fcOwner'] <> '0') {
-                    $stmt->bindIntValue('fcOwnerForDaibunrui', $requestData['fcOwner']);
-                }
-            } else {
-                if ($requestData['tenpo'] <> '0') {
-                    $stmt->bindIntValue('tenpoCodeForDaibunrui', $requestData['tenpo']);
-                }
-            }
-            if (($requestData['priceSettingTani'] % 2) === 0) {
-                if ($requestData['shiiresaki'] <> '0') {
-                    $stmt->bindIntValue('shiiresakiCodeForDaibunrui', $requestData['shiiresaki']);
-                }
-                if ($requestData['handingEnd'] <> 1) {
-                    $stmt->bindStrValue('sysDateForDaibunrui', $requestData['createDateTime']);
-                }
-            }
-            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
-                $stmt->bindStrValue('daibunruiForDaibunrui', $requestData['daibunrui']);
-            }
-        }
-
-        $priceSettingTaniFlg_Shokuzai = [7, 8, 11, 12, 13, 14, 15, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Shokuzai)) {
-            //TODO:createSqlMeisai_Shokuzaiの分
-            $stmt->bindStrValue('sysDateForShokuzai_00', $requestData['createDateTime']);
-            $stmt->bindIntValue('kigyoCodeForShokuzai_00', $aspitSession->workComCode());
-            if (($requestData['priceSettingTani'] % 2) <> 0 && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shiiresaki'] <> '0') {
-                $stmt->bindIntValue('shiiresakiCodeForShokuzai_00', $requestData['shiiresaki']);
-            }
-            if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['daibunrui'] <> '0') {
-                $stmt->bindStrValue('daibunruiForShokuzai_00', $requestData['daibunrui']);
-            }
-            if (($requestData['priceSettingTani'] % 2) <> 0) {
-                $stmt->bindStrValue('sysDateForShokuzai_01', $requestData['createDateTime']);
-                $stmt->bindStrValue('sysDateForShokuzai_02', $requestData['createDateTime']);
-            }
-            if ($requestData['handingEnd'] <> 1) {
-                $stmt->bindStrValue('sysDateForShokuzai_03', $requestData['createDateTime']);
-                $stmt->bindStrValue('sysDateForShokuzai_04', $requestData['createDateTime']);
-            }
-            $stmt->bindIntValue('kigyoCodeForShokuzai_01', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {
-                if ($requestData['fcOwner'] <> '0') {
-                    $stmt->bindIntValue('fcOwnerForShokuzai', $requestData['fcOwner']);
-                }
-            } else {
-                if ($requestData['tenpo'] <> '0') {
-                    $stmt->bindIntValue('tenpoCodeForShokuzai', $requestData['tenpo']);
-                }
-            }
-            if ($requestData['shiiresaki'] <> '0' && ($requestData['priceSettingTani'] % 2) === 0) {
-                $stmt->bindIntValue('shiiresakiCodeForShokuzai_01', $requestData['shiiresaki']);
-            }
-            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
-                $stmt->bindStrValue('daibunruiForShokuzai_01', $requestData['daibunrui']);
-            }
-            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeFrom'] <> '') {
-                $stmt->bindIntValue('shokuzaiCodeFrom', $requestData['shokuzaiCodeFrom']);
-            }
-            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeTo'] <> '') {
-                $stmt->bindStrValue('shokuzaiCodeTo', $requestData['shokuzaiCodeTo']);
-            }
-            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiName'] <> '') {
-                $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
-            }
-        }
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -1058,115 +962,14 @@ PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
-        $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
-            $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
-            $stmt->bindIntValue('kigyoCodeForFcOwner', $aspitSession->workComCode());
-            if ($requestData['fcOwner'] <> '0') {
-                $stmt->bindIntValue('fcOwnerForFcOwner', $requestData['fcOwner']);
-            }
-        }
-
-        $priceSettingTaniFlg_Tenpo = [2, 4, 6, 8, 10, 12, 14, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Tenpo)) {
-            //TODO:createSqlMeisai_Tenpoの分
-            $stmt->bindIntValue('kigyoCodeForTenpo', $aspitSession->workComCode());
-            if ($requestData['tenpo'] <> '0') {
-                $stmt->bindIntValue('tenpoCodeForTenpo', $requestData['tenpo']);
-            }
-        }
-
-        $priceSettingTaniFlg_Shiiresaki = [3, 4, 9, 10, 11, 12, 15, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Shiiresaki)) {
-            //TODO:createSqlMeisai_Shiiresakiの分
-            $stmt->bindIntValue('kigyoCodeForShiiresaki', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {
-                if ($requestData['fcOwner'] <> '0') {
-                    $stmt->bindIntValue('fcOwnerForShiiresaki', $requestData['fcOwner']);
-                }
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } elseif ($value['type'] === 'like') {
+                $value['value'] = $this->formatToFuzzySearch($value['value']);
+                $stmt->bindStrValue($key, $value['value']);
             } else {
-                if ($requestData['tenpo'] <> '0') {
-                    $stmt->bindIntValue('tenpoCodeForShiiresaki', $requestData['tenpo']);
-                }
-            }
-            if ($requestData['shiiresaki'] <> '0') {
-                $stmt->bindIntValue('shiiresakiCodeForShiiresaki', $requestData['shiiresaki']);
-            }
-            if ($requestData['handingEnd'] <> 1) {
-                $stmt->bindStrValue('sysDateForShiiresaki', $requestData['createDateTime']);
-            }
-        }
-
-        $priceSettingTaniFlg_Daibunrui = [5, 6, 9, 10, 13, 14, 15, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Daibunrui)) {
-            //TODO:createSqlMeisai_Daibunruiの分
-            $stmt->bindIntValue('kigyoCodeForDaibunrui', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {
-                if ($requestData['fcOwner'] <> '0') {
-                    $stmt->bindIntValue('fcOwnerForDaibunrui', $requestData['fcOwner']);
-                }
-            } else {
-                if ($requestData['tenpo'] <> '0') {
-                    $stmt->bindIntValue('tenpoCodeForDaibunrui', $requestData['tenpo']);
-                }
-            }
-            if (($requestData['priceSettingTani'] % 2) === 0) {
-                if ($requestData['shiiresaki'] <> '0') {
-                    $stmt->bindIntValue('shiiresakiCodeForDaibunrui', $requestData['shiiresaki']);
-                }
-                if ($requestData['handingEnd'] <> 1) {
-                    $stmt->bindStrValue('sysDateForDaibunrui', $requestData['createDateTime']);
-                }
-            }
-            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
-                $stmt->bindStrValue('daibunruiForDaibunrui', $requestData['daibunrui']);
-            }
-        }
-
-        $priceSettingTaniFlg_Shokuzai = [7, 8, 11, 12, 13, 14, 15, 16];
-        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Shokuzai)) {
-            //TODO:createSqlMeisai_Shokuzaiの分
-            $stmt->bindStrValue('sysDateForShokuzai_00', $requestData['createDateTime']);
-            $stmt->bindIntValue('kigyoCodeForShokuzai_00', $aspitSession->workComCode());
-            if (($requestData['priceSettingTani'] % 2) <> 0 && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shiiresaki'] <> '0') {
-                $stmt->bindIntValue('shiiresakiCodeForShokuzai_00', $requestData['shiiresaki']);
-            }
-            if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['daibunrui'] <> '0') {
-                $stmt->bindStrValue('daibunruiForShokuzai_00', $requestData['daibunrui']);
-            }
-            if (($requestData['priceSettingTani'] % 2) <> 0) {
-                $stmt->bindStrValue('sysDateForShokuzai_01', $requestData['createDateTime']);
-                $stmt->bindStrValue('sysDateForShokuzai_02', $requestData['createDateTime']);
-            }
-            if ($requestData['handingEnd'] <> 1) {
-                $stmt->bindStrValue('sysDateForShokuzai_03', $requestData['createDateTime']);
-                $stmt->bindStrValue('sysDateForShokuzai_04', $requestData['createDateTime']);
-            }
-            $stmt->bindIntValue('kigyoCodeForShokuzai_01', $aspitSession->workComCode());
-            if ($requestData['priceSettingTani'] < 3) {
-                if ($requestData['fcOwner'] <> '0') {
-                    $stmt->bindIntValue('fcOwnerForShokuzai', $requestData['fcOwner']);
-                }
-            } else {
-                if ($requestData['tenpo'] <> '0') {
-                    $stmt->bindIntValue('tenpoCodeForShokuzai', $requestData['tenpo']);
-                }
-            }
-            if ($requestData['shiiresaki'] <> '0' && ($requestData['priceSettingTani'] % 2) === 0) {
-                $stmt->bindIntValue('shiiresakiCodeForShokuzai_01', $requestData['shiiresaki']);
-            }
-            if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['daibunrui'] <> '0') {
-                $stmt->bindStrValue('daibunruiForShokuzai_01', $requestData['daibunrui']);
-            }
-            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeFrom'] <> '') {
-                $stmt->bindIntValue('shokuzaiCodeFrom', $requestData['shokuzaiCodeFrom']);
-            }
-            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiCodeTo'] <> '') {
-                $stmt->bindStrValue('shokuzaiCodeTo', $requestData['shokuzaiCodeTo']);
-            }
-            if ($requestData['kensakuDisplay_shokuzai'] === '1' && $requestData['shokuzaiName'] <> '') {
-                $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
+                $stmt->bindStrValue($key, $value['value']);
             }
         }
 
@@ -1303,8 +1106,10 @@ PARTS;
      * @param array $criteria
      * @return string 明細取得用SQL
      */
-    private function createSqlMeisai_Tenpo(array $criteria): string
+    private function createSqlMeisai_Tenpo(array $criteria): array
     {
+        $params = [];
+
         $sql_Tenpo = ' SELECT TOP 1001'; //TODO: & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
         $sql_Tenpo .= '        2 AS 単位NO';
         $sql_Tenpo .= '      , M_店舗.企業CD';
@@ -1314,9 +1119,6 @@ PARTS;
         $sql_Tenpo .= '      , NULL AS 企業食材CD';
         $sql_Tenpo .= '      , M_店舗.店舗名称 AS 名称';
         $sql_Tenpo .= "      , '' AS 規格";
-        $sql_Tenpo .= '      , NULL AS マスタ単価';
-        $sql_Tenpo .= '      , NULL AS 新単価開始日';
-        $sql_Tenpo .= '      , NULL AS 新マスタ単価';
         $sql_Tenpo .= '      , 現情報.UP率 AS 現_UP率';
         $sql_Tenpo .= '      , 現情報.UP額 AS 現_UP額';
         $sql_Tenpo .= '      , NULL AS 現_適用後単価';
@@ -1356,8 +1158,17 @@ PARTS;
         //***** WHERE *****
         $sql_Tenpo .= ' WHERE';
         $sql_Tenpo .= '         M_店舗.企業CD = :kigyoCodeForTenpo';
-        if ($criteria['tenpo'] <> '0') {
-            $sql_Tenpo .= ' AND M_店舗.店舗CD IN (:tenpoCodeForTenpo)';
+        $params['kigyoCodeForTenpo'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        if ($criteria['tenpo'][0] <> '0') {
+            $parameterList = [];
+            $i = 0;
+            foreach ($criteria['tenpo'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpoCodeForTenpo_' . $suffix;
+                $params['tenpoCodeForTenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+            $sql_Tenpo .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
         }
         $sql_Tenpo .= '     AND M_店舗.FC区分 = 1';
         //--- 価格設定
@@ -1384,7 +1195,7 @@ PARTS;
         $sql_Tenpo .= '      , M_店舗.店舗名称';
 
 
-        return $sql_Tenpo;
+        return ['sql' => $sql_Tenpo, 'params' => $params];
     }
 
     /**
