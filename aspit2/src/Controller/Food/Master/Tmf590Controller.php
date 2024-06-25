@@ -38,11 +38,12 @@ use Cake\Http\Response;
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106）
+ * @version  Rev 24.6.24  V2A9-1067 休憩打刻支援ボタンの時間数追加対応（s-1340） by 白水
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.30';
+    const REVISION = '24.6.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -828,10 +829,16 @@ class Tmf590Controller extends BaseAspitMasterController
 
             //打刻支援リスト
             $dakokuSupportList['0'] = '';
+            $dakokuSupportList['10'] = '10';
             $dakokuSupportList['15'] = '15';
+            $dakokuSupportList['20'] = '20';
             $dakokuSupportList['30'] = '30';
+            $dakokuSupportList['40'] = '40';
             $dakokuSupportList['45'] = '45';
+            $dakokuSupportList['50'] = '50';
             $dakokuSupportList['60'] = '60';
+            $dakokuSupportList['70'] = '70';
+            $dakokuSupportList['80'] = '80';
             $dakokuSupportList['90'] = '90';
 
             //シフト申請開始リスト
@@ -1537,10 +1544,16 @@ class Tmf590Controller extends BaseAspitMasterController
 
             //打刻支援リスト
             $dakokuSupportList['0'] = '';
+            $dakokuSupportList['10'] = '10';
             $dakokuSupportList['15'] = '15';
+            $dakokuSupportList['20'] = '20';
             $dakokuSupportList['30'] = '30';
+            $dakokuSupportList['40'] = '40';
             $dakokuSupportList['45'] = '45';
+            $dakokuSupportList['50'] = '50';
             $dakokuSupportList['60'] = '60';
+            $dakokuSupportList['70'] = '70';
+            $dakokuSupportList['80'] = '80';
             $dakokuSupportList['90'] = '90';
 
             $requestData = $this->request->getData()
