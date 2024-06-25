@@ -43,7 +43,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.6.21';
+    const REVISION = '24.6.21a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
