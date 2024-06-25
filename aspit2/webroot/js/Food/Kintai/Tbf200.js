@@ -830,7 +830,7 @@ function asChangeDownloadTarget() {
 function asChangeDownloadPattern() {
     var $displayTenpoKubunArea = $("#displayTenpoKubunArea");
     var $displayTenpoKubunText = $("#displayTenpoKubunText");
-    const $trBusho = $("#criteriaTable tr.tr_busho");
+    const $trBusho = $("#tr_busho");
     var $tr_downloadTarget = $(".tr_downloadTarget");
     var $hidDownloadTarget = $("#hidDownloadTarget");
     var $outputNoWork = $("#tr_outputNoWork");
@@ -884,15 +884,15 @@ function asChangeDownloadPattern() {
 
     // 部署名の表示・非表示、活性・非活性切替
     switch (xKintaiPattern) {
-        case 10:// 勤怠パターン：勤怠_応援店舗別集計
+        case 10:// 勤怠パターン：勤怠_応援店舗別集計 → 表示＆非活性
             $trBusho.removeClass("display-none");
             $trBusho.find("select").prop("disabled", true);
             break;
-        case 13:// 勤怠パターン：有休履歴一覧情報
+        case 13:// 勤怠パターン：有休履歴一覧情報 → 非表示＆非活性
             $trBusho.addClass("display-none");
             $trBusho.find("select").prop("disabled", true);
             break;
-        default:
+        default:// 勤怠パターン：その他 → 表示＆活性
             $trBusho.removeClass("display-none");
             $trBusho.find("select").prop("disabled", false);
             break;
