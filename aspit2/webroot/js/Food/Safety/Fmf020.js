@@ -2232,29 +2232,34 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @returns {string} エラーメッセージ（チェックOKは空文字）
      */
     const _validateITF = function ($target, vName, vType) {
-        if (vName !== "ITFコード") {
-            //ITFコードが未入力 または ITF情報が未登録 のとき他のITF情報は入力不可
-            if ($("#" + af_getIdOfFdbInput("1_0_1")).val() === "" && $("#itfCodeList").children().length === 0) {
-                switch (vType) {
-                    case "text":
-                    case "numeric":
-                        if ($target.val() > "") {
-                            //NG
-                            return vName + "を登録したい場合は、ITFコードを入力してください";
-                        }
-                        break;
-                    case "select":
-                        if ($target.children("option:first-child").val() === "") {
-                            if ($target.val() > "") {
-                                //NG
-                                return vName + "を登録したい場合は、ITFコードを入力してください";
-                            }
-                        }
-                        break;
-                    default:
-                        break;
+        if ($("#" + af_getIdOfFdbInput("1_0_1")).val() !== "" || $("#itfCodeList").children().length > 0) {
+            // ITFコードが入力されている または ITF情報が登録済み の場合、チェックOKとする
+            return "";
+        }
+        if (["ITFコード", "メーカーコード", "メーカープライベートコード", "共通商品コード"].includes(vName)) {
+            // キー項目は、チェックOKとする
+            return "";
+        }
+
+        // 入力・変更がある項目チェック
+        switch (vType) {
+            case "text":
+            case "numeric":
+                if ($target.val() > "") {
+                    //NG
+                    return vName + "（ITF情報）を登録したい場合は、ITFコードを入力してください。";
                 }
-            }
+                break;
+            case "select":
+                if ($target.children("option:first-child").val() === "") {
+                    if ($target.val() > "") {
+                        //NG
+                        return vName + "（ITF情報）を登録したい場合は、ITFコードを入力してください。";
+                    }
+                }
+                break;
+            default:
+                break;
         }
         //OK
         return "";
