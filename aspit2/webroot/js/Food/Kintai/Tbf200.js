@@ -648,14 +648,11 @@ function asChangeDataKubun() {
     }
 
     const $hideForKubun5 = $("#criteriaTable tr.hide-for-kubun-5");
-    const $trBusho = $("#criteriaTable tr.tr_busho");
     const $showForKubun5 = $("#criteriaTable tr.show-for-kubun-5");
     if (dataKubun === DATA_KUBUN_PAID_HOLIDAY_HST) {
         // 有休履歴一覧情報の場合：従業員を単一指定（必須）として他を非表示にする
         // ・店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：非表示＆編集不可
-        // ・部署名：非表示（ダウンロードパターン変更時処理にて編集不可設定済み）
         $hideForKubun5.addClass("display-none");
-        $trBusho.addClass("display-none");
         $hideForKubun5.find("input, select").prop("disabled", true);
         // ・従業員コード（検索）：表示＆編集可
         $showForKubun5.removeClass("display-none");
@@ -663,9 +660,7 @@ function asChangeDataKubun() {
     } else {
         // 有休履歴一覧情報でない場合は、基本的に逆
         // ・店舗名、従業員区分、退職者、管理区分、従業員コード、氏名：表示＆編集可
-        // ・部署名：表示（ダウンロードパターン変更時処理にて編集可設定済み）
         $hideForKubun5.removeClass("display-none");
-        $trBusho.removeClass("display-none");
         $hideForKubun5.find("input, select").prop("disabled", false);
         // ・従業員コード（検索）：非表示＆編集不可
         $showForKubun5.addClass("display-none");
@@ -835,7 +830,7 @@ function asChangeDownloadTarget() {
 function asChangeDownloadPattern() {
     var $displayTenpoKubunArea = $("#displayTenpoKubunArea");
     var $displayTenpoKubunText = $("#displayTenpoKubunText");
-    var $bushoPkey = $("#busho");
+    const $trBusho = $("#criteriaTable tr.tr_busho");
     var $tr_downloadTarget = $(".tr_downloadTarget");
     var $hidDownloadTarget = $("#hidDownloadTarget");
     var $outputNoWork = $("#tr_outputNoWork");
@@ -890,11 +885,16 @@ function asChangeDownloadPattern() {
     // 部署名の活性・非活性切替
     switch (xKintaiPattern) {
         case 10:// 勤怠パターン：勤怠_応援店舗別集計
+            $trBusho.removeClass("display-none");
+            $trBusho.find("select").prop("disabled", true);
+            break;
         case 13:// 勤怠パターン：有休履歴一覧情報
-            $bushoPkey.prop("disabled", true);
+            $trBusho.addClass("display-none");
+            $trBusho.find("select").prop("disabled", true);
             break;
         default:
-            $bushoPkey.prop("disabled", false);
+            $trBusho.removeClass("display-none");
+            $trBusho.find("select").prop("disabled", false);
             break;
     }
 
