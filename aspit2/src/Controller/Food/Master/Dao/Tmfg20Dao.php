@@ -514,24 +514,24 @@ SQL;
             case 3;
                 if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_2;        //--- 店舗
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_6;        //--- 店舗＋大分類
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_8;        //--- 店舗＋食材
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_14;       //--- 店舗＋大分類＋食材
-            }
+                }
                 break;
             case 4;
                 if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_4;        //--- 店舗＋仕入先
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_10;       //--- 店舗＋仕入先＋大分類
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_12;       //--- 店舗＋仕入先＋食材
-            } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
                     $priceSettingTaniFlg = PRICE_SETTING_TANI_16;       //--- 店舗＋仕入先＋大分類＋食材
-            }
+                }
                 break;
         }
 
@@ -1092,7 +1092,6 @@ PARTS;
         $data = $stmt->selectArrayData();
 
 
-
         $pagingData->data = $data;
 
         return $pagingData;
@@ -1200,6 +1199,7 @@ PARTS;
         // 価格設定
         switch ($criteria['priceSettingExists']) {
             case '9';  // 全て
+                break;
             case '0';  // 未設定
                 $sql_FC .= '         AND 現情報.企業CD Is Null';
                 break;
@@ -1301,6 +1301,7 @@ PARTS;
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
             case '9';  //--- 全て
+                break;
             case '0';  //--- 未設定
                 $sql_Tenpo .= '         AND 現情報.企業CD Is Null';
                 break;
@@ -1471,6 +1472,7 @@ PARTS;
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
             case '9';  //--- 全て
+                break;
             case '0';  //--- 未設定
                 $sql_Shiiresaki .= '         AND 現情報.企業CD Is Null';
                 break;
@@ -1689,6 +1691,7 @@ PARTS;
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
             case '9';  //--- 全て
+                break;
             case '0';  //--- 未設定
                 $sql_Daibunrui .= '    AND 現情報.企業CD Is Null';
                 break;
@@ -2059,6 +2062,7 @@ PARTS;
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
             case '9';  //--- 全て
+                break;
             case '0';  //--- 未設定
                 $sql_Shokuzai .= '         WHERE WK_店舗仕入単価設定_食材_現.企業CD Is Null';
                 break;

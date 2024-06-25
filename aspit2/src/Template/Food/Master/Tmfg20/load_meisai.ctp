@@ -136,13 +136,13 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                     <?php /* 現情報　*/ ?>
                     <td class="settingKubun"><?= h($row['現_設定区分']) ?></td>
-                    <td class="priceSetting"><?= $row['現_設定区分'] === "UP率(%)" ? h($row['現_UP率'])."%" : h($row['現_UP額']) ?></td>
-                    <td class="appliedTanka"><?= number_format_trim_zero($row['現_適用後単価'], 3); ?></td>
+                    <td class="priceSetting"><?= $row['現_設定区分'] === "UP率(%)" ? h($row['現_価格設定']) : number_format_trim_zero($row['現_価格設定'], 3) ?></td>
+                    <td class="appliedTanka"><?= $row['単位NO'] <> '5' || $row['現_設定区分'] === '' ? '' : number_format_trim_zero($row['現_適用後単価'], 3); ?></td>
                     <?php /* 新情報　*/ ?>
                     <td class="applyStartDate_new"><?= h($row['新_開始日']) ?></td>
-                    <td class="settingKubun_new">UP額</td>
-                    <td class="priceSetting_new"><?= number_format($row['新_UP額']); ?>円UP</td>
-                    <td class="appliedTanka_new"><?= number_format_trim_zero($row['新_適用後単価'], 3); ?></td>
+                    <td class="settingKubun_new"><?= h($row['新_設定区分']) ?></td>
+                    <td class="priceSetting_new"><?= $row['新_設定区分'] === "UP率(%)" ? h($row['新_価格設定']) : number_format_trim_zero($row['新_価格設定'], 3) ?></td>
+                    <td class="appliedTanka_new"><?= $row['単位NO'] <> '5' || $row['新_設定区分'] === '' ? '' : number_format_trim_zero($row['新_適用後単価'], 3); ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

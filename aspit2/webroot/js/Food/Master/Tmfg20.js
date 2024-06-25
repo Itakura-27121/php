@@ -266,11 +266,12 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {"fcmode": 1};
+        return {};
         //TODO:条件不十分
     };
+    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
     dfd_fcOwner = aspit.createSelectboxDeferred(
-        "tenpo",
+        "fcOwnerKigyo",
         "#fcOwner",
         "code",
         "name",
