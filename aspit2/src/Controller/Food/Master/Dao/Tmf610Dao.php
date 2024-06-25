@@ -2194,21 +2194,44 @@ SELECT
  AND ログ.[店舗CD] = :tenpoCode
  AND ログ.[利用者区分] = :logonUserType
  AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- ORDER BY ログ.[実行日時] DESC
+ UNION
+ SELECT
+ [処理ID]
+,[実行日時]
+,[実行ユーザID]
+,[アップロードファイルパス]
+,[処理ステータス]
+,[対象件数]
+,[処理件数]
+,[ｴﾗｰ件数]
+,[処理対象ﾌｧｲﾙ名]
+,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,[ｴﾗｰﾌｧｲﾙ名]
+ FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP AS SFTP WITH(NOLOCK)
+ WHERE SFTP.[企業CD] = :kigyoCode_SFTP
+ AND SFTP.[店舗CD] = :tenpoCode_SFTP
+ AND SFTP.[利用者区分] = :logonUserType_SFTP
+ AND SFTP.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_SFTP, GETDATE()), 111)
+ ORDER BY [実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
         $sql = str_replace('100', strval(intval(Tmf610Controller::UPLOAD_HISTORY_LIMIT)), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
             $sql = str_replace('AND ログ.[利用者区分] = :logonUserType', '', $sql);
+            $sql = str_replace('AND SFTP.[利用者区分] = :logonUserType_SFTP', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('kigyoCode_SFTP', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('tenpoCode_SFTP', $aspitSession->workBrcCode());
         $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindIntValue('keepDays_SFTP', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+            $stmt->bindIntValue('logonUserType_SFTP', $aspitSession->logonUserType());
         }
         //複数項目取得
         return $stmt->selectArrayData();
