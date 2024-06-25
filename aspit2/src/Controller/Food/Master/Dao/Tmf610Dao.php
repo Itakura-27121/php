@@ -24,6 +24,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Tmf610Controller;
 
@@ -1518,7 +1519,7 @@ INSERT INTO L_CSVダウンロード管理F (
 ,0
 ,''
 ,:headerItem
-,'jugyoin'
+,'jugyoin.csv'
 ,''
 ,:createDateTime
 )
@@ -2366,10 +2367,11 @@ SQL;
      *
      * @param string $createDateTime [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員].[実行日時]
      * @param string $uploadFilePath [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員].[アップロードファイルパス]
+     * @param string $targetFileName [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員].[処理対象ﾌｧｲﾙ名]
      * @return string 処理ID
      * @throws AspitException DBエラー発生時
      */
-    public function insertUploadLogForEmployee(string $createDateTime, string $uploadFilePath): string
+    public function insertUploadLogForEmployee(string $createDateTime, string $uploadFilePath, string $targetFileName): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2383,6 +2385,7 @@ INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員
 ,アップロードファイルパス
 ,アップロード履歴表示区分
 ,処理ステータス
+,処理対象ﾌｧｲﾙ名
 )
  VALUES
 (:createDateTime
@@ -2394,6 +2397,7 @@ INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員
 ,:uploadFilePath
 ,:uploadHistoryDisplayKubun
 ,0
+,:fileName
 )
 SQL;
 
@@ -2410,6 +2414,7 @@ SQL;
         } else {
             $stmt->bindIntValue('uploadHistoryDisplayKubun', '1');
         }
+        $stmt->bindStrValue('fileName', $targetFileName);
 
         //INSERT実行
         $stmt->executeSql();

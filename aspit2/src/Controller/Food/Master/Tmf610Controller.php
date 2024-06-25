@@ -1112,8 +1112,12 @@ class Tmf610Controller extends BaseAspitMasterController
                     mkdir($uploadFolder, 0777, TRUE);
                 }
                 $uploadFile = $requestData['uploadFile'];
+
                 switch ($dataType) {
                     case 1: //従業員マスタ
+                        if ($uploadFile['size'] === 0) {
+                            throw new AspitUnexpectedException();
+                        }
                         $uploadFilePath = $uploadFolder . self::UPLOAD_FILE_NAME_JUGYOIN;
                         break;
                     case 2: //有休情報
@@ -1131,9 +1135,10 @@ class Tmf610Controller extends BaseAspitMasterController
 
                 switch ($dataType) {
                     case 1: //従業員マスタ
+                        $fileName = $uploadFile['name'];
                         //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録
                         $this->logger->debug('Tmf610Controller->index：[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]登録');
-                        return $dao->insertUploadLogForEmployee($createDateTime, $uploadFilePath);
+                        return $dao->insertUploadLogForEmployee($createDateTime, $uploadFilePath, $fileName);
                     case 2: //有休情報
                         //[L_アップロードログF_社員有休]登録
                         $this->logger->debug('Tmf610Controller->index：[L_アップロードログF_社員有休]登録');
