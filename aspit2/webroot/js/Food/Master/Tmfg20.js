@@ -208,9 +208,6 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_getDatabaseTime").click(function () {
         asOnClick_getDatabaseTime();
     });
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
     $("#dummy_loadLayerInsert").click(function () {
         asOnClick_loadLayerInsert();
     });
@@ -269,13 +266,14 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {"fcmode": 1};
+        return {};
         //TODO:条件不十分
     };
+    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
     dfd_fcOwner = aspit.createSelectboxDeferred(
-        "tenpo",
+        "fcOwnerKigyo",
         "#fcOwner",
-        "pkey",
+        "code",
         "name",
         fcOwnerCriteriaFactory,
         "0",
@@ -289,7 +287,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
         "#tenpo",
-        "pkey",
+        "code",
         "name",
         tenpoCriteriaFactory,
         "0",
@@ -318,7 +316,7 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_daibunrui = aspit.createSelectboxDeferred(
         "daibunrui",
         "#daibunrui",
-        "pkey",
+        "code",
         "name",
         daibunruiCriteriaFactory,
         "0",
@@ -329,10 +327,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "pkey", "name", fcOwnerCriteriaFactory);
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
-    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "pkey", "name", daibunruiCriteriaFactory);
+    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -510,14 +508,14 @@ function asChangePriceSettingTani() {
     const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
     const $tenpoSelectArea = $("#tenpoSelectArea");
     switch ($(searchForm.priceSettingTani).filter(":checked").val()) {
-        case "0":
         case "1":
+        case "2":
             //FC or FC+仕入先
             $tenpoSelectArea.hide();
             $fcOwnerSelectArea.show();
             break;
-        case "2":
         case "3":
+        case "4":
             //店舗 or 店舗+仕入先
             $fcOwnerSelectArea.hide();
             $tenpoSelectArea.show();

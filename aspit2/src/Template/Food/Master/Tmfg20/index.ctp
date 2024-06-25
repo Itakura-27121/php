@@ -111,9 +111,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('fcOwner'); ?>
             </td>
             <td>
-                <select name="fcOwner" id="fcOwner" class="width-full" multiple>
-                    <option>選択なし</option>
-                </select>
+                <?= $this->AspitFood->select('fcOwner', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
             </td>
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で 店舗/店舗＋仕入先 選択時　*/ ?>
@@ -123,9 +121,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td>
-                <select name="tenpo" id="tenpo" class="width-full" multiple>
-                    <option>選択なし</option>
-                </select>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
             </td>
         </tr>
         <?php /* ▲▲▲ TODO: 価格設定単位で・・　<?php endif; ?>　*/ ?>

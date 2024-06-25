@@ -69,6 +69,10 @@ class Tmfg20Controller extends BaseAspitMasterController
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
     const SEARCH_RESULT_LIMIT = 1000;
+    /** 設定区分。 */
+    const SETTING_KBN_UP_RATE  = 'UP率(%)';
+    const SETTING_KBN_UP_PRICE = 'UP額';
+    const SETTING_KBN_KINGAKU  = '金額';
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
     const FIRST_LOAD_COUNT = 50;
     //TODO: 不要な場合は削除してください
@@ -239,6 +243,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
+        //TODO: 渡ってくる値の調整
         $requestData += [
             'createDateTime'           => '',//←TODO：テンプレート
             'protoName'                => '',//←TODO：テンプレート
@@ -283,8 +288,40 @@ class Tmfg20Controller extends BaseAspitMasterController
             } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
                 //TODO:表示件数越えのメッセージ表示上手くいってない
                 $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
-            }else{
+            } else {
                 $resultCode = CODE_SUCCESSFUL;
+                $pagingData->data = array_map(function ($data) {
+                    //取得したデータを加工
+                    //現情報
+                    if ($data['現_UP率'] <> '.0000' && $data['現_UP額'] === '.0000') {
+                        $data['現_設定区分'] = self::SETTING_KBN_UP_RATE;
+                        $data['現_価格設定'] = ($data['現_UP率'] - 1) * 100 . '%';
+                    } elseif ($data['現_UP率'] === '1.0000' && $data['現_UP額'] <> '.0000') {
+                        $data['現_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                        $data['現_価格設定'] = $data['現_UP額'];
+                    } elseif ($data['現_UP率'] === '.0000' || $data['現_UP額'] === '.0000') {
+                        $data['現_設定区分'] = self::SETTING_KBN_KINGAKU;
+                        $data['現_価格設定'] = $data['現_UP額'];
+                    } else {
+                        $data['現_設定区分'] = '';
+                        $data['現_価格設定'] = '';
+                    }
+                    //新情報
+                    if ($data['新_UP率'] <> '.0000' && $data['新_UP額'] === '.0000') {
+                        $data['新_設定区分'] = self::SETTING_KBN_UP_RATE;
+                        $data['新_価格設定'] = ($data['新_UP率'] - 1) * 100 . '%';
+                    } elseif ($data['新_UP率'] === '1.0000' && $data['新_UP額'] <> '.0000') {
+                        $data['新_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                        $data['新_価格設定'] = $data['新_UP額'];
+                    } elseif ($data['新_UP率'] === '.0000' || $data['新_UP額'] === '.0000') {
+                        $data['新_設定区分'] = self::SETTING_KBN_KINGAKU;
+                        $data['新_価格設定'] = $data['新_UP額'];
+                    } else {
+                        $data['新_設定区分'] = '';
+                        $data['新_価格設定'] = '';
+                    }
+                    return $data;
+                }, $pagingData->data);
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadMeisai：マスタ操作処理エラー', $e);
