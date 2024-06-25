@@ -252,7 +252,7 @@ use App\View\AspitFoodView;
                     <span id="displayTenpoKubunText">現在の所属店舗</span>
                 </td>
             </tr>
-            <tr class="hide-for-kubun-5">
+            <tr class="tr_busho">
                 <td class="criteria-cell-label">
                     <br><label>部署名</label>
                 </td>
