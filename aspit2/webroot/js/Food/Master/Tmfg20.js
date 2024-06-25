@@ -507,14 +507,14 @@ function asChangePriceSettingTani() {
     const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
     const $tenpoSelectArea = $("#tenpoSelectArea");
     switch ($(searchForm.priceSettingTani).filter(":checked").val()) {
-        case "0":
         case "1":
+        case "2":
             //FC or FC+仕入先
             $tenpoSelectArea.hide();
             $fcOwnerSelectArea.show();
             break;
-        case "2":
         case "3":
+        case "4":
             //店舗 or 店舗+仕入先
             $fcOwnerSelectArea.hide();
             $tenpoSelectArea.show();
