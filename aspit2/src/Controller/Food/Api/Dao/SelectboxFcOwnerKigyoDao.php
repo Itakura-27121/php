@@ -19,13 +19,13 @@ use App\Common\Item\PagingItem;
 /**
  * 「FCオーナー企業」セレクトボックス・検索レイヤ用のDAOクラス。
  *
- * このクラスの修正時は以下ファイルも更新すること！！
- * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\fcOwnerKigyo.md
+ * ※2024/06/25記載：今後新規でこれを使わない事。「企業」セレクトボックスにオプション指定するのが妥当な実装方法
  *
  * 企業本部のみサポート。
  *
- * @category DataAccessObject
- * @version  Rev 18.9.20   No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @deprecated 「企業」セレクトはSelectboxKigyoDaoを使う事
+ * @category   DataAccessObject
+ * @version    Rev 18.9.20   No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  */
 class SelectboxFcOwnerKigyoDao extends BaseSelectboxDao
 {
@@ -177,16 +177,16 @@ SELECT
 ,[M_企業].[企業名称]
  FROM [M_企業] WITH(NOLOCK)
  INNER JOIN (
-   SELECT 
+   SELECT
    [M_店舗].[FCｵｰﾅｰ企業CD]
    ,抽出店舗.ソート用企業
    ,MIN([M_店舗].[店舗CD]) 表示順
    FROM [M_店舗] WITH(NOLOCK)
-   INNER JOIN 
+   INNER JOIN
    (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
    ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
    AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
-   GROUP BY 
+   GROUP BY
    [M_店舗].[FCｵｰﾅｰ企業CD]
    ,抽出店舗.ソート用企業
  ) AS 抽出企業
