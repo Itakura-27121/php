@@ -882,7 +882,7 @@ function asChangeDownloadPattern() {
             break;
     }
 
-    // 部署名の活性・非活性切替
+    // 部署名の表示・非表示、活性・非活性切替
     switch (xKintaiPattern) {
         case 10:// 勤怠パターン：勤怠_応援店舗別集計
             $trBusho.removeClass("display-none");
