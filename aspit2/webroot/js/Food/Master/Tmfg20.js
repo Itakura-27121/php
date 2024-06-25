@@ -208,9 +208,6 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_getDatabaseTime").click(function () {
         asOnClick_getDatabaseTime();
     });
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
     $("#dummy_loadLayerInsert").click(function () {
         asOnClick_loadLayerInsert();
     });

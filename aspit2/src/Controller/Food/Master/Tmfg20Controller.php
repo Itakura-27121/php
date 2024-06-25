@@ -69,6 +69,10 @@ class Tmfg20Controller extends BaseAspitMasterController
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
     const SEARCH_RESULT_LIMIT = 1000;
+    /** 設定区分。 */
+    Const SETTEI_KBN_UPRITSU  = 'UP率(%)';
+Const SETTEI_KBN_UPGAKU  = 'UP額';
+Const SETTEI_KBN_KINGAKU  = '金額';
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
     const FIRST_LOAD_COUNT = 50;
     //TODO: 不要な場合は削除してください
@@ -286,6 +290,20 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             }else{
                 $resultCode = CODE_SUCCESSFUL;
+                //ここから
+                $pagingData->data = array_map(function ($data) {
+                    if ($data['現_UP率'] <> '0' && $data['現_UP額'] === '0') {
+                        $data['現_設定区分'] = self::SETTEI_KBN_UPRITSU;
+                    } elseif ($data['現_UP率'] === '1.0000' && $data['現_UP額'] <> '0') {
+                        $data['現_設定区分'] = self::SETTEI_KBN_UPGAKU;
+                    } elseif (($data['現_UP率'] === '0') || ($data['現_UP率'] === '0' && $data['現_UP額'] === '0')) {
+                        $data['現_設定区分'] = self::SETTEI_KBN_KINGAKU;
+                    } else{
+                        $data['現_設定区分'] = '';
+                    }
+                    return $data;
+                }, $pagingData->data);
+                //ここまでが加工部分
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadMeisai：マスタ操作処理エラー', $e);

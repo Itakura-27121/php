@@ -119,13 +119,24 @@ use App\View\AspitFoodView;
                     </td>
                     <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
                         <?php /* マスタ情報　*/ ?>
-                        <td class="masterTanka">1234567890</td>
-                        <td class="tankaStartDate_new">9999/99/99</td>
-                        <td class="masterTanka_new">1234567890</td>
+                        <?php if ($row['単位NO'] === '5'): ?>
+                            <td class="masterTanka"><?= number_format_trim_zero($row['マスタ単価'], 3); ?></td>
+                            <?php if ($row['新単価開始日'] === '9999/99/99'): ?>
+                                <td class="tankaStartDate_new"></td>
+                                <td class="masterTanka_new"></td>
+                            <?php else: ?>
+                                <td class="tankaStartDate_new"><?= h($row['新単価開始日']) ?></td>
+                                <td class="masterTanka_new"><?= number_format_trim_zero($row['新マスタ単価'], 3); ?></td>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <td class="masterTanka"></td>
+                            <td class="tankaStartDate_new"></td>
+                            <td class="masterTanka_new"></td>
+                        <?php endif; ?>
                     <?php endif; ?>
                     <?php /* 現情報　*/ ?>
-                    <td class="settingKubun">UP率(%)</td>
-                    <td class="priceSetting"><?= h($row['現_UP率']) ?>％UP</td>
+                    <td class="settingKubun"><?= h($row['現_設定区分']) ?></td>
+                    <td class="priceSetting"><?= $row['現_設定区分'] === "UP率(%)" ? h($row['現_UP率'])."%" : h($row['現_UP額']) ?></td>
                     <td class="appliedTanka"><?= number_format_trim_zero($row['現_適用後単価'], 3); ?></td>
                     <?php /* 新情報　*/ ?>
                     <td class="applyStartDate_new"><?= h($row['新_開始日']) ?></td>
