@@ -224,8 +224,11 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     width: 170px;
 }
 
+#detailTable_loadLayerUlHistory td.td-processed-count {
+    width: 90px;
+}
+
 #detailTable_loadLayerUlHistory td.td-target-count,
-#detailTable_loadLayerUlHistory td.td-processed-count,
 #detailTable_loadLayerUlHistory td.td-error-count,
 #detailTable_loadLayerUlHistory td.td-target-detail {
     width: 75px;
