@@ -1549,8 +1549,6 @@ function afValidate_uploadForm($iFrameContents) {
 /**
  * waitUploadの処理。
  *
- * ※このサンプルはloadUploadまたは、loadUploadLayerが定義されていない場合、呼び出されません。
- *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
@@ -1585,7 +1583,16 @@ function as_waitUpload(jsonOfWaiting) {
                 } else {
                     //履歴レイヤを再表示
                     const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                    switch (dataType) {
+                        case 2:
+                            //有給情報履歴レイヤを表示する
+                            as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                            break;
+                        default:
+                            //DL/UL履歴レイヤを表示する
+                            as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "upload", true, true);
+                            break;
+                    }
                 }
             }
         }
