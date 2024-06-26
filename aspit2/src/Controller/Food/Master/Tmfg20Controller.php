@@ -461,9 +461,21 @@ class Tmfg20Controller extends BaseAspitMasterController
                 'fcOwnerCode'     => '0',
                 'tenpoCode'       => '0',
                 'daibunruiCode'   => '0',
-                'shokuzaiCod'     => '0',
+                'shokuzaiCod'     => '',
             ];
+            //デフォルト値設定
+            $requestData['shiiresakiCode'] = empty($requestData['shiiresakiCode']) ? '0' : $requestData['shiiresakiCode'];
+            $requestData['fcOwnerCode'] = empty($requestData['fcCode']) ? '0' : $requestData['fcCode'];
+            $requestData['tenpoCode'] = empty($requestData['tenpoCode']) ? '0' : $requestData['tenpoCode'];
+            $requestData['daibunruiCode'] = empty($requestData['daibunruiCode']) ? '0' : $requestData['daibunruiCode'];
             $settingList = $dao->selectPriceSettingData($requestData);
+            $settingList += [
+                '現_UP率'   => null,
+                '現_UP額'   => null,
+                '新_開始日' => null,
+                '新_UP率'   => null,
+                '新_UP額'   => null,
+            ];
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {

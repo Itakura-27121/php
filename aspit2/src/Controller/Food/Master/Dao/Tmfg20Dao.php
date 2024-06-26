@@ -2146,11 +2146,11 @@ PARTS;
         //SQL構築
         $sql = <<<SQL
 SELECT
-    現設定.UP率
-    , 現設定.UP額
-    , 新設定.開始日
-    , 新設定.UP率
-    , 新設定.UP額
+    現設定.UP率 AS 現_UP率
+    , 現設定.UP額 AS 現_UP額
+    , 新設定.開始日 AS 新_開始日
+    , 新設定.UP率 AS 新_UP率
+    , 新設定.UP額 AS 新_UP額
 FROM
     (
         SELECT
@@ -2196,19 +2196,19 @@ SQL;
         $stmt->bindIntValue('fcOwnerCode00', $requestData['fcOwnerCode']);
         $stmt->bindIntValue('tenpoCode00', $requestData['tenpoCode']);
         $stmt->bindIntValue('daibunruiCode00', $requestData['daibunruiCode']);
-        $stmt->bindIntValue('shokuzaiCode00', $requestData['shokuzaiCod']);
+        $stmt->bindStrValue('shokuzaiCode00', $requestData['shokuzaiCode']);
         $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shiiresakiCode01', $requestData['shiiresakiCode']);
         $stmt->bindIntValue('fcOwnerCode01', $requestData['fcOwnerCode']);
         $stmt->bindIntValue('tenpoCode01', $requestData['tenpoCode']);
         $stmt->bindIntValue('daibunruiCode01', $requestData['daibunruiCode']);
-        $stmt->bindIntValue('shokuzaiCode01', $requestData['shokuzaiCod']);
+        $stmt->bindStrValue('shokuzaiCode01', $requestData['shokuzaiCode']);
 
         try {
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+            return [];
         }
     }
     //endregion

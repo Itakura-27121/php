@@ -219,7 +219,12 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_getDatabaseTime();
     });
     $(document).on("click", ".link-text", function () {
-        asOnClick_loadLayerInsert();
+        let fcCode = $(this).data("fcCode");
+        let tenpoCode = $(this).data("tenpoCode");
+        let shiiresakiCode = $(this).data("shiiresakiCode");
+        let daibunruiCode = $(this).data("daibunruiCode");
+        let shokuzaiCode = $(this).data("shokuzaiCode");
+        asOnClick_loadLayerInsert(fcCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecordCopy();
@@ -1064,22 +1069,28 @@ function as_updateRecords(vData) {
 
 /**
  * loadLayerInsertボタン押下時処理。
+ *
+ * @param vFcCode FCｵｰﾅｰ企業CD
+ * @param vTenpoCode 店舗CD
+ * @param vShiiresakiCode 仕入先CD
+ * @param vDaibunruiCode 大分類CD
+ * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_loadLayerInsert() {
+function asOnClick_loadLayerInsert(vFcCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcCode", "value": vFcCode},
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "daibunruiCode", "value": vDaibunruiCode},
+        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+    );
     //レイヤ表示
-    as_loadLayerInsert(aspit.getFormData(null, null, null));
+    as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

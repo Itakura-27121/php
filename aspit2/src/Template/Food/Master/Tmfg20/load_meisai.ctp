@@ -84,27 +84,45 @@ use App\View\AspitFoodView;
                         <?php switch ($row['単位NO']) {
                             case '1': /* FCｵｰﾅｰ */
                                 ?>
-                                <span class="code-link link-text"><?= h($row['FCｵｰﾅｰ企業CD']) ?></span>
+                                <span class="code-link link-text"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                ><?= h($row['FCｵｰﾅｰ企業CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['FCｵｰﾅｰ企業CD']]); ?>
                                 <?php break;
                             case '2': /* 店舗 */
                                 ?>
-                                <span class="code-link link-text"><?= h($row['店舗CD']) ?></span>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                ><?= h($row['店舗CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['店舗CD']]); ?>
                                 <?php break;
                             case '3': /* 仕入先 */
                                 ?>
-                                <span class="code-link link-text"><?= h($row['仕入先CD']) ?></span>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
+                                ><?= h($row['仕入先CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['仕入先CD']]); ?>
                                 <?php break;
                             case '4': /* 大分類 */
                                 ?>
-                                <span class="code-link link-text"><?= h($row['大分類CD']) ?></span>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
+                                      data-daibunrui-code= "<?= h($row['大分類CD']) ?>"
+                                ><?= h($row['大分類CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['大分類CD']]); ?>
                                 <?php break;
                             case '5': /* 食材 */
                                 ?>
-                                <span class="code-link link-text"><?= h($row['企業食材CD']) ?></span>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
+                                      data-shokuzai-code= "<?= h($row['企業食材CD']) ?>"
+                                ><?= h($row['企業食材CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['企業食材CD']]); ?>
                                 <?php break;
                         }
