@@ -743,7 +743,7 @@ class Tmf610Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData() +
             [
-                'createDateTime'       => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
+                'createDateTime'       => date_create_immutable()->format(DateTimeUtility::DATE_TIME),
                 'limit'                => self::PAGE_LIMIT_DEFAULT,
                 'displayOrder'         => 0,
                 'kigyo'                => $this->getWorkComCode(),
@@ -774,11 +774,13 @@ class Tmf610Controller extends BaseAspitMasterController
         $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
         $resultCode = 0;
+        $shoriId = 0;
+        $batchId = '';
 
         try {
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList, $resultCode) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList, &$resultCode) {
 
                 //SQL用に文字列を配列にする
                 if (!is_array($requestData['busho'])) {
@@ -811,7 +813,7 @@ class Tmf610Controller extends BaseAspitMasterController
                     } else {
                         //FC企業とザー企業の人件費累計開始日が異なる場合
                         $resultCode = CODE_DOWNLOAD_FAILED;
-                        return;
+                        return 0;
                     }
                 }
                 return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList, $nendoAndGetsudoMonthList);
@@ -836,7 +838,7 @@ class Tmf610Controller extends BaseAspitMasterController
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $this->logger->error('Tmf610Controller->insertDownload：データ登録失敗：' . strval($e));
+            $this->logger->error('Tmf610Controller->insertDownload：データ登録失敗：' . $e);
         }
 
         //返却形式をJSON指定
@@ -891,7 +893,7 @@ class Tmf610Controller extends BaseAspitMasterController
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (AspitDatabaseException|AspitUnexpectedException|AspitNoRecordException $e) {
-            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
@@ -957,6 +959,9 @@ class Tmf610Controller extends BaseAspitMasterController
 
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
+        $downloadLogList = [];
+        $downloadCriteriaList = [];
+        $uploadLogList = [];
         try {
 
             //・変数初期化処理
@@ -1019,21 +1024,15 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->operation('アップロードレイヤHTML読み込み処理');
         //・変数初期化処理
         $dao = new Tmf610Dao($this);
-        //[M_勤怠基本]データ取得
-        $this->logger->debug('Tmf610Controller->index：[M_勤怠基本]データ取得');
-        $kintaiBase = $dao->selectExistKintaiMaster($this->getWorkComCode());
-        if (!$kintaiBase) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
-            return;
-        }
 
         try {
+            //[M_勤怠基本]データ取得
+            $this->logger->debug('Tmf610Controller->loadLayerUpload：[M_勤怠基本]データ取得');
+            $dao->selectExistKintaiMaster($this->getWorkComCode());
             //制御用の項目（有休管理設定ﾌﾗｸﾞ）取得
             $this->logger->debug('Tmf610Controller->uploadForm：制御用の項目（有休管理設定ﾌﾗｸﾞ）取得');
             $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
             $subTitle = $dao->selectSubTitle($this->subTitle, $paidHolidayFlg);
-            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf610Controller->uploadForm：アップロードフォームHTML読み込み処理エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -1042,7 +1041,7 @@ class Tmf610Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultMessage', 'paidHolidayFlg', 'subTitle'));
+        $this->set(compact('paidHolidayFlg', 'subTitle'));
     }
 
     /**

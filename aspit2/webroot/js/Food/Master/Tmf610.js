@@ -1583,7 +1583,7 @@ function as_waitUpload(jsonOfWaiting) {
                 } else {
                     //履歴レイヤを再表示
                     const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
-                    switch (dataType) {
+                    switch (jsonOfWaiting.dataType) {
                         case 2:
                             //有給情報履歴レイヤを表示する
                             as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
