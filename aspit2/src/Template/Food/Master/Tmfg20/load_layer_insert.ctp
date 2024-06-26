@@ -13,16 +13,20 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerInsert">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerInsert）</div>
+        <div class="title-main">店舗価格登録</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
                 閉じる
             </div>
+        </div>
+    </div>
+    <div class="criteria-none-tab-area">
+        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+            <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
@@ -36,48 +40,153 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
+                <?php /*TODO 登録無しの場合 ▼▼▼*/ ?>
+                <tr>
+                    <td class="criteria-cell-label">更新モード</td>
+                    <td>
+                        新価格登録
+                    </td>
+                </tr>
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                    <td class="criteria-cell-label">店舗orFCｵｰﾅｰ</td>
+                    <td colspan="2">
+                        てんぽめい
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerInsert', 'class' => 'width-full']); ?>
+                    <td class="criteria-cell-label">仕入先</td>
+                    <td colspan="2">
+                        しいれさきめい
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                    <td class="criteria-cell-label">大分類or食材</td>
+                    <td colspan="2">
+                        しょくざいめいしょう
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerInsert', 'class' => 'numeric-8', 'val' => '0']); ?>
+                    <td class="criteria-cell-label"></td>
+                    <td colspan="2" class="criteria-cell-label">現設定</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">設定区分</td>
+                    <td colspan="2" >
+                        <?= $this->AspitFood->select('settingKubun_now', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">倍率</td>
+                    <td class="criteria-cell-label">価格設定</td>
+                    <td colspan="2" >
+                        <?= $this->AspitFood->text('priceSetting_now', 10, ['id' => 'priceSetting_now', 'class' => 'numeric-10', 'val' => '']); ?>
+                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    </td>
+                </tr>
+                <?php /*TODO 登録有りの場合 ▼▼▼*/ ?>
+                <tr>
+                    <td class="criteria-cell-label">更新モード</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerInsert', 'class' => 'numeric-8', 'val' => '1.000']); ?>
+                        <?= $this->AspitFood->radio('updateMode', [0 => '新価格登録', 1 => 'データ修正'], ['val' => 0]); ?>
+                    </td>
+                </tr>
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">店舗orFCｵｰﾅｰ</td>
+                    <td colspan="2">
+                        てんぽめい
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
+                    <td class="criteria-cell-label">仕入先</td>
+                    <td colspan="2">
+                        しいれさきめい
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">仕入先or大分類or食材</td>
+                    <td colspan="2">
+                        しょくざいめいしょう
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="2" class="criteria-cell-label"></td>
+                    <td colspan="2" class="criteria-cell-label">現設定</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">旧</td>
+                    <td class="criteria-cell-label">新</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">予約日</td>
+                    <td></td>
                     <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026,
+                            '2024/06/25', ['unlimitedYear' => true]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">設定区分</td>
+                    <td>
+                        <?= $this->AspitFood->select('settingKubun_now_old', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('settingKubun_now_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">価格設定</td>
+                    <td>
+                        <?= $this->AspitFood->text('priceSetting_now_old', 10, ['id' => 'priceSetting_now_old', 'class' => 'numeric-10', 'val' => '']); ?>
+                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('priceSetting_now_new', 10, ['id' => 'priceSetting_now_new', 'class' => 'numeric-10', 'val' => '']); ?>
+                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="2" class="criteria-cell-label"></td>
+                    <td colspan="2" class="criteria-cell-label">新設定</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">旧</td>
+                    <td class="criteria-cell-label">新</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">予約日</td>
+                    <td></td>
+                    <td>
+                        <?= $this->AspitFood->nengappi('reserveDate_new', 2023, 2026,
+                            '2024/01/01', ['unlimitedYear' => true]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">設定区分</td>
+                    <td>
+                        <?= $this->AspitFood->select('settingKubun_new_old', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('settingKubun_new_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">価格設定</td>
+                    <td>
+                        <?= $this->AspitFood->text('priceSetting_new_old', 10, ['id' => 'priceSetting_new_old', 'class' => 'numeric-10', 'val' => '']); ?>
+                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('priceSetting_new_new', 10, ['id' => 'priceSetting_new_new', 'class' => 'numeric-10', 'val' => '']); ?>
+                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
+                <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert">
+                    削除
+                </div>
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert">
                     登録
                 </div>
