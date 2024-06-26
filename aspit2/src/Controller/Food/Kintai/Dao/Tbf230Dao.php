@@ -594,9 +594,15 @@ SQL;
  SELECT TOP 5
   [店舗CD] AS tenpoCode
  ,[店舗名称] AS tenpoName
- ,[ｶｳﾝﾄ1名称] AS nameOfCount_1
- ,[ｶｳﾝﾄ2名称] AS nameOfCount_2
- ,[ｶｳﾝﾄ3名称] AS nameOfCount_3
+ ,CASE WHEN [ｶｳﾝﾄ1名称] = '' OR [ｶｳﾝﾄ1名称] IS NULL
+       THEN 'ｶｳﾝﾄ1' 
+       ELSE [ｶｳﾝﾄ1名称] END AS nameOfCount_1
+ ,CASE WHEN [ｶｳﾝﾄ2名称] = '' OR [ｶｳﾝﾄ2名称] IS NULL
+       THEN 'ｶｳﾝﾄ2' 
+       ELSE [ｶｳﾝﾄ2名称] END AS nameOfCount_2
+ ,CASE WHEN [ｶｳﾝﾄ3名称] = '' OR [ｶｳﾝﾄ3名称] IS NULL
+       THEN 'ｶｳﾝﾄ3' 
+       ELSE [ｶｳﾝﾄ3名称] END AS nameOfCount_3
  ,SUM([ｶｳﾝﾄ1]) AS count_1
  ,SUM([ｶｳﾝﾄ2]) AS count_2
  ,SUM([ｶｳﾝﾄ3]) AS count_3
