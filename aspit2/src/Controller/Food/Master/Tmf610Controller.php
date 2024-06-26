@@ -877,6 +877,7 @@ class Tmf610Controller extends BaseAspitMasterController
                 case 'uploadErrorYukyu': //有休履歴のエラー情報
                     $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
                     $fileName = pathinfo($downloadInfo['エラーファイルパス'], PATHINFO_BASENAME);
+                    $filePath = $downloadInfo['エラーファイルパス'];
                     break;
                 case 'download': //DL/UL履歴のDLファイル名
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
