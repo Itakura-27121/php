@@ -25,6 +25,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category DataAccessObject
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
+ * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf596Dao extends BaseAspitFoodDao
 {
@@ -198,7 +199,7 @@ SELECT
   , [ｼﾌﾄ使用区分]
  FROM M_勤怠基本 WITH(NOLOCK)
  WHERE M_勤怠基本.企業CD = :kigyoCode
- 
+
 SQL;
 
         //プリペアドステートメント
@@ -254,8 +255,8 @@ SELECT
 ,ISNULL([M_業態].[業態名称], '') AS 業態名称
 ,ISNULL([M_地区].[地区名称], '') AS 地区名称
 ,ISNULL(対象設定.設定フラグ, 0) AS 設定フラグ
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -365,9 +366,9 @@ SELECT
   M_店舗.企業CD
   , M_店舗.店舗CD
   , M_店舗.店舗名称
-  , M_店舗.地区CD 
+  , M_店舗.地区CD
   , ISNULL(M_地区.地区名称, '') AS 地区名称
-  , M_店舗.業態CD 
+  , M_店舗.業態CD
   , ISNULL(M_業態.業態名称 , '') AS 業態名称
 FROM M_店舗 WITH(NOLOCK)
 LEFT JOIN M_業態 WITH(NOLOCK)
@@ -433,8 +434,8 @@ SELECT
 ,CASE WHEN ISNULL(M_店舗別応援先店舗.単価UP設定, 0) = 0 THEN '0' ELSE CONVERT(VARCHAR,CONVERT(INT,M_店舗別応援先店舗.単価UP設定 * 100)) END AS 単価UP乗算係数
 ,CASE WHEN ISNULL(M_店舗別応援先店舗.単価UP設定, 0) = 0 THEN '0' ELSE CONVERT(VARCHAR,CONVERT(INT,M_店舗別応援先店舗.単価UP設定)) END AS 単価UP加算係数
 ,ISNULL(M_店舗別応援先店舗.単価UP設定区分, 1) AS 単価UP設定区分
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -589,8 +590,8 @@ SQL;
                                     string $tankaUpSettingKubun): int
     {
         $sql = <<<SQL
-INSERT 
-INTO [M_店舗別応援先店舗] ( 
+INSERT
+INTO [M_店舗別応援先店舗] (
   企業CD
   , [店舗CD]
   , [応援先店舗CD]
@@ -598,8 +599,8 @@ INTO [M_店舗別応援先店舗] (
   , [単価UP設定区分]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , :ownTenpoCode
   , :ouenTenpoCode
@@ -607,7 +608,7 @@ VALUES (
   , :tankaUpSettingKubun
   , :userId
   , :updateDatetime
-) 
+)
 
 
 SQL;
@@ -676,7 +677,7 @@ SELECT
   [M_店舗].企業CD
   , [M_店舗].[店舗CD]
 FROM [M_店舗] WITH (NOLOCK)
- INNER JOIN  
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -751,16 +752,16 @@ SQL;
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ]
 )
 SELECT
@@ -783,23 +784,23 @@ WHERE [TMP_社員].[企業CD] = :kigyoCode
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
  AND [B_勤怠実績再計算対象].[時間まるめ再計算ﾌﾗｸﾞ] >= :timeRoundReCalculateFlag2 --[時間まるめ再計算ﾌﾗｸﾞ]が1の場合、0のレコードは必要なし
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 
 SQL;
@@ -898,21 +899,21 @@ INSERT INTO [B_勤怠実績再計算対象]
        ON [B_応援実績F].[企業CD] = [B_勤怠実績F].[企業CD]
       AND [B_応援実績F].[社員CD] = [B_勤怠実績F].[社員CD]
       AND [B_応援実績F].[年月日] = [B_勤怠実績F].[年月日]
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
-         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6, 9)) --有休、欠勤（応援設定は影響しないが、類似処理の横展開）
   )
  AND
   NOT EXISTS (
     SELECT *
     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
+    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度]
+    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分]
+    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
   )
 SQL;
         $stmt = $this->prepare($sql);
@@ -969,7 +970,7 @@ INSERT INTO Z_従業員情報更新管理
 , 店舗CD
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 VALUES(
 :kigyoCode
 , :tenpoCode
