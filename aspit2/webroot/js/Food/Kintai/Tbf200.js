@@ -915,6 +915,7 @@ function asChangeDownloadPattern() {
         //勤怠ﾊﾟﾀｰﾝが勤怠、勤怠_乖離時間の場合は、DL対象を表示
         $tr_downloadTarget.removeClass("display-none");
         $hidDownloadTarget.val("1");
+        asChangeDownloadTarget();
     } else {
         $tr_downloadTarget.addClass("display-none");
         $hidDownloadTarget.val("0");
