@@ -121,8 +121,9 @@ table.detail-table tbody tr td.group-header {
 
 /*DL/UL履歴コマンドボタン*/
 #commandShowLayerDlUlHistory {
-    width: 116px;
-    min-width: 116px;
+    width: 130px;
+    min-width: 130px;
+    font-size: 11px;
 }
 
 /*region loadLayerDlUlHistory用 */

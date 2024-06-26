@@ -45,7 +45,7 @@ use App\View\AspitFoodView;
 
     <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
     <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
-    <li id="commandShowLayerDlUlHistory" class="text-button command-button">ダウンロード/<br>アップロード<br>履歴</li>
+    <li id="commandShowLayerDlUlHistory" class="text-button command-button">従業員ダウンロード/<br>アップロード<br>履歴</li>
 <?php endif; ?>
 <li id="commandApprove" class="text-button command-button command-important display-none">承認</li>
 <?php if (!$isTenpo): ?>

@@ -27,7 +27,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerDlUlHistory" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">ダウンロード／アップロード履歴</div>
+        <div class="title-main">従業員ダウンロード／アップロード履歴</div>
         <div>
             <div id="actionCloseLayer_loadLayerDlUlHistory" class="layer-closer-1 layer-close-button text-button">
                 閉じる
