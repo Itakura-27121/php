@@ -2170,6 +2170,9 @@ SQL;
     /**
      * アップロード履歴の取得
      *
+     * 定時連携取込バッチでは[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP]でログ管理している。
+     * 定時連携取込バッチの更新履歴も表示するため[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP]を追加。
+     *
      * @param int $keepDays 履歴表示用　3日
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -2191,11 +2194,11 @@ SELECT
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
 ,[ｴﾗｰﾌｧｲﾙ名]
  FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員 AS ログ WITH(NOLOCK)
- WHERE ログ.[企業CD] = :kigyoCode
- AND ログ.[店舗CD] = :tenpoCode
- AND ログ.[利用者区分] = :logonUserType
- AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- UNION
+ WHERE ログ.[企業CD] = :kigyoCode_1
+ AND ログ.[店舗CD] = :tenpoCode_1
+ AND ログ.[利用者区分] = :logonUserType_1
+ AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_1, GETDATE()), 111)
+ UNION ALL
  SELECT
  [処理ID]
 ,[実行日時]
@@ -2209,30 +2212,30 @@ SELECT
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
 ,[ｴﾗｰﾌｧｲﾙ名]
  FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP AS SFTP WITH(NOLOCK)
- WHERE SFTP.[企業CD] = :kigyoCode_SFTP
- AND SFTP.[店舗CD] = :tenpoCode_SFTP
- AND SFTP.[利用者区分] = :logonUserType_SFTP
- AND SFTP.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_SFTP, GETDATE()), 111)
+ WHERE SFTP.[企業CD] = :kigyoCode_2
+ AND SFTP.[店舗CD] = :tenpoCode_2
+ AND SFTP.[利用者区分] = :logonUserType_2
+ AND SFTP.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_2, GETDATE()), 111)
  ORDER BY [実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
         $sql = str_replace('100', strval(intval(Tmf610Controller::UPLOAD_HISTORY_LIMIT)), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[利用者区分] = :logonUserType', '', $sql);
-            $sql = str_replace('AND SFTP.[利用者区分] = :logonUserType_SFTP', '', $sql);
+            $sql = str_replace('AND ログ.[利用者区分] = :logonUserType_1', '', $sql);
+            $sql = str_replace('AND SFTP.[利用者区分] = :logonUserType_2', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('kigyoCode_SFTP', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('tenpoCode_SFTP', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('keepDays', $keepDays);
-        $stmt->bindIntValue('keepDays_SFTP', $keepDays);
+        $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+        $stmt->bindIntValue('tenpoCode_1', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('tenpoCode_2', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('keepDays_1', $keepDays);
+        $stmt->bindIntValue('keepDays_2', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
-            $stmt->bindIntValue('logonUserType_SFTP', $aspitSession->logonUserType());
+            $stmt->bindIntValue('logonUserType_1', $aspitSession->logonUserType());
+            $stmt->bindIntValue('logonUserType_2', $aspitSession->logonUserType());
         }
         //複数項目取得
         return $stmt->selectArrayData();

@@ -31,7 +31,6 @@ use App\Controller\Food\Master\Dao\Tmf610Dao;
 use Cake\Core\Configure;
 use Cake\Event\Event;
 use Cake\Http\Response;
-use Cake\Network\Exception\NotFoundException;
 
 
 /**
@@ -860,7 +859,6 @@ class Tmf610Controller extends BaseAspitMasterController
         $downloadFileFormData = $this->request->getData();
         $dao = new Tmf610Dao($this);
         $filePath = '';
-        $fileName = '';
 
         try {
             $this->logger->debug('Tmf610Controller->downloadFile：ログテーブルよりファイル名・ファイルパスを取得');
@@ -876,8 +874,7 @@ class Tmf610Controller extends BaseAspitMasterController
                     break;
                 case 'uploadErrorYukyu': //有休履歴のエラー情報
                     $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
-                    $fileName = pathinfo($filePath, PATHINFO_BASENAME);
-                    $filePath = $downloadInfo['エラーファイルパス'];
+                    $fileName = pathinfo($downloadInfo['エラーファイルパス'], PATHINFO_BASENAME);
                     break;
                 case 'download': //DL/UL履歴のDLファイル名
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
@@ -893,12 +890,7 @@ class Tmf610Controller extends BaseAspitMasterController
             }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (NotFoundException $e) {
+        } catch (AspitDatabaseException|AspitUnexpectedException|AspitNoRecordException $e) {
             $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：' . strval($e));
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
