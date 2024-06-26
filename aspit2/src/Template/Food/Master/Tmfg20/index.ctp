@@ -223,8 +223,6 @@ use App\View\AspitFoodView;
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
     <input type="button" id="dummy_getDatabaseTime" value="getDatabaseTime">
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerInsert" value="loadLayerInsert">
     <input type="button" id="dummy_loadLayerInsertCopy" value="loadLayerInsertCopy">
     <input type="button" id="dummy_loadInsertCopyMeisai" value="loadInsertCopyMeisai">
     <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">

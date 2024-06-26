@@ -22,6 +22,8 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerInsert: false */
+/*global MAX_YEAR_HANDLING_DATE: false */
+/*global MIN_YEAR_HANDLING_DATE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -53,6 +55,8 @@
  */
 
 //DateObj
+let targetDate_now;
+let targetDate_new;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
@@ -194,6 +198,12 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            case "img_reserveDate_now_calender":
+                targetDate_now.openCalendar();
+                break;
+            case "img_reserveDate_new_calender":
+                targetDate_new.openCalendar();
+                break;
 
         }
         window.setTimeout(() => {
@@ -208,7 +218,7 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_getDatabaseTime").click(function () {
         asOnClick_getDatabaseTime();
     });
-    $("#dummy_loadLayerInsert").click(function () {
+    $(document).on("click", ".link-text", function () {
         asOnClick_loadLayerInsert();
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
@@ -253,6 +263,14 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
+    // TODO カレンダーの選択範囲について現行を確認
+    aspit.setStandardMinYear(2023);
+    aspit.setStandardMaxYear(2026);
+    targetDate_now = aspit.getDateObj("reserveDate_now", "年月日");
+    targetDate_new = aspit.getDateObj("reserveDate_new", "年月日");
+    // TODO 参考元の処理を一旦置いている
+    // targetDate.minYear = MIN_YEAR_HANDLING_DATE;
+    // targetDate.maxYear = MAX_YEAR_HANDLING_DATE;
     /*
     TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
     TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
