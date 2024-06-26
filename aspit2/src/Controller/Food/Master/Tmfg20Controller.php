@@ -457,8 +457,13 @@ class Tmfg20Controller extends BaseAspitMasterController
                 //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
                 'layerKbn'        => '2',
                 'targetTableItem' => '2',
+                'shiiresakiCode'  => '0',
+                'fcOwnerCode'     => '0',
+                'tenpoCode'       => '0',
+                'daibunruiCode'   => '0',
+                'shokuzaiCod'     => '0',
             ];
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectPriceSettingData($requestData);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {

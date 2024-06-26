@@ -2133,6 +2133,86 @@ PARTS;
 
     //endregion
 
+    //region 登録レイヤ画面表示で利用するメソッド
+    /**
+     * M_店舗仕入単価設定の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 店舗リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPriceSettingData(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    現設定.UP率
+    , 現設定.UP額
+    , 新設定.開始日
+    , 新設定.UP率
+    , 新設定.UP額
+FROM
+    (
+        SELECT
+            *
+        FROM
+            M_店舗仕入単価設定
+        WHERE
+            企業CD = :kigyoCode00
+            AND 仕入先CD = :shiiresakiCode00
+            AND FCｵｰﾅｰ企業CD = :fcOwnerCode00
+            AND 店舗CD = :tenpoCode00
+            AND 大分類CD = :daibunruiCode00
+            AND 企業食材CD = :shokuzaiCode00
+            AND 開始日 = '0000/00/00'
+    ) AS 現設定
+    LEFT JOIN (
+        SELECT
+            *
+        FROM
+            M_店舗仕入単価設定
+        WHERE
+            企業CD = :kigyoCode01
+            AND 仕入先CD = :shiiresakiCode01
+            AND FCｵｰﾅｰ企業CD = :fcOwnerCode01
+            AND 店舗CD = :tenpoCode01
+            AND 大分類CD = :daibunruiCode01
+            AND 企業食材CD = :shokuzaiCode01
+            AND 開始日 <> '0000/00/00'
+    ) AS 新設定
+        ON 現設定.企業CD = 新設定.企業CD
+        AND 現設定.仕入先CD = 新設定.仕入先CD
+        AND 現設定.FCｵｰﾅｰ企業CD = 新設定.FCｵｰﾅｰ企業CD
+        AND 現設定.店舗CD = 新設定.店舗CD
+        AND 現設定.大分類CD = 新設定.大分類CD
+        AND 現設定.企業食材CD = 新設定.企業食材CD
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode00', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode00', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode00', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode00', $requestData['daibunruiCode']);
+        $stmt->bindIntValue('shokuzaiCode00', $requestData['shokuzaiCod']);
+        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode01', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode01', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode01', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode01', $requestData['daibunruiCode']);
+        $stmt->bindIntValue('shokuzaiCode01', $requestData['shokuzaiCod']);
+
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
     /**
      * 検索条件指定による[W_抽出条件]登録処理。
