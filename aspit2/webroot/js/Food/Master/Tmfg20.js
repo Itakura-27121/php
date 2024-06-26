@@ -341,11 +341,27 @@ function afOnloadOnce() { // jshint ignore:line
         false,
         [{value: "0", text: "選択無し"}]
     );
+    //複写登録画面のFCｵｰﾅｰ名セレクト用
+    const fcOwnerCopyCriteriaFactory = function () {
+        return {};
+        //TODO:条件不十分
+    };
+    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
+    dfd_fcOwner = aspit.createSelectboxDeferred(
+        "fcOwnerKigyo",
+        "#fcOwnerCopy",
+        "code",
+        "name",
+        fcOwnerCopyCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
     aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
