@@ -1540,40 +1540,6 @@ SQL;
         return $stmt->executeSql();
     }
 
-    /**
-     * [L_CSVダウンロード管理F]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] の削除処理。
-     *
-     * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_CSVダウンロード管理F].[処理ID]
-     * @return int 削除行数
-     */
-    public function deleteDownloadLogAndCriteria(string $shoriId): int
-    {
-        $rowCount = 0;
-        try {
-            //SQL構築
-            $sql = 'DELETE FROM dbo.[L_CSVダウンロード管理F] WHERE dbo.[L_CSVダウンロード管理F].[処理ID] = :shoriId';
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('shoriId', $shoriId);
-            //DELETE実行
-            $rowCount += $stmt->executeSql();
-        } catch (AspitDatabaseException $ignore) {
-        }
-        try {
-            //SQL構築
-            $sql = 'DELETE FROM dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WHERE dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID] = :shoriId';
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('shoriId', $shoriId);
-            //DELETE実行
-            $rowCount += $stmt->executeSql();
-        } catch (AspitDatabaseException $ignore) {
-        }
-        return $rowCount;
-    }
 
     /**
      * insertWorkByCriteria()用のステートメントを返却する。
@@ -1694,7 +1660,8 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;
     }
-    //region 履歴レイヤ用
+
+//region ダウンロード関連
 
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] への登録処理。
@@ -2106,6 +2073,110 @@ SQL;
     }
 
     /**
+     * [L_CSVダウンロード管理F]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] の削除処理。
+     *
+     * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_CSVダウンロード管理F].[処理ID]
+     * @return int 削除行数
+     */
+    public function deleteDownloadLogAndCriteria(string $shoriId): int
+    {
+        $rowCount = 0;
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_CSVダウンロード管理F] WHERE dbo.[L_CSVダウンロード管理F].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WHERE dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        return $rowCount;
+    }
+//endregion
+
+//region アップロード関連
+    /**
+     * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
+     *
+     * @param string $baseDate   閉店基点日
+     * @param string $tenpoKubun 店舗区分（9:全て）
+     * @return bool bool true：有休管理する false:有休管理しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsYukyuKanri(string $baseDate, string $tenpoKubun): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+ WHERE EXISTS
+       (SELECT * FROM [M_店舗] WITH(NOLOCK)
+         LEFT JOIN [M_企業修正] WITH(NOLOCK)
+           ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+          AND [M_企業修正].[ＦＣ店舗設定] = 1
+        WHERE (EXISTS
+              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0
+                WHERE 抽出店舗0.[企業CD] = [M_店舗].[企業CD]
+                  AND 抽出店舗0.[店舗CD] = [M_店舗].[店舗CD]
+              )
+           OR EXISTS
+              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1
+                WHERE 抽出店舗1.[企業CD] = [M_店舗].[企業CD]
+                  AND 抽出店舗1.[店舗CD] = [M_店舗].[店舗CD]
+              )
+              )
+          AND [M_勤怠基本].[企業CD] = IsNull([M_企業修正].[企業CD], [M_店舗].[企業CD])
+       )
+   AND [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] > 0
+SQL;
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0';
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0') . ') AS 抽出店舗0';
+        $sql = str_replace($search, $replace, $sql);
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1';
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1') . ') AS 抽出店舗1';
+        $sql = str_replace($search, $replace, $sql);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0');
+        $this->bindSelectedTenpoValue($stmt, FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1');
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
+     *
+     * @param string $default        デフォルトのサブタイトル
+     * @param bool   $paidHolidayFlg 有休管理設定ﾌﾗｸﾞ
+     * @return string [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ]
+     */
+    public function selectSubTitle(string $default, bool $paidHolidayFlg): string
+    {
+        try {
+            $dao = new MntSubtitleDao($this->info);
+            $row = $dao->selectTitle(13063, ($paidHolidayFlg) ? 1 : 0);
+            if ($row['ｻﾌﾞﾀｲﾄﾙ']) {
+                return $row['ｻﾌﾞﾀｲﾄﾙ'];
+            }
+        } catch (AspitException $ignore) {
+        }
+        return $default;
+    }
+
+    /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] の取得処理（ダウンロードファイルパスの取得）。
      *
      * @param string $shoriId 処理ID
@@ -2291,79 +2362,36 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
-//endregion
 
-//region アップロード用
     /**
-     * 制御用の項目（有休管理設定ﾌﾗｸﾞ）取得処理。
+     * [L_アップロードログF_社員有休].[バックアップファイルパス]、[L_アップロードログF_社員有休].[エラーファイルパス]のレコード取得処理。
+     * 指定のダウンロードファイルに関する情報を取得する。
      *
-     * @param string $baseDate   閉店基点日
-     * @param string $tenpoKubun 店舗区分（9:全て）
-     * @return bool bool true：有休管理する false:有休管理しない
+     * @param string $shoriId [L_アップロードログF_社員有休].[処理ID]
+     * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectIsYukyuKanri(string $baseDate, string $tenpoKubun): bool
+    public function selectDownloadFileInfo(string $shoriId): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
- WHERE EXISTS
-       (SELECT * FROM [M_店舗] WITH(NOLOCK)
-         LEFT JOIN [M_企業修正] WITH(NOLOCK)
-           ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
-          AND [M_企業修正].[ＦＣ店舗設定] = 1
-        WHERE (EXISTS
-              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0
-                WHERE 抽出店舗0.[企業CD] = [M_店舗].[企業CD]
-                  AND 抽出店舗0.[店舗CD] = [M_店舗].[店舗CD]
-              )
-           OR EXISTS
-              (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1
-                WHERE 抽出店舗1.[企業CD] = [M_店舗].[企業CD]
-                  AND 抽出店舗1.[店舗CD] = [M_店舗].[店舗CD]
-              )
-              )
-          AND [M_勤怠基本].[企業CD] = IsNull([M_企業修正].[企業CD], [M_店舗].[企業CD])
-       )
-   AND [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ] > 0
+SELECT
+バックアップファイルパス
+,エラーファイルパス
+FROM L_アップロードログF_社員有休 WITH(NOLOCK)
+WHERE 処理ID = :shoriId
 SQL;
-        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗0';
-        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0') . ') AS 抽出店舗0';
-        $sql = str_replace($search, $replace, $sql);
-        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗1';
-        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo(FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1') . ') AS 抽出店舗1';
-        $sql = str_replace($search, $replace, $sql);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, FcMode::NORMAL, $tenpoKubun, $baseDate, 'prefix0');
-        $this->bindSelectedTenpoValue($stmt, FcMode::FC_SEE, $tenpoKubun, $baseDate, 'prefix1');
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
-     *
-     * @param string $default        デフォルトのサブタイトル
-     * @param bool   $paidHolidayFlg 有休管理設定ﾌﾗｸﾞ
-     * @return string [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ]
-     */
-    public function selectSubTitle(string $default, bool $paidHolidayFlg): string
-    {
+        $stmt->bindIntValue('shoriId', $shoriId);
         try {
-            $dao = new MntSubtitleDao($this->info);
-            $row = $dao->selectTitle(13063, ($paidHolidayFlg) ? 1 : 0);
-            if ($row['ｻﾌﾞﾀｲﾄﾙ']) {
-                return $row['ｻﾌﾞﾀｲﾄﾙ'];
-            }
-        } catch (AspitException $ignore) {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
         }
-        return $default;
     }
 
-//endregion
-
-//region uploadFileメソッドでの利用
+    //region uploadFileメソッドでの利用
 
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員]レコード登録処理
@@ -2528,9 +2556,9 @@ SQL;
         $stmt->executeSql();
     }
 
-//endregion
+    //endregion
 
-//region waitUploadメソッドでの利用
+    //region waitUploadメソッドでの利用
     /**
      * [L_アップロードログF_社員有休].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -2603,33 +2631,7 @@ SQL;
         }
     }
 
-//endregion
+    //endregion
 
-    /**
-     * [L_アップロードログF_社員有休].[バックアップファイルパス]、[L_アップロードログF_社員有休].[エラーファイルパス]のレコード取得処理。
-     * 指定のダウンロードファイルに関する情報を取得する。
-     *
-     * @param string $shoriId [L_アップロードログF_社員有休].[処理ID]
-     * @return array
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDownloadFileInfo(string $shoriId): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-バックアップファイルパス
-,エラーファイルパス
-FROM L_アップロードログF_社員有休 WITH(NOLOCK)
-WHERE 処理ID = :shoriId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            return [];
-        }
-    }
+//endregion
 }
