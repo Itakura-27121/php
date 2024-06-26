@@ -1270,11 +1270,12 @@ function afValidateMeisaiForm(vKbn) {
                 }
             }
 
+            //勤務種別(出勤 or 欠勤)を取得
+            xWorkType = $workKubun.val();
+            xWorkType = xWorkType.substring(2, 3);
+
             if (xIsTodayOrPast === "1") {
                 //未来日でない場合のみ行う
-                //勤務種別(出勤 or 欠勤)を取得
-                xWorkType = $workKubun.val();
-                xWorkType = xWorkType.substring(2, 3);
                 //勤務種別が欠勤で、出勤・退勤・休憩・カウント項目に入力がある場合
                 if (xWorkType !== "0") {
                     if ($workStartTime.val() !== "" || $workEndTime.val() !== "" ||
