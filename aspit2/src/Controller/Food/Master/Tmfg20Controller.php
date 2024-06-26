@@ -444,6 +444,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $requestData = $this->request->getData();
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -452,6 +453,11 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
+            $requestData += [
+                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
+                'layerKbn' => '2',
+                'targetTableItem' => '2',
+            ];
             $settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
@@ -462,7 +468,7 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList'));
     }
 
     /**
