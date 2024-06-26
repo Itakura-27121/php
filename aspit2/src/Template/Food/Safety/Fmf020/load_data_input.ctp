@@ -72,7 +72,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                 'value' => $fdbData->getDataAsSelect($column),
             ]);
         case '2': //・テキストエリア
-            return $this->AspitFood->textarea($inputName, 3, [
+            return $this->AspitFood->textarea($inputName, 2, [
                 'value' => $fdbData->getData($key),
             ]);
         case '0':

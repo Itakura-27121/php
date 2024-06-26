@@ -170,12 +170,12 @@
 }
 
 .input-fdb-column textarea {
-    min-width: 100%;
+    width: 280px;
 }
 
-.input-fdb-column div:has(textarea) {
-    width: 100%;
-}
+/*.input-fdb-column div:has(textarea) {*/
+/*    width: 100%;*/
+/*}*/
 
 .input-fdb-column > span {
     white-space: nowrap;
@@ -187,7 +187,7 @@
     padding: 3px;
     border-radius: 3px;
     font-size: 10pt;
-    min-width: 56px;
+    white-space: nowrap;
 }
 
 /* カテゴリヘッダ上のボタン */
