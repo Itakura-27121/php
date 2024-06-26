@@ -2884,6 +2884,7 @@ function asGetShiftData(vData, vKbn) {
             if (json.resultMessage !== "") {
                 asShowMainMessage(json.resultMessage);
             } else {
+                let xIsReplaced = false;
                 for (var xIdx = 0; xIdx < $("#hidMeisaiCount").val(); xIdx++) {
                     var $workKubun = $("#workKubun_" + xIdx);
                     var $workStartTime = $("#workStartTime_" + xIdx);
@@ -2908,6 +2909,18 @@ function asGetShiftData(vData, vKbn) {
                                     //勤怠シフトデータが存在すれば反映
                                     if (json.shiftKintai[xIdx2]["勤怠ｼﾌﾄﾃﾞｰﾀ有"] === "1") {
                                         $workKubun.val(("00" + json.shiftKintai[xIdx2]["勤務区分"]).slice(-2) + json.shiftKintai[xIdx2]["種別"] + ("00" + json.shiftKintai[xIdx2]["分類"]).slice(-2));
+                                        if ($workKubun.val() == null) {
+                                            //シフトの勤務区分が明細に存在しない場合、以下を代わりにセット
+                                            if (json.shiftKintai[xIdx2]["種別"] === "0") {
+                                                //シフトの種別 = 出勤の場合、通常
+                                                $workKubun.val("00001");
+                                            } else {
+                                                //シフトの種別 = 出勤以外（休み）の場合、公休
+                                                $workKubun.val("02111");
+                                            }
+                                            //メッセージ表示用
+                                            xIsReplaced = true;
+                                        }
                                         $workStartTime.val(json.shiftKintai[xIdx2]["出勤時間"]);
                                         $workEndTime.val(json.shiftKintai[xIdx2]["退勤時間"]);
                                         $rest1StartTime.val(json.shiftKintai[xIdx2]["休憩1開始時間"]);
@@ -2941,6 +2954,9 @@ function asGetShiftData(vData, vKbn) {
                 }
                 asOnClickRecalculation(false, true);
                 isModified_meisaiForm = true;
+                if (xIsReplaced) {
+                    asShowMainMessage("シフト反映されたデータに使用できない勤務区分が含まれています。\n反映されたデータを確認してください。");
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
