@@ -860,7 +860,6 @@ class Tmf610Controller extends BaseAspitMasterController
         //・変数初期化処理
         $downloadFileFormData = $this->request->getData();
         $dao = new Tmf610Dao($this);
-        $filePath = '';
 
         try {
             $this->logger->debug('Tmf610Controller->downloadFile：ログテーブルよりファイル名・ファイルパスを取得');
