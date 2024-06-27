@@ -11,18 +11,18 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
- * @var string        $mainTitle
- * @var string        $subTitle
- * @var string        $module
- * @var bool          $isPopup
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
- * @var bool          $isAspit
- * @var bool          $isTenpo
+ * @var string $mainTitle
+ * @var string $subTitle
+ * @var string $module
+ * @var bool   $isPopup
+ * @var string $fcmode
+ * @var string $tenpoKubun
+ * @var string $baseDate
+ * @var bool   $isAspit
+ * @var bool   $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
- * @var bool          $paidHolidayFlg
+ * @var array  $searchFormData
+ * @var bool   $paidHolidayFlg
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
@@ -45,7 +45,7 @@ use App\View\AspitFoodView;
 
     <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
     <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
-    <li id="commandShowLayerDlUlHistory" class="text-button command-button">ダウンロード/<br>アップロード<br>履歴</li>
+    <li id="commandShowLayerDlUlHistory" class="text-button command-button">従業員ダウンロード/<br>アップロード<br>履歴</li>
 <?php endif; ?>
 <li id="commandApprove" class="text-button command-button command-important display-none">承認</li>
 <?php if (!$isTenpo): ?>

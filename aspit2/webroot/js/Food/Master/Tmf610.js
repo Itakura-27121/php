@@ -1152,10 +1152,10 @@ function asOnClick_loadLayerDlUlHistory() {
 /**
  * ダウンロード/アップロード履歴レイヤ表示処理。
  *
- * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
- * @param {bool}   isUploadComp アップロード完了フラグ
+ * @param {object}  vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string}  open         初期表示タブ
+ * @param {boolean} isProcessing 処理中フラグ
+ * @param {boolean} isUploadComp アップロード完了フラグ
  */
 function as_loadLayerDlUlHistory(vData, open, isProcessing, isUploadComp = false) {
     //処理待ち画像表示
@@ -1189,8 +1189,8 @@ function as_loadLayerDlUlHistory(vData, open, isProcessing, isUploadComp = false
  *
  * @param {numeric} resultCode   結果コード
  * @param {string}  open         初期表示タブ
- * @param {bool}    isProcessing 処理中フラグ
- * @param {bool}   isUploadComp アップロード完了フラグ
+ * @param {boolean} isProcessing 処理中フラグ
+ * @param {boolean} isUploadComp アップロード完了フラグ
  */
 function initializeDlUlHistoryLayer(resultCode, open, isProcessing, isUploadComp) {
     const xLayerLevel = 1;
@@ -1549,8 +1549,6 @@ function afValidate_uploadForm($iFrameContents) {
 /**
  * waitUploadの処理。
  *
- * ※このサンプルはloadUploadまたは、loadUploadLayerが定義されていない場合、呼び出されません。
- *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
@@ -1585,7 +1583,16 @@ function as_waitUpload(jsonOfWaiting) {
                 } else {
                     //履歴レイヤを再表示
                     const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                    switch (jsonOfWaiting.dataType) {
+                        case 2:
+                            //有給情報履歴レイヤを表示する
+                            as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                            break;
+                        default:
+                            //DL/UL履歴レイヤを表示する
+                            as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), "upload", true, true);
+                            break;
+                    }
                 }
             }
         }
@@ -1629,9 +1636,9 @@ function asOnClick_loadHistoryLayer() {
 /**
  * 有給情報履歴レイヤ表示処理。
  *
- * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
+ * @param {object}  vData        送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string}  open         初期表示タブ
+ * @param {boolean} isProcessing 処理中フラグ
  */
 function as_loadHistoryLayer(vData, open, isProcessing) {
     //処理待ち画像表示
@@ -1668,7 +1675,7 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  *
  * @param {numeric} resultCode   結果コード
  * @param {string}  open         初期表示タブ
- * @param {bool}    isProcessing 処理中フラグ
+ * @param {boolean} isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
     const xLayerLevel = 1;

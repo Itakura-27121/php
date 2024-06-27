@@ -27,7 +27,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerDlUlHistory" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">ダウンロード／アップロード履歴</div>
+        <div class="title-main">従業員ダウンロード／アップロード履歴</div>
         <div>
             <div id="actionCloseLayer_loadLayerDlUlHistory" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -155,14 +155,14 @@ use App\View\AspitFoodView;
                     <table id="detailTable_loadLayerUlHistory" class="detail-table">
                         <thead>
                         <tr>
-                            <td class="td-file-name">ULファイル名</td>
                             <td class="td-create-time">実行日時</td>
                             <td class="td-execute-user-id">実行ユーザID</td>
+                            <td class="td-file-name">ULファイル名</td>
                             <td class="td-process-status">処理ステータス</td>
-                            <td class="td-target-count">対象件数</td>
-                            <td class="td-processed-count">処理件数</td>
-                            <td class="td-error-count">エラー件数</td>
-                            <td class="td-target-detail">エラー情報</td>
+                            <td class="td-target-count">UL行数</td>
+                            <td class="td-processed-count">正常取込行数</td>
+                            <td class="td-error-count">エラー行数</td>
+                            <td class="td-target-detail">エラーデータ</td>
                         </tr>
                         </thead>
                         <tbody>
@@ -172,21 +172,22 @@ use App\View\AspitFoodView;
                             $statusName = Tmf610ColumnDefine::getUploadStatusName($uploadLog['処理ステータス']);
                             ?>
                             <tr>
+                                <td class="td-create-time table-cell-center">
+                                    <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
+                                </td>
+                                <td class="td-execute-user-id table-cell-center">
+                                    <?= h($uploadLog['実行ユーザID']) ?>
+                                </td>
                                 <td class="td-file-name table-cell-left">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file" data-source-type="upload"
                                                   data-shori-id="<?= h($uploadLog["処理ID"]) ?>">jugyoin.csv</span>
                                         <?php else: ?>
-                                            <?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?>
+                                            <span class="link-text download-file" data-source-type="upload"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
-                                </td>
-                                <td class="td-create-time table-cell-center">
-                                    <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
-                                </td>
-                                <td class="td-execute-user-id table-cell-center">
-                                    <?= h($uploadLog['実行ユーザID']) ?>
                                 </td>
                                 <td class="td-process-status table-cell-center <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusUpload_<?= h($uploadLog['処理ID']) ?>">

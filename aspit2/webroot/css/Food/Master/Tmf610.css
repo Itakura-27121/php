@@ -121,8 +121,9 @@ table.detail-table tbody tr td.group-header {
 
 /*DL/UL履歴コマンドボタン*/
 #commandShowLayerDlUlHistory {
-    width: 116px;
-    min-width: 116px;
+    width: 130px;
+    min-width: 130px;
+    font-size: 11px;
 }
 
 /*region loadLayerDlUlHistory用 */
@@ -224,8 +225,11 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     width: 170px;
 }
 
+#detailTable_loadLayerUlHistory td.td-processed-count {
+    width: 90px;
+}
+
 #detailTable_loadLayerUlHistory td.td-target-count,
-#detailTable_loadLayerUlHistory td.td-processed-count,
 #detailTable_loadLayerUlHistory td.td-error-count,
 #detailTable_loadLayerUlHistory td.td-target-detail {
     width: 75px;

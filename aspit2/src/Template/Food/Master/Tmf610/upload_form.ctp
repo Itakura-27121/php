@@ -17,9 +17,6 @@ use App\View\AspitFoodView;
  * @var bool          $paidHolidayFlg
  * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※アップロード<iframe>が複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 ?>
 <!DOCTYPE html>

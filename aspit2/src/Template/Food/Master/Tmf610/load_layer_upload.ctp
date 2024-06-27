@@ -30,5 +30,5 @@ use App\View\AspitFoodView;
             <span id="messageText_loadLayerUpload" class="notice-message"></span>
         </div>
     </div>
-    <iframe id="iframeUpload" name="iframeUpload" scrolling="no"></iframe>
+    <iframe id="iframeUpload" name="iframeUpload"></iframe>
 </div>

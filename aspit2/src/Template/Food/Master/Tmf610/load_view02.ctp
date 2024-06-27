@@ -11,9 +11,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var PagingItem    $pagingData
  * @var int           $resultCode
- * @var mixed[]       $meisaiFormData
- * @var mixed[]       $approveList
- * @var mixed[]       $deleteList
+ * @var array         $meisaiFormData
+ * @var array         $approveList
+ * @var array         $deleteList
  * @var string        $employeeCodeList
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
