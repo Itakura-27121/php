@@ -468,6 +468,8 @@ class Tmfg20Controller extends BaseAspitMasterController
                 '新_UP率'   => null,
                 '新_UP額'   => null,
             ];
+            $settingList['hasOldSetting'] = !is_null($settingList['現_UP率']);
+            $settingList['hasNewSetting'] = !is_null($settingList['新_UP率']);
 
             $requestData += [
                 //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
