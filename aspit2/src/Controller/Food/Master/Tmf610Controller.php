@@ -882,10 +882,14 @@ class Tmf610Controller extends BaseAspitMasterController
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
                     break;
                 case 'upload': //DL/UL履歴のULファイル名
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $downloadInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileName = $downloadInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
+                    $filePath = $downloadInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadError': //DL/UL履歴のエラー情報
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($downloadFileFormData['shoriId']);
+                    $downloadInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileName = pathinfo($downloadInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
+                    $filePath = $downloadInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 default:
                     throw new AspitUnexpectedException();
