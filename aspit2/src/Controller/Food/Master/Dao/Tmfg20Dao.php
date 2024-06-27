@@ -1383,8 +1383,8 @@ PARTS;
 
         //***** WHERE *****
         $sql_Shiiresaki .= ' WHERE';
-        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCodeForShiiresaki';
-        $params['kigyoCodeForShiiresaki'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCodeForShiire';
+        $params['kigyoCodeForShiire'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Shiiresaki .= '     AND M_店舗.FC区分 = 1';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
@@ -1394,8 +1394,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwnerForShiiresaki_' . $suffix;
-                    $params['fcOwnerForShiiresaki_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fcOwnerForShiire_' . $suffix;
+                    $params['fcOwnerForShiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1407,8 +1407,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCodeForShiiresaki_' . $suffix;
-                    $params['tenpoCodeForShiiresaki_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpoCodeForShiire_' . $suffix;
+                    $params['tenpoCodeForShiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1416,14 +1416,14 @@ PARTS;
         }
         //--- 仕入先選択
         if ($criteria['shiiresaki'] <> '0') {
-            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForShiiresaki';
-            $params['shiiresakiCodeForShiiresaki'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForShiire';
+            $params['shiiresakiCodeForShiire'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //--- 検索条件「取扱終了」　含まない場合の条件
         if ($criteria['handingEnd'] <> 1) {
             $sql_Shiiresaki .= ' AND (M_店舗仕入先選択.取引終了日 IS NULL';
-            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDateForShiiresaki)';
-            $params['sysDateForShiiresaki'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDateForShiire)';
+            $params['sysDateForShiire'] = ['type' => 'string', 'value' => $criteria['baseDate']];
         }
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
@@ -1592,8 +1592,8 @@ PARTS;
 
 
         $sql_Daibunrui .= ' WHERE';
-        $sql_Daibunrui .= '        M_店舗.企業CD = :kigyoCodeForDaibunrui';
-        $params['kigyoCodeForDaibunrui'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Daibunrui .= '        M_店舗.企業CD = :kigyoCode_Daibunrui';
+        $params['kigyoCode_Daibunrui'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Daibunrui .= '    AND M_店舗.FC区分 = 1';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
@@ -1603,8 +1603,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwnerForDaibunrui_' . $suffix;
-                    $params['fcOwnerForDaibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fcOwner_Daibunrui_' . $suffix;
+                    $params['fcOwner_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1616,8 +1616,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCodeForDaibunrui_' . $suffix;
-                    $params['tenpoCodeForDaibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpoCode_Daibunrui_' . $suffix;
+                    $params['tenpoCode_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1628,21 +1628,21 @@ PARTS;
 
             //--- 仕入先が選択された場合
             if ($criteria['shiiresaki'] <> '0') {
-                $sql_Daibunrui .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForDaibunrui';
-                $params['shiiresakiCodeForDaibunrui'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+                $sql_Daibunrui .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCode_Daibunrui';
+                $params['shiiresakiCode_Daibunrui'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
             }
 
             //--- 検索条件「取扱終了」　含まない場合
             if ($criteria['handingEnd'] <> 1) {
                 $sql_Daibunrui .= ' AND (M_店舗仕入先選択.取引終了日 IS NULL';
-                $sql_Daibunrui .= '     OR M_店舗仕入先選択.取引終了日 >= :sysDateForDaibunrui)';
-                $params['sysDateForDaibunrui'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+                $sql_Daibunrui .= '     OR M_店舗仕入先選択.取引終了日 >= :sysDate_Daibunrui)';
+                $params['sysDate_Daibunrui'] = ['type' => 'string', 'value' => $criteria['baseDate']];
             }
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunruiForDaibunrui';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
-            $params['daibunruiForDaibunrui'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunrui_Daibunrui';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
+            $params['daibunrui_Daibunrui'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
