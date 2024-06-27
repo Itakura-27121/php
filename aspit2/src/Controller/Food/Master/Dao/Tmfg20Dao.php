@@ -2208,7 +2208,8 @@ SQL;
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            return [];
+            //該当レコードなしの場合は空の配列を返す
+            return array();
         }
     }
     //endregion

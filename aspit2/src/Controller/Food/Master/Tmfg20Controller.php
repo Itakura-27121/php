@@ -453,22 +453,14 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $requestData += [
-                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
-                'layerKbn'        => '2',
-                'targetTableItem' => '2',
-                'shiiresakiCode'  => '0',
-                'fcOwnerCode'     => '0',
-                'tenpoCode'       => '0',
-                'daibunruiCode'   => '0',
-                'shokuzaiCod'     => '',
-            ];
+
             //デフォルト値設定
             $requestData['shiiresakiCode'] = empty($requestData['shiiresakiCode']) ? '0' : $requestData['shiiresakiCode'];
             $requestData['fcOwnerCode'] = empty($requestData['fcCode']) ? '0' : $requestData['fcCode'];
             $requestData['tenpoCode'] = empty($requestData['tenpoCode']) ? '0' : $requestData['tenpoCode'];
             $requestData['daibunruiCode'] = empty($requestData['daibunruiCode']) ? '0' : $requestData['daibunruiCode'];
             $settingList = $dao->selectPriceSettingData($requestData);
+            //該当レコードなしの場合はNULL
             $settingList += [
                 '現_UP率'   => null,
                 '現_UP額'   => null,
@@ -477,7 +469,13 @@ class Tmfg20Controller extends BaseAspitMasterController
                 '新_UP額'   => null,
             ];
 
+            $requestData += [
+                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
+                'layerKbn'        => '2',
+                'targetTableItem' => '1',
+            ];
             $resultCode = CODE_SUCCESSFUL;
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
