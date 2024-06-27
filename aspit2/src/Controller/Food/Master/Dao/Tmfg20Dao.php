@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master\Dao;
 
 //インポート
+use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -28,8 +30,6 @@ use App\Controller\Food\Api\Dao\SelectboxFcOwnerTenpoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
-use App\Common\Dao\AspitStatementForBatch;
-use App\Common\Dao\Food\ZBatchSqlDao;
 
 /**
  * 「店舗価格マスタ」画面のDAOクラス。
@@ -2133,6 +2133,87 @@ PARTS;
 
     //endregion
 
+    //region 登録レイヤ画面表示で利用するメソッド
+    /**
+     * M_店舗仕入単価設定の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 店舗リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPriceSettingData(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    現設定.UP率 AS 現_UP率
+    , 現設定.UP額 AS 現_UP額
+    , 新設定.開始日 AS 新_開始日
+    , 新設定.UP率 AS 新_UP率
+    , 新設定.UP額 AS 新_UP額
+FROM
+    (
+        SELECT
+            *
+        FROM
+            M_店舗仕入単価設定
+        WHERE
+            企業CD = :kigyoCode00
+            AND 仕入先CD = :shiiresakiCode00
+            AND FCｵｰﾅｰ企業CD = :fcOwnerCode00
+            AND 店舗CD = :tenpoCode00
+            AND 大分類CD = :daibunruiCode00
+            AND 企業食材CD = :shokuzaiCode00
+            AND 開始日 = '0000/00/00'
+    ) AS 現設定
+    LEFT JOIN (
+        SELECT
+            *
+        FROM
+            M_店舗仕入単価設定
+        WHERE
+            企業CD = :kigyoCode01
+            AND 仕入先CD = :shiiresakiCode01
+            AND FCｵｰﾅｰ企業CD = :fcOwnerCode01
+            AND 店舗CD = :tenpoCode01
+            AND 大分類CD = :daibunruiCode01
+            AND 企業食材CD = :shokuzaiCode01
+            AND 開始日 <> '0000/00/00'
+    ) AS 新設定
+        ON 現設定.企業CD = 新設定.企業CD
+        AND 現設定.仕入先CD = 新設定.仕入先CD
+        AND 現設定.FCｵｰﾅｰ企業CD = 新設定.FCｵｰﾅｰ企業CD
+        AND 現設定.店舗CD = 新設定.店舗CD
+        AND 現設定.大分類CD = 新設定.大分類CD
+        AND 現設定.企業食材CD = 新設定.企業食材CD
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode00', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode00', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode00', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode00', $requestData['daibunruiCode']);
+        $stmt->bindStrValue('shokuzaiCode00', $requestData['shokuzaiCode']);
+        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode01', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode01', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode01', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode01', $requestData['daibunruiCode']);
+        $stmt->bindStrValue('shokuzaiCode01', $requestData['shokuzaiCode']);
+
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //該当レコードなしの場合は空の配列を返す
+            return array();
+        }
+    }
+    //endregion
+
     //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
     /**
      * 検索条件指定による[W_抽出条件]登録処理。
@@ -2704,14 +2785,14 @@ SQL;
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
     /**
-    * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
-    *
-    * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-    * @param array  $requestData    画面からのリクエストデータ
-    * @param string $programId      プログラムID
-    * @return string [L_ダウンロードログF].[処理ID]
-    * @throws AspitDatabaseException DBエラー発生時
-    */
+     * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
+     *
+     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $programId      プログラムID
+     * @return string [L_ダウンロードログF].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function insertDownloadLogTables(string $createDateTime, array $requestData, string $programId): string
     {
         $criteriaList = [];
@@ -3423,11 +3504,9 @@ PARTS;
     }
     //endregion
 
-    //region uploadFileメソッドでの利用を想定したサンプルメソッド
+    //region uploadFileメソッドでの利用メソッド
     /**
      * [L_アップロードログF] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $targetFileName 処理対象ファイル名
      * @param string $targetFilePath 処理対象のファイルパス
@@ -3487,8 +3566,6 @@ SQL;
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -3508,11 +3585,9 @@ SQL;
     }
     //endregion
 
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
+    //region waitUploadメソッドでの利用メソッド
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
@@ -3535,8 +3610,6 @@ SQL;
 
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -3565,11 +3638,9 @@ SQL;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用メソッド
     /**
      * [L_ダウンロードログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数
@@ -3585,8 +3656,6 @@ SQL;
     /**
      * [L_ダウンロード検索条件F] の取得処理（ダウンロード実行履歴の検索条件の取得）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数
      * @return array ３次元配列（ [ 処理ID =>[L_ダウンロード検索条件F]の２次元配列 ] という構造）
@@ -3600,8 +3669,6 @@ SQL;
 
     /**
      * [L_アップロードログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param int $limitCount 抽出件数
      * @return array [L_アップロードログF]の２次元配列
@@ -3648,41 +3715,7 @@ SQL;
     }
 
     /**
-     * [L_プレビューログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array [L_プレビューログF]の２次元配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewLog(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_プレビュー検索条件F]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewCriteria(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
      * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId   処理ID
      * @param string $fcmode    FCMode
@@ -3699,8 +3732,6 @@ SQL;
 
     /**
      * [L_アップロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
@@ -3735,8 +3766,6 @@ SQL;
 
     /**
      * [L_アップロードログF] の取得処理（エラーファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]

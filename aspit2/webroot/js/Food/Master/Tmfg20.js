@@ -219,7 +219,12 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_getDatabaseTime();
     });
     $(document).on("click", ".link-text", function () {
-        asOnClick_loadLayerInsert();
+        let fcCode = $(this).data("fcCode");
+        let tenpoCode = $(this).data("tenpoCode");
+        let shiiresakiCode = $(this).data("shiiresakiCode");
+        let daibunruiCode = $(this).data("daibunruiCode");
+        let shokuzaiCode = $(this).data("shokuzaiCode");
+        asOnClick_loadLayerInsert(fcCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecordCopy();
@@ -341,11 +346,27 @@ function afOnloadOnce() { // jshint ignore:line
         false,
         [{value: "0", text: "選択無し"}]
     );
+    // //複写登録画面のFCｵｰﾅｰ名セレクト用
+    // const fcOwnerCopyCriteriaFactory = function () {
+    //     return {};
+    //     //TODO:条件不十分
+    // };
+    // // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
+    // dfd_fcOwner = aspit.createSelectboxDeferred(
+    //     "fcOwnerKigyo",
+    //     "#fcOwnerCopy",
+    //     "code",
+    //     "name",
+    //     fcOwnerCopyCriteriaFactory,
+    //     "0",
+    //     false,
+    //     [{value: "0", text: "選択無し"}]
+    // );
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
     aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
@@ -1048,22 +1069,28 @@ function as_updateRecords(vData) {
 
 /**
  * loadLayerInsertボタン押下時処理。
+ *
+ * @param vFcCode FCｵｰﾅｰ企業CD
+ * @param vTenpoCode 店舗CD
+ * @param vShiiresakiCode 仕入先CD
+ * @param vDaibunruiCode 大分類CD
+ * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_loadLayerInsert() {
+function asOnClick_loadLayerInsert(vFcCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcCode", "value": vFcCode},
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "daibunruiCode", "value": vDaibunruiCode},
+        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+    );
     //レイヤ表示
-    as_loadLayerInsert(aspit.getFormData(null, null, null));
+    as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

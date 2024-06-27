@@ -444,6 +444,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $requestData = $this->request->getData();
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -452,9 +453,29 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
 
+            //デフォルト値設定
+            $requestData['shiiresakiCode'] = empty($requestData['shiiresakiCode']) ? '0' : $requestData['shiiresakiCode'];
+            $requestData['fcOwnerCode'] = empty($requestData['fcCode']) ? '0' : $requestData['fcCode'];
+            $requestData['tenpoCode'] = empty($requestData['tenpoCode']) ? '0' : $requestData['tenpoCode'];
+            $requestData['daibunruiCode'] = empty($requestData['daibunruiCode']) ? '0' : $requestData['daibunruiCode'];
+            $settingList = $dao->selectPriceSettingData($requestData);
+            //該当レコードなしの場合はNULL
+            $settingList += [
+                '現_UP率'   => null,
+                '現_UP額'   => null,
+                '新_開始日' => null,
+                '新_UP率'   => null,
+                '新_UP額'   => null,
+            ];
+
+            $requestData += [
+                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
+                'layerKbn'        => '2',
+                'targetTableItem' => '1',
+            ];
             $resultCode = CODE_SUCCESSFUL;
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -462,7 +483,7 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList'));
     }
 
     /**
@@ -878,12 +899,10 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function uploadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ファイルアップロード処理');
         $this->logger->debug('Tmfg20Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfg20Dao($this);
         $shoriId = '';
@@ -911,8 +930,8 @@ class Tmfg20Controller extends BaseAspitMasterController
                 return $dao->insertUploadLog($fileName, $uploadFilePath);
             }, $dao->getConnectionNo());
 
-            //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
+            //・バッチを起動： TMPG30/TMPG30.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPG30' . DS . 'TMPG30.exe ' . $shoriId;
             $this->logger->debug('Tmfg20Controller->uploadFile：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             if ($result['batchId'] === '') {
@@ -944,19 +963,14 @@ class Tmfg20Controller extends BaseAspitMasterController
     /**
      * アップロード待ち合わせ処理。
      *
-     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/master/tmfg20/waitUpload で呼ばれる。
      */
     public function waitUpload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('アップロード待ち合わせ処理');
         $this->logger->debug('Tmfg20Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -1004,21 +1018,16 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfg20Dao($this);
         $downloadLogList = [];
         $downloadCriteriaList = [];
         $uploadLogList = [];
-        $previewLogList = [];
-        $previewCriteriaList = [];
         $downloadKeepDays = Tmfg20Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Tmfg20Controller::UPLOAD_HISTORY_LIMIT_COUNT;
-        $previewKeepDays = Tmfg20Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
 
@@ -1034,14 +1043,6 @@ class Tmfg20Controller extends BaseAspitMasterController
             //・アップロードログテーブルのレコード取得
             $this->logger->debug('Tmfg20Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
-
-            //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Tmfg20Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
-            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
-            if ($previewLogList) {
-                $this->logger->debug('Tmfg20Controller->loadHistoryLayer：プレビュー検索条件テーブルのレコード取得');
-                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
-            }
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
@@ -1059,14 +1060,6 @@ class Tmfg20Controller extends BaseAspitMasterController
                     }
                 }
             }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -1077,8 +1070,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount'));
     }
 
     /**

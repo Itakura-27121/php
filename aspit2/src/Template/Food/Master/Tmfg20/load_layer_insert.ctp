@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -10,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
@@ -37,78 +37,70 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
+
+
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateMode']); ?>
+        <?php /* TODO スタイル指定をCSSに移動 */ ?>
+        <table class="criteria-table width-auto" style="margin-bottom: 20px">
+            <tr>
+                <td class="criteria-cell-label">更新モード</td>
+                <td>
+                    <?php /* TODO ラジオボタンの選択変更に対する`data-update-mode` 属性の設定はJavaScriptで制御 */ ?>
+                    <div class="edit-view" data-update-mode="0">
+                        <?php if ($requestData['layerKbn'] === '1'): ?>
+                            新価格登録
+                        <?php else: ?>
+                            <?= $this->AspitFood->radio('updateMode',
+                                [0 => '新価格登録', 1 => 'データ修正'],
+                                ['val' => 0, 'class' => 'update-mode-radio']
+                            ); ?>
+                        <?php endif; ?>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <?= $this->AspitFood->formEnd(); ?>
+
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
-                <?php /*TODO 登録無しの場合 ▼▼▼*/ ?>
-                <tr>
-                    <td class="criteria-cell-label">更新モード</td>
-                    <td>
-                        新価格登録
-                    </td>
-                </tr>
-                <tbody>
+                <tbody class="header">
                 <tr>
                     <td class="criteria-cell-label">店舗orFCｵｰﾅｰ</td>
-                    <td colspan="2">
-                        てんぽめい
-                    </td>
+                    <td colspan="2">てんぽめい</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">仕入先</td>
-                    <td colspan="2">
-                        しいれさきめい
-                    </td>
+                    <td colspan="2">しいれさきめい</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">大分類or食材</td>
-                    <td colspan="2">
-                        しょくざいめいしょう
-                    </td>
+                    <td colspan="2">しょくざいめいしょう</td>
                 </tr>
+                </tbody>
+
+                <tbody class="tableItem1 <?= $requestData['targetTableItem'] === '1' ? '' : 'display-none' ?>">
+
                 <tr>
                     <td class="criteria-cell-label"></td>
                     <td colspan="2" class="criteria-cell-label">現設定</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
-                    <td colspan="2" >
+                    <td colspan="2">
                         <?= $this->AspitFood->select('settingKubun_now', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
-                    <td colspan="2" >
+                    <td colspan="2">
                         <?= $this->AspitFood->text('priceSetting_now', 10, ['id' => 'priceSetting_now', 'class' => 'numeric-10', 'val' => '']); ?>
                         "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
                     </td>
                 </tr>
-                <?php /*TODO 登録有りの場合 ▼▼▼*/ ?>
-                <tr>
-                    <td class="criteria-cell-label">更新モード</td>
-                    <td>
-                        <?= $this->AspitFood->radio('updateMode', [0 => '新価格登録', 1 => 'データ修正'], ['val' => 0]); ?>
-                    </td>
-                </tr>
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">店舗orFCｵｰﾅｰ</td>
-                    <td colspan="2">
-                        てんぽめい
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">仕入先</td>
-                    <td colspan="2">
-                        しいれさきめい
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">仕入先or大分類or食材</td>
-                    <td colspan="2">
-                        しょくざいめいしょう
-                    </td>
-                </tr>
+                </tbody>
+
+                <tbody class="tableItem2 <?= $requestData['targetTableItem'] === '2' ? '' : 'display-none' ?>">
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
                     <td colspan="2" class="criteria-cell-label">現設定</td>
@@ -121,8 +113,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
                     <td>
-                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026,
-                            '2024/06/25', ['unlimitedYear' => true]); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026, '2024/06/25', ['unlimitedYear' => true]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -157,8 +148,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
                     <td>
-                        <?= $this->AspitFood->nengappi('reserveDate_new', 2023, 2026,
-                            '2024/01/01', ['unlimitedYear' => true]); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_new', 2023, 2026, '2024/01/01', ['unlimitedYear' => true]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -182,6 +172,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 </tbody>
+
             </table>
             <div class="flexbox-flex-end">
                 <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert">
