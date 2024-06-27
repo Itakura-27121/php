@@ -177,10 +177,22 @@ use App\View\AspitFoodView;
 
             </table>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert">
+                <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
+                     data-shiiresaki-code= "<?= h($requestData['shiiresakiCode']) ?>"
+                     data-fc-owner-code= "<?= h($requestData['fcOwnerCode']) ?>"
+                     data-tenpo-code= "<?= h($requestData['tenpoCode']) ?>"
+                     data-daibunrui-code= "<?= h($requestData['daibunruiCode']) ?>"
+                     data-shokuzai-code= "<?= h($requestData['shokuzaiCode']) ?>"
+                >
                     削除
                 </div>
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert">
+                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
+                     data-shiiresaki-code= "<?= h($requestData['shiiresakiCode']) ?>"
+                     data-fc-owner-code= "<?= h($requestData['fcOwnerCode']) ?>"
+                     data-tenpo-code= "<?= h($requestData['tenpoCode']) ?>"
+                     data-daibunrui-code= "<?= h($requestData['daibunruiCode']) ?>"
+                     data-shokuzai-code= "<?= h($requestData['shokuzaiCode']) ?>"
+                >
                     登録
                 </div>
             </div>

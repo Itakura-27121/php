@@ -219,15 +219,28 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_getDatabaseTime();
     });
     $(document).on("click", ".link-text", function () {
-        let fcCode = $(this).data("fcCode");
+        let fcOwnerCode = $(this).data("fcOwnerCode");
         let tenpoCode = $(this).data("tenpoCode");
         let shiiresakiCode = $(this).data("shiiresakiCode");
         let daibunruiCode = $(this).data("daibunruiCode");
         let shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_loadLayerInsert(fcCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
+        asOnClick_loadLayerInsert(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        asOnClick_insertRecordCopy();
+        let fcOwnerCode = $(this).data("fcOwnerCode");
+        let tenpoCode = $(this).data("tenpoCode");
+        let shiiresakiCode = $(this).data("shiiresakiCode");
+        let daibunruiCode = $(this).data("daibunruiCode");
+        let shokuzaiCode = $(this).data("shokuzaiCode");
+        asOnClick_insertRecord(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
+    });
+    $(document).on("click", "#actionDelete_loadLayerInsert", function () {
+        let fcOwnerCode = $(this).data("fcOwnerCode");
+        let tenpoCode = $(this).data("tenpoCode");
+        let shiiresakiCode = $(this).data("shiiresakiCode");
+        let daibunruiCode = $(this).data("daibunruiCode");
+        let shokuzaiCode = $(this).data("shokuzaiCode");
+        asOnClick_deleteRecord(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $("#dummy_loadLayerInsertCopy").click(function () {
         asOnClick_loadLayerInsertCopy();
@@ -1106,20 +1119,20 @@ function as_updateRecords(vData) {
 /**
  * loadLayerInsertボタン押下時処理。
  *
- * @param vFcCode FCｵｰﾅｰ企業CD
+ * @param vFcOwnerCode FCｵｰﾅｰ企業CD
  * @param vTenpoCode 店舗CD
  * @param vShiiresakiCode 仕入先CD
  * @param vDaibunruiCode 大分類CD
  * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_loadLayerInsert(vFcCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_loadLayerInsert(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     let xMergeData = [];
     xMergeData.push(
-        {"name": "fcCode", "value": vFcCode},
+        {"name": "fcOwnerCode", "value": vFcOwnerCode},
         {"name": "tenpoCode", "value": vTenpoCode},
         {"name": "shiiresakiCode", "value": vShiiresakiCode},
         {"name": "daibunruiCode", "value": vDaibunruiCode},
@@ -1781,25 +1794,41 @@ function as_insertRecordCopy(vData) {
 
 /**
  * insertRecordボタン押下時処理。
+ *
+ * @param vFcOwnerCode FCｵｰﾅｰ企業CD
+ * @param vTenpoCode 店舗CD
+ * @param vShiiresakiCode 仕入先CD
+ * @param vDaibunruiCode 大分類CD
+ * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_insertRecord() {
+function asOnClick_insertRecord(vFcOwnerCode,vTenpoCode,vShiiresakiCode,vDaibunruiCode,vShokuzaiCode) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertRecord()) {
-        return;
-    }
+    // if (!afValidate_insertRecord()) {
+    //     return;
+    // }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
+
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcOwnerCode", "value": vFcOwnerCode},
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "daibunruiCode", "value": vDaibunruiCode},
+        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+    );
+
     isModified_meisaiForm = false;
 
     //登録実行
     //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, null, null));
+    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
 }
 
 /**
@@ -1862,25 +1891,36 @@ function as_insertRecord(vData) {
 
 /**
  * deleteRecordボタン押下時処理。
+ *
+ * @param vFcOwnerCode FCｵｰﾅｰ企業CD
+ * @param vTenpoCode 店舗CD
+ * @param vShiiresakiCode 仕入先CD
+ * @param vDaibunruiCode 大分類CD
+ * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_deleteRecord() {
+function asOnClick_deleteRecord(vFcOwnerCode,vTenpoCode,vShiiresakiCode,vDaibunruiCode,vShokuzaiCode) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_deleteRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteRecord()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
+
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcOwnerCode", "value": vFcOwnerCode},
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "daibunruiCode", "value": vDaibunruiCode},
+        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+    );
+
     isModified_meisaiForm = false;
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteRecord(aspit.getFormData(searchForm, null, null));
+    as_deleteRecord(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

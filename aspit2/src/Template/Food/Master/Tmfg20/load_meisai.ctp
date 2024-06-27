@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
                             case '1': /* FCｵｰﾅｰ */
                                 ?>
                                 <span class="code-link link-text"
-                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-fc-owner-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                 ><?= h($row['FCｵｰﾅｰ企業CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['FCｵｰﾅｰ企業CD']]); ?>
                                 <?php break;
@@ -100,7 +100,7 @@ use App\View\AspitFoodView;
                                 ?>
                                 <span class="code-link link-text"
                                       data-tenpo-code= "<?= h($row['店舗CD']) ?>"
-                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-fc-owner-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
                                 ><?= h($row['仕入先CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['仕入先CD']]); ?>
@@ -109,7 +109,7 @@ use App\View\AspitFoodView;
                                 ?>
                                 <span class="code-link link-text"
                                       data-tenpo-code= "<?= h($row['店舗CD']) ?>"
-                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-fc-owner-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
                                       data-daibunrui-code= "<?= h($row['大分類CD']) ?>"
                                 ><?= h($row['大分類CD']) ?></span>
@@ -119,7 +119,7 @@ use App\View\AspitFoodView;
                                 ?>
                                 <span class="code-link link-text"
                                       data-tenpo-code= "<?= h($row['店舗CD']) ?>"
-                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-fc-owner-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
                                       data-shokuzai-code= "<?= h($row['企業食材CD']) ?>"
                                 ><?= h($row['企業食材CD']) ?></span>
