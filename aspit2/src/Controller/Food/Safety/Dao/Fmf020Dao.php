@@ -115,17 +115,10 @@ class Fmf020Dao extends BaseAspitFoodDao
      */
     public function selectFdbInfoByShokuzaiCode(array $requestData): array
     {
-        if (!$this->notEmpty($requestData['shiiresakiCode'])
-            || !$this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
-            //取得しない
-            return [];
-        }
-
         //SQL構築
         $sql = <<<SQL
 SELECT
- CASE WHEN [FDBFLG] = 1 THEN 0 ELSE [業者CD] END AS [gyoshaCode]
-,CASE WHEN [TBLFLG] = 1 THEN [企業CD] ELSE 0 END AS [kigyoCode]
+ CASE WHEN [TBLFLG] = 1 THEN [企業CD] ELSE 0 END AS [kigyoCode]
 ,[メーカーコード] AS [makerCode]
 ,[メーカープライベートコード] AS [makerPrivateCode]
 ,[共通商品コード] AS [commonShohinCode]
