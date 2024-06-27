@@ -46,14 +46,14 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
                     <?php /* TODO ラジオボタンの選択変更に対する`data-update-mode` 属性の設定はJavaScriptで制御 */ ?>
-                    <div class="edit-view" data-update-mode="0">
-                        <?php if ($requestData['layerKbn'] === '1'): ?>
-                            新価格登録
-                        <?php else: ?>
+                    <div class="updateMode" data-update-mode="0" has-new-setting="<?= $settingList['hasNewSetting'] ? '1' : '0' ?>">
+                        <?php if ($settingList['hasOldSetting']): ?>
                             <?= $this->AspitFood->radio('updateMode',
                                 [0 => '新価格登録', 1 => 'データ修正'],
                                 ['val' => 0, 'class' => 'update-mode-radio']
                             ); ?>
+                        <?php else: ?>
+                            新価格登録
                         <?php endif; ?>
                     </div>
                 </td>
@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
 
-                <tbody class="tableItem1 <?= $requestData['targetTableItem'] === '1' ? '' : 'display-none' ?>">
+                <tbody class="tableItem1 <?= !$settingList['hasOldSetting'] ? '' : 'display-none' ?>">
 
                 <tr>
                     <td class="criteria-cell-label"></td>
@@ -100,7 +100,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
 
-                <tbody class="tableItem2 <?= $requestData['targetTableItem'] === '2' ? '' : 'display-none' ?>">
+                <tbody class="tableItem2 <?= $settingList['hasOldSetting'] ? '' : 'display-none' ?>">
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
                     <td colspan="2" class="criteria-cell-label">現設定</td>
@@ -136,6 +136,8 @@ use App\View\AspitFoodView;
                         "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
                     </td>
                 </tr>
+                </tbody>
+                <tbody class="tableItem3 <?= $settingList['hasOldSetting'] ? '' : 'display-none' ?>">
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
                     <td colspan="2" class="criteria-cell-label">新設定</td>

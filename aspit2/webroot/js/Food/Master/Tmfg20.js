@@ -405,6 +405,42 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
+     * 店舗価格登録レイヤイベント割り当て
+     */
+    //店舗価格登録レイヤ：更新モード ラジオボタンの変更イベント
+    $(document).on("change", ".update-mode-radio", function () {
+        const selectedValue = $(this).val();
+        // 親要素のdata-update-mode属性を更新
+        const $updateMode = $(this).closest(".updateMode");
+        if ($updateMode.length) {
+            $updateMode.attr("data-update-mode", selectedValue);
+
+            // 新価格設定がない場合の処理
+            if ($updateMode.attr("has-new-setting") === "0") {
+                if (selectedValue === "1") {
+                    $(".tableItem1").removeClass("display-none");
+                    $(".tableItem2").addClass("display-none");
+                    $(".tableItem3").addClass("display-none");
+                } else {
+                    $(".tableItem1").addClass("display-none");
+                    $(".tableItem2").removeClass("display-none");
+                    $(".tableItem3").removeClass("display-none");
+                }
+            }
+
+            // 新価格設定がある場合の処理
+            if ($updateMode.attr("has-new-setting") === "1") {
+                if (selectedValue === "1") {
+                    $(".tableItem3").addClass("display-none");
+                } else {
+                    $(".tableItem3").removeClass("display-none");
+                }
+            }
+        }
+    });
+
+
+    /*--------------------
      * スクロールイベント割り当て
      *
      * ※スマートフォンの場合のみ有効
