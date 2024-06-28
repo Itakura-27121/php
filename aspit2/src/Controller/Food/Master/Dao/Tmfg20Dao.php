@@ -2294,9 +2294,20 @@ SQL;
         //TODO▼ 画面のどの要素を入れるか・・'9999/99/99' OR $requestData['reserveDate_new']
         $stmt->bindStrValue('endDate', '9999/99/99');
         //TODO▼ 画面のどの要素を入れるか・・
-        $stmt->bindIntValue('upRate', 1);
-        //TODO▼ 画面のどの要素を入れるか・・
-        $stmt->bindIntValue('upPrice', 200);
+        //TODO▼ ひとまず新規登録の場合、。
+        if($requestData['settingKubun_now'] === '0') {
+            //UP率
+            $stmt->bindIntValue('upRate', $requestData['priceSetting_now']);
+            $stmt->bindIntValue('upPrice', 0);
+        } elseif ($requestData['settingKubun_now'] === '1'){
+            //UP額
+            $stmt->bindIntValue('upRate', 1);
+            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+        } else{
+            //金額
+            $stmt->bindIntValue('upRate', 0);
+            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+        }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
@@ -3486,7 +3497,7 @@ SQL;
 
         //SQL構築(表示用リスト取得)
         $sql = <<<PARTS
-WITH unNumberedRows AS (__MEISAI_SELECT__) SELECT * FROM NumberedRows WHERE [行番号] BETWEEN 0 AND 1000 ORDER BY [行番号]
+WITH unNumberedRows AS (__MEISAI_SELECT__) SELECT *, :priceSettingTani AS 価格設定単位 FROM NumberedRows WHERE [行番号] BETWEEN 0 AND 1000 ORDER BY [行番号]
 PARTS;
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
@@ -3507,6 +3518,7 @@ PARTS;
             //TODO:createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
+        $stmt->bindIntValue('priceSettingTani', $requestData['priceSettingTani']);
         return $stmt;
     }
 
