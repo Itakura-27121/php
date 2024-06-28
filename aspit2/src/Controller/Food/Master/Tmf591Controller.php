@@ -30,6 +30,7 @@ use Cake\Http\Response;
  * @version  Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 21.12.7  No.310 【保守】単価時間帯設定で「データの取得に失敗しました」となる(help-7303) by 松尾
  * @version  Rev 22.1.21  No.324 【保守】単価時間帯設定を新規登録しようとするとエラーとなる不具合(help-7438) by 松尾
+ * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf591Controller extends BaseAspitMasterController
 {
@@ -125,9 +126,9 @@ class Tmf591Controller extends BaseAspitMasterController
     /**
      * 再計算対象登録処理
      *
-     * @param Tmf591Dao $dao データベースアクセス
+     * @param Tmf591Dao $dao  データベースアクセス
      * @param array     $dataList
-     * @param string     $mode 1:登録 2:削除
+     * @param string    $mode 1:登録 2:削除
      * @return bool true:成功 false:失敗
      * @throws \App\Common\Exception\AspitDatabaseException
      */
@@ -137,7 +138,7 @@ class Tmf591Controller extends BaseAspitMasterController
         $kintaiMasterDataList = $dao->selectKintaiMaster($dataList);
 
         $isChangeFlag = true; //変更ﾌﾗｸﾞ(適用期間用)
-        if($mode === '1') {
+        if ($mode === '1') {
             //ない場合、新規として再計算対象なし
             if (!$kintaiMasterDataList || !$kintaiMasterDataList['締日']) {
                 return true;
@@ -147,11 +148,11 @@ class Tmf591Controller extends BaseAspitMasterController
             if ($dao->selectExistsSameTankaTimeSetting($dataList)) {
                 if ($dataList['applyTargetTermKubun'] === '0' || $dataList['apply'] === '0') {
                     return true;
-                }else{
+                } else {
                     //[M_単価時間設定]に変更はないが、[M_単価時間設定適用期間]を使用している場合、そちらの確認を行う
                     $isChangeFlag = false;
                 }
-            }else{
+            } else {
                 $isChangeFlag = true;
             }
         }
@@ -164,35 +165,35 @@ class Tmf591Controller extends BaseAspitMasterController
         $baseGetsudoPa = $this->getGetsudo($shoriDate, $kintaiMasterDataList['締日PA'], $kintaiMasterDataList['月度ﾌﾗｸﾞPA']);
 
         //月度単位のループ
-        for ($idx = 0; $idx <= 2; $idx++) {
+        for ($idx = -2; $idx <= 3; $idx++) {
             //対象月度の設定
-            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("-{$idx} month")->format('Y/m');
-            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("-{$idx} month")->format('Y/m');
+            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("$idx month")->format('Y/m');
+            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("$idx month")->format('Y/m');
 
             //対象月度開始日、終了日の取得
             $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
             $getsudoDatePa = $this->getGetsudoDate($getsudoPa, $kintaiMasterDataList['締日PA'], $kintaiMasterDataList['月度ﾌﾗｸﾞPA']);
 
-            //今月度の場合、月度終了日に処理日を設定
-            if ($idx === 0) {
-                $getsudoDate['to'] = $shoriDate;
-                $getsudoDatePa['to'] = $shoriDate;
+            //3か月後の月度の場合、月度終了日に処理日+3か月を設定
+            if ($idx === 3) {
+                $getsudoDate['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
+                $getsudoDatePa['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
             }
 
             $isChangeFlagForApplyTerm = false;
-            if($mode === '1') {
+            if ($mode === '1') {
                 if (!$isChangeFlag) { //既に[M_単価時間設定]が変更されている場合、チェックしない
                     //適用対象期間区分が適用期間の場合、期間内の設定に変更があるかチェック
                     $tankaTimeSettingApplyTermList = $dao->selectTankaTimeSettingApplyTermList($dataList, $getsudoDate);
-                    if($tankaTimeSettingApplyTermList) {
+                    if ($tankaTimeSettingApplyTermList) {
                         foreach ($tankaTimeSettingApplyTermList as $key => $row) {
                             $sameFlag = false;
                             for ($idx2 = 1; $idx2 <= $dataList['lineCount']; $idx2++) {
                                 if ($dataList["applyTermRangeKubun-" . $idx2] === '0') {
-                                    if($dataList["applyTermUnitKubun-" . $idx2] === '0'){
+                                    if ($dataList["applyTermUnitKubun-" . $idx2] === '0') {
                                         //年月日
-                                        $dateFrom =  $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
-                                    }else{
+                                        $dateFrom = $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
+                                    } else {
                                         //月日
                                         $dateFrom = $dataList["applyTermSettingMonthFrom-" . $idx2] . '/' . $dataList["applyTermSettingDayFrom-" . $idx2];
                                     }
@@ -202,11 +203,11 @@ class Tmf591Controller extends BaseAspitMasterController
                                         break;
                                     }
                                 } else {
-                                    if($dataList["applyTermUnitKubun-" . $idx2] === '0'){
+                                    if ($dataList["applyTermUnitKubun-" . $idx2] === '0') {
                                         //年月日
-                                        $dateFrom =  $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
-                                        $dateTo =  $dataList["applyTermSettingDateTo-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_D"];
-                                    }else{
+                                        $dateFrom = $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
+                                        $dateTo = $dataList["applyTermSettingDateTo-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_D"];
+                                    } else {
                                         //月日
                                         $dateFrom = $dataList["applyTermSettingMonthFrom-" . $idx2] . '/' . $dataList["applyTermSettingDayFrom-" . $idx2];
                                         $dateTo = $dataList["applyTermSettingMonthTo-" . $idx2] . '/' . $dataList["applyTermSettingDayTo-" . $idx2];
@@ -224,19 +225,19 @@ class Tmf591Controller extends BaseAspitMasterController
                                 break;
                             }
                         }
-                    }else{
+                    } else {
                         //対象月度内に旧の設定はない場合、新設定が月度内に含まれるか確認
                         for ($idx2 = 1; $idx2 <= $dataList['lineCount']; $idx2++) {
                             if ($dataList["applyTermRangeKubun-" . $idx2] === '0') {
-                                if($dataList["applyTermUnitKubun-" . $idx2] === '0'){
+                                if ($dataList["applyTermUnitKubun-" . $idx2] === '0') {
                                     //年月日
                                     $getsudoFrom = $getsudoDate['from'];
                                     $getsudoTo = $getsudoDate['to'];
-                                    $dateFrom =  $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
-                                }else{
+                                    $dateFrom = $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
+                                } else {
                                     //月日
-                                    $getsudoFrom = substr($getsudoDate['from'],-5);
-                                    $getsudoTo = substr($getsudoDate['to'],-5);
+                                    $getsudoFrom = substr($getsudoDate['from'], -5);
+                                    $getsudoTo = substr($getsudoDate['to'], -5);
                                     $dateFrom = $dataList["applyTermSettingMonthFrom-" . $idx2] . '/' . $dataList["applyTermSettingDayFrom-" . $idx2];
                                 }
                                 if ($getsudoFrom <= $dateFrom && $getsudoTo >= $dateFrom) {
@@ -245,16 +246,16 @@ class Tmf591Controller extends BaseAspitMasterController
                                     break;
                                 }
                             } else {
-                                if($dataList["applyTermUnitKubun-" . $idx2] === '0'){
+                                if ($dataList["applyTermUnitKubun-" . $idx2] === '0') {
                                     //年月日
                                     $getsudoFrom = $getsudoDate['from'];
                                     $getsudoTo = $getsudoDate['to'];
-                                    $dateFrom =  $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
-                                    $dateTo =  $dataList["applyTermSettingDateTo-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_D"];
-                                }else{
+                                    $dateFrom = $dataList["applyTermSettingDateFrom-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateFrom-" . $idx2 . "_D"];
+                                    $dateTo = $dataList["applyTermSettingDateTo-" . $idx2 . "_Y"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_M"] . '/' . $dataList["applyTermSettingDateTo-" . $idx2 . "_D"];
+                                } else {
                                     //月日
-                                    $getsudoFrom = substr($getsudoDate['from'],-5);
-                                    $getsudoTo = substr($getsudoDate['to'],-5);
+                                    $getsudoFrom = substr($getsudoDate['from'], -5);
+                                    $getsudoTo = substr($getsudoDate['to'], -5);
                                     $dateFrom = $dataList["applyTermSettingMonthFrom-" . $idx2] . '/' . $dataList["applyTermSettingDayFrom-" . $idx2];
                                     $dateTo = $dataList["applyTermSettingMonthTo-" . $idx2] . '/' . $dataList["applyTermSettingDayTo-" . $idx2];
                                 }
@@ -346,7 +347,7 @@ class Tmf591Controller extends BaseAspitMasterController
         $dao = new Tmf591Dao($this);
 
         try {
-            if($dao->selectExistsTankaTimeSettingSamePriority($updateDataList)){
+            if ($dao->selectExistsTankaTimeSettingSamePriority($updateDataList)) {
                 $errorStatus = self::UPDATE_ERROR_CODE_DUPLICATE_PRIORITY_RANK;
                 throw new AspitException('');
             }
@@ -383,8 +384,8 @@ class Tmf591Controller extends BaseAspitMasterController
                                 continue;
                             }
                         } else {
-                            if ($updateDataList["applyTermSettingMonthFrom-" . $idx ] === '' ||
-                                $updateDataList["applyTermSettingDayFrom-" . $idx ] === '') {
+                            if ($updateDataList["applyTermSettingMonthFrom-" . $idx] === '' ||
+                                $updateDataList["applyTermSettingDayFrom-" . $idx] === '') {
                                 continue;
                             }
                         }
@@ -393,7 +394,7 @@ class Tmf591Controller extends BaseAspitMasterController
                     }
                 }
 
-                if($updateDataList['tenpo'] === '0' && $updateDataList['gyotai'] === '0' && $updateDataList['apply'] === '0'){
+                if ($updateDataList['tenpo'] === '0' && $updateDataList['gyotai'] === '0' && $updateDataList['apply'] === '0') {
                     //企業設定かつ基本設定の場合
 
                     //勤怠基本マスタ更新
@@ -414,9 +415,9 @@ class Tmf591Controller extends BaseAspitMasterController
         } catch (AspitException $e) {
             if ($errorStatus === self::UPDATE_ERROR_CODE_DUPLICATE_APPLY_KUBUN) {
                 $resultMessage = '設定数が上限を超えています 。';
-            } elseif($errorStatus === self::UPDATE_ERROR_CODE_DUPLICATE_PRIORITY_RANK) {
-                $resultMessage = '優先順位「'.$updateDataList['priorityRanking'].'」は登録済みです。';
-            }else{
+            } elseif ($errorStatus === self::UPDATE_ERROR_CODE_DUPLICATE_PRIORITY_RANK) {
+                $resultMessage = '優先順位「' . $updateDataList['priorityRanking'] . '」は登録済みです。';
+            } else {
                 $resultMessage = $this->getMessage(CODE_DB_ERROR);
             }
         }
@@ -425,6 +426,7 @@ class Tmf591Controller extends BaseAspitMasterController
             'resultMessage', 'count'));
 
     }
+
     /**
      * [M_単価時間設定][M_単価時間設定適用期間] 設定別 削除処理
      */
@@ -669,7 +671,7 @@ class Tmf591Controller extends BaseAspitMasterController
                 $tankaTimeSetting['適用対象金曜'] = '0';
                 $tankaTimeSetting['適用対象土曜'] = '0';
                 $tankaTimeSetting['適用対象日曜'] = '0';
-                $tankaTimeSetting['適用対象祝前日'] ='0';
+                $tankaTimeSetting['適用対象祝前日'] = '0';
                 $tankaTimeSetting['適用対象祝日'] = '0';
                 $tankaTimeSetting['適用対象期間区分'] = $meisaiFormData['applyTargetTermKubun'];
                 $tankaTimeSetting['単価時間帯名称1'] = $kintaiMaster->getByColName('単価時間帯1名称');
@@ -694,7 +696,7 @@ class Tmf591Controller extends BaseAspitMasterController
                 $dao = new Tmf591Dao($this);
                 $tankaTimeSetting = $dao->selectTankaTimeSettingInformation($meisaiFormData);
                 //設定がない場合(現状基本設定のみありえる)、企業設定を取得
-                if($tankaTimeSetting['設定有フラグ'] === '0'){
+                if ($tankaTimeSetting['設定有フラグ'] === '0') {
                     $tankaTimeSetting = $dao->selectTankaTimeSettingInformation_KigyoSetting();
                 }
 

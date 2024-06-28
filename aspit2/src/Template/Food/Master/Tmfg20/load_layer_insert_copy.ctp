@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerInsertCopy">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerInsertCopy）</div>
+        <div class="title-main">複写登録</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsertCopy" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -35,44 +35,116 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsertCopy', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsertCopy">
-            <table id="criteriaTable_loadLayerInsertCopy" class="criteria-table">
+            <?php /*TODO 複写元 ▼▼▼*/ ?>
+            <table id="criteriaTable_loadLayerInsertCopy_from" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerInsertCopy', 'class' => 'numeric-8']); ?>
+                    <td colspan="3" class="criteria-cell-label">■複写元</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="criteria-cell-label">店舗名</td>
+                    <td>てんぽめい</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="criteria-cell-label">現行仕入先登録件数</td>
+                    <td>0（登録件数）</td>
+                </tr>
+                <tr>
+                    <td rowspan="2" class="criteria-cell-label"></td>
+                    <td class="criteria-cell-label">　＋　大分類</td>
+                    <td>0（登録件数）</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">　＋　食材</td>
+                    <td>0（登録件数）</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="criteria-cell-label">現行大分類登録件数</td>
+                    <td>0（登録件数）</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="criteria-cell-label">現行食材登録件数</td>
+                    <td>0（登録件数）</td>
+                </tr>
+                </tbody>
+            </table>
+            <?php /*TODO 検索条件 ▼▼▼*/ ?>
+            <table id="criteriaTable_loadLayerInsertCopy_search" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td colspan="2" class="criteria-cell-label">
+                        検索条件
+                        <div class="toggle-criteria-button text-button">検索</div>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">表示件数</td>
+                    <td >セレクトボックス</td>
+<!--                    <div id="paginationArea_loadLayerCopy" class="flexbox-flex-start">-->
+<!--                        <div class="flexbox-space-between width-full">-->
+<!--                            --><?php //= $this->AspitPaginator->create($pagingData, 'loadLayerCopy_'); ?>
+<!--                        </div>-->
+<!--                    </div>-->
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">複写設定単位</td>
+                    <td><?= $this->AspitFood->radio('copySettingTani', [1 => 'FC', 2 => '店舗'], ['val' => 1]); ?></td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idFcOwnerCopy">
+                        <label for="fcOwnerCopy">FCｵｰﾅｰ名</label>
+                    </td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerInsertCopy', 'class' => 'width-full']); ?>
+                        <select name="fcOwnerCopy" id="fcOwnerCopy" class="width-full">
+                            <option>選択なし</option>
+                        </select>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                    <td class="criteria-cell-label">店舗名</td>
+                    <td>セレクトボックス　選択無しあり、複写元なし</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">価格設定</td>
+                    <td><?= $this->AspitFood->radio('priceSettingExists_copy', ExistsFilter::getList(), ['val' => ExistsFilter::ALL]); ?></td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="criteria-none-tab-area">
+                <div id="actionResetCriteria" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            </div>
+            <?php /*TODO 複写先 ▼▼▼*/ ?>
+            <table id="criteriaTable_loadLayerInsertCopy_to" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td colspan="7" class="criteria-cell-label">■複写先
+                        <div class="toggle-checkbox-button text-button">全選択</div>
+                        <div class="toggle-checkbox-button text-button">全選択解除</div>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerInsertCopy', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
+                    <td rowspan="2" class="criteria-cell-label">店舗名</td>
+                    <td colspan="3" class="criteria-cell-label">現行仕入先登録件数</td>
+                    <td rowspan="2" class="criteria-cell-label">現行大分類登録件数</td>
+                    <td rowspan="2" class="criteria-cell-label">現行食材登録件数</td>
+                    <td rowspan="2" class="criteria-cell-label">選択</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerInsertCopy', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
+                    <td class="criteria-cell-label"></td>
+                    <td class="criteria-cell-label">＋ 大分類</td>
+                    <td class="criteria-cell-label">＋ 食材</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
+                    <td>てんぽめい</td>
+                    <td>0（件数）</td>
+                    <td>0（件数）</td>
+                    <td>0（件数）</td>
+                    <td>0（件数）</td>
+                    <td>0（件数）</td>
                     <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerInsertCopy', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->checkbox('copyFlag_', ['class' => 'copy', 'checked' => false]); ?>
                     </td>
                 </tr>
                 </tbody>

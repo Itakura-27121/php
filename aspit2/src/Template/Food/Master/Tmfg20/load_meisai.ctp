@@ -30,21 +30,21 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td rowspan="2" class="taniSetting">単位設定</td>
+                <td rowspan="2" class="settingTani">設定単位</td>
                 <td rowspan="2" class="code">コード</td>
                 <td rowspan="2" class="name">名称【規格】</td>
-                <?php /* ▼▼▼ TODO: 検索表示指定で 食材 選択時　*/ ?>
-                <td colspan="3" class="shokuzaiMaster">マスタ情報</td>
-                <?php /* ▲▲▲ TODO: 検索表示指定で・・　<?php endif; ?>　*/ ?>
+                <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
+                    <td colspan="3" class="shokuzaiMaster">マスタ情報</td>
+                <?php endif; ?>
                 <td colspan="3" class="currentData">現情報</td>
                 <td colspan="4" class="newData">新情報</td>
             </tr>
             <tr>
-                <?php /* ▼▼▼ TODO: 検索表示指定で 食材 選択時　*/ ?>
-                <td class="masterTanka">マスタ単価</td>
-                <td class="tankaStartDate_new">新単価開始日</td>
-                <td class="masterTanka_new">新マスタ単価</td>
-                <?php /* ▲▲▲ TODO: 検索表示指定で・・　<?php endif; ?>　*/ ?>
+                <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
+                    <td class="masterTanka">マスタ単価</td>
+                    <td class="tankaStartDate_new">新単価開始日</td>
+                    <td class="masterTanka_new">新マスタ単価</td>
+                <?php endif; ?>
                 <td class="settingKubun">設定区分</td>
                 <td class="priceSetting">価格設定</td>
                 <td class="appliedTanka">適用後単価</td>
@@ -58,31 +58,109 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php /* ▼▼▼ TODO: 単位設定によって背景色を変える */ ?>
                 <tr class="cell_field_fcOwner_tenpo">
-                    <td class="taniSetting cell_field">
-                        <span>FCｵｰﾅｰ</span>
+                    <td class="settingTani cell_field">
+                        <?php switch ($row['単位NO']) {
+                            case '1': /* FCｵｰﾅｰ */ ?>
+                                <span>FCｵｰﾅｰ</span>
+                                <?php break;
+                            case '2': /* 店舗 */ ?>
+                                <span>店舗</span>
+                                <?php break;
+                            case '3': /* 仕入先 */ ?>
+                                <span>仕入先</span>
+                                <?php break;
+                            case '4': /* 大分類 */ ?>
+                                <span>大分類</span>
+                                <?php break;
+                            case '5': /* 食材 */ ?>
+                                <span>食材</span>
+                                <?php break;
+                        }
+                        ?>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('taniSetting_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <?= $this->AspitFood->hidden('settingTani_' . $key, ['val' => $row['単位NO']]); ?>
                     </td>
                     <td class="code">
-                        <span class="code-link link-text">9999999999999</span>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <?php switch ($row['単位NO']) {
+                            case '1': /* FCｵｰﾅｰ */
+                                ?>
+                                <span class="code-link link-text"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                ><?= h($row['FCｵｰﾅｰ企業CD']) ?></span>
+                                <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['FCｵｰﾅｰ企業CD']]); ?>
+                                <?php break;
+                            case '2': /* 店舗 */
+                                ?>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                ><?= h($row['店舗CD']) ?></span>
+                                <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['店舗CD']]); ?>
+                                <?php break;
+                            case '3': /* 仕入先 */
+                                ?>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
+                                ><?= h($row['仕入先CD']) ?></span>
+                                <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['仕入先CD']]); ?>
+                                <?php break;
+                            case '4': /* 大分類 */
+                                ?>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
+                                      data-daibunrui-code= "<?= h($row['大分類CD']) ?>"
+                                ><?= h($row['大分類CD']) ?></span>
+                                <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['大分類CD']]); ?>
+                                <?php break;
+                            case '5': /* 食材 */
+                                ?>
+                                <span class="code-link link-text"
+                                      data-tenpo-code= "<?= h($row['店舗CD']) ?>"
+                                      data-fc-code= "<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                                      data-shiiresaki-code= "<?= h($row['仕入先CD']) ?>"
+                                      data-shokuzai-code= "<?= h($row['企業食材CD']) ?>"
+                                ><?= h($row['企業食材CD']) ?></span>
+                                <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['企業食材CD']]); ?>
+                                <?php break;
+                        }
+                        ?>
                     </td>
                     <td class="name">
-                        <span class="name-link link-text">あいうえおかきくけこさしすせそたちつてとなにぬねの</span>
-                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
+                        <span class="name-link link-text">
+                            <?= h($row['名称']) ?>
+                            <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
+                        </span>
+                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['名称']]); ?>
                     </td>
-                    <?php /* ▼▼▼ TODO: 検索表示指定で 食材 選択時　*/ ?>
-                    <td class="masterTanka">1234567890</td>
-                    <td class="tankaStartDate_new">9999/99/99</td>
-                    <td class="masterTanka_new">1234567890</td>
-                    <?php /* ▲▲▲ TODO: 検索表示指定で・・　<?php endif; ?>　*/ ?>
-                    <td class="settingKubun">UP率(%)</td>
-                    <td class="priceSetting">1234567890％</td>
-                    <td class="appliedTanka">1234567890</td>
-                    <td class="applyStartDate_new">9999/99/99</td>
-                    <td class="settingKubun_new">UP率(%)N</td>
-                    <td class="priceSetting_new">1234567890％N</td>
-                    <td class="appliedTanka_new">1234567890N</td>
+                    <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
+                        <?php /* マスタ情報　*/ ?>
+                        <?php if ($row['単位NO'] === '5'): ?>
+                            <td class="masterTanka"><?= number_format_trim_zero($row['マスタ単価'], 3); ?></td>
+                            <?php if ($row['新単価開始日'] === '9999/99/99'): ?>
+                                <td class="tankaStartDate_new"></td>
+                                <td class="masterTanka_new"></td>
+                            <?php else: ?>
+                                <td class="tankaStartDate_new"><?= h($row['新単価開始日']) ?></td>
+                                <td class="masterTanka_new"><?= number_format_trim_zero($row['新マスタ単価'], 3); ?></td>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <td class="masterTanka"></td>
+                            <td class="tankaStartDate_new"></td>
+                            <td class="masterTanka_new"></td>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <?php /* 現情報　*/ ?>
+                    <td class="settingKubun"><?= h($row['現_設定区分']) ?></td>
+                    <td class="priceSetting"><?= $row['現_設定区分'] === "UP率(%)" ? h($row['現_価格設定']) : number_format_trim_zero($row['現_価格設定'], 3) ?></td>
+                    <td class="appliedTanka"><?= $row['単位NO'] <> '5' || $row['現_設定区分'] === '' ? '' : number_format_trim_zero($row['現_適用後単価'], 3); ?></td>
+                    <?php /* 新情報　*/ ?>
+                    <td class="applyStartDate_new"><?= h($row['新_開始日']) ?></td>
+                    <td class="settingKubun_new"><?= h($row['新_設定区分']) ?></td>
+                    <td class="priceSetting_new"><?= $row['新_設定区分'] === "UP率(%)" ? h($row['新_価格設定']) : number_format_trim_zero($row['新_価格設定'], 3) ?></td>
+                    <td class="appliedTanka_new"><?= $row['単位NO'] <> '5' || $row['新_設定区分'] === '' ? '' : number_format_trim_zero($row['新_適用後単価'], 3); ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

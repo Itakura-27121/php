@@ -67,6 +67,12 @@ class Tmfg20Controller extends BaseAspitMasterController
     const REVISION = '24.5.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 検索結果上限値。 */
+    const SEARCH_RESULT_LIMIT = 1000;
+    /** 設定区分。 */
+    const SETTING_KBN_UP_RATE  = 'UP率(%)';
+    const SETTING_KBN_UP_PRICE = 'UP額';
+    const SETTING_KBN_KINGAKU  = '金額';
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
     const FIRST_LOAD_COUNT = 50;
     //TODO: 不要な場合は削除してください
@@ -178,6 +184,7 @@ class Tmfg20Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tmfg20', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmfg20', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmfg20', 'loadHistoryLayer');
+            $this->addJsNumberParameter('SEARCH_RESULT_LIMIT', self::SEARCH_RESULT_LIMIT);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -236,9 +243,16 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
+        //TODO: 渡ってくる値の調整
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'           => '',//←TODO：テンプレート
+            'protoName'                => '',//←TODO：テンプレート
+            'kensakuDisplay_daibunrui' => '0',
+            'kensakuDisplay_shokuzai'  => '0',
+            'handingEnd'               => '0',
+            'fcmode'                   => $this->getFCMode(),
+            'tenpoKubun'               => $this->getTenpoKubun(),
+            'baseDate'                 => $this->getBaseDate(),
         ];
         $dao = new Tmfg20Dao($this);
         $pagingData = new PagingItem();
@@ -249,33 +263,68 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                //・ワークデータを登録　TODO：ワーク使用しない予定
+                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                //$dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //・ワークデータ更新 TODO：ワーク使用しない予定
+                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                //$dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            //レコードを取得
+            $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定明細を取得');
+            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
+            } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                //TODO:表示件数越えのメッセージ表示上手くいってない
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
+                $pagingData->data = array_map(function ($data) {
+                    //取得したデータを加工
+                    //現情報
+                    if ($data['現_UP率'] <> '.0000' && $data['現_UP額'] === '.0000') {
+                        $data['現_設定区分'] = self::SETTING_KBN_UP_RATE;
+                        $data['現_価格設定'] = ($data['現_UP率'] - 1) * 100 . '%';
+                    } elseif ($data['現_UP率'] === '1.0000' && $data['現_UP額'] <> '.0000') {
+                        $data['現_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                        $data['現_価格設定'] = $data['現_UP額'];
+                    } elseif ($data['現_UP率'] === '.0000' || $data['現_UP額'] === '.0000') {
+                        $data['現_設定区分'] = self::SETTING_KBN_KINGAKU;
+                        $data['現_価格設定'] = $data['現_UP額'];
+                    } else {
+                        $data['現_設定区分'] = '';
+                        $data['現_価格設定'] = '';
+                    }
+                    //新情報
+                    if ($data['新_UP率'] <> '.0000' && $data['新_UP額'] === '.0000') {
+                        $data['新_設定区分'] = self::SETTING_KBN_UP_RATE;
+                        $data['新_価格設定'] = ($data['新_UP率'] - 1) * 100 . '%';
+                    } elseif ($data['新_UP率'] === '1.0000' && $data['新_UP額'] <> '.0000') {
+                        $data['新_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                        $data['新_価格設定'] = $data['新_UP額'];
+                    } elseif ($data['新_UP率'] === '.0000' || $data['新_UP額'] === '.0000') {
+                        $data['新_設定区分'] = self::SETTING_KBN_KINGAKU;
+                        $data['新_価格設定'] = $data['新_UP額'];
+                    } else {
+                        $data['新_設定区分'] = '';
+                        $data['新_価格設定'] = '';
+                    }
+                    return $data;
+                }, $pagingData->data);
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfg20Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmfg20Controller->loadMeisai：マスタ操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -395,6 +444,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $requestData = $this->request->getData();
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -403,9 +453,31 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
 
+            //デフォルト値設定
+            $requestData['shiiresakiCode'] = empty($requestData['shiiresakiCode']) ? '0' : $requestData['shiiresakiCode'];
+            $requestData['fcOwnerCode'] = empty($requestData['fcCode']) ? '0' : $requestData['fcCode'];
+            $requestData['tenpoCode'] = empty($requestData['tenpoCode']) ? '0' : $requestData['tenpoCode'];
+            $requestData['daibunruiCode'] = empty($requestData['daibunruiCode']) ? '0' : $requestData['daibunruiCode'];
+            $settingList = $dao->selectPriceSettingData($requestData);
+            //該当レコードなしの場合はNULL
+            $settingList += [
+                '現_UP率'   => null,
+                '現_UP額'   => null,
+                '新_開始日' => null,
+                '新_UP率'   => null,
+                '新_UP額'   => null,
+            ];
+            $settingList['hasOldSetting'] = !is_null($settingList['現_UP率']);
+            $settingList['hasNewSetting'] = !is_null($settingList['新_UP率']);
+
+            $requestData += [
+                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
+                'layerKbn'        => '2',
+                'targetTableItem' => '1',
+            ];
             $resultCode = CODE_SUCCESSFUL;
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -413,7 +485,7 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList'));
     }
 
     /**
@@ -692,7 +764,12 @@ class Tmfg20Controller extends BaseAspitMasterController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'protoName' => '',
+            'kensakuDisplay_daibunrui' => '0',
+            'kensakuDisplay_shokuzai'  => '0',
+            'handingEnd'               => '0',
+            'fcmode'                   => $this->getFCMode(),
+            'tenpoKubun'               => $this->getTenpoKubun(),
+            'baseDate'                 => $this->getBaseDate(),
         ];
         $dao = new Tmfg20Dao($this);
         $shoriId = '';
@@ -700,23 +777,20 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
+                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
 
-                //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-                //・ダウンロードログテーブルに保存
-                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                //ダウンロードデータ取得SQLの登録
+                $batchSqlId = $dao->insertBatchSql_ForSelectData($requestData);
+                //ダウンロードログに保存
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
+
+                return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
+            //・ダウンロードバッチを起動： TMPG40/TMPG40.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPG40' . DS . 'TMPG40.exe ' . $shoriId . ' ' . $batchSqlId;
             $this->logger->debug('Tmfg20Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -827,12 +901,10 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function uploadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ファイルアップロード処理');
         $this->logger->debug('Tmfg20Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfg20Dao($this);
         $shoriId = '';
@@ -860,8 +932,8 @@ class Tmfg20Controller extends BaseAspitMasterController
                 return $dao->insertUploadLog($fileName, $uploadFilePath);
             }, $dao->getConnectionNo());
 
-            //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
+            //・バッチを起動： TMPG30/TMPG30.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPG30' . DS . 'TMPG30.exe ' . $shoriId;
             $this->logger->debug('Tmfg20Controller->uploadFile：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             if ($result['batchId'] === '') {
@@ -893,19 +965,14 @@ class Tmfg20Controller extends BaseAspitMasterController
     /**
      * アップロード待ち合わせ処理。
      *
-     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/master/tmfg20/waitUpload で呼ばれる。
      */
     public function waitUpload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('アップロード待ち合わせ処理');
         $this->logger->debug('Tmfg20Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -953,21 +1020,16 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfg20Dao($this);
         $downloadLogList = [];
         $downloadCriteriaList = [];
         $uploadLogList = [];
-        $previewLogList = [];
-        $previewCriteriaList = [];
         $downloadKeepDays = Tmfg20Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Tmfg20Controller::UPLOAD_HISTORY_LIMIT_COUNT;
-        $previewKeepDays = Tmfg20Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
 
@@ -983,14 +1045,6 @@ class Tmfg20Controller extends BaseAspitMasterController
             //・アップロードログテーブルのレコード取得
             $this->logger->debug('Tmfg20Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
-
-            //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Tmfg20Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
-            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
-            if ($previewLogList) {
-                $this->logger->debug('Tmfg20Controller->loadHistoryLayer：プレビュー検索条件テーブルのレコード取得');
-                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
-            }
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
@@ -1008,14 +1062,6 @@ class Tmfg20Controller extends BaseAspitMasterController
                     }
                 }
             }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -1026,8 +1072,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount'));
     }
 
     /**

@@ -26,6 +26,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
+ * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf597Dao extends BaseAspitFoodDao
 {
@@ -55,7 +56,7 @@ class Tmf597Dao extends BaseAspitFoodDao
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectMKintaiMasterOwnKigyo():array
+    public function selectMKintaiMasterOwnKigyo(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -206,7 +207,7 @@ SELECT
   , [ｼﾌﾄ使用区分]
  FROM M_勤怠基本 WITH(NOLOCK)
  WHERE M_勤怠基本.企業CD = :kigyoCode
- 
+
 SQL;
 
         //プリペアドステートメント
@@ -317,8 +318,8 @@ SELECT
 ,ISNULL([M_地区].[地区名称], '') AS 地区名称
 ,ISNULL(対象設定.設定フラグ, 0) AS 設定フラグ
 , 3 AS 企業業態店舗区分
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -331,12 +332,12 @@ SELECT
  LEFT JOIN
   (SELECT 0 AS 設定フラグ, 0 AS 企業CD, 0 AS 業態CD, 0 AS 店舗CD) AS 対象設定
  ON 対象設定.企業CD = [M_店舗].企業CD
- AND 対象設定.店舗CD = [M_店舗].店舗CD 
+ AND 対象設定.店舗CD = [M_店舗].店舗CD
  AND 対象設定.業態CD = 0
  WHERE [M_店舗].[店舗CD] BETWEEN :tenpoSearchCodeFrom3 AND :tenpoSearchCodeTo3
  AND [M_店舗].[店舗名称] LIKE :tenpoSearchNameLike3
  AND [M_店舗].[企業CD] = :tenpoSearchKigyoCode3
- 
+
 SQL;
         $sql .= ' ) AS 全検索設定 ';
         $sql .= ' WHERE 1 = 1 ';
@@ -464,9 +465,9 @@ SQL;
 SELECT
   M_企業.[企業CD]
   , M_企業.[年度ﾌﾗｸﾞ]
-  , CASE WHEN ISNULL(M_業態.[業態CD], 0) = 0 AND ISNULL(M_店舗.[店舗CD], 0) = 0 THEN '企業設定' 
-          WHEN ISNULL(M_業態.[業態CD], 0) <> 0 THEN M_業態.[業態名称] 
-          ELSE M_店舗.[店舗名称] 
+  , CASE WHEN ISNULL(M_業態.[業態CD], 0) = 0 AND ISNULL(M_店舗.[店舗CD], 0) = 0 THEN '企業設定'
+          WHEN ISNULL(M_業態.[業態CD], 0) <> 0 THEN M_業態.[業態名称]
+          ELSE M_店舗.[店舗名称]
     END AS 設定対象名称
   , ISNULL(M_業態.[業態CD], 0) AS 業態CD
   , ISNULL(M_店舗.[店舗CD], 0) AS 店舗CD
@@ -493,7 +494,7 @@ LEFT JOIN [M_所定時間設定] WITH(NOLOCK)
 ON M_所定時間設定.企業CD = M_企業.企業CD
 AND M_所定時間設定.店舗CD = ISNULL(M_店舗.店舗CD, 0)
 AND M_所定時間設定.業態CD = ISNULL(M_業態.業態CD, 0)
-WHERE M_企業.[企業CD] = :kigyoCode 
+WHERE M_企業.[企業CD] = :kigyoCode
 SQL;
 
         //プリペアドステートメント
@@ -566,7 +567,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
+SELECT *
 FROM M_所定時間設定 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
@@ -591,7 +592,7 @@ SQL;
     public function updateFixedTimeSetting(array $dataList): int
     {
         $sql = <<<SQL
-UPDATE [M_所定時間設定] 
+UPDATE [M_所定時間設定]
 SET
   [半日所定時間] = :halfDayWorkFixedTime
   , [半日所定時間PAﾌﾗｸﾞ] = :halfDayFixedTimePAFlag
@@ -607,8 +608,8 @@ SET
   , [ﾕｰｻﾞID] = :userId
   , [更新日付] = :updateDatetime
 WHERE
-  [企業CD] = :kigyoCode 
-  AND [業態CD] = :gyotaiCode 
+  [企業CD] = :kigyoCode
+  AND [業態CD] = :gyotaiCode
   AND [店舗CD] = :tenpoCode
 
 SQL;
@@ -647,8 +648,8 @@ SQL;
     public function insertFixedTimeSetting(array $dataList): int
     {
         $sql = <<<SQL
-INSERT 
-INTO [M_所定時間設定] ( 
+INSERT
+INTO [M_所定時間設定] (
   企業CD
   , [業態CD]
   , [店舗CD]
@@ -665,8 +666,8 @@ INTO [M_所定時間設定] (
   , [端数処理]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , :gyotaiCode
   , :tenpoCode
@@ -683,7 +684,7 @@ VALUES (
   , :monthHasuShori
   , :userId
   , :updateDatetime
-) 
+)
 SQL;
 
         $stmt = $this->prepare($sql);
@@ -719,9 +720,9 @@ SQL;
     public function deleteFixedTimeSetting(array $dataList): int
     {
         $sql = <<<SQL
-DELETE FROM [dbo].[M_所定時間設定] 
-WHERE [dbo].[M_所定時間設定].[企業CD] = :kigyoCode 
-  AND [dbo].[M_所定時間設定].[業態CD] = :gyotaiCode 
+DELETE FROM [dbo].[M_所定時間設定]
+WHERE [dbo].[M_所定時間設定].[企業CD] = :kigyoCode
+  AND [dbo].[M_所定時間設定].[業態CD] = :gyotaiCode
   AND [dbo].[M_所定時間設定].[店舗CD] = :tenpoCode
 
 SQL;
@@ -781,9 +782,9 @@ WHERE [dbo].M_月別所定時間所定日数設定.企業CD = :kigyoCode1
   AND [dbo].M_月別所定時間所定日数設定.店舗CD = :tenpoCode1
   AND [dbo].M_月別所定時間所定日数設定.業態CD = :gyotaiCode
   AND [dbo].M_月別所定時間所定日数設定.年月 > (
-              SELECT TOP 1 締年月度 
+              SELECT TOP 1 締年月度
             FROM B_勤怠実績締F WITH(NOLOCK)
-            WHERE B_勤怠実績締F.企業CD = :kigyoCode2 
+            WHERE B_勤怠実績締F.企業CD = :kigyoCode2
               AND B_勤怠実績締F.店舗CD IN (0, :tenpoCode2)
         ORDER BY 店舗CD DESC
   )
@@ -811,15 +812,15 @@ SQL;
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function insertFixedTimeFixedDayCountSetting(array $dataList,
+    public function insertFixedTimeFixedDayCountSetting(array  $dataList,
                                                         string $nendo,
                                                         string $nenGetsudo,
                                                         string $monthFixedTime,
                                                         string $monthFixedDayCount): int
     {
         $sql = <<<SQL
-INSERT 
-INTO [M_月別所定時間所定日数設定] ( 
+INSERT
+INTO [M_月別所定時間所定日数設定] (
   企業CD
   , [業態CD]
   , [店舗CD]
@@ -829,8 +830,8 @@ INTO [M_月別所定時間所定日数設定] (
   , [月所定日数]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , :gyotaiCode
   , :tenpoCode
@@ -840,7 +841,7 @@ VALUES (
   , :monthFixedDayCount
   , :userId
   , :updateDatetime
-) 
+)
 
 SQL;
 
@@ -878,8 +879,8 @@ SQL;
         //SQL構築
         /** @noinspection SqlResolve */
         $sql = <<<SQL
-SELECT 
-  M_企業.企業CD 
+SELECT
+  M_企業.企業CD
 , M_勤怠基本.締日
 , M_勤怠基本.締日PA
 , M_勤怠基本.月度ﾌﾗｸﾞ
@@ -892,8 +893,8 @@ FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_企業修正 WITH(NOLOCK)
  ON M_企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
- ON M_勤怠基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR ISNULL(M_店舗.店舗CD, 0) = 0 
-                              THEN M_企業.企業CD 
+ ON M_勤怠基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR ISNULL(M_店舗.店舗CD, 0) = 0
+                              THEN M_企業.企業CD
                               ELSE M_店舗.FCｵｰﾅｰ企業CD
                         END
 WHERE M_企業.企業CD = :kigyoCode
@@ -923,10 +924,10 @@ SQL;
      * @param string $changeKubun 1:変更なし 2:社員項目変更 3:PA項目変更 4:両方 5:所定時間所定日数変更
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculatePersonalCost_Work(array $dataList,
+    public function insertKintaiReCalculatePersonalCost_Work(array  $dataList,
                                                              string $getsudo,
-                                                             array $getsudoDate,
-                                                             bool $isShain,
+                                                             array  $getsudoDate,
+                                                             bool   $isShain,
                                                              string $changeKubun)
     {
         if ($isShain) {
@@ -939,16 +940,16 @@ SQL;
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ]
 )
 SELECT
@@ -971,23 +972,23 @@ WHERE [TMP_社員].[参照企業CD] = :kigyoCode
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
  AND [B_勤怠実績再計算対象].[時間まるめ再計算ﾌﾗｸﾞ] >= :timeRoundReCalculateFlag2 --[時間まるめ再計算ﾌﾗｸﾞ]が1の場合、0のレコードは必要なし
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 
 SQL;
@@ -1052,7 +1053,7 @@ SQL;
         $sql .= '    END = [M_店舗].[店舗CD] ';
         $sql .= '  LEFT JOIN [M_企業修正] WITH(NOLOCK) ';
         $sql .= '  ON [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業修正].[企業CD] ';
-        if($changeKubun === self::RE_CALCULATE_FIXED_TIME){
+        if ($changeKubun === self::RE_CALCULATE_FIXED_TIME) {
             $sql .= '  WHERE [M_社員].給与区分 = 0 '; //月給
         }
 
@@ -1097,32 +1098,32 @@ INSERT INTO [B_勤怠実績再計算対象]
     INNER JOIN VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)
        ON B_勤怠実績F.企業CD = VM_勤怠基本勤務区分設定2018.企業CD
       AND B_勤怠実績F.店舗CD = VM_勤怠基本勤務区分設定2018.店舗CD
-      AND B_勤怠実績F.勤務区分 = VM_勤怠基本勤務区分設定2018.区分    
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+      AND B_勤怠実績F.勤務区分 = VM_勤怠基本勤務区分設定2018.区分
+    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
-         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6, 9)) --有休、欠勤
   )
  AND
   NOT EXISTS (
     SELECT *
     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
+    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度]
+    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分]
+    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
   )
 SQL;
 
-        if($changeKubun === self::RE_CALCULATE_FIXED_TIME){
-            $sql .=' AND NOT EXISTS(SELECT * ';
-            $sql .=' FROM M_従業員別月別所定時間所定日数設定 WITH (NOLOCK) ';
-            $sql .=' WHERE M_従業員別月別所定時間所定日数設定.企業CD = [WM_勤怠実績再計算対象社員].企業CD ';
-            $sql .='   AND M_従業員別月別所定時間所定日数設定.社員CD = [WM_勤怠実績再計算対象社員].社員CD ';
-            $sql .='   AND M_従業員別月別所定時間所定日数設定.年月 = [WM_勤怠実績再計算対象社員].対象月度 ';
-            $sql .=' ) ';
+        if ($changeKubun === self::RE_CALCULATE_FIXED_TIME) {
+            $sql .= ' AND NOT EXISTS(SELECT * ';
+            $sql .= ' FROM M_従業員別月別所定時間所定日数設定 WITH (NOLOCK) ';
+            $sql .= ' WHERE M_従業員別月別所定時間所定日数設定.企業CD = [WM_勤怠実績再計算対象社員].企業CD ';
+            $sql .= '   AND M_従業員別月別所定時間所定日数設定.社員CD = [WM_勤怠実績再計算対象社員].社員CD ';
+            $sql .= '   AND M_従業員別月別所定時間所定日数設定.年月 = [WM_勤怠実績再計算対象社員].対象月度 ';
+            $sql .= ' ) ';
         }
 
         $stmt = $this->prepare($sql);

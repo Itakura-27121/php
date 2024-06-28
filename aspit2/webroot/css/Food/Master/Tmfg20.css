@@ -116,6 +116,12 @@
     padding: 10px;
 }
 
+#actionDelete_loadLayerInsert {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
 #actionInsert_loadLayerInsert {
     width: 80px;
     height: 25px;

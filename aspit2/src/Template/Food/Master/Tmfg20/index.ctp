@@ -100,32 +100,28 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div id="priceSettingTani">
-                    <?= $this->AspitFood->radio('priceSettingTani', [0 => 'FC', 1 => 'FC + 仕入先', 2 => '店舗', 3 => '店舗 + 仕入先'], ['val' => 0]); ?>
+                    <?= $this->AspitFood->radio('priceSettingTani', [1 => 'FC', 2 => 'FC + 仕入先', 3 => '店舗', 4 => '店舗 + 仕入先'], ['val' => 1]); ?>
                 </div>
             </td>
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で FC/FC＋仕入先 選択時　*/ ?>
-        <tr>
+        <tr id="fcOwnerSelectArea">
             <td class="criteria-cell-label-search" id="idFcOwnerSearch">
                 <label for="fcOwner">FCｵｰﾅｰ名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('fcOwner'); ?>
             </td>
             <td>
-                <select name="fcOwner" id="fcOwner" class="width-full" multiple>
-                    <option>選択なし</option>
-                </select>
+                <?= $this->AspitFood->select('fcOwner', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
             </td>
         </tr>
         <?php /* ▼▼▼ TODO: 価格設定単位で 店舗/店舗＋仕入先 選択時　*/ ?>
-        <tr>
+        <tr id="tenpoSelectArea">
             <td class="criteria-cell-label-search" id="idTenpoSearch">
                 <label for="tenpo">店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td>
-                <select name="tenpo" id="tenpo" class="width-full" multiple>
-                    <option>選択なし</option>
-                </select>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
             </td>
         </tr>
         <?php /* ▲▲▲ TODO: 価格設定単位で・・　<?php endif; ?>　*/ ?>
@@ -135,7 +131,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <select name="shiiresaki" id="shiiresaki" class="width-full" >
+                <select name="shiiresaki" id="shiiresaki" class="width-full">
                     <option>選択なし</option>
                 </select>
             </td>
@@ -146,7 +142,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('daibunrui'); ?>
             </td>
             <td>
-                <select name="daibunrui" id="daibunrui" class="width-full" >
+                <select name="daibunrui" id="daibunrui" class="width-full">
                     <option>選択なし</option>
                 </select>
             </td>
@@ -227,8 +223,6 @@ use App\View\AspitFoodView;
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
     <input type="button" id="dummy_getDatabaseTime" value="getDatabaseTime">
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerInsert" value="loadLayerInsert">
     <input type="button" id="dummy_loadLayerInsertCopy" value="loadLayerInsertCopy">
     <input type="button" id="dummy_loadInsertCopyMeisai" value="loadInsertCopyMeisai">
     <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">

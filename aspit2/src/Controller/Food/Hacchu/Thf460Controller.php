@@ -38,11 +38,12 @@ use Cake\Event\Event;
  * @version  Rev 18.12.18 保守対応・「isRegistered：発注入力済み検索かどうか」の取り扱いを修正 by 吉村
  * @version  Rev 22.5.17　V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  * @version  Rev 23.2.28  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
+ * @version  Rev 24.06.17 No.856_ios17android13対応 by メーダーヴィ
  */
 class Thf460Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '23.2.28';
+    const REVISION = '24.06.17';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

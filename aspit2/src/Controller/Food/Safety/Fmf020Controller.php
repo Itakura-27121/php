@@ -37,12 +37,13 @@ use Cake\Network\Exception\NotFoundException;
  * @category Controller
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  */
 class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.5.20a';
+    const REVISION = '24.6.21b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -198,26 +199,31 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $requestData['isUpdate'] = true;
                     break;
                 default:
-                    //・業者食材CDから最新の商品情報を取得
-                    $relationData = $dao->selectFdbInfoByShokuzaiCode($requestData);
-                    $isInsert = ($this->notEmpty($relationData) && $relationData['kigyoCode'] === '0');
-                    $requestData = array_merge($requestData, $relationData);
-
-                    //・最新の承認依頼IDの取得
-                    $requestData['latestApprovedRequestId'] = $dao->selectLatestApprovedRequestId($requestData);
+                    if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                        //・業者食材CDが指定有りの場合、企業食材マスタからの遷移と見なす
+                        //業者食材CDを元に、関連付けされている商品情報を取得
+                        $relationData = $dao->selectFdbInfoByShokuzaiCode($requestData);
+                        $isInsert = (!$this->notEmpty($relationData) || $relationData['kigyoCode'] === '0');
+                        $requestData = array_merge($requestData, $relationData);
+                    } else {
+                        //通常の商品情報登録処理に通す
+                        $isInsert = false;
+                    }
 
                     if ($isInsert) {
-                        //・企業食材マスタでメーカー仕入先登録商品が関連付けされている商品が存在する場合は新規登録
+                        //・関連付けされていない または メーカー仕入先登録商品が関連付けされている場合、新規登録
                         $requestData['isUpdate'] = false;
                     } else {
+                        //・最新の承認依頼IDの取得
+                        $requestData['latestApprovedRequestId'] = $dao->selectLatestApprovedRequestId($requestData);
                         //・商品情報の存在チェック
                         $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+                    }
 
-                        //・企業ログオンの新規登録である場合、FDB商品情報_企業を登録対象にする。
-                        if (!$requestData['isUpdate']) {
-                            if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
-                                $requestData['kigyoCode'] = $aspitSession->workComCode();
-                            }
+                    //・企業ログオンの新規登録である場合、FDB商品情報_企業を登録対象にする。
+                    if (!$requestData['isUpdate']) {
+                        if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
+                            $requestData['kigyoCode'] = $aspitSession->workComCode();
                         }
                     }
                     break;

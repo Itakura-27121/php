@@ -22,6 +22,8 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerInsert: false */
+/*global MAX_YEAR_HANDLING_DATE: false */
+/*global MIN_YEAR_HANDLING_DATE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -37,22 +39,31 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} priceSettingTani
+ * @property {Object} fcOwner
+ * @property {Object} tenpo
+ * @property {Object} shiiresaki
+ * @property {Object} daibunrui
+ * @property {Object} shokuzaiCodeFrom
+ * @property {Object} shokuzaiCodeTo
+ * @property {Object} shokuzaiName
+ * @property {Object} priceSettingExists
+ * @property {Object} kensakuDisplay_daibunrui
+ * @property {Object} kensakuDisplay_shokuzai
+ * @property {Object} handingEnd
  */
 
 //DateObj
+let targetDate_now;
+let targetDate_new;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-//todo:const?
-var dfd_fcOwner;
-var dfd_tenpo;
-var dfd_shiiresaki;
-var dfd_daibunrui;
+let dfd_fcOwner;
+let dfd_tenpo;
+let dfd_shiiresaki;
+let dfd_daibunrui;
 
 //region 共通定義の上書き関数
 
@@ -187,6 +198,12 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            case "img_reserveDate_now_calender":
+                targetDate_now.openCalendar();
+                break;
+            case "img_reserveDate_new_calender":
+                targetDate_new.openCalendar();
+                break;
 
         }
         window.setTimeout(() => {
@@ -201,11 +218,13 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_getDatabaseTime").click(function () {
         asOnClick_getDatabaseTime();
     });
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerInsert").click(function () {
-        asOnClick_loadLayerInsert();
+    $(document).on("click", ".link-text", function () {
+        let fcCode = $(this).data("fcCode");
+        let tenpoCode = $(this).data("tenpoCode");
+        let shiiresakiCode = $(this).data("shiiresakiCode");
+        let daibunruiCode = $(this).data("daibunruiCode");
+        let shokuzaiCode = $(this).data("shokuzaiCode");
+        asOnClick_loadLayerInsert(fcCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecordCopy();
@@ -249,6 +268,14 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
+    // TODO カレンダーの選択範囲について現行を確認
+    aspit.setStandardMinYear(2023);
+    aspit.setStandardMaxYear(2026);
+    targetDate_now = aspit.getDateObj("reserveDate_now", "年月日");
+    targetDate_new = aspit.getDateObj("reserveDate_new", "年月日");
+    // TODO 参考元の処理を一旦置いている
+    // targetDate.minYear = MIN_YEAR_HANDLING_DATE;
+    // targetDate.maxYear = MAX_YEAR_HANDLING_DATE;
     /*
     TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
     TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
@@ -262,12 +289,14 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {"fcmode":1};
+        return {};
+        //TODO:条件不十分
     };
+    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
     dfd_fcOwner = aspit.createSelectboxDeferred(
-        "tenpo",
+        "fcOwnerKigyo",
         "#fcOwner",
-        "pkey",
+        "code",
         "name",
         fcOwnerCriteriaFactory,
         "0",
@@ -276,12 +305,12 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
-        return {"tankaKubunFilter":1};
+        return {"tankaKubunFilter": 1};
     };
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
         "#tenpo",
-        "pkey",
+        "code",
         "name",
         tenpoCriteriaFactory,
         "0",
@@ -290,7 +319,8 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //仕入先セレクト用
     const shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo":0};
+        return {"flagRefineOnlyKigyo": 0};
+        //TODO:条件不十分
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred(
         "shiiresaki",
@@ -304,26 +334,42 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //大分類セレクト用
     const daibunruiCriteriaFactory = function () {
-        return {"kigyoCode":0};
+        return {"kigyoCode": 0};
     };
     dfd_daibunrui = aspit.createSelectboxDeferred(
         "daibunrui",
         "#daibunrui",
-        "pkey",
+        "code",
         "name",
         daibunruiCriteriaFactory,
         "0",
         false,
         [{value: "0", text: "選択無し"}]
     );
+    // //複写登録画面のFCｵｰﾅｰ名セレクト用
+    // const fcOwnerCopyCriteriaFactory = function () {
+    //     return {};
+    //     //TODO:条件不十分
+    // };
+    // // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
+    // dfd_fcOwner = aspit.createSelectboxDeferred(
+    //     "fcOwnerKigyo",
+    //     "#fcOwnerCopy",
+    //     "code",
+    //     "name",
+    //     fcOwnerCopyCriteriaFactory,
+    //     "0",
+    //     false,
+    //     [{value: "0", text: "選択無し"}]
+    // );
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idFcOwnerSearch", 1, "#fcOwner", "pkey", "name", fcOwnerCriteriaFactory);
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
-    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "pkey", "name", daibunruiCriteriaFactory);
+    aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -331,7 +377,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=priceSettingTani]", asChangePriceSettingTani);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -357,6 +403,42 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
+
+    /*--------------------
+     * 店舗価格登録レイヤイベント割り当て
+     */
+    //店舗価格登録レイヤ：更新モード ラジオボタンの変更イベント
+    $(document).on("change", ".update-mode-radio", function () {
+        const selectedValue = $(this).val();
+        // 親要素のdata-update-mode属性を更新
+        const $updateMode = $(this).closest(".updateMode");
+        if ($updateMode.length) {
+            $updateMode.attr("data-update-mode", selectedValue);
+
+            // 新価格設定がない場合の処理
+            if ($updateMode.attr("has-new-setting") === "0") {
+                if (selectedValue === "1") {
+                    $(".tableItem1").removeClass("display-none");
+                    $(".tableItem2").addClass("display-none");
+                    $(".tableItem3").addClass("display-none");
+                } else {
+                    $(".tableItem1").addClass("display-none");
+                    $(".tableItem2").removeClass("display-none");
+                    $(".tableItem3").removeClass("display-none");
+                }
+            }
+
+            // 新価格設定がある場合の処理
+            if ($updateMode.attr("has-new-setting") === "1") {
+                if (selectedValue === "1") {
+                    $(".tableItem3").addClass("display-none");
+                } else {
+                    $(".tableItem3").removeClass("display-none");
+                }
+            }
+        }
+    });
+
 
     /*--------------------
      * スクロールイベント割り当て
@@ -393,7 +475,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangePriceSettingTani();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -495,36 +577,23 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 価格設定単位の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangePriceSettingTani() {
+    const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
+    const $tenpoSelectArea = $("#tenpoSelectArea");
+    switch ($(searchForm.priceSettingTani).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
         case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //FC or FC+仕入先
+            $tenpoSelectArea.hide();
+            $fcOwnerSelectArea.show();
             break;
+        case "3":
         case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //店舗 or 店舗+仕入先
+            $fcOwnerSelectArea.hide();
+            $tenpoSelectArea.show();
             break;
     }
 }
@@ -608,17 +677,25 @@ function asOnClick_loadMeisai() {
 
     //入力検索条件を検証する
     if (!afValidate_loadMeisai()) {
+        //TODO:後回し
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
+
+    /**
+     * TODO：明細画面で値変更は無いので要らない？
+     if (isModified_meisaiForm) {
+     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+     return;
+     }
+     }
+     isModified_meisaiForm = false;
+     */
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).val());
+    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).val());
+    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -785,7 +862,7 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
+    //スマートフォン用の明細追加可否フラグを初期化　TODO：必要？
     appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
@@ -1028,22 +1105,28 @@ function as_updateRecords(vData) {
 
 /**
  * loadLayerInsertボタン押下時処理。
+ *
+ * @param vFcCode FCｵｰﾅｰ企業CD
+ * @param vTenpoCode 店舗CD
+ * @param vShiiresakiCode 仕入先CD
+ * @param vDaibunruiCode 大分類CD
+ * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_loadLayerInsert() {
+function asOnClick_loadLayerInsert(vFcCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcCode", "value": vFcCode},
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "shiiresakiCode", "value": vShiiresakiCode},
+        {"name": "daibunruiCode", "value": vDaibunruiCode},
+        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+    );
     //レイヤ表示
-    as_loadLayerInsert(aspit.getFormData(null, null, null));
+    as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
