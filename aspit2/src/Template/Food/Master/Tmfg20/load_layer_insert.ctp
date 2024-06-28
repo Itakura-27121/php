@@ -66,17 +66,30 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody class="header">
                 <tr>
-                    <td class="criteria-cell-label">店舗orFCｵｰﾅｰ</td>
-                    <td colspan="2">てんぽめい</td>
+                    <?php if ($requestData['tenpoCode']): ?>
+                        <td class="criteria-cell-label">店舗</td>
+                        <?php /* TODO 仕入先や大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
+                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                    <?php else: ?>
+                        <td class="criteria-cell-label">FCｵｰﾅｰ</td>
+                        <?php /* TODO 仕入先や大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
+                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                    <?php endif; ?>
                 </tr>
-                <tr>
-                    <td class="criteria-cell-label">仕入先</td>
-                    <td colspan="2">しいれさきめい</td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">大分類or食材</td>
-                    <td colspan="2">しょくざいめいしょう</td>
-                </tr>
+                <?php /* TODO 条件長い・・ */ ?>
+                <?php if (($requestData['priceSettingTani'] === '2' || $requestData['priceSettingTani'] === '4') && ($requestData['taniCode'] === '3' || $requestData['taniCode'] === '4' || $requestData['taniCode'] === '5')): ?>
+                    <tr>
+                        <td class="criteria-cell-label">仕入先</td>
+                        <?php /* TODO 大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
+                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if ($requestData['taniCode'] === '4' || $requestData['taniCode'] === '5'): ?>
+                    <tr>
+                        <td class="criteria-cell-label"><?= $requestData['taniCode'] === '4' ? '大分類' : '食材' ?></td>
+                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                    </tr>
+                <?php endif; ?>
                 </tbody>
 
                 <tbody class="tableItem1 <?= !$settingList['hasOldSetting'] ? '' : 'display-none' ?>">
@@ -88,14 +101,14 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
                     <td colspan="2">
-                        <?= $this->AspitFood->select('settingKubun_now', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                        <?= $this->AspitFood->select('settingKubun_now', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => $settingList['旧_設定区分セレクト']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
-                    <td colspan="2">
-                        <?= $this->AspitFood->text('priceSetting_now', 10, ['id' => 'priceSetting_now', 'class' => 'numeric-10', 'val' => '']); ?>
-                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    <td class="priceSettingArea_now" colspan="2">
+                        <?= $this->AspitFood->text('priceSetting_now', 10, ['id' => 'priceSetting_now', 'class' => 'numeric-10', 'val' => number_format_trim_zero($settingList['旧_価格設定'], 3)]); ?>
+                        <span id="priceSetting_now_suffix"></span>
                     </td>
                 </tr>
                 </tbody>
@@ -112,28 +125,43 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
-                    <td>
-                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026, '2024/06/25', ['unlimitedYear' => true]); ?>
+                    <td class="reserveDate_now_input display-none">
+                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026, $settingList['新_開始日'], ['unlimitedYear' => true]); ?>
+                    </td>
+                    <td class="reserveDate_now_label">
+                        <?= $settingList['新_開始日'] ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
-                    <td>
-                        <?= $this->AspitFood->select('settingKubun_now_old', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                    <td class="settingKubun_now_old_input display-none">
+                        <?= $this->AspitFood->select('settingKubun_now_old', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => $settingList['旧_設定区分セレクト']]); ?>
                     </td>
-                    <td>
-                        <?= $this->AspitFood->select('settingKubun_now_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                    <td class="settingKubun_now_old_label">
+                        <?= $settingList['旧_設定区分'] ?>
+                    </td>
+                    <td class="settingKubun_now_new_input display-none">
+                        <?= $this->AspitFood->select('settingKubun_now_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => $settingList['新_設定区分セレクト']]); ?>
+                    </td>
+                    <td class="settingKubun_now_new_label">
+                        <?= $settingList['新_設定区分'] ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
-                    <td>
-                        <?= $this->AspitFood->text('priceSetting_now_old', 10, ['id' => 'priceSetting_now_old', 'class' => 'numeric-10', 'val' => '']); ?>
-                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    <td class="priceSetting_now_old_input display-none">
+                        <?= $this->AspitFood->text('priceSetting_now_old', 10, ['id' => 'priceSetting_now_old', 'class' => 'numeric-10', 'val' => number_format_trim_zero($settingList['旧_価格設定'], 3)]); ?>
+                        <span id="priceSetting_now_old_suffix"></span>
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('priceSetting_now_new', 10, ['id' => 'priceSetting_now_new', 'class' => 'numeric-10', 'val' => '']); ?>
-                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                    <td class="priceSetting_now_old_label">
+                        <?= number_format_trim_zero($settingList['旧_価格設定'], 3) ?>
+                    </td>
+                    <td class="priceSetting_now_new_input display-none">
+                        <?= $this->AspitFood->text('priceSetting_now_new', 10, ['id' => 'priceSetting_now_new', 'class' => 'numeric-10', 'val' => number_format_trim_zero($settingList['新_価格設定'], 3)]); ?>
+                        <span id="priceSetting_now_new_suffix"></span>
+                    </td>
+                    <td class="priceSetting_now_new_label">
+                        <?= number_format_trim_zero($settingList['新_価格設定'], 3) ?>
                     </td>
                 </tr>
                 </tbody>
@@ -156,7 +184,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
                     <td>
-                        <?= $this->AspitFood->select('settingKubun_new_old', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
+                        <?= $settingList['新_設定区分'] ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('settingKubun_new_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
@@ -165,12 +193,11 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
                     <td>
-                        <?= $this->AspitFood->text('priceSetting_new_old', 10, ['id' => 'priceSetting_new_old', 'class' => 'numeric-10', 'val' => '']); ?>
-                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                        <?= number_format_trim_zero($settingList['新_価格設定'], 3) ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('priceSetting_new_new', 10, ['id' => 'priceSetting_new_new', 'class' => 'numeric-10', 'val' => '']); ?>
-                        "％UP　（例）10％UP"/"円UP　（例）50円UP"/"円　（例）9999.99円"
+                        <span id="priceSetting_new_new_suffix"></span>
                     </td>
                 </tr>
                 </tbody>
@@ -178,20 +205,22 @@ use App\View\AspitFoodView;
             </table>
             <div class="flexbox-flex-end">
                 <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
-                     data-shiiresaki-code= "<?= h($requestData['shiiresakiCode']) ?>"
-                     data-fc-owner-code= "<?= h($requestData['fcOwnerCode']) ?>"
-                     data-tenpo-code= "<?= h($requestData['tenpoCode']) ?>"
-                     data-daibunrui-code= "<?= h($requestData['daibunruiCode']) ?>"
-                     data-shokuzai-code= "<?= h($requestData['shokuzaiCode']) ?>"
+                     data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
+                     data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
+                     data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
+                     data-daibunrui-code="<?= h($requestData['daibunruiCode']) ?>"
+                     data-shokuzai-code="<?= h($requestData['shokuzaiCode']) ?>"
                 >
                     削除
                 </div>
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
-                     data-shiiresaki-code= "<?= h($requestData['shiiresakiCode']) ?>"
-                     data-fc-owner-code= "<?= h($requestData['fcOwnerCode']) ?>"
-                     data-tenpo-code= "<?= h($requestData['tenpoCode']) ?>"
-                     data-daibunrui-code= "<?= h($requestData['daibunruiCode']) ?>"
-                     data-shokuzai-code= "<?= h($requestData['shokuzaiCode']) ?>"
+                     data-has-old-setting-frag="<?= h($settingList['hasOldSetting']) ?>"
+                     data-has-new-setting-frag="<?= h($settingList['hasNewSetting']) ?>"
+                     data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
+                     data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
+                     data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
+                     data-daibunrui-code="<?= h($requestData['daibunruiCode']) ?>"
+                     data-shokuzai-code="<?= h($requestData['shokuzaiCode']) ?>"
                 >
                     登録
                 </div>

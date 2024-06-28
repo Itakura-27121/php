@@ -219,20 +219,25 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_getDatabaseTime();
     });
     $(document).on("click", ".link-text", function () {
+        let priceSettingTani = $(this).data("priceSettingTani");
+        let taniCode = $(this).data("taniCode");
         let fcOwnerCode = $(this).data("fcOwnerCode");
         let tenpoCode = $(this).data("tenpoCode");
+        let name = $(this).data("name");
         let shiiresakiCode = $(this).data("shiiresakiCode");
         let daibunruiCode = $(this).data("daibunruiCode");
         let shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_loadLayerInsert(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
+        asOnClick_loadLayerInsert(priceSettingTani, taniCode, fcOwnerCode, tenpoCode, name, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
+        let hasOldSetting = $(this).data("hasOldSetting");
+        let hasNewSetting = $(this).data("hasNewSetting");
         let fcOwnerCode = $(this).data("fcOwnerCode");
         let tenpoCode = $(this).data("tenpoCode");
         let shiiresakiCode = $(this).data("shiiresakiCode");
         let daibunruiCode = $(this).data("daibunruiCode");
         let shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_insertRecord(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
+        asOnClick_insertRecord(hasOldSetting, hasNewSetting, fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionDelete_loadLayerInsert", function () {
         let fcOwnerCode = $(this).data("fcOwnerCode");
@@ -445,11 +450,48 @@ function afOnloadOnce() { // jshint ignore:line
             if ($updateMode.attr("has-new-setting") === "1") {
                 if (selectedValue === "1") {
                     $(".tableItem3").addClass("display-none");
+                    $(".reserveDate_now_input").removeClass("display-none");
+                    $(".reserveDate_now_label").addClass("display-none");
+                    $(".settingKubun_now_old_input").removeClass("display-none");
+                    $(".settingKubun_now_old_label").addClass("display-none");
+                    $(".settingKubun_now_new_input").removeClass("display-none");
+                    $(".settingKubun_now_new_label").addClass("display-none");
+                    $(".priceSetting_now_old_input").removeClass("display-none");
+                    $(".priceSetting_now_old_label").addClass("display-none");
+                    $(".priceSetting_now_new_input").removeClass("display-none");
+                    $(".priceSetting_now_new_label").addClass("display-none");
                 } else {
                     $(".tableItem3").removeClass("display-none");
+                    $(".reserveDate_now_input").addClass("display-none");
+                    $(".reserveDate_now_label").removeClass("display-none");
+                    $(".settingKubun_now_old_input").addClass("display-none");
+                    $(".settingKubun_now_old_label").removeClass("display-none");
+                    $(".settingKubun_now_new_input").addClass("display-none");
+                    $(".settingKubun_now_new_label").removeClass("display-none");
+                    $(".priceSetting_now_old_input").addClass("display-none");
+                    $(".priceSetting_now_old_label").removeClass("display-none");
+                    $(".priceSetting_now_new_input").addClass("display-none");
+                    $(".priceSetting_now_new_label").removeClass("display-none");
                 }
             }
         }
+    });
+
+    //店舗価格登録レイヤ：設定区分 セレクト変更イベント
+    //tableItem1
+    $(document).on("change", "#settingKubun_now", () => {
+        asChangeSettingKubun("now");
+    });
+    //tableItem2
+    $(document).on("change", "#settingKubun_now_old", () => {
+        asChangeSettingKubun("now_old");
+    });
+    $(document).on("change", "#settingKubun_now_new", () => {
+        asChangeSettingKubun("now_new");
+    });
+    //tableItem3
+    $(document).on("change", "#settingKubun_new_new", () => {
+        asChangeSettingKubun("new_new");
     });
 
 
@@ -610,6 +652,29 @@ function asChangePriceSettingTani() {
             break;
     }
 }
+
+/**
+ * 設定区分の変更時処理。
+ * @param {string} pattern パターンの文字列（"now" or "now_old" or "now_new" or "new_new"）
+ */
+function asChangeSettingKubun(pattern) {
+    const $priceSetting = $(`#priceSetting_${pattern}_suffix`);
+    switch ($(`#settingKubun_${pattern}`).val()) {
+        case "0":
+            //UP率
+            $priceSetting.text("％UP　（例）10％UP");
+            break;
+        case "1":
+            //UP額
+            $priceSetting.text("円UP　（例）50円UP");
+            break;
+        case "2":
+            //金額
+            $priceSetting.text("円　（例）9999.99円");
+            break;
+    }
+}
+
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -1119,21 +1184,27 @@ function as_updateRecords(vData) {
 /**
  * loadLayerInsertボタン押下時処理。
  *
+ * @param vPriceSettingTani 価格設定単位
+ * @param vTaniCode 設定単位CD
  * @param vFcOwnerCode FCｵｰﾅｰ企業CD
  * @param vTenpoCode 店舗CD
+ * @param vName 名称
  * @param vShiiresakiCode 仕入先CD
  * @param vDaibunruiCode 大分類CD
  * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_loadLayerInsert(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_loadLayerInsert(vPriceSettingTani, vTaniCode, vFcOwnerCode, vTenpoCode, vName, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     let xMergeData = [];
     xMergeData.push(
+        {"name": "priceSettingTani", "value": vPriceSettingTani},
+        {"name": "taniCode", "value": vTaniCode},
         {"name": "fcOwnerCode", "value": vFcOwnerCode},
         {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "name", "value": vName},
         {"name": "shiiresakiCode", "value": vShiiresakiCode},
         {"name": "daibunruiCode", "value": vDaibunruiCode},
         {"name": "shokuzaiCode", "value": vShokuzaiCode}
@@ -1218,6 +1289,10 @@ function as_loadLayerInsert(vData) {
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerInsert").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                asChangeSettingKubun("now");
+                asChangeSettingKubun("now_old");
+                asChangeSettingKubun("now_new");
+                asChangeSettingKubun("new_new");
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -1795,13 +1870,15 @@ function as_insertRecordCopy(vData) {
 /**
  * insertRecordボタン押下時処理。
  *
+ * @param vHasOldSetting 現情報あり でTrue
+ * @param vHasNewSetting 新情報あり でTrue
  * @param vFcOwnerCode FCｵｰﾅｰ企業CD
  * @param vTenpoCode 店舗CD
  * @param vShiiresakiCode 仕入先CD
  * @param vDaibunruiCode 大分類CD
  * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_insertRecord(vFcOwnerCode,vTenpoCode,vShiiresakiCode,vDaibunruiCode,vShokuzaiCode) {
+function asOnClick_insertRecord(vHasOldSetting, vHasNewSetting, vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
@@ -1898,7 +1975,7 @@ function as_insertRecord(vData) {
  * @param vDaibunruiCode 大分類CD
  * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_deleteRecord(vFcOwnerCode,vTenpoCode,vShiiresakiCode,vDaibunruiCode,vShokuzaiCode) {
+function asOnClick_deleteRecord(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_deleteRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる

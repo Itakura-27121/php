@@ -460,22 +460,55 @@ class Tmfg20Controller extends BaseAspitMasterController
             $requestData['tenpoCode'] = empty($requestData['tenpoCode']) ? '0' : $requestData['tenpoCode'];
             $requestData['daibunruiCode'] = empty($requestData['daibunruiCode']) ? '0' : $requestData['daibunruiCode'];
             $settingList = $dao->selectPriceSettingData($requestData);
-            //該当レコードなしの場合はNULL
-            $settingList += [
-                '現_UP率'   => null,
-                '現_UP額'   => null,
-                '新_開始日' => null,
-                '新_UP率'   => null,
-                '新_UP額'   => null,
-            ];
+
             $settingList['hasOldSetting'] = !is_null($settingList['現_UP率']);
             $settingList['hasNewSetting'] = !is_null($settingList['新_UP率']);
 
-            $requestData += [
-                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
-                'layerKbn'        => '2',
-                'targetTableItem' => '1',
+            //該当レコードなしの場合
+            $settingList += [
+                '現_UP率'   => '.0000',
+                '現_UP額'   => '.0000',
+                '新_開始日' => '0000/00/00',
+                '新_UP率'   => '.0000',
+                '新_UP額'   => '.0000',
             ];
+            //現情報
+            if ($settingList['現_UP率'] <> '.0000' && $settingList['現_UP額'] === '.0000') {
+                $settingList['旧_設定区分セレクト'] = 0;
+                $settingList['旧_設定区分'] = self::SETTING_KBN_UP_RATE;
+                $settingList['旧_価格設定'] = ($settingList['現_UP率'] - 1) * 100;
+            } elseif ($settingList['現_UP率'] === '1.0000' && $settingList['現_UP額'] <> '.0000') {
+                $settingList['旧_設定区分セレクト'] = 1;
+                $settingList['旧_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                $settingList['旧_価格設定'] = $settingList['現_UP額'];
+            } elseif ($settingList['現_UP率'] === '.0000' || $settingList['現_UP額'] === '.0000') {
+                $settingList['旧_設定区分セレクト'] = 2;
+                $settingList['旧_設定区分'] = self::SETTING_KBN_KINGAKU;
+                $settingList['旧_価格設定'] = $settingList['現_UP額'];
+            } else {
+                $settingList['旧_設定区分セレクト'] = 0;
+                $settingList['旧_設定区分'] = '';
+                $settingList['旧_価格設定'] = '';
+            }
+            //新情報
+            if ($settingList['新_UP率'] <> '.0000' && $settingList['新_UP額'] === '.0000') {
+                $settingList['新_設定区分セレクト'] = 0;
+                $settingList['新_設定区分'] = self::SETTING_KBN_UP_RATE;
+                $settingList['新_価格設定'] = ($settingList['新_UP率'] - 1) * 100;
+            } elseif ($settingList['新_UP率'] === '1.0000' && $settingList['新_UP額'] <> '.0000') {
+                $settingList['新_設定区分セレクト'] = 1;
+                $settingList['新_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                $settingList['新_価格設定'] = $settingList['新_UP額'];
+            } elseif ($settingList['新_UP率'] === '.0000' || $settingList['新_UP額'] === '.0000') {
+                $settingList['新_設定区分セレクト'] = 2;
+                $settingList['新_設定区分'] = self::SETTING_KBN_KINGAKU;
+                $settingList['新_価格設定'] = $settingList['新_UP額'];
+            } else {
+                $settingList['新_設定区分セレクト'] = 0;
+                $settingList['新_設定区分'] = '';
+                $settingList['新_価格設定'] = '';
+            }
+            $settingList['新_開始日'] = empty($settingList['新_開始日']) ? '' : $settingList['新_開始日'];
             $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
@@ -679,21 +712,16 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function insertRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録処理');
         $this->logger->debug('Tmfg20Controller->insertRecord：店舗価格登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfg20Dao($this);
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->insertRecord($requestData, $updateDateTime);
