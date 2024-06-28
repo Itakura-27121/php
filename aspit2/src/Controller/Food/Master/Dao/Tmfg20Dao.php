@@ -206,51 +206,6 @@ SQL;
 
     //region 明細表示（ワークテーブルの操作関連のサンプルメソッド群）
     /**
-     * ワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int INSERT件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWorkTable(string $createDateTime, array $criteria): int
-    {
-        //事前削除
-        $this->deleteWorkTable($createDateTime);
-        //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
-        return $rowCount;
-    }
-
-    /**
-     * ワークテーブル事前削除
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function deleteWorkTable(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-    }
-
-    /**
      * 検索条件指定によるワークテーブル登録処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
@@ -1428,8 +1383,8 @@ PARTS;
 
         //***** WHERE *****
         $sql_Shiiresaki .= ' WHERE';
-        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCodeForShiiresaki';
-        $params['kigyoCodeForShiiresaki'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCodeForShiire';
+        $params['kigyoCodeForShiire'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Shiiresaki .= '     AND M_店舗.FC区分 = 1';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
@@ -1439,8 +1394,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwnerForShiiresaki_' . $suffix;
-                    $params['fcOwnerForShiiresaki_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fcOwnerForShiire_' . $suffix;
+                    $params['fcOwnerForShiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1452,8 +1407,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCodeForShiiresaki_' . $suffix;
-                    $params['tenpoCodeForShiiresaki_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpoCodeForShiire_' . $suffix;
+                    $params['tenpoCodeForShiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1461,14 +1416,14 @@ PARTS;
         }
         //--- 仕入先選択
         if ($criteria['shiiresaki'] <> '0') {
-            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForShiiresaki';
-            $params['shiiresakiCodeForShiiresaki'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForShiire';
+            $params['shiiresakiCodeForShiire'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //--- 検索条件「取扱終了」　含まない場合の条件
         if ($criteria['handingEnd'] <> 1) {
             $sql_Shiiresaki .= ' AND (M_店舗仕入先選択.取引終了日 IS NULL';
-            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDateForShiiresaki)';
-            $params['sysDateForShiiresaki'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDateForShiire)';
+            $params['sysDateForShiire'] = ['type' => 'string', 'value' => $criteria['baseDate']];
         }
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
@@ -1637,8 +1592,8 @@ PARTS;
 
 
         $sql_Daibunrui .= ' WHERE';
-        $sql_Daibunrui .= '        M_店舗.企業CD = :kigyoCodeForDaibunrui';
-        $params['kigyoCodeForDaibunrui'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Daibunrui .= '        M_店舗.企業CD = :kigyoCode_Daibunrui';
+        $params['kigyoCode_Daibunrui'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Daibunrui .= '    AND M_店舗.FC区分 = 1';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
@@ -1648,8 +1603,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwnerForDaibunrui_' . $suffix;
-                    $params['fcOwnerForDaibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fcOwner_Daibunrui_' . $suffix;
+                    $params['fcOwner_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1661,8 +1616,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCodeForDaibunrui_' . $suffix;
-                    $params['tenpoCodeForDaibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpoCode_Daibunrui_' . $suffix;
+                    $params['tenpoCode_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1673,21 +1628,21 @@ PARTS;
 
             //--- 仕入先が選択された場合
             if ($criteria['shiiresaki'] <> '0') {
-                $sql_Daibunrui .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForDaibunrui';
-                $params['shiiresakiCodeForDaibunrui'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+                $sql_Daibunrui .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCode_Daibunrui';
+                $params['shiiresakiCode_Daibunrui'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
             }
 
             //--- 検索条件「取扱終了」　含まない場合
             if ($criteria['handingEnd'] <> 1) {
                 $sql_Daibunrui .= ' AND (M_店舗仕入先選択.取引終了日 IS NULL';
-                $sql_Daibunrui .= '     OR M_店舗仕入先選択.取引終了日 >= :sysDateForDaibunrui)';
-                $params['sysDateForDaibunrui'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+                $sql_Daibunrui .= '     OR M_店舗仕入先選択.取引終了日 >= :sysDate_Daibunrui)';
+                $params['sysDate_Daibunrui'] = ['type' => 'string', 'value' => $criteria['baseDate']];
             }
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunruiForDaibunrui';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
-            $params['daibunruiForDaibunrui'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunrui_Daibunrui';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
+            $params['daibunrui_Daibunrui'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
@@ -2133,7 +2088,7 @@ PARTS;
 
     //endregion
 
-    //region 登録レイヤ画面表示で利用するメソッド
+    //region 登録レイヤ画面で利用するメソッド
     /**
      * M_店舗仕入単価設定の取得処理。
      *
@@ -2212,6 +2167,153 @@ SQL;
             return array();
         }
     }
+
+    /**
+     * 登録処理。
+     *
+     *
+     * @param array  $requestData    登録レイヤ画面からのリクエストデータ
+     * @param string $updateDateTime   更新日付
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRecord(array $requestData, string $updateDateTime): int
+    {
+        //事前削除
+        $this->deleteMasterTable($requestData);
+        //INSERT実行(現設定)
+        return $this->insertMasterTable($requestData,$updateDateTime);
+        //TODO INSERT実行(新設定)
+        //return $this->insertMasterTable($requestData,$updateDateTime);
+
+    }
+
+    /**
+     * 削除処理。
+     *
+     *
+     * @param array  $requestData    登録レイヤ画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteRecord(array $requestData)
+    {
+        //削除処理
+        $this->deleteMasterTable($requestData);
+
+    }
+
+
+    /**
+     * [M_店舗仕入単価設定]削除処理
+     *
+     * @param array $requestData
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMasterTable(array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE
+FROM
+    M_店舗仕入単価設定
+WHERE
+    企業CD = :kigyoCode
+    AND FCｵｰﾅｰ企業CD = :fcOwnerCode
+    AND 店舗CD = :tenpoCode
+    AND 仕入先CD = :shiiresakiCode
+    AND 大分類CD = :daibunruiCode
+    AND 企業食材CD = :shokuzaiCode
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * [M_店舗仕入単価設定]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMasterTable(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT
+INTO M_店舗仕入単価設定(
+    企業CD
+    , 仕入先CD
+    , FCｵｰﾅｰ企業CD
+    , 店舗CD
+    , 大分類CD
+    , 企業食材CD
+    , 開始日
+    , 終了日
+    , UP率
+    , UP額
+    , ﾕｰｻﾞID
+    , 更新日付
+)
+VALUES (
+    :kigyoCode
+    , :shiiresakiCode
+    , :fcOwnerCode
+    , :tenpoCode
+    , :daibunruiCode
+    , :shokuzaiCode
+    , :startDate
+    , :endDate
+    , :upRate
+    , :upPrice
+    , :logonUserId
+    , :updateDateTime
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
+        //TODO▼ 画面のどの要素を入れるか・・'0000/00/00' OR $requestData['reserveDate_new']
+        $stmt->bindStrValue('startDate', '0000/00/00');
+        //TODO▼ 画面のどの要素を入れるか・・'9999/99/99' OR $requestData['reserveDate_new']
+        $stmt->bindStrValue('endDate', '9999/99/99');
+        //TODO▼ 画面のどの要素を入れるか・・
+        //TODO▼ ひとまず新規登録の場合、。
+        if($requestData['settingKubun_now'] === '0') {
+            //UP率
+            $stmt->bindIntValue('upRate', $requestData['priceSetting_now']);
+            $stmt->bindIntValue('upPrice', 0);
+        } elseif ($requestData['settingKubun_now'] === '1'){
+            //UP額
+            $stmt->bindIntValue('upRate', 1);
+            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+        } else{
+            //金額
+            $stmt->bindIntValue('upRate', 0);
+            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+        }
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        return $stmt->executeSql();
+    }
+
     //endregion
 
     //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
@@ -2407,55 +2509,6 @@ SQL;
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [Z_プロトタイプ用]のレコード登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertRecord(array $requestData, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
-        return $stmt->executeSql();
-    }
     //endregion
 
     //region previewメソッドでの利用を想定したサンプルメソッド
@@ -3444,7 +3497,7 @@ SQL;
 
         //SQL構築(表示用リスト取得)
         $sql = <<<PARTS
-WITH unNumberedRows AS (__MEISAI_SELECT__) SELECT * FROM NumberedRows WHERE [行番号] BETWEEN 0 AND 1000 ORDER BY [行番号]
+WITH unNumberedRows AS (__MEISAI_SELECT__) SELECT *, :priceSettingTani AS 価格設定単位 FROM NumberedRows WHERE [行番号] BETWEEN 0 AND 1000 ORDER BY [行番号]
 PARTS;
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
@@ -3465,6 +3518,7 @@ PARTS;
             //TODO:createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
+        $stmt->bindIntValue('priceSettingTani', $requestData['priceSettingTani']);
         return $stmt;
     }
 
