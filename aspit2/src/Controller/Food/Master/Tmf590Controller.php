@@ -483,7 +483,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['交通費計上'] !== $baseInformationDataList['trafficCostCalculateMethod'] ||
                 $masterTrafficCostLimit !== $updateTrafficCostLimit) {
                 //----交通費
-                $dao->insertKintaiReCalculateTrafficCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudoPa, $getsudoDatePa, true);
+                $dao->insertKintaiReCalculateTrafficCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudo, $getsudoDate, true);
 
             }
 
@@ -594,7 +594,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 //----交通費
                 //----社員
                 //社員の交通費関連に変更があった場合
-                $dao->insertKintaiReCalculateTrafficCost_WorkByTenpo($dataList, $getsudoPa, $getsudoDatePa, true);
+                $dao->insertKintaiReCalculateTrafficCost_WorkByTenpo($dataList, $getsudo, $getsudoDate, true);
                 //---- PA
                 //PAの交通費関連に変更があった場合
                 $dao->insertKintaiReCalculateTrafficCost_WorkByTenpo($dataList, $getsudoPa, $getsudoDatePa, false);
