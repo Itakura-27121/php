@@ -25,7 +25,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Tmf610Controller;
 
@@ -2188,8 +2187,9 @@ SQL;
         /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
- ログ.[処理対象ﾌｧｲﾙ名]
-,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+ ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
+,ログ.[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[企業CD] = :kigyoCode
@@ -2198,43 +2198,12 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //１次元配列取得用
-        $fileInfo = $stmt->selectFirstRow();
-        $fileName = $fileInfo['処理対象ﾌｧｲﾙ名'];
-        $filePath = AspitPath::getPathOfFileServerUpload() . DS . trim($fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']);
-        return [$fileName, $filePath];
-    }
-
-    /**
-     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * @param string $shoriId 処理ID
-     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
-     */
-    public function selectUploadErrorFileInfo(string $shoriId): array
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
-        $sql = <<<SQL
-SELECT
- ログ.[処理対象ﾌｧｲﾙ名]
-,ログ.[ｴﾗｰﾌｧｲﾙ名]
- FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = :shoriId
- AND ログ.[企業CD] = :kigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //１次元配列取得用
-        $fileInfo = $stmt->selectFirstRow();
-        $fileName = 'err_' . $fileInfo['処理対象ﾌｧｲﾙ名'];
-        $filePath = AspitPath::getPathOfFileServerUpload() . DS . trim($fileInfo['ｴﾗｰﾌｧｲﾙ名']);
-        return [$fileName, $filePath];
+        try {
+            //１次元配列取得用
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
     }
 
     /**
@@ -2263,7 +2232,9 @@ SELECT
 ,[ｴﾗｰ件数]
 ,[処理対象ﾌｧｲﾙ名]
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
 ,[ｴﾗｰﾌｧｲﾙ名]
+,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] AS ログ WITH(NOLOCK)
  WHERE ログ.[企業CD] = :kigyoCode_1
  AND ログ.[店舗CD] = :tenpoCode_1
@@ -2281,7 +2252,9 @@ SELECT
 ,[ｴﾗｰ件数]
 ,[処理対象ﾌｧｲﾙ名]
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
 ,[ｴﾗｰﾌｧｲﾙ名]
+,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP AS SFTP WITH(NOLOCK)
  WHERE SFTP.[企業CD] = :kigyoCode_2
  AND SFTP.[店舗CD] = :tenpoCode_2

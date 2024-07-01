@@ -869,23 +869,27 @@ class Tmf610Controller extends BaseAspitMasterController
                     $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'tmf670' . DS . self::UPLOAD_FILE_NAME_YUKYU;
                     break;
                 case 'uploadYukyu': //有休履歴のULファイル名
-                    $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
+                    $fileInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
                     $fileName = self::UPLOAD_FILE_NAME_YUKYU;
-                    $filePath = $downloadInfo['バックアップファイルパス'];
+                    $filePath = $fileInfo['バックアップファイルパス'];
                     break;
                 case 'uploadErrorYukyu': //有休履歴のエラー情報
-                    $downloadInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
-                    $fileName = pathinfo($downloadInfo['エラーファイルパス'], PATHINFO_BASENAME);
-                    $filePath = $downloadInfo['エラーファイルパス'];
+                    $fileInfo = $dao->selectDownloadFileInfo($downloadFileFormData['shoriId']);
+                    $fileName = pathinfo($fileInfo['エラーファイルパス'], PATHINFO_BASENAME);
+                    $filePath = $fileInfo['エラーファイルパス'];
                     break;
                 case 'download': //DL/UL履歴のDLファイル名
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
                     break;
                 case 'upload': //DL/UL履歴のULファイル名
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
+                    $filePath = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadError': //DL/UL履歴のエラー情報
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($downloadFileFormData['shoriId']);
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
+                    $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 default:
                     throw new AspitUnexpectedException();

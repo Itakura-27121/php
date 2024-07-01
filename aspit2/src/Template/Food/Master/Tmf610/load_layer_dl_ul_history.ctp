@@ -180,12 +180,11 @@ use App\View\AspitFoodView;
                                 </td>
                                 <td class="td-file-name table-cell-left">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
+                                        <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ']): ?>
                                             <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>">jugyoin.csv</span>
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?></span>
                                         <?php else: ?>
-                                            <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?></span>
+                                            <?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -211,7 +210,7 @@ use App\View\AspitFoodView;
                                 </td>
                                 <td class="td-error-detail table-cell-center">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙ名']): ?>
+                                        <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙﾊﾟｽ']): ?>
                                             <span class="link-text download-file" data-source-type="uploadError"
                                                   data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                         <?php endif; ?>
