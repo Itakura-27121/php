@@ -1894,6 +1894,9 @@ function asOnClick_insertRecord(vHasOldSetting, vHasNewSetting, vFcOwnerCode, vT
 
     let xMergeData = [];
     xMergeData.push(
+        {"name": "updateMode", "value": 1},
+        {"name": "hasOldSetting", "value": vHasOldSetting},
+        {"name": "hasNewSetting", "value": vHasNewSetting},
         {"name": "fcOwnerCode", "value": vFcOwnerCode},
         {"name": "tenpoCode", "value": vTenpoCode},
         {"name": "shiiresakiCode", "value": vShiiresakiCode},
@@ -2006,12 +2009,12 @@ function asOnClick_deleteRecord(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaib
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteRecord(vData) {
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
     //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -2024,6 +2027,7 @@ function as_deleteRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            aspit.closeLayer(xLayerLevel);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

@@ -2173,7 +2173,7 @@ SQL;
      *
      *
      * @param array  $requestData    登録レイヤ画面からのリクエストデータ
-     * @param string $updateDateTime   更新日付
+     * @param string $updateDateTime 更新日付
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2182,17 +2182,20 @@ SQL;
         //事前削除
         $this->deleteMasterTable($requestData);
         //INSERT実行(現設定)
-        return $this->insertMasterTable($requestData,$updateDateTime);
-        //TODO INSERT実行(新設定)
-        //return $this->insertMasterTable($requestData,$updateDateTime);
+        $count = $this->insertMasterTable_now($requestData, $updateDateTime);
+        //INSERT実行(新設定)
+        if ($requestData['hasNewSetting'] || $requestData['updateMode'] === '0') {
+            $count = $count + $this->insertMasterTable_new($requestData, $updateDateTime);
+        }
 
+        return $count;
     }
 
     /**
      * 削除処理。
      *
      *
-     * @param array  $requestData    登録レイヤ画面からのリクエストデータ
+     * @param array $requestData 登録レイヤ画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteRecord(array $requestData)
@@ -2239,14 +2242,168 @@ SQL;
 
 
     /**
-     * [M_店舗仕入単価設定]のレコード登録処理。
+     * [M_店舗仕入単価設定]のレコード登録処理(現設定)。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertMasterTable(array $requestData, string $updateDateTime): int
+    public function insertMasterTable_now(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT
+INTO M_店舗仕入単価設定(
+    企業CD
+    , 仕入先CD
+    , FCｵｰﾅｰ企業CD
+    , 店舗CD
+    , 大分類CD
+    , 企業食材CD
+    , 開始日
+    , 終了日
+    , UP率
+    , UP額
+    , ﾕｰｻﾞID
+    , 更新日付
+)
+VALUES (
+    :kigyoCode
+    , :shiiresakiCode
+    , :fcOwnerCode
+    , :tenpoCode
+    , :daibunruiCode
+    , :shokuzaiCode
+    , '0000/00/00'
+    , :endDate
+    , :upRate
+    , :upPrice
+    , :logonUserId
+    , :updateDateTime
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
+        if (!$requestData['hasOldSetting']) {
+            //新規登録
+            if ($requestData['settingKubun_now'] === '0') {
+                //UP率
+                $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                $stmt->bindIntValue('upPrice', 0);
+                $stmt->bindStrValue('endDate', '9999/99/99');
+            } elseif ($requestData['settingKubun_now'] === '1') {
+                //UP額
+                $stmt->bindIntValue('upRate', 1);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                $stmt->bindStrValue('endDate', '9999/99/99');
+            } else {
+                //金額
+                $stmt->bindIntValue('upRate', 0);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                $stmt->bindStrValue('endDate', '9999/99/99');
+            }
+        } elseif (!$requestData['hasNewSetting']) {
+            //現情報があり、新情報がない場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                if ($requestData['settingKubun_now'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                }
+            } else {
+                //更新モード：データ修正
+                if ($requestData['settingKubun_now'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', '9999/99/99');
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', '9999/99/99');
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', '9999/99/99');
+                }
+            }
+        } else {
+            //現情報があり、新情報もある場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                if ($requestData['settingKubun_now_new'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_new'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                }
+            } else {
+                //更新モード：データ修正
+                if ($requestData['settingKubun_now_old'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_old'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_old']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_old']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+                }
+            }
+        }
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_店舗仕入単価設定]のレコード登録処理(新設定)。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMasterTable_new(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2273,7 +2430,7 @@ VALUES (
     , :daibunruiCode
     , :shokuzaiCode
     , :startDate
-    , :endDate
+    , '9999/99/99'
     , :upRate
     , :upPrice
     , :logonUserId
@@ -2289,24 +2446,65 @@ SQL;
         $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
         $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
-        //TODO▼ 画面のどの要素を入れるか・・'0000/00/00' OR $requestData['reserveDate_new']
-        $stmt->bindStrValue('startDate', '0000/00/00');
-        //TODO▼ 画面のどの要素を入れるか・・'9999/99/99' OR $requestData['reserveDate_new']
-        $stmt->bindStrValue('endDate', '9999/99/99');
-        //TODO▼ 画面のどの要素を入れるか・・
-        //TODO▼ ひとまず新規登録の場合、。
-        if($requestData['settingKubun_now'] === '0') {
-            //UP率
-            $stmt->bindIntValue('upRate', $requestData['priceSetting_now']);
-            $stmt->bindIntValue('upPrice', 0);
-        } elseif ($requestData['settingKubun_now'] === '1'){
-            //UP額
-            $stmt->bindIntValue('upRate', 1);
-            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-        } else{
-            //金額
-            $stmt->bindIntValue('upRate', 0);
-            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+        if (!$requestData['hasNewSetting']) {
+            //現情報があり、新情報がない場合
+            //更新モードは新価格登録のみの想定
+            if ($requestData['settingKubun_new_new'] === '0') {
+                //UP率
+                $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_new_new'] / 100) + 1, 3, '.', ''));
+                $stmt->bindIntValue('upPrice', 0);
+                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+            } elseif ($requestData['settingKubun_now'] === '1') {
+                //UP額
+                $stmt->bindIntValue('upRate', 1);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+            } else {
+                //金額
+                $stmt->bindIntValue('upRate', 0);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+            }
+
+        } else {
+            //現情報があり、新情報もある場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                if ($requestData['settingKubun_new_new'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_new_new'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+                }
+            } else {
+                //更新モード：データ修正
+                if ($requestData['settingKubun_now_new'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_new'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+                }
+            }
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);

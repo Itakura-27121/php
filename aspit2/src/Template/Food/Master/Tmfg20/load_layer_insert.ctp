@@ -107,7 +107,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
                     <td class="priceSettingArea_now" colspan="2">
-                        <?= $this->AspitFood->text('priceSetting_now', 10, ['id' => 'priceSetting_now', 'class' => 'numeric-10', 'val' => number_format_trim_zero($settingList['旧_価格設定'], 3)]); ?>
+                        <?= $this->AspitFood->text('priceSetting_now', 10, ['id' => 'priceSetting_now', 'class' => 'numeric-10', 'val' => $settingList['旧_価格設定'] === '.0000' ? '' : number_format_trim_zero($settingList['旧_価格設定'], 3)]); ?>
                         <span id="priceSetting_now_suffix"></span>
                     </td>
                 </tr>
@@ -204,18 +204,20 @@ use App\View\AspitFoodView;
 
             </table>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
-                     data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
-                     data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
-                     data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
-                     data-daibunrui-code="<?= h($requestData['daibunruiCode']) ?>"
-                     data-shokuzai-code="<?= h($requestData['shokuzaiCode']) ?>"
-                >
-                    削除
-                </div>
+                <?php if ($settingList['hasOldSetting']): ?>
+                    <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
+                         data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
+                         data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
+                         data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
+                         data-daibunrui-code="<?= h($requestData['daibunruiCode']) ?>"
+                         data-shokuzai-code="<?= h($requestData['shokuzaiCode']) ?>"
+                    >
+                        削除
+                    </div>
+                <?php endif; ?>
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
-                     data-has-old-setting-frag="<?= h($settingList['hasOldSetting']) ?>"
-                     data-has-new-setting-frag="<?= h($settingList['hasNewSetting']) ?>"
+                     data-has-old-setting="<?= h($settingList['hasOldSetting']) ?>"
+                     data-has-new-setting="<?= h($settingList['hasNewSetting']) ?>"
                      data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
                      data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
                      data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"

@@ -441,19 +441,16 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function loadLayerInsert()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
         $requestData = $this->request->getData();
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfg20Dao($this);
         $settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-
             //デフォルト値設定
             $requestData['shiiresakiCode'] = empty($requestData['shiiresakiCode']) ? '0' : $requestData['shiiresakiCode'];
             $requestData['fcOwnerCode'] = empty($requestData['fcOwnerCode']) ? '0' : $requestData['fcOwnerCode'];
@@ -481,7 +478,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $settingList['旧_設定区分セレクト'] = 1;
                 $settingList['旧_設定区分'] = self::SETTING_KBN_UP_PRICE;
                 $settingList['旧_価格設定'] = $settingList['現_UP額'];
-            } elseif ($settingList['現_UP率'] === '.0000' || $settingList['現_UP額'] === '.0000') {
+            } elseif ($settingList['現_UP率'] === '.0000' && $settingList['現_UP額'] <> '.0000') {
                 $settingList['旧_設定区分セレクト'] = 2;
                 $settingList['旧_設定区分'] = self::SETTING_KBN_KINGAKU;
                 $settingList['旧_価格設定'] = $settingList['現_UP額'];
@@ -499,7 +496,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $settingList['新_設定区分セレクト'] = 1;
                 $settingList['新_設定区分'] = self::SETTING_KBN_UP_PRICE;
                 $settingList['新_価格設定'] = $settingList['新_UP額'];
-            } elseif ($settingList['新_UP率'] === '.0000' || $settingList['新_UP額'] === '.0000') {
+            } elseif ($settingList['新_UP率'] === '.0000' && $settingList['新_UP額'] <> '.0000') {
                 $settingList['新_設定区分セレクト'] = 2;
                 $settingList['新_設定区分'] = self::SETTING_KBN_KINGAKU;
                 $settingList['新_価格設定'] = $settingList['新_UP額'];
