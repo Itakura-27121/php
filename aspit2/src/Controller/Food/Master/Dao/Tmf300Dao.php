@@ -141,7 +141,10 @@ SELECT
 ,IsNull([M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門名称], '') AS [メニュー部門名称]
 ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
 ,メニュー.[売価]
-,CONVERT(VARCHAR, ROUND(メニュー.[原価], 2)) AS [原価]
+,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
+    WHEN 1 THEN CONVERT(VARCHAR, ROUND(メニュー.[原価], 2, 1))
+    ELSE CONVERT(VARCHAR, FLOOR(メニュー.[原価]))
+    END AS [原価]
 ,CONVERT(VARCHAR, ROUND(メニュー.[原価率], 2)) AS [原価率]
 ,CASE メニュー.[ABC区分]
     WHEN 0 THEN '商品別集計'
@@ -178,7 +181,10 @@ SELECT
       END AS [新売価]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN NULL
-      ELSE CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2))
+      ELSE CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
+           WHEN 1 THEN CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2, 1))
+           ELSE CONVERT(VARCHAR, FLOOR(メニュー.[新原価]))
+           END
       END AS [新原価]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN NULL
@@ -206,6 +212,7 @@ SELECT
                       WHEN 1 THEN '標準税率'
                       END, '')
       END AS [新消費税率区分]
+,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
  FROM [VM_ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
  INNER JOIN [M_業態] WITH(NOLOCK)
  ON メニュー.[企業CD] = [M_業態].[企業CD]
@@ -218,6 +225,8 @@ SELECT
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_新].[企業CD]
  AND メニュー.[業態CD] = [M_ﾒﾆｭｰ部門_新].[業態CD]
  AND メニュー.[新ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]
+ LEFT JOIN [M_企業修正] WITH(NOLOCK)
+ ON メニュー.[企業CD] = [M_企業修正].[企業CD]
 WHERE メニュー.[企業CD] = :kigyoCode
 SQL;
 
