@@ -24,6 +24,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  *
  * @category DataAccessObject
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.6.28  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 class Tmf570Dao extends BaseAspitFoodDao
 {
@@ -136,7 +137,10 @@ SELECT
 ,IsNull([M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門名称], '') AS [メニュー部門名称]
 ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
 ,メニュー.[売価]
-,CONVERT(VARCHAR, ROUND(メニュー.[原価], 2)) AS [原価]
+,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
+    WHEN 1 THEN CONVERT(VARCHAR, ROUND(メニュー.[原価], 2, 1))
+    ELSE CONVERT(VARCHAR, FLOOR(メニュー.[原価]))
+    END AS [原価]
 ,CONVERT(VARCHAR, ROUND(メニュー.[原価率], 2)) AS [原価率]
 ,CASE メニュー.[消費税区分]
     WHEN 0 THEN '外税'
@@ -169,7 +173,10 @@ SELECT
       END AS [新売価]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN NULL
-      ELSE CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2))
+      ELSE CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
+           WHEN 1 THEN CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2, 1))
+           ELSE CONVERT(VARCHAR, FLOOR(メニュー.[新原価]))
+           END
       END AS [新原価]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN NULL
@@ -190,6 +197,7 @@ SELECT
                       WHEN 1 THEN '標準税率'
                       END, '')
       END AS [新消費税率区分]
+,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
 ,[M_業態].[業態CD]
 ,メニュー.[ﾒﾆｭｰ部門CD]
  FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
@@ -208,6 +216,8 @@ SELECT
  ON メニュー.[企業CD] = [M_ﾒﾆｭｰ部門_新].[企業CD]
  AND メニュー.[店舗CD] = [M_ﾒﾆｭｰ部門_新].[店舗CD]
  AND メニュー.[新ﾒﾆｭｰ部門CD] = [M_ﾒﾆｭｰ部門_新].[ﾒﾆｭｰ部門CD]
+ LEFT JOIN [M_企業修正] WITH(NOLOCK)
+ ON メニュー.[企業CD] = [M_企業修正].[企業CD]
 WHERE メニュー.[企業CD] = :kigyoCode
 SQL;
 

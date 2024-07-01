@@ -233,7 +233,10 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[ﾒﾆｭｰCD] AS menuCode
       ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
       ,メニュー.[売価] AS baikaOld
-      ,メニュー.[原価] AS genkaOld
+      ,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
+         WHEN 1 THEN ROUND(メニュー.[原価], 2, 1)
+         ELSE FLOOR(メニュー.[原価])
+         END AS genkaOld
       ,メニュー.[原価率] AS genkaRateOld
       ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeOld
       ,メニュー.[消費税区分] AS taxKubunOld
@@ -245,7 +248,10 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNewName
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
       ,メニュー.[新売価] AS baikaNew
-      ,メニュー.[新原価] AS genkaNew
+      ,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
+         WHEN 1 THEN ROUND(メニュー.[新原価], 2, 1)
+         ELSE FLOOR(メニュー.[新原価])
+         END AS genkaNew
       ,メニュー.[新原価率] AS genkaRateNew
       ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeNew
       ,メニュー.[新消費税区分] AS taxKubunNew
@@ -253,6 +259,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[販売チャネルCD] AS saleChannel
       ,[M_販売チャネル].[販売チャネル名称] AS saleChannelName
       ,メニュー.[包材代] AS packingMaterialFee
+      ,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ] AS menuGenkaDecimalFlg
   FROM [VM_店舗ﾒﾆｭｰ_項目追加] AS メニュー WITH(NOLOCK)
   LEFT JOIN [M_店舗] WITH(NOLOCK)
          ON [M_店舗].[企業CD] = メニュー.[企業CD]
@@ -268,6 +275,8 @@ SELECT メニュー.[企業CD] AS kigyoCode
   LEFT JOIN [M_販売チャネル] WITH(NOLOCK)
          ON [M_販売チャネル].[企業CD]         = メニュー.[企業CD]
         AND [M_販売チャネル].[販売チャネルCD] = メニュー.[販売チャネルCD]
+  LEFT JOIN [M_企業修正] WITH(NOLOCK)
+         ON [M_企業修正].[企業CD] = メニュー.[企業CD]
  WHERE メニュー.[企業CD] = :kigyoCode
    AND メニュー.[店舗CD] = :tenpoCode
    AND メニュー.[ﾒﾆｭｰCD] = :menuCode
