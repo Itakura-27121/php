@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerInsert">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerInsert）</div>
+        <div class="title-main">端数登録</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,48 +38,33 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">企業名/FCｵｰﾅｰ名</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                        きぎょうめいやFCおーなーめい
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">端数桁数</td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->radio('hasuDigit', ['1' => '1円', '2' => '小数第１位', '3' => '小数第２位'], ['val' => '1' ]); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">端数処理区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerInsert', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerInsert', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => '1' ]); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
+<!--TODO　登録有りの場合--><?php //if ($settingList['hasOldSetting']): ?>
+                    <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert">
+                        削除
+                    </div>
+<!--                --><?php //endif; ?>
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert">
-                    登録
+                    更新
                 </div>
             </div>
         </div>

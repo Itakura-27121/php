@@ -224,7 +224,7 @@ use App\View\AspitFoodView;
                      data-daibunrui-code="<?= h($requestData['daibunruiCode']) ?>"
                      data-shokuzai-code="<?= h($requestData['shokuzaiCode']) ?>"
                 >
-                    登録
+                    更新
                 </div>
             </div>
         </div>
