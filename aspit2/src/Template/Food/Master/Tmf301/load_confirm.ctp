@@ -185,10 +185,18 @@ use App\View\AspitFoodView;
                     原価
                 </td>
                 <td>
-                    <?= number_format($menuData['genkaOld']) ?>
+                    <?php if ($menuData['menuGenkaDecimalFlg'] == 1): ?>
+                        <?= number_format($menuData['genkaOld'], 2, null, ',') ?>
+                    <?php else: ?>
+                        <?= number_format($menuData['genkaOld']) ?>
+                    <?php endif; ?>
                 </td>
                 <td>
-                    <?= number_format($menuData['genkaNew']) ?>
+                    <?php if ($menuData['menuGenkaDecimalFlg'] == 1): ?>
+                        <?= number_format($menuData['genkaNew'], 2, null, ',') ?>
+                    <?php else: ?>
+                        <?= number_format($menuData['genkaNew']) ?>
+                    <?php endif; ?>
                 </td>
             </tr>
             <tr>

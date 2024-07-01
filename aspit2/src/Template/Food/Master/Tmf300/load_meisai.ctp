@@ -103,7 +103,11 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= number_format($row['売価']) ?>
                         </td>
                         <td class="genka">
-                            <?= number_format($row['原価']) ?>
+                            <?php if ($row['ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ'] == 1): ?>
+                                <?= number_format($row['原価'], 2, null, ',') ?>
+                            <?php else: ?>
+                                <?= number_format($row['原価']) ?>
+                            <?php endif; ?>
                         </td>
                         <td class="genka-rate">
                             <?= h($row['原価率']) ?>
@@ -133,7 +137,15 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= $row['新売価'] ? number_format($row['新売価']) : h($row['新売価']) ?>
                         </td>
                         <td class="genka-new">
-                            <?= $row['新原価'] ? number_format($row['新原価']) : h($row['新原価']) ?>
+                            <?php if ($row['新原価']): ?>
+                                <?php if ($row['ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ'] == 1): ?>
+                                    <?= number_format($row['新原価'], 2, null, ',') ?>
+                                <?php else: ?>
+                                    <?= number_format($row['新原価']) ?>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <?= h($row['新原価']) ?>
+                            <?php endif; ?>
                         </td>
                         <td class="genka-rate-new">
                             <?= h($row['新原価率']) ?>
