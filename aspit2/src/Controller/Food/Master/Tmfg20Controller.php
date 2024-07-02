@@ -754,7 +754,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //・削除処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            $this->transaction(function () use ($dao,$requestData) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $dao->deleteRecord($requestData);
             }, $dao->getConnectionNo());
             //削除成功

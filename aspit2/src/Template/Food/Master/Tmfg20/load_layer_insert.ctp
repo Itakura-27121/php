@@ -46,7 +46,7 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
                     <?php /* TODO ラジオボタンの選択変更に対する`data-update-mode` 属性の設定はJavaScriptで制御 */ ?>
-                    <div class="updateMode" data-update-mode="0" has-new-setting="<?= $settingList['hasNewSetting'] ? '1' : '0' ?>">
+                    <div class="updateMode" data-update-mode="0" data-has-new-setting="<?= $settingList['hasNewSetting'] ? '1' : '0' ?>">
                         <?php if ($settingList['hasOldSetting']): ?>
                             <?= $this->AspitFood->radio('updateMode',
                                 [0 => '新価格登録', 1 => 'データ修正'],

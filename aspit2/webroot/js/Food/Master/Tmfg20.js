@@ -230,6 +230,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadLayerInsert(priceSettingTani, taniCode, fcOwnerCode, tenpoCode, name, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
+        const updateMode = $(".updateMode").attr("data-update-mode");
         const hasOldSetting = $(this).data("hasOldSetting");
         const hasNewSetting = $(this).data("hasNewSetting");
         const fcOwnerCode = $(this).data("fcOwnerCode");
@@ -237,7 +238,7 @@ function afOnloadOnce() { // jshint ignore:line
         const shiiresakiCode = $(this).data("shiiresakiCode");
         const daibunruiCode = $(this).data("daibunruiCode");
         const shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_insertRecord(hasOldSetting, hasNewSetting, fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
+        asOnClick_insertRecord(updateMode, hasOldSetting, hasNewSetting, fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionDelete_loadLayerInsert", function () {
         const fcOwnerCode = $(this).data("fcOwnerCode");
@@ -434,7 +435,7 @@ function afOnloadOnce() { // jshint ignore:line
             $updateMode.attr("data-update-mode", selectedValue);
 
             // 新価格設定がない場合の処理
-            if ($updateMode.attr("has-new-setting") === "0") {
+            if ($updateMode.attr("data-has-new-setting") === "0") {
                 if (selectedValue === "1") {
                     $(".tableItem1").removeClass("display-none");
                     $(".tableItem2").addClass("display-none");
@@ -447,7 +448,7 @@ function afOnloadOnce() { // jshint ignore:line
             }
 
             // 新価格設定がある場合の処理
-            if ($updateMode.attr("has-new-setting") === "1") {
+            if ($updateMode.attr("data-has-new-setting") === "1") {
                 if (selectedValue === "1") {
                     $(".tableItem3").addClass("display-none");
                     $(".reserveDate_now_input").removeClass("display-none");
@@ -1870,6 +1871,7 @@ function as_insertRecordCopy(vData) {
 /**
  * insertRecordボタン押下時処理。
  *
+ * @param vUpdateMode 更新モード
  * @param vHasOldSetting 現情報あり でTrue
  * @param vHasNewSetting 新情報あり でTrue
  * @param vFcOwnerCode FCｵｰﾅｰ企業CD
@@ -1878,7 +1880,7 @@ function as_insertRecordCopy(vData) {
  * @param vDaibunruiCode 大分類CD
  * @param vShokuzaiCode 企業食材CD
  */
-function asOnClick_insertRecord(vHasOldSetting, vHasNewSetting, vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
@@ -1894,7 +1896,7 @@ function asOnClick_insertRecord(vHasOldSetting, vHasNewSetting, vFcOwnerCode, vT
 
     let xMergeData = [];
     xMergeData.push(
-        {"name": "updateMode", "value": 1},
+        {"name": "updateMode", "value": vUpdateMode},
         {"name": "hasOldSetting", "value": vHasOldSetting},
         {"name": "hasNewSetting", "value": vHasNewSetting},
         {"name": "fcOwnerCode", "value": vFcOwnerCode},
@@ -1907,7 +1909,6 @@ function asOnClick_insertRecord(vHasOldSetting, vHasNewSetting, vFcOwnerCode, vT
     isModified_meisaiForm = false;
 
     //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
 }
 

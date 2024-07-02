@@ -2184,7 +2184,7 @@ SQL;
         //INSERT実行(現設定)
         $count = $this->insertMasterTable_now($requestData, $updateDateTime);
         //INSERT実行(新設定)
-        if ($requestData['hasNewSetting'] || $requestData['updateMode'] === '0') {
+        if (($requestData['hasOldSetting'] === "1" && $requestData['updateMode'] === '0') || ($requestData['hasNewSetting'] === "1")) {
             $count = $count + $this->insertMasterTable_new($requestData, $updateDateTime);
         }
 
