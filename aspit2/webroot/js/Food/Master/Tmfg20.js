@@ -219,32 +219,32 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_getDatabaseTime();
     });
     $(document).on("click", ".link-text", function () {
-        let priceSettingTani = $(this).data("priceSettingTani");
-        let taniCode = $(this).data("taniCode");
-        let fcOwnerCode = $(this).data("fcOwnerCode");
-        let tenpoCode = $(this).data("tenpoCode");
-        let name = $(this).data("name");
-        let shiiresakiCode = $(this).data("shiiresakiCode");
-        let daibunruiCode = $(this).data("daibunruiCode");
-        let shokuzaiCode = $(this).data("shokuzaiCode");
+        const priceSettingTani = $(this).data("priceSettingTani");
+        const taniCode = $(this).data("taniCode");
+        const fcOwnerCode = $(this).data("fcOwnerCode");
+        const tenpoCode = $(this).data("tenpoCode");
+        const name = $(this).data("name");
+        const shiiresakiCode = $(this).data("shiiresakiCode");
+        const daibunruiCode = $(this).data("daibunruiCode");
+        const shokuzaiCode = $(this).data("shokuzaiCode");
         asOnClick_loadLayerInsert(priceSettingTani, taniCode, fcOwnerCode, tenpoCode, name, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        let hasOldSetting = $(this).data("hasOldSetting");
-        let hasNewSetting = $(this).data("hasNewSetting");
-        let fcOwnerCode = $(this).data("fcOwnerCode");
-        let tenpoCode = $(this).data("tenpoCode");
-        let shiiresakiCode = $(this).data("shiiresakiCode");
-        let daibunruiCode = $(this).data("daibunruiCode");
-        let shokuzaiCode = $(this).data("shokuzaiCode");
+        const hasOldSetting = $(this).data("hasOldSetting");
+        const hasNewSetting = $(this).data("hasNewSetting");
+        const fcOwnerCode = $(this).data("fcOwnerCode");
+        const tenpoCode = $(this).data("tenpoCode");
+        const shiiresakiCode = $(this).data("shiiresakiCode");
+        const daibunruiCode = $(this).data("daibunruiCode");
+        const shokuzaiCode = $(this).data("shokuzaiCode");
         asOnClick_insertRecord(hasOldSetting, hasNewSetting, fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $(document).on("click", "#actionDelete_loadLayerInsert", function () {
-        let fcOwnerCode = $(this).data("fcOwnerCode");
-        let tenpoCode = $(this).data("tenpoCode");
-        let shiiresakiCode = $(this).data("shiiresakiCode");
-        let daibunruiCode = $(this).data("daibunruiCode");
-        let shokuzaiCode = $(this).data("shokuzaiCode");
+        const fcOwnerCode = $(this).data("fcOwnerCode");
+        const tenpoCode = $(this).data("tenpoCode");
+        const shiiresakiCode = $(this).data("shiiresakiCode");
+        const daibunruiCode = $(this).data("daibunruiCode");
+        const shokuzaiCode = $(this).data("shokuzaiCode");
         asOnClick_deleteRecord(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
     });
     $("#dummy_loadLayerInsertCopy").click(function () {
