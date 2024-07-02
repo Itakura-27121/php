@@ -1490,7 +1490,7 @@ WHERE
   AND B_勤怠実績F.年月日   BETWEEN :nengappiFrom AND :nengappiTo
 SQL;
         if (!$data['再計算対象区分_人件費']) {
-            $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6)) ';
+            $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6, 9)) '; //5,6:有休、9:欠勤
         } else {
             $sql .= ' AND B_勤怠実績F.実労働時間 > 0 ';
         }
