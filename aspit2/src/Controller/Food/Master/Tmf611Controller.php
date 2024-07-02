@@ -52,6 +52,7 @@ use Cake\Http\Response;
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  * @version  Rev 24.1.30  V2A9-276 有休管理新機能の追加（s-1106） by 吉村
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
+ * @version  Rev 24.7.1   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
@@ -2293,11 +2294,29 @@ class Tmf611Controller extends BaseAspitMasterController
                 //所定時間(after)を取得
                 $criteria['kigyoCode'] = $shainData_after['argument_kigyoCode'];
                 $criteria['shainCode'] = $shainData_after['argument_shainCode'];
-                $preGetsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-                $beforePreGetsudo = date_create_immutable($preGetsudo . '/01')->modify('-1 day')->format('Y/m');
+                $getsudo3MonthsLater = date_create_immutable($getsudo . '/01')->modify('+3 month')->format('Y/m');
+                $getsudo2MonthsLater = date_create_immutable($getsudo . '/01')->modify('+2 month')->format('Y/m');
+                $nextGetsudo = date_create_immutable($getsudo . '/01')->modify('+1 month')->format('Y/m');
+                $preGetsudo = date_create_immutable($getsudo . '/01')->modify('-1 month')->format('Y/m');
+                $beforePreGetsudo = date_create_immutable($getsudo . '/01')->modify('-2 month')->format('Y/m');
                 $fixedTime = $this->getFixedTimeList($shainData_after, $criteria);
                 //昨年度
                 foreach ($fixedTime['fixedTime_lastYear'] as $fixedTime_lastYear) {
+                    //3か月後の月度
+                    if ($getsudo3MonthsLater === $fixedTime_lastYear['年月']) {
+                        $shainData_after['fixedTime_getsudo3MonthsLater'] = $fixedTime_lastYear['所定時間'];
+                        $shainData_after['fixedDayCount_getsudo3MonthsLater'] = $fixedTime_lastYear['所定日数'];
+                    }
+                    //翌々月度
+                    if ($getsudo2MonthsLater === $fixedTime_lastYear['年月']) {
+                        $shainData_after['fixedTime_getsudo2MonthsLater'] = $fixedTime_lastYear['所定時間'];
+                        $shainData_after['fixedDayCount_getsudo2MonthsLater'] = $fixedTime_lastYear['所定日数'];
+                    }
+                    //翌月度
+                    if ($nextGetsudo === $fixedTime_lastYear['年月']) {
+                        $shainData_after['fixedTime_nextGetsudo'] = $fixedTime_lastYear['所定時間'];
+                        $shainData_after['fixedDayCount_nextGetsudo'] = $fixedTime_lastYear['所定日数'];
+                    }
                     //当月度
                     if ($getsudo === $fixedTime_lastYear['年月']) {
                         $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_lastYear['所定時間'];
@@ -2316,6 +2335,21 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
                 //今年度
                 foreach ($fixedTime['fixedTime_thisYear'] as $fixedTime_thisYear) {
+                    //3か月後の月度
+                    if ($getsudo3MonthsLater === $fixedTime_thisYear['年月']) {
+                        $shainData_after['fixedTime_getsudo3MonthsLater'] = $fixedTime_thisYear['所定時間'];
+                        $shainData_after['fixedDayCount_getsudo3MonthsLater'] = $fixedTime_thisYear['所定日数'];
+                    }
+                    //翌々月度
+                    if ($getsudo2MonthsLater === $fixedTime_thisYear['年月']) {
+                        $shainData_after['fixedTime_getsudo2MonthsLater'] = $fixedTime_thisYear['所定時間'];
+                        $shainData_after['fixedDayCount_getsudo2MonthsLater'] = $fixedTime_thisYear['所定日数'];
+                    }
+                    //翌月度
+                    if ($nextGetsudo === $fixedTime_thisYear['年月']) {
+                        $shainData_after['fixedTime_nextGetsudo'] = $fixedTime_thisYear['所定時間'];
+                        $shainData_after['fixedDayCount_nextGetsudo'] = $fixedTime_thisYear['所定日数'];
+                    }
                     //当月度
                     if ($getsudo === $fixedTime_thisYear['年月']) {
                         $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_thisYear['所定時間'];
@@ -2334,6 +2368,21 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
                 //来年度
                 foreach ($fixedTime['fixedTime_nextYear'] as $fixedTime_nextYear) {
+                    //3か月後の月度
+                    if ($getsudo3MonthsLater === $fixedTime_nextYear['年月']) {
+                        $shainData_after['fixedTime_getsudo3MonthsLater'] = $fixedTime_nextYear['所定時間'];
+                        $shainData_after['fixedDayCount_getsudo3MonthsLater'] = $fixedTime_nextYear['所定日数'];
+                    }
+                    //翌々月度
+                    if ($getsudo2MonthsLater === $fixedTime_nextYear['年月']) {
+                        $shainData_after['fixedTime_getsudo2MonthsLater'] = $fixedTime_nextYear['所定時間'];
+                        $shainData_after['fixedDayCount_getsudo2MonthsLater'] = $fixedTime_nextYear['所定日数'];
+                    }
+                    //翌月度
+                    if ($nextGetsudo === $fixedTime_nextYear['年月']) {
+                        $shainData_after['fixedTime_nextGetsudo'] = $fixedTime_nextYear['所定時間'];
+                        $shainData_after['fixedDayCount_nextGetsudo'] = $fixedTime_nextYear['所定日数'];
+                    }
                     //当月度
                     if ($getsudo === $fixedTime_nextYear['年月']) {
                         $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_nextYear['所定時間'];
@@ -2395,10 +2444,53 @@ class Tmf611Controller extends BaseAspitMasterController
             $checkResult['再計算対象フラグ'] = false;
             return $checkResult;
         }
-        //月度終了日が処理日より大きい場合は、処理日を月度終了日とする
-        if (date_create_immutable($createDateTime)->format(DateTimeUtility::DATE) < $getsudoDate['to']) {
-            $getsudoDate['to'] = date_create_immutable($createDateTime)->format(DateTimeUtility::DATE);
+        //3か月後の月度
+        $getsudo3MonthsLater = date_create_immutable($getsudo . '/01')->modify('+3 month')->format('Y/m');
+        $getsudo3MonthsLaterDate = $this->getGetsudoDate($getsudo3MonthsLater, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+        //月度終了日が処理日+3か月より大きい場合は、処理日+3か月を月度終了日とする
+        if (date_create_immutable($createDateTime)->format(DateTimeUtility::DATE) < $getsudo3MonthsLaterDate['to']) {
+            $getsudo3MonthsLaterDate['to'] = date_create_immutable($createDateTime)->modify('+3 month')->format(DateTimeUtility::DATE);
         }
+        $checkResult['再計算対象月度']['3か月後の月度']['月度'] = $getsudo3MonthsLater;
+        $checkResult['再計算対象月度']['3か月後の月度']['月度開始日'] = $getsudo3MonthsLaterDate['from'];
+        $checkResult['再計算対象月度']['3か月後の月度']['月度終了日'] = $getsudo3MonthsLaterDate['to'];
+        //初期値設定
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
+        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
+        //翌々月度
+        $getsudo2MonthsLater = date_create_immutable($getsudo . '/01')->modify('+2 month')->format('Y/m');
+        $getsudo2MonthsLaterDate = $this->getGetsudoDate($getsudo2MonthsLater, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+        $checkResult['再計算対象月度']['翌々月度']['月度'] = $getsudo2MonthsLater;
+        $checkResult['再計算対象月度']['翌々月度']['月度開始日'] = $getsudo2MonthsLaterDate['from'];
+        $checkResult['再計算対象月度']['翌々月度']['月度終了日'] = $getsudo2MonthsLaterDate['to'];
+        //初期値設定
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
+        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
+        //翌月度
+        $nextGetsudo = date_create_immutable($getsudo . '/01')->modify('+1 month')->format('Y/m');
+        $nextGetsudoDate = $this->getGetsudoDate($nextGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+        $checkResult['再計算対象月度']['翌月度']['月度'] = $nextGetsudo;
+        $checkResult['再計算対象月度']['翌月度']['月度開始日'] = $nextGetsudoDate['from'];
+        $checkResult['再計算対象月度']['翌月度']['月度終了日'] = $nextGetsudoDate['to'];
+        //初期値設定
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
+        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
+        //当月度
         $checkResult['再計算対象月度']['当月度']['月度'] = $getsudo;
         $checkResult['再計算対象月度']['当月度']['月度開始日'] = $getsudoDate['from'];
         $checkResult['再計算対象月度']['当月度']['月度終了日'] = $getsudoDate['to'];
@@ -2411,11 +2503,11 @@ class Tmf611Controller extends BaseAspitMasterController
         $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
         $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
         //前月度
-        $getsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-        $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['前月度']['月度'] = $getsudo;
-        $checkResult['再計算対象月度']['前月度']['月度開始日'] = $getsudoDate['from'];
-        $checkResult['再計算対象月度']['前月度']['月度終了日'] = $getsudoDate['to'];
+        $preGetsudo = date_create_immutable($getsudo . '/01')->modify('-1 month')->format('Y/m');
+        $preGetsudoDate = $this->getGetsudoDate($preGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+        $checkResult['再計算対象月度']['前月度']['月度'] = $preGetsudo;
+        $checkResult['再計算対象月度']['前月度']['月度開始日'] = $preGetsudoDate['from'];
+        $checkResult['再計算対象月度']['前月度']['月度終了日'] = $preGetsudoDate['to'];
         //初期値設定
         $checkResult['再計算対象月度']['前月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
         $checkResult['再計算対象月度']['前月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
@@ -2425,11 +2517,11 @@ class Tmf611Controller extends BaseAspitMasterController
         $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
         $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
         //前々月度
-        $getsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-        $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['前々月度']['月度'] = $getsudo;
-        $checkResult['再計算対象月度']['前々月度']['月度開始日'] = $getsudoDate['from'];
-        $checkResult['再計算対象月度']['前々月度']['月度終了日'] = $getsudoDate['to'];
+        $beforePreGetsudo = date_create_immutable($getsudo . '/01')->modify('-2 month')->format('Y/m');
+        $beforePreGetsudoDate = $this->getGetsudoDate($beforePreGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+        $checkResult['再計算対象月度']['前々月度']['月度'] = $beforePreGetsudo;
+        $checkResult['再計算対象月度']['前々月度']['月度開始日'] = $beforePreGetsudoDate['from'];
+        $checkResult['再計算対象月度']['前々月度']['月度終了日'] = $beforePreGetsudoDate['to'];
         //初期値設定
         $checkResult['再計算対象月度']['前々月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
         $checkResult['再計算対象月度']['前々月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
@@ -2691,6 +2783,30 @@ class Tmf611Controller extends BaseAspitMasterController
         if (true) {
             if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
                 //給与区分：月給
+                //所定時間_3か月後の月度
+                if ($shainData_before['所定時間_3か月後の月度'] !== $shainData_after['fixedTime_getsudo3MonthsLater']) {
+                    return false;
+                }
+                //所定日数_3か月後の月度
+                if ($shainData_before['所定日数_3か月後の月度'] !== $shainData_after['fixedDayCount_getsudo3MonthsLater']) {
+                    return false;
+                }
+                //所定時間_翌々月度
+                if ($shainData_before['所定時間_翌々月度'] !== $shainData_after['fixedTime_getsudo2MonthsLater']) {
+                    return false;
+                }
+                //所定日数_翌々月度
+                if ($shainData_before['所定日数_翌々月度'] !== $shainData_after['fixedDayCount_getsudo2MonthsLater']) {
+                    return false;
+                }
+                //所定時間_翌月度
+                if ($shainData_before['所定時間_翌月度'] !== $shainData_after['fixedTime_nextGetsudo']) {
+                    return false;
+                }
+                //所定日数_翌月度
+                if ($shainData_before['所定日数_翌月度'] !== $shainData_after['fixedDayCount_nextGetsudo']) {
+                    return false;
+                }
                 //所定時間_当月度
                 if ($shainData_before['所定時間_当月度'] !== $shainData_after['fixedTime_currentGetsudo']) {
                     return false;
@@ -3029,6 +3145,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
                 //給与区分：月給
                 switch ($key) {
+                    //TODO(松本) ここに翌月度、翌々月度、3か月後の月度も入れそうだけどそもそも既存が？（$keyに本当にそれ入ってくる想定なのか？）
                     case '当月度':
                         //所定時間_当月度
                         if ($shainData_before['所定時間_当月度'] !== $shainData_after['fixedTime_currentGetsudo']) {
