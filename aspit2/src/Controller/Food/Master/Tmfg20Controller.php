@@ -129,7 +129,6 @@ class Tmfg20Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13083, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfg20Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
@@ -441,41 +440,71 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function loadLayerInsert()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
         $requestData = $this->request->getData();
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfg20Dao($this);
         $settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-
             //デフォルト値設定
             $requestData['shiiresakiCode'] = empty($requestData['shiiresakiCode']) ? '0' : $requestData['shiiresakiCode'];
             $requestData['fcOwnerCode'] = empty($requestData['fcOwnerCode']) ? '0' : $requestData['fcOwnerCode'];
             $requestData['tenpoCode'] = empty($requestData['tenpoCode']) ? '0' : $requestData['tenpoCode'];
             $requestData['daibunruiCode'] = empty($requestData['daibunruiCode']) ? '0' : $requestData['daibunruiCode'];
             $settingList = $dao->selectPriceSettingData($requestData);
-            //該当レコードなしの場合はNULL
-            $settingList += [
-                '現_UP率'   => null,
-                '現_UP額'   => null,
-                '新_開始日' => null,
-                '新_UP率'   => null,
-                '新_UP額'   => null,
-            ];
+
             $settingList['hasOldSetting'] = !is_null($settingList['現_UP率']);
             $settingList['hasNewSetting'] = !is_null($settingList['新_UP率']);
 
-            $requestData += [
-                //TODO: $requestDataの中身は画面から投げられる想定。今は仮置き
-                'layerKbn'        => '2',
-                'targetTableItem' => '1',
+            //該当レコードなしの場合
+            $settingList += [
+                '現_UP率'   => '.0000',
+                '現_UP額'   => '.0000',
+                '新_開始日' => '0000/00/00',
+                '新_UP率'   => '.0000',
+                '新_UP額'   => '.0000',
             ];
+            //現情報
+            if ($settingList['現_UP率'] <> '.0000' && $settingList['現_UP額'] === '.0000') {
+                $settingList['旧_設定区分セレクト'] = 0;
+                $settingList['旧_設定区分'] = self::SETTING_KBN_UP_RATE;
+                $settingList['旧_価格設定'] = ($settingList['現_UP率'] - 1) * 100;
+            } elseif ($settingList['現_UP率'] === '1.0000' && $settingList['現_UP額'] <> '.0000') {
+                $settingList['旧_設定区分セレクト'] = 1;
+                $settingList['旧_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                $settingList['旧_価格設定'] = $settingList['現_UP額'];
+            } elseif ($settingList['現_UP率'] === '.0000' && $settingList['現_UP額'] <> '.0000') {
+                $settingList['旧_設定区分セレクト'] = 2;
+                $settingList['旧_設定区分'] = self::SETTING_KBN_KINGAKU;
+                $settingList['旧_価格設定'] = $settingList['現_UP額'];
+            } else {
+                $settingList['旧_設定区分セレクト'] = 0;
+                $settingList['旧_設定区分'] = '';
+                $settingList['旧_価格設定'] = '';
+            }
+            //新情報
+            if ($settingList['新_UP率'] <> '.0000' && $settingList['新_UP額'] === '.0000') {
+                $settingList['新_設定区分セレクト'] = 0;
+                $settingList['新_設定区分'] = self::SETTING_KBN_UP_RATE;
+                $settingList['新_価格設定'] = ($settingList['新_UP率'] - 1) * 100;
+            } elseif ($settingList['新_UP率'] === '1.0000' && $settingList['新_UP額'] <> '.0000') {
+                $settingList['新_設定区分セレクト'] = 1;
+                $settingList['新_設定区分'] = self::SETTING_KBN_UP_PRICE;
+                $settingList['新_価格設定'] = $settingList['新_UP額'];
+            } elseif ($settingList['新_UP率'] === '.0000' && $settingList['新_UP額'] <> '.0000') {
+                $settingList['新_設定区分セレクト'] = 2;
+                $settingList['新_設定区分'] = self::SETTING_KBN_KINGAKU;
+                $settingList['新_価格設定'] = $settingList['新_UP額'];
+            } else {
+                $settingList['新_設定区分セレクト'] = 0;
+                $settingList['新_設定区分'] = '';
+                $settingList['新_価格設定'] = '';
+            }
+            $settingList['新_開始日'] = empty($settingList['新_開始日']) ? '' : $settingList['新_開始日'];
             $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
@@ -547,28 +576,17 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
+                $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -679,21 +697,16 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function insertRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('店舗価格登録処理');
         $this->logger->debug('Tmfg20Controller->insertRecord：店舗価格登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfg20Dao($this);
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->insertRecord($requestData, $updateDateTime);
@@ -729,7 +742,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         //・削除処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            $this->transaction(function () use ($dao,$requestData) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $dao->deleteRecord($requestData);
             }, $dao->getConnectionNo());
             //削除成功

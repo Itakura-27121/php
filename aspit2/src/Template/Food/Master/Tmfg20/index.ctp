@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
                 表示件数
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getLimitedList(), ['val' => h($pageLimit)]); ?>
                 件
             </td>
         </tr>

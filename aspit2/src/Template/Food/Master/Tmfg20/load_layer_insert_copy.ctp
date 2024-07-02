@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
@@ -36,7 +37,8 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsertCopy', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsertCopy">
             <?php /*TODO 複写元 ▼▼▼*/ ?>
-            <table id="criteriaTable_loadLayerInsertCopy_from" class="criteria-table">
+            <?php /*TODO styleはCSSファイル製造時に移動 ▼▼▼*/ ?>
+            <table id="criteriaTable_loadLayerInsertCopy_from" class="criteria-table" style="margin-bottom: 20px">
                 <tbody>
                 <tr>
                     <td colspan="3" class="criteria-cell-label">■複写元</td>
@@ -69,22 +71,23 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <?php /*TODO 検索条件 ▼▼▼*/ ?>
+            <div class="criteria-none-tab-area">
+                <div id="actionResetCriteria" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            </div>
             <table id="criteriaTable_loadLayerInsertCopy_search" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td colspan="2" class="criteria-cell-label">
-                        検索条件
-                        <div class="toggle-criteria-button text-button">検索</div>
-                    </td>
+                    <td colspan="3" class="criteria-cell-label">検索条件</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">表示件数</td>
-                    <td >セレクトボックス</td>
-<!--                    <div id="paginationArea_loadLayerCopy" class="flexbox-flex-start">-->
-<!--                        <div class="flexbox-space-between width-full">-->
-<!--                            --><?php //= $this->AspitPaginator->create($pagingData, 'loadLayerCopy_'); ?>
-<!--                        </div>-->
-<!--                    </div>-->
+                    <?php /*TODO pageLimitはクッキー保存 後で確認*/ ?>
+                    <td class="cell-criteria-field">
+                        <?= $this->AspitFood->numberselect('pageLimitCopy', PageLimit::getValueList(), ['val' => 10]); ?>
+                        件
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">複写設定単位</td>
@@ -102,7 +105,13 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">店舗名</td>
-                    <td>セレクトボックス　選択無しあり、複写元なし</td>
+                    <?php /*TODO 選択無しあり、複写元なしとなるように取得*/ ?>
+                    <td>
+                        <select name="tenpoCopy" id="tenpoCopy" class="width-full">
+                            <option>選択なし</option>
+                            <option>仮店舗</option>
+                        </select>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
@@ -110,52 +119,25 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+
+            <div id="requestAdditionFlexContainer" class="flexbox-space-between">
+                <div id="requestAdditionFlexLeft"></div>
+                <div id="actionSearchCopy" class="request-action-button text-button">
+                    検索
                 </div>
-            </div>
-            <?php /*TODO 複写先 ▼▼▼*/ ?>
-            <table id="criteriaTable_loadLayerInsertCopy_to" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td colspan="7" class="criteria-cell-label">■複写先
-                        <div class="toggle-checkbox-button text-button">全選択</div>
-                        <div class="toggle-checkbox-button text-button">全選択解除</div>
-                    </td>
-                </tr>
-                <tr>
-                    <td rowspan="2" class="criteria-cell-label">店舗名</td>
-                    <td colspan="3" class="criteria-cell-label">現行仕入先登録件数</td>
-                    <td rowspan="2" class="criteria-cell-label">現行大分類登録件数</td>
-                    <td rowspan="2" class="criteria-cell-label">現行食材登録件数</td>
-                    <td rowspan="2" class="criteria-cell-label">選択</td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label"></td>
-                    <td class="criteria-cell-label">＋ 大分類</td>
-                    <td class="criteria-cell-label">＋ 食材</td>
-                </tr>
-                <tr>
-                    <td>てんぽめい</td>
-                    <td>0（件数）</td>
-                    <td>0（件数）</td>
-                    <td>0（件数）</td>
-                    <td>0（件数）</td>
-                    <td>0（件数）</td>
-                    <td>
-                        <?= $this->AspitFood->checkbox('copyFlag_', ['class' => 'copy', 'checked' => false]); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsertCopy">
-                    登録
-                </div>
+                <div id="requestAdditionFlexRight"></div>
             </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerInsertCopy" value="<?= h($resultCode) ?>"/>
+
+<?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
+<div id="messageContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="messageText" class="notice-message"></span>
+    </div>
+</div>
+<div id="resultContainerCopy">
+</div>

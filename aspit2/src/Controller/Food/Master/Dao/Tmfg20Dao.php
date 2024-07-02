@@ -63,7 +63,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -1136,8 +1135,8 @@ PARTS;
 
         //***** WHERE *****
         $sql_FC .= ' WHERE';
-        $sql_FC .= '         WK_マスタ.企業CD = :kigyoCodeForFcOwner';
-        $params['kigyoCodeForFcOwner'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_FC .= '         WK_マスタ.企業CD = :kigyoCode_FcOwner';
+        $params['kigyoCode_FcOwner'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
 
         $sql_FC .= '     AND WK_マスタ.FCｵｰﾅｰ企業CD > 0';
         if ($criteria['fcOwner'][0] <> '0') {
@@ -1145,8 +1144,8 @@ PARTS;
             $i = 0;
             foreach ($criteria['fcOwner'] as $item) {
                 $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':fcOwnerForFcOwner_' . $suffix;
-                $params['fcOwnerForFcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $parameterList[] = ':fcOwner_FcOwner_' . $suffix;
+                $params['fcOwner_FcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                 $i++;
             }
             $sql_FC .= ' AND WK_マスタ.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1240,15 +1239,15 @@ PARTS;
 
         //***** WHERE *****
         $sql_Tenpo .= ' WHERE';
-        $sql_Tenpo .= '         M_店舗.企業CD = :kigyoCodeForTenpo';
-        $params['kigyoCodeForTenpo'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Tenpo .= '         M_店舗.企業CD = :kigyoCode_Tenpo';
+        $params['kigyoCode_Tenpo'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         if ($criteria['tenpo'][0] <> '0') {
             $parameterList = [];
             $i = 0;
             foreach ($criteria['tenpo'] as $item) {
                 $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':tenpoCodeForTenpo_' . $suffix;
-                $params['tenpoCodeForTenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $parameterList[] = ':tenpo_Tenpo_' . $suffix;
+                $params['tenpo_Tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                 $i++;
             }
             $sql_Tenpo .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1383,8 +1382,8 @@ PARTS;
 
         //***** WHERE *****
         $sql_Shiiresaki .= ' WHERE';
-        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCodeForShiire';
-        $params['kigyoCodeForShiire'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCode_Shiire';
+        $params['kigyoCode_Shiire'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Shiiresaki .= '     AND M_店舗.FC区分 = 1';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
@@ -1394,8 +1393,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwnerForShiire_' . $suffix;
-                    $params['fcOwnerForShiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fcOwner_Shiire_' . $suffix;
+                    $params['fcOwner_Shiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1407,8 +1406,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCodeForShiire_' . $suffix;
-                    $params['tenpoCodeForShiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpo_Shiire_' . $suffix;
+                    $params['tenpo_Shiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1416,14 +1415,14 @@ PARTS;
         }
         //--- 仕入先選択
         if ($criteria['shiiresaki'] <> '0') {
-            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCodeForShiire';
-            $params['shiiresakiCodeForShiire'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+            $sql_Shiiresaki .= ' AND M_企業仕入先.仕入先CD = :shiire_Shiire';
+            $params['shiire_Shiire'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //--- 検索条件「取扱終了」　含まない場合の条件
         if ($criteria['handingEnd'] <> 1) {
             $sql_Shiiresaki .= ' AND (M_店舗仕入先選択.取引終了日 IS NULL';
-            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDateForShiire)';
-            $params['sysDateForShiire'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+            $sql_Shiiresaki .= '      OR M_店舗仕入先選択.取引終了日 >= :sysDate_Shiire)';
+            $params['sysDate_Shiire'] = ['type' => 'string', 'value' => $criteria['baseDate']];
         }
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
@@ -1616,8 +1615,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCode_Daibunrui_' . $suffix;
-                    $params['tenpoCode_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpo_Daibunrui_' . $suffix;
+                    $params['tenpo_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -1628,8 +1627,8 @@ PARTS;
 
             //--- 仕入先が選択された場合
             if ($criteria['shiiresaki'] <> '0') {
-                $sql_Daibunrui .= ' AND M_企業仕入先.仕入先CD = :shiiresakiCode_Daibunrui';
-                $params['shiiresakiCode_Daibunrui'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+                $sql_Daibunrui .= ' AND M_企業仕入先.仕入先CD = :shiire_Daibunrui';
+                $params['shiire_Daibunrui'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
             }
 
             //--- 検索条件「取扱終了」　含まない場合
@@ -1869,13 +1868,13 @@ PARTS;
         $sql_Shokuzai .= '                   AND 半製品区分 = 0';
         //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
         if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiiresakiCodeForShokuzai_00';//TODO:' & clng(right(apstrSelShiire,8)) & '
-            $params['shiiresakiCodeForShokuzai_00'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';//TODO:' & clng(right(apstrSelShiire,8)) & '
+            $params['shiire_Shokuzai_00'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //大分類ﾁｪｯｸなし、食材ﾁｪｯｸありで大分類ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の大分類で絞込み
         if ($criteria['kensakuDisplay_daibunrui'] === '0' && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunruiForShokuzai_00';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
-            $params['daibunruiForShokuzai_00'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
+            $params['daibunrui_Shokuzai_0'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //仕入先の単位指定ではない場合 ⇒ システム日時点の仕入先を選択
         if (($criteria['priceSettingTani'] % 2) <> 0) {
@@ -2037,8 +2036,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwnerForShokuzai_' . $suffix;
-                    $params['fcOwnerForShokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fcOwner_Shokuzai_' . $suffix;
+                    $params['fcOwner_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shokuzai .= '   AND WK_食材.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -2050,8 +2049,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['tenpo'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpoCodeForShokuzai_' . $suffix;
-                    $params['tenpoCodeForShokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':tenpo_Shokuzai_' . $suffix;
+                    $params['tenpo_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shokuzai .= '   AND WK_食材.店舗CD IN (' . implode(',', $parameterList) . ')';
@@ -2059,13 +2058,13 @@ PARTS;
         }
         //--- 仕入先選択
         if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiiresakiCodeForShokuzai_01';//TODO:' & clng(right(apstrSelShiire,8)) & '
-            $params['shiiresakiCodeForShokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiire_Shokuzai_01';//TODO:' & clng(right(apstrSelShiire,8)) & '
+            $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunruiForShokuzai_01';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
-            $params['daibunruiForShokuzai_01'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunrui_Shokuzai_1';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
+            $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 食材ｺｰﾄﾞ（From）
         if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeFrom'] <> '') {
@@ -2173,7 +2172,7 @@ SQL;
      *
      *
      * @param array  $requestData    登録レイヤ画面からのリクエストデータ
-     * @param string $updateDateTime   更新日付
+     * @param string $updateDateTime 更新日付
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2182,17 +2181,20 @@ SQL;
         //事前削除
         $this->deleteMasterTable($requestData);
         //INSERT実行(現設定)
-        return $this->insertMasterTable($requestData,$updateDateTime);
-        //TODO INSERT実行(新設定)
-        //return $this->insertMasterTable($requestData,$updateDateTime);
+        $count = $this->insertMasterTable_now($requestData, $updateDateTime);
+        //INSERT実行(新設定)
+        if (($requestData['hasOldSetting'] === "1" && $requestData['updateMode'] === '0') || ($requestData['hasNewSetting'] === "1")) {
+            $count = $count + $this->insertMasterTable_new($requestData, $updateDateTime);
+        }
 
+        return $count;
     }
 
     /**
      * 削除処理。
      *
      *
-     * @param array  $requestData    登録レイヤ画面からのリクエストデータ
+     * @param array $requestData 登録レイヤ画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteRecord(array $requestData)
@@ -2239,14 +2241,168 @@ SQL;
 
 
     /**
-     * [M_店舗仕入単価設定]のレコード登録処理。
+     * [M_店舗仕入単価設定]のレコード登録処理(現設定)。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertMasterTable(array $requestData, string $updateDateTime): int
+    public function insertMasterTable_now(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT
+INTO M_店舗仕入単価設定(
+    企業CD
+    , 仕入先CD
+    , FCｵｰﾅｰ企業CD
+    , 店舗CD
+    , 大分類CD
+    , 企業食材CD
+    , 開始日
+    , 終了日
+    , UP率
+    , UP額
+    , ﾕｰｻﾞID
+    , 更新日付
+)
+VALUES (
+    :kigyoCode
+    , :shiiresakiCode
+    , :fcOwnerCode
+    , :tenpoCode
+    , :daibunruiCode
+    , :shokuzaiCode
+    , '0000/00/00'
+    , :endDate
+    , :upRate
+    , :upPrice
+    , :logonUserId
+    , :updateDateTime
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
+        if (!$requestData['hasOldSetting']) {
+            //新規登録
+            if ($requestData['settingKubun_now'] === '0') {
+                //UP率
+                $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                $stmt->bindIntValue('upPrice', 0);
+                $stmt->bindStrValue('endDate', '9999/99/99');
+            } elseif ($requestData['settingKubun_now'] === '1') {
+                //UP額
+                $stmt->bindIntValue('upRate', 1);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                $stmt->bindStrValue('endDate', '9999/99/99');
+            } else {
+                //金額
+                $stmt->bindIntValue('upRate', 0);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                $stmt->bindStrValue('endDate', '9999/99/99');
+            }
+        } elseif (!$requestData['hasNewSetting']) {
+            //現情報があり、新情報がない場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                if ($requestData['settingKubun_now'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                }
+            } else {
+                //更新モード：データ修正
+                if ($requestData['settingKubun_now'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', '9999/99/99');
+                } elseif ($requestData['settingKubun_now'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', '9999/99/99');
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+                    $stmt->bindStrValue('endDate', '9999/99/99');
+                }
+            }
+        } else {
+            //現情報があり、新情報もある場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                if ($requestData['settingKubun_now_new'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_new'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } elseif ($requestData['settingKubun_now_new'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+                }
+            } else {
+                //更新モード：データ修正
+                if ($requestData['settingKubun_now_old'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_old'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+                } elseif ($requestData['settingKubun_now_old'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_old']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_old']);
+                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+                }
+            }
+        }
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_店舗仕入単価設定]のレコード登録処理(新設定)。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMasterTable_new(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2273,7 +2429,7 @@ VALUES (
     , :daibunruiCode
     , :shokuzaiCode
     , :startDate
-    , :endDate
+    , '9999/99/99'
     , :upRate
     , :upPrice
     , :logonUserId
@@ -2289,24 +2445,65 @@ SQL;
         $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
         $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
-        //TODO▼ 画面のどの要素を入れるか・・'0000/00/00' OR $requestData['reserveDate_new']
-        $stmt->bindStrValue('startDate', '0000/00/00');
-        //TODO▼ 画面のどの要素を入れるか・・'9999/99/99' OR $requestData['reserveDate_new']
-        $stmt->bindStrValue('endDate', '9999/99/99');
-        //TODO▼ 画面のどの要素を入れるか・・
-        //TODO▼ ひとまず新規登録の場合、。
-        if($requestData['settingKubun_now'] === '0') {
-            //UP率
-            $stmt->bindIntValue('upRate', $requestData['priceSetting_now']);
-            $stmt->bindIntValue('upPrice', 0);
-        } elseif ($requestData['settingKubun_now'] === '1'){
-            //UP額
-            $stmt->bindIntValue('upRate', 1);
-            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-        } else{
-            //金額
-            $stmt->bindIntValue('upRate', 0);
-            $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
+        if (!$requestData['hasNewSetting']) {
+            //現情報があり、新情報がない場合
+            //更新モードは新価格登録のみの想定
+            if ($requestData['settingKubun_new_new'] === '0') {
+                //UP率
+                $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_new_new'] / 100) + 1, 3, '.', ''));
+                $stmt->bindIntValue('upPrice', 0);
+                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+            } elseif ($requestData['settingKubun_new_new'] === '1') {
+                //UP額
+                $stmt->bindIntValue('upRate', 1);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+            } else {
+                //金額
+                $stmt->bindIntValue('upRate', 0);
+                $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+            }
+
+        } else {
+            //現情報があり、新情報もある場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                if ($requestData['settingKubun_new_new'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_new_new'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+                } elseif ($requestData['settingKubun_new_new'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+                }
+            } else {
+                //更新モード：データ修正
+                if ($requestData['settingKubun_now_new'] === '0') {
+                    //UP率
+                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_new'] / 100) + 1, 3, '.', ''));
+                    $stmt->bindIntValue('upPrice', 0);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+                } elseif ($requestData['settingKubun_now_new'] === '1') {
+                    //UP額
+                    $stmt->bindIntValue('upRate', 1);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+                } else {
+                    //金額
+                    $stmt->bindIntValue('upRate', 0);
+                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
+                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+                }
+            }
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
