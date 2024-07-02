@@ -129,7 +129,6 @@ class Tmfg20Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13083, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfg20Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
@@ -577,28 +576,17 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
+                $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }

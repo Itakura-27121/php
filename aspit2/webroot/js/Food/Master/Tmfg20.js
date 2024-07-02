@@ -174,6 +174,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            case "actionSearchCopy":
+                //検索（要求部その他）
+                asOnClick_loadInsertCopyMeisai();
+                break;
             case "loadInsertCopyMeisai_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadInsertCopyMeisai(this, "first");
@@ -1627,7 +1631,7 @@ function as_loadInsertCopyMeisai(vData) {
     appendable_loadInsertCopyMeisai = false;
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
+        selector: "#resultContainerCopy"
         , name: "as_loadInsertCopyMeisai"
         , url: URL_LOAD_INSERT_COPY_MEISAI
         , data: vData
@@ -1648,7 +1652,7 @@ function as_loadInsertCopyMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadInsertCopyMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
-            $("#resultContainer").show();
+            $("#resultContainerCopy").show();
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadInsertCopyMeisai = true;
             //コマンドボタンを表示
