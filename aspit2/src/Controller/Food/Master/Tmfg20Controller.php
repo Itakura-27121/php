@@ -234,18 +234,13 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        //TODO: 渡ってくる値の調整
         $requestData += [
-            'createDateTime'           => '',//←TODO：テンプレート
-            'protoName'                => '',//←TODO：テンプレート
+            'createDateTime'           => '',
             'kensakuDisplay_daibunrui' => '0',
             'kensakuDisplay_shokuzai'  => '0',
             'handingEnd'               => '0',
@@ -262,18 +257,10 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録　TODO：ワーク使用しない予定
-                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                //$dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新 TODO：ワーク使用しない予定
-                //$this->logger->debug('Tmfg20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                //$dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];

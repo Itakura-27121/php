@@ -1144,8 +1144,8 @@ PARTS;
             $i = 0;
             foreach ($criteria['fcOwner'] as $item) {
                 $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':fcOwner_FcOwner_' . $suffix;
-                $params['fcOwner_FcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $parameterList[] = ':fc_FcOwner_' . $suffix;
+                $params['fc_FcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                 $i++;
             }
             $sql_FC .= ' AND WK_マスタ.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1393,8 +1393,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwner_Shiire_' . $suffix;
-                    $params['fcOwner_Shiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fc_Shiire_' . $suffix;
+                    $params['fc_Shiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1602,8 +1602,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwner_Daibunrui_' . $suffix;
-                    $params['fcOwner_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fc_Daibunrui_' . $suffix;
+                    $params['fc_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -2036,8 +2036,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwner_Shokuzai_' . $suffix;
-                    $params['fcOwner_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fc_Shokuzai_' . $suffix;
+                    $params['fc_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shokuzai .= '   AND WK_食材.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
