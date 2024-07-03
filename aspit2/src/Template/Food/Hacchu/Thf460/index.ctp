@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $mHacchuControl
  *
  * @version  Rev 22.7.5  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
- * @version  Rev 24.06.17 No.856_ios17android13対応 by メーダーヴィ
+ * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  */
 ?>
 
