@@ -9,6 +9,7 @@
 /*global URL_INSERT_RECORD: false */
 /*global URL_DELETE_RECORD: false */
 /*global layerForm_loadLayerInsert: false */
+/*global gotoTmfg20Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。

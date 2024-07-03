@@ -24,6 +24,7 @@
 /*global layerForm_loadLayerInsert: false */
 /*global MAX_YEAR_HANDLING_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
+/*global gotoTmfg21Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。

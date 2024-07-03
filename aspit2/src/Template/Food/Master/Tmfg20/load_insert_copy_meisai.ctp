@@ -91,13 +91,13 @@ use App\View\AspitFoodView;
 //?>
 <?php //foreach ($requestData as $name => $value): ?>
 <!--    --><?php //if (!$includeFormName($name)): ?>
-<!--        <input type="hidden" name="--><? //= h($name) ?><!--" value="--><? //= h($value) ?><!--"/>-->
+<!--        <input type="hidden" name="--><?php //= h($name) ?><!--" value="--><?php //= h($value) ?><!--"/>-->
 <!--    --><?php //endif; ?>
 <?php //endforeach; ?>
 <?php ///*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 <!---->
-<? //= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-<? //= $this->AspitFood->formEnd(); ?>
+<?php //= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+<?php //= $this->AspitFood->formEnd(); ?>
 <?php //endif; ?>
 <input type="hidden" id="resultCode_loadInsertCopyMeisai" value="<?= h($resultCode) ?>"/>
 

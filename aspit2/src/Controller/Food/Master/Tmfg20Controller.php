@@ -571,9 +571,12 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
+            //TODO:レコードを取得
+            $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
+            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
 
             if ($pagingData->total === 0) {
-                $resultCode = CODE_SUCCESSFUL;
+                $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -776,7 +779,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         try {
             //・トランザクション処理
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //ダウンロードデータ取得SQLの登録
                 $batchSqlId = $dao->insertBatchSql_ForSelectData($requestData);
