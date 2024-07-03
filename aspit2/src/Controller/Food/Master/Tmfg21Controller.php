@@ -128,7 +128,7 @@ class Tmfg21Controller extends BaseAspitMasterController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //$settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -141,12 +141,12 @@ class Tmfg21Controller extends BaseAspitMasterController
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            //$this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
+            //$this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact(null, 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfg21Controller->index：端数設定検索画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -269,13 +269,15 @@ class Tmfg21Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfg21Controller->loadLayerInsert：端数設定登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfg21Dao($this);
+        $requestData = $this->request->getData();
         $settingList = [];
+        //デフォルト値
+        $requestData['fcOwnerCode'] = empty($requestData['fcOwnerCode']) ? '0' : $requestData['fcOwnerCode'];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //画面表示に必要な情報の取得
+            $settingList = $dao->selectSettingList($requestData);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -284,8 +286,7 @@ class Tmfg21Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList', 'requestData'));
     }
 
     /**
@@ -351,7 +352,6 @@ class Tmfg21Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfg21Controller->insertRecord：端数設定登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfg21Dao($this);
 
@@ -391,16 +391,13 @@ class Tmfg21Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfg21Controller->deleteRecord：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmfg21Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            $this->transaction(function () use ($dao,$requestData) {
+                return $dao->deleteRecord($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;

@@ -116,58 +116,32 @@ class Tmfg21Dao extends BaseAspitFoodDao
     /**
      * 設定リストの取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     * @param array $requestData 画面からのリクエストデータ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectSettingList(array $requestData): array
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
+
+        //SQL構築
+        $sql = <<<SQL
 SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
+ 端数桁数
+,端数処理区分
+  FROM [M_店舗仕入単価端数設定] WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND FCｵｰﾅｰ企業CD = :fcOwnerCode
 SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
 
         try {
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -846,49 +820,99 @@ SQL;
 
     //region insertメソッドでの利用を想定したサンプルメソッド
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * 更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param array  $requestData    登録レイヤ画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertRecord(array $requestData, string $updateDateTime): int
     {
+        //事前削除
+        $this->deleteMasterTable($requestData);
+        //INSERT実行
+        return $this->insertMasterTable($requestData, $updateDateTime);
+    }
+
+    /**
+     * 削除処理。
+     *
+     *
+     * @param array $requestData 登録レイヤ画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteRecord(array $requestData)
+    {
+        //削除処理
+        $this->deleteMasterTable($requestData);
+
+    }
+
+    /**
+     * [M_店舗仕入単価端数設定]の削除処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMasterTable(array $requestData)
+    {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+DELETE
+FROM
+    M_店舗仕入単価端数設定
+WHERE
+    企業CD = :kigyoCode
+    AND FCｵｰﾅｰ企業CD = :fcOwnerCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * [M_店舗仕入単価端数設定]の登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMasterTable(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT
+INTO M_店舗仕入単価端数設定(
+    企業CD
+    , FCｵｰﾅｰ企業CD
+    , 端数桁数
+    , 端数処理区分
+    , ﾕｰｻﾞID
+    , 更新日付
 )
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
+VALUES (
+    :kigyoCode
+    , :fcOwnerCode
+    , :hasuDigit
+    , :hasuShoriKubun
+    , :logonUserId
+    , :updateDateTime
+)
+
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwnerCode']);
+        $stmt->bindIntValue('hasuDigit', $requestData['hasuDigit']);
+        $stmt->bindIntValue('hasuShoriKubun', $requestData['hasuShoriKubun']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理

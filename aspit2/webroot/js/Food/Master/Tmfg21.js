@@ -63,10 +63,6 @@ function afOnloadOnce() { // jshint ignore:line
         //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
         //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
-            case "commandLoadLayerInsert":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerInsert();
-                break;
             case "commandGotoTmfg20":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmfg20();
@@ -150,11 +146,19 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_loadMeisai").click(function () {
         asOnClick_loadMeisai();
     });
-    $("#dummy_loadLayerInsert").click(function () {
-        asOnClick_loadLayerInsert();
+    $(document).on("click", ".link-text", function () {
+        const hasuSettingTani = $(this).data("hasuSettingTani");
+        const name = $(this).data("name");
+        const fcOwnerCode = $(this).data("fcOwnerCode");
+        asOnClick_loadLayerInsert(hasuSettingTani, name, fcOwnerCode);
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        asOnClick_insertRecord();
+        const fcOwnerCode = $(this).data("fcOwnerCode");
+        asOnClick_insertRecord(fcOwnerCode);
+    });
+    $(document).on("click", "#actionDelete_loadLayerInsert", function () {
+        const fcOwnerCode = $(this).data("fcOwnerCode");
+        asOnClick_deleteRecord(fcOwnerCode);
     });
     $("#dummy_gotoTmfg20").click(function () {
         asOnClick_gotoTmfg20();
@@ -352,7 +356,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -363,7 +367,7 @@ function asChangeHasuSettingTani() {
     const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
     switch ($(searchForm.hasuSettingTani).filter(":checked").val()) {
         case "1":
-        //企業
+            //企業
             $fcOwnerSelectArea.hide();
             break;
         case "2":
@@ -752,22 +756,25 @@ function as_loadMeisai_forAppend_error(code) {
 
 /**
  * loadLayerInsertボタン押下時処理。
+ *
+ * @param vHasuSettingTani 端数設定単位
+ * @param vName 企業名もしくはFCｵｰﾅｰ名
+ * @param vFcOwnerCode FCｵｰﾅｰ企業CD
  */
-function asOnClick_loadLayerInsert() {
+function asOnClick_loadLayerInsert(vHasuSettingTani, vName, vFcOwnerCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "hasuSettingTani", "value": vHasuSettingTani},
+        {"name": "name", "value": vName},
+        {"name": "fcOwnerCode", "value": vFcOwnerCode}
+    );
 
     //レイヤ表示
-    as_loadLayerInsert(aspit.getFormData(null, null, null));
+    as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -826,14 +833,9 @@ function afValidate_loadLayerInsert() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerInsert(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -946,25 +948,30 @@ function as_updateRecords(vData) {
 
 /**
  * insertRecordボタン押下時処理。
+ *
+ * @param vFcOwnerCode FCｵｰﾅｰ企業CD
  */
-function asOnClick_insertRecord() {
+function asOnClick_insertRecord(vFcOwnerCode) {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertRecord()) {
-        return;
-    }
+    // if (!afValidate_insertRecord()) {
+    //     return;
+    // }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
     isModified_meisaiForm = false;
 
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcOwnerCode", "value": vFcOwnerCode}
+    );
+
     //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, null, null));
+    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
 }
 
 /**
@@ -1027,8 +1034,10 @@ function as_insertRecord(vData) {
 
 /**
  * deleteRecordボタン押下時処理。
+ *
+ * @param vFcOwnerCode FCｵｰﾅｰ企業CD
  */
-function asOnClick_deleteRecord() {
+function asOnClick_deleteRecord(vFcOwnerCode) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_deleteRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
@@ -1043,9 +1052,13 @@ function asOnClick_deleteRecord() {
     }
     isModified_meisaiForm = false;
 
+    let xMergeData = [];
+    xMergeData.push(
+        {"name": "fcOwnerCode", "value": vFcOwnerCode}
+    );
+
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteRecord(aspit.getFormData(searchForm, null, null));
+    as_deleteRecord(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1054,6 +1067,7 @@ function asOnClick_deleteRecord() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteRecord(vData) {
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
@@ -1072,6 +1086,7 @@ function as_deleteRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            aspit.closeLayer(xLayerLevel);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

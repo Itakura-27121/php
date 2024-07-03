@@ -38,43 +38,51 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="settingTani">
-                        <?php if ($requestData['hasuSettingTani']): /* 端数設定単位:企業 */ ?>
+                        <?php if ($requestData['hasuSettingTani'] === '1'): /* 端数設定単位:企業 */ ?>
                             企業
                         <?php else: /* 端数設定単位:FC */ ?>
                             FCｵｰﾅｰ
                         <?php endif; ?>
                     </td>
                     <td>
-                        <span class="name-link link-text">
+                        <span class="name-link link-text"
+                              data-hasu-setting-tani = "<?= h($requestData['hasuSettingTani']) ?>"
+                              data-name = "<?= h($row['企業略称']) ?>"
+                              data-fc-owner-code="<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
+                        >
                         <?= h($row['企業略称']) ?>
                     </td>
                     <td class="hasuDigit">
-                        <?php switch ($row['端数桁数']) {
-                            case '1': ?>
-                                <span>１円</span>
-                                <?php break;
-                            case '2': ?>
-                                <span>小数点第１位</span>
-                                <?php break;
-                            case '3': ?>
-                                <span>小数点第２位</span>
-                                <?php break;
+                        <?php
+                        switch ($row['端数桁数']) {
+                            case '1':
+                                $hasuDigitName = '１円';
+                                break;
+                            case '2':
+                                $hasuDigitName = '小数点第１位';
+                                break;
+                            default: //case '3':
+                                $hasuDigitName = '小数点第２位';
+                                break;
                         }
                         ?>
+                        <span><?= h($hasuDigitName) ?></span>
                     </td>
                     <td class="hasuShoriKubun">
-                        <?php switch ($row['端数処理区分']) {
-                            case '1': ?>
-                                <span>切捨て</span>
-                                <?php break;
-                            case '2': ?>
-                                <span>四捨五入</span>
-                                <?php break;
-                            case '3': ?>
-                                <span>切上げ</span>
-                                <?php break;
+                        <?php
+                        switch ($row['端数処理区分']) {
+                            case '1':
+                                $hasuShoriKubunName = '切捨て';
+                                break;
+                            case '2':
+                                $hasuShoriKubunName = '四捨五入';
+                                break;
+                            default: //case '3':
+                                $hasuShoriKubunName = '切上げ';
+                                break;
                         }
                         ?>
+                        <span><?= h($hasuShoriKubunName) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
