@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -39,18 +38,43 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="settingTani">
-                        企業/FCｵｰﾅｰ
+                        <?php if ($requestData['hasuSettingTani']): /* 端数設定単位:企業 */ ?>
+                            企業
+                        <?php else: /* 端数設定単位:FC */ ?>
+                            FCｵｰﾅｰ
+                        <?php endif; ?>
                     </td>
                     <td>
                         <span class="name-link link-text">
-                        企業名/FCｵｰﾅｰ名
-                        </span>
+                        <?= h($row['企業略称']) ?>
                     </td>
                     <td class="hasuDigit">
-                        １円/小数点第１位/小数点第２位
+                        <?php switch ($row['端数桁数']) {
+                            case '1': ?>
+                                <span>１円</span>
+                                <?php break;
+                            case '2': ?>
+                                <span>小数点第１位</span>
+                                <?php break;
+                            case '3': ?>
+                                <span>小数点第２位</span>
+                                <?php break;
+                        }
+                        ?>
                     </td>
                     <td class="hasuShoriKubun">
-                        切捨て/四捨五入/切上げ
+                        <?php switch ($row['端数処理区分']) {
+                            case '1': ?>
+                                <span>切捨て</span>
+                                <?php break;
+                            case '2': ?>
+                                <span>四捨五入</span>
+                                <?php break;
+                            case '3': ?>
+                                <span>切上げ</span>
+                                <?php break;
+                        }
+                        ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

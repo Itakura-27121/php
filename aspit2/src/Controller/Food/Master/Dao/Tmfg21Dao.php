@@ -14,6 +14,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -22,6 +23,9 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
+use App\Controller\Food\Api\Dao\SelectboxFcOwnerTenpoDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -58,7 +62,6 @@ class Tmfg21Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -66,10 +69,49 @@ class Tmfg21Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
+
+    /**
+     * FCｵｰﾅｰリストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistFcOwnerList(array $criteria): bool
+    {
+        $dao = new SelectboxFcOwnerTenpoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 仕入先リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistShiiresakiList(array $criteria): bool
+    {
+        $dao = new SelectboxShiiresakiDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 大分類リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistDaibunruiList(array $criteria): bool
+    {
+        $dao = new SelectboxDaibunruiDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
 
     /**
      * 設定リストの取得処理。
@@ -414,30 +456,159 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [M_店舗仕入単価端数設定]データのレコードを取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
+     * @param PagingItem $pagingData  ページネーション用
+     * @param array      $requestData リクエストデータ
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(PagingItem $pagingData, array $requestData): PagingItem
     {
+        // 明細レコード取得用SQLの構築
+        $meisai_select = "";
+        $params = [];
+        switch ($requestData['hasuSettingTani']) {
+            case '1';  //--- 企業単位
+                $meisai_select .= ' select';
+                $meisai_select .= '     M_企業.企業CD';
+                $meisai_select .= '     ,isnull( FCｵｰﾅｰ企業CD , 0 ) as FCｵｰﾅｰ企業CD';
+                $meisai_select .= '     ,企業略称';
+                $meisai_select .= '     ,端数桁数';
+                $meisai_select .= '     ,端数処理区分';
+                $meisai_select .= ' from';
+                $meisai_select .= '     M_企業';
+                $meisai_select .= '     left join';
+                $meisai_select .= '    (';
+                $meisai_select .= '        select';
+                $meisai_select .= '            *';
+                $meisai_select .= '        from';
+                $meisai_select .= '            M_店舗仕入単価端数設定';
+                $meisai_select .= '        where';
+                $meisai_select .= '                企業CD = :kigyoCode_00';
+                $params['kigyoCode_00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+                $meisai_select .= '            and FCｵｰﾅｰ企業CD = 0';
+                $meisai_select .= '    )';
+                $meisai_select .= '    WK_端数設定';
+                $meisai_select .= '     on';
+                $meisai_select .= '         M_企業.企業CD = WK_端数設定.企業CD';
+                $meisai_select .= ' where';
+                $meisai_select .= '         M_企業.企業CD = :kigyoCode_01';
+                $params['kigyoCode_01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+
+                switch ($requestData['hasuSettingExists']) {
+                    case 9;  //--- 全て
+                        break;
+                    case 0;  //--- 未設定
+                        $meisai_select .= ' and (端数桁数 is Null';
+                        $meisai_select .= '  or  端数処理区分 is Null)';
+                        break;
+                    case 1;  //--- 設定済
+                        $meisai_select .= ' and (端数桁数 is Not Null';
+                        $meisai_select .= '  or  端数処理区分 is Not Null)';
+                        break;
+                }
+                $meisai_select .= ')';
+                $meisai_select .= ' , NumberedRows AS ( ';
+                $meisai_select .= ' SELECT * ';
+                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD]) AS [行番号] ';
+                $meisai_select .= ' FROM';
+                $meisai_select .= ' unNumberedRows';
+
+                break;
+            case 2;  //--- FC単位
+                $meisai_select .= ' select';
+                $meisai_select .= '     WK_店舗.企業CD as ログイン企業CD';
+                $meisai_select .= '     ,WK_店舗.FCｵｰﾅｰ企業CD';
+                $meisai_select .= '     ,企業略称';
+                $meisai_select .= '     ,端数桁数';
+                $meisai_select .= '     ,端数処理区分';
+                $meisai_select .= ' from';
+                $meisai_select .= '     (';
+                $meisai_select .= '         SELECT';
+                $meisai_select .= '             WK_選択店舗.企業CD';
+                $meisai_select .= '             ,FCｵｰﾅｰ企業CD';
+                $meisai_select .= '             ,FC区分';
+                $meisai_select .= '         FROM';
+                $meisai_select .= '     (';
+                $meisai_select .= $this->getSelectedTenpoSubQuery($requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
+                $meisai_select .= '             ) WK_選択店舗';
+                $meisai_select .= '             left join';
+                $meisai_select .= '             M_店舗';
+                $meisai_select .= '             on';
+                $meisai_select .= '                 WK_選択店舗.企業CD = M_店舗.企業CD';
+                $meisai_select .= '             and WK_選択店舗.店舗CD = M_店舗.店舗CD';
+                $meisai_select .= '     where';
+                $meisai_select .= '             FC区分 = 1';
+                $meisai_select .= '         AND FCｵｰﾅｰ企業CD > 0';
+                if ($requestData['fcOwner'][0] <> '0') {
+                    $parameterList = [];
+                    $i = 0;
+                    foreach ($requestData['fcOwner'] as $item) {
+                        $suffix = sprintf('%04d', $i);
+                        $parameterList[] = ':fcOwner_' . $suffix;
+                        $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                        $i++;
+                    }
+                    $meisai_select .= '             M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+                }
+                $meisai_select .= '         group by';
+                $meisai_select .= '             WK_選択店舗.企業CD';
+                $meisai_select .= '             ,FCｵｰﾅｰ企業CD';
+                $meisai_select .= '             ,FC区分';
+                $meisai_select .= '     )';
+                $meisai_select .= '     WK_店舗';
+                $meisai_select .= '     left join';
+                $meisai_select .= '     M_企業';
+                $meisai_select .= '     on';
+                $meisai_select .= '         WK_店舗.FCｵｰﾅｰ企業CD = M_企業.企業CD';
+                $meisai_select .= '     left join';
+                $meisai_select .= '     M_店舗仕入単価端数設定';
+                $meisai_select .= '     on';
+                $meisai_select .= '         WK_店舗.企業CD = M_店舗仕入単価端数設定.企業CD';
+                $meisai_select .= '     and WK_店舗.FCｵｰﾅｰ企業CD = M_店舗仕入単価端数設定.FCｵｰﾅｰ企業CD';
+
+                switch ($requestData['hasuSettingExists']) {
+                    case 9;  //--- 全て
+                    case 0; //--- 未設定
+                        $meisai_select .= ' where (端数桁数 is Null';
+                        $meisai_select .= ' or  端数処理区分 is Null)';
+                        break;
+                    case 1;  //--- 設定済
+                        $meisai_select .= ' where (端数桁数 is Not Null';
+                        $meisai_select .= ' or  端数処理区分 is Not Null)';
+                        break;
+                }
+                $meisai_select .= ')';
+                $meisai_select .= ' , NumberedRows AS ( ';
+                $meisai_select .= ' SELECT * ';
+                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [ログイン企業CD],[FCｵｰﾅｰ企業CD]) AS [行番号] ';
+                $meisai_select .= ' FROM';
+                $meisai_select .= ' unNumberedRows';
+
+                break;
+        }
+
         //SQL構築(件数取得)
-        $sql = <<<SQL
-SELECT
- COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] > 0
-SQL;
+        $sql = <<<PARTS
+WITH unNumberedRows AS (
+ __MEISAI_SELECT__
+ )
+ SELECT count(*)
+ FROM NumberedRows
+PARTS;
+        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        foreach ($params as $key => $value) {
+            $stmt->bindIntValue($key, $value['value']);
+        }
+
+        if ($requestData['hasuSettingTani'] === '2') {
+            $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
+        }
+
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -449,37 +620,32 @@ SQL;
         }
 
         //SQL構築(表示用リスト取得)
-        $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
-SQL;
+        $sql = 'WITH unNumberedRows AS (';
+        $sql .= ' __MEISAI_SELECT__';
+        $sql .= ' )';
+        $sql .= ' SELECT * ';
+        $sql .= ' FROM NumberedRows ';
+        $sql .= ' WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo ';
+        $sql .= ' ORDER BY [行番号] ';
+
+        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        foreach ($params as $key => $value) {
+            $stmt->bindIntValue($key, $value['value']);
+        }
+        if ($requestData['hasuSettingTani'] === '2') {
+            $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
+        }
+
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
+
         $pagingData->data = $data;
 
         return $pagingData;
@@ -903,7 +1069,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

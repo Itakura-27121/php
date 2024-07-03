@@ -9,6 +9,7 @@
 /*global URL_INSERT_RECORD: false */
 /*global URL_DELETE_RECORD: false */
 /*global layerForm_loadLayerInsert: false */
+/*global gotoTmfg20Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -29,12 +30,14 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} hasuSettingTani
  */
 
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_fcOwner;
 
 //region 共通定義の上書き関数
 
@@ -173,9 +176,27 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //FCｵｰﾅｰ名セレクト用
+    const fcOwnerCriteriaFactory = function () {
+        return {};
+        //TODO:条件不十分
+    };
+    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
+    dfd_fcOwner = aspit.createSelectboxDeferred(
+        "fcOwnerKigyo",
+        "#fcOwner",
+        "code",
+        "name",
+        fcOwnerCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "選択無し"}]
+    );
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -183,7 +204,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=hasuSettingTani]", asChangeHasuSettingTani);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -236,13 +257,21 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeHasuSettingTani();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerInsert,#commandGotoTmfg20,#commandDummy").removeClass("display-none");
     }
+    //セレクトボックスクリア
+    $("#fcOwner").empty();
     //セレクトボックス初期化処理
+    dfd_fcOwner()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
+
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
     //TODO:       →下記のように.then()でメソッドチェーン。
@@ -272,7 +301,7 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    //aspit.closeLoadingWait();
 }
 
 /**
@@ -328,36 +357,18 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 端数設定単位の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeHasuSettingTani() {
+    const $fcOwnerSelectArea = $("#fcOwnerSelectArea");
+    switch ($(searchForm.hasuSettingTani).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+        //企業
+            $fcOwnerSelectArea.hide();
             break;
         case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //FC
+            $fcOwnerSelectArea.show();
             break;
     }
 }
