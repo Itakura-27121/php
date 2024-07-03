@@ -1231,7 +1231,12 @@ HTML;
                 if (!$requestData['isUpdate']) {
                     $tempData = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
                     if ($dao->selectExistFdbInfo($tempData)) {
-                        throw new AspitDatabaseException('入力されたキー項目は既に存在するため登録ができません。</br>登録を行う場合はキー項目を変更してください。', CODE_COMMAND_ERROR);
+                        if ($requestData['moduleKubun'] === '2') {
+                            //PBモジュール利用時メッセージを変更
+                            throw new AspitDatabaseException('入力されたキー項目は既に登録先メーカーで使用されています。', CODE_COMMAND_ERROR);
+                        } else {
+                            throw new AspitDatabaseException('入力されたキー項目は既に存在するため登録ができません。</br>登録を行う場合はキー項目を変更してください。', CODE_COMMAND_ERROR);
+                        }
                     }
                 }
 
