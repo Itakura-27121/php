@@ -17,7 +17,7 @@ use App\View\AspitFoodView;
  * @var bool          $existMultipleNouhinDate
  *
  * @version  Rev 23.4.10  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
- * @version  Rev 24.06.17 No.856_ios17android13対応 by メーダーヴィ
+ * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  */
 
 /**
