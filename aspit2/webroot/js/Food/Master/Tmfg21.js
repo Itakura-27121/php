@@ -64,7 +64,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                    asToggleSearchBlock();
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -686,7 +686,7 @@ function as_deleteRecord(vData) {
  * gotoTmfg20ボタン押下時処理。
  */
 function asOnClick_gotoTmfg20() {
-        gotoTmfg20Form.submit();
+    gotoTmfg20Form.submit();
 }
 
 //endregion
