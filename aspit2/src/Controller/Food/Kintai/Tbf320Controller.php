@@ -97,14 +97,29 @@ class Tbf320Controller extends BaseAspitKintaiController
      * 初期表示処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbf320/index で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function index()
     {
         $this->logger->debug('「違算人件費チェック／再計算」画面初期表示');
         $this->logger->debug('Tbf320Controller->index：検索画面');
         $this->logger->operation('初期表示');
+
+        try {
+            $this->_indexMain();
+        } catch (AspitException $e) {
+            $this->logger->error('Tbf320Controller->index：検索条件画面初期表示エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
+        }
+    }
+
+    /**
+     * index()のメイン処理。
+     *
+     * @throws AspitException DBエラー発生時
+     */
+    private function _indexMain()
+    {
         //・業務基盤コントローラーの初期表示用処理を呼ぶ
         //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
         parent::initializeForIndexPage(2013, 0);
