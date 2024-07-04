@@ -111,8 +111,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
     /**
      * DBシステム日時の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     * TODO 削除予定
      * @return DateTimeImmutable DBシステム日時
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -130,7 +129,6 @@ SQL;
             //単一項目取得
             return date_create_immutable($stmt->selectFirstData());
         } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -718,7 +716,7 @@ PARTS;
         }
 
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
+            //createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
 
@@ -760,7 +758,7 @@ PARTS;
             }
         }
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
+            //createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
 
@@ -786,7 +784,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_FC = ' SELECT TOP 1001'; //TODO & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_FC = ' SELECT TOP 1001';
         $sql_FC .= '     1 AS 単位NO';
         $sql_FC .= '     ,WK_マスタ.企業CD';
         $sql_FC .= '     ,WK_マスタ.FCｵｰﾅｰ企業CD';
@@ -912,7 +910,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Tenpo = ' SELECT TOP 1001'; //TODO: & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Tenpo = ' SELECT TOP 1001';
         $sql_Tenpo .= '        2 AS 単位NO';
         $sql_Tenpo .= '      , M_店舗.企業CD';
         $sql_Tenpo .= '      , M_店舗.店舗CD';
@@ -1015,7 +1013,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Shiiresaki = ' SELECT TOP 1001'; //TODO :& (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Shiiresaki = ' SELECT TOP 1001';
         $sql_Shiiresaki .= '     3 AS 単位NO';
         $sql_Shiiresaki .= '     ,M_店舗.企業CD';
         //--- FC/店舗
@@ -1197,7 +1195,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Daibunrui = 'SELECT TOP 1001'; //TODO :& (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Daibunrui = 'SELECT TOP 1001';
         $sql_Daibunrui .= '    4 AS 単位NO';
         $sql_Daibunrui .= '    ,M_店舗.企業CD';
         //--- FC/店舗
@@ -1363,7 +1361,7 @@ PARTS;
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunrui_Daibunrui';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
+            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunrui_Daibunrui';
             $params['daibunrui_Daibunrui'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 価格設定
@@ -1424,7 +1422,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Shokuzai = 'SELECT TOP 1001'; //TODO & (Cint(P_CON_MEISAI_MAX_COUNT) + 1);
+        $sql_Shokuzai = 'SELECT TOP 1001';
         $sql_Shokuzai .= '       5 AS 単位NO';
         $sql_Shokuzai .= '     , WK_食材.企業CD';
         if ($criteria['priceSettingTani'] < 3) {
@@ -1591,12 +1589,12 @@ PARTS;
         $sql_Shokuzai .= '                   AND 半製品区分 = 0';
         //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
         if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';//TODO:' & clng(right(apstrSelShiire,8)) & '
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';
             $params['shiire_Shokuzai_00'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //大分類ﾁｪｯｸなし、食材ﾁｪｯｸありで大分類ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の大分類で絞込み
         if ($criteria['kensakuDisplay_daibunrui'] === '0' && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';
             $params['daibunrui_Shokuzai_0'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //仕入先の単位指定ではない場合 ⇒ システム日時点の仕入先を選択
@@ -1781,12 +1779,12 @@ PARTS;
         }
         //--- 仕入先選択
         if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiire_Shokuzai_01';//TODO:' & clng(right(apstrSelShiire,8)) & '
+            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiire_Shokuzai_01';
             $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunrui_Shokuzai_1';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
+            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunrui_Shokuzai_1';
             $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 食材ｺｰﾄﾞ（From）
@@ -2175,90 +2173,9 @@ SQL;
 
     //endregion
 
-    //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
-    /**
-     * 検索条件指定による[W_抽出条件]登録処理。
-     *
-     *
-     * @param string $createDateTime [W_バッチ連携抽出条件].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWConditionByCriteria(string $createDateTime, array $criteria, bool $isPreview = false)
-    {
-        $aspitSession = $this->getAspitSession();
-        //事前削除
-        $this->deleteWCondition($createDateTime);
+    //region 複写登録レイヤ画面で利用するメソッド
 
-        //$optionCriteriaを組み立て
-        if ($this->notEmpty($criteria['protoCodeList'])) {
-            $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-        } else {
-            $protoCodeList = [];
-        }
-        $optionCriteria = [
-            'protoCodeMethod' => $criteria['protoCodeMethod'],
-            'protoCodeFrom'   => $criteria['protoCodeFrom'] ?: '',
-            'protoCodeTo'     => $criteria['protoCodeTo'] ?: '',
-            'protoCodeList'   => implode(',', $protoCodeList),
-            'protoName'       => $criteria['protoName'] ?: '',
-        ];
-        if ($isPreview) {
-            //帳票出力形式の設定値取得
-            $configurePdfData = $this->selectConfigurePdfData();
-            $optionCriteria += [
-                'userId'     => $aspitSession->logonUserId(),
-                'formatPage' => $configurePdfData['formatPage'],
-                'formatDate' => $configurePdfData['formatDate'],
-                'formatTime' => $configurePdfData['formatTime'],
-            ];
-        }
-
-        //登録処理
-        $sql = <<<SQL
-INSERT INTO [W_バッチ連携抽出条件]
-([作成日時]
-,[AspitID]
-,[対象期間From]
-,[対象期間To]
-,[オプション条件]
-) VALUES
-(:createDateTime
-,:aspitId
-,''
-,''
-,:optionCriteria
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
-        $stmt->bindStrValue('optionCriteria', json_encode($optionCriteria));
-        $stmt->executeSql();
-    }
-
-    /**
-     * [W_バッチ連携抽出条件]の事前削除
-     *
-     * @param string $createDateTime [作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function deleteWCondition(string $createDateTime)
-    {
-        $sql = 'DELETE FROM [W_バッチ連携抽出条件] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-    }
     //endregion
-
-    //region insertメソッドでの利用を想定したサンプルメソッド
-    //endregion
-
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
     /**
