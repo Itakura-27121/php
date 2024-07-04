@@ -338,7 +338,7 @@ class Tmfg20Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //$settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -347,7 +347,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode'));
     }
 
     /**

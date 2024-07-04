@@ -76,7 +76,6 @@ use App\View\AspitFoodView;
                         <td colspan="2"><?= h($requestData['name']) ?></td>
                     <?php endif; ?>
                 </tr>
-                <?php /* TODO 条件長い・・ */ ?>
                 <?php if (($requestData['priceSettingTani'] === '2' || $requestData['priceSettingTani'] === '4') && ($requestData['taniCode'] === '3' || $requestData['taniCode'] === '4' || $requestData['taniCode'] === '5')): ?>
                     <tr>
                         <td class="criteria-cell-label">仕入先</td>
