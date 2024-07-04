@@ -27,7 +27,7 @@
 
 //DateObj
 //編集フラグ
-let isModified_meisaiForm;
+let isModified_layer;
 //セレクトボックス用のDeferredインタフェース
 let dfd_fcOwner;
 
@@ -161,6 +161,11 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadLayerInsert(hasuSettingTani, name, fcOwnerCode);
     });
 
+    //レイヤフォーム：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerInsert input", function () {
+        isModified_layer = true;
+    });
+
     return true;
 }
 
@@ -180,8 +185,8 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    //TODO
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.hasuSettingTani).val([aspit.loadCookie("hasuSettingTani", 1)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeHasuSettingTani();
@@ -210,7 +215,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (isModified_meisaiForm) {
+    if (isModified_layer) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "端数登録画面"))) {
             return false;
         }
@@ -284,16 +289,10 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //クッキー値保存
-    //TODO
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("hasuSettingTani", $(searchForm.hasuSettingTani).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -305,79 +304,9 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //TODO
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
+    //FCｵｰﾅｰ名セレクト：必須チェック
+    if (!aspit.validateSelected($("#fcOwner"), "FCｵｰﾅｰ名", [])) {
+        return false;
     }
     //チェックOK
     return true;
@@ -496,7 +425,7 @@ function asOnClick_loadLayerInsert(vHasuSettingTani, vName, vFcOwnerCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
+    isModified_layer = false;
     let xMergeData = [];
     xMergeData.push(
         {"name": "hasuSettingTani", "value": vHasuSettingTani},
@@ -563,7 +492,7 @@ function asOnClick_insertRecord(vFcOwnerCode) {
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layer = false;
 
     let xMergeData = [];
     xMergeData.push(
@@ -595,7 +524,9 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //TODO 明細リロード
+            //明細リロード
+            asOnClick_loadMeisai();
+
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
@@ -623,14 +554,13 @@ function as_insertRecord(vData) {
  */
 function asOnClick_deleteRecord(vFcOwnerCode) {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layer = false;
 
     let xMergeData = [];
     xMergeData.push(
@@ -661,7 +591,9 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //TODO 明細リロード
+            //明細リロード
+            asOnClick_loadMeisai();
+
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }

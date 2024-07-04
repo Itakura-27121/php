@@ -301,7 +301,6 @@ PARTS;
     //region loadLayerInsertメソッドでの利用を想定メソッド
     /**
      * 設定リストの取得処理。
-     *TODO loadLayerInsertで使うとこに移動
      * @param array $requestData 画面からのリクエストデータ
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時

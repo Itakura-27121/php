@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
                 端数設定単位
             </td>
             <td>
-                <div id="hasuSettingTani">
+                <div>
                     <?= $this->AspitFood->radio('hasuSettingTani', [1 => '企業', 2 => 'FC'], ['val' => 1]); ?>
                 </div>
             </td>
