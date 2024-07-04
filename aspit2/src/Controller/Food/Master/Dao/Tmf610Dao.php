@@ -1863,9 +1863,10 @@ SQL;
      */
     public function insertDownloadCriteria(string $shoriId, string $createDateTime, array $criteriaList): int
     {
+        /** @noinspection SqlResolve 警告回避のため */
         //SQL構築
         $sql = <<<SQL
-INSERT INTO aspit.dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]
+INSERT INTO [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]
 ([処理ID]
 ,[表示順]
 ,[検索条件名]
@@ -1998,6 +1999,7 @@ SQL;
     public function selectDownloadCriteria(int $keepDays): array
     {
         $aspitSession = $this->getAspitSession();
+        /** @noinspection SqlResolve 警告回避のため */
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -2005,10 +2007,10 @@ SELECT
 ,[表示順]
 ,[検索条件名]
 ,[検索条件値]
- FROM aspit.dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WITH(NOLOCK)
+ FROM [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM [L_CSVダウンロード管理F] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = aspit.dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID]
+ WHERE ログ.[処理ID] = [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID]
  AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
  AND ログ.[ProgramId] = :programId
  AND ログ.[企業CD] = :workComCode
@@ -2158,14 +2160,14 @@ SQL;
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadUnused(): bool
+    public function selectExistsUploadUnused(): bool
     {
+        /** @noinspection SqlResolve 警告回避のため */
         //SQL構築
         $sql = <<<SQL
-SELECT 企業CD
-FROM aspit.dbo.[MNT_従業員アップロードレイヤ未使用ユーザ] WITH (NOLOCK)
-WHERE [企業CD] = :kigyoCode
-  AND [ﾕｰｻﾞID] = :userId
+SELECT * FROM [MNT_従業員アップロードレイヤ未使用ユーザ] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾕｰｻﾞID] = :userId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2201,7 +2203,6 @@ SQL;
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
      */
     public function selectUploadFileInfo(string $shoriId): array
     {
