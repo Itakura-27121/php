@@ -1073,7 +1073,7 @@ function as_deleteRecord(vData) {
     //TODO: 必要ならば、コマンドボタンを非表示
     //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //$("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({

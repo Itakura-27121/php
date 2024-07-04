@@ -525,7 +525,7 @@ SQL;
                         $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                         $i++;
                     }
-                    $meisai_select .= '             M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+                    $meisai_select .= '         AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
                 }
                 $meisai_select .= '         group by';
                 $meisai_select .= '             WK_選択店舗.企業CD';
@@ -545,6 +545,7 @@ SQL;
 
                 switch ($requestData['hasuSettingExists']) {
                     case 9;  //--- 全て
+                        break;
                     case 0; //--- 未設定
                         $meisai_select .= ' where (端数桁数 is Null';
                         $meisai_select .= ' or  端数処理区分 is Null)';
