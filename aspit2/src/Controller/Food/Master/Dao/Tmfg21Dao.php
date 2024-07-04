@@ -142,7 +142,7 @@ SQL;
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+            return [];
         }
     }
     //endregion

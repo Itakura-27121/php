@@ -46,8 +46,8 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <span class="name-link link-text"
-                              data-hasu-setting-tani = "<?= h($requestData['hasuSettingTani']) ?>"
-                              data-name = "<?= h($row['企業略称']) ?>"
+                              data-hasu-setting-tani="<?= h($requestData['hasuSettingTani']) ?>"
+                              data-name="<?= h($row['企業略称']) ?>"
                               data-fc-owner-code="<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                         >
                         <?= h($row['企業略称']) ?>
@@ -61,8 +61,11 @@ use App\View\AspitFoodView;
                             case '2':
                                 $hasuDigitName = '小数点第１位';
                                 break;
-                            default: //case '3':
+                            case '3':
                                 $hasuDigitName = '小数点第２位';
+                                break;
+                            default: //未設定:
+                                $hasuDigitName = '';
                                 break;
                         }
                         ?>
@@ -77,8 +80,11 @@ use App\View\AspitFoodView;
                             case '2':
                                 $hasuShoriKubunName = '四捨五入';
                                 break;
-                            default: //case '3':
+                            case '3':
                                 $hasuShoriKubunName = '切上げ';
+                                break;
+                            default: //未設定:
+                                $hasuShoriKubunName = '';
                                 break;
                         }
                         ?>

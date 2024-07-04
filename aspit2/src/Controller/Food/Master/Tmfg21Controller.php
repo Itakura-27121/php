@@ -272,8 +272,6 @@ class Tmfg21Controller extends BaseAspitMasterController
         $dao = new Tmfg21Dao($this);
         $requestData = $this->request->getData();
         $settingList = [];
-        //デフォルト値
-        $requestData['fcOwnerCode'] = empty($requestData['fcOwnerCode']) ? '0' : $requestData['fcOwnerCode'];
 
         try {
             //画面表示に必要な情報の取得
@@ -284,6 +282,12 @@ class Tmfg21Controller extends BaseAspitMasterController
             $this->logger->error('Tmfg21Controller->loadLayerInsert：端数設定登録レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+
+        //デフォルト値
+        $settingList += [
+            '端数桁数'     => '1',
+            '端数処理区分' => '1',
+        ];
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'settingList', 'requestData'));
@@ -396,7 +400,7 @@ class Tmfg21Controller extends BaseAspitMasterController
 
         //・削除処理
         try {
-            $this->transaction(function () use ($dao,$requestData) {
+            $this->transaction(function () use ($dao, $requestData) {
                 return $dao->deleteRecord($requestData);
             }, $dao->getConnectionNo());
             //削除成功
