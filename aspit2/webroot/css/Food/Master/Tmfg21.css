@@ -5,7 +5,6 @@
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
 
 
 /*region index用 */
@@ -25,23 +24,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
-}
-
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -59,9 +41,6 @@
 #paginationArea_loadMeisai {
     width: 1000px;
 }
-
-#loadMeisai_preview {
-    width: 70px;}
 
 #detailTable_loadMeisai {
     width: 1000px;
