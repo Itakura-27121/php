@@ -798,6 +798,21 @@ class Tmf610Controller extends BaseAspitMasterController
                 if (!is_array($requestData['kanriKubun'])) {
                     $requestData['kanriKubun'] = explode(',', $requestData['kanriKubun']);
                 }
+                //店舗CDを取得する
+                if (!key_exists('tenpoPkey', $requestData)) {
+                    $requestData['tenpoPkey'] = $requestData['tenpo'];
+                }
+                if ($requestData['age'] !== '') {
+                    //検索対象の生年月日を取得する
+                    if (substr($requestData['ageBaseDate'], -5) === '02/29') {
+                        $birthdayTo_Y = date_create_immutable($requestData['ageBaseDate'])->modify('-' . $requestData['age'] . ' year')->format('Y');
+                        $requestData['birthdayTo'] = $birthdayTo_Y . '/02/29';
+                        $requestData['birthdayFrom'] = (int)$birthdayTo_Y - 1 . '/03/01';
+                    } else {
+                        $requestData['birthdayTo'] = date_create_immutable($requestData['ageBaseDate'])->modify('-' . $requestData['age'] . ' year')->format(DateTimeUtility::DATE);
+                        $requestData['birthdayFrom'] = date_create_immutable($requestData['birthdayTo'])->modify('-1 year')->modify('+1 day')->format(DateTimeUtility::DATE);
+                    }
+                }
 
                 $employeeSql = $dao->createSqlTargetEmployeeInfo($requestData);
                 $dao->insertTargetEmployee($requestData, $employeeSql);
