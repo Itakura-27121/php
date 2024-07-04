@@ -26,9 +26,11 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.7.19  No222_勤怠データ再計算における人件費処理の改修 by 倉元
+ * @version  Rev 24.7.4   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉村
  */
 class Tbf320Dao extends BaseKintaiDao
 {
+    //region 定数
     //検索条件：表示順
     /** @var string 表示順：店舗、部署、従業員 */
     const DISPLAY_ORDER_TENPO_BUSHO_SHAIN = '1';
@@ -78,6 +80,7 @@ class Tbf320Dao extends BaseKintaiDao
     const FC_TENPO_SETTING_CHECK_NONE = '0';
     /** @var string ＦＣ店舗設定：チェック有り */
     const FC_TENPO_SETTING_CHECK = '1';
+    //endregion
 
     /**
      * コンストラクタ。
@@ -1906,6 +1909,48 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('changeDate', $changeDate);
+        //単一項目取得
+        return $stmt->selectFirstData();
+    }
+
+    /**
+     * [M_社員].[社員区分]取得処理。
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $employeeCode 表示用従業員CD
+     * @return string [M_社員].[社員区分]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException 該当する従業員が居ない場合
+     */
+    public function selectShainKubun(string $kigyoCode, string $employeeCode): string
+    {
+        //SQL構築
+        $sql = 'SELECT [社員区分] FROM [M_社員] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode AND [表示用社員CD] = :employeeCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode ?: $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        //単一項目取得
+        return $stmt->selectFirstData();
+    }
+
+    /**
+     * [M_社員].[氏名]取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return string [M_社員].[氏名]
+     * @throws AspitDatabaseException DBエラー発生時。
+     * @throws AspitNoRecordException レコードなし時。
+     */
+    public function selectShainName(string $kigyoCode, string $shainCode): string
+    {
+        //SQL構築
+        $sql = 'SELECT [氏名] FROM [M_社員] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode AND [社員CD] = :shainCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode ?: $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shainCode', $shainCode);
         //単一項目取得
         return $stmt->selectFirstData();
     }

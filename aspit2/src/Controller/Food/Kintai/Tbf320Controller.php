@@ -37,9 +37,11 @@ use Cake\Http\Response;
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  * @version  Rev 21.7.19  No222_勤怠データ再計算における人件費処理の改修 by 倉元
  * @version  Rev 24.6.12  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉田
+ * @version  Rev 24.7.4   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉村
  */
 class Tbf320Controller extends BaseAspitKintaiController
 {
+    //region 定数・変数
     /** 画面Revision。 */
     const REVISION = '24.6.12';
     /** 表示件数初期値。 */
@@ -57,6 +59,7 @@ class Tbf320Controller extends BaseAspitKintaiController
 
     //リトライ回数
     const BATCH_RETRY_COUNT = 3;
+    //endregion
 
     /**
      * 共通で呼び出される初期処理。
@@ -377,21 +380,23 @@ class Tbf320Controller extends BaseAspitKintaiController
                     $meisaiFormData['getsudoFlagPA'] = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞPA');
                 }
             }
+            if ($meisaiFormData['shainKubun'] === Tbf320Dao::SHAIN_KUBUN_ALL) {
+                //「全員」を指定した場合、指定従業員から従業員区分を取得
+                $shainKubun = $dao->selectShainKubun($meisaiFormData['kigyo'], $meisaiFormData['employeeCode']);
+            } else {
+                $shainKubun = $meisaiFormData['shainKubun'];
+            }
             //月度チェック
-            switch ($meisaiFormData['shainKubun']) {
-                case Tbf320Dao::SHAIN_KUBUN_SHAIN:
-                    //従業員区分：社員
-                    $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('-2 month')->format('Y/m');
-                    $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('3 month')->format('Y/m');
-                    $shimeDay = $meisaiFormData['shimeDay'];
-                    $getsudoFlag = $meisaiFormData['getsudoFlag'];
-                    break;
-                default :
-                    $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('-2 month')->format('Y/m');
-                    $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('3 month')->format('Y/m');
-                    $shimeDay = $meisaiFormData['shimeDayPA'];
-                    $getsudoFlag = $meisaiFormData['getsudoFlagPA'];
-                    break;
+            if ($shainKubun === Tbf320Dao::SHAIN_KUBUN_PA) {
+                $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('-2 month')->format('Y/m');
+                $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('3 month')->format('Y/m');
+                $shimeDay = $meisaiFormData['shimeDayPA'];
+                $getsudoFlag = $meisaiFormData['getsudoFlagPA'];
+            } else {
+                $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('-2 month')->format('Y/m');
+                $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('3 month')->format('Y/m');
+                $shimeDay = $meisaiFormData['shimeDay'];
+                $getsudoFlag = $meisaiFormData['getsudoFlag'];
             }
             if ($meisaiFormData['targetGetsudo'] < $meisaiFormData['getsudoFrom'] || $meisaiFormData['targetGetsudo'] > $meisaiFormData['getsudoTo']) {
                 $resultCode = CODE_DB_ERROR;
@@ -482,6 +487,9 @@ class Tbf320Controller extends BaseAspitKintaiController
                     }
                 }
             }
+        } catch (AspitNoRecordException $e) {
+            $resultCode = CODE_NO_RECORD;
+            $this->logger->debug('Tbf320Controller->loadMeisai：対象なし');
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Tbf320Controller->loadMeisai：明細表示処理失敗', $e);
@@ -1153,6 +1161,8 @@ class Tbf320Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         try {
+            //指定従業員の氏名取得
+            $requestData['shainName'] = (new Tbf320Dao($this))->selectShainName($requestData['kigyoCode'], $requestData['shainCode']);
             //現データ取得
             $meisaiData = $this->getIsanDetailData($requestData);
             $isanMeisaiData = $meisaiData['isan'];
