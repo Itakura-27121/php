@@ -13,7 +13,6 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerInsert">
@@ -40,9 +39,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">
                         <?php if ($requestData['hasuSettingTani'] === '1'): /* 端数設定単位:企業　*/ ?>
-                        企業名
+                            企業名
                         <?php else: /* 端数設定単位:FC */ ?>
-                        FCｵｰﾅｰ名
+                            FCｵｰﾅｰ名
                         <?php endif; ?>
                     </td>
                     <td>
@@ -58,24 +57,23 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">端数処理区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => $settingList['端数処理区分'] ]); ?>
+                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => $settingList['端数処理区分']]); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-<!--TODO　登録有りの場合--><?php //if ($settingList['hasOldSetting']): ?>
+                <?php if ($settingList['端数桁数'] === '' || $settingList['端数処理区分'] === ''): ?>
                     <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
                          data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
                     >
                         削除
                     </div>
-<!--                --><?php //endif; ?>
+                <?php endif; ?>
                 <div class="text-button command-important command-button"
                      id="actionInsert_loadLayerInsert"
                      data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
-                >
-                    更新
+                >更新
                 </div>
             </div>
         </div>
