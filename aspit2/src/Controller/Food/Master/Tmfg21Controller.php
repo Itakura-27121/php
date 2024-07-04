@@ -202,12 +202,6 @@ class Tmfg21Controller extends BaseAspitMasterController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        //デフォルト値
-        $settingList += [
-            '端数桁数'     => '1',
-            '端数処理区分' => '1',
-        ];
-
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'settingList', 'requestData'));
     }

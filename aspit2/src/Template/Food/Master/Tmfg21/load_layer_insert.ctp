@@ -51,23 +51,22 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">端数桁数</td>
                     <td>
-                        <?= $this->AspitFood->radio('hasuDigit', ['1' => '1円', '2' => '小数第１位', '3' => '小数第２位'], ['val' => $settingList['端数桁数']]); ?>
+                        <?= $this->AspitFood->radio('hasuDigit', ['1' => '1円', '2' => '小数第１位', '3' => '小数第２位'], ['val' => ($settingList['端数桁数'] ?: '1')]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">端数処理区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => $settingList['端数処理区分']]); ?>
+                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => ($settingList['端数処理区分'] ?: '1')]); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-                <?php if ($settingList['端数桁数'] === '' || $settingList['端数処理区分'] === ''): ?>
+                <?php if ($settingList['端数桁数'] || $settingList['端数処理区分']): ?>
                     <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
                          data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
-                    >
-                        削除
+                    >削除
                     </div>
                 <?php endif; ?>
                 <div class="text-button command-important command-button"
