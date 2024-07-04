@@ -303,7 +303,7 @@ class Tmf610Controller extends BaseAspitMasterController
     public function beforeFilter(Event $event)
     {
         //・DB接続（勤怠DB接続）
-        $this->connectDatabase(ConnectionNo::KINTAI);//・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::KINTAI);
 
         return parent::beforeFilter($event);
     }

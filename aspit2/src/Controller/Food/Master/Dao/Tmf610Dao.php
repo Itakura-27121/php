@@ -1863,7 +1863,6 @@ SQL;
      */
     public function insertDownloadCriteria(string $shoriId, string $createDateTime, array $criteriaList): int
     {
-        /** @noinspection SqlResolve 警告回避のため */
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]
@@ -1999,7 +1998,6 @@ SQL;
     public function selectDownloadCriteria(int $keepDays): array
     {
         $aspitSession = $this->getAspitSession();
-        /** @noinspection SqlResolve 警告回避のため */
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -2162,7 +2160,6 @@ SQL;
      */
     public function selectExistsUploadUnused(): bool
     {
-        /** @noinspection SqlResolve 警告回避のため */
         //SQL構築
         $sql = <<<SQL
 SELECT * FROM [MNT_従業員アップロードレイヤ未使用ユーザ] WITH (NOLOCK)
@@ -2208,7 +2205,6 @@ SQL;
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
  ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
@@ -2243,7 +2239,6 @@ SQL;
     public function selectUploadHistory(int $keepDays): array
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
  [処理ID]
@@ -2321,7 +2316,6 @@ SQL;
     public function selectUploadYukyuHistory(int $limitCount): array
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT TOP 30
  [処理ID]
@@ -2372,7 +2366,6 @@ SQL;
     public function selectDownloadFileInfo(string $shoriId): array
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
 バックアップファイルパス
@@ -2404,7 +2397,6 @@ SQL;
     public function insertUploadLogForEmployee(string $createDateTime, string $uploadFilePath, string $targetFileName): string
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員
 (実行日時
@@ -2465,7 +2457,6 @@ SQL;
     public function insertUploadLogForEmployeePaidHoliday(string $createDateTime, string $uploadFilePath): string
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 INSERT INTO [L_アップロードログF_社員有休]
 (実行日時
@@ -2524,7 +2515,6 @@ SQL;
     public function updateUploadLogStatusFailed(string $shoriId)
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] SET
  [処理ステータス] = 999
@@ -2546,7 +2536,6 @@ SQL;
     public function updateUploadLogStatusFailedYukyu(string $shoriId)
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 UPDATE [L_アップロードログF_社員有休] SET
  [処理ステータス] = 999
@@ -2575,11 +2564,9 @@ SQL;
         //SQL構築
         switch ($dataType) {
             case "2": //有休情報
-                /** @noinspection SqlResolve シノニムの警告回避のため */
                 $sql = 'SELECT [処理ステータス] FROM [L_アップロードログF_社員有休] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
                 break;
             default:
-                /** @noinspection SqlResolve シノニムの警告回避のため */
                 $sql = 'SELECT [処理ステータス] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
                 break;
         }
@@ -2610,7 +2597,6 @@ SQL;
             //SQL構築
             switch ($dataType) {
                 case "2": //有休情報
-                    /** @noinspection SqlResolve シノニムの警告回避のため */
                     $sql = <<<SQL
 UPDATE [L_アップロードログF_社員有休] SET
  [処理ステータス] = 999
@@ -2619,7 +2605,6 @@ UPDATE [L_アップロードログF_社員有休] SET
 SQL;
                     break;
                 default:
-                    /** @noinspection SqlResolve シノニムの警告回避のため */
                     $sql = <<<SQL
 UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] SET
  [処理ステータス] = 999
