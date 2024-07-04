@@ -393,6 +393,9 @@ class Tmf610Controller extends BaseAspitMasterController
         //有休管理設定ﾌﾗｸﾞ取得
         $paidHolidayFlg = $dao->selectIsYukyuKanri($this->getBaseDate(), $this->getTenpoKubun());
 
+        //[MNT_従業員アップロードレイヤ未使用ユーザ]の存在チェック
+        $existUpLoadUnused = $dao->selectUploadUnused();
+
         //・画面JavaScriptの変数初期化用配列への追加
         $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tmf610', 'loadView02');
         $this->addJsUrlParameter('URL_UPDATE_FOR_APPROVAL', 'tmf610', 'updateForApproval');
@@ -411,7 +414,7 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->addJsStringParameter('ALL_TENPO_SHAIN', Tmf610Dao::ALL_TENPO_SHAIN);
 
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'paidHolidayFlg'));
+        $this->set(compact('searchFormData', 'paidHolidayFlg', 'existUpLoadUnused'));
     }
 
     /**

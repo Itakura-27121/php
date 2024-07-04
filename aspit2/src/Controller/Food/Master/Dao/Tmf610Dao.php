@@ -2153,6 +2153,29 @@ SQL;
     }
 
     /**
+     * [MNT_従業員アップロードレイヤ未使用ユーザ]の取得処理。
+     *
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUploadUnused(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 企業CD
+FROM aspit.dbo.[MNT_従業員アップロードレイヤ未使用ユーザ] WITH (NOLOCK)
+WHERE [企業CD] = :kigyoCode
+  AND [ﾕｰｻﾞID] = :userId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
      *
      * @param string $default        デフォルトのサブタイトル
