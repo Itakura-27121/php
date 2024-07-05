@@ -1943,7 +1943,7 @@ VALUES
   ,:dateTime
   ,:kigyoCD
   ,:logonUserId
-  ,:logonUserType
+  ,:workUserType
   ,0
   )
 SQL;
@@ -1954,11 +1954,8 @@ SQL;
         $stmt->bindStrValue('dateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindIntValue('kigyoCD', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        if ($this->getAspitSession()->logonUserType() === UserType::TENPO) {
-            $stmt->bindIntValue('logonUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
-        }
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType() === UserType::TENPO ? UserType::HONBU : $this->getAspitSession()->workUserType());
+
         //INSERT実行
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
@@ -2049,21 +2046,22 @@ SELECT
 ,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
  FROM [L_商品情報承認実行ログ] AS ログ WITH(NOLOCK)
  WHERE ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComType] = :workUserType
  AND ログ.[企業CD] = :kigyoCode
  ORDER BY ログ.[実行日時] DESC
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+            $sql = str_replace('AND ログ.[ComType] = :workUserType', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+            $stmt->bindIntValue('workUserType', $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType());
         }
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+
         //２次元配列取得用
         return $stmt->selectArrayData();
     }
@@ -2090,7 +2088,7 @@ SELECT
 (SELECT * FROM [L_商品情報承認実行ログ] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = [L_商品情報承認実行ログ_検索条件].[処理ID]
  AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComType] = :workUserType
  AND ログ.[企業CD] = :kigyoCode
 )
  ORDER BY
@@ -2099,13 +2097,13 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+            $sql = str_replace('AND ログ.[ComType] = :workUserType', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+            $stmt->bindIntValue('workUserType', $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType());
         }
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //２次元配列取得用
@@ -2181,18 +2179,18 @@ SELECT
 ,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
  FROM [L_商品情報承認実行ログ] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
- AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComType] = :workUserType
  AND ログ.[企業CD] = :kigyoCode
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+            $sql = str_replace('AND ログ.[ComType] = :workUserType', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType() === UserType::TENPO ? UserType::HONBU : $this->getAspitSession()->workUserType());
         }
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //１次元配列取得用

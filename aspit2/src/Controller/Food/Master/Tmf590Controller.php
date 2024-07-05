@@ -37,11 +37,13 @@ use Cake\Http\Response;
  * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
+ * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 24.6.24  V2A9-1067 休憩打刻支援ボタンの時間数追加対応（s-1340） by 白水
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.30';
+    const REVISION = '24.6.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -198,7 +200,7 @@ class Tmf590Controller extends BaseAspitMasterController
             //マスタ値取得
             $kintaiMasterDataList = $dao->selectKintaiMasterBaseInformation();
 
-            if ($this->getAspitSession()->logonUserType() === UserType::ASPIT AND $baseInformationDataList['shiftUseKubun'] === '1') {
+            if ($this->getAspitSession()->logonUserType() === UserType::ASPIT && $baseInformationDataList['shiftUseKubun'] === '1') {
                 $DifferentDisplayShainCode = $dao->selectExistSyainMasterDifferentDisplayShainCode();
                 if ($DifferentDisplayShainCode) {
                     $this->set('resultMessage', 'シフト使用区分を「する(表示用社員CD使用しない)」には変更できません');
@@ -344,8 +346,9 @@ class Tmf590Controller extends BaseAspitMasterController
 
         $dao->deleteKintaiReCalculatePersonalCost_Work($baseInformationDataList['updateDatetime']);
 
+        //2か月前の月度開始日～3か月後の月度終了日
         $getsudoFrom = date_create_immutable($baseGetsudo . '/01')->modify("-2 month")->format('Y/m');
-        $getsudoTo = date_create_immutable($baseGetsudo . '/01')->format('Y/m');
+        $getsudoTo = date_create_immutable($baseGetsudo . '/01')->modify('+3 month')->format('Y/m');
         $getsudoDateFrom = $this->getGetsudoDate($getsudoFrom, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
         $getsudoDateTo = $this->getGetsudoDate($getsudoTo, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
 
@@ -354,19 +357,19 @@ class Tmf590Controller extends BaseAspitMasterController
         $dao->insertWM_KintaiReCalculate($baseInformationDataList, $getsudoDateFrom['from'], $getsudoDateTo['to']);
 
         //月度単位のループ
-        for ($idx = 0; $idx <= 2; $idx++) {
+        for ($idx = -2; $idx <= 3; $idx++) {
             //対象月度の設定
-            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("-{$idx} month")->format('Y/m');
-            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("-{$idx} month")->format('Y/m');
+            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("$idx month")->format('Y/m');
+            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("$idx month")->format('Y/m');
 
             //対象月度開始日、終了日の取得
             $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
             $getsudoDatePa = $this->getGetsudoDate($getsudoPa, $kintaiMasterDataList['締日PA'], $kintaiMasterDataList['月度ﾌﾗｸﾞPA']);
 
-            //今月度の場合、月度終了日に処理日を設定
-            if ($idx === 0) {
-                $getsudoDate['to'] = $shoriDate;
-                $getsudoDatePa['to'] = $shoriDate;
+            //3か月後の月度の場合、月度終了日に処理日+3か月を設定
+            if ($idx === 3) {
+                $getsudoDate['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
+                $getsudoDatePa['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
             }
 
             //人件費再計算対象をワークテーブルに登録
@@ -480,7 +483,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['交通費計上'] !== $baseInformationDataList['trafficCostCalculateMethod'] ||
                 $masterTrafficCostLimit !== $updateTrafficCostLimit) {
                 //----交通費
-                $dao->insertKintaiReCalculateTrafficCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudoPa, $getsudoDatePa, true);
+                $dao->insertKintaiReCalculateTrafficCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudo, $getsudoDate, true);
 
             }
 
@@ -534,6 +537,8 @@ class Tmf590Controller extends BaseAspitMasterController
 
         $dao->deleteKintaiReCalculatePersonalCost_Work($dataList['updateDatetime']);
 
+        //2か月前の月度開始日～今月度の月度終了日(※)
+        //※未来日には休みの勤怠実績が存在しうるが、カウント設定、交通費上限が影響しないため、未来日は見ない
         $getsudoFrom = date_create_immutable($baseGetsudo . '/01')->modify("-2 month")->format('Y/m');
         $getsudoTo = date_create_immutable($baseGetsudo . '/01')->format('Y/m');
         $getsudoDateFrom = $this->getGetsudoDate($getsudoFrom, $dataList['マスタ']['締日'], $dataList['マスタ']['月度ﾌﾗｸﾞ']);
@@ -589,7 +594,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 //----交通費
                 //----社員
                 //社員の交通費関連に変更があった場合
-                $dao->insertKintaiReCalculateTrafficCost_WorkByTenpo($dataList, $getsudoPa, $getsudoDatePa, true);
+                $dao->insertKintaiReCalculateTrafficCost_WorkByTenpo($dataList, $getsudo, $getsudoDate, true);
                 //---- PA
                 //PAの交通費関連に変更があった場合
                 $dao->insertKintaiReCalculateTrafficCost_WorkByTenpo($dataList, $getsudoPa, $getsudoDatePa, false);
@@ -824,10 +829,16 @@ class Tmf590Controller extends BaseAspitMasterController
 
             //打刻支援リスト
             $dakokuSupportList['0'] = '';
+            $dakokuSupportList['10'] = '10';
             $dakokuSupportList['15'] = '15';
+            $dakokuSupportList['20'] = '20';
             $dakokuSupportList['30'] = '30';
+            $dakokuSupportList['40'] = '40';
             $dakokuSupportList['45'] = '45';
+            $dakokuSupportList['50'] = '50';
             $dakokuSupportList['60'] = '60';
+            $dakokuSupportList['70'] = '70';
+            $dakokuSupportList['80'] = '80';
             $dakokuSupportList['90'] = '90';
 
             //シフト申請開始リスト
@@ -1533,10 +1544,16 @@ class Tmf590Controller extends BaseAspitMasterController
 
             //打刻支援リスト
             $dakokuSupportList['0'] = '';
+            $dakokuSupportList['10'] = '10';
             $dakokuSupportList['15'] = '15';
+            $dakokuSupportList['20'] = '20';
             $dakokuSupportList['30'] = '30';
+            $dakokuSupportList['40'] = '40';
             $dakokuSupportList['45'] = '45';
+            $dakokuSupportList['50'] = '50';
             $dakokuSupportList['60'] = '60';
+            $dakokuSupportList['70'] = '70';
+            $dakokuSupportList['80'] = '80';
             $dakokuSupportList['90'] = '90';
 
             $requestData = $this->request->getData()

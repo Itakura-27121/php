@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchLog
  * @var mixed[]       $searchCondition
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
  */
 ?>
 
@@ -69,6 +70,10 @@ use App\View\AspitFoodView;
                         <?php elseif ($row1['処理ｽﾃｰﾀｽ'] === '100'): ?>
                             <span>
                                 正常終了
+                            </span>
+                        <?php elseif ($row1['処理ｽﾃｰﾀｽ'] === '996'): ?>
+                            <span class="shori-status-error">
+                                時間切れ
                             </span>
                         <?php elseif ($row1['処理ｽﾃｰﾀｽ'] === '997'): ?>
                             <span class="shori-status-error">

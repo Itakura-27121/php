@@ -2,8 +2,9 @@
 /************************************************************************
  *  ファイル名  : Tmf610.css
  *  機能概要    : 「従業員マスタ」画面用レイアウト調整用スタイルシート
- *  備考        : 
+ *  備考        :
  *  更新履歴    : Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ *             : Rev 24.6.10   V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  ************************************************************************/
 
 /***********************************************************************
@@ -116,4 +117,259 @@ table.detail-table tbody tr td.group-header-kigyo {
 table.detail-table tbody tr td.group-header {
     text-align: left;
     background-color: lightsalmon;
+}
+
+/*DL/UL履歴コマンドボタン*/
+#commandShowLayerDlUlHistory {
+    width: 130px;
+    min-width: 130px;
+    font-size: 11px;
+}
+
+/*region loadLayerDlUlHistory用 */
+#layerContainer_loadLayerDlUlHistory {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadLayerDlUlHistory {
+    margin-top: 8px;
+}
+
+#tabArea_loadLayerDlUlHistory {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_download, #criteriaTabContent_upload {
+    min-height: 50px;
+}
+
+.table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* ダウンロードテーブル */
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+1) > td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+3) > td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadLayerDlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerDlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerDlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerDlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerDlHistory td.td-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* アップロードテーブル */
+#detailTable_loadLayerUlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerUlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerUlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerUlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerUlHistory td.td-processed-count {
+    width: 90px;
+}
+
+#detailTable_loadLayerUlHistory td.td-target-count,
+#detailTable_loadLayerUlHistory td.td-error-count,
+#detailTable_loadLayerUlHistory td.td-target-detail {
+    width: 75px;
+}
+
+/* ステータスカラー */
+#detailTable_loadLayerDlHistory td.status-processing,
+#detailTable_loadLayerUlHistory td.status-processing,
+#downloadTable_loadHistoryLayer td.status-processing,
+#uploadTable_loadHistoryLayer td.status-processing,
+#previewTable_loadHistoryLayer td.status-processing {
+    color: blue;
+}
+
+#detailTable_loadLayerDlHistory td.status-processing-error,
+#detailTable_loadLayerUlHistory td.status-processing-error,
+#downloadTable_loadHistoryLayer td.status-processing-error,
+#uploadTable_loadHistoryLayer td.status-processing-error,
+#previewTable_loadHistoryLayer td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/
+
+/*region loadLayerUpload用 */
+#layerContainer_loadLayerUpload {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#layerContainer_loadLayerUpload iframe {
+    width: 100%;
+    height: 140px;
+}
+
+#detailTable_loadLayerUpload {
+    box-shadow: none;
+    margin: 30px 0 10px;
+}
+
+#detailTable_loadLayerUpload .criteria-cell-label {
+    width: 80px;
+    min-width: 80px;
+}
+
+#actionSubmitUploadMain {
+    width: 80px;
+    height: 25px;
+}
+
+#iframeUploadBody {
+    background-color: white;
+}
+
+/*endregion*/
+
+/*region uploadForm用 */
+#iframeUploadBody {
+    background-color: white;
+    overflow: hidden;
+}
+
+#detailTable_uploadForm {
+    box-shadow: none;
+}
+
+#actionUploadFile {
+    width: 80px;
+    height: 23px;
+    margin: 5px;
+}
+
+/*region loadHistoryLayer用 */
+#layerContainer_loadHistoryLayer {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#tabArea_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_template, #criteriaTabContent_upload, #criteriaTabContent_preview {
+    min-height: 50px;
+}
+
+#detailArea_loadHistoryLayer .table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+#uploadTable_loadHistoryLayer > tbody td {
+    text-align: center;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
+#uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
+#uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
+    width: 75px;
+    text-align: right;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
+    width: 75px;
+}
+
+#actionMoveToTbf320 {
+    width: 250px;
+}
+
+#commandTemplateLoadHistoryLayer,
+#commandLoadHistoryLayer {
+    font-size: 11px;
+}
+
+#uploadCompMessage_loadLayerDlUlHistory {
+    padding-top: 10px;
+    border-left: 1px solid #cccccc;
+    border-right: 1px solid #cccccc;
 }

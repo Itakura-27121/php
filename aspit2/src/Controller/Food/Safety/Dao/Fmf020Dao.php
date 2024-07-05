@@ -115,17 +115,10 @@ class Fmf020Dao extends BaseAspitFoodDao
      */
     public function selectFdbInfoByShokuzaiCode(array $requestData): array
     {
-        if (!$this->notEmpty($requestData['shiiresakiCode'])
-            || !$this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
-            //取得しない
-            return [];
-        }
-
         //SQL構築
         $sql = <<<SQL
 SELECT
- CASE WHEN [FDBFLG] = 1 THEN 0 ELSE [業者CD] END AS [gyoshaCode]
-,CASE WHEN [TBLFLG] = 1 THEN [企業CD] ELSE 0 END AS [kigyoCode]
+ CASE WHEN [TBLFLG] = 1 THEN [企業CD] ELSE 0 END AS [kigyoCode]
 ,[メーカーコード] AS [makerCode]
 ,[メーカープライベートコード] AS [makerPrivateCode]
 ,[共通商品コード] AS [commonShohinCode]
@@ -2217,6 +2210,8 @@ SQL;
      */
     public function selectUnapprovedFdbInfo(array $requestData, array $makerInfo): array
     {
+        $aspitSession = $this->getAspitSession();
+
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -2283,6 +2278,7 @@ SELECT
  AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = :makerCode
  AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
  AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
+ AND [M_FDB商品情報_商品基本他_承認前].[ASPITﾒｰｶｰCD] = :aspitMakerCode
  AND NOT EXISTS (
      SELECT *
      FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
@@ -2349,7 +2345,7 @@ PARTS;
  AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
 PARTS;
                 $sql = str_replace($search, '', $sql);
-                $parameterInfoList->addIntValue('gyoshaCode', $this->getAspitSession()->workComCode());
+                $parameterInfoList->addIntValue('gyoshaCode', $aspitSession->workComCode());
             }
 
             if ($requestData['kigyoCode'] > '0') {
@@ -2358,6 +2354,16 @@ PARTS;
                 $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
                 $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
             }
+        }
+
+        //ASPITﾒｰｶｰCDの絞り込み
+        if ($aspitSession->workUserType() !== UserType::MAKER) {
+            $search = <<<PARTS
+ AND [M_FDB商品情報_商品基本他_承認前].[ASPITﾒｰｶｰCD] = :aspitMakerCode
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        } else {
+            $parameterInfoList->addIntValue('aspitMakerCode', $aspitSession->workComCode());
         }
 
         //プリペアドステートメント
@@ -2426,6 +2432,7 @@ SELECT
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
+ AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
  ORDER BY [作成日時] DESC
     ,[メーカーコード]
     ,[メーカープライベートコード]
@@ -2476,6 +2483,16 @@ PARTS;
 PARTS;
                 $sql = str_replace($search, '', $sql);
             }
+        }
+
+        //ASPITﾒｰｶｰCDの絞り込み
+        if ($aspitSession->workUserType() !== UserType::MAKER) {
+            $search = <<<PARTS
+ AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        } else {
+            $parameterInfoList->addIntValue('aspitMakerCode', $aspitSession->workComCode());
         }
 
         //プリペアドステートメント
@@ -3680,7 +3697,9 @@ SQL;
             //SQL構築
             $sql = <<<SQL
 UPDATE [WM_FDBITF情報] SET
- [ＩＴＦコード識別区分] = CASE LEN([ITFコード]) WHEN 14 THEN 1 WHEN 16 THEN 2 ELSE [ＩＴＦコード識別区分] END
+ [ＩＴＦコード識別区分] = CASE [ITFコード] WHEN '00000000000000'   THEN 0
+                                      WHEN '0000000000000000' THEN 0
+                                      ELSE CASE WHEN LEN([ITFコード]) = 14 THEN 1 ELSE 2 END END
 ,[パック（中装）容積] = CASE
     WHEN ISNULL([パック（中装）容積], 0) > 0
          THEN [パック（中装）容積]
@@ -6754,6 +6773,29 @@ SQL;
             $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
             //UPDATE実行
             $stmt->executeSql();
+        } else if ($tableType === self::FDB_TABLE_TYPE_TEMP) {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [TMP_FDB商品情報_商品基本他] SET
+ [ASPITﾒｰｶｰCD] = :workComCode
+ WHERE [作成日時] = :createDateTime
+ AND [業者CD] = :gyoshaCode
+ AND [企業CD] = :kigyoCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+            //UPDATE実行
+            $stmt->executeSql();
         }
     }
 
@@ -7201,6 +7243,9 @@ SQL;
 
         //・一時保存情報を削除
         $this->deleteTMPFdbInfo($createDateTime);
+
+        //・ASPITメーカーCDを更新
+        $this->updateAspitMakerCode($toTableType, $toCriteria);
 
         if ($requestData['isMaker']) {
             //・抽出用仕入先CD、ASPITメーカーCD

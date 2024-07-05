@@ -21,10 +21,13 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
- * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
- * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
+ * @var array         $searchFormData
+ * @var bool          $paidHolidayFlg
+ * @var bool          $existUpLoadUnused
+ * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 24.6.10  V2A9-955 人事労務管理システムとの従業員マスタ連携（s-1254） by 伊藤
  */
 ?>
 
@@ -36,8 +39,15 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <?php if (!$isTenpo): ?>
-    <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
-    <li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
+    <?php if (!$existUpLoadUnused): ?>
+        <?php if ($paidHolidayFlg): ?>
+            <li id="commandTemplateLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>テンプレート</li>
+            <li id="commandLoadHistoryLayer" class="text-button command-button">有休情報<br>アップロード<br>履歴</li>
+        <?php endif; ?>
+        <li id="commandUpload" class="text-button command-button">アップ<br>ロード</li>
+    <?php endif; ?>
+    <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
+    <li id="commandShowLayerDlUlHistory" class="text-button command-button">従業員ダウンロード/<br>アップロード<br>履歴</li>
 <?php endif; ?>
 <li id="commandApprove" class="text-button command-button command-important display-none">承認</li>
 <?php if (!$isTenpo): ?>
@@ -224,14 +234,14 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <?php if ((h($searchFormData['勤怠シフトアプリ使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
-            <tr>
-                <td class="criteria-cell-label" nowrap>
-                    <label>アプリパスワード</label>
-                </td>
-                <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('appPassword', ['0' => '未設定のみ', '1' => '設定済のみ', '2' => '全員']); ?>
-                </td>
-            </tr>
+                <tr>
+                    <td class="criteria-cell-label" nowrap>
+                        <label>アプリパスワード</label>
+                    </td>
+                    <td class="cell-criteria-field" colspan="3">
+                        <?= $this->AspitFood->radio('appPassword', ['0' => '未設定のみ', '1' => '設定済のみ', '2' => '全員']); ?>
+                    </td>
+                </tr>
             <?php endif; ?>
         </table>
     </div>
@@ -262,6 +272,8 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('fcmode', ['val' => h($searchFormData['fcMode'])]); ?>
 <?= $this->AspitFood->hidden('workUserType', ['val' => $this->getAspitSession()->workUserType()]); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('shoninFlg', ['val' => $searchFormData['承認フラグ']]); ?>
+<?= $this->AspitFood->hidden('kintaiShiftFlg', ['val' => $searchFormData['勤怠シフトアプリ使用フラグ']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(null, ['id' => 'tmf611Form', 'target' => 'TMF611', 'url' => '/food/master/tmf611']); ?>
@@ -270,10 +282,12 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('fcmode', ['val' => h($searchFormData['fcMode'])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf670Form', 'type' => 'post', 'url' => '/food/master/tmf670' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTmf671Form', 'type' => 'post', 'url' => '/food/master/tmf670?fcmode=1' . ($isPopup ? '&popup=1' : '')]); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbf320Form', 'type' => 'post', 'url' => '/food/kintai/tbf320' . ($isPopup ? '?popup=1' : '')]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

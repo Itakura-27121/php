@@ -259,6 +259,15 @@ class Tbf200Controller extends BaseAspitKintaiController
         $dlPatternKin = $dao->selectDownloadPatternInfo(self::DL_PATTERN_KINTAI);
         $dlPatternPaidHolidayMng = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAID_HOLIDAY_MNG);
         $dlPatternPaidHolidayHst = $dao->selectDownloadPatternInfo(self::DL_PATTERN_PAID_HOLIDAY_HST);
+        $dlPatternEmpKv = [];
+        $dlPatternKinKv = [];
+        $dlPatternPaidHolidayMngKv = [];
+        $dlPatternPaidHolidayHstKv = [];
+        $dlPatternEmpKvHid = [];
+        $dlPatternKinKvHid = [];
+        $dlPatternPaidHolidayMngKvHid = [];
+        $dlPatternPaidHolidayHstKvHid = [];
+
         foreach ($dlPatternEmp as $row) {
             $dlPatternEmpKv[sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン'])] = $row['パターン名称'];
         }
@@ -356,6 +365,7 @@ class Tbf200Controller extends BaseAspitKintaiController
                 'tenpoKubun'              => $this->getTenpoKubun(),
                 'baseDate'                => $this->getBaseDate(),
                 'filterUnused'            => '0',
+                'monthCount'              => '',
             ];
         if ($searchFormData['downloadFileName'] === '') {
             $searchFormData['downloadFileName'] = $searchFormData['downloadFileNameLabel'];

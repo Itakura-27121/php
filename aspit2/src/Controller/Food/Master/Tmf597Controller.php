@@ -34,6 +34,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
+ * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf597Controller extends BaseAspitMasterController
 {
@@ -483,19 +484,19 @@ class Tmf597Controller extends BaseAspitMasterController
         }
 
         //月度単位のループ
-        for ($idx = 0; $idx <= 2; $idx++) {
+        for ($idx = -2; $idx <= 3; $idx++) {
             //対象月度の設定
-            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("-{$idx} month")->format('Y/m');
-            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("-{$idx} month")->format('Y/m');
+            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("$idx month")->format('Y/m');
+            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("$idx month")->format('Y/m');
 
             //対象月度開始日、終了日の取得
             $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
             $getsudoDatePa = $this->getGetsudoDate($getsudoPa, $kintaiMasterDataList['締日PA'], $kintaiMasterDataList['月度ﾌﾗｸﾞPA']);
 
-            //今月度の場合、月度終了日に処理日を設定
-            if ($idx === 0) {
-                $getsudoDate['to'] = $shoriDate;
-                $getsudoDatePa['to'] = $shoriDate;
+            //3か月後の月度の場合、月度終了日に処理日+3か月を設定
+            if ($idx === 3) {
+                $getsudoDate['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
+                $getsudoDatePa['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
             }
             $changeFixedTimeFixedDayCount[0][$getsudo] = isset($changeFixedTimeFixedDayCount[0][$getsudo]) ? true : false;
             $changeFixedTimeFixedDayCount[1][$getsudoPa] = isset($changeFixedTimeFixedDayCount[1][$getsudoPa]) ? true : false;
@@ -570,8 +571,8 @@ class Tmf597Controller extends BaseAspitMasterController
      * @param string $getsudoPa                               今月度(PA)
      * @return array 変更があった月度
      */
-    public function validateChangePersonalCostColumn_SalaryOfMonth(array $dataList,
-                                                                   array $masterFixedTimeFixedDayCountSettingList,
+    public function validateChangePersonalCostColumn_SalaryOfMonth(array  $dataList,
+                                                                   array  $masterFixedTimeFixedDayCountSettingList,
                                                                    string $getsudoShain,
                                                                    string $getsudoPa)
     {

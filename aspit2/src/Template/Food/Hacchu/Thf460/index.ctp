@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $mHacchuControl
  *
  * @version  Rev 22.7.5  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
+ * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  */
 ?>
 
@@ -134,7 +135,7 @@ use App\View\AspitFoodView;
     </tr>
     <tr id="criteriaRowShiiresaki">
         <td class="criteria-cell-label-search" id="idShiiresakiSearch">
-            <label for="shiiresakiAndDeliveryBumon">仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+            <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
             <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
         </td>
         <td>

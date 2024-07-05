@@ -252,7 +252,7 @@ use App\View\AspitFoodView;
                     <span id="displayTenpoKubunText">現在の所属店舗</span>
                 </td>
             </tr>
-            <tr class="hide-for-kubun-5">
+            <tr id="tr_busho">
                 <td class="criteria-cell-label">
                     <br><label>部署名</label>
                 </td>
@@ -388,6 +388,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('downloadLayerClose', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('downloadLayerFirst', ['val' => '1']); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('monthCount', ['val' => $monthCount]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

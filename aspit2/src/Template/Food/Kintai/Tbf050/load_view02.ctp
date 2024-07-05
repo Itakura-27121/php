@@ -433,7 +433,7 @@ use App\View\AspitFoodView;
                             <?php else: ?>
                                 <label for="workKubun_<?= $key ?>"></label>
                                 <select name="workKubun_<?= $key ?>" id="workKubun_<?= $key ?>"
-                                        class="width-full selWorkKubun <?= ($row['入力制御'] || $isAfter3Months || $isFutureWorking) ? 'disabled' : '' ?>">
+                                        class="width-full selWorkKubun" <?= ($row['入力制御'] || $isAfter3Months || $isFutureWorking) ? 'disabled' : '' ?>>
                                     <?php
                                     if ($row['有休管理設定ﾌﾗｸﾞ'] === "0") {
                                         if ($row['半日所定時間フラグ']) {

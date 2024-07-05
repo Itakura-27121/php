@@ -343,7 +343,7 @@ class Tbf201Controller extends BaseAspitKintaiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'searchFormData', 'pattern', 'patternDetail', 'convertListForSelect', 'fractionDigit',
-            'fractionKubun', 'fixOutputType', 'formatDate', 'formatTime', 'formatDateForSelect', 'formatTimeForSelect'));
+            'fractionKubun', 'fixOutputType', 'formatDateForSelect', 'formatTimeForSelect'));
     }
 
     /**
@@ -407,7 +407,7 @@ class Tbf201Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'searchFormData', 'pattern', 'formatDate',
+        $this->set(compact('resultCode', 'searchFormData', 'pattern',
             'outputSpanDateList', 'outputSpanWeekDateList', 'outputTimeList_H', 'outputTimeList_M', 'targetDateRangeList'));
     }
 
