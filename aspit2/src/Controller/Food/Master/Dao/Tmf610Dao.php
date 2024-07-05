@@ -1678,8 +1678,11 @@ SQL;
         }
 
         //・店舗名
-        $criteria = $requestData['tenpoName'];
-        $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() !== UserType::TENPO) {
+            $criteria = $requestData['tenpoName'];
+            $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+        }
 
         //・部署名
         $criteria = $requestData['bushoName'];
