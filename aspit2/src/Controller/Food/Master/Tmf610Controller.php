@@ -1018,7 +1018,7 @@ class Tmf610Controller extends BaseAspitMasterController
             }
             if (!$existsProcessing) {
                 foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
+                    if ($uploadLog['処理ステータス'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
                         $existsProcessing = true;
                         break;
                     }
