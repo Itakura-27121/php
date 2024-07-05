@@ -151,6 +151,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //登録レイヤ：削除ボタン
                 asOnClick_deleteRecord(this);
                 break;
+            case "actionToggleCriteriaCopy":
+                //検索条件の開閉（複写登録）
+                asToggleSearchBlockCopy();
+                break;
             case "actionSearchCopy":
                 //複写登録：検索（要求部その他）
                 asOnClick_loadInsertCopyMeisai();
@@ -518,12 +522,27 @@ function asToggleSearchBlock(vFlg) {
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlockCopy(vFlg) {
-    //検索押下時
-    //TODO　検索条件を非表示
-    $("#loadLayerInsertCopy_searchArea").addClass("display-none");
-    //TODO　検索ボタンを非表示、再検索ボタンを表示
-    $("#actionSearchCopy").addClass("display-none");
-    $("#actionReSearchCopy").removeClass("display-none");
+    const $target = $("#criteriaAreaCopy, #requestAdditionFlexContainerCopy,#actionResetCriteriaCopy");
+    const $buttonText = $("#actionToggleCriteriaTextCopy");
+    const $buttonSymbol = $("#actionToggleCriteriaSymbolCopy");
+    let xSwitch;
+
+    if (typeof vFlg === "boolean") {
+        xSwitch = vFlg;
+    } else {
+        xSwitch = $target.hasClass("display-none");
+    }
+
+    // 検索部の表示を切り替え
+    if (xSwitch) {
+        $target.removeClass("display-none");
+    } else {
+        $target.addClass("display-none");
+    }
+
+    // ボタン部分を切り替え
+    $buttonText.text("検索条件" + (xSwitch ? "を閉じる" : "を開く"));
+    $buttonSymbol.text(xSwitch ? "▲" : "▼");
 }
 
 /**
