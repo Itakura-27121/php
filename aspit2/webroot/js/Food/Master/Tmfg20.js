@@ -145,24 +145,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionInsert_loadLayerInsert":
                 //登録レイヤ：更新ボタン
-                const updateMode = $(".updateMode").attr("data-update-mode");
-                const hasOldSetting = $(this).data("hasOldSetting");
-                const hasNewSetting = $(this).data("hasNewSetting");
-                const fcOwnerCode = $(this).data("fcOwnerCode");
-                const tenpoCode = $(this).data("tenpoCode");
-                const shiiresakiCode = $(this).data("shiiresakiCode");
-                const daibunruiCode = $(this).data("daibunruiCode");
-                const shokuzaiCode = $(this).data("shokuzaiCode");
-                asOnClick_insertRecord(updateMode, hasOldSetting, hasNewSetting, fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
+                asOnClick_insertRecord(this);
                 break;
             case "actionDelete_loadLayerInsert":
                 //登録レイヤ：削除ボタン
-                const fcOwnerCodeForDelete = $(this).data("fcOwnerCode");
-                const tenpoCodeForDelete = $(this).data("tenpoCode");
-                const shiiresakiCodeForDelete = $(this).data("shiiresakiCode");
-                const daibunruiCodeForDelete = $(this).data("daibunruiCode");
-                const shokuzaiCodeForDelete = $(this).data("shokuzaiCode");
-                asOnClick_deleteRecord(fcOwnerCodeForDelete, tenpoCodeForDelete, shiiresakiCodeForDelete, daibunruiCodeForDelete, shokuzaiCodeForDelete);
+                asOnClick_deleteRecord(this);
                 break;
             case "actionSearchCopy":
                 //複写登録：検索（要求部その他）
@@ -470,8 +457,13 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
-    //クッキー値の適用
+    //TODO　クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.priceSettingTani).val([aspit.loadCookie("priceSettingTani", 1)]);
+    //TODO チェックボックスできてない
+    $(searchForm.kensakuDisplay_daibunrui).val([aspit.loadCookie("kensakuDisplay_daibunrui", 0)]);
+    $(searchForm.kensakuDisplay_shokuzai).val([aspit.loadCookie("kensakuDisplay_shokuzai", 1)]);
+
     //表示制御
     asToggleSearchBlock(true);
     asChangePriceSettingTani();
@@ -538,6 +530,20 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
+ * 複写先検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlockCopy(vFlg) {
+    //検索押下時
+    //TODO　検索条件を非表示
+    $("#loadLayerInsertCopy_searchArea").addClass("display-none");
+    //TODO　検索ボタンを非表示、再検索ボタンを表示
+    $("#actionSearchCopy").addClass("display-none");
+    $("#actionReSearchCopy").removeClass("display-none");
+}
+
+/**
  * 価格設定単位の変更時処理。
  */
 function asChangePriceSettingTani() {
@@ -582,9 +588,6 @@ function asHideMainMessage() {
 
 //region loadMeisai用の関数（明細画面）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
-
 /**
  * loadMeisaiボタン押下時処理。
  */
@@ -594,10 +597,10 @@ function asOnClick_loadMeisai() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    //if (!afValidate_loadMeisai()) {
         //TODO:入力チェック
-        return;
-    }
+    //    return;
+    //}
 
     /**
      * TODO：isModified_insertLayerに
@@ -611,9 +614,10 @@ function asOnClick_loadMeisai() {
 
     //TODO クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).val());
-    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).val());
-    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).val());
+    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).filter(":checked").val());
+    //TODO チェックボックスできてない
+    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).filter(":checked").val());
+    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -625,8 +629,16 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //TODO:入力チェック
-    //コード：コードチェック(最大8桁)・大小比較チェック
+    //TODO:途中　入力チェック途中
+    //FCｵｰﾅｰ名セレクト：必須チェック
+    if (!aspit.validateSelected($("#fcOwner"), "FCｵｰﾅｰ名", [])) {
+        return false;
+    }
+    //店舗名セレクト：必須チェック
+    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+        return false;
+    }
+    //食材コード：コードチェック(最大13桁)・大小比較チェック
     const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
     const $protoCodeFrom = $(searchForm.protoCodeFrom);
     const $protoCodeTo = $(searchForm.protoCodeTo);
@@ -1131,6 +1143,7 @@ function asOnClick_loadInsertCopyMeisai() {
 
     //TODO クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).filter(":checked").val());
 
     //検索実行
     as_loadInsertCopyMeisai(aspit.getFormData(searchForm, null, null));
@@ -1358,7 +1371,7 @@ function as_loadInsertCopyMeisai_error(responseText, textStatus, jqXHR) {
  */
 function as_loadInsertCopyMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
-    asToggleSearchBlock(false);
+    asToggleSearchBlockCopy(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1449,16 +1462,21 @@ function as_insertRecordCopy(vData) {
 /**
  * insertRecordボタン押下時処理。
  *
- * @param vUpdateMode 更新モード
- * @param vHasOldSetting 現情報あり でTrue
- * @param vHasNewSetting 新情報あり でTrue
- * @param vFcOwnerCode FCｵｰﾅｰ企業CD
- * @param vTenpoCode 店舗CD
- * @param vShiiresakiCode 仕入先CD
- * @param vDaibunruiCode 大分類CD
- * @param vShokuzaiCode 企業食材CD
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_insertRecord(obj) {
+    const $obj = $(obj);
+    //TODO updateModeの取得方法は要検討
+    const updateMode = $(".updateMode").attr("data-update-mode");
+
+    const hasOldSetting = $obj.data("hasOldSetting");
+    const hasNewSetting = $obj.data("hasNewSetting");
+    const fcOwnerCode = $obj.data("fcOwnerCode");
+    const tenpoCode = $obj.data("tenpoCode");
+    const shiiresakiCode = $obj.data("shiiresakiCode");
+    const daibunruiCode = $obj.data("daibunruiCode");
+    const shokuzaiCode = $obj.data("shokuzaiCode");
+
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1473,14 +1491,14 @@ function asOnClick_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vFc
 
     let xMergeData = [];
     xMergeData.push(
-        {"name": "updateMode", "value": vUpdateMode},
-        {"name": "hasOldSetting", "value": vHasOldSetting},
-        {"name": "hasNewSetting", "value": vHasNewSetting},
-        {"name": "fcOwnerCode", "value": vFcOwnerCode},
-        {"name": "tenpoCode", "value": vTenpoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
-        {"name": "daibunruiCode", "value": vDaibunruiCode},
-        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+        {"name": "updateMode", "value": updateMode},
+        {"name": "hasOldSetting", "value": hasOldSetting},
+        {"name": "hasNewSetting", "value": hasNewSetting},
+        {"name": "fcOwnerCode", "value": fcOwnerCode},
+        {"name": "tenpoCode", "value": tenpoCode},
+        {"name": "shiiresakiCode", "value": shiiresakiCode},
+        {"name": "daibunruiCode", "value": daibunruiCode},
+        {"name": "shokuzaiCode", "value": shokuzaiCode}
     );
 
     isModified_meisaiForm = false;
@@ -1547,13 +1565,15 @@ function as_insertRecord(vData) {
 /**
  * deleteRecordボタン押下時処理。
  *
- * @param vFcOwnerCode FCｵｰﾅｰ企業CD
- * @param vTenpoCode 店舗CD
- * @param vShiiresakiCode 仕入先CD
- * @param vDaibunruiCode 大分類CD
- * @param vShokuzaiCode 企業食材CD
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_deleteRecord(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_deleteRecord(obj) {
+    const $obj = $(obj);
+    const fcOwnerCode = $obj.data("fcOwnerCode");
+    const tenpoCode = $obj.data("tenpoCode");
+    const shiiresakiCode = $obj.data("shiiresakiCode");
+    const daibunruiCode = $obj.data("daibunruiCode");
+    const shokuzaiCode = $obj.data("shokuzaiCode");
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1564,11 +1584,11 @@ function asOnClick_deleteRecord(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaib
 
     let xMergeData = [];
     xMergeData.push(
-        {"name": "fcOwnerCode", "value": vFcOwnerCode},
-        {"name": "tenpoCode", "value": vTenpoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
-        {"name": "daibunruiCode", "value": vDaibunruiCode},
-        {"name": "shokuzaiCode", "value": vShokuzaiCode}
+        {"name": "fcOwnerCode", "value": fcOwnerCode},
+        {"name": "tenpoCode", "value": tenpoCode},
+        {"name": "shiiresakiCode", "value": shiiresakiCode},
+        {"name": "daibunruiCode", "value": daibunruiCode},
+        {"name": "shokuzaiCode", "value": shokuzaiCode}
     );
 
     isModified_meisaiForm = false;

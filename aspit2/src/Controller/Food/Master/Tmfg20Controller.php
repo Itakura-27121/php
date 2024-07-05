@@ -140,7 +140,7 @@ class Tmfg20Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('SEARCH_RESULT_LIMIT', self::SEARCH_RESULT_LIMIT);
 
             //・画面固有View変数の初期化
-            $this->set(compact(NULL, 'pageLimit'));
+            $this->set(compact('pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfg20Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -333,8 +333,8 @@ class Tmfg20Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfg20Controller->loadLayerInsertCopy：複写登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $dao = new Tmfg20Dao($this);
-        $settingList = [];
+        //$dao = new Tmfg20Dao($this);
+        //$settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
@@ -384,10 +384,11 @@ class Tmfg20Controller extends BaseAspitMasterController
             }
             $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
             //TODO 情報取得
-            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+//            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
 
             if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
+//                TODO 製造で仮置き。本来は CODE_NO_RECORD
+                $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
