@@ -260,7 +260,7 @@ class Tmfg21Controller extends BaseAspitMasterController
         //・削除処理
         try {
             $this->transaction(function () use ($dao, $requestData) {
-                return $dao->deleteRecord($requestData);
+                $dao->deleteRecord($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
