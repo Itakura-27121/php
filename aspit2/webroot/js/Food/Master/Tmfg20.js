@@ -348,50 +348,34 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗価格登録レイヤ：更新モード ラジオボタンの変更イベント
     $(document).on("change", ".update-mode-radio", function () {
         const selectedValue = $(this).val();
-        // 親要素のdata-update-mode属性を更新
-        const $updateMode = $(this).closest(".updateMode");
-        if ($updateMode.length) {
-            $updateMode.attr("data-update-mode", selectedValue);
+        // 更新ボタンのdata-update-mode属性を更新
+        const $updateButton = $("#actionInsert_loadLayerInsert");
+        if ($updateButton.length) {
+            $updateButton.attr("data-update-mode", selectedValue);
+
+            const hasNewSetting = $updateButton.attr("data-has-new-setting") === "1";
 
             // 新価格設定がない場合の処理
-            if ($updateMode.attr("data-has-new-setting") === "0") {
+            if (!hasNewSetting) {
                 if (selectedValue === "1") {
                     $(".tableItem1").removeClass("display-none");
-                    $(".tableItem2").addClass("display-none");
-                    $(".tableItem3").addClass("display-none");
+                    $(".tableItem2, .tableItem3").addClass("display-none");
                 } else {
                     $(".tableItem1").addClass("display-none");
-                    $(".tableItem2").removeClass("display-none");
-                    $(".tableItem3").removeClass("display-none");
+                    $(".tableItem2, .tableItem3").removeClass("display-none");
                 }
             }
 
             // 新価格設定がある場合の処理
-            if ($updateMode.attr("data-has-new-setting") === "1") {
+            if (hasNewSetting) {
                 if (selectedValue === "1") {
                     $(".tableItem3").addClass("display-none");
-                    $(".reserveDate_now_input").removeClass("display-none");
-                    $(".reserveDate_now_label").addClass("display-none");
-                    $(".settingKubun_now_old_input").removeClass("display-none");
-                    $(".settingKubun_now_old_label").addClass("display-none");
-                    $(".settingKubun_now_new_input").removeClass("display-none");
-                    $(".settingKubun_now_new_label").addClass("display-none");
-                    $(".priceSetting_now_old_input").removeClass("display-none");
-                    $(".priceSetting_now_old_label").addClass("display-none");
-                    $(".priceSetting_now_new_input").removeClass("display-none");
-                    $(".priceSetting_now_new_label").addClass("display-none");
+                    $(".reserveDate_now_input, .settingKubun_now_old_input, .settingKubun_now_new_input, .priceSetting_now_old_input, .priceSetting_now_new_input").removeClass("display-none");
+                    $(".reserveDate_now_label, .settingKubun_now_old_label, .settingKubun_now_new_label, .priceSetting_now_old_label, .priceSetting_now_new_label").addClass("display-none");
                 } else {
                     $(".tableItem3").removeClass("display-none");
-                    $(".reserveDate_now_input").addClass("display-none");
-                    $(".reserveDate_now_label").removeClass("display-none");
-                    $(".settingKubun_now_old_input").addClass("display-none");
-                    $(".settingKubun_now_old_label").removeClass("display-none");
-                    $(".settingKubun_now_new_input").addClass("display-none");
-                    $(".settingKubun_now_new_label").removeClass("display-none");
-                    $(".priceSetting_now_old_input").addClass("display-none");
-                    $(".priceSetting_now_old_label").removeClass("display-none");
-                    $(".priceSetting_now_new_input").addClass("display-none");
-                    $(".priceSetting_now_new_label").removeClass("display-none");
+                    $(".reserveDate_now_input, .settingKubun_now_old_input, .settingKubun_now_new_input, .priceSetting_now_old_input, .priceSetting_now_new_input").addClass("display-none");
+                    $(".reserveDate_now_label, .settingKubun_now_old_label, .settingKubun_now_new_label, .priceSetting_now_old_label, .priceSetting_now_new_label").removeClass("display-none");
                 }
             }
         }
@@ -1466,16 +1450,6 @@ function as_insertRecordCopy(vData) {
  */
 function asOnClick_insertRecord(obj) {
     const $obj = $(obj);
-    //TODO updateModeの取得方法は要検討
-    const updateMode = $(".updateMode").attr("data-update-mode");
-
-    const hasOldSetting = $obj.data("hasOldSetting");
-    const hasNewSetting = $obj.data("hasNewSetting");
-    const fcOwnerCode = $obj.data("fcOwnerCode");
-    const tenpoCode = $obj.data("tenpoCode");
-    const shiiresakiCode = $obj.data("shiiresakiCode");
-    const daibunruiCode = $obj.data("daibunruiCode");
-    const shokuzaiCode = $obj.data("shokuzaiCode");
 
     asHideMainMessage();
     //一番上にスクロールさせる
@@ -1488,18 +1462,16 @@ function asOnClick_insertRecord(obj) {
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
-
-    let xMergeData = [];
-    xMergeData.push(
-        {"name": "updateMode", "value": updateMode},
-        {"name": "hasOldSetting", "value": hasOldSetting},
-        {"name": "hasNewSetting", "value": hasNewSetting},
-        {"name": "fcOwnerCode", "value": fcOwnerCode},
-        {"name": "tenpoCode", "value": tenpoCode},
-        {"name": "shiiresakiCode", "value": shiiresakiCode},
-        {"name": "daibunruiCode", "value": daibunruiCode},
-        {"name": "shokuzaiCode", "value": shokuzaiCode}
-    );
+    const xMergeData = [
+        {"name": "updateMode", "value": $obj.data("updateMode")}, //TODO: 取得方法要検討
+        {"name": "hasOldSetting", "value": $obj.data("hasOldSetting")},
+        {"name": "hasNewSetting", "value": $obj.data("hasNewSetting")},
+        {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
+        {"name": "tenpoCode", "value": $obj.data("tenpoCode")},
+        {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
+        {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
+        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
+    ];
 
     isModified_meisaiForm = false;
 
@@ -1569,11 +1541,6 @@ function as_insertRecord(vData) {
  */
 function asOnClick_deleteRecord(obj) {
     const $obj = $(obj);
-    const fcOwnerCode = $obj.data("fcOwnerCode");
-    const tenpoCode = $obj.data("tenpoCode");
-    const shiiresakiCode = $obj.data("shiiresakiCode");
-    const daibunruiCode = $obj.data("daibunruiCode");
-    const shokuzaiCode = $obj.data("shokuzaiCode");
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1582,14 +1549,13 @@ function asOnClick_deleteRecord(obj) {
         return;
     }
 
-    let xMergeData = [];
-    xMergeData.push(
-        {"name": "fcOwnerCode", "value": fcOwnerCode},
-        {"name": "tenpoCode", "value": tenpoCode},
-        {"name": "shiiresakiCode", "value": shiiresakiCode},
-        {"name": "daibunruiCode", "value": daibunruiCode},
-        {"name": "shokuzaiCode", "value": shokuzaiCode}
-    );
+    const xMergeData = [
+        {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
+        {"name": "tenpoCode", "value": $obj.data("tenpoCode")},
+        {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
+        {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
+        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
+    ];
 
     isModified_meisaiForm = false;
 

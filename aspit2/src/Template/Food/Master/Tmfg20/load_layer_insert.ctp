@@ -39,14 +39,14 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
 
 
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateMode']); ?>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
         <?php /* TODO スタイル指定をCSSに移動 */ ?>
         <table class="criteria-table width-auto" style="margin-bottom: 20px">
             <tr>
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
                     <?php /* TODO ラジオボタンの選択変更に対する`data-update-mode` 属性の設定はJavaScriptで制御 */ ?>
-                    <div class="updateMode" data-update-mode="0" data-has-new-setting="<?= $settingList['hasNewSetting'] ? '1' : '0' ?>">
+                    <div class="updateMode">
                         <?php if ($settingList['hasOldSetting']): ?>
                             <?= $this->AspitFood->radio('updateMode',
                                 [0 => '新価格登録', 1 => 'データ修正'],
@@ -59,9 +59,6 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         </table>
-        <?= $this->AspitFood->formEnd(); ?>
-
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody class="header">
@@ -215,6 +212,7 @@ use App\View\AspitFoodView;
                     </div>
                 <?php endif; ?>
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
+                     data-update-mode="0"
                      data-has-old-setting="<?= h($settingList['hasOldSetting']) ?>"
                      data-has-new-setting="<?= h($settingList['hasNewSetting']) ?>"
                      data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
