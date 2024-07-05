@@ -1865,7 +1865,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO aspit.dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]
+INSERT INTO [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理]
 ([処理ID]
 ,[表示順]
 ,[検索条件名]
@@ -2005,10 +2005,10 @@ SELECT
 ,[表示順]
 ,[検索条件名]
 ,[検索条件値]
- FROM aspit.dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WITH(NOLOCK)
+ FROM [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM [L_CSVダウンロード管理F] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = aspit.dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID]
+ WHERE ログ.[処理ID] = [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_CSVﾀﾞｳﾝﾛｰﾄﾞ管理].[処理ID]
  AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
  AND ログ.[ProgramId] = :programId
  AND ログ.[企業CD] = :workComCode
@@ -2153,6 +2153,28 @@ SQL;
     }
 
     /**
+     * [MNT_従業員アップロードレイヤ未使用ユーザ]の取得処理。
+     *
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsUploadUnused(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [MNT_従業員アップロードレイヤ未使用ユーザ] WITH (NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [ﾕｰｻﾞID] = :userId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ｻﾌﾞﾀｲﾄﾙ] の取得処理。
      *
      * @param string $default        デフォルトのサブタイトル
@@ -2178,13 +2200,11 @@ SQL;
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
      */
     public function selectUploadFileInfo(string $shoriId): array
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
  ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
@@ -2219,7 +2239,6 @@ SQL;
     public function selectUploadHistory(int $keepDays): array
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
  [処理ID]
@@ -2297,7 +2316,6 @@ SQL;
     public function selectUploadYukyuHistory(int $limitCount): array
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT TOP 30
  [処理ID]
@@ -2348,7 +2366,6 @@ SQL;
     public function selectDownloadFileInfo(string $shoriId): array
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
 バックアップファイルパス
@@ -2380,7 +2397,6 @@ SQL;
     public function insertUploadLogForEmployee(string $createDateTime, string $uploadFilePath, string $targetFileName): string
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員
 (実行日時
@@ -2441,7 +2457,6 @@ SQL;
     public function insertUploadLogForEmployeePaidHoliday(string $createDateTime, string $uploadFilePath): string
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 INSERT INTO [L_アップロードログF_社員有休]
 (実行日時
@@ -2500,7 +2515,6 @@ SQL;
     public function updateUploadLogStatusFailed(string $shoriId)
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] SET
  [処理ステータス] = 999
@@ -2522,7 +2536,6 @@ SQL;
     public function updateUploadLogStatusFailedYukyu(string $shoriId)
     {
         //SQL構築
-        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 UPDATE [L_アップロードログF_社員有休] SET
  [処理ステータス] = 999
@@ -2551,11 +2564,9 @@ SQL;
         //SQL構築
         switch ($dataType) {
             case "2": //有休情報
-                /** @noinspection SqlResolve シノニムの警告回避のため */
                 $sql = 'SELECT [処理ステータス] FROM [L_アップロードログF_社員有休] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
                 break;
             default:
-                /** @noinspection SqlResolve シノニムの警告回避のため */
                 $sql = 'SELECT [処理ステータス] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
                 break;
         }
@@ -2586,7 +2597,6 @@ SQL;
             //SQL構築
             switch ($dataType) {
                 case "2": //有休情報
-                    /** @noinspection SqlResolve シノニムの警告回避のため */
                     $sql = <<<SQL
 UPDATE [L_アップロードログF_社員有休] SET
  [処理ステータス] = 999
@@ -2595,7 +2605,6 @@ UPDATE [L_アップロードログF_社員有休] SET
 SQL;
                     break;
                 default:
-                    /** @noinspection SqlResolve シノニムの警告回避のため */
                     $sql = <<<SQL
 UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] SET
  [処理ステータス] = 999

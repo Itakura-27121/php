@@ -10,9 +10,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $settingList
+ * @var array         $requestData
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerInsert">
@@ -37,33 +37,42 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">企業名/FCｵｰﾅｰ名</td>
+                    <td class="criteria-cell-label">
+                        <?php if ($requestData['hasuSettingTani'] === '1'): /* 端数設定単位:企業　*/ ?>
+                            企業名
+                        <?php else: /* 端数設定単位:FC */ ?>
+                            FCｵｰﾅｰ名
+                        <?php endif; ?>
+                    </td>
                     <td>
-                        きぎょうめいやFCおーなーめい
+                        <?= h($requestData['name']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">端数桁数</td>
                     <td>
-                        <?= $this->AspitFood->radio('hasuDigit', ['1' => '1円', '2' => '小数第１位', '3' => '小数第２位'], ['val' => '1' ]); ?>
+                        <?= $this->AspitFood->radio('hasuDigit', ['1' => '1円', '2' => '小数第１位', '3' => '小数第２位'], ['val' => ($settingList['端数桁数'] ?: '1')]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">端数処理区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => '1' ]); ?>
+                        <?= $this->AspitFood->radio('hasuShoriKubun', ['1' => '切捨て', '2' => '四捨五入', '3' => '切上げ'], ['val' => ($settingList['端数処理区分'] ?: '1')]); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-<!--TODO　登録有りの場合--><?php //if ($settingList['hasOldSetting']): ?>
-                    <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert">
-                        削除
+                <?php if ($settingList['端数桁数'] || $settingList['端数処理区分']): ?>
+                    <div class="text-button command-important command-button" id="actionDelete_loadLayerInsert"
+                         data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
+                    >削除
                     </div>
-<!--                --><?php //endif; ?>
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert">
-                    更新
+                <?php endif; ?>
+                <div class="text-button command-important command-button"
+                     id="actionInsert_loadLayerInsert"
+                     data-fc-owner-code="<?= h($requestData['fcOwnerCode']) ?>"
+                >更新
                 </div>
             </div>
         </div>

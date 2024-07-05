@@ -35,6 +35,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  * @version  Rev 24.3.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @version  Rev 24.7.1   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -1489,7 +1490,7 @@ WHERE
   AND B_勤怠実績F.年月日   BETWEEN :nengappiFrom AND :nengappiTo
 SQL;
         if (!$data['再計算対象区分_人件費']) {
-            $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6)) ';
+            $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6, 9)) '; //5,6:有休、9:欠勤
         } else {
             $sql .= ' AND B_勤怠実績F.実労働時間 > 0 ';
         }
@@ -3810,25 +3811,43 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  ISNULL(lTRIM(STR(所定時間_当月度.月所定時間, 6, 2)), '') 所定時間_当月度
-  , ISNULL(lTRIM(STR(所定時間_当月度.月所定日数)), '') 所定日数_当月度
+  ISNULL(lTRIM(STR(所定時間_前々月度.月所定時間, 6, 2)), '') 所定時間_前々月度
+  , ISNULL(lTRIM(STR(所定時間_前々月度.月所定日数)), '') 所定日数_前々月度
   , ISNULL(lTRIM(STR(所定時間_前月度.月所定時間, 6, 2)), '') 所定時間_前月度
   , ISNULL(lTRIM(STR(所定時間_前月度.月所定日数)), '') 所定日数_前月度
-  , ISNULL(lTRIM(STR(所定時間_前々月度.月所定時間, 6, 2)), '') 所定時間_前々月度
-  , ISNULL(lTRIM(STR(所定時間_前々月度.月所定日数)), '') 所定日数_前々月度
+  , ISNULL(lTRIM(STR(所定時間_当月度.月所定時間, 6, 2)), '') 所定時間_当月度
+  , ISNULL(lTRIM(STR(所定時間_当月度.月所定日数)), '') 所定日数_当月度
+  , ISNULL(lTRIM(STR(所定時間_翌月度.月所定時間, 6, 2)), '') 所定時間_翌月度
+  , ISNULL(lTRIM(STR(所定時間_翌月度.月所定日数)), '') 所定日数_翌月度
+  , ISNULL(lTRIM(STR(所定時間_翌々月度.月所定時間, 6, 2)), '') 所定時間_翌々月度
+  , ISNULL(lTRIM(STR(所定時間_翌々月度.月所定日数)), '') 所定日数_翌々月度
+  , ISNULL(lTRIM(STR(所定時間_3か月後の月度.月所定時間, 6, 2)), '') 所定時間_3か月後の月度
+  , ISNULL(lTRIM(STR(所定時間_3か月後の月度.月所定日数)), '') 所定日数_3か月後の月度
 FROM M_社員 WITH(NOLOCK)
-  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_当月度 WITH(NOLOCK)
-    ON 所定時間_当月度.企業CD = M_社員.企業CD
-    AND 所定時間_当月度.社員CD = M_社員.社員CD
-    AND 所定時間_当月度.年月 = :getsudo_1
-  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_前月度 WITH(NOLOCK)
-    ON 所定時間_前月度.企業CD = M_社員.企業CD
-    AND 所定時間_前月度.社員CD = M_社員.社員CD
-    AND 所定時間_前月度.年月 = :getsudo_2
   LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_前々月度 WITH(NOLOCK)
     ON 所定時間_前々月度.企業CD = M_社員.企業CD
     AND 所定時間_前々月度.社員CD = M_社員.社員CD
-    AND 所定時間_前々月度.年月 = :getsudo_3
+    AND 所定時間_前々月度.年月 = :getsudo_0
+  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_前月度 WITH(NOLOCK)
+    ON 所定時間_前月度.企業CD = M_社員.企業CD
+    AND 所定時間_前月度.社員CD = M_社員.社員CD
+    AND 所定時間_前月度.年月 = :getsudo_1
+  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_当月度 WITH(NOLOCK)
+    ON 所定時間_当月度.企業CD = M_社員.企業CD
+    AND 所定時間_当月度.社員CD = M_社員.社員CD
+    AND 所定時間_当月度.年月 = :getsudo_2
+  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_翌月度 WITH(NOLOCK)
+    ON 所定時間_翌月度.企業CD = M_社員.企業CD
+    AND 所定時間_翌月度.社員CD = M_社員.社員CD
+    AND 所定時間_翌月度.年月 = :getsudo_3
+  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_翌々月度 WITH(NOLOCK)
+    ON 所定時間_翌々月度.企業CD = M_社員.企業CD
+    AND 所定時間_翌々月度.社員CD = M_社員.社員CD
+    AND 所定時間_翌々月度.年月 = :getsudo_4
+  LEFT JOIN M_従業員別月別所定時間所定日数設定 所定時間_3か月後の月度 WITH(NOLOCK)
+    ON 所定時間_3か月後の月度.企業CD = M_社員.企業CD
+    AND 所定時間_3か月後の月度.社員CD = M_社員.社員CD
+    AND 所定時間_3か月後の月度.年月 = :getsudo_5
 WHERE
   M_社員.企業CD = :kigyoCode
   AND M_社員.社員CD = :shainCode
@@ -3838,11 +3857,10 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
-        $stmt->bindStrValue('getsudo_1', $getsudo);
-        $getsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-        $stmt->bindStrValue('getsudo_2', $getsudo);
-        $getsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-        $stmt->bindStrValue('getsudo_3', $getsudo);
+        for ($idx = 0; $idx <= 5; $idx++) {
+            $addMonths = $idx - 2;
+            $stmt->bindStrValue("getsudo_$idx", date_create_immutable($getsudo . '/01')->modify("$addMonths month")->format('Y/m'));
+        }
         return $stmt->selectFirstRow();
     }
 }
