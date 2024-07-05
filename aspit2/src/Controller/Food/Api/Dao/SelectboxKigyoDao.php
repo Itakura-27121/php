@@ -266,6 +266,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'useSafety'                  => 0,
             'isChoai'                    => 0,
             'excludeUnavailable'         => 0,
+            'fcOwner'                    => 0,
         ];
         $option = [
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
@@ -320,6 +321,7 @@ SELECT
  AND '__hasAuthorityInsertShokuzai__'
  AND '__excludeSoftMerit__'
  AND '__useSafety__'
+ AND '__fcOwner__'
  ORDER BY
  抽出企業.[ソート用企業]
 SQL;
@@ -407,6 +409,21 @@ PARTS;
         }
         $sql = str_replace($search, $replace, $sql);
 
+        $search = " AND '__fcOwner__'";
+        if ($criteria['fcOwner'] === '1') {
+            $replace = <<<PARTS
+ AND EXISTS
+ (SELECT * FROM [M_店舗] WITH (NOLOCK)
+  WHERE [M_店舗].[企業CD] = :kigyoCode_2
+    AND [M_店舗].[FCｵｰﾅｰ企業CD] > 0
+    AND [M_企業].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ )
+PARTS;
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         switch ($aspitSession->workUserType()) {
@@ -439,6 +456,9 @@ PARTS;
         if ($criteria['hasAuthorityInsertShokuzai']) {
             $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workComCode());
             $stmt->bindIntValue('shiiresakiCode_2', $aspitSession->workComCode());
+        }
+        if ($criteria['fcOwner'] === '1') {
+            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
         }
         return $stmt;
     }
