@@ -441,10 +441,9 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
-    //TODO　クッキー値の適用
+    //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     $(searchForm.priceSettingTani).val([aspit.loadCookie("priceSettingTani", 1)]);
-    //TODO チェックボックスできてない
     $(searchForm.kensakuDisplay_daibunrui).val([aspit.loadCookie("kensakuDisplay_daibunrui", 0)]);
     $(searchForm.kensakuDisplay_shokuzai).val([aspit.loadCookie("kensakuDisplay_shokuzai", 1)]);
 
@@ -581,27 +580,15 @@ function asOnClick_loadMeisai() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    //if (!afValidate_loadMeisai()) {
-        //TODO:入力チェック
-    //    return;
-    //}
+    if (!afValidate_loadMeisai()) {
+        return;
+    }
 
-    /**
-     * TODO：isModified_insertLayerに
-     if (isModified_meisaiForm) {
-     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-     return;
-     }
-     }
-     isModified_meisaiForm = false;
-     */
-
-    //TODO クッキー値保存
+    //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
     aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).filter(":checked").val());
-    //TODO チェックボックスできてない
-    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).filter(":checked").val());
-    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).filter(":checked").val());
+    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).prop("checked") ? 1 : 0);
+    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).prop("checked") ? 1 : 0);
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -613,85 +600,35 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //TODO:途中　入力チェック途中
-    //FCｵｰﾅｰ名セレクト：必須チェック
-    if (!aspit.validateSelected($("#fcOwner"), "FCｵｰﾅｰ名", [])) {
-        return false;
+    if ($(searchForm.priceSettingTani).filter(":checked").val() < "3") {
+        //FCｵｰﾅｰ名セレクト：必須チェック
+        if (!aspit.validateSelected($("#fcOwner"), "FCｵｰﾅｰ名", [])) {
+            return false;
+        }
+    } else {
+        //店舗名セレクト：必須チェック
+        if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+            return false;
+        }
     }
-    //店舗名セレクト：必須チェック
-    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
-        return false;
-    }
+
     //食材コード：コードチェック(最大13桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+    const $shokuzaiCodeFrom = $(searchForm.shokuzaiCodeFrom);
+    const $shokuzaiCodeTo = $(searchForm.shokuzaiCodeTo);
+    if (!aspit.validateStringCode($shokuzaiCodeFrom, "食材コード(開始)", 13)) {
+        return false;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+    if (!aspit.validateStringCode($shokuzaiCodeTo, "食材コード(終了)", 13)) {
+        return false;
+    }
+    if (!aspit.validateCompareString($shokuzaiCodeFrom, $shokuzaiCodeTo, "食材コード")) {
+        return false;
+    }
+
+    const $shokuzaiName = $("#shokuzaiName");
+    if ($shokuzaiName.length) {
+        //食材名称：最大長チェック(最大25桁)
+        if (!aspit.validateMaxLength($shokuzaiName, "食材名称", 50)) {
             return false;
         }
     }
@@ -1463,7 +1400,7 @@ function asOnClick_insertRecord(obj) {
         return;
     }
     const xMergeData = [
-        {"name": "updateMode", "value": $obj.data("updateMode")}, //TODO: 取得方法要検討
+        {"name": "updateMode", "value": $obj.data("updateMode")},
         {"name": "hasOldSetting", "value": $obj.data("hasOldSetting")},
         {"name": "hasNewSetting", "value": $obj.data("hasNewSetting")},
         {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
