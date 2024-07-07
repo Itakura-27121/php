@@ -70,8 +70,16 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <?php /*TODO 検索条件 ▼▼▼*/ ?>
+            <div class="flexbox-flex-end">
+                <div>
+                    <div id="actionToggleCriteriaCopy" class="toggle-criteria-button text-button">
+                        <span id="actionToggleCriteriaTextCopy">検索条件を閉じる</span>
+                        <span id="actionToggleCriteriaSymbolCopy" class="toggle-symbol">▲</span>
+                    </div>
+                </div>
+            </div>
             <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria" class="reset-criteria-button text-button">
+                <div id="actionResetCriteriaCopy" class="reset-criteria-button text-button">
                     <?= $this->AspitFood->resetIcon(); ?>入力リセット
                 </div>
             </div>
@@ -80,8 +88,10 @@ use App\View\AspitFoodView;
                 <tr>
                     <td colspan="3" class="criteria-cell-label">検索条件</td>
                 </tr>
+                </tbody>
+                <tbody id="criteriaAreaCopy">
                 <tr>
-                    <td class="criteria-cell-label">表示件数</td>
+                    <td class=" criteria-cell-label">表示件数</td>
                     <?php /*TODO pageLimitはクッキー保存 後で確認*/ ?>
                     <td class="cell-criteria-field">
                         <?= $this->AspitFood->numberselect('pageLimitCopy', PageLimit::getValueList(), ['val' => 10]); ?>
@@ -119,7 +129,8 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
 
-            <div id="requestAdditionFlexContainer" class="flexbox-space-between">
+<!--            TODO 個別CSSでpaddingを設定する-->
+            <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
                 <div id="requestAdditionFlexLeft"></div>
                 <div id="actionSearchCopy" class="request-action-button text-button">
                     検索
