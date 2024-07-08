@@ -905,7 +905,7 @@ function asOnClick_loadLayerInsertCopy() {
     }
 
     //レイヤ表示
-    as_loadLayerInsertCopy(aspit.getFormData(null, null, null));
+    as_loadLayerInsertCopy(aspit.getFormData(searchForm, null, null));
 }
 
 /**
