@@ -305,6 +305,11 @@ class SelectboxKigyoDao extends BaseSelectboxDao
         //・0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む
         $criteria['hasAuthorityInsertShokuzai'] = ($criteria['hasAuthorityInsertShokuzai'] === "1" && $aspitSession->workUserType() === UserType::SHIIRE);
 
+        if ($criteria['fcOwner'] === '1') {
+            //FCオーナー企業の抽出時は「抽出企業」の部分が邪魔なので別のSQLをベースにする
+            return $this->createStatement_fcOwner($criteria);
+        }
+
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -409,21 +414,6 @@ PARTS;
         }
         $sql = str_replace($search, $replace, $sql);
 
-        $search = " AND '__fcOwner__'";
-        if ($criteria['fcOwner'] === '1') {
-            $replace = <<<PARTS
- AND EXISTS
- (SELECT * FROM [M_店舗] WITH (NOLOCK)
-  WHERE [M_店舗].[企業CD] = :kigyoCode_2
-    AND [M_店舗].[FCｵｰﾅｰ企業CD] > 0
-    AND [M_企業].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
- )
-PARTS;
-        } else {
-            $replace = '';
-        }
-        $sql = str_replace($search, $replace, $sql);
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         switch ($aspitSession->workUserType()) {
@@ -457,9 +447,113 @@ PARTS;
             $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workComCode());
             $stmt->bindIntValue('shiiresakiCode_2', $aspitSession->workComCode());
         }
-        if ($criteria['fcOwner'] === '1') {
-            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+        return $stmt;
+    }
+
+    /**
+     * プリペアドステートメントの作成処理（FCオーナー企業の抽出時）。
+     *
+     * FCオーナー企業の抽出時は、企業本部のみサポート。また、関係あるオプション以外は無効。
+     *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'tenpoKubun'       =>'抽出店舗区分',
+     *                        'baseDate'         =>'閉店基点日(yyyy/MM/dd)',
+     *                        'codeFrom'         =>'企業CD(From)',
+     *                        'codeTo'           =>'企業CD(To)',
+     *                        'name'             =>'企業名称',
+     *                        ]
+     * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function createStatement_fcOwner(array $criteria): AspitStatement
+    {
+        //利用可否確認
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() !== UserType::HONBU) {
+            throw new AspitUnexpectedException();
         }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_企業].[企業CD]
+,[M_企業].[企業略称]
+,[M_企業].[企業名称]
+ FROM [M_企業] WITH(NOLOCK)
+ WHERE [M_企業].[企業CD] BETWEEN :codeFrom AND :codeTo
+ AND ([M_企業].[企業名称] LIKE :nameLike_01 OR [M_企業].[企業略称] LIKE :nameLike_02)
+ AND EXISTS
+ (SELECT * FROM [M_店舗] WITH (NOLOCK)
+  WHERE [M_店舗].[企業CD] = :kigyoCode_2
+    AND [M_店舗].[FCｵｰﾅｰ企業CD] > 0
+    AND [M_企業].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND '__tenpoKubun__'
+    AND '__baseDate__'
+ )
+SQL;
+        if ($criteria['name'] === '') {
+            $sql = str_replace(' AND ([M_企業].[企業名称] LIKE :nameLike_01 OR [M_企業].[企業略称] LIKE :nameLike_02)', '', $sql);
+        }
+
+        $search = " AND '__tenpoKubun__'";
+        switch ($criteria['tenpoKubun']) {
+            case TenpoKubun::TENPO:
+                $replace = " AND [M_店舗].[店舗区分] = 0";
+                break;
+            case TenpoKubun::TENPO_HONBU:
+                $replace = " AND [M_店舗].[店舗区分] IN (0, 1)";
+                break;
+            case TenpoKubun::TENPO_HAISOU:
+                $replace = " AND [M_店舗].[店舗区分] IN (0, 2)";
+                break;
+            case TenpoKubun::HONBU_HAISOU:
+                $replace = " AND [M_店舗].[店舗区分] IN (1, 2)";
+                break;
+            case TenpoKubun::HAISOU:
+                $replace = " AND [M_店舗].[店舗区分] = 2";
+                break;
+            default:
+                $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = " AND '__baseDate__'";
+        if ($criteria['baseDate'] !== '') {
+            $replace = <<<PARTS
+ AND NOT EXISTS
+ (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+  LEFT JOIN [M_企業修正] WITH(NOLOCK)
+   ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+  WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+   AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+   AND CASE WHEN [M_店舗詳細].[aspitデータ終了日付] < '9999/99/99'
+       THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[aspitデータ終了日付]), 111)
+       ELSE '9999/99/99'
+       END < CONVERT(VARCHAR, :baseDate, 111)
+ )
+PARTS;
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        // プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+        if ($criteria['name'] !== '') {
+            $nameLike = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('nameLike_01', $nameLike);
+            $stmt->bindStrValue('nameLike_02', $nameLike);
+        }
+        $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+
+        if ($criteria['baseDate'] !== '') {
+            $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+        }
+
         return $stmt;
     }
 }
