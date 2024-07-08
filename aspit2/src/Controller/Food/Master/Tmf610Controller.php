@@ -912,22 +912,22 @@ class Tmf610Controller extends BaseAspitMasterController
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
                     break;
                 case 'upload': //DL/UL履歴のULファイル名
-                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_EMPLOYEE);
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
                     $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
                     $filePath = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadError': //DL/UL履歴のエラー情報
-                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_EMPLOYEE);
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
                     $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
-                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_SFTP);
+                    $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
                     $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadErrorSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
-                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_SFTP);
+                    $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
                     $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;

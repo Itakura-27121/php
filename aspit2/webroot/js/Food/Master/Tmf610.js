@@ -1228,7 +1228,7 @@ function initializeDlUlHistoryLayer(resultCode, open, isProcessing, isUploadComp
 
             // 処理中データが存在するとき再表示
             if (xExistsProcessing) {
-                const openTimestamp = $("#openTimestamp_loadHistoryLayer").val();
+                const openTimestamp = $("#openTimestamp_loadLayerDlUlHistory").val();
                 setTimeout((vTimeStamp => () => {
                     // 出力履歴レイヤを表示し続けているとき
                     if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadLayerDlUlHistory").val()) {

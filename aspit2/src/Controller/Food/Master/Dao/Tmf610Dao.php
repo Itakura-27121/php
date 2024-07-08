@@ -2198,30 +2198,15 @@ SQL;
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] の取得処理（ダウンロードファイルパスの取得）。
      *
-     * @param string $shoriId  処理ID
-     * @param int    $tableKbn テーブル区分値
+     * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadFileInfo(string $shoriId, int $tableKbn): array
+    public function selectUploadFileInfo(string $shoriId): array
     {
         $aspitSession = $this->getAspitSession();
-        switch ($tableKbn) {
-            case Tmf610Controller::UPLOAD_HISTORY_SFTP:
-                //SQL構築
-                $sql = <<<SQL
-SELECT
- ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
-,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
-,ログ.[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
- FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = :shoriId
- AND ログ.[企業CD] = :kigyoCode
-SQL;
-                break;
-            default:
-                //SQL構築
-                $sql = <<<SQL
+        //SQL構築
+        $sql = <<<SQL
 SELECT
  ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
 ,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
@@ -2230,8 +2215,40 @@ SELECT
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[企業CD] = :kigyoCode
 SQL;
-                break;
+
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        try {
+            //１次元配列取得用
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
         }
+    }
+
+    /**
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP] の取得処理（ダウンロードファイルパスの取得）。
+     *
+     * @param string $shoriId 処理ID
+     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUploadFileInfoSftp(string $shoriId): array
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
+,ログ.[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
+ FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[企業CD] = :kigyoCode
+SQL;
 
 
         //プリペアドステートメント
@@ -2320,7 +2337,6 @@ SELECT
  ORDER BY [実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $sql = str_replace('100', strval(Tmf610Controller::UPLOAD_HISTORY_LIMIT), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
             $sql = str_replace('AND ログ.[利用者区分] = :workUserType_1', '', $sql);
