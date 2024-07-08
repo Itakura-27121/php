@@ -326,7 +326,6 @@ SELECT
  AND '__hasAuthorityInsertShokuzai__'
  AND '__excludeSoftMerit__'
  AND '__useSafety__'
- AND '__fcOwner__'
  ORDER BY
  抽出企業.[ソート用企業]
 SQL;
