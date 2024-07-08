@@ -35,6 +35,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 「excludeSelf」「includeOwner」を追加 by 吉村
  * @version  Rev 23.10.18 V2A9-98 食の安心情報サービス リニューアル(s-1162) 検索条件に「useSafety」を追加 by 村山
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」「excludeUnavailable」を追加 by 廣瀬
+ * @version  Rev 24.7.8  V2A9-984 店舗価格マスタの機能追加（s-1291） 「createStatement_fcOwner」を追加。 by 中間
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -224,6 +225,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）,
      *                        'excludeSelf'      => 0 or 1（自分自身を除外するかどうか。0:除外しない、1:除外する）,
      *                        'includeOwner'     => 0 or 1（FCザー時のみ有効・[FCｵｰﾅｰ企業CD]を含めるかどうか。0:含めない、1:含める）,
+     *                        'fcOwner'          => '0 or 1（M_店舗.FCｵｰﾅｰ企業CD に一致する企業の取得・※本部でのみ有効・このオプションの指定時、他のオプションが無効）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
