@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global layerForm_loadLayerInsertCopy: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_LOAD_LAYER_INSERT_COPY: false */
@@ -45,6 +46,9 @@
  * @property {Object} kensakuDisplay_daibunrui
  * @property {Object} kensakuDisplay_shokuzai
  * @property {Object} handingEnd
+ * @typedef {Object} layerForm_loadLayerInsertCopy
+ * @property {Object} pageLimitCopy
+ * @property {Object} copySettingTani
  */
 
 //DateObj
@@ -895,58 +899,55 @@ function asOnClick_loadLayerInsertCopy() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO 入力チェック(loadMeisai + FCｵｰﾅｰ名と店舗の複数選択NG)
-    //afValidate_loadLayerInsertCopy();
+    //入力検索条件を検証する
+    if (!afValidate_loadLayerInsertCopy()) {
+        return;
+    }
 
     //レイヤ表示
-    as_loadLayerInsertCopy(aspit.getFormData(null, null, null));
+    as_loadLayerInsertCopy(aspit.getFormData(searchForm, null, null));
 }
 
 /**
- * レイヤフォーム入力データを検証する。
+ * 複写登録レイヤ表示条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadLayerInsertCopy() {
-    //TODO 入力チェック(loadMeisai + FCｵｰﾅｰ名と店舗の複数選択NG)
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerInsertCopy");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerInsertCopy");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerInsertCopy");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerInsertCopy");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerInsertCopy");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
+    if ($(searchForm.priceSettingTani).filter(":checked").val() < "3") {
+        const $fcOwner = $("#fcOwner");
+        const fcOwnerSelect = $fcOwner.find("option:selected");
+        //FCｵｰﾅｰ名セレクト：必須チェック
+        if (!aspit.validateSelected($fcOwner, "FCｵｰﾅｰ", [])) {
+            return false;
+        }
+        //FCｵｰﾅｰ名セレクト：選択無しチェック
+        if (fcOwnerSelect.first().val() === "0") {
+            alert("FCｵｰﾅｰが「選択なし」の場合、複写登録はできません。");
+            return;
+        }
+        //FCｵｰﾅｰ名セレクト：複数選択チェック
+        if (fcOwnerSelect.length > 1) {
+            alert("FCｵｰﾅｰが複数選択されている場合、複写登録はできません。");
+            return;
+        }
+    } else {
+        const $tenpo = $("#tenpo");
+        const tenpoSelect = $tenpo.find("option:selected");
+        //店舗名セレクト：必須チェック
+        if (!aspit.validateSelected($tenpo, "店舗", [])) {
+            return false;
+        }
+        //店舗名セレクト：選択無しチェック
+        if (tenpoSelect.first().val() === "0") {
+            alert("店舗が「選択なし」の場合、複写登録はできません。");
+            return;
+        }
+        //店舗名セレクト：複数選択チェック
+        if (tenpoSelect.length > 1) {
+            alert("店舗が複数選択されている場合、複写登録はできません。");
+            return;
+        }
     }
 
     //チェックOK
@@ -976,6 +977,9 @@ function as_loadLayerInsertCopy(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //クッキー値の適用
+                 $(layerForm_loadLayerInsertCopy.pageLimitCopy).val(aspit.loadCookie("pageLimitCopy", 10));
+                 $(layerForm_loadLayerInsertCopy.copySettingTani).val([aspit.loadCookie("copySettingTani", 1)]);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -1004,7 +1008,6 @@ function asOnClick_loadInsertCopyMeisai() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    //TODO 入力チェック
     if (!afValidate_loadInsertCopyMeisai()) {
         return;
     }
@@ -1016,11 +1019,11 @@ function asOnClick_loadInsertCopyMeisai() {
     isModified_meisaiForm = false;
 
     //TODO クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).filter(":checked").val());
+    aspit.saveCookie("pageLimitCopy", $(layerForm_loadLayerInsertCopy.pageLimitCopy).val());
+    aspit.saveCookie("copySettingTani", $(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val());
 
     //検索実行
-    as_loadInsertCopyMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadInsertCopyMeisai(aspit.getFormData(layerForm_loadLayerInsertCopy, null, null));
 }
 
 /**
@@ -1029,80 +1032,18 @@ function asOnClick_loadInsertCopyMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadInsertCopyMeisai() {
-    //TODO 入力チェック
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
+    //TODO 入力チェック（複写レイヤの検索実行時）
+    // if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+    //     //FCｵｰﾅｰ名セレクト：必須チェック
+    //     if (!aspit.validateSelected($("#fcOwnerCopy"), "FCｵｰﾅｰ名", [])) {
+    //         return false;
+    //     }
+    // } else {
+    //     //店舗名セレクト：必須チェック
+    //     if (!aspit.validateSelected($("#tenpoCopy"), "店舗名", [])) {
+    //         return false;
+    //     }
+    // }
     //チェックOK
     return true;
 }
