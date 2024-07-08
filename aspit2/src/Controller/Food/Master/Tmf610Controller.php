@@ -30,6 +30,7 @@ use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf610Dao;
 use Cake\Core\Configure;
 use Cake\Event\Event;
+use Cake\Filesystem\File;
 use Cake\Http\Response;
 
 
@@ -75,6 +76,11 @@ class Tmf610Controller extends BaseAspitMasterController
 
     /** アップロード履歴表示　直近3日 */
     const UPLOAD_HISTORY_LIMIT = 3;
+    /** アップロード履歴表示　L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員 */
+    const UPLOAD_HISTORY_EMPLOYEE = 1;
+    /** アップロード履歴表示　L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP */
+    const UPLOAD_HISTORY_SFTP = 2;
+
 
     /** アップロードファイル名。 */
     const UPLOAD_FILE_NAME_JUGYOIN = 'jugyoin.csv';
@@ -906,17 +912,33 @@ class Tmf610Controller extends BaseAspitMasterController
                     list($fileName, $filePath) = $dao->selectDownloadFilePaths($downloadFileFormData['shoriId'], $this->getProgramId());
                     break;
                 case 'upload': //DL/UL履歴のULファイル名
-                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_EMPLOYEE);
                     $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
                     $filePath = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadError': //DL/UL履歴のエラー情報
-                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId']);
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_EMPLOYEE);
+                    $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
+                    $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
+                    break;
+                case 'uploadSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_SFTP);
+                    $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
+                    $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
+                    break;
+                case 'uploadErrorSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
+                    $fileInfo = $dao->selectUploadFileInfo($downloadFileFormData['shoriId'], self::UPLOAD_HISTORY_SFTP);
                     $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 default:
                     throw new AspitUnexpectedException();
+            }
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
