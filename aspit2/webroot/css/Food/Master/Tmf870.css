@@ -27,7 +27,7 @@
 
 /*コマンドボタン*/
 #commandGotoTmf871 {
-    width: 95px; /*幅調整*/
+    width: 95px; /*共通css上書き*/
 }
 
 #requestAdditionFlexContainer {
@@ -42,31 +42,32 @@
 
 /*endregion*/
 
-/*region loadMeisai用 */
-/* 凡例 */
-#tableRowSampleColor_loadMeisai {
-    padding: 9px 0;
+/*region 凡例用 */
+div.sample-container {
+    width: 400px;
+    margin: 10px 0 5px 0;
 }
 
-#tableRowSampleColor_loadMeisai > label {
-    margin-right: 5px;
-    color: black;
+div.sample-kigyo, div.sample-eigyosho, div.sample-tenpo {
+    display: table-cell;
+    width: 40px;
+    height: 20px;
     border: 1px #bbbbbb solid;
 }
 
-#tableRowSampleColor_loadMeisai > label:before {
-    content: "\003000\003000\003000";
+div.sample-text {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding: 0 25px 0 5px;
 }
 
-#tableRowSampleColor_loadMeisai > span:not(:last-child) {
-    margin-right: 30px;
-}
+/*endregion*/
 
-
+/*region loadMeisai用 */
 #paginationArea_loadMeisai {
     width: 1000px;
 }
-
 
 #detailTable_loadMeisai {
     width: 1280px;
@@ -166,17 +167,17 @@
 }
 
 #detailTable_loadMeisai tbody tr.juchu-kigyo td,
-.kigyo-base-color {
+div.sample-kigyo {
     background-color: #ffcc66;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-eigyosho td,
-.eigyosho-base-color {
+div.sample-eigyosho {
     background-color: #ff9999;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-tenpo td,
-.tenpo-base-color {
+div.sample-tenpo {
     background-color: #ffe2ca;
 }
 
