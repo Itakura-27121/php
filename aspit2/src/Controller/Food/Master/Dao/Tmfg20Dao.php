@@ -2562,6 +2562,152 @@ SQL;
 
         try {
             //１行の全項目取得
+            //TODO 1行ではない
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+
+    /**
+     * 複写先件数データ取得処理(tenpo用)
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchMeisaiCopy_tenpo(array $requestData): array
+    {
+
+        $sql = 'SELECT';
+        $sql .= ' TMP.店舗CD';
+        $sql .= ',TMP.店舗名称';
+        $sql .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $sql .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $sql .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $sql .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $sql .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $sql .= ' FROM';
+        $sql .= ' (SELECT';
+        $sql .= '   :kigyoCode00 AS 企業CD';
+        $sql .= '  ,MT_店舗選択表示.表示店舗CD AS 店舗CD';
+        $sql .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
+        $sql .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
+        $sql .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
+        //TODO 複数選択の可能性あり
+        $sql .= '  AND 表示順 IN (:tenpoCode)';
+        $sql .= ' ) AS TMP';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND NOT EXISTS (';
+            $sql .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $sql .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $sql .= '       AND M_店舗仕入先選択.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.店舗CD = TMP.店舗CD';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD <> 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.店舗CD = TMP.店舗CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= ' LEFT LOOP JOIN';
+        } else {
+            $sql .= ' LEFT JOIN';
+        }
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD <> ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.店舗CD = TMP.店舗CD';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD = 0';
+        $sql .= '    AND 大分類CD <> 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.店舗CD = TMP.店舗CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= ' LEFT LOOP JOIN';
+        } else {
+            $sql .= ' LEFT JOIN';
+        }
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD = 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD <> ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND EXISTS (';
+            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.店舗CD = TMP.店舗CD';
+        switch ($requestData['priceSettingExists_copy']) {
+            case '0';  // 未設定
+                $sql .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
+                $sql .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
+                $sql .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
+                $sql .= ' AND ISNULL(現行大分類登録件数,0) = 0';
+                $sql .= ' AND ISNULL(現行食材登録件数,0) = 0';
+                break;
+            case '1';  // 設定済
+                $sql .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
+                $sql .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
+                $sql .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
+                $sql .= ' OR ISNULL(現行大分類登録件数,0) > 0';
+                $sql .= ' OR ISNULL(現行食材登録件数,0) > 0';
+                break;
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
+        //TODO 複数選択の可能性あり
+        $stmt->bindIntValue('tenpoCode', $requestData['fcOwner'][0]);
+        if ($requestData['handingEnd'] <> '1') {
+            $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        }
+
+        try {
+            //１行の全項目取得
+            //TODO 1行ではない
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [];
