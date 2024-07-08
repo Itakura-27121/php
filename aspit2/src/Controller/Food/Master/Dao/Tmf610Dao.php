@@ -1677,8 +1677,9 @@ SQL;
             $criteriaList[] = ['name' => '企業名(R)', 'value' => $criteria];
         }
 
-        if ($requestData['isTenpo']) {
-            //・店舗名
+        //・店舗名
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() !== UserType::TENPO) {
             $criteria = $requestData['tenpoName'];
             $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
         }
@@ -1792,7 +1793,7 @@ SQL;
         $criteriaList[] = ['name' => '退職者', 'value' => $criteria];
 
         //・承認結果
-        if ($requestData['approvalResult']) {
+        if ($requestData['shoninFlg']) {
             switch ($requestData['approvalResult']) {
                 case self::APPROVAL_RESULT_UNAPPROVED:
                     $criteria = '未承認のみ';
@@ -2256,7 +2257,7 @@ SELECT
 ,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] AS ログ WITH(NOLOCK)
  WHERE ログ.[企業CD] = :kigyoCode_1
- AND ログ.[店舗CD] = :tenpoCode_1
+ AND ログ.[店舗CD] = :tenpoCode
  AND ログ.[利用者区分] = :logonUserType_1
  AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_1, GETDATE()), 111)
  UNION ALL
@@ -2276,7 +2277,6 @@ SELECT
 ,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP AS SFTP WITH(NOLOCK)
  WHERE SFTP.[企業CD] = :kigyoCode_2
- AND SFTP.[店舗CD] = :tenpoCode_2
  AND SFTP.[利用者区分] = :logonUserType_2
  AND SFTP.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_2, GETDATE()), 111)
  ORDER BY [実行日時] DESC
@@ -2292,8 +2292,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
         $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode_1', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('tenpoCode_2', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         $stmt->bindIntValue('keepDays_1', $keepDays);
         $stmt->bindIntValue('keepDays_2', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {

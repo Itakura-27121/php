@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $settingList
+ * @var array         $requestData
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
 ?>
@@ -42,36 +43,51 @@ use App\View\AspitFoodView;
                 <tr>
                     <td colspan="3" class="criteria-cell-label">■複写元</td>
                 </tr>
-                <tr>
-                    <td colspan="2" class="criteria-cell-label">店舗名</td>
-                    <td>てんぽめい</td>
-                </tr>
+                <?php if ($requestData['priceSettingTani'] < '3'): ?>
+                    <tr>
+                        <td colspan="2" class="criteria-cell-label">FCｵｰﾅｰ名</td>
+                        <td><?= h($settingList['FCｵｰﾅｰ企業名']) ?></td>
+                    </tr>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="2" class="criteria-cell-label">店舗名</td>
+                        <td><?= h($settingList['店舗名称']) ?></td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td colspan="2" class="criteria-cell-label">現行仕入先登録件数</td>
-                    <td>0（登録件数）</td>
+                    <td><?= h($settingList['現行仕入先登録件数']) ?></td>
                 </tr>
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
                     <td class="criteria-cell-label">　＋　大分類</td>
-                    <td>0（登録件数）</td>
+                    <td><?= h($settingList['現行仕入先大分類登録件数']) ?></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">　＋　食材</td>
-                    <td>0（登録件数）</td>
+                    <td><?= h($settingList['現行仕入先食材登録件数']) ?></td>
                 </tr>
                 <tr>
                     <td colspan="2" class="criteria-cell-label">現行大分類登録件数</td>
-                    <td>0（登録件数）</td>
+                    <td><?= h($settingList['現行大分類登録件数']) ?></td>
                 </tr>
                 <tr>
                     <td colspan="2" class="criteria-cell-label">現行食材登録件数</td>
-                    <td>0（登録件数）</td>
+                    <td><?= h($settingList['現行食材登録件数']) ?></td>
                 </tr>
                 </tbody>
             </table>
             <?php /*TODO 検索条件 ▼▼▼*/ ?>
+            <div class="flexbox-flex-end">
+                <div>
+                    <div id="actionToggleCriteriaCopy" class="toggle-criteria-button text-button">
+                        <span id="actionToggleCriteriaTextCopy">検索条件を閉じる</span>
+                        <span id="actionToggleCriteriaSymbolCopy" class="toggle-symbol">▲</span>
+                    </div>
+                </div>
+            </div>
             <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria" class="reset-criteria-button text-button">
+                <div id="actionResetCriteriaCopy" class="reset-criteria-button text-button">
                     <?= $this->AspitFood->resetIcon(); ?>入力リセット
                 </div>
             </div>
@@ -80,8 +96,10 @@ use App\View\AspitFoodView;
                 <tr>
                     <td colspan="3" class="criteria-cell-label">検索条件</td>
                 </tr>
+                </tbody>
+                <tbody id="criteriaAreaCopy">
                 <tr>
-                    <td class="criteria-cell-label">表示件数</td>
+                    <td class=" criteria-cell-label">表示件数</td>
                     <?php /*TODO pageLimitはクッキー保存 後で確認*/ ?>
                     <td class="cell-criteria-field">
                         <?= $this->AspitFood->numberselect('pageLimitCopy', PageLimit::getValueList(), ['val' => 10]); ?>
@@ -119,7 +137,8 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
 
-            <div id="requestAdditionFlexContainer" class="flexbox-space-between">
+            <!--            TODO 個別CSSでpaddingを設定する-->
+            <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
                 <div id="requestAdditionFlexLeft"></div>
                 <div id="actionSearchCopy" class="request-action-button text-button">
                     検索

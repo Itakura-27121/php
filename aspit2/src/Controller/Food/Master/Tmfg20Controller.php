@@ -331,15 +331,24 @@ class Tmfg20Controller extends BaseAspitMasterController
     {
         $this->logger->operation('複写登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsertCopy：複写登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
+        $requestData = $this->request->getData();
         //・変数初期化処理
-        //$dao = new Tmfg20Dao($this);
-        //$settingList = [];
+        $dao = new Tmfg20Dao($this);
+        $settingList = [];
+        $requestData += [
+            'handingEnd' => '0',
+            'baseDate'   => $this->getBaseDate(),
+        ];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            //$settingList = $dao->selectSettingList();
-
+            //画面表示に必要な情報の取得
+            if ($requestData['priceSettingTani'] < '3') {
+                //価格設定単位：FC or FC+仕入先
+                $settingList = $dao->selectSettingListCopy_fc($requestData);
+            } else {
+                //価格設定単位：店舗 or 店舗+仕入先
+                $settingList = $dao->selectSettingListCopy_tenpo($requestData);
+            }
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadLayerInsertCopy：複写登録レイヤHTML読み込み処理エラー', $e);
@@ -347,7 +356,7 @@ class Tmfg20Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode'));
+        $this->set(compact('resultCode', 'settingList', 'requestData'));
     }
 
     /**

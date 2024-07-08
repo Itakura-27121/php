@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label-search" id="idDaibunruiSearch">
-                <label for="daibunrui">大分類名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <label for="daibunrui">大分類<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('daibunrui'); ?>
             </td>
             <td>
