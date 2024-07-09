@@ -2294,109 +2294,42 @@ class Tmf611Controller extends BaseAspitMasterController
                 //所定時間(after)を取得
                 $criteria['kigyoCode'] = $shainData_after['argument_kigyoCode'];
                 $criteria['shainCode'] = $shainData_after['argument_shainCode'];
-                $getsudo3MonthsLater = date_create_immutable($getsudo . '/01')->modify('+3 month')->format('Y/m');
-                $getsudo2MonthsLater = date_create_immutable($getsudo . '/01')->modify('+2 month')->format('Y/m');
-                $nextGetsudo = date_create_immutable($getsudo . '/01')->modify('+1 month')->format('Y/m');
-                $preGetsudo = date_create_immutable($getsudo . '/01')->modify('-1 month')->format('Y/m');
-                $beforePreGetsudo = date_create_immutable($getsudo . '/01')->modify('-2 month')->format('Y/m');
+                //月度のリストを作成（0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後）
+                $getsudoList = [];
+                $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    $getsudoList[$idx] = $tmpDate->format('Y/m');
+                    $tmpDate = $tmpDate->modify('+1 month');
+                }
                 $fixedTime = $this->getFixedTimeList($shainData_after, $criteria);
                 //昨年度
                 foreach ($fixedTime['fixedTime_lastYear'] as $fixedTime_lastYear) {
-                    //3か月後の月度
-                    if ($getsudo3MonthsLater === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_getsudo3MonthsLater'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_getsudo3MonthsLater'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //翌々月度
-                    if ($getsudo2MonthsLater === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_getsudo2MonthsLater'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_getsudo2MonthsLater'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //翌月度
-                    if ($nextGetsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_nextGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_nextGetsudo'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //当月度
-                    if ($getsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_currentGetsudo'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //前月度
-                    if ($preGetsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_preGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_preGetsudo'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //前々月度
-                    if ($beforePreGetsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_beforePreGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_beforePreGetsudo'] = $fixedTime_lastYear['所定日数'];
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        if ($fixedTime_lastYear['年月'] === $getsudoList[$idx]) {
+                            $shainData_after["fixedTime_getsudo_$idx"] = $fixedTime_lastYear['所定時間'];
+                            $shainData_after["fixedDayCount_getsudo_$idx"] = $fixedTime_lastYear['所定日数'];
+                        }
                     }
                 }
                 //今年度
                 foreach ($fixedTime['fixedTime_thisYear'] as $fixedTime_thisYear) {
-                    //3か月後の月度
-                    if ($getsudo3MonthsLater === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_getsudo3MonthsLater'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_getsudo3MonthsLater'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //翌々月度
-                    if ($getsudo2MonthsLater === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_getsudo2MonthsLater'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_getsudo2MonthsLater'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //翌月度
-                    if ($nextGetsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_nextGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_nextGetsudo'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //当月度
-                    if ($getsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_currentGetsudo'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //前月度
-                    if ($preGetsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_preGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_preGetsudo'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //前々月度
-                    if ($beforePreGetsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_beforePreGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_beforePreGetsudo'] = $fixedTime_thisYear['所定日数'];
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        if ($fixedTime_thisYear['年月'] === $getsudoList[$idx]) {
+                            $shainData_after["fixedTime_getsudo_$idx"] = $fixedTime_thisYear['所定時間'];
+                            $shainData_after["fixedDayCount_getsudo_$idx"] = $fixedTime_thisYear['所定日数'];
+                        }
                     }
                 }
                 //来年度
                 foreach ($fixedTime['fixedTime_nextYear'] as $fixedTime_nextYear) {
-                    //3か月後の月度
-                    if ($getsudo3MonthsLater === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_getsudo3MonthsLater'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_getsudo3MonthsLater'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //翌々月度
-                    if ($getsudo2MonthsLater === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_getsudo2MonthsLater'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_getsudo2MonthsLater'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //翌月度
-                    if ($nextGetsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_nextGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_nextGetsudo'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //当月度
-                    if ($getsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_currentGetsudo'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //前月度
-                    if ($preGetsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_preGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_preGetsudo'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //前々月度
-                    if ($beforePreGetsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_beforePreGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_beforePreGetsudo'] = $fixedTime_nextYear['所定日数'];
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        if ($fixedTime_nextYear['年月'] === $getsudoList[$idx]) {
+                            $shainData_after["fixedTime_getsudo_$idx"] = $fixedTime_nextYear['所定時間'];
+                            $shainData_after["fixedDayCount_getsudo_$idx"] = $fixedTime_nextYear['所定日数'];
+                        }
                     }
                 }
             }
@@ -2783,53 +2716,16 @@ class Tmf611Controller extends BaseAspitMasterController
         if (true) {
             if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
                 //給与区分：月給
-                //所定時間_3か月後の月度
-                if ($shainData_before['所定時間_3か月後の月度'] !== $shainData_after['fixedTime_getsudo3MonthsLater']) {
-                    return false;
-                }
-                //所定日数_3か月後の月度
-                if ($shainData_before['所定日数_3か月後の月度'] !== $shainData_after['fixedDayCount_getsudo3MonthsLater']) {
-                    return false;
-                }
-                //所定時間_翌々月度
-                if ($shainData_before['所定時間_翌々月度'] !== $shainData_after['fixedTime_getsudo2MonthsLater']) {
-                    return false;
-                }
-                //所定日数_翌々月度
-                if ($shainData_before['所定日数_翌々月度'] !== $shainData_after['fixedDayCount_getsudo2MonthsLater']) {
-                    return false;
-                }
-                //所定時間_翌月度
-                if ($shainData_before['所定時間_翌月度'] !== $shainData_after['fixedTime_nextGetsudo']) {
-                    return false;
-                }
-                //所定日数_翌月度
-                if ($shainData_before['所定日数_翌月度'] !== $shainData_after['fixedDayCount_nextGetsudo']) {
-                    return false;
-                }
-                //所定時間_当月度
-                if ($shainData_before['所定時間_当月度'] !== $shainData_after['fixedTime_currentGetsudo']) {
-                    return false;
-                }
-                //所定日数_当月度
-                if ($shainData_before['所定日数_当月度'] !== $shainData_after['fixedDayCount_currentGetsudo']) {
-                    return false;
-                }
-                //所定時間_前月度
-                if ($shainData_before['所定時間_前月度'] !== $shainData_after['fixedTime_preGetsudo']) {
-                    return false;
-                }
-                //所定日数_前月度
-                if ($shainData_before['所定日数_前月度'] !== $shainData_after['fixedDayCount_preGetsudo']) {
-                    return false;
-                }
-                //所定時間_前々月度
-                if ($shainData_before['所定時間_前々月度'] !== $shainData_after['fixedTime_beforePreGetsudo']) {
-                    return false;
-                }
-                //所定日数_前々月度
-                if ($shainData_before['所定日数_前々月度'] !== $shainData_after['fixedDayCount_beforePreGetsudo']) {
-                    return false;
+                //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    //所定時間
+                    if ($shainData_before["所定時間_月度_$idx"] !== $shainData_after["fixedTime_getsudo_$idx"]) {
+                        return false;
+                    }
+                    //所定日数
+                    if ($shainData_before["所定日数_月度_$idx"] !== $shainData_after["fixedDayCount_getsudo_$idx"]) {
+                        return false;
+                    }
                 }
             }
         }
@@ -3144,38 +3040,16 @@ class Tmf611Controller extends BaseAspitMasterController
         if (true) {
             if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
                 //給与区分：月給
-                switch ($key) {
-                    //TODO(松本) ここに翌月度、翌々月度、3か月後の月度も入れそうだけどそもそも既存が？（$keyに本当にそれ入ってくる想定なのか？）
-                    case '当月度':
-                        //所定時間_当月度
-                        if ($shainData_before['所定時間_当月度'] !== $shainData_after['fixedTime_currentGetsudo']) {
-                            return false;
-                        }
-                        //所定日数_当月度
-                        if ($shainData_before['所定日数_当月度'] !== $shainData_after['fixedDayCount_currentGetsudo']) {
-                            return false;
-                        }
-                        break;
-                    case '前月度':
-                        //所定時間_前月度
-                        if ($shainData_before['所定時間_前月度'] !== $shainData_after['fixedTime_preGetsudo']) {
-                            return false;
-                        }
-                        //所定日数_前月度
-                        if ($shainData_before['所定日数_前月度'] !== $shainData_after['fixedDayCount_preGetsudo']) {
-                            return false;
-                        }
-                        break;
-                    case '前々月度':
-                        //所定時間_前々月度
-                        if ($shainData_before['所定時間_前々月度'] !== $shainData_after['fixedTime_beforePreGetsudo']) {
-                            return false;
-                        }
-                        //所定日数_前々月度
-                        if ($shainData_before['所定日数_前々月度'] !== $shainData_after['fixedDayCount_beforePreGetsudo']) {
-                            return false;
-                        }
-                        break;
+                //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    //所定時間
+                    if ($shainData_before["所定時間_月度_$idx"] !== $shainData_after["fixedTime_getsudo_$idx"]) {
+                        return false;
+                    }
+                    //所定日数
+                    if ($shainData_before["所定日数_月度_$idx"] !== $shainData_after["fixedDayCount_getsudo_$idx"]) {
+                        return false;
+                    }
                 }
             }
         }
