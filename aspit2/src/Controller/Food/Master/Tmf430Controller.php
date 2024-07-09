@@ -92,7 +92,6 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  *   承認時は仕入先側の申請した設定値が入力側となるため、項目によっては値の左右入替が必要
  *   一度でも1次承認された食材は [TMP_M_業者企業食材_1次承認] のデータが入力側となることにも注意
  *   （上記処理は基本的にはDaoにて食材データの取得時、SQLの置換によって実装しています）
- * 　業者企業食材の大分類と中分類データもupdateGyoshaKigyoShokuzai_2ndで更新する。
  *
  * @category Controller
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
@@ -1135,7 +1134,7 @@ class Tmf430Controller extends BaseAspitMasterController
                             $tmf430Dao->insertAddHonbuDeliveryPattern($shokuzaiData, $updateDateTime);
                         }
                         //業者企業食材（既存処理を踏襲して一回目の更新処理とは分ける）
-                        $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($shokuzaiData, $updateDateTime);
+                        $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($updateDateTime, $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
                     }, $tmf430Dao->getConnectionNo());
                     //更新成功
                     $resultCode = CODE_SUCCESSFUL;
@@ -1354,7 +1353,7 @@ class Tmf430Controller extends BaseAspitMasterController
                             $tmf430Dao->executePMUpdateRecipeShokuzaiSetting($updateDateTime, $shokuzaiData);
                         }
                         //業者企業食材（既存処理を踏襲して一回目の更新処理とは分ける）
-                        $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($shokuzaiData, $updateDateTime);
+                        $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($updateDateTime, $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
 
                         //追加配送パターンの削除登録
                         $tmf430Dao->deleteAddDeliveryPattern($shokuzaiId);
