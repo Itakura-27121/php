@@ -2739,6 +2739,205 @@ SQL;
         return $pagingData;
     }
 
+
+    /**
+     * 複写登録処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRecordCopy(array $requestData, string $updateDateTime): int
+    {
+        //事前削除
+        $this->deleteMasterTableCopy($requestData);
+        //INSERT実行
+        return $this->insertMasterTableCopy($requestData, $updateDateTime);
+    }
+
+    /**
+     * [M_店舗仕入単価設定]削除処理（複写時）
+     *
+     * @param array $requestData
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMasterTableCopy(array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE
+FROM
+    M_店舗仕入単価設定
+WHERE
+    企業CD = :kigyoCode
+    AND FCｵｰﾅｰ企業CD IN (:fcOwnerCode)
+    AND 店舗CD IN (:tenpoCode)
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //TODO 複写設定単位のif
+        $stmt->bindStrValue('fcOwnerCode', $requestData['copyTarget']);
+        $stmt->bindStrValue('tenpoCode', $requestData['copyTarget']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_店舗仕入単価設定]のレコード登録処理(複写時)。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMasterTableCopy(array $requestData, string $updateDateTime): int
+    {
+        $sql = 'INSERT INTO [M_店舗仕入単価設定]';
+        $sql .= ' ([企業CD]';
+        $sql .= ',[仕入先CD]';
+        $sql .= ',[FCｵｰﾅｰ企業CD]';
+        $sql .= ',[店舗CD]';
+        $sql .= ',[大分類CD]';
+        $sql .= ',[企業食材CD]';
+        $sql .= ',[開始日]';
+        $sql .= ',[終了日]';
+        $sql .= ',[UP率]';
+        $sql .= ',[UP額]';
+        $sql .= ',[業者UP率]';
+        $sql .= ',[業者UP額]';
+        $sql .= ',[承認ｽﾃｰﾀｽ]';
+        $sql .= ',[承認依頼ﾕｰｻﾞID]';
+        $sql .= ',[承認依頼日付]';
+        $sql .= ',[承認ﾕｰｻﾞID]';
+        $sql .= ',[承認日付]';
+        $sql .= ',[ﾕｰｻﾞID]';
+        $sql .= ',[更新日付])';
+        $sql .= ' ';
+        $sql .= 'SELECT';
+        $sql .= ' [企業CD]';
+        $sql .= ',[仕入先CD]';
+        $sql .= ',複写先FCｵｰﾅｰ企業CD';
+        $sql .= ',複写先店舗CD';
+        $sql .= ',[大分類CD]';
+        $sql .= ',[企業食材CD]';
+        $sql .= ',[開始日]';
+        $sql .= ',[終了日]';
+        $sql .= ',[UP率]';
+        $sql .= ',[UP額]';
+        $sql .= ',[業者UP率]';
+        $sql .= ',[業者UP額]';
+        $sql .= ',[承認ｽﾃｰﾀｽ]';
+        $sql .= ',[承認依頼ﾕｰｻﾞID]';
+        $sql .= ',[承認依頼日付]';
+        $sql .= ',[承認ﾕｰｻﾞID]';
+        $sql .= ',[承認日付]';
+        $sql .= ',:logonUserId';
+        $sql .= ',:updateDateTime';
+        $sql .= ' FROM [M_店舗仕入単価設定] WITH(NOLOCK)';
+        $sql .= '  CROSS JOIN';
+        if ($requestData['copySettingTani'] === '1') {
+            $sql .= ' (SELECT';
+            $sql .= '   企業CD AS 複写先FCｵｰﾅｰ企業CD';
+            $sql .= '  ,0 AS 複写先店舗CD';
+            $sql .= '  FROM M_企業 WITH(NOLOCK)';
+            $sql .= '  WHERE 企業CD IN (:fcOwner)';
+            $sql .= ' ) AS TMP';
+        } else {
+            $sql .= ' (SELECT';
+            $sql .= '   0 AS 複写先FCｵｰﾅｰ企業CD';
+            $sql .= '  ,店舗CD AS 複写先店舗CD';
+            $sql .= '  FROM M_店舗 WITH(NOLOCK)';
+            $sql .= '  WHERE 企業CD = :kigyoCode00';
+            $sql .= '  AND 店舗CD IN (:tenpo)';
+            $sql .= ' ) AS TMP';
+        }
+        $sql .= '  WHERE [企業CD] = :kigyoCode01';
+        if ($requestData['priceSettingTani'] === '1') {
+            $sql .= '  AND [FCｵｰﾅｰ企業CD] = :copyMotoFc';
+            $sql .= '  AND [店舗CD] = 0';
+        } else {
+            $sql .= '  AND [FCｵｰﾅｰ企業CD] = 0';
+            $sql .= '  AND [店舗CD] = :copyMotoTenpo';
+        }
+        if ($requestData['handingEnd'] <> 1) {
+            $sql .= '  AND NOT EXISTS (';
+            $sql .= "   SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '   LEFT JOIN M_店舗 WITH(NOLOCK)';
+                $sql .= '   ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
+                $sql .= '   AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
+            }
+            $sql .= '   WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '     AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '     AND M_店舗.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+            } else {
+                $sql .= '     AND M_店舗仕入先選択.店舗CD = TMP.複写先店舗CD';
+            }
+            $sql .= '     AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
+            $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+            $sql .= "     AND M_店舗仕入単価設定.企業食材CD = ''";
+        $sql .= '  )';
+        $sql .= '  AND NOT EXISTS (';
+        $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+        $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+        $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+        if ($requestData['copySettingTani'] === '1') {
+            $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+        } else {
+            $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+        }
+        $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
+        $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+        $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate01';
+        $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate02';
+        $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
+        $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+        $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
+        $sql .= '  )';
+        $sql .= '  AND NOT EXISTS (';
+        $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+        $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+        $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+        if ($requestData['copySettingTani'] === '1') {
+            $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+        } else {
+            $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+        }
+        $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
+        $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+        $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate03';
+        $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate04';
+        $sql .= '     AND M_店舗仕入単価設定.仕入先CD = 0';
+        $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+        $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
+        $sql .= '  )';
+    }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('fcOwner', $requestData['copyTarget']);
+        $stmt->bindStrValue('tenpo', $requestData['copyTarget']);
+        $stmt->bindIntValue('copyMotoFc', $requestData['copyMotoFc']);
+        $stmt->bindIntValue('copyMotoTenpo', $requestData['copyMotoTenpo']);
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
+        $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
+        $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
+        $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
+        $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        //登録処理
+        return $stmt->executeSql();
+    }
+
     //endregion
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド

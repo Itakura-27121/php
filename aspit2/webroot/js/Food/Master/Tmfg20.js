@@ -191,7 +191,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionInsert_loadLayerInsertCopy":
                 //複写登録：登録ボタン
-                asOnClick_insertRecordCopy();
+                asOnClick_insertRecordCopy(this);
                 break;
             case "img_reserveDate_now_calender":
                 //TODO カレンダー未完成
@@ -1494,11 +1494,39 @@ function as_deleteRecord(vData) {
 
 /**
  * insertRecordCopyボタン押下時処理。
+ *
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_insertRecordCopy() {
+function asOnClick_insertRecordCopy(obj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    //複写対象を取得
+    //TODO やりかけ、分からんくなった
+    // const $obj = $(obj);
+    // const copyTargetData = $obj.data("copyTarget");
+    // let copyTargetList = [];
+    // let copyTarget ;
+    //
+    // if (copyTargetData !== "") {
+    //     copyTargetList = copyTargetData.split(",");
+    // }
+    // $(".chkCopyTarget").each(function() {
+    //     const xValue = "" + $(this).val();
+    //     const xIdx = jQuery.inArray(xValue, copyTargetList);
+    //     if ($(this).attr("checked")) {
+    //         if (xIdx === -1) {
+    //             copyTargetList.push(xValue);
+    //         }
+    //     } else {
+    //         if (xIdx > -1) {
+    //             copyTargetList.splice(xIdx,1);
+    //         }
+    //     }
+    // });
+    // copyTargetList.sort(function(a, b) {return(a - b);});
+    // copyTarget = copyTargetList.join(",");
 
     //TODO: 入力内容を検証する
     if (!afValidate_insertRecordCopy()) {
@@ -1507,6 +1535,11 @@ function asOnClick_insertRecordCopy() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
+    //TODO やりかけパート2
+    // const xMergeData = [
+    //     {"name": "copyTarget", "value": copyTarget},
+    //     {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
+    // ];
     isModified_meisaiForm = false;
 
     //登録実行

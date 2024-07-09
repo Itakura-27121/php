@@ -110,7 +110,7 @@ use App\View\AspitFoodView;
                     <td><?= $this->AspitFood->radio('copySettingTani', [1 => 'FC', 2 => '店舗'], ['val' => 1]); ?></td>
                 </tr>
                 <tr id="fcOwnerSelectAreaCopy">
-                    <td class="criteria-cell-label-search" id="idFcOwnerCopy">
+                    <td class="criteria-cell-label" id="idFcOwnerCopy">
                         <label for="fcOwnerCopy">FCｵｰﾅｰ名</label>
                     </td>
                     <td>
@@ -119,7 +119,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr id="tenpoSelectAreaCopy">
-                    <td class="criteria-cell-label-search">店舗名</td>
+                    <td class="criteria-cell-label">店舗名</td>
                     <td>
                         <select name="tenpoCopy[]" id="tenpoCopy" class="width-full" multiple="multiple">
                         </select>

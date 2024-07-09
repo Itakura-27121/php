@@ -15,7 +15,7 @@ use App\View\AspitFoodView;
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
 ?>
-<?php if ($pagingData->total > 0): ?>
+<?php //TODO if ($pagingData->total > 0): ?>
 <div id="paginationArea_loadInsertCopyMeisai" class="flexbox-flex-start">
     <div class="flexbox-space-between width-full">
         <?= $this->AspitPaginator->create($pagingData, 'loadInsertCopyMeisai_'); ?>
@@ -33,6 +33,7 @@ use App\View\AspitFoodView;
         <tr>
             <td colspan="7" class="criteria-cell-label">■複写先
             </td>
+            <?php //TODO 全選択・全選択解除 ?>
         </tr>
         <tr>
             <?php if ($requestData['copySettingTani'] === '1'): ?>
@@ -63,14 +64,16 @@ use App\View\AspitFoodView;
                 <td><?= h($row['現行大分類登録件数']) ?></td>
                 <td><?= h($row['現行食材登録件数']) ?></td>
                 <td>
-                    <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copy', 'checked' => false]); ?>
+                    <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'checked' => false]); ?>
                 </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
     <div class="flexbox-flex-end">
-        <div class="text-button command-important command-button" id="actionInsert_loadLayerInsertCopy">
+        <div class="text-button command-important command-button" id="actionInsert_loadLayerInsertCopy"
+        data-copy-target = ""
+        >
             登録
         </div>
     </div>
@@ -107,6 +110,6 @@ use App\View\AspitFoodView;
 <!---->
 <?php //= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
 <?php //= $this->AspitFood->formEnd(); ?>
-<?php endif; ?>
+<?php //TODO endif; ?>
 <input type="hidden" id="resultCode_loadInsertCopyMeisai" value="<?= h($resultCode) ?>"/>
 
