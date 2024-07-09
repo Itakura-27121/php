@@ -3969,6 +3969,8 @@ PARTS;
             $stmt->bindIntValue('infoKanriKubun_1', $shokuzaiData['企業食材']['infoKanriKubun']);
         }
         $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
+        $stmt->bindIntValue('daibunruiCode_1', $shokuzaiData['企業食材']['daibunruiCode']);
+        $stmt->bindIntValue('chubunruiCode_1', $shokuzaiData['企業食材']['chubunruiCode']);
         $stmt->bindDecValue('honbuTanka_1', $shokuzaiData['業者企業食材']['honbuTanka']);
         $stmt->bindDecValue('tenpoTanka_1', $shokuzaiData['業者企業食材']['tenpoTanka']);
         $stmt->bindIntValue('tenpoTankaKubun_1', $shokuzaiData['業者企業食材']['tenpoTankaKubun']);
