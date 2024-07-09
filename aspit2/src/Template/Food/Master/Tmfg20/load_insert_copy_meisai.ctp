@@ -15,7 +15,7 @@ use App\View\AspitFoodView;
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
 ?>
-<?php //if ($pagingData->total > 0): ?>
+<?php if ($pagingData->total > 0): ?>
 <div id="paginationArea_loadInsertCopyMeisai" class="flexbox-flex-start">
     <div class="flexbox-space-between width-full">
         <?= $this->AspitPaginator->create($pagingData, 'loadInsertCopyMeisai_'); ?>
@@ -107,6 +107,6 @@ use App\View\AspitFoodView;
 <!---->
 <?php //= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
 <?php //= $this->AspitFood->formEnd(); ?>
-<?php //endif; ?>
+<?php endif; ?>
 <input type="hidden" id="resultCode_loadInsertCopyMeisai" value="<?= h($resultCode) ?>"/>
 

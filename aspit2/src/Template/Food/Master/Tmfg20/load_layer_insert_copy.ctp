@@ -149,9 +149,9 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadLayerInsertCopy" value="<?= h($resultCode) ?>"/>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
-<div id="messageContainer" class="display-none">
+<div id="messageContainer_actionSearchCopy" class="display-none">
     <div class="flexbox-center">
-        <span id="messageText" class="notice-message"></span>
+        <span id="messageText_actionSearchCopy" class="notice-message"></span>
     </div>
 </div>
 <div id="resultContainerCopy">

@@ -1062,7 +1062,7 @@ function asChangeCopySettingTani() {
  * @param {object} obj 押下ボタンのオブジェクト
  */
 function asOnClick_loadInsertCopyMeisai(obj) {
-    asHideMainMessage();
+    asHideMainMessageActionSearchCopy();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1187,7 +1187,7 @@ function as_loadInsertCopyMeisai(vData) {
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    asHideMainMessageActionSearchCopy();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainerCopy"
@@ -1216,13 +1216,13 @@ function as_loadInsertCopyMeisai_success(responseText, textStatus, jqXHR) {
             $("#commandUpdateRecords").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            asShowMainMessageActionSearchCopy(getAspitMessage(CODE_NO_RECORD));
             break;
         case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            asShowMainMessageActionSearchCopy(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
         default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessageActionSearchCopy(getAspitMessage(CODE_DB_ERROR));
             break;
     }
 }
@@ -1236,7 +1236,7 @@ function as_loadInsertCopyMeisai_success(responseText, textStatus, jqXHR) {
  */
 function as_loadInsertCopyMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    asShowMainMessageActionSearchCopy(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
@@ -1252,6 +1252,25 @@ function as_loadInsertCopyMeisai_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。(複写レイヤ検索実行時)
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessageActionSearchCopy(vMessage) {
+    $("#messageText_actionSearchCopy").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_actionSearchCopy").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。(複写レイヤ検索実行時)
+ */
+function asHideMainMessageActionSearchCopy() {
+    $("#messageText_actionSearchCopy").empty();
+    $("#messageContainer_actionSearchCopy").addClass("display-none");
+}
+
 
 //endregion
 
