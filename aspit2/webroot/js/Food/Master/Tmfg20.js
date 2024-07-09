@@ -385,6 +385,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 複写登録画面イベント割り当て
      */
+    //複写設定単位 セレクト変更イベント
+    $(document).on("change", "#layerForm_loadLayerInsertCopy input[name=copySettingTani]", asChangeCopySettingTani);
     //複写登録の明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadInsertCopyMeisai_page, #loadInsertCopyMeisai_limit", function () {
         asStartPagination_loadInsertCopyMeisai(this, this.name);
@@ -965,6 +967,7 @@ function as_loadLayerInsertCopy(vData) {
                 //クッキー値の適用
                 $(layerForm_loadLayerInsertCopy.pageLimitCopy).val(aspit.loadCookie("pageLimitCopy", 10));
                 $(layerForm_loadLayerInsertCopy.copySettingTani).val([aspit.loadCookie("copySettingTani", 1)]);
+                asChangeCopySettingTani();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -1025,6 +1028,26 @@ function getInsertCopyLayerSelectOption() {
             return false;
         }
     });
+}
+
+/**
+ * 複写設定単位の変更時処理。
+ */
+function asChangeCopySettingTani() {
+    const $fcOwnerSelectAreaCopy = $("#fcOwnerSelectAreaCopy");
+    const $tenpoSelectAreaCopy = $("#tenpoSelectAreaCopy");
+    switch ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val()) {
+        case "1":
+        //FC
+            $tenpoSelectAreaCopy.hide();
+            $fcOwnerSelectAreaCopy.show();
+            break;
+        case "2":
+            //店舗
+            $fcOwnerSelectAreaCopy.hide();
+            $tenpoSelectAreaCopy.show();
+            break;
+    }
 }
 
 //endregion

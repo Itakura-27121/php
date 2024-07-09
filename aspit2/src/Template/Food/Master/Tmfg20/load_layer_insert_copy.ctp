@@ -109,7 +109,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">複写設定単位</td>
                     <td><?= $this->AspitFood->radio('copySettingTani', [1 => 'FC', 2 => '店舗'], ['val' => 1]); ?></td>
                 </tr>
-                <tr>
+                <tr id="fcOwnerSelectAreaCopy">
                     <td class="criteria-cell-label-search" id="idFcOwnerCopy">
                         <label for="fcOwnerCopy">FCｵｰﾅｰ名</label>
                     </td>
@@ -118,8 +118,8 @@ use App\View\AspitFoodView;
                         </select>
                     </td>
                 </tr>
-                <tr>
-                    <td class="criteria-cell-label">店舗名</td>
+                <tr id="tenpoSelectAreaCopy">
+                    <td class="criteria-cell-label-search">店舗名</td>
                     <td>
                         <select name="tenpoCopy[]" id="tenpoCopy" class="width-full" multiple="multiple">
                         </select>
