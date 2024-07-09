@@ -9,6 +9,7 @@
 /*global URL_UPDATE_FOR_APPROVAL: false */
 /*global URL_DELETE: false */
 /*global URL_INSERT_DOWNLOAD: false */
+/*global URL_WAIT_DOWNLOAD: false */
 /*global ALL_TENPO_ALL: false */
 /*global ALL_TENPO_SHAIN: false */
 /*global URL_LOAD_LAYER_DL_UL_HISTORY: false */
@@ -17,6 +18,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global pageMoveToTbf320Form: false */
 /*global URL_WAIT_UPLOAD: false */
+/*global FC_MODE: false */
 
 /**
  * 検索条件フォームの要素定義
