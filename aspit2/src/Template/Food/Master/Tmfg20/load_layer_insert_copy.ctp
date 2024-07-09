@@ -135,7 +135,9 @@ use App\View\AspitFoodView;
             <!--            TODO 個別CSSでpaddingを設定する-->
             <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
                 <div id="requestAdditionFlexLeft"></div>
-                <div id="actionSearchCopy" class="request-action-button text-button">
+                <div id="actionSearchCopy" class="request-action-button text-button"
+                data-handing-end ="<?= h($requestData['handingEnd']) ?>"
+                >
                     検索
                 </div>
                 <div id="requestAdditionFlexRight"></div>

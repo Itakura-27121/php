@@ -2,6 +2,7 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global layerForm_loadLayerInsertCopy: false */
+/*global loadInsertCopyMeisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_LOAD_LAYER_INSERT_COPY: false */
@@ -49,6 +50,7 @@
  * @typedef {Object} layerForm_loadLayerInsertCopy
  * @property {Object} pageLimitCopy
  * @property {Object} copySettingTani
+ * @typedef {Object} loadInsertCopyMeisaiForm
  */
 
 //DateObj
@@ -161,7 +163,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearchCopy":
                 //複写登録：検索（要求部その他）
-                asOnClick_loadInsertCopyMeisai();
+                asOnClick_loadInsertCopyMeisai(this);
                 break;
             case "loadInsertCopyMeisai_first":
                 //ページネーション処理（複写登録：明細部）
@@ -1056,8 +1058,10 @@ function asChangeCopySettingTani() {
 
 /**
  * loadInsertCopyMeisaiボタン押下時処理。
+ *
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_loadInsertCopyMeisai() {
+function asOnClick_loadInsertCopyMeisai(obj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1071,14 +1075,17 @@ function asOnClick_loadInsertCopyMeisai() {
             return;
         }
     }
+    const xMergeData = [
+        {"name": "handingEnd", "value": $(obj).data("handingEnd")}
+    ];
     isModified_meisaiForm = false;
 
-    //TODO クッキー値保存
+    //クッキー値保存
     aspit.saveCookie("pageLimitCopy", $(layerForm_loadLayerInsertCopy.pageLimitCopy).val());
     aspit.saveCookie("copySettingTani", $(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val());
 
     //検索実行
-    as_loadInsertCopyMeisai(aspit.getFormData(layerForm_loadLayerInsertCopy, null, null));
+    as_loadInsertCopyMeisai(aspit.getFormData(layerForm_loadLayerInsertCopy, xMergeData, null));
 }
 
 /**
@@ -1120,7 +1127,7 @@ function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
         return;
     }
     //検索実行
-    as_loadInsertCopyMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadInsertCopyMeisai(aspit.getFormData(loadInsertCopyMeisaiForm, null, vPaginatorName));
 }
 
 /**

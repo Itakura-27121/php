@@ -2425,12 +2425,15 @@ SQL;
 
     /**
      * 複写先件数データ取得処理(fc用)
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array 設定リスト
+     *
+     * @param PagingItem $pagingData  ページネーション用
+     * @param array      $requestData 画面からのリクエストデータ
+     * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisaiCopy_fc(array $requestData): array
+    public function selectSearchMeisaiCopy_fc(PagingItem $pagingData, array $requestData): PagingItem
     {
+        $params = [];
 
         $sql = 'SELECT';
         $sql .= ' TMP.FCｵｰﾅｰ企業CD';
@@ -2443,11 +2446,21 @@ SQL;
         $sql .= ' FROM';
         $sql .= ' (SELECT';
         $sql .= '   :kigyoCode AS 企業CD';
+        $params['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql .= '  ,M_企業.企業CD AS FCｵｰﾅｰ企業CD';
         $sql .= '  ,M_企業.企業略称 AS FCｵｰﾅｰ企業名';
         $sql .= '  FROM M_企業 WITH(NOLOCK)';
-        //TODO 複数選択の可能性あり
-        $sql .= '  WHERE M_企業.企業CD IN (:fcOwnerCode)';
+        if ($requestData['fcOwnerCopy'][0] <> '0') {
+            $parameterList = [];
+            $i = 0;
+            foreach ($requestData['fcOwnerCopy'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':fcOwner_' . $suffix;
+                $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+            $sql .= '  WHERE M_企業.企業CD IN (' . implode(',', $parameterList) . ')';
+        }
         $sql .= ' ) AS TMP';
         $sql .= ' LEFT JOIN';
         $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
@@ -2465,6 +2478,7 @@ SQL;
             $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $sql .= '       AND M_店舗.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2495,7 +2509,9 @@ SQL;
             $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
             $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2525,7 +2541,9 @@ SQL;
             $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
             $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2549,35 +2567,32 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        //TODO 複数選択の可能性あり
-        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwner'][0]);
-        if ($requestData['handingEnd'] <> '1') {
-            $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
         }
 
-        try {
-            //１行の全項目取得
-            //TODO 1行ではない
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            return [];
-        }
+        $data = $stmt->selectArrayData();
+        $pagingData->data = $data;
+
+        return $pagingData;
     }
 
 
     /**
-     * 複写先件数データ取得処理(tenpo用)
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array 設定リスト
+     * 複写先件数データ取得処理(店舗用)
+     *
+     * @param PagingItem $pagingData  ページネーション用
+     * @param array      $requestData 画面からのリクエストデータ
+     * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisaiCopy_tenpo(array $requestData): array
+    public function selectSearchMeisaiCopy_tenpo(PagingItem $pagingData, array $requestData): PagingItem
     {
+        $params = [];
 
         $sql = 'SELECT';
         $sql .= ' TMP.店舗CD';
@@ -2590,12 +2605,23 @@ SQL;
         $sql .= ' FROM';
         $sql .= ' (SELECT';
         $sql .= '   :kigyoCode00 AS 企業CD';
+        $params['kigyoCode00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql .= '  ,MT_店舗選択表示.表示店舗CD AS 店舗CD';
         $sql .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
         $sql .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
         $sql .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
-        //TODO 複数選択の可能性あり
-        $sql .= '  AND 表示順 IN (:tenpoCode)';
+        $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        if ($requestData['tenpoCopy'][0] <> '0') {
+            $parameterList = [];
+            $i = 0;
+            foreach ($requestData['tenpoCopy'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpo_' . $suffix;
+                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+            $sql .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
+        }
         $sql .= ' ) AS TMP';
         $sql .= ' LEFT JOIN';
         $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
@@ -2610,6 +2636,7 @@ SQL;
             $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $sql .= '       AND M_店舗仕入先選択.店舗CD = M_店舗仕入単価設定.店舗CD';
             $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,店舗CD';
@@ -2633,13 +2660,16 @@ SQL;
         $sql .= "    AND 企業食材CD <> ''";
         $sql .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND EXISTS (';
             $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
             $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
             $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,店舗CD';
@@ -2669,7 +2699,9 @@ SQL;
             $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
             $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,店舗CD';
@@ -2693,25 +2725,18 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
-        //TODO 複数選択の可能性あり
-        $stmt->bindIntValue('tenpoCode', $requestData['fcOwner'][0]);
-        if ($requestData['handingEnd'] <> '1') {
-            $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
         }
 
-        try {
-            //１行の全項目取得
-            //TODO 1行ではない
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            return [];
-        }
+        $data = $stmt->selectArrayData();
+        $pagingData->data = $data;
+
+        return $pagingData;
     }
 
     //endregion

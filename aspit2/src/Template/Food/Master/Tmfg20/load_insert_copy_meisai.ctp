@@ -35,7 +35,11 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td rowspan="2" class="criteria-cell-label">店舗名</td>
+            <?php if ($requestData['copySettingTani'] === '1'): ?>
+                <td rowspan="2" class="criteria-cell-label">FCｵｰﾅｰ名</td>
+            <?php else: ?>
+                <td rowspan="2" class="criteria-cell-label">店舗名</td>
+            <?php endif; ?>
             <td colspan="3" class="criteria-cell-label">現行仕入先登録件数</td>
             <td rowspan="2" class="criteria-cell-label">現行大分類登録件数</td>
             <td rowspan="2" class="criteria-cell-label">現行食材登録件数</td>
@@ -46,17 +50,23 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">＋ 大分類</td>
             <td class="criteria-cell-label">＋ 食材</td>
         </tr>
-        <tr>
-            <td>てんぽめい</td>
-            <td>0（件数）</td>
-            <td>0（件数）</td>
-            <td>0（件数）</td>
-            <td>0（件数）</td>
-            <td>0（件数）</td>
-            <td>
-                <?= $this->AspitFood->checkbox('copyFlag_', ['class' => 'copy', 'checked' => false]); ?>
-            </td>
-        </tr>
+        <?php foreach ($pagingData->data as $key => $row): ?>
+            <tr>
+                <?php if ($requestData['copySettingTani'] === '1'): ?>
+                    <td><?= h($row['FCｵｰﾅｰ企業名']) ?></td>
+                <?php else: ?>
+                    <td><?= h($row['店舗名称']) ?></td>
+                <?php endif; ?>
+                <td><?= h($row['現行仕入先登録件数']) ?></td>
+                <td><?= h($row['現行仕入先大分類登録件数']) ?></td>
+                <td><?= h($row['現行仕入先食材登録件数']) ?></td>
+                <td><?= h($row['現行大分類登録件数']) ?></td>
+                <td><?= h($row['現行食材登録件数']) ?></td>
+                <td>
+                    <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copy', 'checked' => false]); ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
     <div class="flexbox-flex-end">
