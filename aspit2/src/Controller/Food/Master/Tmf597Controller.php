@@ -580,8 +580,8 @@ class Tmf597Controller extends BaseAspitMasterController
         $getsudo[0] = $getsudoShain;
         $getsudo[1] = $getsudoPa;
         for ($shainKubun = 0; $shainKubun <= 1; $shainKubun++) {
-            for ($index = 0; $index <= 2; $index++) {
-                $nendoGetsudo = date_create_immutable($getsudo[$shainKubun] . '/01')->modify("-{$index} month")->format('Y/m');
+            for ($index = -2; $index <= 3; $index++) {
+                $nendoGetsudo = date_create_immutable($getsudo[$shainKubun] . '/01')->modify("$index month")->format('Y/m');
                 if (isset($masterFixedTimeFixedDayCountSettingList[$nendoGetsudo]['月所定時間'])) {
                     $time1 = number_format((float)$masterFixedTimeFixedDayCountSettingList[$nendoGetsudo]['月所定時間'], 2);
                 } else {
