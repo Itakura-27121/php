@@ -1192,8 +1192,8 @@ class Tmf610Controller extends BaseAspitMasterController
             //バッチ起動
             switch ($dataType) {
                 case 1: //従業員マスタ
-                    //・従業員アップロードバッチを起動： TMP671/TMP671.exe 処理ID
-                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe ' . $shoriId;
+                    //・従業員アップロードバッチを起動： TMP671/TMP671.exe 起動モード(1:画面起動)　処理ID
+                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe 1 ' . $shoriId;
                     $this->logger->debug('Tmf610Controller->uploadFile：TMP671バッチ起動：' . $command);
                     $result = $this->requestBatchCommand($command);
                     if ($result['batchId'] === '') {
