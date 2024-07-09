@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @var mixed[]       $mHacchuControl
  * @version  Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） 新規作成 by 横尾
+ * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  */
 ?>
 
@@ -194,7 +195,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             食材名称
         </td>
-        <td class="cell-criteria-field">
+        <td class="cell-criteria-field nowrap">
             ＊ <?= $this->AspitFood->text('shokuzaiName', 50); ?> ＊
         </td>
     </tr>
