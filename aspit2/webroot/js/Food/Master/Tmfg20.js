@@ -231,11 +231,11 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {};
+        return {"fcOwner": 1};
+        //TODO 共通処理修正後にパラメーター追加予定
     };
-    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
     dfd_fcOwner = aspit.createSelectboxDeferred(
-        "fcOwnerKigyo",
+        "kigyo",
         "#fcOwner",
         "code",
         "name",
@@ -287,26 +287,10 @@ function afOnloadOnce() { // jshint ignore:line
         [{value: "0", text: "選択無し"}]
     );
 
-    //TODO 退避
-    // //複写登録画面のFCｵｰﾅｰ名セレクト用
-    // const fcOwnerCopyCriteriaFactory = function () {
-    //     return {};
-    // };
-    // dfd_fcOwner = aspit.createSelectboxDeferred(
-    //     "fcOwnerKigyo",
-    //     "#fcOwnerCopy",
-    //     "code",
-    //     "name",
-    //     fcOwnerCopyCriteriaFactory,
-    //     "0",
-    //     false,
-    //     [{value: "0", text: "選択無し"}]
-    // );
-
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("kigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
     aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
@@ -401,6 +385,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 複写登録画面イベント割り当て
      */
+    //複写設定単位 セレクト変更イベント
+    $(document).on("change", "#layerForm_loadLayerInsertCopy input[name=copySettingTani]", asChangeCopySettingTani);
     //複写登録の明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadInsertCopyMeisai_page, #loadInsertCopyMeisai_limit", function () {
         asStartPagination_loadInsertCopyMeisai(this, this.name);
@@ -977,9 +963,11 @@ function as_loadLayerInsertCopy(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                getInsertCopyLayerSelectOption();
                 //クッキー値の適用
-                 $(layerForm_loadLayerInsertCopy.pageLimitCopy).val(aspit.loadCookie("pageLimitCopy", 10));
-                 $(layerForm_loadLayerInsertCopy.copySettingTani).val([aspit.loadCookie("copySettingTani", 1)]);
+                $(layerForm_loadLayerInsertCopy.pageLimitCopy).val(aspit.loadCookie("pageLimitCopy", 10));
+                $(layerForm_loadLayerInsertCopy.copySettingTani).val([aspit.loadCookie("copySettingTani", 1)]);
+                asChangeCopySettingTani();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -993,6 +981,73 @@ function as_loadLayerInsertCopy(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 検索条件のセレクトボックスから複写登録レイヤのセレクトボックスのオプションをクローンで取得する。
+ */
+function getInsertCopyLayerSelectOption() {
+    // 各セレクトボックスのID
+    const fcOwnerId = "#fcOwner";
+    const fcOwnerCopyId = "#fcOwnerCopy";
+    const tenpoId = "#tenpo";
+    const tenpoCopyId = "#tenpoCopy";
+    // 現在選択されている価格設定単位を取得
+    const selectedPriceSettingTani = $("input[name='priceSettingTani']:checked").val();
+
+    let fcOwnerOptions;
+    let tenpoOptions;
+
+    if (selectedPriceSettingTani === "1" || selectedPriceSettingTani === "2") {
+        // FC選択
+        // FC：元のセレクトボックスから選択されていない要素のみをクローン
+        // 店舗：それ以外の場合は全てのオプションをクローン
+        fcOwnerOptions = $(fcOwnerId + " option:not(:selected)").clone();
+        tenpoOptions = $(tenpoId + " option").clone();
+    } else {
+        // 店舗選択
+        // FC：それ以外の場合は全てのオプションをクローン
+        // 店舗：元のセレクトボックスから選択されていない要素のみをクローン
+        fcOwnerOptions = $(fcOwnerId + " option").clone();
+        tenpoOptions = $(tenpoId + " option:not(:selected)").clone();
+    }
+    // レイヤのセレクトボックスを空にし、クローンした要素を追加
+    $(fcOwnerCopyId).empty().append(fcOwnerOptions);
+    $(tenpoCopyId).empty().append(tenpoOptions);
+
+    // 選択無しオプションを選択
+    $(fcOwnerCopyId + " option").each(function () {
+        if ($(this).val() === "0") {
+            $(this).prop("selected", true);
+            return false;
+        }
+    });
+    $(tenpoCopyId + " option").each(function () {
+        if ($(this).val() === "0") {
+            $(this).prop("selected", true);
+            return false;
+        }
+    });
+}
+
+/**
+ * 複写設定単位の変更時処理。
+ */
+function asChangeCopySettingTani() {
+    const $fcOwnerSelectAreaCopy = $("#fcOwnerSelectAreaCopy");
+    const $tenpoSelectAreaCopy = $("#tenpoSelectAreaCopy");
+    switch ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val()) {
+        case "1":
+        //FC
+            $tenpoSelectAreaCopy.hide();
+            $fcOwnerSelectAreaCopy.show();
+            break;
+        case "2":
+            //店舗
+            $fcOwnerSelectAreaCopy.hide();
+            $tenpoSelectAreaCopy.show();
+            break;
+    }
 }
 
 //endregion

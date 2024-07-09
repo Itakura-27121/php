@@ -392,8 +392,8 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $pagingData->page = (int)$requestData['page'];
             }
             $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
-            //TODO 情報取得
-//            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+            //TODO 情報取得 fcは動作確認が残、店舗は未実装
+//            $pagingData = $dao->selectSearchMeisaiCopy_fc($pagingData, $requestData);
 
             if ($pagingData->total === 0) {
 //                TODO 製造で仮置き。本来は CODE_NO_RECORD
