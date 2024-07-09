@@ -2215,6 +2215,42 @@ SELECT
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[企業CD] = :kigyoCode
 SQL;
+
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        try {
+            //１次元配列取得用
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP] の取得処理（ダウンロードファイルパスの取得）。
+     *
+     * @param string $shoriId 処理ID
+     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUploadFileInfoSftp(string $shoriId): array
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
+,ログ.[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
+ FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[企業CD] = :kigyoCode
+SQL;
+
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
@@ -2255,10 +2291,27 @@ SELECT
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
 ,[ｴﾗｰﾌｧｲﾙ名]
 ,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
+,[テーブル区分]
+FROM (
+SELECT
+ [処理ID]
+,[実行日時]
+,[実行ユーザID]
+,[アップロードファイルパス]
+,[処理ステータス]
+,[対象件数]
+,[処理件数]
+,[ｴﾗｰ件数]
+,[処理対象ﾌｧｲﾙ名]
+,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
+,[ｴﾗｰﾌｧｲﾙ名]
+,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
+,1 AS [テーブル区分]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員] AS ログ WITH(NOLOCK)
  WHERE ログ.[企業CD] = :kigyoCode_1
  AND ログ.[店舗CD] = :tenpoCode
- AND ログ.[利用者区分] = :logonUserType_1
+ AND ログ.[利用者区分] = :workUserType_1
  AND ログ.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_1, GETDATE()), 111)
  UNION ALL
  SELECT
@@ -2275,18 +2328,19 @@ SELECT
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
 ,[ｴﾗｰﾌｧｲﾙ名]
 ,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
- FROM L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP AS SFTP WITH(NOLOCK)
+,2 AS [テーブル区分]
+ FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP] AS SFTP WITH(NOLOCK)
  WHERE SFTP.[企業CD] = :kigyoCode_2
- AND SFTP.[利用者区分] = :logonUserType_2
+ AND SFTP.[利用者区分] = :workUserType_2
  AND SFTP.[実行日時] > CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays_2, GETDATE()), 111)
+) AS 履歴テーブル
  ORDER BY [実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $sql = str_replace('100', strval(Tmf610Controller::UPLOAD_HISTORY_LIMIT), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[利用者区分] = :logonUserType_1', '', $sql);
-            $sql = str_replace('AND SFTP.[利用者区分] = :logonUserType_2', '', $sql);
+            $sql = str_replace('AND ログ.[利用者区分] = :workUserType_1', '', $sql);
+            $sql = str_replace('AND SFTP.[利用者区分] = :workUserType_2', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2296,12 +2350,11 @@ SQL;
         $stmt->bindIntValue('keepDays_1', $keepDays);
         $stmt->bindIntValue('keepDays_2', $keepDays);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType_1', $aspitSession->logonUserType());
-            $stmt->bindIntValue('logonUserType_2', $aspitSession->logonUserType());
+            $stmt->bindIntValue('workUserType_1', $aspitSession->workUserType());
+            $stmt->bindIntValue('workUserType_2', $aspitSession->workUserType());
         }
         //複数項目取得
         return $stmt->selectArrayData();
-
     }
 
     /**
