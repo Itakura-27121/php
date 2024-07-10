@@ -408,16 +408,15 @@ class Tbf320Controller extends BaseAspitKintaiController
             }
             //月度チェック
             if ($shainKubun === Tbf320Dao::SHAIN_KUBUN_PA) {
-                $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('-2 month')->format('Y/m');
-                $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudoPA'] . '/01')->modify('3 month')->format('Y/m');
                 $shimeDay = $meisaiFormData['shimeDayPA'];
                 $getsudoFlag = $meisaiFormData['getsudoFlagPA'];
             } else {
-                $meisaiFormData['getsudoFrom'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('-2 month')->format('Y/m');
-                $meisaiFormData['getsudoTo'] = date_create_immutable($meisaiFormData['getsudo'] . '/01')->modify('3 month')->format('Y/m');
                 $shimeDay = $meisaiFormData['shimeDay'];
                 $getsudoFlag = $meisaiFormData['getsudoFlag'];
             }
+            $touGetsudo = $this->getGetsudo('today', $shimeDay, $getsudoFlag);
+            $meisaiFormData['getsudoFrom'] = date_create_immutable($touGetsudo . '/01')->modify('-2 month')->format('Y/m');
+            $meisaiFormData['getsudoTo'] = date_create_immutable($touGetsudo . '/01')->modify('3 month')->format('Y/m');
             if ($meisaiFormData['targetGetsudo'] < $meisaiFormData['getsudoFrom'] || $meisaiFormData['targetGetsudo'] > $meisaiFormData['getsudoTo']) {
                 $resultCode = CODE_DB_ERROR;
                 $meisaiFormData['errorMessage'] = $meisaiFormData['getsudoFrom'] . '～' . $meisaiFormData['getsudoTo'] . 'を選択してください。';
