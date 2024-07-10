@@ -95,6 +95,11 @@
     width: 150px;
 }
 
+/* 改行防止 */
+.nowrap {
+    white-space: nowrap;
+}
+
 /* 直送先名 */
 #directDeliveryContainer {
     display: table;
