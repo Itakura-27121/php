@@ -2450,7 +2450,7 @@ class Tmf611Controller extends BaseAspitMasterController
             //人件費
             if (!$data['再計算対象区分_人件費']) {
                 //項目ごとに判定処理
-                if ($this->checkRecalculation_personalCost($shainData_before, $shainData_after, $data)) {
+                if ($this->checkRecalculation_personalCost($shainData_before, $shainData_after, $data, $key)) {
                     //再計算対象なしの場合は、『人件費』に対象外をセット
                     $data['再計算対象区分_人件費'] = true;
                 } else {
@@ -2879,12 +2879,13 @@ class Tmf611Controller extends BaseAspitMasterController
     /**
      * 再計算対象チェック(人件費)。
      *
-     * @param array $shainData_before
-     * @param array $shainData_after
-     * @param array $data
+     * @param array  $shainData_before
+     * @param array  $shainData_after
+     * @param array  $data
+     * @param string $getsudoIndex
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data): bool
+    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data, string $getsudoIndex): bool
     {
         //人件費
         //社員区分
@@ -2986,13 +2987,15 @@ class Tmf611Controller extends BaseAspitMasterController
                 //給与区分：月給
                 //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
                 for ($idx = 0; $idx <= 5; $idx++) {
-                    //所定時間
-                    if ($shainData_before["所定時間_月度_$idx"] !== $shainData_after["fixedTime_getsudo_$idx"]) {
-                        return false;
-                    }
-                    //所定日数
-                    if ($shainData_before["所定日数_月度_$idx"] !== $shainData_after["fixedDayCount_getsudo_$idx"]) {
-                        return false;
+                    if ($getsudoIndex === "月度_$idx") {
+                        //所定時間
+                        if ($shainData_before["所定時間_月度_$idx"] !== $shainData_after["fixedTime_getsudo_$idx"]) {
+                            return false;
+                        }
+                        //所定日数
+                        if ($shainData_before["所定日数_月度_$idx"] !== $shainData_after["fixedDayCount_getsudo_$idx"]) {
+                            return false;
+                        }
                     }
                 }
             }
