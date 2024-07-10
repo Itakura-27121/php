@@ -2450,17 +2450,24 @@ SQL;
         $sql .= '  ,M_企業.企業CD AS FCｵｰﾅｰ企業CD';
         $sql .= '  ,M_企業.企業略称 AS FCｵｰﾅｰ企業名';
         $sql .= '  FROM M_企業 WITH(NOLOCK)';
+        $parameterList = [];
+        $i = 0;
         if ($requestData['fcOwnerCopy'][0] <> '0') {
-            $parameterList = [];
-            $i = 0;
             foreach ($requestData['fcOwnerCopy'] as $item) {
                 $suffix = sprintf('%04d', $i);
                 $parameterList[] = ':fcOwner_' . $suffix;
                 $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                 $i++;
             }
-            $sql .= '  WHERE M_企業.企業CD IN (' . implode(',', $parameterList) . ')';
+        } else {
+            foreach ($requestData['selectList'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':fcOwner_' . $suffix;
+                $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
         }
+        $sql .= '  WHERE M_企業.企業CD IN (' . implode(',', $parameterList) . ')';
         $sql .= ' ) AS TMP';
         $sql .= ' LEFT JOIN';
         $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
@@ -2611,17 +2618,24 @@ SQL;
         $sql .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
         $sql .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
         $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $parameterList = [];
+        $i = 0;
         if ($requestData['tenpoCopy'][0] <> '0') {
-            $parameterList = [];
-            $i = 0;
             foreach ($requestData['tenpoCopy'] as $item) {
                 $suffix = sprintf('%04d', $i);
                 $parameterList[] = ':tenpo_' . $suffix;
                 $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                 $i++;
             }
-            $sql .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
+        } else {
+            foreach ($requestData['selectList'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpo_' . $suffix;
+                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
         }
+        $sql .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
         $sql .= ' ) AS TMP';
         $sql .= ' LEFT JOIN';
         $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
