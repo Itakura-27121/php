@@ -413,6 +413,7 @@ class Tmf870Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmf870Controller->updateShimeTime：締時間更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
                 $this->logger->debug('Tmf870Controller->updateShimeTime：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
@@ -485,7 +486,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao) {
-                return $dao->delete();
+                //return $dao->delete();
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -544,12 +545,24 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
         $dao = new Tmf870Dao($this);
-        $settingList = [];
+        $targetInfoData = [];
+        $parentData = [];
+        $rowData = [];
+        $shimeTimeList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            $targetInfoData = $dao->selectTargetInfo($requestData);
+            $parentData = $dao->selectParentData($requestData);
+            $rowData = $dao->selectSingleRowMeisai($requestData);
+            $shimeTimeList = ['' => ''] + $this->getShimeTimeList();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -559,9 +572,41 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'targetInfoData', 'parentData', 'rowData', 'shimeTimeList'));
     }
 
+    /**
+     * 締時間リストの取得処理。
+     *
+     * TODO 一旦作成
+     *
+     * @param string $end      切替時刻
+     * @param int    $interval 間隔（分）
+     * @return array 締時間リスト
+     */
+    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
+    {
+        $timeArray = [];
+        $currentTime = strtotime($end) + $interval * 60;
+        $endTime = strtotime($end);
+        // 終了時間が開始時間より前の場合、1日を加算
+        if ($endTime <= $currentTime) {
+            $endTime = strtotime('+1 day', $endTime);
+        }
+        while ($currentTime <= $endTime) {
+            $date = date('H:i', $currentTime);
+            $hour = intval(substr($date, 0, 2));
+            if ($date <= $end) {
+                $altHour = $hour + 24;
+                $time = sprintf("%02d:%s (%s)", $altHour, substr($date, 3), $date);
+            } else {
+                $time = $date;
+            }
+            $timeArray[$date] = $time;
+            $currentTime += $interval * 60;
+        }
+        return $timeArray;
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。

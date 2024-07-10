@@ -31,6 +31,15 @@ $isHaisouSearch = $requestData['searchType'] === '1';
         <div class="sample-tenpo"></div>
         <div class="sample-text">：店舗</div>
     </div>
+    <?php if ($requestData['juchuType'] === '2'): ?>
+        <div class="additional-juchu-notice">
+            <div>即受け追加受注設定中</div>
+            <div>
+                ※即受け追加受注設定を行う場合は、一番右端の[即受け追加受注]の<br>
+                「設定修正」もしくは[個別設定」ボタンを押してください。
+            </div>
+        </div>
+    <?php endif; ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
         <div class="flexbox-space-between width-full">
