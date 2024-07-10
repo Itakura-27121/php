@@ -928,7 +928,7 @@ class Tmf610Controller extends BaseAspitMasterController
                     break;
                 case 'uploadErrorSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
                     $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
-                    $fileName = $fileInfo['ｴﾗｰﾌｧｲﾙ名'];
+                    $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 default:
