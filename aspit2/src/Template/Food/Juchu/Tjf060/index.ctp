@@ -248,7 +248,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 <td class="criteria-cell-label return-moto-ym display-none">
                     返品元年月
                 </td>
-                <td class="cell-criteria-field return-moto-ym display-none" nowrap>
+                <td class="cell-criteria-field return-moto-ym display-none nowrap">
                     <?php if ($requestMode->isEditHeader()): ?>
                         <?php $returnMotoDate = ($requestMode->isModify() && $headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
                         <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate); ?>
