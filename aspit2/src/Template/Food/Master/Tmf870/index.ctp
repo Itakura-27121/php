@@ -1,8 +1,8 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -18,8 +18,6 @@ use App\View\AspitFoodView;
  * @var string        $fcmode
  * @var string        $tenpoKubun
  * @var string        $baseDate
- * @var bool          $isChoai
- * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
@@ -27,29 +25,20 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerHaisou" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandGotoTmrc00" class="text-button command-button display-none">画面遷移</li>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">更新</li>
-
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
+<li id="commandGotoTmrc00" class="text-button command-button display-none">配送確認<br>カレンダ</li>
+<li id="commandGotoTmf871" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
+<?php if ($urlOfBackToMenu): ?>
+    <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
+    <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
@@ -81,46 +70,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -128,6 +78,87 @@ use App\View\AspitFoodView;
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                営業所名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('eigyosho'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idKigyoSearch">
+                企業名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('kigyo'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idTenpoSearch">
+                店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('tenpo'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                配送パターン名
+            </td>
+            <td>
+                <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label" rowspan="3">
+                <span class="description">
+                    表示条件
+                    <input type="hidden" class="id" value="description_customOnly">
+                </span>
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('customOnly',
+                    [ExistsFilter::EXISTS => '個別設定の登録データのみ表示', ExistsFilter::ALL => '全て表示'],
+                    ['val' => ExistsFilter::ALL]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <?= $this->AspitFood->radio('overwriteWithParent',
+                    [EnableFilter::ENABLE => '上位の設定情報を表示する（上位設定に準拠する場合）', EnableFilter::DISABLE => '上位の設定情報を表示しない'],
+                    ['val' => EnableFilter::DISABLE]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <?= $this->AspitFood->radio('activeTenpoOnly',
+                    [ExistsFilter::EXISTS => '取引のある店舗データのみ表示', ExistsFilter::ALL => '全て表示'],
+                    ['val' => ExistsFilter::ALL]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                検索条件
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('searchType', ['1' => '配送', '2' => '締時間'], ['val' => '1']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span class="description">
+                    表示情報
+                    <input type="hidden" class="id" value="description_juchuType">
+                </span>
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
             </td>
         </tr>
     </table>
@@ -143,36 +174,12 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_getValidationResultShimeTime" value="getValidationResultShimeTime">
-    <input type="button" id="dummy_getValidationResultHaisou" value="getValidationResultHaisou">
-    <input type="button" id="dummy_loadLayerHaisou" value="loadLayerHaisou">
-    <input type="button" id="dummy_loadLayerShimeTime" value="loadLayerShimeTime">
-    <input type="button" id="dummy_gotoTmrc00" value="gotoTmrc00">
-    <input type="button" id="dummy_gotoTmf871" value="gotoTmf871">
-    <input type="button" id="dummy_gotoTmf880" value="gotoTmf880">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
+<div class="layer-description" id="description_customOnly">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
+        <div class="title-main">「表示条件」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -180,12 +187,20 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        LIKE検索用の名称を指定します
+        個別設定の登録データのみ表示<br>
+        ・・・個別設定されているデータのみ表示します。<br>
+        （上位設定に準拠し、個別設定データが無いものは表示されません）<br><br>
+        上位の設定情報を表示する（表示しない）<br>
+        ・・・個別設定が無く上位の設定に準拠している場合、<br>
+        上位の設定内容を同じ様に表示するか、<br>
+        「上位の設定と同じになります」と表示するかの選択になります。<br><br>
+        取引のある店舗データのみ表示<br>
+        ・・・企業様側の店舗仕入先設定で取引設定のあるデータのみの表示となります。<br>
     </div>
 </div>
-<div class="layer-description" id="description_amount">
+<div class="layer-description" id="description_juchuType">
     <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
+        <div class="title-main">「表示情報」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -193,9 +208,105 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        明細に表示する配送設定を選択します。
+    </div>
+</div>
+<div class="layer-description" id="description_normalJuchu">
+    <div class="flexbox-space-between">
+        <div class="title-main">「通常受注」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        通常の配送・締時間を設定します。
+    </div>
+</div>
+<div class="layer-description" id="description_code">
+    <div class="flexbox-space-between">
+        <div class="title-main">「コード」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        営業所コードもしくは店舗コードを表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_holiday">
+    <div class="flexbox-space-between">
+        <div class="title-main">「その他休日設定」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        設定済みの特殊休日設定を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_additionalJuchu">
+    <div class="flexbox-space-between">
+        <div class="title-main">「即受け追加受注」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        通常の配送・締時間を過ぎてから追加で注文を受け付ける場合に設定します。<br><br>
+        【例】基本は、前日の20:00で注文を締め切るが、特別に当日の朝10:00まで追加注文を受け付ける<br>
+        [設定]<br>
+        ・通常受注：リードタイム前日 締時間20:00<br>
+        ・即受け追加受注：リードタイム当日 締時間10:00<br>
+        上記の場合、前日の夜20:00締後から当日の朝10:00までの間に<br>
+        発注したデータについては、発注した時点で即受注データとなり、<br>
+        受注照会・出荷確定で確認できます。明細に表示する配送設定を選択します。<br>
+    </div>
+</div>
+<div class="layer-description" id="description_juchuDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「受注日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        納品曜日に対する受注日（○日前）を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_shimeTime">
+    <div class="flexbox-space-between">
+        <div class="title-main">「受注締時間」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        受注日の締時間を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_pickingDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「ピッキング日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        ピッキングを行う日（納品日の○日前）を表示します。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

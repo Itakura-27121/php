@@ -396,8 +396,13 @@ class Tbf320Controller extends BaseAspitKintaiController
                 }
             }
             if ($meisaiFormData['shainKubun'] === Tbf320Dao::SHAIN_KUBUN_ALL) {
-                //「全員」を指定した場合、指定従業員から従業員区分を取得
-                $shainKubun = $dao->selectShainKubun($meisaiFormData['kigyo'], $meisaiFormData['employeeCode']);
+                if ($meisaiFormData['employeeCode']) {
+                    //「全員」を指定、かつ従業員指定ありの場合、指定従業員から従業員区分を取得
+                    $shainKubun = $dao->selectShainKubun($meisaiFormData['kigyo'], $meisaiFormData['employeeCode']);
+                } else {
+                    //「勤怠締日が社員＝PA」のため、「全員」を指定出来ているケース
+                    $shainKubun = Tbf320Dao::SHAIN_KUBUN_SHAIN;
+                }
             } else {
                 $shainKubun = $meisaiFormData['shainKubun'];
             }

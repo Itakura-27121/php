@@ -21,6 +21,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
@@ -480,7 +481,144 @@ SQL;
         //foreach ($data as &$row) {
         //    $row['加工情報'] = 1;
         //}
-        $pagingData->data = $data;
+
+        //TODO ↓ ダミーデータ
+        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる。
+        $dummy = [];
+        $kubunOptions = [
+            1 => '企業',
+            2 => '営業所',
+            3 => '店舗',
+        ];
+        $juchuOptions = [
+            -1 => "",
+            0  => "当日",
+            1  => "前日",
+            2  => "２日前",
+            3  => "３日前",
+            4  => "４日前",
+            5  => "５日前",
+            6  => "６日前",
+            7  => "７日前",
+            8  => "８日前",
+            9  => "９日前",
+            10 => "１０日前",
+            11 => "１１日前",
+            12 => "１２日前",
+            13 => "１３日前",
+            14 => "１４日前"
+        ];
+        $pickingOptions = [
+            -1 => "",
+            0  => "当日",
+            1  => "前日",
+            2  => "２日前",
+            3  => "３日前",
+            4  => "４日前",
+            5  => "５日前",
+            6  => "６日前",
+            7  => "７日前"
+        ];
+        $maxWeek = 5;
+        $maxWeekday = 7;
+        $nextKubun = '1';
+        $tenpoCount = 0;
+        $kigyoName = '';
+        $eigyoshoName = '';
+        $isEigyosho = false;
+        for ($i = $pagingData->rowNumberFrom(); $i < $pagingData->rowNumberTo(); $i++) {
+            $record = [];
+            $record['参照区分'] = $nextKubun;
+            $record['上位名称'] = $isEigyosho ? $eigyoshoName : $kigyoName;
+            $kigyoCode = 1000 + $i;
+            $eigyoshoCode = 100 + $i;
+            $tenpoCode = 10 + $i;
+            if ($nextKubun === '1') {
+                $code = $kigyoCode;
+                $tenpoCount = rand(1, 3);
+                $kigyoName = '企業' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
+                $nextKubun = '3';
+                $isEigyosho = false;
+            } else {
+                $code = $tenpoCode;
+                $tenpoCount -= 1;
+                if ($tenpoCount < 0) {
+                    if (rand(0, 1)) {
+                        $code = $kigyoCode;
+                        $tenpoCount = rand(1, 3);
+                        $kigyoName = '企業' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
+                        $record['参照区分'] = '1';
+                        $isEigyosho = false;
+                    } else {
+                        $code = $eigyoshoCode;
+                        $tenpoCount = rand(1, 3);
+                        $isEigyosho = true;
+                        $eigyoshoName = '営業所' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
+                        $record['参照区分'] = '2';
+                    }
+                    $record['上位名称'] = $kigyoName;
+                    $nextKubun = '3';
+                }
+            }
+            $holiday = array_reduce(
+                range(1, $maxWeek),
+                function ($carry, $week) use ($maxWeekday) {
+                    return $carry . implode('', array_filter(
+                            array_map(function ($weekday) use ($week) {
+                                return rand(0, 50) < 1 ? $week . $weekday : '';
+                            }, range(1, $maxWeekday))));
+                }, ''
+            );
+            $holidayString = $holiday !== '' && strlen($holiday) % 2 === 0
+                ? implode('、', array_map(
+                    function ($pair) {
+                        return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
+                    }, str_split($holiday, 2)
+                )) : '';
+            $exist = rand(0, 3) < 1 ? 1 : 0;
+            $record += [
+                'コード'              => $code,
+                '名称'             => $kubunOptions[$record['参照区分']] . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐',
+                '配送休日'         => $holidayString,
+                '個別設定有無'     => $exist,
+                '追加個別設定有無' => $exist ? rand(0, 1) : 0,
+                'ピッキング有無'        => rand(0, 4) < 4 ? 1 : 0,
+                '追加配送区分'     => $exist ? rand(0, 1) : 0,
+                '行番号'           => $i,
+            ];
+            for ($j = 1; $j <= $maxWeekday; $j++) {
+                $backDays = array_rand($juchuOptions);
+                $tmpTime = sprintf("%s:%02d", str_pad((string)rand(0, 23), 2, '0', STR_PAD_LEFT), rand(0, 1) * 30);
+                $firstTwoChars = substr($tmpTime, 0, 2);
+                switch ($firstTwoChars) {
+                    case "00":
+                    case "01":
+                    case "02":
+                    case "03":
+                        // 00:00～03:30までは「00:00 (24:00)」形式で表示
+                        $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
+                        break;
+                    case "04":
+                        if ($tmpTime === "04:00") {
+                            // 04:00は「04:00 (28:00)」で表示、04:30はそのまま
+                            $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
+                        } else {
+                            $time = $tmpTime;
+                        }
+                        break;
+                    default:
+                        $time = $tmpTime;
+                        break;
+                }
+                $record["受注日$j"] = $backDays < 0 ? '' : ($backDays < 2 ? $juchuOptions[$backDays] : $backDays . '日前')
+                    . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($j - ($backDays % 7) + 6) % 7 + 1)) . '）';
+                $record["締時間$j"] = $time;//str_pad("" . rand(4, 28), 2, '0', STR_PAD_LEFT) . ':' . $timeOptions[array_rand($timeOptions)];
+                $record["ピッキング日$j"] = $pickingOptions[array_rand($pickingOptions)];
+            }
+            $dummy[] = $record;
+        }
+        $pagingData->data = $dummy;
+        //TODO ↑ ダミーデータ
 
         return $pagingData;
     }
@@ -903,7 +1041,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
