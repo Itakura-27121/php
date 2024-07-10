@@ -110,7 +110,7 @@ use App\View\AspitFoodView;
                     <td><?= $this->AspitFood->radio('copySettingTani', [1 => 'FC', 2 => '店舗'], ['val' => 1]); ?></td>
                 </tr>
                 <tr id="fcOwnerSelectAreaCopy">
-                    <td class="criteria-cell-label-search" id="idFcOwnerCopy">
+                    <td class="criteria-cell-label" id="idFcOwnerCopy">
                         <label for="fcOwnerCopy">FCｵｰﾅｰ名</label>
                     </td>
                     <td>
@@ -119,7 +119,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr id="tenpoSelectAreaCopy">
-                    <td class="criteria-cell-label-search">店舗名</td>
+                    <td class="criteria-cell-label">店舗名</td>
                     <td>
                         <select name="tenpoCopy[]" id="tenpoCopy" class="width-full" multiple="multiple">
                         </select>
@@ -136,7 +136,13 @@ use App\View\AspitFoodView;
             <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
                 <div id="requestAdditionFlexLeft"></div>
                 <div id="actionSearchCopy" class="request-action-button text-button"
-                data-handing-end ="<?= h($requestData['handingEnd']) ?>"
+                     data-handing-end="<?= h($requestData['handingEnd']) ?>"
+                     data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
+                    <?php if ($requestData['priceSettingTani'] < '3'): ?>
+                        data-copy-moto-code="<?= h($requestData['fcOwner'][0]) ?>"
+                    <?php else: ?>
+                        data-copy-moto-code="<?= h($requestData['tenpo'][0]) ?>"
+                    <?php endif; ?>
                 >
                     検索
                 </div>
