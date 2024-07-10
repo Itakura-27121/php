@@ -3,6 +3,7 @@
  * 「売上予測発注」スマートフォン向け画面用レイアウト調整用スタイルシート
  *
  * @version Rev 22.5.17　V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
+ * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  */
 
 /*region index用 */
@@ -10,6 +11,7 @@
     width: auto;
     margin-left: 0px;
 }
+
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     min-width: 90px;
@@ -323,6 +325,11 @@ div.denpyo-number-container {
 
 table.view04Table {
     min-width: 0px;
+}
+
+/* 改行防止 */
+.nowrap {
+    white-space: nowrap;
 }
 
 /*endregion*/
