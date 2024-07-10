@@ -2377,92 +2377,29 @@ class Tmf611Controller extends BaseAspitMasterController
             $checkResult['再計算対象フラグ'] = false;
             return $checkResult;
         }
-        //3か月後の月度
-        $getsudo3MonthsLater = date_create_immutable($getsudo . '/01')->modify('+3 month')->format('Y/m');
-        $getsudo3MonthsLaterDate = $this->getGetsudoDate($getsudo3MonthsLater, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        //月度終了日が処理日+3か月より大きい場合は、処理日+3か月を月度終了日とする
-        if (date_create_immutable($createDateTime)->format(DateTimeUtility::DATE) < $getsudo3MonthsLaterDate['to']) {
-            $getsudo3MonthsLaterDate['to'] = date_create_immutable($createDateTime)->modify('+3 month')->format(DateTimeUtility::DATE);
+        //月度ごとに初期値設定
+        //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+        $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
+        for ($idx = 0; $idx <= 5; $idx++) {
+            $tmpGetsudo = $tmpDate->format('Y/m');
+            $tmpGetsudoDate = $this->getGetsudoDate($tmpGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+            //3か月後の月度の場合は、処理日+3か月を月度終了日とする
+            if ($idx === 5) {
+                $tmpGetsudoDate['to'] = date_create_immutable($createDateTime)->modify('+3 month')->format(DateTimeUtility::DATE);
+            }
+            $checkResult['再計算対象月度']["月度_$idx"]['月度'] = $tmpGetsudo;
+            $checkResult['再計算対象月度']["月度_$idx"]['月度開始日'] = $tmpGetsudoDate['from'];
+            $checkResult['再計算対象月度']["月度_$idx"]['月度終了日'] = $tmpGetsudoDate['to'];
+            //初期値設定
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_所属'] = $recalculationKubun_belonging;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
+            $tmpDate = $tmpDate->modify('+1 month');
         }
-        $checkResult['再計算対象月度']['3か月後の月度']['月度'] = $getsudo3MonthsLater;
-        $checkResult['再計算対象月度']['3か月後の月度']['月度開始日'] = $getsudo3MonthsLaterDate['from'];
-        $checkResult['再計算対象月度']['3か月後の月度']['月度終了日'] = $getsudo3MonthsLaterDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['3か月後の月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //翌々月度
-        $getsudo2MonthsLater = date_create_immutable($getsudo . '/01')->modify('+2 month')->format('Y/m');
-        $getsudo2MonthsLaterDate = $this->getGetsudoDate($getsudo2MonthsLater, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['翌々月度']['月度'] = $getsudo2MonthsLater;
-        $checkResult['再計算対象月度']['翌々月度']['月度開始日'] = $getsudo2MonthsLaterDate['from'];
-        $checkResult['再計算対象月度']['翌々月度']['月度終了日'] = $getsudo2MonthsLaterDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['翌々月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //翌月度
-        $nextGetsudo = date_create_immutable($getsudo . '/01')->modify('+1 month')->format('Y/m');
-        $nextGetsudoDate = $this->getGetsudoDate($nextGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['翌月度']['月度'] = $nextGetsudo;
-        $checkResult['再計算対象月度']['翌月度']['月度開始日'] = $nextGetsudoDate['from'];
-        $checkResult['再計算対象月度']['翌月度']['月度終了日'] = $nextGetsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['翌月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //当月度
-        $checkResult['再計算対象月度']['当月度']['月度'] = $getsudo;
-        $checkResult['再計算対象月度']['当月度']['月度開始日'] = $getsudoDate['from'];
-        $checkResult['再計算対象月度']['当月度']['月度終了日'] = $getsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //前月度
-        $preGetsudo = date_create_immutable($getsudo . '/01')->modify('-1 month')->format('Y/m');
-        $preGetsudoDate = $this->getGetsudoDate($preGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['前月度']['月度'] = $preGetsudo;
-        $checkResult['再計算対象月度']['前月度']['月度開始日'] = $preGetsudoDate['from'];
-        $checkResult['再計算対象月度']['前月度']['月度終了日'] = $preGetsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //前々月度
-        $beforePreGetsudo = date_create_immutable($getsudo . '/01')->modify('-2 month')->format('Y/m');
-        $beforePreGetsudoDate = $this->getGetsudoDate($beforePreGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['前々月度']['月度'] = $beforePreGetsudo;
-        $checkResult['再計算対象月度']['前々月度']['月度開始日'] = $beforePreGetsudoDate['from'];
-        $checkResult['再計算対象月度']['前々月度']['月度終了日'] = $beforePreGetsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
         //月度ごとに再計算判定処理
         foreach ($checkResult['再計算対象月度'] as &$data) {
             //勤怠締めチェック（B_勤怠実績締集計F）
@@ -2557,17 +2494,20 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
             }
             //応援交通費・単価UP設定
-            if ($key === '当月度') {
+            if ($key === '月度_0') {
+                //ループ初回でのみ設定
                 $result = $this->checkItem_ouenTrafficCost($shainData_before, $shainData_after);
                 if ($result['trafficCost']) {
-                    $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援交通費'] = true;
-                    $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援交通費'] = true;
-                    $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援交通費'] = true;
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援交通費'] = true;
+                    }
                 }
                 if ($result['personalCost']) {
-                    $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援人権費'] = true;
-                    $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援人権費'] = true;
-                    $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援人権費'] = true;
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援人権費'] = true;
+                    }
                 }
             }
             if (!$data['再計算対象区分_応援交通費'] || !$data['再計算対象区分_応援人権費']) {
