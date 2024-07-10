@@ -2289,7 +2289,6 @@ class Tmf611Controller extends BaseAspitMasterController
             $kintaiBaseMasterData = $dao->selectKintaiBaseMasterData($shainData_after['argument_kigyoCode'], substr($shainData_after['tenpo'], -4), $shainData_after['employeeKubun']);
             //当月度
             $getsudo = $this->getGetsudo($createDateTime, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-            $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
 
             //TODO: ３次以降のみ有効
             if (true) {
