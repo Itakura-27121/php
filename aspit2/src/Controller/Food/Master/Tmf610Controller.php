@@ -921,14 +921,14 @@ class Tmf610Controller extends BaseAspitMasterController
                     $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
-                case 'uploadSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
+                case 'uploadSftp': //DL/UL履歴のULファイル名(SFTP連携取込)
                     $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
-                    $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
-                    $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
+                    $fileName = self::UPLOAD_FILE_NAME_JUGYOIN;
+                    $filePath = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'];
                     break;
                 case 'uploadErrorSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
                     $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
-                    $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
+                    $fileName = $fileInfo['ｴﾗｰﾌｧｲﾙ名'];
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
                 default:
