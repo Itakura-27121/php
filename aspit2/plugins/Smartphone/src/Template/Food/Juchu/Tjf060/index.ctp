@@ -871,7 +871,7 @@ use App\View\AspitFoodView;
                                 'data-up-kingaku'                      => $meisaiData['UP額'],
                                 'data-hasu-method'                     => $meisaiData['端数処理区分'],
                                 'data-hasu-digit'                      => $meisaiData['端数桁数'],
-                                'data-tenpo-baika-for-calculate='      => Tjf060RequestData::formatBaika($meisaiData['店舗売価_本部単価連動用']),
+                                'data-tenpo-baika-for-calculate'       => Tjf060RequestData::formatBaika($meisaiData['店舗売価_本部単価連動用']),
                                 'data-tenpo-tanka-kubun-for-calculate' => $meisaiData['店舗単価適用区分_本部単価連動用'],
                                 'data-row-index'                       => $xIdx,
                             ]); ?>
