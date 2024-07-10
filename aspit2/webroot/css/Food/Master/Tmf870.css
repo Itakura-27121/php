@@ -27,7 +27,7 @@
 
 /*コマンドボタン*/
 #commandGotoTmf871 {
-    width: 95px; /*幅調整*/
+    width: 95px; /*共通css上書き*/
 }
 
 #requestAdditionFlexContainer {
@@ -42,31 +42,32 @@
 
 /*endregion*/
 
-/*region loadMeisai用 */
-/* 凡例 */
-#tableRowSampleColor_loadMeisai {
-    padding: 9px 0;
+/*region 凡例用 */
+div.sample-container {
+    width: 400px;
+    margin: 10px 0 5px 0;
 }
 
-#tableRowSampleColor_loadMeisai > label {
-    margin-right: 5px;
-    color: black;
+div.sample-kigyo, div.sample-eigyosho, div.sample-tenpo {
+    display: table-cell;
+    width: 40px;
+    height: 20px;
     border: 1px #bbbbbb solid;
 }
 
-#tableRowSampleColor_loadMeisai > label:before {
-    content: "\003000\003000\003000";
+div.sample-text {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding: 0 25px 0 5px;
 }
 
-#tableRowSampleColor_loadMeisai > span:not(:last-child) {
-    margin-right: 30px;
-}
+/*endregion*/
 
-
+/*region loadMeisai用 */
 #paginationArea_loadMeisai {
     width: 1000px;
 }
-
 
 #detailTable_loadMeisai {
     width: 1280px;
@@ -124,11 +125,38 @@
     background-color: #ff7781;
 }
 
+/*即受け追加受注設定中*/
+div.additional-juchu-notice {
+    width: 720px;
+    margin: 12px 0;
+}
+
+div.additional-juchu-notice div:nth-child(1) {
+    display: table-cell;
+    width: 220px;
+    padding: 6px 8px;
+    color: white;
+    background-color: red;
+    font-size: 15pt;
+    vertical-align: middle;
+    text-align: center;
+    font-weight: bold;
+}
+
+div.additional-juchu-notice div:nth-child(2) {
+    display: table-cell;
+    padding: 0 8px;
+    color: red;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+
 /*endregion*/
 
 /*region loadLayerHaisou用 */
 #layerContainer_loadLayerHaisou {
-    width: 600px;
+    width: 1000px;
     height: auto;
     padding: 10px;
 }
@@ -143,13 +171,133 @@
 
 /*region loadLayerShimeTime用 */
 #layerContainer_loadLayerShimeTime {
-    width: 600px;
+    width: 1020px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerShimeTime {
-    width: 80px;
+/*メッセージ表示ブロック*/
+#messageContainer_loadLayerShimeTime {
+    margin: 32px 0;
+}
+
+/*上位情報をコピーする*/
+#parentCopyContainer_loadLayerShimeTime {
+    margin-top: 16px;
+}
+
+/* 締時間一括反映テーブル */
+#sourceDetailTable_loadLayerShimeTime {
+    width: 124px;
+    margin-top: 16px;
+}
+
+#actionCopyAll_loadLayerShimeTime {
+    margin: auto auto 0 12px;
+}
+
+/*　入力リセット　*/
+#actionReset_loadLayerShimeTime {
+    margin: auto 4px 0 auto;
+}
+
+/*endregion*/
+
+/*region loadLayer 共通部 */
+/* 更新対象情報テーブル */
+table.target-info-table {
+    margin: 0 10px auto auto;
+}
+
+table.target-info-table tr td:nth-child(1) {
+    width: 100px;
+}
+
+/* 配送締時間テーブル */
+table.haisou-shime-time-table {
+    margin-top: 16px;
+}
+
+table.haisou-shime-time-table tr td:nth-child(1) {
+    text-align: left;
+}
+
+table.haisou-shime-time-table tbody tr td.holiday {
+    color: white;
+    background-color: #ea5c52;
+    font-weight: bold;
+}
+
+table.haisou-shime-time-table tbody tr td.date {
+    color: white;
+    background-color: #ea5c52;
+    font-weight: bold;
+}
+
+table.haisou-shime-time-table tbody tr td.weekday {
+    text-align: center;
+    width: 112px;
+}
+
+/*上位情報をコピーする*/
+div.parent-copy-button {
+    display: block;
+    max-width: 300px;
+    background-color: #ee8888;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 6px;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.4);
+    font-size: 8pt;
+}
+
+div.parent-copy-button:hover {
+    color: black;
+    background-color: #ee4444;
+}
+
+div.parent-copy-button:active {
+    box-shadow: none;
+    transform: translateY(4px);
+}
+
+div.parent-copy-button span:nth-of-type(1) {
+    display: inline-block;
+    width: 100%;
+    padding-left: 2px;
+    color: black;
+    font-weight: bold;
+    text-align: left;
+    border-radius: 4px;
+    background-color: white;
+}
+
+div.parent-copy-button span:nth-of-type(2) {
+    color: white;
+}
+
+div.parent-copy-notice {
+    margin: auto auto auto 12px;
+    color: red;
+    font-weight: bold;
+}
+
+/* 一括反映ボタン */
+div.all-copy-button {
+    width: 120px;
+    height: 20px;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+/* 下部のボタン群 */
+div.layer-bottom-container div.text-button {
+    width: 100px;
     height: 25px;
     margin: 15px;
 }
@@ -157,26 +305,26 @@
 /*endregion*/
 
 /*region 色 */
-#detailTable_loadMeisai tr td.sunday {
+table.detail-table tr td.sunday {
     background-color: #ff3333;
 }
 
-#detailTable_loadMeisai tr td.saturday {
+table.detail-table tr td.saturday {
     background-color: #3333ff;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-kigyo td,
-.kigyo-base-color {
+div.sample-kigyo {
     background-color: #ffcc66;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-eigyosho td,
-.eigyosho-base-color {
+div.sample-eigyosho {
     background-color: #ff9999;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-tenpo td,
-.tenpo-base-color {
+div.sample-tenpo {
     background-color: #ffe2ca;
 }
 

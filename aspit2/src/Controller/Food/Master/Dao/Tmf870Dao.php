@@ -612,7 +612,7 @@ SQL;
                 }
                 $record["受注日$j"] = $backDays < 0 ? '' : ($backDays < 2 ? $juchuOptions[$backDays] : $backDays . '日前')
                     . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($j - ($backDays % 7) + 6) % 7 + 1)) . '）';
-                $record["締時間$j"] = $time;//str_pad("" . rand(4, 28), 2, '0', STR_PAD_LEFT) . ':' . $timeOptions[array_rand($timeOptions)];
+                $record["締時間$j"] = $time;
                 $record["ピッキング日$j"] = $pickingOptions[array_rand($pickingOptions)];
             }
             $dummy[] = $record;
@@ -621,6 +621,104 @@ SQL;
         //TODO ↑ ダミーデータ
 
         return $pagingData;
+    }
+
+    /**
+     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 選択明細データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetInfo(array $requestData): array
+    {
+        //TODO ワークから行番号を条件に取得
+
+
+        //TODO ↓ ダミーデータ
+        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
+        return [
+            '企業名'     => '企業＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐参',
+            '営業所名'   => '営業所＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐',
+            '店舗名'     => '店舗＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐参',
+            '配送パターン名' => '配送パターン＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖',
+        ];
+    }
+
+    /**
+     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 選択明細データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectParentData(array $requestData): array
+    {
+        //TODO ワークから行番号を条件に取得
+
+
+        //TODO ↓ ダミーデータ
+        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
+        $maxWeekday = 7;
+        $data = [
+            '上位名称' => '上位名称＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾',
+        ];
+        for ($j = 1; $j <= $maxWeekday; $j++) {
+            $tmpTime = sprintf("%s:%02d", str_pad((string)rand(0, 23), 2, '0', STR_PAD_LEFT), rand(0, 1) * 30);
+            $firstTwoChars = substr($tmpTime, 0, 2);
+            switch ($firstTwoChars) {
+                case "00":
+                case "01":
+                case "02":
+                case "03":
+                    // 00:00～03:30までは「00:00 (24:00)」形式で表示
+                    $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
+                    break;
+                case "04":
+                    if ($tmpTime === "04:00") {
+                        // 04:00は「04:00 (28:00)」で表示、04:30はそのまま
+                        $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
+                    } else {
+                        $time = $tmpTime;
+                    }
+                    break;
+                default:
+                    $time = $tmpTime;
+                    break;
+            }
+            $data["締時間$j"] = $time;
+        }
+
+        return $data;
+    }
+
+    /**
+     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 選択明細データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSingleRowMeisai(array $requestData): array
+    {
+        //TODO ワークから行番号を条件に取得
+
+
+        //TODO ↓ ダミーデータ
+        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
+        $maxWeekday = 7;
+        $data = [];
+        for ($j = 1; $j <= $maxWeekday; $j++) {
+            $data["締時間$j"] = sprintf("%s:%02d", str_pad((string)rand(0, 23), 2, '0', STR_PAD_LEFT), rand(0, 1) * 30);;
+        }
+
+        return $data;
     }
     //endregion
 
