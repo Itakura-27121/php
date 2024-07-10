@@ -25,6 +25,7 @@
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  */
 
 /**
@@ -1998,13 +1999,25 @@ function scroll_buttonArea_footer_show() {
     if ($Obj.length === 0) {
         return;
     }
+    var hidScrollVal = document.getElementById("hidScrollVal");
     var scrollHeight = $Obj.get(0).scrollHeight;
     var scrollPosition = $Obj.height() + jQuery(document).scrollTop();
     var $buttonArea_footer = $("#buttonArea_footer");
     if ((scrollPosition - scrollHeight) / scrollHeight >= 0.15) {
+        if (hidScrollVal.value === "") {
+            hidScrollVal.value = scrollPosition - scrollHeight;
+        }
         $buttonArea_footer.removeClass("display-none");
     } else {
         $buttonArea_footer.addClass("display-none");
+    }
+    //2回目以降の表示処理
+    if (hidScrollVal.value !== "") {
+        if (window.scrollY > hidScrollVal.value) {
+            $buttonArea_footer.removeClass("display-none");
+        } else {
+            $buttonArea_footer.addClass("display-none");
+        }
     }
 }
 
