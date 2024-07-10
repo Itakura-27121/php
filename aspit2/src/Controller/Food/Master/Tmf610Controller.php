@@ -30,6 +30,7 @@ use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf610Dao;
 use Cake\Core\Configure;
 use Cake\Event\Event;
+use Cake\Filesystem\File;
 use Cake\Http\Response;
 
 
@@ -75,6 +76,11 @@ class Tmf610Controller extends BaseAspitMasterController
 
     /** アップロード履歴表示　直近3日 */
     const UPLOAD_HISTORY_LIMIT = 3;
+    /** アップロード履歴表示　L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員 */
+    const UPLOAD_HISTORY_EMPLOYEE = 1;
+    /** アップロード履歴表示　L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_社員_SFTP */
+    const UPLOAD_HISTORY_SFTP = 2;
+
 
     /** アップロードファイル名。 */
     const UPLOAD_FILE_NAME_JUGYOIN = 'jugyoin.csv';
@@ -915,8 +921,24 @@ class Tmf610Controller extends BaseAspitMasterController
                     $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
                     $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
                     break;
+                case 'uploadSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
+                    $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
+                    $fileName = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
+                    $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
+                    break;
+                case 'uploadErrorSftp': //DL/UL履歴のエラー情報(SFTP連携取込)
+                    $fileInfo = $dao->selectUploadFileInfoSftp($downloadFileFormData['shoriId']);
+                    $fileName = pathinfo($fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME);
+                    $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
+                    break;
                 default:
                     throw new AspitUnexpectedException();
+            }
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Tmf610Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
@@ -1170,8 +1192,8 @@ class Tmf610Controller extends BaseAspitMasterController
             //バッチ起動
             switch ($dataType) {
                 case 1: //従業員マスタ
-                    //・従業員アップロードバッチを起動： TMP671/TMP671.exe 処理ID
-                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe ' . $shoriId;
+                    //・従業員アップロードバッチを起動： TMP671/TMP671.exe 起動モード(1:画面起動)　処理ID
+                    $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMP671' . DS . 'TMP671.exe 1 ' . $shoriId;
                     $this->logger->debug('Tmf610Controller->uploadFile：TMP671バッチ起動：' . $command);
                     $result = $this->requestBatchCommand($command);
                     if ($result['batchId'] === '') {

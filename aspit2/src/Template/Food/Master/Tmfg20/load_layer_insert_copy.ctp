@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsertCopy', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsertCopy">
-            <?php /*TODO 複写元 ▼▼▼*/ ?>
+            <?php /*複写元 ▼▼▼*/ ?>
             <?php /*TODO styleはCSSファイル製造時に移動 ▼▼▼*/ ?>
             <table id="criteriaTable_loadLayerInsertCopy_from" class="criteria-table" style="margin-bottom: 20px">
                 <tbody>
@@ -77,7 +77,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <?php /*TODO 検索条件 ▼▼▼*/ ?>
+            <?php /*検索条件 ▼▼▼*/ ?>
             <div class="flexbox-flex-end">
                 <div>
                     <div id="actionToggleCriteriaCopy" class="toggle-criteria-button text-button">
@@ -100,7 +100,6 @@ use App\View\AspitFoodView;
                 <tbody id="criteriaAreaCopy">
                 <tr>
                     <td class=" criteria-cell-label">表示件数</td>
-                    <?php /*TODO pageLimitはクッキー保存 後で確認*/ ?>
                     <td class="cell-criteria-field">
                         <?= $this->AspitFood->numberselect('pageLimitCopy', PageLimit::getValueList(), ['val' => 10]); ?>
                         件
@@ -110,23 +109,19 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">複写設定単位</td>
                     <td><?= $this->AspitFood->radio('copySettingTani', [1 => 'FC', 2 => '店舗'], ['val' => 1]); ?></td>
                 </tr>
-                <tr>
+                <tr id="fcOwnerSelectAreaCopy">
                     <td class="criteria-cell-label-search" id="idFcOwnerCopy">
                         <label for="fcOwnerCopy">FCｵｰﾅｰ名</label>
                     </td>
                     <td>
-                        <select name="fcOwnerCopy" id="fcOwnerCopy" class="width-full">
-                            <option>選択なし</option>
+                        <select name="fcOwnerCopy[]" id="fcOwnerCopy" class="width-full" multiple="multiple">
                         </select>
                     </td>
                 </tr>
-                <tr>
-                    <td class="criteria-cell-label">店舗名</td>
-                    <?php /*TODO 選択無しあり、複写元なしとなるように取得*/ ?>
+                <tr id="tenpoSelectAreaCopy">
+                    <td class="criteria-cell-label-search">店舗名</td>
                     <td>
-                        <select name="tenpoCopy" id="tenpoCopy" class="width-full">
-                            <option>選択なし</option>
-                            <option>仮店舗</option>
+                        <select name="tenpoCopy[]" id="tenpoCopy" class="width-full" multiple="multiple">
                         </select>
                     </td>
                 </tr>
@@ -140,7 +135,9 @@ use App\View\AspitFoodView;
             <!--            TODO 個別CSSでpaddingを設定する-->
             <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
                 <div id="requestAdditionFlexLeft"></div>
-                <div id="actionSearchCopy" class="request-action-button text-button">
+                <div id="actionSearchCopy" class="request-action-button text-button"
+                data-handing-end ="<?= h($requestData['handingEnd']) ?>"
+                >
                     検索
                 </div>
                 <div id="requestAdditionFlexRight"></div>
@@ -152,9 +149,9 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadLayerInsertCopy" value="<?= h($resultCode) ?>"/>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
-<div id="messageContainer" class="display-none">
+<div id="messageContainer_actionSearchCopy" class="display-none">
     <div class="flexbox-center">
-        <span id="messageText" class="notice-message"></span>
+        <span id="messageText_actionSearchCopy" class="notice-message"></span>
     </div>
 </div>
 <div id="resultContainerCopy">

@@ -3832,14 +3832,14 @@ UPDATE [M_業者企業食材] SET
       ,[最終更新利用者区分] = :userType
       ,[最終更新ｽﾃｰﾀｽ] = :finalUpdateStatus
       ,[JANCD] = :JANCode
+      ,[大分類CD] = :daibunruiCode_1
+      ,[中分類CD] = :chubunruiCode_1
 SQL;
         if ($requestData['hidShoriMode'] !== ShoriMode::SHONIN) {
             //以下項目は承認以外のときのみ更新対象
             $sql .= <<<PARTS
       ,[企業食材名称] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :kigyoShokuzaiName_1 ELSE [企業食材名称] END
       ,[企業食材ｶﾅ名称] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :kigyoShokuzaiKana_1 ELSE [企業食材ｶﾅ名称] END
-      ,[大分類CD] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :daibunruiCode_1 ELSE [大分類CD] END
-      ,[中分類CD] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :chubunruiCode_1 ELSE [中分類CD] END
       ,[温度帯] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :temperatureZone_1 ELSE [温度帯] END
       ,[不定貫対象区分] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :futeikanTargetKubun_1 ELSE [不定貫対象区分] END
       ,[伝票明細入力対象区分] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :denpyoMeisaiInputTargetKubun_1 ELSE [伝票明細入力対象区分] END
@@ -3969,6 +3969,8 @@ PARTS;
             $stmt->bindIntValue('infoKanriKubun_1', $shokuzaiData['企業食材']['infoKanriKubun']);
         }
         $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
+        $stmt->bindIntValue('daibunruiCode_1', $shokuzaiData['企業食材']['daibunruiCode']);
+        $stmt->bindIntValue('chubunruiCode_1', $shokuzaiData['企業食材']['chubunruiCode']);
         $stmt->bindDecValue('honbuTanka_1', $shokuzaiData['業者企業食材']['honbuTanka']);
         $stmt->bindDecValue('tenpoTanka_1', $shokuzaiData['業者企業食材']['tenpoTanka']);
         $stmt->bindIntValue('tenpoTankaKubun_1', $shokuzaiData['業者企業食材']['tenpoTankaKubun']);
@@ -4375,12 +4377,12 @@ PARTS;
     /**
      * [M_業者企業食材] の更新処理（２回目）
      *
-     * @param string $updateDateTime 更新日付
-     * @param array  $shokuzaiData   食材データ
+     * @param string $updateDateTime    更新日付
+     * @param string $kigyoShokuzaiCode 企業食材CD
      * @return int 処理件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateGyoshaKigyoShokuzai_2nd(array $shokuzaiData, string $updateDateTime): int
+    public function updateGyoshaKigyoShokuzai_2nd(string $updateDateTime, string $kigyoShokuzaiCode): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -4388,8 +4390,6 @@ UPDATE [M_業者企業食材] SET
        [企業反映ﾕｰｻﾞID] = :userId
       ,[企業反映日付] = :updateDateTime
       ,[企業更新ﾌﾗｸﾞ] = 1
-      ,[大分類CD] = :daibunruiCode
-      ,[中分類CD] = :chubunruiCode
   FROM [M_業者企業食材]
  INNER JOIN [M_企業食材]
     ON [M_企業食材].[新食材ID] = [M_業者企業食材].[食材ID]
@@ -4399,6 +4399,7 @@ UPDATE [M_業者企業食材] SET
    AND [VM_企業仕入先].[仕入先CD] = [M_業者企業食材].[業者CD]
  WHERE [M_企業食材].[企業CD] = :kigyoCode
    AND [M_企業食材].[企業食材CD] = :kigyoShokuzaiCode
+   AND [VM_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1
    AND (   [M_企業食材].[大分類CD] <> [M_業者企業食材].[大分類CD]
         OR [M_企業食材].[中分類CD] <> [M_業者企業食材].[中分類CD]
         OR [M_企業食材].[企業食材名称] <> [M_業者企業食材].[企業食材名称]
@@ -4410,9 +4411,7 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
-        $stmt->bindIntValue('daibunruiCode', $shokuzaiData['企業食材']['daibunruiCode']);
-        $stmt->bindIntValue('chubunruiCode', $shokuzaiData['企業食材']['chubunruiCode']);
+        $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         return $stmt->executeSql();
     }
 

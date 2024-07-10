@@ -373,6 +373,8 @@ class Tmfg20Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'handingEnd'     => '0',
+            'baseDate'       => $this->getBaseDate(),
         ];
         $dao = new Tmfg20Dao($this);
         $pagingData = new PagingItem();
@@ -384,7 +386,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->limit = (int)$requestData['pageLimitCopy'];
                 $pagingData->page = 1;
             } else {
                 //・指定ページへのページネーション
@@ -392,15 +394,19 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $pagingData->page = (int)$requestData['page'];
             }
             $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
-            //TODO 情報取得
-//            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+            //複写先の情報取得
+            if ($requestData['copySettingTani'] === '1') {
+                $pagingData = $dao->selectSearchMeisaiCopy_fc($pagingData, $requestData);
+            } else {
+                $pagingData = $dao->selectSearchMeisaiCopy_tenpo($pagingData, $requestData);
+            }
 
             if ($pagingData->total === 0) {
-//                TODO 製造で仮置き。本来は CODE_NO_RECORD
-                $resultCode = CODE_SUCCESSFUL;
+                $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfg20Controller->loadInsertCopyMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
