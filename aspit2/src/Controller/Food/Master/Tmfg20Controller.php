@@ -431,12 +431,17 @@ class Tmfg20Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfg20Dao($this);
 
+        $requestData += [
+            'createDateTime' => '',
+            'handingEnd'     => '0',
+            'baseDate'       => $this->getBaseDate(),
+        ];
+
         //・登録処理
         try {
             //・トランザクションテーブルへの登録
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //TODO 未完成
                 return $dao->insertRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 

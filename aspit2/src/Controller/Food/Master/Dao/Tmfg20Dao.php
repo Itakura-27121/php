@@ -2765,6 +2765,8 @@ SQL;
      */
     private function deleteMasterTableCopy(array $requestData)
     {
+        $params = [];
+
         //SQL構築
         $sql = <<<SQL
 DELETE
@@ -2772,16 +2774,28 @@ FROM
     M_店舗仕入単価設定
 WHERE
     企業CD = :kigyoCode
-    AND FCｵｰﾅｰ企業CD IN (:fcOwnerCode)
-    AND 店舗CD IN (:tenpoCode)
-
 SQL;
+        $params['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $parameterList = [];
+        $i = 0;
+        foreach ($requestData['copyTarget'] as $item) {
+            $suffix = sprintf('%04d', $i);
+            $parameterList[] = ':copyTarget_' . $suffix;
+            $params['copyTarget_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+            $i++;
+        }
+        if ($requestData['copySettingTani'] === '1') {
+            $sql .= ' AND FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+        } else {
+            $sql .= ' AND 店舗CD IN (' . implode(',', $parameterList) . ')';
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        //TODO 複写設定単位のif
-        $stmt->bindStrValue('fcOwnerCode', $requestData['copyTarget']);
-        $stmt->bindStrValue('tenpoCode', $requestData['copyTarget']);
+        foreach ($params as $key => $value) {
+            $stmt->bindIntValue($key, $value['value']);
+        }
+
         //SQL実行
         $stmt->executeSql();
     }
@@ -2796,6 +2810,8 @@ SQL;
      */
     public function insertMasterTableCopy(array $requestData, string $updateDateTime): int
     {
+        $params = [];
+
         $sql = 'INSERT INTO [M_店舗仕入単価設定]';
         $sql .= ' ([企業CD]';
         $sql .= ',[仕入先CD]';
@@ -2836,7 +2852,9 @@ SQL;
         $sql .= ',[承認ﾕｰｻﾞID]';
         $sql .= ',[承認日付]';
         $sql .= ',:logonUserId';
+        $params['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
         $sql .= ',:updateDateTime';
+        $params['updateDateTime'] = ['type' => 'str', 'value' => $updateDateTime];
         $sql .= ' FROM [M_店舗仕入単価設定] WITH(NOLOCK)';
         $sql .= '  CROSS JOIN';
         if ($requestData['copySettingTani'] === '1') {
@@ -2844,7 +2862,15 @@ SQL;
             $sql .= '   企業CD AS 複写先FCｵｰﾅｰ企業CD';
             $sql .= '  ,0 AS 複写先店舗CD';
             $sql .= '  FROM M_企業 WITH(NOLOCK)';
-            $sql .= '  WHERE 企業CD IN (:fcOwner)';
+            $parameterList = [];
+            $i = 0;
+            foreach ($requestData['copyTarget'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':fcOwner_' . $suffix;
+                $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+            $sql .= '  WHERE 企業CD IN (' . implode(',', $parameterList) . ')';
             $sql .= ' ) AS TMP';
         } else {
             $sql .= ' (SELECT';
@@ -2852,16 +2878,28 @@ SQL;
             $sql .= '  ,店舗CD AS 複写先店舗CD';
             $sql .= '  FROM M_店舗 WITH(NOLOCK)';
             $sql .= '  WHERE 企業CD = :kigyoCode00';
-            $sql .= '  AND 店舗CD IN (:tenpo)';
+            $params['kigyoCode00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+            $parameterList = [];
+            $i = 0;
+            foreach ($requestData['copyTarget'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpo_' . $suffix;
+                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+            $sql .= '  AND 店舗CD IN (' . implode(',', $parameterList) . ')';
             $sql .= ' ) AS TMP';
         }
         $sql .= '  WHERE [企業CD] = :kigyoCode01';
+        $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         if ($requestData['priceSettingTani'] === '1') {
             $sql .= '  AND [FCｵｰﾅｰ企業CD] = :copyMotoFc';
+            $params['copyMotoFc'] = ['type' => 'int', 'value' => $requestData['copyMotoCode']];
             $sql .= '  AND [店舗CD] = 0';
         } else {
             $sql .= '  AND [FCｵｰﾅｰ企業CD] = 0';
             $sql .= '  AND [店舗CD] = :copyMotoTenpo';
+            $params['copyMotoTenpo'] = ['type' => 'int', 'value' => $requestData['copyMotoCode']];
         }
         if ($requestData['handingEnd'] <> 1) {
             $sql .= '  AND NOT EXISTS (';
@@ -2879,61 +2917,63 @@ SQL;
                 $sql .= '     AND M_店舗仕入先選択.店舗CD = TMP.複写先店舗CD';
             }
             $sql .= '     AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
             $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
             $sql .= "     AND M_店舗仕入単価設定.企業食材CD = ''";
-        $sql .= '  )';
-        $sql .= '  AND NOT EXISTS (';
-        $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
-        $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
-        $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
-        if ($requestData['copySettingTani'] === '1') {
-            $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
-        } else {
-            $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+            $sql .= '  )';
+            $sql .= '  AND NOT EXISTS (';
+            $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+            } else {
+                $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+            }
+            $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
+            $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate01';
+            $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '  )';
+            $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
+            $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+            $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
+            $sql .= '  )';
+            $sql .= '  AND NOT EXISTS (';
+            $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+            } else {
+                $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+            }
+            $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
+            $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate03';
+            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate04';
+            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '  )';
+            $sql .= '     AND M_店舗仕入単価設定.仕入先CD = 0';
+            $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+            $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
+            $sql .= '  )';
         }
-        $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
-        $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-        $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate01';
-        $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate02';
-        $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
-        $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
-        $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
-        $sql .= '  )';
-        $sql .= '  AND NOT EXISTS (';
-        $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
-        $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
-        $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
-        if ($requestData['copySettingTani'] === '1') {
-            $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
-        } else {
-            $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
-        }
-        $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
-        $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-        $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate03';
-        $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate04';
-        $sql .= '     AND M_店舗仕入単価設定.仕入先CD = 0';
-        $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
-        $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
-        $sql .= '  )';
-    }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('fcOwner', $requestData['copyTarget']);
-        $stmt->bindStrValue('tenpo', $requestData['copyTarget']);
-        $stmt->bindIntValue('copyMotoFc', $requestData['copyMotoFc']);
-        $stmt->bindIntValue('copyMotoTenpo', $requestData['copyMotoTenpo']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
-        $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
-        $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
-        $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
-        $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+
         //登録処理
         return $stmt->executeSql();
     }

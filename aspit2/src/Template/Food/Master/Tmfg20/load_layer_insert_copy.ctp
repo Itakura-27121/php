@@ -136,7 +136,13 @@ use App\View\AspitFoodView;
             <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
                 <div id="requestAdditionFlexLeft"></div>
                 <div id="actionSearchCopy" class="request-action-button text-button"
-                data-handing-end ="<?= h($requestData['handingEnd']) ?>"
+                     data-handing-end="<?= h($requestData['handingEnd']) ?>"
+                     data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
+                    <?php if ($requestData['priceSettingTani'] < '3'): ?>
+                        data-copy-moto-code="<?= h($requestData['fcOwner'][0]) ?>"
+                    <?php else: ?>
+                        data-copy-moto-code="<?= h($requestData['tenpo'][0]) ?>"
+                    <?php endif; ?>
                 >
                     検索
                 </div>

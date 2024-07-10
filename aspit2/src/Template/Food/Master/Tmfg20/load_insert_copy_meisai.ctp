@@ -64,7 +64,11 @@ use App\View\AspitFoodView;
                 <td><?= h($row['現行大分類登録件数']) ?></td>
                 <td><?= h($row['現行食材登録件数']) ?></td>
                 <td>
-                    <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'checked' => false]); ?>
+                    <?php if ($requestData['copySettingTani'] === '1'): ?>
+                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'value' => $row['FCｵｰﾅｰ企業CD'], 'checked' => false]); ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'value' => $row['店舗CD'], 'checked' => false]); ?>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -72,7 +76,11 @@ use App\View\AspitFoodView;
     </table>
     <div class="flexbox-flex-end">
         <div class="text-button command-important command-button" id="actionInsert_loadLayerInsertCopy"
-        data-copy-target = ""
+             data-copy-target=""
+             data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
+             data-copy-moto-code="<?= h($requestData['copyMotoCode']) ?>"
+             data-handing-end="<?= h($requestData['handingEnd']) ?>"
+             data-copy-setting-tani="<?= h($requestData['copySettingTani']) ?>"
         >
             登録
         </div>
