@@ -33,7 +33,6 @@ use App\View\AspitFoodView;
         <tr>
             <td colspan="7" class="criteria-cell-label">■複写先
             </td>
-            <?php //TODO 全選択・全選択解除 ?>
         </tr>
         <tr>
             <?php if ($requestData['copySettingTani'] === '1'): ?>
