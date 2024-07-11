@@ -15,12 +15,7 @@ use App\View\AspitFoodView;
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  */
 ?>
-<?php //TODO if ($pagingData->total > 0): ?>
-<div id="paginationArea_loadInsertCopyMeisai" class="flexbox-flex-start">
-    <div class="flexbox-space-between width-full">
-        <?= $this->AspitPaginator->create($pagingData, 'loadInsertCopyMeisai_'); ?>
-    </div>
-</div>
+<?php if ($pagingData->total > 0): ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'loadInsertCopyMeisaiForm', 'type' => 'post']); ?>
 <div id="paginationArea_loadInsertCopyMeisai" class="flexbox-flex-start">
     <div class="flexbox-space-between width-full">
@@ -88,35 +83,35 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?php
-///**
-// * meisaiFormに含まれる名称かどうか判定
-// *
-// * @param string $name 名称
-// * @return bool meisaiFormに含まれる名称の場合true
-// */
-//$includeFormName = function (string $name) {
-//    $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-//    if (in_array($name, $nameList)) {
-//        return true;
-//    }
-//    $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-//    foreach ($prefixList as $prefix) {
-//        if (strpos($name, $prefix) === 0) {
-//            return true;
-//        }
-//    }
-//    return false;
-//};
-//?>
-<?php //foreach ($requestData as $name => $value): ?>
-<!--    --><?php //if (!$includeFormName($name)): ?>
-<!--        <input type="hidden" name="--><?php //= h($name) ?><!--" value="--><?php //= h($value) ?><!--"/>-->
-<!--    --><?php //endif; ?>
-<?php //endforeach; ?>
-<?php ///*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-<!---->
-<?php //= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-<?php //= $this->AspitFood->formEnd(); ?>
-<?php //TODO endif; ?>
+/**
+ * meisaiFormに含まれる名称かどうか判定
+ *
+ * @param string $name 名称
+ * @return bool meisaiFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+<?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+<?= $this->AspitFood->formEnd(); ?>
+<?php endif; ?>
 <input type="hidden" id="resultCode_loadInsertCopyMeisai" value="<?= h($resultCode) ?>"/>
 

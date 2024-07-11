@@ -395,15 +395,10 @@ class Tmfg20Controller extends BaseAspitMasterController
             }
             $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
             //複写先の情報取得
-            if ($requestData['copySettingTani'] === '1') {
-                $pagingData = $dao->selectSearchMeisaiCopy_fc($pagingData, $requestData);
-            } else {
-                $pagingData = $dao->selectSearchMeisaiCopy_tenpo($pagingData, $requestData);
-            }
+            $pagingData = $dao->selectSearchMeisaiCopy($pagingData, $requestData);
 
             if ($pagingData->total === 0) {
-                $resultCode = CODE_SUCCESSFUL;
-                //TODO $resultCode = CODE_NO_RECORD;
+                $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -419,7 +414,6 @@ class Tmfg20Controller extends BaseAspitMasterController
 
     /**
      * 店舗価格複写登録処理。
-     *TODO 着手済、未完成
      * URL:/ASPIT_BASE/food/master/tmfg20/insertRecordCopy で呼ばれる。
      */
     public function insertRecordCopy()
