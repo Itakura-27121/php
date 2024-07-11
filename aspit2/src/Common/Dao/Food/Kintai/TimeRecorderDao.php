@@ -1823,38 +1823,26 @@ SQL;
             $stmt = NULL;
         }
         if ($requestData['identificationId'] > '') {
+            //$dakokuArrayの"dakokuKubun"の中でMin()を取得する
+            $dakokuKubun = array_reduce($dakokuArray, function ($carry, $item) {
+                if ($carry > $item['dakokuKubun']) {
+                    $carry = $item['dakokuKubun'];
+                }
+            }, '99');
             //ついでに[L_認証時顔画像]も更新
             $sql = <<<'SQL'
 UPDATE [L_認証時顔画像] SET
- [打刻日時] = TMP.打刻日時
-,[打刻区分] = TMP.打刻区分
- FROM (
-SELECT
- [打刻日時]
-,[企業CD]
-,[社員CD]
-,[年月日]
-,MIN([打刻区分]) AS 打刻区分
- FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
- WHERE [打刻日時] = :dakokuTime
- AND [企業CD] = :kigyoCode
- AND [社員CD] = :shainCode
- AND [年月日] = :targetDate
- GROUP BY
- [打刻日時]
-,[企業CD]
-,[社員CD]
-,[年月日]
-) AS TMP
- WHERE [L_認証時顔画像].[企業CD] = TMP.企業CD
- AND [L_認証時顔画像].[社員CD] = TMP.社員CD
+ [打刻日時] = :dakokuTime
+,[打刻区分] = :dakokuKubun
+ WHERE [L_認証時顔画像].[企業CD] = :kigyoCode
+ AND [L_認証時顔画像].[社員CD] = :shainCode
  AND [L_認証時顔画像].[identification_id] = :identificationId
 SQL;
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('dakokuTime', $requestData["hidDakokuTime"]);
+            $stmt->bindStrValue('dakokuKubun', $dakokuKubun);
             $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
             $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
-            $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
             $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
             //SQL実行
             $stmt->executeSql();
