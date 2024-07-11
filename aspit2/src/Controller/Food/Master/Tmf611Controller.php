@@ -2292,19 +2292,22 @@ class Tmf611Controller extends BaseAspitMasterController
 
             //TODO: ３次以降のみ有効
             if (true) {
+                //月度のリストを作成（0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後）
+                $getsudoList = [];
+                $shimeMonth = $kintaiBaseMasterData['人件費累計開始日'] === '1' ? '12' : (string)($kintaiBaseMasterData['人件費累計開始日'] - 1);
+                $nendoFlag = $dao->selectKigyoNendoFlag($shainData_after['argument_kigyoCode']);
+                $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    //所定時間設定の'年月'とマッチングさせやすいよう同様の形「年度/月度」にする
+                    $getsudoList[$idx] = $this->getNendoByGetsudo($tmpDate->format('Y/m'), $shimeMonth, $nendoFlag) . '/' . $tmpDate->format('m');
+                    $tmpDate = $tmpDate->modify('+1 month');
+                }
                 //所定時間(before)を取得
-                $shainFixedTimeSetting = $dao->selectShainFixedTimeSetting($shainData_after['argument_kigyoCode'], $shainData_after['argument_shainCode'], $getsudo);
+                $shainFixedTimeSetting = $dao->selectShainFixedTimeSetting($shainData_after['argument_kigyoCode'], $shainData_after['argument_shainCode'], $getsudoList);
                 $shainData_before = array_merge($shainData_before, $shainFixedTimeSetting);
                 //所定時間(after)を取得
                 $criteria['kigyoCode'] = $shainData_after['argument_kigyoCode'];
                 $criteria['shainCode'] = $shainData_after['argument_shainCode'];
-                //月度のリストを作成（0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後）
-                $getsudoList = [];
-                $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
-                for ($idx = 0; $idx <= 5; $idx++) {
-                    $getsudoList[$idx] = $tmpDate->format('Y/m');
-                    $tmpDate = $tmpDate->modify('+1 month');
-                }
                 $fixedTime = $this->getFixedTimeList($shainData_after, $criteria);
                 //昨年度
                 foreach ($fixedTime['fixedTime_lastYear'] as $fixedTime_lastYear) {

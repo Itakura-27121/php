@@ -3802,14 +3802,14 @@ SQL;
      *
      * 月度_0（2か月前）～月度_5（3か月後）
      *
-     * @param string $kigyoCode 企業CD
-     * @param string $shainCode 社員CD
-     * @param string $getsudo   年月
+     * @param string $kigyoCode   企業CD
+     * @param string $shainCode   社員CD
+     * @param array  $getsudoList 月度リスト
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException
      */
-    public function selectShainFixedTimeSetting(string $kigyoCode, string $shainCode, string $getsudo): array
+    public function selectShainFixedTimeSetting(string $kigyoCode, string $shainCode, array $getsudoList): array
     {
         $sql = <<<SQL
 SELECT
@@ -3859,10 +3859,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
-        $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
         for ($idx = 0; $idx <= 5; $idx++) {
-            $stmt->bindStrValue("getsudo_$idx", $tmpDate->format('Y/m'));
-            $tmpDate = $tmpDate->modify('+1 month');
+            $stmt->bindStrValue("getsudo_$idx", $getsudoList[$idx]);
         }
         return $stmt->selectFirstRow();
     }
