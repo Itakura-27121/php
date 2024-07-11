@@ -808,6 +808,15 @@ class Tmf610Controller extends BaseAspitMasterController
                 if (!key_exists('tenpoPkey', $requestData)) {
                     $requestData['tenpoPkey'] = $requestData['tenpo'];
                 }
+                if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                    //店舗ログオンの場合、ログオン店舗CDをセット
+                    $requestData['tenpo'] = $this->getWorkBrcCode();
+                } else {
+                    if ($requestData['tenpo'] !== Tmf610Dao::ALL_TENPO_ALL && $requestData['tenpo'] !== Tmf610Dao::ALL_TENPO_SHAIN) {
+                        //店舗が選択されていれば、セット
+                        $requestData['tenpo'] = substr($requestData['tenpo'], -4);
+                    }
+                }
                 if ($requestData['age'] !== '') {
                     //検索対象の生年月日を取得する
                     if (substr($requestData['ageBaseDate'], -5) === '02/29') {
