@@ -53,8 +53,88 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
+            <?php
+            $headerTenpoCd = "";
+            $headerDaibunruiCd = "";
+            foreach ($pagingData->data as $key => $row): ?>
                 <?php /* ▼▼▼ TODO: 単位設定によって背景色を変える */ ?>
+                <?php /* ▼▼▼ TODO: ここから 上位設定が非表示の時に行を作る */ ?>
+                <?php
+                if ($row['単位NO'] === '2') {
+                    $headerTenpoCd = $row['店舗CD'];
+                } else if ($row['単位NO'] > '2') {
+                    if ($headerTenpoCd !== $row['店舗CD']) {
+                        ?>
+                        <tr class="cell_field_fcOwner_tenpo">
+                            <?php if ($requestData['priceSettingTani'] < 3): /* 検索表示指定で FC/FC+仕入先 選択時　*/ ?>
+                                <td class="settingTani cell_field">
+                                    FCｵｰﾅｰ
+                                </td>
+                            <?php else:  /* 検索表示指定で 店舗/店舗+仕入先 選択時　*/ ?>
+                                <td class="settingTani cell_field">
+                                    店舗
+                                </td>
+                            <?php endif; ?>
+                            <td class="code">
+                                <?= h($row['店舗CD']) ?>
+                            </td>
+                            <td class="name">
+                                <?= h($row['FC_店舗名']) ?>
+                            </td>
+                            <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            <?php endif; ?>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <?php
+                        $headerTenpoCd = $row['店舗CD'];
+                    }
+                } ?>
+                <?php
+                if ($row['単位NO'] === '4') {
+                    $headerDaibunruiCd = $row['大分類CD'];
+                } else if ($row['単位NO'] > '4') {
+                    if ($headerDaibunruiCd !== $row['大分類CD']) {
+                        ?>
+                        <tr class="cell_field_fcOwner_tenpo">
+                            <td class="settingTani cell_field">
+                                大分類
+                            </td>
+                            <td class="code">
+                                <?= h($row['大分類CD']) ?>
+                            </td>
+                            <td class="name">
+                                <?= h($row['大分類名称']) ?>
+                            </td>
+                            <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            <?php endif; ?>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <?php
+                        $headerDaibunruiCd = $row['大分類CD'];
+                    }
+                } ?>
+
+                <?php /* ▲▲▲ TODO: ここまで 上位設定が非表示の時に行を作る */ ?>
+
+
                 <tr class="cell_field_fcOwner_tenpo">
                     <td class="settingTani cell_field">
                         <?php switch ($row['単位NO']) {
