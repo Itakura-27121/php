@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerShimeTime">
     <div class="flexbox-space-between">
-        <div class="title-main">受注締時間設定</div>
+        <div class="title-main"><?= h($requestData['isNormal'] ? '受注締時間設定' : '即受け追加受注締時間設定') ?></div>
         <div>
             <div id="actionCloseLayer_loadLayerShimeTime" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -67,7 +67,7 @@ use App\View\AspitFoodView;
                     <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
                 </tr>
                 <tr>
-                    <td class="date">受注曜日</td>
+                    <td class="header">受注曜日</td>
                     <td class="weekday sunday">日</td>
                     <td class="weekday">月</td>
                     <td class="weekday">火</td>
@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="date">締時間</td>
+                    <td class="label">締時間</td>
                     <td class="weekday"><?= h($parentData['締時間1']) ?></td>
                     <td class="weekday"><?= h($parentData['締時間2']) ?></td>
                     <td class="weekday"><?= h($parentData['締時間3']) ?></td>
@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
             <table id="detailTable_loadLayerShimeTime" class="haisou-shime-time-table detail-table">
                 <thead>
                 <tr>
-                    <td class="date">受注曜日</td>
+                    <td class="header">受注曜日</td>
                     <td class="weekday sunday">日</td>
                     <td class="weekday">月</td>
                     <td class="weekday">火</td>
@@ -145,7 +145,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="date">締時間</td>
+                    <td class="label">締時間</td>
                     <td class="weekday">
                         <?= $this->AspitFood->select('shimeTime1', $shimeTimeList, ['val' => $rowData['締時間1'], 'class' => 'width-full']); ?>
                     </td>

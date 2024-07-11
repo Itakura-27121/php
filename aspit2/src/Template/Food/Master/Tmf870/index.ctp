@@ -296,7 +296,7 @@ use App\View\AspitFoodView;
         受注日の締時間を表示します。
     </div>
 </div>
-<div class="layer-description" id="description_pickingDate">
+<div class="layer-description" id="description_picking">
     <div class="flexbox-space-between">
         <div class="title-main">「ピッキング日」の説明</div>
         <div>
@@ -307,6 +307,19 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         ピッキングを行う日（納品日の○日前）を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_publicHolidays">
+    <div class="flexbox-space-between">
+        <div class="title-main">「祝祭日休業設定」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        祝祭日を営業日とするか休日とするかの設定になります。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

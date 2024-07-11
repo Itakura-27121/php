@@ -490,35 +490,7 @@ SQL;
             2 => '営業所',
             3 => '店舗',
         ];
-        $juchuOptions = [
-            -1 => "",
-            0  => "当日",
-            1  => "前日",
-            2  => "２日前",
-            3  => "３日前",
-            4  => "４日前",
-            5  => "５日前",
-            6  => "６日前",
-            7  => "７日前",
-            8  => "８日前",
-            9  => "９日前",
-            10 => "１０日前",
-            11 => "１１日前",
-            12 => "１２日前",
-            13 => "１３日前",
-            14 => "１４日前"
-        ];
-        $pickingOptions = [
-            -1 => "",
-            0  => "当日",
-            1  => "前日",
-            2  => "２日前",
-            3  => "３日前",
-            4  => "４日前",
-            5  => "５日前",
-            6  => "６日前",
-            7  => "７日前"
-        ];
+        $shimeTimeOptions = $this->getShimeTimeList();
         $maxWeek = 5;
         $maxWeekday = 7;
         $nextKubun = '1';
@@ -569,17 +541,11 @@ SQL;
                             }, range(1, $maxWeekday))));
                 }, ''
             );
-            $holidayString = $holiday !== '' && strlen($holiday) % 2 === 0
-                ? implode('、', array_map(
-                    function ($pair) {
-                        return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
-                    }, str_split($holiday, 2)
-                )) : '';
             $exist = rand(0, 3) < 1 ? 1 : 0;
             $record += [
                 'コード'              => $code,
                 '名称'             => $kubunOptions[$record['参照区分']] . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐',
-                '配送休日'         => $holidayString,
+                '配送休日'         => $this->getHolidaysString($holiday),
                 '個別設定有無'     => $exist,
                 '追加個別設定有無' => $exist ? rand(0, 1) : 0,
                 'ピッキング有無'        => rand(0, 4) < 4 ? 1 : 0,
@@ -587,33 +553,11 @@ SQL;
                 '行番号'           => $i,
             ];
             for ($j = 1; $j <= $maxWeekday; $j++) {
-                $backDays = array_rand($juchuOptions);
-                $tmpTime = sprintf("%s:%02d", str_pad((string)rand(0, 23), 2, '0', STR_PAD_LEFT), rand(0, 1) * 30);
-                $firstTwoChars = substr($tmpTime, 0, 2);
-                switch ($firstTwoChars) {
-                    case "00":
-                    case "01":
-                    case "02":
-                    case "03":
-                        // 00:00～03:30までは「00:00 (24:00)」形式で表示
-                        $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
-                        break;
-                    case "04":
-                        if ($tmpTime === "04:00") {
-                            // 04:00は「04:00 (28:00)」で表示、04:30はそのまま
-                            $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
-                        } else {
-                            $time = $tmpTime;
-                        }
-                        break;
-                    default:
-                        $time = $tmpTime;
-                        break;
-                }
-                $record["受注日$j"] = $backDays < 0 ? '' : ($backDays < 2 ? $juchuOptions[$backDays] : $backDays . '日前')
-                    . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($j - ($backDays % 7) + 6) % 7 + 1)) . '）';
-                $record["締時間$j"] = $time;
-                $record["ピッキング日$j"] = $pickingOptions[array_rand($pickingOptions)];
+                $leadTimeList = $this->getWeekdaysList($j);
+                $pickingList = $this->getWeekdaysList($j, 7);
+                $record["受注日$j"] = mb_convert_kana($leadTimeList[array_rand($leadTimeList)], 'n');
+                $record["ピッキング日$j"] = mb_convert_kana($pickingList[array_rand($pickingList)], 'n');
+                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
             }
             $dummy[] = $record;
         }
@@ -663,37 +607,51 @@ SQL;
 
         //TODO ↓ ダミーデータ
         //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
+        $publicHolidays = [
+            '1' => '通常',
+            '2' => '休日',
+        ];
+        $shimeTimeOptions = $this->getShimeTimeList();
         $maxWeekday = 7;
-        $data = [
-            '上位名称' => '上位名称＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾',
+
+        $holiday = array_reduce(
+            range(1, 5),
+            function ($carry, $week) use ($maxWeekday) {
+                return $carry . implode('', array_filter(
+                        array_map(function ($weekday) use ($week) {
+                            return rand(0, 50) < 1 ? $week . $weekday : '';
+                        }, range(1, $maxWeekday))));
+            }, ''
+        );
+
+        $record = [
+            '上位名称'       => '上位名称＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾',
+            '配送休日'       => $this->getHolidaysString($holiday),
+            '祝祭日休業区分' => $publicHolidays[array_rand($publicHolidays)],
         ];
         for ($j = 1; $j <= $maxWeekday; $j++) {
-            $tmpTime = sprintf("%s:%02d", str_pad((string)rand(0, 23), 2, '0', STR_PAD_LEFT), rand(0, 1) * 30);
-            $firstTwoChars = substr($tmpTime, 0, 2);
-            switch ($firstTwoChars) {
-                case "00":
-                case "01":
-                case "02":
-                case "03":
-                    // 00:00～03:30までは「00:00 (24:00)」形式で表示
-                    $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
-                    break;
-                case "04":
-                    if ($tmpTime === "04:00") {
-                        // 04:00は「04:00 (28:00)」で表示、04:30はそのまま
-                        $time = (intval($firstTwoChars) + 24) . substr($tmpTime, 2) . " (" . $tmpTime . ")";
-                    } else {
-                        $time = $tmpTime;
-                    }
-                    break;
-                default:
-                    $time = $tmpTime;
-                    break;
-            }
-            $data["締時間$j"] = $time;
-        }
+            $leadTimeList = $this->getWeekdaysList($j);
+            $leadTime = $leadTimeList[array_rand($leadTimeList)];
+            $pickingList = $this->getWeekdaysList($j, 7);
 
-        return $data;
+            $pos = mb_strrpos($leadTime, '（');
+            if ($pos !== false) {
+                $str = mb_substr($leadTime, 0, $pos);
+            } else {
+                $str = $leadTime;
+            }
+            $record["受注日$j"] = mb_convert_kana($str, 'n');
+
+            $pos = mb_strpos($leadTime, '（');
+            if ($pos !== false) {
+                $str = mb_substr($leadTime, $pos + 1, 1);
+            } else {
+                $str = $leadTime;
+            }
+            $record["締時間$j"] = empty($leadTime) ? '' : "{$str}　{$shimeTimeOptions[array_rand($shimeTimeOptions)]}";
+            $record["ピッキング日$j"] = empty($leadTime) ? '' : mb_convert_kana($pickingList[array_rand($pickingList)], 'n');
+        }
+        return $record;
     }
 
     /**
@@ -712,13 +670,135 @@ SQL;
 
         //TODO ↓ ダミーデータ
         //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
+        $publicHolidays = [
+            '1' => '通常',
+            '2' => '休日',
+        ];
+        $leadTimeOptions = $this->getWeekdaysList();
+        $pickingOptions = $this->getWeekdaysList(0, 7);
+        $shimeTimeOptions = $this->getShimeTimeList();
         $maxWeekday = 7;
-        $data = [];
+        $record = [
+            '配送休日リスト'    => [],
+            '祝祭日休業区分' => array_rand($publicHolidays),
+        ];
         for ($j = 1; $j <= $maxWeekday; $j++) {
-            $data["締時間$j"] = sprintf("%s:%02d", str_pad((string)rand(0, 23), 2, '0', STR_PAD_LEFT), rand(0, 1) * 30);;
+            $record["受注日$j"] = array_rand($leadTimeOptions);
+            $record["ピッキング日$j"] = array_rand($pickingOptions);
+            $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
+        }
+        for ($week = 1; $week <= 5; $week++) {
+            $array = [
+                '第Ｎ曜日'   => (string)$week,
+                '第Ｎ曜日名' => '第' . mb_convert_kana((string)$week, 'N') . '曜日',
+            ];
+            for ($j = 1; $j <= $maxWeekday; $j++) {
+                $array["配送休日$j"] = rand(0, 1);
+            }
+            $record['配送休日リスト'][] = $array;
         }
 
-        return $data;
+        return $record;
+    }
+
+    /**
+     * 締時間リストの取得処理。
+     *
+     * TODO 一旦作成
+     * TODO Daoにも同じもの有り
+     * TODO ダミーデータ用なので後々削除
+     *
+     * @param string $end      切替時刻
+     * @param int    $interval 間隔（分）
+     * @return array 締時間リスト
+     */
+    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
+    {
+        $timeArray = [];
+        $endTime = date_create_immutable($end);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
+
+        while ($currentTime <= $endTime) {
+            $time = $currentTime->format('H:i');
+            $hour = (int)$currentTime->format('H');
+            $time = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $timeArray[$time] = $time;
+            $currentTime = $currentTime->modify("+$interval minutes");
+        }
+        return $timeArray;
+    }
+
+    /**
+     * リードタイムリスト・ピッキングリストの取得処理。
+     *
+     * TODO 一旦作成
+     * TODO Controllerにも同じもの有り
+     * TODO ダミーデータ用なので後々削除
+     *
+     * @param int $weekday 基準曜日（1：日～7：土）、0の場合「（曜日）」は付与しない。
+     * @param int $days    表示日数（7 or 14）
+     * @return array 締時間リスト
+     */
+    private function getWeekdaysList(int $weekday = 0, int $days = 14): array
+    {
+        $baseOptions = [
+            -1 => "",
+            0  => "当日",
+            1  => "前日",
+            2  => "２日前",
+            3  => "３日前",
+            4  => "４日前",
+            5  => "５日前",
+            6  => "６日前",
+            7  => "７日前",
+            8  => "８日前",
+            9  => "９日前",
+            10 => "１０日前",
+            11 => "１１日前",
+            12 => "１２日前",
+            13 => "１３日前",
+            14 => "１４日前"
+        ];
+        $result = [];
+        if ($weekday === 0) {
+            //内容はそのまま
+            $result = $baseOptions;
+        } else {
+            //基準曜日に対しての曜日を付与する
+            foreach ($baseOptions as $key => $value) {
+                if ($key < 0) {
+                    $result[$key] = $value;
+                } else {
+                    $result[$key] = $value . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($weekday - ($key % 7) + 6) % 7 + 1)) . '）';
+                }
+            }
+        }
+        foreach ($result as $key => $value) {
+            if ($key > $days) {
+                unset($result[$key]);
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * リードタイムリスト・ピッキングリストの取得処理。
+     *
+     * TODO 一旦作成
+     * TODO これは多分使う
+     *
+     * @param string $holiday 配送休日（2文字毎）
+     * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
+     */
+    private function getHolidaysString(string $holiday): string
+    {
+        return $holiday !== '' && strlen($holiday) % 2 === 0
+            ? implode('、', array_map(
+                function ($pair) {
+                    return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
+                }, str_split($holiday, 2)
+            )) : '';
     }
     //endregion
 
