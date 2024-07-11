@@ -402,7 +402,8 @@ class Tmfg20Controller extends BaseAspitMasterController
             }
 
             if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
+                $resultCode = CODE_SUCCESSFUL;
+                //TODO $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -418,7 +419,7 @@ class Tmfg20Controller extends BaseAspitMasterController
 
     /**
      * 店舗価格複写登録処理。
-     *TODO 未着手
+     *TODO 着手済、未完成
      * URL:/ASPIT_BASE/food/master/tmfg20/insertRecordCopy で呼ばれる。
      */
     public function insertRecordCopy()
@@ -430,12 +431,18 @@ class Tmfg20Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfg20Dao($this);
 
+        $requestData += [
+            'createDateTime' => '',
+            'handingEnd'     => '0',
+            'baseDate'       => $this->getBaseDate(),
+        ];
+
         //・登録処理
         try {
             //・トランザクションテーブルへの登録
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                return $dao->insertRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfg20Controller->insertRecordCopy：店舗価格複写登録処理成功');

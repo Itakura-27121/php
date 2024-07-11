@@ -191,7 +191,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionInsert_loadLayerInsertCopy":
                 //複写登録：登録ボタン
-                asOnClick_insertRecordCopy();
+                asOnClick_insertRecordCopy(this);
                 break;
             case "img_reserveDate_now_calender":
                 //TODO カレンダー未完成
@@ -233,7 +233,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {"fcOwner": 1};
+        return {"fcOwner": 1, "tankaKubunFilter": 1};
         //TODO 共通処理修正後にパラメーター追加予定
     };
     dfd_fcOwner = aspit.createSelectboxDeferred(
@@ -1040,7 +1040,7 @@ function asChangeCopySettingTani() {
     const $tenpoSelectAreaCopy = $("#tenpoSelectAreaCopy");
     switch ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val()) {
         case "1":
-        //FC
+            //FC
             $tenpoSelectAreaCopy.hide();
             $fcOwnerSelectAreaCopy.show();
             break;
@@ -1062,6 +1062,7 @@ function asChangeCopySettingTani() {
  * @param {object} obj 押下ボタンのオブジェクト
  */
 function asOnClick_loadInsertCopyMeisai(obj) {
+    const $obj = $(obj);
     asHideMainMessageActionSearchCopy();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1070,13 +1071,50 @@ function asOnClick_loadInsertCopyMeisai(obj) {
     if (!afValidate_loadInsertCopyMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
+
+    //複写先セレクト
+    let selectList = [];
+    if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+        //FC
+        if ($("#fcOwnerCopy>option:selected[value=0]")[0]) {
+            //「選択なし」あり
+            $("#fcOwnerCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+            if (selectList.length === 0) {
+                //セレクトボックスに「選択なし」のみの場合
+                alert("FCｵｰﾅｰ名を選択してください");
+                return;
+            }
+        }
+    } else {
+        //店舗
+        if ($("#tenpoCopy>option:selected[value=0]")[0]) {
+            //「選択なし」あり
+            $("#tenpoCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+            if (selectList.length === 0) {
+                //セレクトボックスに「選択なし」のみの場合
+                alert("店舗名を選択してください");
+                return;
+            }
         }
     }
+
     const xMergeData = [
-        {"name": "handingEnd", "value": $(obj).data("handingEnd")}
+        //selectListの各要素を展開
+        ...selectList.map((value, index) => ({
+            name: `selectList[${index}]`,
+            value: value
+        })),
+        {"name": "handingEnd", "value": $obj.data("handingEnd")},
+        {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
+        {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")}
     ];
     isModified_meisaiForm = false;
 
@@ -1094,18 +1132,20 @@ function asOnClick_loadInsertCopyMeisai(obj) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadInsertCopyMeisai() {
-    //TODO 入力チェック（複写レイヤの検索実行時）
-    // if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
-    //     //FCｵｰﾅｰ名セレクト：必須チェック
-    //     if (!aspit.validateSelected($("#fcOwnerCopy"), "FCｵｰﾅｰ名", [])) {
-    //         return false;
-    //     }
-    // } else {
-    //     //店舗名セレクト：必須チェック
-    //     if (!aspit.validateSelected($("#tenpoCopy"), "店舗名", [])) {
-    //         return false;
-    //     }
-    // }
+
+    //入力チェック（複写レイヤの検索実行時）
+    if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+        //FCｵｰﾅｰ名セレクト：必須チェック
+        if (!aspit.validateSelected($("#fcOwnerCopy"), "FCｵｰﾅｰ名", [])) {
+            return false;
+        }
+    } else {
+        //店舗名セレクト：必須チェック
+        if (!aspit.validateSelected($("#tenpoCopy"), "店舗名", [])) {
+            return false;
+        }
+    }
+
     //チェックOK
     return true;
 }
@@ -1293,6 +1333,7 @@ function asOnClick_insertRecord(obj) {
     // if (!afValidate_insertRecord()) {
     //     return;
     // }
+
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
@@ -1494,32 +1535,75 @@ function as_deleteRecord(vData) {
 
 /**
  * insertRecordCopyボタン押下時処理。
+ *
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_insertRecordCopy() {
+function asOnClick_insertRecordCopy(obj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    if (!afValidate_insertRecordCopy()) {
+    //複写対象を取得
+    const $obj = $(obj);
+    const copyTargetData = $obj.data("copyTarget");
+    let copyTargetList = [];
+
+    if (copyTargetData !== "") {
+        copyTargetList = copyTargetData.split(",");
+    }
+    $(".chkCopyTarget").each(function () {
+        const xValue = "" + $(this).val();
+        const xIdx = jQuery.inArray(xValue, copyTargetList);
+        if ($(this).prop("checked")) {
+            if (xIdx === -1) {
+                copyTargetList.push(xValue);
+            }
+        } else {
+            if (xIdx > -1) {
+                copyTargetList.splice(xIdx, 1);
+            }
+        }
+    });
+    copyTargetList.sort(function (a, b) {
+        return (a - b);
+    });
+
+    //入力内容を検証する
+    if (!afValidate_insertRecordCopy(copyTargetList)) {
         return;
     }
+
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
+
+    const xMergeData = [
+        // copyTargetListの各要素を展開
+        ...copyTargetList.map((value, index) => ({
+            name: `copyTarget[${index}]`,
+            value: value
+        })),
+        {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
+        {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")},
+        {"name": "handingEnd", "value": $obj.data("handingEnd")},
+        {"name": "copySettingTani", "value": $obj.data("copySettingTani")}
+    ];
     isModified_meisaiForm = false;
 
     //登録実行
-    as_insertRecordCopy(aspit.getFormData(layerForm_loadLayerInsert, null, null));
+    as_insertRecordCopy(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
  * 登録対象データを検証する。
  *
+ * @param vCopyTargetList 複写先の配列
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecordCopy() {
-    if (!afValidate_loadLayerInsertCopy()) {
+function afValidate_insertRecordCopy(vCopyTargetList) {
+    //複写先の選択必須チェック
+    if (vCopyTargetList.length < 1) {
+        alert("チェックボックスに１つ以上チェックしてください。");
         return false;
     }
     //チェックOK
@@ -1535,10 +1619,6 @@ function as_insertRecordCopy(vData) {
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
@@ -1551,7 +1631,7 @@ function as_insertRecordCopy(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            alert("複写登録が正常に終了しました");
             aspit.closeLayer(xLayerLevel);
         }
         , error: () => { // Ajaxエラー時処理
@@ -1559,8 +1639,6 @@ function as_insertRecordCopy(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

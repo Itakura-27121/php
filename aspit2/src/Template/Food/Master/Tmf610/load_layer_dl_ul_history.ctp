@@ -183,13 +183,11 @@ use App\View\AspitFoodView;
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ']): ?>
                                             <?php if ($uploadLog['テーブル区分'] == Tmf610Controller::UPLOAD_HISTORY_SFTP): ?>
                                                 <span class="link-text download-file" data-source-type="uploadSftp"
-                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?></span>
+                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h(pathinfo($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME)) ?></span>
                                             <?php else: ?>
                                                 <span class="link-text download-file" data-source-type="upload"
-                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?></span>
+                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h(Tmf610Controller::UPLOAD_FILE_NAME_JUGYOIN) ?></span>
                                             <?php endif; ?>
-                                        <?php else: ?>
-                                            <?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
