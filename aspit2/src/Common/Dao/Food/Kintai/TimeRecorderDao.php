@@ -46,6 +46,7 @@ use Exception;
  * @version  Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  * @version  Rev 24.01.15 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  * @version  Rev 24.5.8   V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
+ * @version  Rev 24.7.11  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）_デッドロック対応
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -1823,29 +1824,53 @@ SQL;
             $stmt = NULL;
         }
         if ($requestData['identificationId'] > '') {
-            //$dakokuArrayの"dakokuKubun"の中でMin()を取得する
-            $dakokuKubun = array_reduce($dakokuArray, function ($carry, $item) {
-                if ($carry > $item['dakokuKubun']) {
-                    $carry = $item['dakokuKubun'];
-                }
-            }, '99');
             //ついでに[L_認証時顔画像]も更新
+            //・認証日時の取得
             $sql = <<<'SQL'
+SELECT [認証日時] FROM [L_認証時顔画像] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [認証日時] BETWEEN :dateTimeFrom AND :dateTimeTo
+ AND [identification_id] = :identificationId
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
+            $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+            $stmt->bindStrValue('dateTimeFrom', date_create_immutable('-1 day')->format(DateTimeUtility::DATE_TIME));
+            $stmt->bindStrValue('dateTimeTo', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+            $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
+            //SQL実行
+            try {
+                $authenticateDateTime = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                $authenticateDateTime = NULL;
+            }
+            if ($authenticateDateTime) {
+                //・打刻区分の取得：$dakokuArrayの"dakokuKubun"の中でMin()を取得する
+                $dakokuKubun = array_reduce($dakokuArray, function ($carry, $item) {
+                    if ($carry > $item['dakokuKubun']) {
+                        $carry = $item['dakokuKubun'];
+                    }
+                    return $carry;
+                }, '99');
+                $sql = <<<'SQL'
 UPDATE [L_認証時顔画像] SET
  [打刻日時] = :dakokuTime
 ,[打刻区分] = :dakokuKubun
- WHERE [L_認証時顔画像].[企業CD] = :kigyoCode
- AND [L_認証時顔画像].[社員CD] = :shainCode
- AND [L_認証時顔画像].[identification_id] = :identificationId
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [認証日時] = :authenticateDateTime
 SQL;
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('dakokuTime', $requestData["hidDakokuTime"]);
-            $stmt->bindStrValue('dakokuKubun', $dakokuKubun);
-            $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
-            $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
-            $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
-            //SQL実行
-            $stmt->executeSql();
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('dakokuTime', $requestData["hidDakokuTime"]);
+                $stmt->bindStrValue('dakokuKubun', $dakokuKubun);
+                $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
+                $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+                $stmt->bindStrValue('authenticateDateTime', $authenticateDateTime);
+
+                //SQL実行
+                $stmt->executeSql();
+            }
         }
     }
 
