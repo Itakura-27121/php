@@ -21,6 +21,7 @@
 /*global layerForm_loadLayerInsert: false */
 /*global MAX_YEAR_HANDLING_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
+/*global SEARCH_RESULT_LIMIT: false */
 /*global gotoTmfg21Form: false */
 
 
@@ -135,19 +136,19 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
+                asStartPagination_loadMeisai("first");
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+                asStartPagination_loadMeisai("prev");
                 break;
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+                asStartPagination_loadMeisai("next");
                 break;
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
+                asStartPagination_loadMeisai("last");
                 break;
             case "actionInsert_loadLayerInsert":
                 //登録レイヤ：更新ボタン
@@ -183,11 +184,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadInsertCopyMeisai_toggleOn":
                 //ページ内全選択（複写登録：明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(loadInsertCopyMeisaiForm).find("input.chkCopyTarget").prop("checked", true);
                 break;
             case "loadInsertCopyMeisai_toggleOff":
                 //ページ内全選択解除（複写登録：明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(loadInsertCopyMeisaiForm).find("input.chkCopyTarget").prop("checked", false);
                 break;
             case "actionInsert_loadLayerInsertCopy":
                 //複写登録：登録ボタン
@@ -310,7 +311,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
+        asStartPagination_loadMeisai(this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
@@ -642,66 +643,11 @@ function afValidate_loadMeisai() {
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vObj           押下ボタン<img> or 選択変更<select>
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+function asStartPagination_loadMeisai(vPaginatorName) {
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -749,6 +695,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        case CODE_SEARCHED_RECORD_LIMIT_OVER:
+            asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, SEARCH_RESULT_LIMIT));
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1158,14 +1107,15 @@ function afValidate_loadInsertCopyMeisai() {
  */
 function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
     const xPrevValue = vObj.prevValue;
+    //TODO 検証はいらないけど、選択を保持する
     //入力明細データを検証する
-    if (!afValidateMeisai_loadInsertCopyMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+    // if (!afValidateMeisai_loadInsertCopyMeisai()) {
+    //     if (vObj.tagName.toLowerCase() === "select") {
+    //         vObj.value = xPrevValue;
+    //         vObj.prevValue = xPrevValue;
+    //     }
+    //     return;
+    // }
     //検索実行
     as_loadInsertCopyMeisai(aspit.getFormData(loadInsertCopyMeisaiForm, null, vPaginatorName));
 }

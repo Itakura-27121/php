@@ -2424,32 +2424,114 @@ SQL;
     }
 
     /**
-     * 複写先件数データ取得処理(fc用)
+     * 複写先件数データ取得処理
      *
      * @param PagingItem $pagingData  ページネーション用
      * @param array      $requestData 画面からのリクエストデータ
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisaiCopy_fc(PagingItem $pagingData, array $requestData): PagingItem
+    public function selectSearchMeisaiCopy(PagingItem $pagingData, array $requestData): PagingItem
     {
+        // 明細レコード取得用SQLの構築
+        $params = [];
+        if ($requestData['copySettingTani'] === '1') {
+            $result = $this->createSqlMeisaiCopy_FC($requestData);
+            $meisai_select = $result['sql'];
+            $params = array_merge($params, $result['params']);
+        } else {
+            $result = $this->createSqlMeisaiCopy_tenpo($requestData);
+            $meisai_select = $result['sql'];
+            $params = array_merge($params, $result['params']);
+        }
+
+//SQL構築(件数取得)
+        $sql = <<<PARTS
+WITH unNumberedRows AS (
+ __MEISAI_SELECT__
+ )
+ SELECT count(*)
+ FROM NumberedRows
+PARTS;
+
+        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+        try {
+            //集約結果取得
+            $pagingData->total = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        }
+
+        //SQL構築(表示用リスト取得)
+        $sql = 'WITH unNumberedRows AS (';
+        $sql .= ' __MEISAI_SELECT__';
+        $sql .= ' )';
+        $sql .= ' SELECT * ';
+        $sql .= ' FROM NumberedRows ';
+        $sql .= ' WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo ';
+        $sql .= ' ORDER BY [行番号] ';
+
+        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        $pagingData->data = $data;
+
+        return $pagingData;
+
+    }
+
+    /**
+     * 複写先件数データ取得用SQL作成(fc用)
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 明細取得用SQL,パラメーター
+     */
+    public function createSqlMeisaiCopy_FC(array $requestData): array
+    {
+        // 明細レコード取得用SQLの構築
         $params = [];
 
-        $sql = 'SELECT';
-        $sql .= ' TMP.FCｵｰﾅｰ企業CD';
-        $sql .= ',TMP.FCｵｰﾅｰ企業名';
-        $sql .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
-        $sql .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
-        $sql .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
-        $sql .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
-        $sql .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
-        $sql .= ' FROM';
-        $sql .= ' (SELECT';
-        $sql .= '   :kigyoCode AS 企業CD';
+        $meisai_select = 'SELECT';
+        $meisai_select .= ' TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= ',TMP.FCｵｰﾅｰ企業名';
+        $meisai_select .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $meisai_select .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $meisai_select .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' (SELECT';
+        $meisai_select .= '   :kigyoCode AS 企業CD';
         $params['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
-        $sql .= '  ,M_企業.企業CD AS FCｵｰﾅｰ企業CD';
-        $sql .= '  ,M_企業.企業略称 AS FCｵｰﾅｰ企業名';
-        $sql .= '  FROM M_企業 WITH(NOLOCK)';
+        $meisai_select .= '  ,M_企業.企業CD AS FCｵｰﾅｰ企業CD';
+        $meisai_select .= '  ,M_企業.企業略称 AS FCｵｰﾅｰ企業名';
+        $meisai_select .= '  FROM M_企業 WITH(NOLOCK)';
         $parameterList = [];
         $i = 0;
         if ($requestData['fcOwnerCopy'][0] <> '0') {
@@ -2467,156 +2549,147 @@ SQL;
                 $i++;
             }
         }
-        $sql .= '  WHERE M_企業.企業CD IN (' . implode(',', $parameterList) . ')';
-        $sql .= ' ) AS TMP';
-        $sql .= ' LEFT JOIN';
-        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD <> 0';
-        $sql .= '    AND 大分類CD = 0';
-        $sql .= "    AND 企業食材CD = ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  WHERE M_企業.企業CD IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= ' ) AS TMP';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= '    AND NOT EXISTS (';
-            $sql .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
-            $sql .= '     LEFT JOIN M_店舗 WITH(NOLOCK)';
-            $sql .= '     ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
-            $sql .= '     AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
-            $sql .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
-            $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
-            $sql .= '       AND M_店舗.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
-            $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $meisai_select .= '    AND NOT EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $meisai_select .= '     LEFT JOIN M_店舗 WITH(NOLOCK)';
+            $meisai_select .= '     ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
+            $meisai_select .= '     AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
+            $meisai_select .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND M_店舗.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
             $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '    )';
+            $meisai_select .= '    )';
         }
-        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
-        $sql .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
-        $sql .= ' LEFT JOIN';
-        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD <> 0';
-        $sql .= '    AND 大分類CD <> 0';
-        $sql .= "    AND 企業食材CD = ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
-        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
-        $sql .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= ' LEFT LOOP JOIN';
+            $meisai_select .= ' LEFT LOOP JOIN';
         } else {
-            $sql .= ' LEFT JOIN';
+            $meisai_select .= ' LEFT JOIN';
         }
-        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD <> 0';
-        $sql .= '    AND 大分類CD = 0';
-        $sql .= "    AND 企業食材CD <> ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= '    AND EXISTS (';
-            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
-            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
-            $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
-            $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
-            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
             $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
             $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '    )';
+            $meisai_select .= '    )';
         }
-        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
-        $sql .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
-        $sql .= ' LEFT JOIN';
-        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD = 0';
-        $sql .= '    AND 大分類CD <> 0';
-        $sql .= "    AND 企業食材CD = ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
-        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
-        $sql .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= ' LEFT LOOP JOIN';
+            $meisai_select .= ' LEFT LOOP JOIN';
         } else {
-            $sql .= ' LEFT JOIN';
+            $meisai_select .= ' LEFT JOIN';
         }
-        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD = 0';
-        $sql .= '    AND 大分類CD = 0';
-        $sql .= "    AND 企業食材CD <> ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= '    AND EXISTS (';
-            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
-            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
-            $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
-            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
             $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
             $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '    )';
+            $meisai_select .= '    )';
         }
-        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
-        $sql .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
         switch ($requestData['priceSettingExists_copy']) {
             case '0';  // 未設定
-                $sql .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行大分類登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行食材登録件数,0) = 0';
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行食材登録件数,0) = 0';
                 break;
             case '1';  // 設定済
-                $sql .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行大分類登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行食材登録件数,0) > 0';
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行食材登録件数,0) > 0';
                 break;
         }
+        $meisai_select .= ')';
+        $meisai_select .= ' , NumberedRows AS ( ';
+        $meisai_select .= ' SELECT * ';
+        $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [FCｵｰﾅｰ企業CD]) AS [行番号] ';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' unNumberedRows';
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        foreach ($params as $key => $value) {
-            if ($value['type'] === 'int') {
-                $stmt->bindIntValue($key, $value['value']);
-            } else {
-                $stmt->bindStrValue($key, $value['value']);
-            }
-        }
-
-        $data = $stmt->selectArrayData();
-        $pagingData->data = $data;
-
-        return $pagingData;
+        return ['sql' => $meisai_select, 'params' => $params];
     }
-
 
     /**
      * 複写先件数データ取得処理(店舗用)
      *
-     * @param PagingItem $pagingData  ページネーション用
-     * @param array      $requestData 画面からのリクエストデータ
-     * @return PagingItem 検索結果
-     * @throws AspitDatabaseException DBエラー発生時
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 明細取得用SQL,パラメーター
      */
-    public function selectSearchMeisaiCopy_tenpo(PagingItem $pagingData, array $requestData): PagingItem
+    public function createSqlMeisaiCopy_tenpo(array $requestData): array
     {
+        // 明細レコード取得用SQLの構築
         $params = [];
 
-        $sql = 'SELECT';
-        $sql .= ' TMP.店舗CD';
-        $sql .= ',TMP.店舗名称';
-        $sql .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
-        $sql .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
-        $sql .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
-        $sql .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
-        $sql .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
-        $sql .= ' FROM';
-        $sql .= ' (SELECT';
-        $sql .= '   :kigyoCode00 AS 企業CD';
+        $meisai_select = 'SELECT';
+        $meisai_select .= ' TMP.店舗CD';
+        $meisai_select .= ',TMP.店舗名称';
+        $meisai_select .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $meisai_select .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $meisai_select .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' (SELECT';
+        $meisai_select .= '   :kigyoCode00 AS 企業CD';
         $params['kigyoCode00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
-        $sql .= '  ,MT_店舗選択表示.表示店舗CD AS 店舗CD';
-        $sql .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
-        $sql .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
-        $sql .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
+        $meisai_select .= '  ,MT_店舗選択表示.表示店舗CD AS 店舗CD';
+        $meisai_select .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
+        $meisai_select .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
+        $meisai_select .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
         $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $parameterList = [];
         $i = 0;
@@ -2635,124 +2708,116 @@ SQL;
                 $i++;
             }
         }
-        $sql .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
-        $sql .= ' ) AS TMP';
-        $sql .= ' LEFT JOIN';
-        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD <> 0';
-        $sql .= '    AND 大分類CD = 0';
-        $sql .= "    AND 企業食材CD = ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= ' ) AS TMP';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= '    AND NOT EXISTS (';
-            $sql .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
-            $sql .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
-            $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
-            $sql .= '       AND M_店舗仕入先選択.店舗CD = M_店舗仕入単価設定.店舗CD';
-            $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $meisai_select .= '    AND NOT EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
             $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '    )';
+            $meisai_select .= '    )';
         }
-        $sql .= '  GROUP BY 企業CD,店舗CD';
-        $sql .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.店舗CD = TMP.店舗CD';
-        $sql .= ' LEFT JOIN';
-        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD <> 0';
-        $sql .= '    AND 大分類CD <> 0';
-        $sql .= "    AND 企業食材CD = ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
-        $sql .= '  GROUP BY 企業CD,店舗CD';
-        $sql .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.店舗CD = TMP.店舗CD';
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.店舗CD = TMP.店舗CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.店舗CD = TMP.店舗CD';
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= ' LEFT LOOP JOIN';
+            $meisai_select .= ' LEFT LOOP JOIN';
         } else {
-            $sql .= ' LEFT JOIN';
+            $meisai_select .= ' LEFT JOIN';
         }
-        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD <> 0';
-        $sql .= '    AND 大分類CD = 0';
-        $sql .= "    AND 企業食材CD <> ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= '    AND EXISTS (';
-            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
-            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
-            $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
-            $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
-            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
             $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
             $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '    )';
+            $meisai_select .= '    )';
         }
-        $sql .= '  GROUP BY 企業CD,店舗CD';
-        $sql .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.店舗CD = TMP.店舗CD';
-        $sql .= ' LEFT JOIN';
-        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD = 0';
-        $sql .= '    AND 大分類CD <> 0';
-        $sql .= "    AND 企業食材CD = ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
-        $sql .= '  GROUP BY 企業CD,店舗CD';
-        $sql .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.店舗CD = TMP.店舗CD';
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.店舗CD = TMP.店舗CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.店舗CD = TMP.店舗CD';
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= ' LEFT LOOP JOIN';
+            $meisai_select .= ' LEFT LOOP JOIN';
         } else {
-            $sql .= ' LEFT JOIN';
+            $meisai_select .= ' LEFT JOIN';
         }
-        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
-        $sql .= '  WHERE 仕入先CD = 0';
-        $sql .= '    AND 大分類CD = 0';
-        $sql .= "    AND 企業食材CD <> ''";
-        $sql .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
         if ($requestData['handingEnd'] <> '1') {
-            $sql .= '    AND EXISTS (';
-            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
-            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
-            $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
-            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
             $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
             $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '    )';
+            $meisai_select .= '    )';
         }
-        $sql .= '  GROUP BY 企業CD,店舗CD';
-        $sql .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.店舗CD = TMP.店舗CD';
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.店舗CD = TMP.店舗CD';
         switch ($requestData['priceSettingExists_copy']) {
             case '0';  // 未設定
-                $sql .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行大分類登録件数,0) = 0';
-                $sql .= ' AND ISNULL(現行食材登録件数,0) = 0';
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行食材登録件数,0) = 0';
                 break;
             case '1';  // 設定済
-                $sql .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行大分類登録件数,0) > 0';
-                $sql .= ' OR ISNULL(現行食材登録件数,0) > 0';
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行食材登録件数,0) > 0';
                 break;
         }
+        $meisai_select .= ')';
+        $meisai_select .= ' , NumberedRows AS ( ';
+        $meisai_select .= ' SELECT * ';
+        $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [店舗CD]) AS [行番号] ';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' unNumberedRows';
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        foreach ($params as $key => $value) {
-            if ($value['type'] === 'int') {
-                $stmt->bindIntValue($key, $value['value']);
-            } else {
-                $stmt->bindStrValue($key, $value['value']);
-            }
-        }
-
-        $data = $stmt->selectArrayData();
-        $pagingData->data = $data;
-
-        return $pagingData;
+        return ['sql' => $meisai_select, 'params' => $params];
     }
-
 
     /**
      * 複写登録処理。
