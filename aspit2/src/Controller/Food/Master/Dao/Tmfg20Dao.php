@@ -800,8 +800,8 @@ PARTS;
         $sql_FC .= '     ,新情報.UP額 AS 新_UP額';
         $sql_FC .= '     ,Null AS 新_適用後単価';
         $sql_FC .= '     ,WK_マスタ.企業略称 AS FC_店舗名';
-        $sql_FC .= "     ,'' AS 仕入先名";
-        $sql_FC .= "     ,'' AS 大分類名";
+        $sql_FC .= "     ,'' AS 仕入先略称";
+        $sql_FC .= "     ,'' AS 大分類名称";
 
         //***** FROM *****
         $sql_FC .= ' FROM';
@@ -926,7 +926,7 @@ PARTS;
         $sql_Tenpo .= '      , 新情報.UP額 AS 新_UP額';
         $sql_Tenpo .= '      , NULL AS 新_適用後単価';
         $sql_Tenpo .= '      , M_店舗.店舗名称 AS FC_店舗名';
-        $sql_Tenpo .= "      , '' AS 仕入先名称";
+        $sql_Tenpo .= "      , '' AS 仕入先略称";
         $sql_Tenpo .= "      , '' AS 大分類名称";
 
         //***** FROM *****
@@ -1039,7 +1039,7 @@ PARTS;
         } else {
             $sql_Shiiresaki .= ' ,M_店舗.店舗名称 AS FC_店舗名';
         }
-        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称 AS 仕入先名';
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称 AS 仕入先略称';
         $sql_Shiiresaki .= "     ,'' AS 大分類名";
 
         //***** FROM *****
@@ -1228,11 +1228,11 @@ PARTS;
         }
         //--- 仕入先も単位指定の場合
         if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Daibunrui .= ',M_企業仕入先.仕入先略称 AS 仕入先名';
+            $sql_Daibunrui .= ',M_企業仕入先.仕入先略称 AS 仕入先略称';
         } else {
-            $sql_Daibunrui .= ",'' AS 仕入先名";
+            $sql_Daibunrui .= ",'' AS 仕入先略称";
         }
-        $sql_Daibunrui .= '    ,M_大分類.大分類名称 AS 大分類名';
+        $sql_Daibunrui .= '    ,M_大分類.大分類名称 AS 大分類名称';
 
         //***** FROM *****
         $sql_Daibunrui .= ' FROM M_大分類';
@@ -1496,15 +1496,15 @@ PARTS;
         $sql_Shokuzai .= '     , WK_食材.FC_店舗名';
         //--- 仕入先も単位指定の場合
         if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '     , WK_食材.仕入先名';
+            $sql_Shokuzai .= '     , WK_食材.仕入先名 AS 仕入先略称';
         } else {
             $sql_Shokuzai .= "     , '' AS 仕入先略称";
         }
         //--- 大分類も単位指定の場合
         if ($criteria['kensakuDisplay_daibunrui'] === '1') {
-            $sql_Shokuzai .= '     , WK_食材.大分類名';
+            $sql_Shokuzai .= '     , WK_食材.大分類名 AS 大分類名称';
         } else {
-            $sql_Shokuzai .= "     , '' AS 大分類名";
+            $sql_Shokuzai .= "     , '' AS 大分類名称";
         }
         //■FROM
         $sql_Shokuzai .= '  FROM (SELECT WK_マスタ.企業CD';
