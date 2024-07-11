@@ -193,7 +193,6 @@ class Tmfg20Controller extends BaseAspitMasterController
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
-                //TODO:表示件数越えのメッセージ表示上手くいってない
                 $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
                 $resultCode = CODE_SUCCESSFUL;

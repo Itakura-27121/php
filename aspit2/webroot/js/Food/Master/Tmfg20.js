@@ -21,6 +21,7 @@
 /*global layerForm_loadLayerInsert: false */
 /*global MAX_YEAR_HANDLING_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
+/*global SEARCH_RESULT_LIMIT: false */
 /*global gotoTmfg21Form: false */
 
 
@@ -646,15 +647,15 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+    // const xPrevValue = vObj.prevValue;
+    //TODO 要らない？　入力明細データを検証する
+    // if (!afValidateMeisai_loadMeisai()) {
+    //     if (vObj.tagName.toLowerCase() === "select") {
+    //         vObj.value = xPrevValue;
+    //         vObj.prevValue = xPrevValue;
+    //     }
+    //     return;
+    // }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
@@ -749,6 +750,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        case CODE_SEARCHED_RECORD_LIMIT_OVER:
+            asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, SEARCH_RESULT_LIMIT));
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
