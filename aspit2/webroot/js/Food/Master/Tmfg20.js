@@ -1162,14 +1162,15 @@ function afValidate_loadInsertCopyMeisai() {
  */
 function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
     const xPrevValue = vObj.prevValue;
+    //TODO 検証はいらないけど、選択を保持する
     //入力明細データを検証する
-    if (!afValidateMeisai_loadInsertCopyMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+    // if (!afValidateMeisai_loadInsertCopyMeisai()) {
+    //     if (vObj.tagName.toLowerCase() === "select") {
+    //         vObj.value = xPrevValue;
+    //         vObj.prevValue = xPrevValue;
+    //     }
+    //     return;
+    // }
     //検索実行
     as_loadInsertCopyMeisai(aspit.getFormData(loadInsertCopyMeisaiForm, null, vPaginatorName));
 }

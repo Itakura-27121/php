@@ -84,10 +84,10 @@ use App\View\AspitFoodView;
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?php
 /**
- * meisaiFormに含まれる名称かどうか判定
+ * loadInsertCopyMeisaiFormに含まれる名称かどうか判定
  *
  * @param string $name 名称
- * @return bool meisaiFormに含まれる名称の場合true
+ * @return bool loadInsertCopyMeisaiFormに含まれる名称の場合true
  */
 $includeFormName = function (string $name) {
     $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
@@ -105,7 +105,13 @@ $includeFormName = function (string $name) {
 ?>
 <?php foreach ($requestData as $name => $value): ?>
     <?php if (!$includeFormName($name)): ?>
-        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php if (($name === 'fcOwnerCopy') || ($name === 'tenpoCopy')): ?>
+                <?php foreach ($value as $selectValue): ?>
+                    <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($selectValue) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
     <?php endif; ?>
 <?php endforeach; ?>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>

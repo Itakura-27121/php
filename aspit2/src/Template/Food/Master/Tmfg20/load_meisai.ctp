@@ -246,6 +246,41 @@ use App\View\AspitFoodView;
         </table>
     </div>
 
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php
+    /**
+     * meisaiFormに含まれる名称かどうか判定
+     *
+     * @param string $name 名称
+     * @return bool meisaiFormに含まれる名称の場合true
+     */
+    $includeFormName = function (string $name) {
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    };
+    ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <?php if (!$includeFormName($name)): ?>
+            <?php if (($name === 'fcOwner') || ($name === 'tenpo')): ?>
+                <?php foreach ($value as $selectValue): ?>
+                    <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($selectValue) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
