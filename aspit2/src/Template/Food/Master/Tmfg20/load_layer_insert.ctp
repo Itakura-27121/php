@@ -25,7 +25,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="criteria-none-tab-area">
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <div id="actionResetCriteria_loadLayerInsert" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
     </div>
@@ -37,15 +37,10 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-
-
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
-        <?php /* TODO スタイル指定をCSSに移動 */ ?>
         <table class="criteria-table width-auto" style="margin-bottom: 20px">
             <tr>
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
-                    <?php /* TODO ラジオボタンの選択変更に対する`data-update-mode` 属性の設定はJavaScriptで制御 */ ?>
                     <div class="updateMode">
                         <?php if ($settingList['hasOldSetting']): ?>
                             <?= $this->AspitFood->radio('updateMode',
@@ -59,25 +54,24 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         </table>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
+        <?php /* TODO スタイル指定をCSSに移動 */ ?>
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody class="header">
                 <tr>
                     <?php if ($requestData['tenpoCode']): ?>
                         <td class="criteria-cell-label">店舗</td>
-                        <?php /* TODO 仕入先や大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
-                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                        <td colspan="2"><?= h($requestData['fcTenpoName']) ?></td>
                     <?php else: ?>
                         <td class="criteria-cell-label">FCｵｰﾅｰ</td>
-                        <?php /* TODO 仕入先や大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
-                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                        <td colspan="2"><?= h($requestData['fcTenpoName']) ?></td>
                     <?php endif; ?>
                 </tr>
                 <?php if (($requestData['priceSettingTani'] === '2' || $requestData['priceSettingTani'] === '4') && ($requestData['taniCode'] === '3' || $requestData['taniCode'] === '4' || $requestData['taniCode'] === '5')): ?>
                     <tr>
                         <td class="criteria-cell-label">仕入先</td>
-                        <?php /* TODO 大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
-                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                        <td colspan="2"><?= h($requestData['shiiresakiName']) ?></td>
                     </tr>
                 <?php endif; ?>
                 <?php if ($requestData['taniCode'] === '4' || $requestData['taniCode'] === '5'): ?>
@@ -122,7 +116,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
                     <td class="reserveDate_now_input display-none">
-                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026, $settingList['新_開始日'], ['unlimitedYear' => true]); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_now', $settingList['minYear'], $settingList['maxYear'], $settingList['新_開始日'], ['unlimitedYear' => true]); ?>
                     </td>
                     <td class="reserveDate_now_label">
                         <?= $settingList['新_開始日'] ?>
@@ -174,7 +168,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
                     <td>
-                        <?= $this->AspitFood->nengappi('reserveDate_new', 2023, 2026, '2024/01/01', ['unlimitedYear' => true]); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_new', $settingList['minYear'], $settingList['maxYear'], $settingList['nengappi'], ['unlimitedYear' => true]); ?>
                     </td>
                 </tr>
                 <tr>

@@ -123,6 +123,9 @@ class Tmfg20Controller extends BaseAspitMasterController
                 return;
             }
 
+            $minYear = date_create()->modify('-1 year')->format('Y');
+            $maxYear = date_create()->modify('+2 year')->format('Y');
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfg20', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'tmfg20', 'loadLayerInsert');
@@ -138,6 +141,8 @@ class Tmfg20Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tmfg20', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmfg20', 'loadHistoryLayer');
             $this->addJsNumberParameter('SEARCH_RESULT_LIMIT', self::SEARCH_RESULT_LIMIT);
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit'));
@@ -310,6 +315,9 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $settingList['新_価格設定'] = '';
             }
             $settingList['新_開始日'] = empty($settingList['新_開始日']) ? '' : $settingList['新_開始日'];
+            $settingList['minYear'] = date_create()->modify('-1 year')->format('Y');;
+            $settingList['maxYear'] = date_create()->modify('+2 year')->format('Y');
+            $settingList['nengappi'] = date('Y/m/d');
             $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
