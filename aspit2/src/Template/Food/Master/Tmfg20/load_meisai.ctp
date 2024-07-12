@@ -200,8 +200,7 @@ use App\View\AspitFoodView;
                     }
                 endif; ?>
                 <?php /* ▲▲▲ TODO: ここまで 上位設定が非表示の時に行を作る */ ?>
-
-
+                <?php /* ▼▼▼ TODO: 単位設定によって背景色を変える */ ?>
                 <tr class="cell_field_fcOwner_tenpo">
                     <td class="settingTani cell_field">
                         <?php switch ($row['単位NO']) {
@@ -229,39 +228,45 @@ use App\View\AspitFoodView;
                         <?php switch ($row['単位NO']) {
                             case '1': /* FCｵｰﾅｰ */
                                 ?>
-                                <span class="code-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-fc-owner-code="<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['FCｵｰﾅｰ企業CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['FCｵｰﾅｰ企業CD']]); ?>
                                 <?php break;
                             case '2': /* 店舗 */
                                 ?>
-                                <span class="code-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['店舗CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['店舗CD']]); ?>
                                 <?php break;
                             case '3': /* 仕入先 */
                                 ?>
-                                <span class="code-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
                                       data-fc-owner-code="<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-shiiresaki-code="<?= h($row['仕入先CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['仕入先CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['仕入先CD']]); ?>
                                 <?php break;
                             case '4': /* 大分類 */
                                 ?>
-                                <span class="code-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
@@ -269,12 +274,14 @@ use App\View\AspitFoodView;
                                       data-shiiresaki-code="<?= h($row['仕入先CD']) ?>"
                                       data-daibunrui-code="<?= h($row['大分類CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['大分類CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['大分類CD']]); ?>
                                 <?php break;
                             case '5': /* 食材 */
                                 ?>
-                                <span class="code-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
@@ -282,6 +289,8 @@ use App\View\AspitFoodView;
                                       data-shiiresaki-code="<?= h($row['仕入先CD']) ?>"
                                       data-shokuzai-code="<?= h($row['企業食材CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['企業食材CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['企業食材CD']]); ?>
                                 <?php break;
@@ -292,11 +301,13 @@ use App\View\AspitFoodView;
                         <?php switch ($row['単位NO']) {
                             case '1': /* FCｵｰﾅｰ */
                                 ?>
-                                <span class="name-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-fc-owner-code="<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['名称']) ?>
                                     <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
                         </span>
@@ -304,11 +315,13 @@ use App\View\AspitFoodView;
                                 <?php break;
                             case '2': /* 店舗 */
                                 ?>
-                                <span class="name-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['名称']) ?>
                                     <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
                         </span>
@@ -316,13 +329,15 @@ use App\View\AspitFoodView;
                                 <?php break;
                             case '3': /* 仕入先 */
                                 ?>
-                                <span class="name-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
                                       data-fc-owner-code="<?= h($row['FCｵｰﾅｰ企業CD']) ?>"
                                       data-shiiresaki-code="<?= h($row['仕入先CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['名称']) ?>
                                     <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
                         </span>
@@ -330,7 +345,7 @@ use App\View\AspitFoodView;
                                 <?php break;
                             case '4': /* 大分類 */
                                 ?>
-                                <span class="name-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
@@ -338,6 +353,8 @@ use App\View\AspitFoodView;
                                       data-shiiresaki-code="<?= h($row['仕入先CD']) ?>"
                                       data-daibunrui-code="<?= h($row['大分類CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['名称']) ?>
                                     <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
                         </span>
@@ -345,7 +362,7 @@ use App\View\AspitFoodView;
                                 <?php break;
                             case '5': /* 食材 */
                                 ?>
-                                <span class="name-link link-text"
+                                <span class="link-text link-loadLayerInsert"
                                       data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                                       data-tani-code="<?= h($row['単位NO']) ?>"
                                       data-tenpo-code="<?= h($row['店舗CD']) ?>"
@@ -353,6 +370,8 @@ use App\View\AspitFoodView;
                                       data-shiiresaki-code="<?= h($row['仕入先CD']) ?>"
                                       data-shokuzai-code="<?= h($row['企業食材CD']) ?>"
                                       data-name="<?= h($row['名称']) ?>"
+                                      data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
+                                      data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
                                 ><?= h($row['名称']) ?>
                                     <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
                         </span>

@@ -319,7 +319,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部：リンク押下イベント
-    $(document).on("click", ".link-text", function () {
+    $(document).on("click", ".link-loadLayerInsert", function () {
         asOnClick_loadLayerInsert(this);
     });
 
@@ -754,7 +754,9 @@ function asOnClick_loadLayerInsert(obj) {
         {"name": "name", "value": $obj.data("name")},
         {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
         {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
-        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
+        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")},
+        {"name": "fcTenpoName", "value": $obj.data("fcTenpoName")},
+        {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")}
     ];
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));

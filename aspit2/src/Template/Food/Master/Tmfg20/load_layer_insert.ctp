@@ -45,7 +45,6 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
-                    <?php /* TODO ラジオボタンの選択変更に対する`data-update-mode` 属性の設定はJavaScriptで制御 */ ?>
                     <div class="updateMode">
                         <?php if ($settingList['hasOldSetting']): ?>
                             <?= $this->AspitFood->radio('updateMode',
@@ -65,19 +64,16 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php if ($requestData['tenpoCode']): ?>
                         <td class="criteria-cell-label">店舗</td>
-                        <?php /* TODO 仕入先や大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
-                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                        <td colspan="2"><?= h($requestData['fcTenpoName']) ?></td>
                     <?php else: ?>
                         <td class="criteria-cell-label">FCｵｰﾅｰ</td>
-                        <?php /* TODO 仕入先や大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
-                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                        <td colspan="2"><?= h($requestData['fcTenpoName']) ?></td>
                     <?php endif; ?>
                 </tr>
                 <?php if (($requestData['priceSettingTani'] === '2' || $requestData['priceSettingTani'] === '4') && ($requestData['taniCode'] === '3' || $requestData['taniCode'] === '4' || $requestData['taniCode'] === '5')): ?>
                     <tr>
                         <td class="criteria-cell-label">仕入先</td>
-                        <?php /* TODO 大分類、食材が選択された場合に表示する値をどう持ってくるか？ */ ?>
-                        <td colspan="2"><?= h($requestData['name']) ?></td>
+                        <td colspan="2"><?= h($requestData['shiiresakiName']) ?></td>
                     </tr>
                 <?php endif; ?>
                 <?php if ($requestData['taniCode'] === '4' || $requestData['taniCode'] === '5'): ?>
