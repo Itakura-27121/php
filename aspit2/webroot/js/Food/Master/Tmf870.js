@@ -152,6 +152,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //締時間設定レイヤ：個別設定削除
                 asOnClick_deleteShimeTime();
                 break;
+            case "actionUpdate_loadLayerHaisou":
+                //締時間設定レイヤ：更新
+                asOnClick_updateHaisou();
+                break;
+            case "actionDelete_loadLayerHaisou":
+                //締時間設定レイヤ：個別設定削除
+                asOnClick_deleteHaisou();
+                break;
             default:
                 //・class指定でイベント発火
                 switch (true) {
@@ -847,10 +855,10 @@ function asOnClick_updateHaisou() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateHaisou()) {
-        return;
-    }
+    //TODO: 入力内容を検証する
+    // if (!afValidate_deleteShimeTime()) {
+    //     return;
+    // }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
@@ -896,7 +904,12 @@ function as_updateHaisou(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            //TODO メッセージはレイヤ上
+            $("#messageText_loadLayerHaisou").html(aspit.lfToBr(json.resultMessage));
+            $("#messageContainer_loadLayerHaisou").removeClass("display-none");
+            $("#detailArea_loadLayerHaisou").empty();
+
+            //asShowMainMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1043,7 +1056,12 @@ function as_deleteHaisou(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            //TODO メッセージはレイヤ上
+            $("#messageText_loadLayerHaisou").html(aspit.lfToBr(json.resultMessage));
+            $("#messageContainer_loadLayerHaisou").removeClass("display-none");
+            $("#detailArea_loadLayerHaisou").empty();
+
+            //asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1191,7 +1209,7 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
         {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isAdditional", "value": 0},
+        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
     ];
 
     //レイヤ表示
@@ -1320,7 +1338,7 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
         {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isAdditional", "value": 0},
+        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
     ];
 
     //レイヤ表示

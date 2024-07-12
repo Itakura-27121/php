@@ -104,11 +104,13 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                 <tr class="<?= h($trClass) ?>">
                     <td class="normal-juchu" rowspan="<?= h($rowspan) ?>">
                         <?php if ($row['個別設定有無']): ?>
-                            <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button">
+                            <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                 data-juchu-type="1">
                                 設定修正
                             </div>
                         <?php else: ?>
-                            <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button">
+                            <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                 data-juchu-type="1">
                                 個別修正
                             </div>
                         <?php endif; ?>
@@ -162,11 +164,13 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                     <td class="additional-juchu" rowspan="<?= h($rowspan) ?>">
                         <?php if ($row['追加配送区分']): ?>
                             <?php if ($row['追加個別設定有無']): ?>
-                                <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button">
+                                <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                     data-juchu-type="2">
                                     設定修正
                                 </div>
                             <?php else: ?>
-                                <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button">
+                                <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                     data-juchu-type="2">
                                     個別修正
                                 </div>
                             <?php endif; ?>
@@ -191,7 +195,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                         <tr>
                             <td class="date description">
                                 ピッキング日
-                                <input type="hidden" class="id" value="description_pickingDate">
+                                <input type="hidden" class="id" value="description_picking">
                             </td>
                             <td class="weekday"><?= h($row['ピッキング日1']) ?></td>
                             <td class="weekday"><?= h($row['ピッキング日2']) ?></td>
