@@ -25,7 +25,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="criteria-none-tab-area">
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <div id="actionResetCriteria_loadLayerInsert" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
     </div>
@@ -37,10 +37,6 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-
-
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
-        <?php /* TODO スタイル指定をCSSに移動 */ ?>
         <table class="criteria-table width-auto" style="margin-bottom: 20px">
             <tr>
                 <td class="criteria-cell-label">更新モード</td>
@@ -58,6 +54,8 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         </table>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
+        <?php /* TODO スタイル指定をCSSに移動 */ ?>
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody class="header">

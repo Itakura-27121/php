@@ -118,11 +118,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -150,6 +146,13 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai("last");
                 break;
+            case "actionResetCriteria_loadLayerInsert":
+                //登録レイヤ：入力リセット
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    layerForm_loadLayerInsert.reset();
+
+                }
+                break;
             case "actionInsert_loadLayerInsert":
                 //登録レイヤ：更新ボタン
                 asOnClick_insertRecord(this);
@@ -161,6 +164,25 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionToggleCriteriaCopy":
                 //検索条件の開閉（複写登録）
                 asToggleSearchBlockCopy();
+                break;
+            case "actionResetCriteriaCopy":
+                //複写登録：入力リセット
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    layerForm_loadLayerInsertCopy.reset();
+                    // 選択無しオプションを選択
+                    $("#fcOwnerCopy" + " option").each(function () {
+                        if ($(this).val() === "0") {
+                            $(this).prop("selected", true);
+                            return false;
+                        }
+                    });
+                    $("#tenpoCopy" + " option").each(function () {
+                        if ($(this).val() === "0") {
+                            $(this).prop("selected", true);
+                            return false;
+                        }
+                    });
+                }
                 break;
             case "actionSearchCopy":
                 //複写登録：検索（要求部その他）
@@ -1111,6 +1133,28 @@ function afValidate_loadInsertCopyMeisai() {
  */
 function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
 
+    //検索条件に「選択無し」が含まれる場合は複写先セレクトリストを用意
+    let selectList = [];
+    if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+        //FC
+        if ($("#fcOwnerCopy>option:selected[value=0]")[0]) {
+            $("#fcOwnerCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+        }
+    } else {
+        //店舗
+        if ($("#tenpoCopy>option:selected[value=0]")[0]) {
+            $("#tenpoCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+        }
+    }
+
     //TODO 検証はいらないけど、選択を保持する
     //入力明細データを検証する
     // if (!afValidateMeisai_loadInsertCopyMeisai()) {
@@ -1120,8 +1164,17 @@ function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
     //     }
     //     return;
     // }
+
+    const xMergeData = [
+        //selectListの各要素を展開
+        ...selectList.map((value, index) => ({
+            name: `selectList[${index}]`,
+            value: value
+        }))
+    ];
+
     //検索実行
-    as_loadInsertCopyMeisai(aspit.getFormData(loadInsertCopyMeisaiForm, null, vPaginatorName));
+    as_loadInsertCopyMeisai(aspit.getFormData(loadInsertCopyMeisaiForm, xMergeData, vPaginatorName));
 }
 
 /**
@@ -1279,7 +1332,7 @@ function asOnClick_insertRecord(obj) {
     const hasOldSetting = $obj.data("hasOldSetting");
     const hasNewSetting = $obj.data("hasNewSetting");
 
-    //TODO: 入力内容を検証する
+    //入力内容を検証する
     if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting)) {
         return;
     }
@@ -1313,7 +1366,7 @@ function asOnClick_insertRecord(obj) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
-//TODO 作業中 登録のときの入力チェック
+
     let $obj;
     //パターン毎に必要なチェックを実施
     if (!vHasOldSetting) {
@@ -1369,8 +1422,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
                 return false;
             }
-            if (!aspit.validateCompareDateByPrefix("reserveDate_now", "reserveDate_new", "予約日")) {
-                //TODO 「現在の設定日より未来日を入力してください。」
+            const reserveDate_now = new Date(aspit.getDateByPrefix("reserveDate_now"));
+            const reserveDate_new = new Date(aspit.getDateByPrefix("reserveDate_new"));
+            if (reserveDate_now >= reserveDate_new) {
+                alert("現在の設定日より未来日を入力してください。");
+                aspit.setFocus($("#reserveDate_new_Y"));
                 return false;
             }
         } else {
