@@ -1392,7 +1392,8 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //TODO 明細リロード
+            //明細リロード
+            asStartPagination_loadMeisai();
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
@@ -1463,7 +1464,8 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //TODO 明細リロード
+            //明細リロード
+            asStartPagination_loadMeisai();
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
