@@ -103,33 +103,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO 削除予定
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
     //region 明細表示（ワークテーブルの操作関連のサンプルメソッド群）
 
     /**
@@ -2437,13 +2410,11 @@ SQL;
         $params = [];
         if ($requestData['copySettingTani'] === '1') {
             $result = $this->createSqlMeisaiCopy_FC($requestData);
-            $meisai_select = $result['sql'];
-            $params = array_merge($params, $result['params']);
         } else {
             $result = $this->createSqlMeisaiCopy_tenpo($requestData);
-            $meisai_select = $result['sql'];
-            $params = array_merge($params, $result['params']);
         }
+        $meisai_select = $result['sql'];
+        $params = array_merge($params, $result['params']);
 
 //SQL構築(件数取得)
         $sql = <<<PARTS
@@ -3073,55 +3044,103 @@ SQL;
     {
         $criteriaList = [];
         $criteria = '';
-        //TODO ダウンロード検索条件の保存が未着手
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
+
+        //・価格設定単位
+        switch ($requestData['priceSettingTani']) {
+            case '1';
+                $criteria = 'FC';
                 break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
+            case '2';
+                $criteria = 'FC + 仕入先';
                 break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
+            case '3';
+                $criteria = '店舗';
                 break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
+            case '4';
+                $criteria = '店舗 + 仕入先';
                 break;
         }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
+        $criteriaList[] = ['name' => '価格設定単位', 'value' => $criteria];
+
+        if ($requestData['priceSettingTani'] < '3') {
+            //FCｵｰﾅｰ名
+            $selectCount = count($requestData['fcOwner']);
+            if ($selectCount > 1 && $requestData['fcOwner'][0] !== "0") {
+                $criteria = $requestData['fcOwnerName'] . 'ほか、' . $selectCount . '件';
+            } else {
+                $criteria = $requestData['fcOwnerName'];
+            }
+            $criteriaList[] = ['name' => 'FCｵｰﾅｰ名', 'value' => $criteria];
+        } else {
+            //店舗名
+            $selectCount = count($requestData['tenpo']);
+            if ($selectCount > 1 && $requestData['tenpo'][0] !== "0") {
+                $criteria = $requestData['tenpoName'] . 'ほか、' . $selectCount . '件';
+            } else {
+                $criteria = $requestData['tenpoName'];
+            }
+            $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+        }
+
+        //仕入先
+        $criteria = $requestData['shiiresakiName'];
+        $criteriaList[] = ['name' => '仕入先', 'value' => $criteria];
+
+        //大分類
+        $criteria = $requestData['daibunruiName'];
+        $criteriaList[] = ['name' => '大分類', 'value' => $criteria];
+
+        //食材コード
+        if ($this->notEmpty($requestData['shokuzaiCodeFrom'])) {
+            $criteria = $requestData['shokuzaiCodeFrom'];
+            $criteria .= ' ～ ';
+            if ($this->notEmpty($requestData['shokuzaiCodeTo'])) {
+                $criteria .= $requestData['shokuzaiCodeTo'];
+            }
+        } else {
+            if ($this->notEmpty($requestData['shokuzaiCodeTo'])) {
+                $criteria = ' ～ ' . $requestData['shokuzaiCodeTo'];
+            } else {
+                $criteria = '指定無し';
+            }
+        }
+        $criteriaList[] = ['name' => '食材コード', 'value' => $criteria];
+
+        //食材名称
+        $criteria = $requestData['shokuzaiName'];
+        $criteriaList[] = ['name' => '食材名称', 'value' => $criteria];
+
+        //価格設定
+        switch ($requestData['priceSettingExists']) {
+            case '9';
+                $criteria = '全て';
+                break;
+            case '0';
+                $criteria = '未設定';
+                break;
+            case '1';
+                $criteria = '設定済';
+                break;
+        }
+        $criteriaList[] = ['name' => '価格設定', 'value' => $criteria];
+
+        //検索表示指定
+        if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+            $criteria = '大分類/食材';
+        } elseif ($requestData['kensakuDisplay_daibunrui'] === '1') {
+            $criteria = '大分類';
+        } else {
+            $criteria = '食材';
+        }
+        $criteriaList[] = ['name' => '検索表示指定', 'value' => $criteria];
+
+        //取扱終了
+        if ($requestData['handingEnd'] === '1') {
+            $criteria = '含む';
+        } else {
+            $criteria = '含まない';
+        }
+        $criteriaList[] = ['name' => '取扱終了', 'value' => $criteria];
 
         $dao = new LDownloadLogDao($this->info);
         $shoriId = $dao->insertDownloadLog($createDateTime, $programId, '');

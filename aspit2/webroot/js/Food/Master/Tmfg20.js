@@ -256,7 +256,7 @@ function afOnloadOnce() { // jshint ignore:line
         fcOwnerCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全てのFCｵｰﾅｰ名"}]
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
@@ -270,7 +270,7 @@ function afOnloadOnce() { // jshint ignore:line
         tenpoCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全ての店舗名"}]
     );
     //仕入先セレクト用
     const shiiresakiCriteriaFactory = function () {
@@ -284,7 +284,7 @@ function afOnloadOnce() { // jshint ignore:line
         shiiresakiCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全ての仕入先"}]
     );
     //大分類セレクト用
     const daibunruiCriteriaFactory = function () {
@@ -298,7 +298,7 @@ function afOnloadOnce() { // jshint ignore:line
         daibunruiCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全ての大分類"}]
     );
 
     /*--------------------
@@ -396,7 +396,6 @@ function afOnloadOnce() { // jshint ignore:line
 
     //店舗価格登録レイヤ：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayerInsert input", () => {
-        //TODO isModified_insertLayerに
         isModified_loadLayerInsert = true;
     });
 
@@ -487,6 +486,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             return false;
         }
     }
+    isModified_loadLayerInsert = false;
     return true;
 }
 
@@ -1685,25 +1685,18 @@ function as_insertRecordCopy(vData) {
  */
 function asOnClick_kickExeDownload() {
     //入力内容を検証する
-    if (!afValidate_kickExeDownload()) {
+    if (!afValidate_loadMeisai()) {
         return;
     }
 
+    //セレクトボックスの名称
+    $("#fcOwnerName").val($("#fcOwner").find("option:selected:first").text());
+    $("#tenpoName").val($("#tenpo").find("option:selected:first").text());
+    $("#shiiresakiName").val($("#shiiresaki").find("option:selected").text());
+    $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
+
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * ダウンロード用の条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_kickExeDownload() {
-    if (!afValidate_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
