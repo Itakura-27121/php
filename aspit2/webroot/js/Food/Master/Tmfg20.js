@@ -1110,7 +1110,7 @@ function afValidate_loadInsertCopyMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
+
     //TODO 検証はいらないけど、選択を保持する
     //入力明細データを検証する
     // if (!afValidateMeisai_loadInsertCopyMeisai()) {
@@ -1140,14 +1140,6 @@ function afValidateMeisai_loadInsertCopyMeisai() {
             return false;
         }
 
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
 
         //倍率：数値チェック(整数4桁,小数3桁)
         $obj = $("#rate_" + xIdx);
@@ -1283,18 +1275,22 @@ function asOnClick_insertRecord(obj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    const updateMode = $obj.data("updateMode");
+    const hasOldSetting = $obj.data("hasOldSetting");
+    const hasNewSetting = $obj.data("hasNewSetting");
+
     //TODO: 入力内容を検証する
-    // if (!afValidate_insertRecord()) {
-    //     return;
-    // }
+    if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting)) {
+        return;
+    }
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
     const xMergeData = [
-        {"name": "updateMode", "value": $obj.data("updateMode")},
-        {"name": "hasOldSetting", "value": $obj.data("hasOldSetting")},
-        {"name": "hasNewSetting", "value": $obj.data("hasNewSetting")},
+        {"name": "updateMode", "value": updateMode},
+        {"name": "hasOldSetting", "value": hasOldSetting},
+        {"name": "hasNewSetting", "value": hasNewSetting},
         {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
         {"name": "tenpoCode", "value": $obj.data("tenpoCode")},
         {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
@@ -1311,74 +1307,100 @@ function asOnClick_insertRecord(obj) {
 /**
  * 登録対象データを検証する。
  *
+ * @param vUpdateMode 更新モード
+ * @param vHasOldSetting 現設定の有無
+ * @param vHasNewSetting 新設定の有無
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord() {
-    if (!afValidate_loadLayerInsert()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
+function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
 //TODO 作業中 登録のときの入力チェック
-function afValidate_loadLayerInsert() {
     let $obj;
-    //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
-    $obj = $("#priceSetting_now");
-    if (!aspit.validateNotEmpty($obj, "価格設定")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-        return false;
-    }//価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
-    $obj = $("#priceSetting_now");
-    if (!aspit.validateNotEmpty($obj, "価格設定")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerInsert");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerInsert");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
+    //パターン毎に必要なチェックを実施
+    if (!vHasOldSetting) {
+        //新規登録
+        //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+        $obj = $("#priceSetting_now");
+        if (!aspit.validateNotEmpty($obj, "価格設定")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+            return false;
+        }
+    } else if (!vHasNewSetting) {
+        //現情報があり、新情報がない場合
+        if (vUpdateMode === 0) {
+            //更新モード：新価格登録
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_new_new");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            //予約日：日付妥当性チェック
+            if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
+                return false;
+            }
+        } else {
+            //更新モード：データ修正
+            //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_now");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+        }
+    } else {
+        //現情報があり、新情報もある場合
+        if (vUpdateMode === 0) {
+            //更新モード：新価格登録
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_new_new");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            //予約日：日付妥当性チェック・大小比較チェック
+            if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
+                return false;
+            }
+            if (!aspit.validateCompareDateByPrefix("reserveDate_now", "reserveDate_new", "予約日")) {
+                //TODO 「現在の設定日より未来日を入力してください。」
+                return false;
+            }
+        } else {
+            //更新モード：データ修正
+            //価格設定：店舗価格設定済の場合：現情報の旧設定：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_now_old");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            $obj = $("#priceSetting_now_new");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            //予約日：日付妥当性チェック・大小比較チェック
+            if (!aspit.validateDateByPrefix("reserveDate_now", "予約日", true)) {
+                return false;
+            }
+        }
     }
 
     //チェックOK
     return true;
 }
+
 
 /**
  * 登録実行処理。
