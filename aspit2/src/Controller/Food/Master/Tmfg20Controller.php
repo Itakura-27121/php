@@ -315,7 +315,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $settingList['新_価格設定'] = '';
             }
             $settingList['新_開始日'] = empty($settingList['新_開始日']) ? '' : $settingList['新_開始日'];
-            $settingList['minYear'] = date_create()->modify('-1 year')->format('Y');;
+            $settingList['minYear'] = date_create()->modify('-1 year')->format('Y');
             $settingList['maxYear'] = date_create()->modify('+2 year')->format('Y');
             $settingList['nengappi'] = date('Y/m/d');
             $resultCode = CODE_SUCCESSFUL;

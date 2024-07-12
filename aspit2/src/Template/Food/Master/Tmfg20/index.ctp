@@ -202,6 +202,13 @@ use App\View\AspitFoodView;
         </tr>
     </table>
 </div>
+
+<?php /*▼▼▼ ダウンロード検索条件表示のための部分 ▼▼▼*/ ?>
+<?= $this->AspitFood->hidden("fcOwnerName") ?>
+<?= $this->AspitFood->hidden("tenpoName") ?>
+<?= $this->AspitFood->hidden("shiiresakiName") ?>
+<?= $this->AspitFood->hidden("daibunruiName") ?>
+
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
