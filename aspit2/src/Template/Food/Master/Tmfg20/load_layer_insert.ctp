@@ -118,7 +118,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
                     <td class="reserveDate_now_input display-none">
-                        <?= $this->AspitFood->nengappi('reserveDate_now', 2023, 2026, $settingList['新_開始日'], ['unlimitedYear' => true]); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_now', $settingList['minYear'], $settingList['maxYear'], $settingList['新_開始日'], ['unlimitedYear' => true]); ?>
                     </td>
                     <td class="reserveDate_now_label">
                         <?= $settingList['新_開始日'] ?>
@@ -170,7 +170,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
                     <td>
-                        <?= $this->AspitFood->nengappi('reserveDate_new', 2023, 2026, '2024/01/01', ['unlimitedYear' => true]); ?>
+                        <?= $this->AspitFood->nengappi('reserveDate_new', $settingList['minYear'], $settingList['maxYear'], $settingList['nengappi'], ['unlimitedYear' => true]); ?>
                     </td>
                 </tr>
                 <tr>

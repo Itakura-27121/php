@@ -19,8 +19,8 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerInsert: false */
-/*global MAX_YEAR_HANDLING_DATE: false */
-/*global MIN_YEAR_HANDLING_DATE: false */
+/*global MAX_YEAR: false */
+/*global MIN_YEAR: false */
 /*global SEARCH_RESULT_LIMIT: false */
 /*global gotoTmfg21Form: false */
 
@@ -195,7 +195,6 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_insertRecordCopy(this);
                 break;
             case "img_reserveDate_now_calender":
-                //TODO カレンダー未完成
                 targetDate_now.openCalendar();
                 break;
             case "img_reserveDate_new_calender":
@@ -213,29 +212,19 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    // TODO カレンダーの選択範囲について現行を確認
-    aspit.setStandardMinYear(2023);
-    aspit.setStandardMaxYear(2026);
-    targetDate_now = aspit.getDateObj("reserveDate_now", "年月日");
-    targetDate_new = aspit.getDateObj("reserveDate_new", "年月日");
-    // TODO 参考元の処理を一旦置いている
-    // targetDate.minYear = MIN_YEAR_HANDLING_DATE;
-    // targetDate.maxYear = MAX_YEAR_HANDLING_DATE;
-    /*
-    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
-    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
+    targetDate_now = aspit.getDateObj("reserveDate_now", "年月日");
+    targetDate_new = aspit.getDateObj("reserveDate_new", "年月日");
+    asChangeReserveDate();
+
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
         return {"fcOwner": 1, "tankaKubunFilter": 1};
-        //TODO 共通処理修正後にパラメーター追加予定
     };
     dfd_fcOwner = aspit.createSelectboxDeferred(
         "kigyo",
@@ -367,6 +356,10 @@ function afOnloadOnce() { // jshint ignore:line
             }
         }
     });
+
+    //店舗価格登録レイヤ：予約日変更イベント
+    $(document).on("change", "#reserveDate_now_Y, #reserveDate_now_M, #reserveDate_now_D", asChangeReserveDate);
+    $(document).on("change", "#reserveDate_new_Y, #reserveDate_new_M, #reserveDate_new_D", asChangeReserveDate);
 
     //店舗価格登録レイヤ：設定区分 セレクト変更イベント
     //tableItem1
@@ -787,6 +780,7 @@ function as_loadLayerInsert(vData) {
                 asChangeSettingKubun("now_old");
                 asChangeSettingKubun("now_new");
                 asChangeSettingKubun("new_new");
+                asChangeReserveDate();
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -802,6 +796,14 @@ function as_loadLayerInsert(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 予約日の変更時処理。
+ */
+function asChangeReserveDate() {
+    targetDate_now.setWeekName();
+    targetDate_new.setWeekName();
 }
 
 /**
@@ -1325,15 +1327,22 @@ function afValidate_insertRecord() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-//TODO 削除と思ったが使用箇所見直し
+//TODO 作業中 登録のときの入力チェック
 function afValidate_loadLayerInsert() {
     let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
+    //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+    $obj = $("#priceSetting_now");
+    if (!aspit.validateNotEmpty($obj, "価格設定")) {
         return false;
     }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+    if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+        return false;
+    }//価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+    $obj = $("#priceSetting_now");
+    if (!aspit.validateNotEmpty($obj, "価格設定")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
         return false;
     }
 
