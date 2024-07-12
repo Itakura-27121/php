@@ -58,7 +58,7 @@
 let targetDate_now;
 let targetDate_new;
 //編集フラグ
-let isModified_meisaiForm;
+let isModified_loadLayerInsert;
 //セレクトボックス用のDeferredインタフェース
 let dfd_fcOwner;
 let dfd_tenpo;
@@ -334,12 +334,6 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadLayerInsert(this);
     });
 
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
-        //TODO isModified_insertLayerに
-        isModified_meisaiForm = true;
-    });
-
     /*--------------------
      * 店舗価格登録レイヤイベント割り当て
      */
@@ -399,6 +393,13 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#settingKubun_new_new", () => {
         asChangeSettingKubun("new_new");
     });
+
+    //店舗価格登録レイヤ：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerInsert input", () => {
+        //TODO isModified_insertLayerに
+        isModified_loadLayerInsert = true;
+    });
+
 
     /*--------------------
      * 複写登録画面イベント割り当て
@@ -473,23 +474,6 @@ function asInitialize(vResetFlg) {
 }
 
 /**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "店舗価格マスタ"))) {
-            return false;
-        }
-    }
-    return true;
-}
-
-
-/**
  * レイヤを非表示にする前に呼び出される処理。
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
@@ -498,6 +482,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_loadLayerInsert) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -773,6 +762,9 @@ function asOnClick_loadLayerInsert(obj) {
         {"name": "fcTenpoName", "value": $obj.data("fcTenpoName")},
         {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")}
     ];
+
+    isModified_loadLayerInsert = false;
+
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));
 }
@@ -1091,7 +1083,6 @@ function asOnClick_loadInsertCopyMeisai(obj) {
         {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
         {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")}
     ];
-    isModified_meisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimitCopy", $(layerForm_loadLayerInsertCopy.pageLimitCopy).val());
@@ -1351,7 +1342,7 @@ function asOnClick_insertRecord(obj) {
         {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
     ];
 
-    isModified_meisaiForm = false;
+    isModified_loadLayerInsert = false;
 
     //登録実行
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
@@ -1524,7 +1515,7 @@ function asOnClick_deleteRecord(obj) {
         {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
     ];
 
-    isModified_meisaiForm = false;
+    isModified_loadLayerInsert = false;
 
     //削除実行
     as_deleteRecord(aspit.getFormData(null, xMergeData, null));
@@ -1629,7 +1620,6 @@ function asOnClick_insertRecordCopy(obj) {
         {"name": "handingEnd", "value": $obj.data("handingEnd")},
         {"name": "copySettingTani", "value": $obj.data("copySettingTani")}
     ];
-    isModified_meisaiForm = false;
 
     //登録実行
     as_insertRecordCopy(aspit.getFormData(null, xMergeData, null));
@@ -2096,14 +2086,6 @@ function asOnClick_loadHistoryLayer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null));
 }
@@ -2280,9 +2262,7 @@ function downloadFile(vObj) {
  * gotoTmfg21ボタン押下時処理。
  */
 function asOnClick_gotoTmfg21() {
-    if (afConfirmForPageClosing()) {
-        gotoTmfg21Form.submit();
-    }
+    gotoTmfg21Form.submit();
 }
 
 //endregion
