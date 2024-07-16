@@ -59,7 +59,7 @@ use App\View\AspitFoodView;
                     <td class="amount">
                         <span><?= h($row['処理日時']); ?></span>
                     </td>
-                    <td class="rate">
+                    <td class="rate" style="white-space: nowrap;">
                         <?php
                         $outputMethodOptions = [
                             '1' => '明細無し',
