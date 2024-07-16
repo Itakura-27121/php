@@ -2552,10 +2552,10 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_店舗価格複写登録先選択] SET
-[選択フラグ] = 1
+[選択フラグ] = :copyFlag
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
---  AND [複写先CD] = :code
+ AND [複写先CD] = :code
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
@@ -2569,10 +2569,10 @@ SQL;
                 if ($this->notEmpty($requestData['code_' . $key])) {
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-//                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] === '1'));
+                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-//                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
+                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -2959,6 +2959,7 @@ SQL;
      */
     public function insertRecordCopy(array $requestData, string $updateDateTime): int
     {
+        //ワークテーブルから複写対象を取得し配列で　$requestData['copyTarget']　に入れる
         //事前削除
         $this->deleteMasterTableCopy($requestData);
         //INSERT実行

@@ -54,7 +54,9 @@ use App\View\AspitFoodView;
                     <td><?= h($row['現行大分類登録件数']) ?></td>
                     <td><?= h($row['現行食材登録件数']) ?></td>
                     <td>
-                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'value' => $row['複写先CD'], 'checked' => $row['選択フラグ']]); ?>
+                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'checked' => $row['選択フラグ']]); ?>
+                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['複写先CD']]); ?>
+                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
                 </tr>
             <?php endforeach; ?>
