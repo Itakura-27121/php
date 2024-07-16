@@ -11,7 +11,6 @@ use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
@@ -22,10 +21,9 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
-use App\Controller\Food\Api\Dao\SelectboxFcOwnerTenpoDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 /**
  * 「店舗価格マスタ」画面のDAOクラス。
@@ -69,9 +67,9 @@ class Tmfg20Dao extends BaseAspitFoodDao
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistFcOwnerList(array $criteria): bool
+    public function selectExistKigyoList(array $criteria): bool
     {
-        $dao = new SelectboxFcOwnerTenpoDao($this->info);
+        $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
@@ -2397,35 +2395,101 @@ SQL;
     }
 
     /**
-     * 複写先件数データ取得処理
+     * [WM_店舗価格複写登録先選択]登録処理。
      *
-     * @param PagingItem $pagingData  ページネーション用
-     * @param array      $requestData 画面からのリクエストデータ
-     * @return PagingItem 検索結果
+     * @param string $createDateTime [作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisaiCopy(PagingItem $pagingData, array $requestData): PagingItem
+    public function insertWorkTable(string $createDateTime, array $criteria): int
+    {
+        //事前削除
+        $this->deleteWorkTable($createDateTime);
+        //INSERT実行
+        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+        //行番号の更新
+        $this->updateWorkRowNumber($createDateTime);
+        return $rowCount;
+    }
+
+    /**
+     * [WM_店舗価格複写登録先選択]事前削除
+     *
+     * @param string $createDateTime [作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkTable(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_店舗価格複写登録先選択]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_店舗価格複写登録先選択]登録処理。
+     *
+     * @param string $createDateTime [作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
         // 明細レコード取得用SQLの構築
         $params = [];
-        if ($requestData['copySettingTani'] === '1') {
-            $result = $this->createSqlMeisaiCopy_FC($requestData);
+        if ($criteria['copySettingTani'] === '1') {
+            $result = $this->createSqlMeisaiCopy_FC($criteria);
         } else {
-            $result = $this->createSqlMeisaiCopy_tenpo($requestData);
+            $result = $this->createSqlMeisaiCopy_tenpo($criteria);
         }
         $meisai_select = $result['sql'];
         $params = array_merge($params, $result['params']);
 
-//SQL構築(件数取得)
+        //SQL構築
         $sql = <<<PARTS
-WITH unNumberedRows AS (
- __MEISAI_SELECT__
- )
- SELECT count(*)
- FROM NumberedRows
+INSERT INTO [WM_店舗価格複写登録先選択]
+([作成日時]
+,[AspitID]
+,[複写先CD]
+,[複写先名称]
+,[現行仕入先登録件数]
+,[現行仕入先大分類登録件数]
+,[現行仕入先食材登録件数]
+,[現行大分類登録件数]
+,[現行食材登録件数]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,複写先CD
+,[複写先名称]
+,[現行仕入先登録件数]
+,[現行仕入先大分類登録件数]
+,[現行仕入先食材登録件数]
+,[現行大分類登録件数]
+,[現行食材登録件数]
+,:logonUserId
+,:updateDateTime
+ FROM ( __MEISAI_SELECT__ ) AS TMP_MEISAI_SELECT
 PARTS;
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+        $params['createDateTime'] = ['type' => 'str', 'value' => $createDateTime];
+        $params['aspitId'] = ['type' => 'str', 'value' => $this->getAspitID()];
+        $params['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
+        $params['updateDateTime'] = ['type' => 'str', 'value' => $createDateTime];
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2436,6 +2500,109 @@ PARTS;
                 $stmt->bindStrValue($key, $value['value']);
             }
         }
+        return $stmt->executeSql();
+
+    }
+
+    /**
+     * [WM_店舗価格複写登録先選択]の行番号更新処理。
+     *
+     * @param string $createDateTime [作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkRowNumber(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_店舗価格複写登録先選択] SET
+ [行番号] = TMP.行番号
+ FROM
+(SELECT
+ [WM_店舗価格複写登録先選択].[作成日時]
+,[WM_店舗価格複写登録先選択].[AspitID]
+,[WM_店舗価格複写登録先選択].[複写先CD]
+,ROW_NUMBER() OVER (ORDER BY [WM_店舗価格複写登録先選択].[複写先CD]) AS 行番号
+ FROM [WM_店舗価格複写登録先選択]
+ WHERE [WM_店舗価格複写登録先選択].[作成日時] = :createDateTime
+ AND [WM_店舗価格複写登録先選択].[AspitID] = :aspitId
+) AS TMP
+ WHERE TMP.[作成日時] = [WM_店舗価格複写登録先選択].[作成日時]
+ AND TMP.[AspitID] = [WM_店舗価格複写登録先選択].[AspitID]
+ AND TMP.[複写先CD] = [WM_店舗価格複写登録先選択].[複写先CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     *
+     * @param string $createDateTime [作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_店舗価格複写登録先選択] SET
+[選択フラグ] = 1
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+--  AND [複写先CD] = :code
+SQL;
+        if (array_key_exists('key', $requestData)) {
+            $maxKey = (int)$requestData['key'];
+            for ($key = 0; $key <= $maxKey; $key++) {
+                //行番号の情報があるレコードを１行ずつ更新する
+                //デフォルト値の追加によりチェックボックス等の漏れを防止
+                $requestData += [
+                    'copyFlag_' . $key       => '0',
+                ];
+
+                if ($this->notEmpty($requestData['code_' . $key])) {
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+//                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] === '1'));
+                    $stmt->bindStrValue('createDateTime', $createDateTime);
+                    $stmt->bindStrValue('aspitId', $this->getAspitID());
+//                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
+                    //更新処理
+                    $stmt->executeSql();
+                }
+            }
+        }
+    }
+
+    /**
+     * [WM_店舗価格複写登録先選択]レコード取得処理（ページネーションあり）。
+     *
+     * @param string     $createDateTime [作成日時]
+     * @param PagingItem $pagingData     ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchMeisaiCopy(string $createDateTime, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [WM_店舗価格複写登録先選択] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] > 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -2447,34 +2614,37 @@ PARTS;
         }
 
         //SQL構築(表示用リスト取得)
-        $sql = 'WITH unNumberedRows AS (';
-        $sql .= ' __MEISAI_SELECT__';
-        $sql .= ' )';
-        $sql .= ' SELECT * ';
-        $sql .= ' FROM NumberedRows ';
-        $sql .= ' WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo ';
-        $sql .= ' ORDER BY [行番号] ';
-
-        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
-
+        $sql = <<<SQL
+SELECT
+ [複写先CD]
+,[複写先名称]
+,[現行仕入先登録件数]
+,[現行仕入先大分類登録件数]
+,[現行仕入先食材登録件数]
+,[現行大分類登録件数]
+,[現行食材登録件数]
+,[ﾕｰｻﾞID]
+,[更新日付]
+,[行番号]
+,[選択フラグ]
+ FROM [WM_店舗価格複写登録先選択] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY [行番号]
+SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        foreach ($params as $key => $value) {
-            if ($value['type'] === 'int') {
-                $stmt->bindIntValue($key, $value['value']);
-            } else {
-                $stmt->bindStrValue($key, $value['value']);
-            }
-        }
-
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
         $data = $stmt->selectArrayData();
+
         $pagingData->data = $data;
 
         return $pagingData;
-
     }
 
     /**
@@ -2489,8 +2659,8 @@ PARTS;
         $params = [];
 
         $meisai_select = 'SELECT';
-        $meisai_select .= ' TMP.FCｵｰﾅｰ企業CD';
-        $meisai_select .= ',TMP.FCｵｰﾅｰ企業名';
+        $meisai_select .= ' TMP.FCｵｰﾅｰ企業CD AS 複写先CD';
+        $meisai_select .= ',TMP.FCｵｰﾅｰ企業名 AS 複写先名称';
         $meisai_select .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
         $meisai_select .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
         $meisai_select .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
@@ -2624,12 +2794,6 @@ PARTS;
                 $meisai_select .= ' OR ISNULL(現行食材登録件数,0) > 0';
                 break;
         }
-        $meisai_select .= ')';
-        $meisai_select .= ' , NumberedRows AS ( ';
-        $meisai_select .= ' SELECT * ';
-        $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [FCｵｰﾅｰ企業CD]) AS [行番号] ';
-        $meisai_select .= ' FROM';
-        $meisai_select .= ' unNumberedRows';
 
         return ['sql' => $meisai_select, 'params' => $params];
     }
@@ -2646,8 +2810,8 @@ PARTS;
         $params = [];
 
         $meisai_select = 'SELECT';
-        $meisai_select .= ' TMP.店舗CD';
-        $meisai_select .= ',TMP.店舗名称';
+        $meisai_select .= ' TMP.店舗CD AS 複写先CD';
+        $meisai_select .= ',TMP.店舗名称 AS 複写先名称';
         $meisai_select .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
         $meisai_select .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
         $meisai_select .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
@@ -2780,12 +2944,6 @@ PARTS;
                 $meisai_select .= ' OR ISNULL(現行食材登録件数,0) > 0';
                 break;
         }
-        $meisai_select .= ')';
-        $meisai_select .= ' , NumberedRows AS ( ';
-        $meisai_select .= ' SELECT * ';
-        $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [店舗CD]) AS [行番号] ';
-        $meisai_select .= ' FROM';
-        $meisai_select .= ' unNumberedRows';
 
         return ['sql' => $meisai_select, 'params' => $params];
     }
