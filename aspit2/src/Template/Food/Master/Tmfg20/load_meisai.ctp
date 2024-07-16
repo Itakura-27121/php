@@ -59,8 +59,7 @@ use App\View\AspitFoodView;
             $headerShiireCd = "";
             $headerDaibunruiCd = "";
             foreach ($pagingData->data as $key => $row): ?>
-                <?php /* ▼▼▼ TODO: 単位設定によって背景色を変える */ ?>
-                <?php /* ▼▼▼ TODO: ここから 上位設定が非表示の時に行を作る */ ?>
+                <?php /* ▼▼▼ ここから 上位設定が非表示の時に行を作る */ ?>
                 <?php
                 if ($requestData['priceSettingTani'] < '3') { /* 検索表示指定で FC/FC+仕入先 選択時　*/
                     if ($row['単位NO'] === '1') {
@@ -138,7 +137,7 @@ use App\View\AspitFoodView;
                     } else if ($row['単位NO'] > '3') {
                         if ($headerShiireCd !== $row['仕入先CD']) {
                             ?>
-                            <tr class="cell_field_fcOwner_tenpo">
+                            <tr class="cell_field_shiiresaki">
                                 <td class="settingTani cell_field">
                                     仕入先
                                 </td>
@@ -173,7 +172,7 @@ use App\View\AspitFoodView;
                     } else if ($row['単位NO'] > '4') {
                         if ($headerDaibunruiCd !== $row['大分類CD']) {
                             ?>
-                            <tr class="cell_field_fcOwner_tenpo">
+                            <tr class="cell_field_daibunrui">
                                 <td class="settingTani cell_field">
                                     大分類
                                 </td>
@@ -199,9 +198,22 @@ use App\View\AspitFoodView;
                         }
                     }
                 endif; ?>
-                <?php /* ▲▲▲ TODO: ここまで 上位設定が非表示の時に行を作る */ ?>
-                <?php /* ▼▼▼ TODO: 単位設定によって背景色を変える */ ?>
-                <tr class="cell_field_fcOwner_tenpo">
+                <?php /* ▲▲▲ ここまで 上位設定が非表示の時に行を作る */ ?>
+                <?php /* ▼▼▼ 単位設定によって背景色を変える */
+                $cell_field_class = '';
+                switch ($row['単位NO']) {
+                    case '1': /* FCｵｰﾅｰ */
+                    case '2': /* FCｵｰﾅｰ */
+                        $cell_field_class = 'cell_field_fcOwner_tenpo';
+                        break;
+                    case '3': /* 仕入先 */
+                        $cell_field_class = 'cell_field_shiiresaki';
+                        break;
+                    case '4': /* 大分類 */
+                        $cell_field_class = 'cell_field_daibunrui';
+                        break;
+                } ?>
+                <tr class="<?= $cell_field_class ?>">
                     <td class="settingTani cell_field">
                         <?php switch ($row['単位NO']) {
                             case '1': /* FCｵｰﾅｰ */ ?>
