@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var string        $existsPreviewTargetOutView
  * @version Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
+ * @version Rev 24.7.16  V2A9-856 iOS17・Android13対応（s-1248） by 堺
  */
 ?>
 
@@ -59,7 +60,7 @@ use App\View\AspitFoodView;
                     <td class="amount">
                         <span><?= h($row['処理日時']); ?></span>
                     </td>
-                    <td class="rate">
+                    <td class="rate" style="white-space: nowrap;">
                         <?php
                         $outputMethodOptions = [
                             '1' => '明細無し',
