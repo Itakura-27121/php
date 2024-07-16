@@ -404,12 +404,15 @@ if (typeof (window.Aspit) === "undefined") {
         });
         $(document).on(clickEvent, ".layer-closer-1", function () {
             aspit.closeLayer(1);
+            return false;
         });
         $(document).on(clickEvent, ".layer-closer-2", function () {
             aspit.closeLayer(2);
+            return false;
         });
         $(document).on(clickEvent, ".layer-closer-3, .layer-closer-description", function () {
             aspit.closeLayer(3);
+            return false;
         });
 
         //カレンダーレイヤ関連の処理紐づけ
@@ -2085,7 +2088,7 @@ if (typeof (window.Aspit) === "undefined") {
     };
     // noinspection JSUnusedGlobalSymbols
     /**
-     * 指定されたテキスト要素の先頭および末尾の連続する空白系文字を除去する。
+     * 指定されたテキスト要素の先頭および末尾に連続する空白系文字がある場合除去する。
      *
      * aspit.modifyTrim($target)
      *
