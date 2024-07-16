@@ -10,11 +10,8 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
-use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
@@ -24,7 +21,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxFcOwnerTenpoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
@@ -34,14 +30,6 @@ use DateTimeImmutable;
 /**
  * 「店舗価格マスタ」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
@@ -113,303 +101,9 @@ class Tmfg20Dao extends BaseAspitFoodDao
         return $dao->selectExistList($criteria);
     }
 
-
-    /**
-     * 設定リストの取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectSettingList(): array
-    {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
-SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
     //endregion
 
     //region 明細表示（ワークテーブルの操作関連のサンプルメソッド群）
-    /**
-     * 検索条件指定によるワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int INSERT件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
-([作成日時]
-,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
-SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
-SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // コード
-        //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
-                break;
-        }
-
-        //--------------------
-        // 名称
-        //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkRowNumber(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-    }
-
-    /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
-SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
-
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
-            }
-        }
-    }
 
     /**
      * 明細データ取得処理（ページネーションあり）。
@@ -421,9 +115,7 @@ SQL;
      */
     public function selectSearchMeisai(PagingItem $pagingData, array $requestData): PagingItem
     {
-        $aspitSession = $this->getAspitSession();
         $priceSettingTaniFlg = 0;
-//TODO:SQL精査未実施
         //価格設定単位
         define("PRICE_SETTING_TANI_1", 1);  //--- FC
         define("PRICE_SETTING_TANI_2", 2);  //--- 店舗
@@ -489,8 +181,6 @@ SQL;
                 }
                 break;
         }
-
-        //TODO:■設定単位数（ASPの meisai.asp にあった）
 
         // 明細レコード取得用SQLの構築
         $meisai_select = "";
@@ -995,7 +685,7 @@ PARTS;
         }
 
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
+            //createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
 
@@ -1037,7 +727,7 @@ PARTS;
             }
         }
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
+            //createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
 
@@ -1063,7 +753,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_FC = ' SELECT TOP 1001'; //TODO & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_FC = ' SELECT TOP 1001';
         $sql_FC .= '     1 AS 単位NO';
         $sql_FC .= '     ,WK_マスタ.企業CD';
         $sql_FC .= '     ,WK_マスタ.FCｵｰﾅｰ企業CD';
@@ -1083,8 +773,8 @@ PARTS;
         $sql_FC .= '     ,新情報.UP額 AS 新_UP額';
         $sql_FC .= '     ,Null AS 新_適用後単価';
         $sql_FC .= '     ,WK_マスタ.企業略称 AS FC_店舗名';
-        $sql_FC .= "     ,'' AS 仕入先名";
-        $sql_FC .= "     ,'' AS 大分類名";
+        $sql_FC .= "     ,'' AS 仕入先略称";
+        $sql_FC .= "     ,'' AS 大分類名称";
 
         //***** FROM *****
         $sql_FC .= ' FROM';
@@ -1144,8 +834,8 @@ PARTS;
             $i = 0;
             foreach ($criteria['fcOwner'] as $item) {
                 $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':fcOwner_FcOwner_' . $suffix;
-                $params['fcOwner_FcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $parameterList[] = ':fc_FcOwner_' . $suffix;
+                $params['fc_FcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                 $i++;
             }
             $sql_FC .= ' AND WK_マスタ.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1189,7 +879,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Tenpo = ' SELECT TOP 1001'; //TODO: & (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Tenpo = ' SELECT TOP 1001';
         $sql_Tenpo .= '        2 AS 単位NO';
         $sql_Tenpo .= '      , M_店舗.企業CD';
         $sql_Tenpo .= '      , M_店舗.店舗CD';
@@ -1209,7 +899,7 @@ PARTS;
         $sql_Tenpo .= '      , 新情報.UP額 AS 新_UP額';
         $sql_Tenpo .= '      , NULL AS 新_適用後単価';
         $sql_Tenpo .= '      , M_店舗.店舗名称 AS FC_店舗名';
-        $sql_Tenpo .= "      , '' AS 仕入先名称";
+        $sql_Tenpo .= "      , '' AS 仕入先略称";
         $sql_Tenpo .= "      , '' AS 大分類名称";
 
         //***** FROM *****
@@ -1292,7 +982,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Shiiresaki = ' SELECT TOP 1001'; //TODO :& (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Shiiresaki = ' SELECT TOP 1001';
         $sql_Shiiresaki .= '     3 AS 単位NO';
         $sql_Shiiresaki .= '     ,M_店舗.企業CD';
         //--- FC/店舗
@@ -1322,7 +1012,7 @@ PARTS;
         } else {
             $sql_Shiiresaki .= ' ,M_店舗.店舗名称 AS FC_店舗名';
         }
-        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称 AS 仕入先名';
+        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称 AS 仕入先略称';
         $sql_Shiiresaki .= "     ,'' AS 大分類名";
 
         //***** FROM *****
@@ -1393,8 +1083,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwner_Shiire_' . $suffix;
-                    $params['fcOwner_Shiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fc_Shiire_' . $suffix;
+                    $params['fc_Shiire_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1474,7 +1164,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Daibunrui = 'SELECT TOP 1001'; //TODO :& (Cint(P_CON_MEISAI_MAX_COUNT) + 1)
+        $sql_Daibunrui = 'SELECT TOP 1001';
         $sql_Daibunrui .= '    4 AS 単位NO';
         $sql_Daibunrui .= '    ,M_店舗.企業CD';
         //--- FC/店舗
@@ -1511,11 +1201,11 @@ PARTS;
         }
         //--- 仕入先も単位指定の場合
         if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Daibunrui .= ',M_企業仕入先.仕入先略称 AS 仕入先名';
+            $sql_Daibunrui .= ',M_企業仕入先.仕入先略称 AS 仕入先略称';
         } else {
-            $sql_Daibunrui .= ",'' AS 仕入先名";
+            $sql_Daibunrui .= ",'' AS 仕入先略称";
         }
-        $sql_Daibunrui .= '    ,M_大分類.大分類名称 AS 大分類名';
+        $sql_Daibunrui .= '    ,M_大分類.大分類名称 AS 大分類名称';
 
         //***** FROM *****
         $sql_Daibunrui .= ' FROM M_大分類';
@@ -1602,8 +1292,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwner_Daibunrui_' . $suffix;
-                    $params['fcOwner_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fc_Daibunrui_' . $suffix;
+                    $params['fc_Daibunrui_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -1640,7 +1330,7 @@ PARTS;
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunrui_Daibunrui';//TODO: ' & cint(right(apstrSelDaiBunrui,4)) & '
+            $sql_Daibunrui .= ' AND M_大分類.大分類CD = :daibunrui_Daibunrui';
             $params['daibunrui_Daibunrui'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 価格設定
@@ -1701,7 +1391,7 @@ PARTS;
     {
         $params = [];
 
-        $sql_Shokuzai = 'SELECT TOP 1001'; //TODO & (Cint(P_CON_MEISAI_MAX_COUNT) + 1);
+        $sql_Shokuzai = 'SELECT TOP 1001';
         $sql_Shokuzai .= '       5 AS 単位NO';
         $sql_Shokuzai .= '     , WK_食材.企業CD';
         if ($criteria['priceSettingTani'] < 3) {
@@ -1779,15 +1469,15 @@ PARTS;
         $sql_Shokuzai .= '     , WK_食材.FC_店舗名';
         //--- 仕入先も単位指定の場合
         if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '     , WK_食材.仕入先名';
+            $sql_Shokuzai .= '     , WK_食材.仕入先名 AS 仕入先略称';
         } else {
             $sql_Shokuzai .= "     , '' AS 仕入先略称";
         }
         //--- 大分類も単位指定の場合
         if ($criteria['kensakuDisplay_daibunrui'] === '1') {
-            $sql_Shokuzai .= '     , WK_食材.大分類名';
+            $sql_Shokuzai .= '     , WK_食材.大分類名 AS 大分類名称';
         } else {
-            $sql_Shokuzai .= "     , '' AS 大分類名";
+            $sql_Shokuzai .= "     , '' AS 大分類名称";
         }
         //■FROM
         $sql_Shokuzai .= '  FROM (SELECT WK_マスタ.企業CD';
@@ -1868,12 +1558,12 @@ PARTS;
         $sql_Shokuzai .= '                   AND 半製品区分 = 0';
         //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
         if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';//TODO:' & clng(right(apstrSelShiire,8)) & '
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';
             $params['shiire_Shokuzai_00'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //大分類ﾁｪｯｸなし、食材ﾁｪｯｸありで大分類ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の大分類で絞込み
         if ($criteria['kensakuDisplay_daibunrui'] === '0' && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';
             $params['daibunrui_Shokuzai_0'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //仕入先の単位指定ではない場合 ⇒ システム日時点の仕入先を選択
@@ -2036,8 +1726,8 @@ PARTS;
                 $i = 0;
                 foreach ($criteria['fcOwner'] as $item) {
                     $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fcOwner_Shokuzai_' . $suffix;
-                    $params['fcOwner_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $parameterList[] = ':fc_Shokuzai_' . $suffix;
+                    $params['fc_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
                 $sql_Shokuzai .= '   AND WK_食材.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
@@ -2058,12 +1748,12 @@ PARTS;
         }
         //--- 仕入先選択
         if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiire_Shokuzai_01';//TODO:' & clng(right(apstrSelShiire,8)) & '
+            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiire_Shokuzai_01';
             $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
         }
         //--- 大分類選択
         if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunrui_Shokuzai_1';//TODO:' & cint(right(apstrSelDaiBunrui,4)) & '
+            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunrui_Shokuzai_1';
             $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
         }
         //--- 食材ｺｰﾄﾞ（From）
@@ -2282,6 +1972,27 @@ VALUES (
     , :updateDateTime
 )
 SQL;
+        //パターン毎に値を変数に代入
+        if (!$requestData['hasOldSetting']) {
+            //新規登録
+            $settingKubun = $requestData['settingKubun_now'];
+            $priceSetting = $requestData['priceSetting_now'];
+        } elseif (!$requestData['hasNewSetting']) {
+            //現情報があり、新情報がない場合
+            $settingKubun = $requestData['settingKubun_now'];
+            $priceSetting = $requestData['priceSetting_now'];
+        } else {
+            //現情報があり、新情報もある場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                $settingKubun = $requestData['settingKubun_now_new'];
+                $priceSetting = $requestData['priceSetting_now_new'];
+            } else {
+                //更新モード：データ修正
+                $settingKubun = $requestData['settingKubun_now_old'];
+                $priceSetting = $requestData['priceSetting_now_old'];
+            }
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2291,102 +2002,34 @@ SQL;
         $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
         $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
-        if (!$requestData['hasOldSetting']) {
-            //新規登録
-            if ($requestData['settingKubun_now'] === '0') {
+        //終了日
+        if (!$requestData['hasOldSetting'] || (!$requestData['hasNewSetting'] && $requestData['updateMode'] === '1')) {
+            //新規登録 or 現情報があり新情報がない場合(更新モード：データ修正)
+            $stmt->bindStrValue('endDate', '9999/99/99');
+        } elseif (!$requestData['hasNewSetting'] || $requestData['updateMode'] === '0') {
+            //現情報があり新情報がない場合(更新モード：新価格登録) or 現情報があり新情報もある場合(更新モード：新価格登録)
+            $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
+        } else {
+            //現情報があり新情報もある場合(更新モード：データ修正)
+            $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
+        }
+        //UP率、UP額
+        switch ($settingKubun) {
+            case 0;
                 //UP率
-                $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
+                $stmt->bindDecValue('upRate', number_format(($priceSetting / 100) + 1, 3, '.', ''));
                 $stmt->bindIntValue('upPrice', 0);
-                $stmt->bindStrValue('endDate', '9999/99/99');
-            } elseif ($requestData['settingKubun_now'] === '1') {
+                break;
+            case 1;
                 //UP額
                 $stmt->bindIntValue('upRate', 1);
-                $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-                $stmt->bindStrValue('endDate', '9999/99/99');
-            } else {
+                $stmt->bindIntValue('upPrice', $priceSetting);
+                break;
+            case 2;
                 //金額
                 $stmt->bindIntValue('upRate', 0);
-                $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-                $stmt->bindStrValue('endDate', '9999/99/99');
-            }
-        } elseif (!$requestData['hasNewSetting']) {
-            //現情報があり、新情報がない場合
-            if ($requestData['updateMode'] === '0') {
-                //更新モード：新価格登録
-                if ($requestData['settingKubun_now'] === '0') {
-                    //UP率
-                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
-                    $stmt->bindIntValue('upPrice', 0);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
-                } elseif ($requestData['settingKubun_now'] === '1') {
-                    //UP額
-                    $stmt->bindIntValue('upRate', 1);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
-                } else {
-                    //金額
-                    $stmt->bindIntValue('upRate', 0);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
-                }
-            } else {
-                //更新モード：データ修正
-                if ($requestData['settingKubun_now'] === '0') {
-                    //UP率
-                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now'] / 100) + 1, 3, '.', ''));
-                    $stmt->bindIntValue('upPrice', 0);
-                    $stmt->bindStrValue('endDate', '9999/99/99');
-                } elseif ($requestData['settingKubun_now'] === '1') {
-                    //UP額
-                    $stmt->bindIntValue('upRate', 1);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-                    $stmt->bindStrValue('endDate', '9999/99/99');
-                } else {
-                    //金額
-                    $stmt->bindIntValue('upRate', 0);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now']);
-                    $stmt->bindStrValue('endDate', '9999/99/99');
-                }
-            }
-        } else {
-            //現情報があり、新情報もある場合
-            if ($requestData['updateMode'] === '0') {
-                //更新モード：新価格登録
-                if ($requestData['settingKubun_now_new'] === '0') {
-                    //UP率
-                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_new'] / 100) + 1, 3, '.', ''));
-                    $stmt->bindIntValue('upPrice', 0);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
-                } elseif ($requestData['settingKubun_now_new'] === '1') {
-                    //UP額
-                    $stmt->bindIntValue('upRate', 1);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
-                } else {
-                    //金額
-                    $stmt->bindIntValue('upRate', 0);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_new']);
-                }
-            } else {
-                //更新モード：データ修正
-                if ($requestData['settingKubun_now_old'] === '0') {
-                    //UP率
-                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_old'] / 100) + 1, 3, '.', ''));
-                    $stmt->bindIntValue('upPrice', 0);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
-                } elseif ($requestData['settingKubun_now_old'] === '1') {
-                    //UP額
-                    $stmt->bindIntValue('upRate', 1);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_old']);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
-                } else {
-                    //金額
-                    $stmt->bindIntValue('upRate', 0);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_old']);
-                    $stmt->bindStrValue('endDate', $requestData['reserveDate_now']);
-                }
-            }
+                $stmt->bindIntValue('upPrice', $priceSetting);
+                break;
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -2437,6 +2080,25 @@ VALUES (
 )
 SQL;
 
+        //パターン毎に値を変数に代入
+        if (!$requestData['hasNewSetting']) {
+            //現情報があり、新情報がない場合
+            //更新モード：新価格登録
+            $settingKubun = $requestData['settingKubun_new_new'];
+            $priceSetting = $requestData['priceSetting_new_new'];
+        } else {
+            //現情報があり、新情報もある場合
+            if ($requestData['updateMode'] === '0') {
+                //更新モード：新価格登録
+                $settingKubun = $requestData['settingKubun_new_new'];
+                $priceSetting = $requestData['priceSetting_new_new'];
+            } else {
+                //更新モード：データ修正
+                $settingKubun = $requestData['settingKubun_now_new'];
+                $priceSetting = $requestData['priceSetting_now_new'];
+            }
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
@@ -2445,66 +2107,33 @@ SQL;
         $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
         $stmt->bindIntValue('daibunruiCode', $requestData['daibunruiCode']);
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
-        if (!$requestData['hasNewSetting']) {
-            //現情報があり、新情報がない場合
-            //更新モードは新価格登録のみの想定
-            if ($requestData['settingKubun_new_new'] === '0') {
+        //開始日
+        if ($requestData['hasNewSetting'] && $requestData['updateMode'] === '1') {
+            //現情報があり新情報もある場合(更新モード：データ修正)
+            $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
+        } else {
+            //現情報があり新情報がない場合(更新モード：新価格登録) or 現情報があり新情報もある場合(更新モード：新価格登録)
+            $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
+        }
+        //UP率、UP額
+        switch ($settingKubun) {
+            case 0;
                 //UP率
-                $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_new_new'] / 100) + 1, 3, '.', ''));
+                $stmt->bindDecValue('upRate', number_format(($priceSetting / 100) + 1, 3, '.', ''));
                 $stmt->bindIntValue('upPrice', 0);
-                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
-            } elseif ($requestData['settingKubun_new_new'] === '1') {
+                break;
+            case 1;
                 //UP額
                 $stmt->bindIntValue('upRate', 1);
-                $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
-                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
-            } else {
+                $stmt->bindIntValue('upPrice', $priceSetting);
+                break;
+            case 2;
                 //金額
                 $stmt->bindIntValue('upRate', 0);
-                $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
-                $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
-            }
-
-        } else {
-            //現情報があり、新情報もある場合
-            if ($requestData['updateMode'] === '0') {
-                //更新モード：新価格登録
-                if ($requestData['settingKubun_new_new'] === '0') {
-                    //UP率
-                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_new_new'] / 100) + 1, 3, '.', ''));
-                    $stmt->bindIntValue('upPrice', 0);
-                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
-                } elseif ($requestData['settingKubun_new_new'] === '1') {
-                    //UP額
-                    $stmt->bindIntValue('upRate', 1);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
-                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
-                } else {
-                    //金額
-                    $stmt->bindIntValue('upRate', 0);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_new_new']);
-                    $stmt->bindStrValue('startDate', $requestData['reserveDate_new']);
-                }
-            } else {
-                //更新モード：データ修正
-                if ($requestData['settingKubun_now_new'] === '0') {
-                    //UP率
-                    $stmt->bindDecValue('upRate', number_format(($requestData['priceSetting_now_new'] / 100) + 1, 3, '.', ''));
-                    $stmt->bindIntValue('upPrice', 0);
-                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
-                } elseif ($requestData['settingKubun_now_new'] === '1') {
-                    //UP額
-                    $stmt->bindIntValue('upRate', 1);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
-                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
-                } else {
-                    //金額
-                    $stmt->bindIntValue('upRate', 0);
-                    $stmt->bindIntValue('upPrice', $requestData['priceSetting_now_new']);
-                    $stmt->bindStrValue('startDate', $requestData['reserveDate_now']);
-                }
-            }
+                $stmt->bindIntValue('upPrice', $priceSetting);
+                break;
         }
+
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
@@ -2513,531 +2142,899 @@ SQL;
 
     //endregion
 
-    //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
+    //region 複写登録レイヤ画面で利用するメソッド
+
     /**
-     * 検索条件指定による[W_抽出条件]登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [W_バッチ連携抽出条件].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * 複写元件数データ取得処理(FC用)
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWConditionByCriteria(string $createDateTime, array $criteria, bool $isPreview = false)
+    public function selectSettingListCopy_fc(array $requestData): array
     {
-        $aspitSession = $this->getAspitSession();
-        //事前削除
-        $this->deleteWCondition($createDateTime);
-
-        //$optionCriteriaを組み立て
-        if ($this->notEmpty($criteria['protoCodeList'])) {
-            $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
+        $sql = 'SELECT';
+        $sql .= ' TMP.FCｵｰﾅｰ企業CD';
+        $sql .= ',TMP.FCｵｰﾅｰ企業名';
+        $sql .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $sql .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $sql .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $sql .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $sql .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $sql .= ' FROM';
+        $sql .= ' (SELECT';
+        $sql .= '   :kigyoCode AS 企業CD';
+        $sql .= '  ,M_企業.企業CD AS FCｵｰﾅｰ企業CD';
+        $sql .= '  ,M_企業.企業略称 AS FCｵｰﾅｰ企業名';
+        $sql .= '  FROM M_企業 WITH(NOLOCK)';
+        $sql .= '  WHERE M_企業.企業CD = (:fcOwnerCode)';
+        $sql .= ' ) AS TMP';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND NOT EXISTS (';
+            $sql .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $sql .= '     LEFT JOIN M_店舗 WITH(NOLOCK)';
+            $sql .= '     ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
+            $sql .= '     AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
+            $sql .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $sql .= '       AND M_店舗.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $sql .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD <> 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $sql .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= ' LEFT LOOP JOIN';
         } else {
-            $protoCodeList = [];
+            $sql .= ' LEFT JOIN';
         }
-        $optionCriteria = [
-            'protoCodeMethod' => $criteria['protoCodeMethod'],
-            'protoCodeFrom'   => $criteria['protoCodeFrom'] ?: '',
-            'protoCodeTo'     => $criteria['protoCodeTo'] ?: '',
-            'protoCodeList'   => implode(',', $protoCodeList),
-            'protoName'       => $criteria['protoName'] ?: '',
-        ];
-        if ($isPreview) {
-            //帳票出力形式の設定値取得
-            $configurePdfData = $this->selectConfigurePdfData();
-            $optionCriteria += [
-                'userId'     => $aspitSession->logonUserId(),
-                'formatPage' => $configurePdfData['formatPage'],
-                'formatDate' => $configurePdfData['formatDate'],
-                'formatTime' => $configurePdfData['formatTime'],
-            ];
+        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD <> ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND EXISTS (';
+            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $sql .= '    )';
         }
+        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $sql .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD = 0';
+        $sql .= '    AND 大分類CD <> 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $sql .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= ' LEFT LOOP JOIN';
+        } else {
+            $sql .= ' LEFT JOIN';
+        }
+        $sql .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD = 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD <> ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND EXISTS (';
+            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $sql .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
 
-        //登録処理
-        $sql = <<<SQL
-INSERT INTO [W_バッチ連携抽出条件]
-([作成日時]
-,[AspitID]
-,[対象期間From]
-,[対象期間To]
-,[オプション条件]
-) VALUES
-(:createDateTime
-,:aspitId
-,''
-,''
-,:optionCriteria
-)
-SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
-        $stmt->bindStrValue('optionCriteria', json_encode($optionCriteria));
-        $stmt->executeSql();
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerCode', $requestData['fcOwner'][0]);
+        if ($requestData['handingEnd'] <> '1') {
+            $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        }
+
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
     }
 
     /**
-     * [W_バッチ連携抽出条件]の事前削除
-     *
-     * @param string $createDateTime [作成日時]
+     * 複写元件数データ取得処理(店舗用)
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWCondition(string $createDateTime)
+    public function selectSettingListCopy_tenpo(array $requestData): array
     {
-        $sql = 'DELETE FROM [W_バッチ連携抽出条件] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+
+        $sql = 'SELECT';
+        $sql .= ' TMP.店舗CD';
+        $sql .= ',TMP.店舗名称';
+        $sql .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $sql .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $sql .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $sql .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $sql .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $sql .= ' FROM';
+        $sql .= ' (SELECT';
+        $sql .= '   :kigyoCode00 AS 企業CD';
+        $sql .= '  ,MT_店舗選択表示.表示店舗CD AS 店舗CD';
+        $sql .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
+        $sql .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
+        $sql .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
+        $sql .= '  AND 表示順 = :tenpoCode';
+        $sql .= ' ) AS TMP';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND NOT EXISTS (';
+            $sql .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $sql .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $sql .= '       AND M_店舗仕入先選択.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $sql .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.店舗CD = TMP.店舗CD';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD <> 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.店舗CD = TMP.店舗CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= ' LEFT LOOP JOIN';
+        } else {
+            $sql .= ' LEFT JOIN';
+        }
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD <> 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD <> ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND EXISTS (';
+            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.店舗CD = TMP.店舗CD';
+        $sql .= ' LEFT JOIN';
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD = 0';
+        $sql .= '    AND 大分類CD <> 0';
+        $sql .= "    AND 企業食材CD = ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.店舗CD = TMP.店舗CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= ' LEFT LOOP JOIN';
+        } else {
+            $sql .= ' LEFT JOIN';
+        }
+        $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $sql .= '  WHERE 仕入先CD = 0';
+        $sql .= '    AND 大分類CD = 0';
+        $sql .= "    AND 企業食材CD <> ''";
+        $sql .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $sql .= '    AND EXISTS (';
+            $sql .= "     SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $sql .= '    )';
+        }
+        $sql .= '  GROUP BY 企業CD,店舗CD';
+        $sql .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.店舗CD = TMP.店舗CD';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode00', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpo'][0]);
+        if ($requestData['handingEnd'] <> '1') {
+            $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
+            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
+        }
+
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * 複写先件数データ取得処理
+     *
+     * @param PagingItem $pagingData  ページネーション用
+     * @param array      $requestData 画面からのリクエストデータ
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchMeisaiCopy(PagingItem $pagingData, array $requestData): PagingItem
+    {
+        // 明細レコード取得用SQLの構築
+        $params = [];
+        if ($requestData['copySettingTani'] === '1') {
+            $result = $this->createSqlMeisaiCopy_FC($requestData);
+        } else {
+            $result = $this->createSqlMeisaiCopy_tenpo($requestData);
+        }
+        $meisai_select = $result['sql'];
+        $params = array_merge($params, $result['params']);
+
+//SQL構築(件数取得)
+        $sql = <<<PARTS
+WITH unNumberedRows AS (
+ __MEISAI_SELECT__
+ )
+ SELECT count(*)
+ FROM NumberedRows
+PARTS;
+
+        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+        try {
+            //集約結果取得
+            $pagingData->total = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        }
+
+        //SQL構築(表示用リスト取得)
+        $sql = 'WITH unNumberedRows AS (';
+        $sql .= ' __MEISAI_SELECT__';
+        $sql .= ' )';
+        $sql .= ' SELECT * ';
+        $sql .= ' FROM NumberedRows ';
+        $sql .= ' WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo ';
+        $sql .= ' ORDER BY [行番号] ';
+
+        $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        $pagingData->data = $data;
+
+        return $pagingData;
+
+    }
+
+    /**
+     * 複写先件数データ取得用SQL作成(fc用)
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 明細取得用SQL,パラメーター
+     */
+    public function createSqlMeisaiCopy_FC(array $requestData): array
+    {
+        // 明細レコード取得用SQLの構築
+        $params = [];
+
+        $meisai_select = 'SELECT';
+        $meisai_select .= ' TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= ',TMP.FCｵｰﾅｰ企業名';
+        $meisai_select .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $meisai_select .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $meisai_select .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' (SELECT';
+        $meisai_select .= '   :kigyoCode AS 企業CD';
+        $params['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $meisai_select .= '  ,M_企業.企業CD AS FCｵｰﾅｰ企業CD';
+        $meisai_select .= '  ,M_企業.企業略称 AS FCｵｰﾅｰ企業名';
+        $meisai_select .= '  FROM M_企業 WITH(NOLOCK)';
+        $parameterList = [];
+        $i = 0;
+        if ($requestData['fcOwnerCopy'][0] <> '0') {
+            foreach ($requestData['fcOwnerCopy'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':fcOwner_' . $suffix;
+                $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+        } else {
+            foreach ($requestData['selectList'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':fcOwner_' . $suffix;
+                $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+        }
+        $meisai_select .= '  WHERE M_企業.企業CD IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= ' ) AS TMP';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= '    AND NOT EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $meisai_select .= '     LEFT JOIN M_店舗 WITH(NOLOCK)';
+            $meisai_select .= '     ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
+            $meisai_select .= '     AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
+            $meisai_select .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND M_店舗.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '    )';
+        }
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= ' LEFT LOOP JOIN';
+        } else {
+            $meisai_select .= ' LEFT JOIN';
+        }
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '    )';
+        }
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= ' LEFT LOOP JOIN';
+        } else {
+            $meisai_select .= ' LEFT JOIN';
+        }
+        $meisai_select .= " (SELECT 企業CD,FCｵｰﾅｰ企業CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '    )';
+        }
+        $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
+        $meisai_select .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.FCｵｰﾅｰ企業CD = TMP.FCｵｰﾅｰ企業CD';
+        switch ($requestData['priceSettingExists_copy']) {
+            case '0';  // 未設定
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行食材登録件数,0) = 0';
+                break;
+            case '1';  // 設定済
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行食材登録件数,0) > 0';
+                break;
+        }
+        $meisai_select .= ')';
+        $meisai_select .= ' , NumberedRows AS ( ';
+        $meisai_select .= ' SELECT * ';
+        $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [FCｵｰﾅｰ企業CD]) AS [行番号] ';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' unNumberedRows';
+
+        return ['sql' => $meisai_select, 'params' => $params];
+    }
+
+    /**
+     * 複写先件数データ取得処理(店舗用)
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 明細取得用SQL,パラメーター
+     */
+    public function createSqlMeisaiCopy_tenpo(array $requestData): array
+    {
+        // 明細レコード取得用SQLの構築
+        $params = [];
+
+        $meisai_select = 'SELECT';
+        $meisai_select .= ' TMP.店舗CD';
+        $meisai_select .= ',TMP.店舗名称';
+        $meisai_select .= ',ISNULL(現行仕入先登録件数,0) AS 現行仕入先登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先大分類登録件数,0) AS 現行仕入先大分類登録件数';
+        $meisai_select .= ',ISNULL(現行仕入先食材登録件数,0) AS 現行仕入先食材登録件数';
+        $meisai_select .= ',ISNULL(現行大分類登録件数,0) AS 現行大分類登録件数';
+        $meisai_select .= ',ISNULL(現行食材登録件数,0) AS 現行食材登録件数';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' (SELECT';
+        $meisai_select .= '   :kigyoCode00 AS 企業CD';
+        $params['kigyoCode00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $meisai_select .= '  ,MT_店舗選択表示.表示店舗CD AS 店舗CD';
+        $meisai_select .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
+        $meisai_select .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
+        $meisai_select .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
+        $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $parameterList = [];
+        $i = 0;
+        if ($requestData['tenpoCopy'][0] <> '0') {
+            foreach ($requestData['tenpoCopy'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpo_' . $suffix;
+                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+        } else {
+            foreach ($requestData['selectList'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpo_' . $suffix;
+                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+        }
+        $meisai_select .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= ' ) AS TMP';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= '    AND NOT EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $meisai_select .= '       AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '    )';
+        }
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP1 ON TMP1.企業CD = TMP.企業CD AND TMP1.店舗CD = TMP.店舗CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP2 ON TMP2.企業CD = TMP.企業CD AND TMP2.店舗CD = TMP.店舗CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= ' LEFT LOOP JOIN';
+        } else {
+            $meisai_select .= ' LEFT JOIN';
+        }
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD <> 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '    )';
+        }
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP3 ON TMP3.企業CD = TMP.企業CD AND TMP3.店舗CD = TMP.店舗CD';
+        $meisai_select .= ' LEFT JOIN';
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行大分類登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD <> 0';
+        $meisai_select .= "    AND 企業食材CD = ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP4 ON TMP4.企業CD = TMP.企業CD AND TMP4.店舗CD = TMP.店舗CD';
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= ' LEFT LOOP JOIN';
+        } else {
+            $meisai_select .= ' LEFT JOIN';
+        }
+        $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行食材登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
+        $meisai_select .= '  WHERE 仕入先CD = 0';
+        $meisai_select .= '    AND 大分類CD = 0';
+        $meisai_select .= "    AND 企業食材CD <> ''";
+        $meisai_select .= "    AND 開始日 = '0000/00/00'";
+        if ($requestData['handingEnd'] <> '1') {
+            $meisai_select .= '    AND EXISTS (';
+            $meisai_select .= "     SELECT 'X' FROM VM_店舗使用食材一覧_2018 AS VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
+            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '    )';
+        }
+        $meisai_select .= '  GROUP BY 企業CD,店舗CD';
+        $meisai_select .= ' ) AS TMP5 ON TMP5.企業CD = TMP.企業CD AND TMP5.店舗CD = TMP.店舗CD';
+        switch ($requestData['priceSettingExists_copy']) {
+            case '0';  // 未設定
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行仕入先食材登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行大分類登録件数,0) = 0';
+                $meisai_select .= ' AND ISNULL(現行食材登録件数,0) = 0';
+                break;
+            case '1';  // 設定済
+                $meisai_select .= ' WHERE ISNULL(現行仕入先登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行仕入先食材登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行大分類登録件数,0) > 0';
+                $meisai_select .= ' OR ISNULL(現行食材登録件数,0) > 0';
+                break;
+        }
+        $meisai_select .= ')';
+        $meisai_select .= ' , NumberedRows AS ( ';
+        $meisai_select .= ' SELECT * ';
+        $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [店舗CD]) AS [行番号] ';
+        $meisai_select .= ' FROM';
+        $meisai_select .= ' unNumberedRows';
+
+        return ['sql' => $meisai_select, 'params' => $params];
+    }
+
+    /**
+     * 複写登録処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRecordCopy(array $requestData, string $updateDateTime): int
+    {
+        //事前削除
+        $this->deleteMasterTableCopy($requestData);
+        //INSERT実行
+        return $this->insertMasterTableCopy($requestData, $updateDateTime);
+    }
+
+    /**
+     * [M_店舗仕入単価設定]削除処理（複写時）
+     *
+     * @param array $requestData
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMasterTableCopy(array $requestData)
+    {
+        $params = [];
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE
+FROM
+    M_店舗仕入単価設定
+WHERE
+    企業CD = :kigyoCode
+SQL;
+        $params['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $parameterList = [];
+        $i = 0;
+        foreach ($requestData['copyTarget'] as $item) {
+            $suffix = sprintf('%04d', $i);
+            $parameterList[] = ':copyTarget_' . $suffix;
+            $params['copyTarget_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+            $i++;
+        }
+        if ($requestData['copySettingTani'] === '1') {
+            $sql .= ' AND FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+        } else {
+            $sql .= ' AND 店舗CD IN (' . implode(',', $parameterList) . ')';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindIntValue($key, $value['value']);
+        }
+
         //SQL実行
         $stmt->executeSql();
     }
-    //endregion
-
-    //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [M_店舗仕入単価設定]のレコード登録処理(複写時)。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
+     * @param string $updateDateTime [更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function insertMasterTableCopy(array $requestData, string $updateDateTime): int
     {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
+        $params = [];
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-    //endregion
-
-    //region insertメソッドでの利用を想定したサンプルメソッド
-    //endregion
-
-    //region previewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [SVJ_納品明細書_通常伝票]作成処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * サンプルなのでべたべたに固定値。
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWorkForPdf(string $createDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [SVJ_納品明細書_通常伝票]
-([SESSIONID]
-,[作成日時]
-,[企業CD]
-,[企業名]
-,[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
-,[FCｵｰﾅｰ企業CD]
-,[FCｵｰﾅｰ企業名]
-,[店舗CD]
-,[店舗名]
-,[部門CD]
-,[部門名称]
-,[伝票番号]
-,[伝票区分]
-,[仕入先CD]
-,[仕入先名]
-,[営業所CD]
-,[営業所名]
-,[売上日]
-,[発注日]
-,[納品日]
-,[行番号]
-,[企業食材CD]
-,[企業食材名称]
-,[業者食材CD]
-,[業者食材名称]
-,[規格]
-,[入数]
-,[発注数量]
-,[発注単位]
-,[単位]
-,[納品数量]
-,[単価]
-,[食材合計金額]
-,[伝票判定区分]
-,[伝票符号]
-,[税出力区分]
-,[外税対象金額]
-,[消費税]
-,[合計金額]
-,[伝票金額]
-,[店舗仕入単価設定区分]
-,[選択ﾌﾗｸﾞ]
-,[納品先CD]
-,[納品先名称]
-,[納品先住所]
-,[伝票発行区分]
-,[更新ﾌﾗｸﾞ]
-,[摘要文言]
-,[配送ﾊﾟﾀｰﾝCD]
-,[配送ﾊﾟﾀｰﾝ名称]
-)
- VALUES
-(:sessionId
-,:createDateTime
-,0
-,''
-,0
-,0
-,''
-,0
-,''
-,0
-,''
-,0
-,0
-,0
-,''
-,0
-,''
-,''
-,''
-,''
-,0
-,''
-,''
-,''
-,''
-,''
-,0
-,0
-,''
-,''
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,1
-,''
-,''
-,''
-,0
-,0
-,''
-,0
-,''
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        //INSERT実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * ワーク存在チェックと帳票用SQL取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return string 帳票用SQL（※データなし時は空文字・※帳票用SQLはアドホッククエリ）
-     * @throws AspitNoRecordException レコードなし時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
-    {
-        $sessionId = substr($this->getAspitID(), 0, 20);
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [SVJ_納品明細書_通常伝票].*
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業CD] ELSE ISNULL([FCｵｰﾅｰ企業CD],[企業CD]) END)
- ELSE [企業CD]
- END AS 表示企業CD
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業名] ELSE ISNULL([FCｵｰﾅｰ企業名],[企業名]) END)
- ELSE [企業名]
- END AS 表示企業名
- FROM [SVJ_納品明細書_通常伝票] WITH(NOLOCK)
- WHERE [SESSIONID] = '$sessionId'
- AND [作成日時] = '$createDateTime'
- AND [選択ﾌﾗｸﾞ] = 1
- ORDER BY
- [企業CD]
-,[伝票番号]
-,[納品日]
-,[行番号]
-SQL;
-        //存在チェック処理
-        $stmt = $this->prepare($sql);
-        if ($stmt->selectExistData()) {
-            return $sql;
-        } else {
-            throw new AspitNoRecordException();
-        }
-    }
-    //endregion
-
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $programId      プログラムID
-     * @return string [L_プレビューログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
-    {
-        $criteriaList = [];
-        $criteria = '';
-
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        //・設定リストの取得
-        $settingList = $this->selectSettingList();
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
+        $sql = 'INSERT INTO [M_店舗仕入単価設定]';
+        $sql .= ' ([企業CD]';
+        $sql .= ',[仕入先CD]';
+        $sql .= ',[FCｵｰﾅｰ企業CD]';
+        $sql .= ',[店舗CD]';
+        $sql .= ',[大分類CD]';
+        $sql .= ',[企業食材CD]';
+        $sql .= ',[開始日]';
+        $sql .= ',[終了日]';
+        $sql .= ',[UP率]';
+        $sql .= ',[UP額]';
+        $sql .= ',[業者UP率]';
+        $sql .= ',[業者UP額]';
+        $sql .= ',[承認ｽﾃｰﾀｽ]';
+        $sql .= ',[承認依頼ﾕｰｻﾞID]';
+        $sql .= ',[承認依頼日付]';
+        $sql .= ',[承認ﾕｰｻﾞID]';
+        $sql .= ',[承認日付]';
+        $sql .= ',[ﾕｰｻﾞID]';
+        $sql .= ',[更新日付])';
+        $sql .= ' ';
+        $sql .= 'SELECT';
+        $sql .= ' [企業CD]';
+        $sql .= ',[仕入先CD]';
+        $sql .= ',複写先FCｵｰﾅｰ企業CD';
+        $sql .= ',複写先店舗CD';
+        $sql .= ',[大分類CD]';
+        $sql .= ',[企業食材CD]';
+        $sql .= ',[開始日]';
+        $sql .= ',[終了日]';
+        $sql .= ',[UP率]';
+        $sql .= ',[UP額]';
+        $sql .= ',[業者UP率]';
+        $sql .= ',[業者UP額]';
+        $sql .= ',[承認ｽﾃｰﾀｽ]';
+        $sql .= ',[承認依頼ﾕｰｻﾞID]';
+        $sql .= ',[承認依頼日付]';
+        $sql .= ',[承認ﾕｰｻﾞID]';
+        $sql .= ',[承認日付]';
+        $sql .= ',:logonUserId';
+        $params['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
+        $sql .= ',:updateDateTime';
+        $params['updateDateTime'] = ['type' => 'str', 'value' => $updateDateTime];
+        $sql .= ' FROM [M_店舗仕入単価設定] WITH(NOLOCK)';
+        $sql .= '  CROSS JOIN';
+        if ($requestData['copySettingTani'] === '1') {
+            $sql .= ' (SELECT';
+            $sql .= '   企業CD AS 複写先FCｵｰﾅｰ企業CD';
+            $sql .= '  ,0 AS 複写先店舗CD';
+            $sql .= '  FROM M_企業 WITH(NOLOCK)';
+            $parameterList = [];
+            $i = 0;
+            foreach ($requestData['copyTarget'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':fcOwner_' . $suffix;
+                $params['fcOwner_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
             }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
+            $sql .= '  WHERE 企業CD IN (' . implode(',', $parameterList) . ')';
+            $sql .= ' ) AS TMP';
+        } else {
+            $sql .= ' (SELECT';
+            $sql .= '   0 AS 複写先FCｵｰﾅｰ企業CD';
+            $sql .= '  ,店舗CD AS 複写先店舗CD';
+            $sql .= '  FROM M_店舗 WITH(NOLOCK)';
+            $sql .= '  WHERE 企業CD = :kigyoCode00';
+            $params['kigyoCode00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+            $parameterList = [];
+            $i = 0;
+            foreach ($requestData['copyTarget'] as $item) {
+                $suffix = sprintf('%04d', $i);
+                $parameterList[] = ':tenpo_' . $suffix;
+                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                $i++;
+            }
+            $sql .= '  AND 店舗CD IN (' . implode(',', $parameterList) . ')';
+            $sql .= ' ) AS TMP';
+        }
+        $sql .= '  WHERE [企業CD] = :kigyoCode01';
+        $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        if ($requestData['priceSettingTani'] === '1') {
+            $sql .= '  AND [FCｵｰﾅｰ企業CD] = :copyMotoFc';
+            $params['copyMotoFc'] = ['type' => 'int', 'value' => $requestData['copyMotoCode']];
+            $sql .= '  AND [店舗CD] = 0';
+        } else {
+            $sql .= '  AND [FCｵｰﾅｰ企業CD] = 0';
+            $sql .= '  AND [店舗CD] = :copyMotoTenpo';
+            $params['copyMotoTenpo'] = ['type' => 'int', 'value' => $requestData['copyMotoCode']];
+        }
+        if ($requestData['handingEnd'] <> 1) {
+            $sql .= '  AND NOT EXISTS (';
+            $sql .= "   SELECT 'X' FROM M_店舗仕入先選択 WITH(NOLOCK)";
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '   LEFT JOIN M_店舗 WITH(NOLOCK)';
+                $sql .= '   ON M_店舗.企業CD = M_店舗仕入先選択.企業CD';
+                $sql .= '   AND M_店舗.店舗CD = M_店舗仕入先選択.店舗CD';
+            }
+            $sql .= '   WHERE M_店舗仕入先選択.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '     AND M_店舗仕入先選択.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '     AND M_店舗.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+            } else {
+                $sql .= '     AND M_店舗仕入先選択.店舗CD = TMP.複写先店舗CD';
+            }
+            $sql .= '     AND M_店舗仕入先選択.取引終了日 < :sysDate00';
+            $params['sysDate00'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
+            $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+            $sql .= "     AND M_店舗仕入単価設定.企業食材CD = ''";
+            $sql .= '  )';
+            $sql .= '  AND NOT EXISTS (';
+            $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+            } else {
+                $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+            }
+            $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
+            $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate01';
+            $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '  )';
+            $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
+            $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+            $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
+            $sql .= '  )';
+            $sql .= '  AND NOT EXISTS (';
+            $sql .= "   SELECT 'X' FROM VM_店舗使用食材一覧 WITH(NOLOCK)";
+            $sql .= '   WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
+            $sql .= '     AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
+            if ($requestData['copySettingTani'] === '1') {
+                $sql .= '     AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = TMP.複写先FCｵｰﾅｰ企業CD';
+            } else {
+                $sql .= '     AND VM_店舗使用食材一覧.店舗CD = TMP.複写先店舗CD';
+            }
+            $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
+            $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
+            $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate03';
+            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate04';
+            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $sql .= '  )';
+            $sql .= '     AND M_店舗仕入単価設定.仕入先CD = 0';
+            $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
+            $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
+            $sql .= '  )';
         }
 
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
 
-        $dao = new LPreviewLogDao($this->info);
-        $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
-        $dao->insertPreviewCriteria($shoriId, $createDateTime, $criteriaList);
-        return $shoriId;
+        //登録処理
+        return $stmt->executeSql();
     }
 
-    /**
-     * [L_プレビューログF]と[L_プレビュー検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * プレビュー用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
-     * @return int 削除行数
-     */
-    public function deletePreviewLogTables(string $shoriId): int
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->deletePreviewLogAndCriteria($shoriId);
-    }
-
-    /**
-     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
-     * @throws AspitDatabaseException
-     */
-    public function selectConfigurePdfData(): array
-    {
-        $dao = new ConfigurePdfDao($this->info);
-        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
-        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
-    }
-    //endregion
-
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewStatus(string $shoriId): string
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectPreviewStatus($shoriId);
-    }
-
-    /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
-     * @return int 更新行数
-     */
-    public function updatePreviewLogStatus_ProcessingToFailed(string $shoriId): int
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
-    }
     //endregion
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $programId      プログラムID
      * @return string [L_ダウンロードログF].[処理ID]
@@ -3047,55 +3044,103 @@ SQL;
     {
         $criteriaList = [];
         $criteria = '';
-        //TODO ダウンロード検索条件の保存が未着手
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
+
+        //・価格設定単位
+        switch ($requestData['priceSettingTani']) {
+            case '1';
+                $criteria = 'FC';
                 break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
+            case '2';
+                $criteria = 'FC + 仕入先';
                 break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
+            case '3';
+                $criteria = '店舗';
                 break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
+            case '4';
+                $criteria = '店舗 + 仕入先';
                 break;
         }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
+        $criteriaList[] = ['name' => '価格設定単位', 'value' => $criteria];
+
+        if ($requestData['priceSettingTani'] < '3') {
+            //FCｵｰﾅｰ名
+            $selectCount = count($requestData['fcOwner']);
+            if ($selectCount > 1 && $requestData['fcOwner'][0] !== "0") {
+                $criteria = $requestData['fcOwnerName'] . 'ほか、' . $selectCount . '件';
+            } else {
+                $criteria = $requestData['fcOwnerName'];
+            }
+            $criteriaList[] = ['name' => 'FCｵｰﾅｰ名', 'value' => $criteria];
+        } else {
+            //店舗名
+            $selectCount = count($requestData['tenpo']);
+            if ($selectCount > 1 && $requestData['tenpo'][0] !== "0") {
+                $criteria = $requestData['tenpoName'] . 'ほか、' . $selectCount . '件';
+            } else {
+                $criteria = $requestData['tenpoName'];
+            }
+            $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+        }
+
+        //仕入先
+        $criteria = $requestData['shiiresakiName'];
+        $criteriaList[] = ['name' => '仕入先', 'value' => $criteria];
+
+        //大分類
+        $criteria = $requestData['daibunruiName'];
+        $criteriaList[] = ['name' => '大分類', 'value' => $criteria];
+
+        //食材コード
+        if ($this->notEmpty($requestData['shokuzaiCodeFrom'])) {
+            $criteria = $requestData['shokuzaiCodeFrom'];
+            $criteria .= ' ～ ';
+            if ($this->notEmpty($requestData['shokuzaiCodeTo'])) {
+                $criteria .= $requestData['shokuzaiCodeTo'];
+            }
+        } else {
+            if ($this->notEmpty($requestData['shokuzaiCodeTo'])) {
+                $criteria = ' ～ ' . $requestData['shokuzaiCodeTo'];
+            } else {
+                $criteria = '指定無し';
+            }
+        }
+        $criteriaList[] = ['name' => '食材コード', 'value' => $criteria];
+
+        //食材名称
+        $criteria = $requestData['shokuzaiName'];
+        $criteriaList[] = ['name' => '食材名称', 'value' => $criteria];
+
+        //価格設定
+        switch ($requestData['priceSettingExists']) {
+            case '9';
+                $criteria = '全て';
+                break;
+            case '0';
+                $criteria = '未設定';
+                break;
+            case '1';
+                $criteria = '設定済';
+                break;
+        }
+        $criteriaList[] = ['name' => '価格設定', 'value' => $criteria];
+
+        //検索表示指定
+        if ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+            $criteria = '大分類/食材';
+        } elseif ($requestData['kensakuDisplay_daibunrui'] === '1') {
+            $criteria = '大分類';
+        } else {
+            $criteria = '食材';
+        }
+        $criteriaList[] = ['name' => '検索表示指定', 'value' => $criteria];
+
+        //取扱終了
+        if ($requestData['handingEnd'] === '1') {
+            $criteria = '含む';
+        } else {
+            $criteria = '含まない';
+        }
+        $criteriaList[] = ['name' => '取扱終了', 'value' => $criteria];
 
         $dao = new LDownloadLogDao($this->info);
         $shoriId = $dao->insertDownloadLog($createDateTime, $programId, '');
@@ -3106,7 +3151,6 @@ SQL;
     /**
      * [L_ダウンロードログF]と[L_ダウンロード検索条件F] の削除処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -3712,7 +3756,7 @@ PARTS;
             }
         }
         if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
-            //TODO:createSqlMeisai_FCOwnerの分
+            //createSqlMeisai_FCOwnerの分
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
         $stmt->bindIntValue('priceSettingTani', $requestData['priceSettingTani']);
@@ -3725,7 +3769,6 @@ PARTS;
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
@@ -3740,7 +3783,6 @@ PARTS;
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。

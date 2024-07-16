@@ -50,6 +50,7 @@ use App\View\AspitFoodView;
  * @version Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
+ * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
  */
 
 //タイトルの変更
@@ -247,7 +248,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 <td class="criteria-cell-label return-moto-ym display-none">
                     返品元年月
                 </td>
-                <td class="cell-criteria-field return-moto-ym display-none">
+                <td class="cell-criteria-field return-moto-ym display-none" style="white-space: nowrap;">
                     <?php if ($requestMode->isEditHeader()): ?>
                         <?php $returnMotoDate = ($requestMode->isModify() && $headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
                         <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate); ?>

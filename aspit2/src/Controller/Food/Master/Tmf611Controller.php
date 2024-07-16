@@ -52,6 +52,7 @@ use Cake\Http\Response;
  * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  * @version  Rev 24.1.30  V2A9-276 有休管理新機能の追加（s-1106） by 吉村
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
+ * @version  Rev 24.7.1   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
@@ -156,508 +157,513 @@ class Tmf611Controller extends BaseAspitMasterController
      *
      * URL:/ASPIT_BASE/food/master/tmf611/index で呼ばれる。
      *
-     * @throws AspitException DBエラー発生時
      */
     public function index()
     {
         $this->logger->debug('「従業員マスタ」画面初期表示');
         $this->logger->debug('Tmf611Controller->index：検索画面');
-        //・業務基盤コントローラーの初期表示用処理を呼ぶ
-        //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-        parent::initializeForIndexPage(13053, 0);
+        try {
+            //・業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(13053, 0);
 
-        //・変数初期化処理
-        $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-        $searchFormData = [
-            'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            'now'       => date_create_immutable()->format(DateTimeUtility::DATE),
-        ];
-        $searchFormData['lastYear'] = date_create_immutable($searchFormData['now'])->modify('-1 year')->format('Y');
-        $searchFormData['thisYear'] = date_create_immutable($searchFormData['now'])->format('Y');
-        $searchFormData['nextYear'] = date_create_immutable($searchFormData['now'])->modify('+1 year')->format('Y');
+            //・変数初期化処理
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            $searchFormData = [
+                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+                'now'       => date_create_immutable()->format(DateTimeUtility::DATE),
+            ];
+            $searchFormData['lastYear'] = date_create_immutable($searchFormData['now'])->modify('-1 year')->format('Y');
+            $searchFormData['thisYear'] = date_create_immutable($searchFormData['now'])->format('Y');
+            $searchFormData['nextYear'] = date_create_immutable($searchFormData['now'])->modify('+1 year')->format('Y');
 
-        //・必須マスタ存在チェック
-        $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-        if ($this->getFCMode() === FcMode::FC_SEE) {
-            //企業リストの存在チェック
-            $selectboxKigyoDao = new SelectboxKigyoDao($this);
-            if (!$selectboxKigyoDao->selectExistList($criteria)) {
+            //・必須マスタ存在チェック
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            if ($this->getFCMode() === FcMode::FC_SEE) {
+                //企業リストの存在チェック
+                $selectboxKigyoDao = new SelectboxKigyoDao($this);
+                if (!$selectboxKigyoDao->selectExistList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                    return;
+                }
+            }
+            //店舗リストの存在チェック
+            $selectboxTenpoDao = new SelectboxTenpoDao($this);
+            if (!$selectboxTenpoDao->selectExistList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
-        }
-        //店舗リストの存在チェック
-        $selectboxTenpoDao = new SelectboxTenpoDao($this);
-        if (!$selectboxTenpoDao->selectExistList($criteria)) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-            return;
-        }
-        //部署リストの存在チェック
-        $selectboxBushoDao = new SelectboxBushoDao($this);
-        if (!$selectboxBushoDao->selectExistList($criteria)) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
-            return;
-        }
-        //[M_勤怠基本]の存在チェック
-        $dao = new Tmf611Dao($this);
-        $existKintaiMaster = $dao->selectExistKintaiMaster($this->getWorkComCode());
-        if (!$existKintaiMaster) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
-            return;
-        }
-        //TMF610からの引継値を取得する
-        $searchFormData['argument_kigyoCode'] = $this->request->getData('kigyoCode');
-        $searchFormData['argument_shainCode'] = $this->request->getData('shainCode');
-        $searchFormData['fcMode'] = $this->request->getData('fcmode');
-        if ($searchFormData['argument_kigyoCode'] === '' && $searchFormData['argument_shainCode'] === '') {
-            //新規登録
-            $isInsert = TRUE;
-            $this->logger->operation('新規登録');
-            $paidHolidayKanriFlag = false;
-        } else {
-            //更新
-            $isInsert = FALSE;
-            //アクセスログの出力
-            $this->logger->access('従業員マスタ');
-            $this->logger->operation('明細表示');
-            $maxPaidHolidayKanriFlag = $dao->selectMaxPaidHolidayKanriFlag($searchFormData['argument_kigyoCode']);
-            if ($maxPaidHolidayKanriFlag === KintaiMaster::PAID_HOLIDAY_KANRI_AUTOMATIC) {
-                //MAX(有休管理設定ﾌﾗｸﾞ)が管理する(自動付与あり)の場合、店舗変更時にアラートを表示
-                $paidHolidayKanriFlag = true;
-            } else {
+            //部署リストの存在チェック
+            $selectboxBushoDao = new SelectboxBushoDao($this);
+            if (!$selectboxBushoDao->selectExistList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
+                return;
+            }
+            //[M_勤怠基本]の存在チェック
+            $dao = new Tmf611Dao($this);
+            $existKintaiMaster = $dao->selectExistKintaiMaster($this->getWorkComCode());
+            if (!$existKintaiMaster) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
+                return;
+            }
+            //TMF610からの引継値を取得する
+            $searchFormData['argument_kigyoCode'] = $this->request->getData('kigyoCode');
+            $searchFormData['argument_shainCode'] = $this->request->getData('shainCode');
+            $searchFormData['fcMode'] = $this->request->getData('fcmode');
+            if ($searchFormData['argument_kigyoCode'] === '' && $searchFormData['argument_shainCode'] === '') {
+                //新規登録
+                $isInsert = TRUE;
+                $this->logger->operation('新規登録');
                 $paidHolidayKanriFlag = false;
-            }
-        }
-        //店舗区分取得
-        $tenpoKubun = $dao->selectTenpoKubun($this->getWorkComCode(), $this->getWorkBrcCode());
-        //社員データ取得
-        if ($isInsert) {
-            //新規登録
-            $shainData = $dao->selectKintaiShinseiAndKintaiAppUseFlag($this->getWorkComCode());
-            if ($searchFormData['fcMode'] === FcMode::FC_SEE) {
-                $kigyoCode = $dao->selectKigyoCode();
-                $shainData['企業CD'] = $kigyoCode;
             } else {
-                $shainData['企業CD'] = $this->getWorkComCode();
+                //更新
+                $isInsert = FALSE;
+                //アクセスログの出力
+                $this->logger->access('従業員マスタ');
+                $this->logger->operation('明細表示');
+                $maxPaidHolidayKanriFlag = $dao->selectMaxPaidHolidayKanriFlag($searchFormData['argument_kigyoCode']);
+                if ($maxPaidHolidayKanriFlag === KintaiMaster::PAID_HOLIDAY_KANRI_AUTOMATIC) {
+                    //MAX(有休管理設定ﾌﾗｸﾞ)が管理する(自動付与あり)の場合、店舗変更時にアラートを表示
+                    $paidHolidayKanriFlag = true;
+                } else {
+                    $paidHolidayKanriFlag = false;
+                }
             }
-            $shainData['社員CD'] = '0';
-            if ($tenpoKubun === '1') {
-                $shainData['社員区分'] = ShainMaster::SHAIN_KUBUN_SHAIN;
-            } else {
-                $shainData['社員区分'] = ShainMaster::SHAIN_KUBUN_PART;
-            }
-            $shainData['ID番号'] = '0';
-            $shainData['氏名'] = '';
-            $shainData['ｶﾅ氏名'] = '';
-            $shainData['性別'] = ShainMaster::GENDER_MAN;
-            $shainData['既婚情報'] = ShainMaster::MARRIED_STATUS_UNMARRIED;
-            $shainData['控除'] = ShainMaster::KOUJO_KUBUN_NOT_KOUJO;
-            $shainData['応援区分'] = ShainMaster::OUEN_KUBUN_IMPOSSIBLE;
-            $shainData['ｼﾌﾄ用ﾗﾝｸ'] = ShainMaster::SHIFT_RANK_A;
-            $shainData['出退勤管理区分'] = ShainMaster::WORK_START_END_KANRI_KUBUN_START_END;
-            $shainData['生年月日'] = '';
-            $shainData['郵便番号'] = '';
-            $shainData['住所1'] = '';
-            $shainData['住所2'] = '';
-            $shainData['電話番号'] = '';
-            $shainData['携帯電話番号'] = '';
-            $shainData['ﾒｰﾙｱﾄﾞﾚｽ'] = '';
-            $shainData['入社年月日'] = $searchFormData['now'];
-            $shainData['退社年月日'] = '';
-            $shainData['新店舗開始日'] = '';
-            $shainData['店舗CD'] = $this->getWorkBrcCode();
-            $shainData['部署CD'] = '0';
-            $shainData['新店舗CD'] = '0';
-            $shainData['新部署CD'] = '0';
-            $shainData['給与区分'] = ShainMaster::SALARY_KUBUN_HOUR;
-            $shainData['新単価開始日'] = '';
-            $shainData['日給'] = '0';
-            $shainData['基本単価'] = '0';
-            $shainData['単価UP適用区分'] = ShainMaster::TANKA_UP_APPLY_KUBUN_BASE;
-            $shainData['新日給'] = '0';
-            $shainData['新基本単価'] = '0';
-            for ($i = 1; $i <= 4; $i++) {
-                $shainData['単価' . $i] = '0';
-                $shainData['新単価' . $i] = '0';
-            }
-            $shainData['新単価UP適用区分'] = ShainMaster::NEW_TANKA_UP_APPLY_KUBUN_BASE;
-            $shainData['交通費区分'] = '';
-            $shainData['交通費'] = '0';
-            for ($i = 0; $i <= 7; $i++) {
-                //出勤区分0～7/出勤時間開始0～7/出勤時間終了0～7
-                $shainData['出勤区分' . $i] = ShainMaster::WORK_START_KUBUN_PUBLIC_HOLIDAY;
-                $shainData['出勤時間開始' . $i] = '00:00';
-                $shainData['出勤時間終了' . $i] = '00:00';
-                //基本開始時間0～7/基本終了時間0～7/基本勤務時間0～7
-                $shainData['基本開始時間' . $i] = '00:00';
-                $shainData['基本終了時間' . $i] = '00:00';
-                $shainData['基本勤務時間' . $i] = '08:00';
-                //休憩開始時間0～7/休憩終了時間0～7
-                $shainData['休憩開始時間' . $i] = '';
-                $shainData['休憩終了時間' . $i] = '';
-                //休憩開始時間0_2～7_2/休憩終了時間0_2～7_2
-                $shainData['休憩開始時間' . $i . '_2'] = '';
-                $shainData['休憩終了時間' . $i . '_2'] = '';
-                //休憩開始時間0_3～7_3/休憩終了時間0_3～7_3
-                $shainData['休憩開始時間' . $i . '_3'] = '';
-                $shainData['休憩終了時間' . $i . '_3'] = '';
-                //出勤ｼﾌﾄﾊﾟﾀｰﾝCD0～7
-                $shainData['出勤ｼﾌﾄﾊﾟﾀｰﾝCD' . $i] = ShainMaster::WORK_START_SHIFT_PATTERN_CODE_NO_SETTING;
-            }
-            $shainData['本部承認区分'] = ShainMaster::APPROVAL_KUBUN_UNAPPROVED;
-            $shainData['管理区分'] = '0';
-            $shainData['管理区分2'] = '0';
-            $shainData['管理区分3'] = '0';
-            $shainData['月給'] = '0';
-            $shainData['新月給'] = '0';
-            $shainData['備考'] = '';
-            $shainData['評価'] = '';
-            $shainData['交通費上限'] = '0';
-            $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_NOT_TRAINEE;
-            $shainData['研修完了日'] = '';
-            $shainData['研修期間設定区分'] = ShainMaster::TRAINING_PERIOD_KUBUN_MASTER;
-            $shainData['研修期間区分'] = ShainMaster::TRAINING_TERM_KUBUN_ENTRY_TERM;
-            $shainData['研修在籍期間月日区分'] = ShainMaster::TRAINING_ENTRY_TERM_KUBUN_MONTH;
-            $shainData['研修期間'] = '';
-            $shainData['労働時間警告管理設定CD'] = '-1';
-            $shainData['人件費警告金額_万円'] = '0';
-            $shainData['パスポート有効期間開始'] = '';
-            $shainData['パスポート有効期間終了'] = '';
-            $shainData['ビザ有効期間開始'] = '';
-            $shainData['ビザ有効期間終了'] = '';
-            $shainData['在留有効期間開始'] = '';
-            $shainData['在留有効期間終了'] = '';
-            $shainData['新交通費開始日'] = '';
-            $shainData['新交通費'] = '0';
-            $shainData['ﾀｲﾑﾚｺｰﾀﾞｰﾊﾟｽﾜｰﾄﾞ'] = '未設定';
-            $shainData['勤怠承認設定'] = 0;
-            $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = false;
-            $shainData['表示用社員CD'] = '';
-            for ($i = 1; $i <= 5; $i++) {
-                $shainData['手当' . $i . '金額'] = '0';
-                $shainData['控除' . $i . '金額'] = '0';
-            }
-            $shainData['通勤距離'] = '0';
-            $shainData['定額残業金額'] = '0';
-            $shainData['定額残業時間'] = '0:00';
-            $shainData['交通費適用区分'] = ShainMaster::TRAFFIC_COST_APPLY_KUBUN_NORMAL;
-            $shainData['研修単価区分'] = ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE;
-            $shainData['研修時給'] = '0';
-            $shainData['研修日給'] = '0';
-            $shainData['変形労働ﾊﾟﾀｰﾝCD'] = '';
-            $shainData['所定時間'] = '08:00';
-            $shainData['変動単価対象外金額'] = '0';
-            $shainData['hid新店舗CD'] = '0';
-            $shainData['閉店店舗名称'] = '';
-            $shainData['新閉店店舗名称'] = '';
-            $shainData['MAX年月日_勤怠実績'] = '0000/00/00';
-            $shainData['MAX年月日_勤怠実績_NEXT'] = '0000/00/00';
-            $shainData['有休ﾊﾟﾀｰﾝCD'] = '0';
-        } else {
-            //更新
-            $shainData = $dao->selectShainData($searchFormData['argument_kigyoCode'], $searchFormData['argument_shainCode']);
-            try {
-                //[B_勤怠実績F].MAX(年月日)の取得処理
-                $shainData['MAX年月日_勤怠実績'] = $dao->selectKintaiResultMaxDate($shainData['企業CD'], $shainData['社員CD']);
-                $shainData['MAX年月日_勤怠実績_NEXT'] = date_create_immutable($shainData['MAX年月日_勤怠実績'])->modify('+1 day')->format(DateTimeUtility::DATE);
-            } catch (AspitNoRecordException $e) {
-                //[B_勤怠実績F]のレコードが無いため、初期値をセット
+            //店舗区分取得
+            $tenpoKubun = $dao->selectTenpoKubun($this->getWorkComCode(), $this->getWorkBrcCode());
+            //社員データ取得
+            if ($isInsert) {
+                //新規登録
+                $shainData = $dao->selectKintaiShinseiAndKintaiAppUseFlag($this->getWorkComCode());
+                if ($searchFormData['fcMode'] === FcMode::FC_SEE) {
+                    $kigyoCode = $dao->selectKigyoCode();
+                    $shainData['企業CD'] = $kigyoCode;
+                } else {
+                    $shainData['企業CD'] = $this->getWorkComCode();
+                }
+                $shainData['社員CD'] = '0';
+                if ($tenpoKubun === '1') {
+                    $shainData['社員区分'] = ShainMaster::SHAIN_KUBUN_SHAIN;
+                } else {
+                    $shainData['社員区分'] = ShainMaster::SHAIN_KUBUN_PART;
+                }
+                $shainData['ID番号'] = '0';
+                $shainData['氏名'] = '';
+                $shainData['ｶﾅ氏名'] = '';
+                $shainData['性別'] = ShainMaster::GENDER_MAN;
+                $shainData['既婚情報'] = ShainMaster::MARRIED_STATUS_UNMARRIED;
+                $shainData['控除'] = ShainMaster::KOUJO_KUBUN_NOT_KOUJO;
+                $shainData['応援区分'] = ShainMaster::OUEN_KUBUN_IMPOSSIBLE;
+                $shainData['ｼﾌﾄ用ﾗﾝｸ'] = ShainMaster::SHIFT_RANK_A;
+                $shainData['出退勤管理区分'] = ShainMaster::WORK_START_END_KANRI_KUBUN_START_END;
+                $shainData['生年月日'] = '';
+                $shainData['郵便番号'] = '';
+                $shainData['住所1'] = '';
+                $shainData['住所2'] = '';
+                $shainData['電話番号'] = '';
+                $shainData['携帯電話番号'] = '';
+                $shainData['ﾒｰﾙｱﾄﾞﾚｽ'] = '';
+                $shainData['入社年月日'] = $searchFormData['now'];
+                $shainData['退社年月日'] = '';
+                $shainData['新店舗開始日'] = '';
+                $shainData['店舗CD'] = $this->getWorkBrcCode();
+                $shainData['部署CD'] = '0';
+                $shainData['新店舗CD'] = '0';
+                $shainData['新部署CD'] = '0';
+                $shainData['給与区分'] = ShainMaster::SALARY_KUBUN_HOUR;
+                $shainData['新単価開始日'] = '';
+                $shainData['日給'] = '0';
+                $shainData['基本単価'] = '0';
+                $shainData['単価UP適用区分'] = ShainMaster::TANKA_UP_APPLY_KUBUN_BASE;
+                $shainData['新日給'] = '0';
+                $shainData['新基本単価'] = '0';
+                for ($i = 1; $i <= 4; $i++) {
+                    $shainData['単価' . $i] = '0';
+                    $shainData['新単価' . $i] = '0';
+                }
+                $shainData['新単価UP適用区分'] = ShainMaster::NEW_TANKA_UP_APPLY_KUBUN_BASE;
+                $shainData['交通費区分'] = '';
+                $shainData['交通費'] = '0';
+                for ($i = 0; $i <= 7; $i++) {
+                    //出勤区分0～7/出勤時間開始0～7/出勤時間終了0～7
+                    $shainData['出勤区分' . $i] = ShainMaster::WORK_START_KUBUN_PUBLIC_HOLIDAY;
+                    $shainData['出勤時間開始' . $i] = '00:00';
+                    $shainData['出勤時間終了' . $i] = '00:00';
+                    //基本開始時間0～7/基本終了時間0～7/基本勤務時間0～7
+                    $shainData['基本開始時間' . $i] = '00:00';
+                    $shainData['基本終了時間' . $i] = '00:00';
+                    $shainData['基本勤務時間' . $i] = '08:00';
+                    //休憩開始時間0～7/休憩終了時間0～7
+                    $shainData['休憩開始時間' . $i] = '';
+                    $shainData['休憩終了時間' . $i] = '';
+                    //休憩開始時間0_2～7_2/休憩終了時間0_2～7_2
+                    $shainData['休憩開始時間' . $i . '_2'] = '';
+                    $shainData['休憩終了時間' . $i . '_2'] = '';
+                    //休憩開始時間0_3～7_3/休憩終了時間0_3～7_3
+                    $shainData['休憩開始時間' . $i . '_3'] = '';
+                    $shainData['休憩終了時間' . $i . '_3'] = '';
+                    //出勤ｼﾌﾄﾊﾟﾀｰﾝCD0～7
+                    $shainData['出勤ｼﾌﾄﾊﾟﾀｰﾝCD' . $i] = ShainMaster::WORK_START_SHIFT_PATTERN_CODE_NO_SETTING;
+                }
+                $shainData['本部承認区分'] = ShainMaster::APPROVAL_KUBUN_UNAPPROVED;
+                $shainData['管理区分'] = '0';
+                $shainData['管理区分2'] = '0';
+                $shainData['管理区分3'] = '0';
+                $shainData['月給'] = '0';
+                $shainData['新月給'] = '0';
+                $shainData['備考'] = '';
+                $shainData['評価'] = '';
+                $shainData['交通費上限'] = '0';
+                $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_NOT_TRAINEE;
+                $shainData['研修完了日'] = '';
+                $shainData['研修期間設定区分'] = ShainMaster::TRAINING_PERIOD_KUBUN_MASTER;
+                $shainData['研修期間区分'] = ShainMaster::TRAINING_TERM_KUBUN_ENTRY_TERM;
+                $shainData['研修在籍期間月日区分'] = ShainMaster::TRAINING_ENTRY_TERM_KUBUN_MONTH;
+                $shainData['研修期間'] = '';
+                $shainData['労働時間警告管理設定CD'] = '-1';
+                $shainData['人件費警告金額_万円'] = '0';
+                $shainData['パスポート有効期間開始'] = '';
+                $shainData['パスポート有効期間終了'] = '';
+                $shainData['ビザ有効期間開始'] = '';
+                $shainData['ビザ有効期間終了'] = '';
+                $shainData['在留有効期間開始'] = '';
+                $shainData['在留有効期間終了'] = '';
+                $shainData['新交通費開始日'] = '';
+                $shainData['新交通費'] = '0';
+                $shainData['ﾀｲﾑﾚｺｰﾀﾞｰﾊﾟｽﾜｰﾄﾞ'] = '未設定';
+                $shainData['勤怠承認設定'] = 0;
+                $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = false;
+                $shainData['表示用社員CD'] = '';
+                for ($i = 1; $i <= 5; $i++) {
+                    $shainData['手当' . $i . '金額'] = '0';
+                    $shainData['控除' . $i . '金額'] = '0';
+                }
+                $shainData['通勤距離'] = '0';
+                $shainData['定額残業金額'] = '0';
+                $shainData['定額残業時間'] = '0:00';
+                $shainData['交通費適用区分'] = ShainMaster::TRAFFIC_COST_APPLY_KUBUN_NORMAL;
+                $shainData['研修単価区分'] = ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE;
+                $shainData['研修時給'] = '0';
+                $shainData['研修日給'] = '0';
+                $shainData['変形労働ﾊﾟﾀｰﾝCD'] = '';
+                $shainData['所定時間'] = '08:00';
+                $shainData['変動単価対象外金額'] = '0';
+                $shainData['hid新店舗CD'] = '0';
+                $shainData['閉店店舗名称'] = '';
+                $shainData['新閉店店舗名称'] = '';
                 $shainData['MAX年月日_勤怠実績'] = '0000/00/00';
                 $shainData['MAX年月日_勤怠実績_NEXT'] = '0000/00/00';
-            }
-            $shainData['定額残業時間'] = DateTimeUtility::convertHourValueToHHMM($shainData['定額残業時間']);
-            $shainData['所定時間'] = substr('00000' . DateTimeUtility::convertHourValueToHHMM($shainData['所定時間']), -5);
-            for ($i = 0; $i <= 7; $i++) {
-                //基本勤務時間0～7
-                $shainData['基本勤務時間' . $i] = substr('00000' . DateTimeUtility::convertHourValueToHHMM($shainData['基本勤務時間' . $i]), -5);
-            }
-            $shainData['交通費上限'] = (int)$shainData['交通費上限'];
-            $shainData['部署CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['部署CD'], -4);
-            if ($shainData['新部署CD'] !== '0') {
-                $shainData['新部署CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['新部署CD'], -4);
-            }
-            $shainData['管理区分'] = substr('00000000' . $shainData['企業CD'], -8) . substr('00' . $shainData['管理区分'], -2);
-            $shainData['管理区分2'] = substr('00000000' . $shainData['企業CD'], -8) . substr('00' . $shainData['管理区分2'], -2);
-            $shainData['管理区分3'] = substr('00000000' . $shainData['企業CD'], -8) . substr('00' . $shainData['管理区分3'], -2);
-            try {
-                //所属店舗が閉店店舗かチェックする
-                $existCloseTenpo = $dao->selectExistCloseTenpo($shainData['企業CD'], $shainData['店舗CD'], $this->getBaseDate());
-                if (!$existCloseTenpo) {
-                    //閉店店舗の場合、店舗名称を取得する
-                    $shainData['閉店店舗名称'] = $dao->selectTenpoName($shainData['企業CD'], $shainData['店舗CD']);
-                } else {
+                $shainData['有休ﾊﾟﾀｰﾝCD'] = '0';
+            } else {
+                //更新
+                $shainData = $dao->selectShainData($searchFormData['argument_kigyoCode'], $searchFormData['argument_shainCode']);
+                try {
+                    //[B_勤怠実績F].MAX(年月日)の取得処理
+                    $shainData['MAX年月日_勤怠実績'] = $dao->selectKintaiResultMaxDate($shainData['企業CD'], $shainData['社員CD']);
+                    $shainData['MAX年月日_勤怠実績_NEXT'] = date_create_immutable($shainData['MAX年月日_勤怠実績'])->modify('+1 day')->format(DateTimeUtility::DATE);
+                } catch (AspitNoRecordException $e) {
+                    //[B_勤怠実績F]のレコードが無いため、初期値をセット
+                    $shainData['MAX年月日_勤怠実績'] = '0000/00/00';
+                    $shainData['MAX年月日_勤怠実績_NEXT'] = '0000/00/00';
+                }
+                $shainData['定額残業時間'] = DateTimeUtility::convertHourValueToHHMM($shainData['定額残業時間']);
+                $shainData['所定時間'] = substr('00000' . DateTimeUtility::convertHourValueToHHMM($shainData['所定時間']), -5);
+                for ($i = 0; $i <= 7; $i++) {
+                    //基本勤務時間0～7
+                    $shainData['基本勤務時間' . $i] = substr('00000' . DateTimeUtility::convertHourValueToHHMM($shainData['基本勤務時間' . $i]), -5);
+                }
+                $shainData['交通費上限'] = (int)$shainData['交通費上限'];
+                $shainData['部署CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['部署CD'], -4);
+                if ($shainData['新部署CD'] !== '0') {
+                    $shainData['新部署CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['新部署CD'], -4);
+                }
+                $shainData['管理区分'] = substr('00000000' . $shainData['企業CD'], -8) . substr('00' . $shainData['管理区分'], -2);
+                $shainData['管理区分2'] = substr('00000000' . $shainData['企業CD'], -8) . substr('00' . $shainData['管理区分2'], -2);
+                $shainData['管理区分3'] = substr('00000000' . $shainData['企業CD'], -8) . substr('00' . $shainData['管理区分3'], -2);
+                try {
+                    //所属店舗が閉店店舗かチェックする
+                    $existCloseTenpo = $dao->selectExistCloseTenpo($shainData['企業CD'], $shainData['店舗CD'], $this->getBaseDate());
+                    if (!$existCloseTenpo) {
+                        //閉店店舗の場合、店舗名称を取得する
+                        $shainData['閉店店舗名称'] = $dao->selectTenpoName($shainData['企業CD'], $shainData['店舗CD']);
+                    } else {
+                        $shainData['閉店店舗名称'] = '';
+                    }
+                } catch (AspitNoRecordException $e) {
                     $shainData['閉店店舗名称'] = '';
                 }
-            } catch (AspitNoRecordException $e) {
-                $shainData['閉店店舗名称'] = '';
-            }
-            try {
-                if ($shainData['新店舗CD'] !== '0') {
-                    $shainData['hid新店舗CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['新店舗CD'], -4);
-                    $existCloseNewTenpo = $dao->selectExistCloseTenpo($shainData['企業CD'], $shainData['新店舗CD'], $this->getBaseDate());
-                    if (!$existCloseNewTenpo) {
-                        //閉店店舗の場合、店舗名称を取得する
-                        $shainData['新閉店店舗名称'] = $dao->selectTenpoName($shainData['企業CD'], $shainData['新店舗CD']);
+                try {
+                    if ($shainData['新店舗CD'] !== '0') {
+                        $shainData['hid新店舗CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['新店舗CD'], -4);
+                        $existCloseNewTenpo = $dao->selectExistCloseTenpo($shainData['企業CD'], $shainData['新店舗CD'], $this->getBaseDate());
+                        if (!$existCloseNewTenpo) {
+                            //閉店店舗の場合、店舗名称を取得する
+                            $shainData['新閉店店舗名称'] = $dao->selectTenpoName($shainData['企業CD'], $shainData['新店舗CD']);
+                        } else {
+                            $shainData['新閉店店舗名称'] = '';
+                        }
                     } else {
                         $shainData['新閉店店舗名称'] = '';
+                        $shainData['hid新店舗CD'] = '0';
                     }
-                } else {
+                } catch (AspitNoRecordException $e) {
                     $shainData['新閉店店舗名称'] = '';
-                    $shainData['hid新店舗CD'] = '0';
+                }
+                //通勤距離
+                $shainData['通勤距離'] = (float)$shainData['通勤距離'];
+                //「M_勤怠申請承認設定].「店舗承認フラグ」取得
+                if ($shainData['勤怠申請使用フラグ'] === '1') {
+                    $shainData['勤怠承認設定'] = $dao->selectKintaiShinseiApproval($shainData['企業CD'], $shainData['社員CD']);
+                }
+                //「M_APPパスワード」存在チェック
+                if ($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
+                    $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = $dao->selectExistAppPassword($shainData['企業CD'], $shainData['社員CD']);
+                }
+            }
+            //店舗区分
+            $shainData['店舗区分'] = $tenpoKubun;
+            //社員区分名
+            if ($shainData['店舗区分'] === '1') {
+                $shainData['従業員区分リスト'][ShainMaster::SHAIN_KUBUN_SHAIN] = '社員';
+            }
+            $shainData['従業員区分リスト'][ShainMaster::SHAIN_KUBUN_PART] = 'パート';
+            $shainData['従業員区分リスト'][ShainMaster::SHAIN_KUBUN_ARBEIT] = 'アルバイト';
+            $shainData['社員区分名'] = $shainData['従業員区分リスト'][$shainData['社員区分']];
+            //研修期間区分名
+            $trainingPeriodKubunName[ShainMaster::TRAINING_TERM_KUBUN_ENTRY_TERM] = '在籍期間';
+            $trainingPeriodKubunName[ShainMaster::TRAINING_TERM_KUBUN_WORK_DAY] = '勤務日数';
+            $trainingPeriodKubunName[ShainMaster::TRAINING_TERM_KUBUN_WORK_TIME] = '勤務時間';
+            $shainData['研修期間区分名'] = $trainingPeriodKubunName[$shainData['研修期間区分']];
+            //研修単価区分名
+            $trainingTankaKubunName[ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE] = '使用しない';
+            $trainingTankaKubunName[ShainMaster::TRAINING_TANKA_KUBUN_SALARY_OF_HOUR] = '使用する（時給）';
+            $trainingTankaKubunName[ShainMaster::TRAINING_TANKA_KUBUN_SALARY_OF_DAY] = '使用する（日給）';
+            $shainData['研修単価区分名'] = $trainingTankaKubunName[$shainData['研修単価区分']];
+            //研修単価区分（1：使用しない、2：時給、3：日給）
+            if ($shainData['研修単価区分'] === ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE) {
+                //使用しない
+                $shainData['研修単価使用区分'] = ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE;
+                $shainData['研修単価'] = ShainMaster::TRAINING_TANKA_KUBUN_SALARY_OF_HOUR;
+            } else {
+                //使用する
+                $shainData['研修単価使用区分'] = self::TRAINING_TANKA_KUBUN_USE;
+                //研修単価区分を使用する場合、2:時給  or 3:日給をセット
+                $shainData['研修単価'] = $shainData['研修単価区分'];
+            }
+            //企業名
+            if ($searchFormData['fcMode'] === FcMode::FC_SEE) {
+                $kigyoName = $dao->selectKigyoName($shainData['企業CD']);
+                $shainData['企業略称'] = $kigyoName;
+            }
+            //店舗CD
+            $shainData['hid店舗CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['店舗CD'], -4);
+            //閉店店舗CD
+            $shainData['閉店店舗CD'] = $shainData['hid店舗CD'];
+            $shainData['新閉店店舗CD'] = $shainData['hid新店舗CD'];
+            //[TMP_店舗別勤怠基本]のリスト取得
+            $KintaiMasterDao = new KintaiMasterDao($this);
+            $tenpoList = ['0' => '0', '1' => $shainData['店舗CD']];
+            $KintaiMasterDao->selectTmpKintaiMaster($shainData['企業CD'], $tenpoList);
+            //M_勤怠基本取得(一意な社員の研修情報)
+            $kintaiBaseMasterData = $dao->selectKintaiBaseMasterData($shainData['企業CD'], $shainData['店舗CD'], $shainData['社員区分']);
+            //TODO: シフト実装まで
+            //[M_勤怠基本].[ｼﾌﾄ使用区分]を取得する
+            $kintaiBaseMasterData['ｼﾌﾄ使用区分'] = $dao->selectShiftUseKubun();
+            for ($i = 1; $i <= 5; $i++) {
+                //手当名称
+                if ($kintaiBaseMasterData['手当' . $i . '名称'] === '') {
+                    $shainData['手当' . $i] = '手当' . mb_convert_kana((string)$i, "A", "utf-8");
+                } else {
+                    //M_勤怠基本.手当1～5名称
+                    $shainData['手当' . $i] = $kintaiBaseMasterData['手当' . $i . '名称'];
+                }
+                //控除名称
+                if ($kintaiBaseMasterData['控除' . $i . '名称'] === '') {
+                    $shainData['控除' . $i] = '控除' . mb_convert_kana((string)$i, "A", "utf-8");
+                } else {
+                    //M_勤怠基本.控除1～5名称
+                    $shainData['控除' . $i] = $kintaiBaseMasterData['控除' . $i . '名称'];
+                }
+            }
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO && $kintaiBaseMasterData['個人情報入力区分'] === '2') {
+                //店舗ログオン時 かつ [M_勤怠基本].[個人情報入力区分] = 2（本部のみ可）の場合、個人情報は非表示
+                $kintaiBaseMasterData['個人情報入力フラグ'] = FALSE;
+            } else {
+                $kintaiBaseMasterData['個人情報入力フラグ'] = TRUE;
+            }
+            if ($kintaiBaseMasterData['社員研修期間'] !== '0' || $kintaiBaseMasterData['ﾊﾟｰﾄ研修期間'] !== '0' || $kintaiBaseMasterData['ｱﾙﾊﾞｲﾄ研修期間'] !== '0') {
+                $kintaiBaseMasterData['研修者存在フラグ'] = '1';
+            } else {
+                $kintaiBaseMasterData['研修者存在フラグ'] = '0';
+            }
+            if ($kintaiBaseMasterData['時間外区分'] === KintaiMaster::OVERTIME_KUBUN_FIXED_OVERTIME) {
+                //時間外区分：定額残業から計算の場合
+                $kintaiBaseMasterData['定額残業フラグ'] = TRUE;
+            } else {
+                $kintaiBaseMasterData['定額残業フラグ'] = FALSE;
+            }
+            if ($isInsert) {
+                $kigyoChangePatternList['-1'] = '';
+                //研修者区分
+                //M_勤怠基本の従業員区分に沿った「研修期間」に設定値がある場合は、「研修者である」を初期値とする
+                switch ($shainData['社員区分']) {
+                    case ShainMaster::SHAIN_KUBUN_SHAIN:
+                        //従業員区分：社員
+                        if ($kintaiBaseMasterData['社員研修期間'] !== NULL && $kintaiBaseMasterData['社員研修期間'] !== '0') {
+                            $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_TRAINEE;
+                        }
+                        break;
+                    case ShainMaster::SHAIN_KUBUN_PART:
+                        //従業員区分：パート
+                        if ($kintaiBaseMasterData['ﾊﾟｰﾄ研修期間'] !== NULL && $kintaiBaseMasterData['ﾊﾟｰﾄ研修期間'] !== '0') {
+                            $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_TRAINEE;
+                        }
+                        break;
+                    case ShainMaster::SHAIN_KUBUN_ARBEIT:
+                        //従業員区分：アルバイト
+                        if ($kintaiBaseMasterData['ｱﾙﾊﾞｲﾄ研修期間'] !== NULL && $kintaiBaseMasterData['ｱﾙﾊﾞｲﾄ研修期間'] !== '0') {
+                            $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_TRAINEE;
+                        }
+                        break;
+                }
+            } else {
+                //労働時間警告管理設定データ取得
+                $kigyoChangePatternData = $dao->selectKigyoChangePatternData($shainData['企業CD'], $shainData['店舗CD']);
+                $kigyoChangePatternList = [];
+                foreach ($kigyoChangePatternData as $data) {
+                    $kigyoChangePatternList += [
+                        $data['変形詳細ﾊﾟﾀｰﾝCD'] => $data['変形詳細ﾊﾟﾀｰﾝ名称'],
+                    ];
+                }
+            }
+            try {
+                //[B_勤怠実績締F]を取得する
+                $kintaiShimeResult = $dao->selectKintaiShimeResult($shainData['企業CD'], $shainData['店舗CD']);
+                if ($shainData['社員区分'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
+                    $shimeStartYMD = $kintaiShimeResult['締年月度開始日'];
+                } else {
+                    $shimeStartYMD = $kintaiShimeResult['締年月度開始日PA'];
                 }
             } catch (AspitNoRecordException $e) {
-                $shainData['新閉店店舗名称'] = '';
+                $shimeStartYMD = '';
             }
-            //通勤距離
-            $shainData['通勤距離'] = (float)$shainData['通勤距離'];
-            //「M_勤怠申請承認設定].「店舗承認フラグ」取得
-            if ($shainData['勤怠申請使用フラグ'] === '1') {
-                $shainData['勤怠承認設定'] = $dao->selectKintaiShinseiApproval($shainData['企業CD'], $shainData['社員CD']);
-            }
-            //「M_APPパスワード」存在チェック
-            if ($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
-                $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = $dao->selectExistAppPassword($shainData['企業CD'], $shainData['社員CD']);
-            }
-        }
-        //店舗区分
-        $shainData['店舗区分'] = $tenpoKubun;
-        //社員区分名
-        if ($shainData['店舗区分'] === '1') {
-            $shainData['従業員区分リスト'][ShainMaster::SHAIN_KUBUN_SHAIN] = '社員';
-        }
-        $shainData['従業員区分リスト'][ShainMaster::SHAIN_KUBUN_PART] = 'パート';
-        $shainData['従業員区分リスト'][ShainMaster::SHAIN_KUBUN_ARBEIT] = 'アルバイト';
-        $shainData['社員区分名'] = $shainData['従業員区分リスト'][$shainData['社員区分']];
-        //研修期間区分名
-        $trainingPeriodKubunName[ShainMaster::TRAINING_TERM_KUBUN_ENTRY_TERM] = '在籍期間';
-        $trainingPeriodKubunName[ShainMaster::TRAINING_TERM_KUBUN_WORK_DAY] = '勤務日数';
-        $trainingPeriodKubunName[ShainMaster::TRAINING_TERM_KUBUN_WORK_TIME] = '勤務時間';
-        $shainData['研修期間区分名'] = $trainingPeriodKubunName[$shainData['研修期間区分']];
-        //研修単価区分名
-        $trainingTankaKubunName[ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE] = '使用しない';
-        $trainingTankaKubunName[ShainMaster::TRAINING_TANKA_KUBUN_SALARY_OF_HOUR] = '使用する（時給）';
-        $trainingTankaKubunName[ShainMaster::TRAINING_TANKA_KUBUN_SALARY_OF_DAY] = '使用する（日給）';
-        $shainData['研修単価区分名'] = $trainingTankaKubunName[$shainData['研修単価区分']];
-        //研修単価区分（1：使用しない、2：時給、3：日給）
-        if ($shainData['研修単価区分'] === ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE) {
-            //使用しない
-            $shainData['研修単価使用区分'] = ShainMaster::TRAINING_TANKA_KUBUN_NOT_USE;
-            $shainData['研修単価'] = ShainMaster::TRAINING_TANKA_KUBUN_SALARY_OF_HOUR;
-        } else {
-            //使用する
-            $shainData['研修単価使用区分'] = self::TRAINING_TANKA_KUBUN_USE;
-            //研修単価区分を使用する場合、2:時給  or 3:日給をセット
-            $shainData['研修単価'] = $shainData['研修単価区分'];
-        }
-        //企業名
-        if ($searchFormData['fcMode'] === FcMode::FC_SEE) {
-            $kigyoName = $dao->selectKigyoName($shainData['企業CD']);
-            $shainData['企業略称'] = $kigyoName;
-        }
-        //店舗CD
-        $shainData['hid店舗CD'] = substr('00000000' . $shainData['企業CD'], -8) . substr('0000' . $shainData['店舗CD'], -4);
-        //閉店店舗CD
-        $shainData['閉店店舗CD'] = $shainData['hid店舗CD'];
-        $shainData['新閉店店舗CD'] = $shainData['hid新店舗CD'];
-        //[TMP_店舗別勤怠基本]のリスト取得
-        $KintaiMasterDao = new KintaiMasterDao($this);
-        $tenpoList = ['0' => '0', '1' => $shainData['店舗CD']];
-        $KintaiMasterDao->selectTmpKintaiMaster($shainData['企業CD'], $tenpoList);
-        //M_勤怠基本取得(一意な社員の研修情報)
-        $kintaiBaseMasterData = $dao->selectKintaiBaseMasterData($shainData['企業CD'], $shainData['店舗CD'], $shainData['社員区分']);
-        //TODO: シフト実装まで
-        //[M_勤怠基本].[ｼﾌﾄ使用区分]を取得する
-        $kintaiBaseMasterData['ｼﾌﾄ使用区分'] = $dao->selectShiftUseKubun();
-        for ($i = 1; $i <= 5; $i++) {
-            //手当名称
-            if ($kintaiBaseMasterData['手当' . $i . '名称'] === '') {
-                $shainData['手当' . $i] = '手当' . mb_convert_kana((string)$i, "A", "utf-8");
+            //[M_企業].[年度ﾌﾗｸﾞ]を取得する
+            $nendoFlag = $dao->selectKigyoNendoFlag($shainData['企業CD']);
+            $kintaiBaseMasterData['人件費累計開始日'] = substr('00' . $kintaiBaseMasterData['人件費累計開始日'], -2);
+            //所定時間設定を取得する
+            $fixedTime_lastYear = $dao->getFixedTimeFixedDayCountAdditionShain($shainData['企業CD'], $shainData['社員CD'], $searchFormData['lastYear'], $shainData['新店舗開始日'], $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'], true);
+            $fixedTime_thisYear = $dao->getFixedTimeFixedDayCountAdditionShain($shainData['企業CD'], $shainData['社員CD'], $searchFormData['thisYear'], $shainData['新店舗開始日'], $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'], true);
+            $fixedTime_nextYear = $dao->getFixedTimeFixedDayCountAdditionShain($shainData['企業CD'], $shainData['社員CD'], $searchFormData['nextYear'], $shainData['新店舗開始日'], $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'], true);
+            //所定時間設定を再取得するか判断
+            if ($fixedTime_lastYear[0]['従業員設定取得ﾌﾗｸﾞ'] === '1') {
+                //所定時間設定を再取得しない
+                $searchFormData['fixedTimeSelect_lastYear'] = '';
             } else {
-                //M_勤怠基本.手当1～5名称
-                $shainData['手当' . $i] = $kintaiBaseMasterData['手当' . $i . '名称'];
+                //所定時間設定を再取得する
+                $searchFormData['fixedTimeSelect_lastYear'] = $searchFormData['lastYear'];
             }
-            //控除名称
-            if ($kintaiBaseMasterData['控除' . $i . '名称'] === '') {
-                $shainData['控除' . $i] = '控除' . mb_convert_kana((string)$i, "A", "utf-8");
+            if ($fixedTime_thisYear[0]['従業員設定取得ﾌﾗｸﾞ'] === '1') {
+                //所定時間設定を再取得しない
+                $searchFormData['fixedTimeSelect_thisYear'] = '';
             } else {
-                //M_勤怠基本.控除1～5名称
-                $shainData['控除' . $i] = $kintaiBaseMasterData['控除' . $i . '名称'];
+                //所定時間設定を再取得する
+                $searchFormData['fixedTimeSelect_thisYear'] = $searchFormData['thisYear'];
             }
-        }
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO && $kintaiBaseMasterData['個人情報入力区分'] === '2') {
-            //店舗ログオン時 かつ [M_勤怠基本].[個人情報入力区分] = 2（本部のみ可）の場合、個人情報は非表示
-            $kintaiBaseMasterData['個人情報入力フラグ'] = FALSE;
-        } else {
-            $kintaiBaseMasterData['個人情報入力フラグ'] = TRUE;
-        }
-        if ($kintaiBaseMasterData['社員研修期間'] !== '0' || $kintaiBaseMasterData['ﾊﾟｰﾄ研修期間'] !== '0' || $kintaiBaseMasterData['ｱﾙﾊﾞｲﾄ研修期間'] !== '0') {
-            $kintaiBaseMasterData['研修者存在フラグ'] = '1';
-        } else {
-            $kintaiBaseMasterData['研修者存在フラグ'] = '0';
-        }
-        if ($kintaiBaseMasterData['時間外区分'] === KintaiMaster::OVERTIME_KUBUN_FIXED_OVERTIME) {
-            //時間外区分：定額残業から計算の場合
-            $kintaiBaseMasterData['定額残業フラグ'] = TRUE;
-        } else {
-            $kintaiBaseMasterData['定額残業フラグ'] = FALSE;
-        }
-        if ($isInsert) {
-            $kigyoChangePatternList['-1'] = '';
-            //研修者区分
-            //M_勤怠基本の従業員区分に沿った「研修期間」に設定値がある場合は、「研修者である」を初期値とする
-            switch ($shainData['社員区分']) {
-                case ShainMaster::SHAIN_KUBUN_SHAIN:
-                    //従業員区分：社員
-                    if ($kintaiBaseMasterData['社員研修期間'] !== NULL && $kintaiBaseMasterData['社員研修期間'] !== '0') {
-                        $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_TRAINEE;
-                    }
-                    break;
-                case ShainMaster::SHAIN_KUBUN_PART:
-                    //従業員区分：パート
-                    if ($kintaiBaseMasterData['ﾊﾟｰﾄ研修期間'] !== NULL && $kintaiBaseMasterData['ﾊﾟｰﾄ研修期間'] !== '0') {
-                        $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_TRAINEE;
-                    }
-                    break;
-                case ShainMaster::SHAIN_KUBUN_ARBEIT:
-                    //従業員区分：アルバイト
-                    if ($kintaiBaseMasterData['ｱﾙﾊﾞｲﾄ研修期間'] !== NULL && $kintaiBaseMasterData['ｱﾙﾊﾞｲﾄ研修期間'] !== '0') {
-                        $shainData['研修者区分'] = ShainMaster::TRAINEE_KUBUN_TRAINEE;
-                    }
-                    break;
-            }
-        } else {
-            //労働時間警告管理設定データ取得
-            $kigyoChangePatternData = $dao->selectKigyoChangePatternData($shainData['企業CD'], $shainData['店舗CD']);
-            $kigyoChangePatternList = [];
-            foreach ($kigyoChangePatternData as $data) {
-                $kigyoChangePatternList += [
-                    $data['変形詳細ﾊﾟﾀｰﾝCD'] => $data['変形詳細ﾊﾟﾀｰﾝ名称'],
-                ];
-            }
-        }
-        try {
-            //[B_勤怠実績締F]を取得する
-            $kintaiShimeResult = $dao->selectKintaiShimeResult($shainData['企業CD'], $shainData['店舗CD']);
-            if ($shainData['社員区分'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
-                $shimeStartYMD = $kintaiShimeResult['締年月度開始日'];
+            if ($fixedTime_nextYear[0]['従業員設定取得ﾌﾗｸﾞ'] === '1') {
+                //所定時間設定を再取得しない
+                $searchFormData['fixedTimeSelect_nextYear'] = '';
             } else {
-                $shimeStartYMD = $kintaiShimeResult['締年月度開始日PA'];
+                //所定時間設定を再取得する
+                $searchFormData['fixedTimeSelect_nextYear'] = $searchFormData['nextYear'];
             }
-        } catch (AspitNoRecordException $e) {
-            $shimeStartYMD = '';
-        }
-        //[M_企業].[年度ﾌﾗｸﾞ]を取得する
-        $nendoFlag = $dao->selectKigyoNendoFlag($shainData['企業CD']);
-        $kintaiBaseMasterData['人件費累計開始日'] = substr('00' . $kintaiBaseMasterData['人件費累計開始日'], -2);
-        //所定時間設定を取得する
-        $fixedTime_lastYear = $dao->getFixedTimeFixedDayCountAdditionShain($shainData['企業CD'], $shainData['社員CD'], $searchFormData['lastYear'], $shainData['新店舗開始日'], $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'], true);
-        $fixedTime_thisYear = $dao->getFixedTimeFixedDayCountAdditionShain($shainData['企業CD'], $shainData['社員CD'], $searchFormData['thisYear'], $shainData['新店舗開始日'], $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'], true);
-        $fixedTime_nextYear = $dao->getFixedTimeFixedDayCountAdditionShain($shainData['企業CD'], $shainData['社員CD'], $searchFormData['nextYear'], $shainData['新店舗開始日'], $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'], true);
-        //所定時間設定を再取得するか判断
-        if ($fixedTime_lastYear[0]['従業員設定取得ﾌﾗｸﾞ'] === '1') {
-            //所定時間設定を再取得しない
-            $searchFormData['fixedTimeSelect_lastYear'] = '';
-        } else {
-            //所定時間設定を再取得する
-            $searchFormData['fixedTimeSelect_lastYear'] = $searchFormData['lastYear'];
-        }
-        if ($fixedTime_thisYear[0]['従業員設定取得ﾌﾗｸﾞ'] === '1') {
-            //所定時間設定を再取得しない
-            $searchFormData['fixedTimeSelect_thisYear'] = '';
-        } else {
-            //所定時間設定を再取得する
-            $searchFormData['fixedTimeSelect_thisYear'] = $searchFormData['thisYear'];
-        }
-        if ($fixedTime_nextYear[0]['従業員設定取得ﾌﾗｸﾞ'] === '1') {
-            //所定時間設定を再取得しない
-            $searchFormData['fixedTimeSelect_nextYear'] = '';
-        } else {
-            //所定時間設定を再取得する
-            $searchFormData['fixedTimeSelect_nextYear'] = $searchFormData['nextYear'];
-        }
-        //締済みの場合、非活性
-        foreach ($fixedTime_lastYear as &$lastYearData) {
-            if ($shimeStartYMD === '') {
-                $lastYearData['非活性判定クラス名'] = '';
-            } else {
-                if ($lastYearData['開始年月日'] <= $shimeStartYMD) {
-                    $lastYearData['非活性判定クラス名'] = 'disabled-true';
-                } else {
+            //締済みの場合、非活性
+            foreach ($fixedTime_lastYear as &$lastYearData) {
+                if ($shimeStartYMD === '') {
                     $lastYearData['非活性判定クラス名'] = '';
+                } else {
+                    if ($lastYearData['開始年月日'] <= $shimeStartYMD) {
+                        $lastYearData['非活性判定クラス名'] = 'disabled-true';
+                    } else {
+                        $lastYearData['非活性判定クラス名'] = '';
+                    }
                 }
             }
-        }
-        foreach ($fixedTime_thisYear as &$thisYearData) {
-            if ($shimeStartYMD === '') {
-                $thisYearData['非活性判定クラス名'] = '';
-            } else {
-                if ($thisYearData['開始年月日'] <= $shimeStartYMD) {
-                    $thisYearData['非活性判定クラス名'] = 'disabled-true';
-                } else {
+            foreach ($fixedTime_thisYear as &$thisYearData) {
+                if ($shimeStartYMD === '') {
                     $thisYearData['非活性判定クラス名'] = '';
-                }
-            }
-        }
-        foreach ($fixedTime_nextYear as &$nextYearData) {
-            if ($shimeStartYMD === '') {
-                $nextYearData['非活性判定クラス名'] = '';
-            } else {
-                if ($nextYearData['開始年月日'] <= $shimeStartYMD) {
-                    $nextYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
-                    $nextYearData['非活性判定クラス名'] = '';
+                    if ($thisYearData['開始年月日'] <= $shimeStartYMD) {
+                        $thisYearData['非活性判定クラス名'] = 'disabled-true';
+                    } else {
+                        $thisYearData['非活性判定クラス名'] = '';
+                    }
                 }
             }
-        }
-        //時間リスト作成
-        foreach (range(0, 23) as $i) {
-            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
-            $hourList[$value] = $value;
-        }
-        //分リスト作成（15分刻み）
-        foreach (range(0, 45, 15) as $i) {
-            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
-            $minuteList[$value] = $value;
-        }
-        //分リスト作成（５分刻み）
-        foreach (range(0, 55, 5) as $i) {
-            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
-            $minuteFiveList[$value] = $value;
-        }
-        //変形労働ﾊﾟﾀｰﾝリストを取得
-        $changeWorkPatternList = $dao->selectChangeWorkPatternList($shainData['企業CD']);
-        $changeWorkPatternList = ['0' => ''] + $changeWorkPatternList;
+            foreach ($fixedTime_nextYear as &$nextYearData) {
+                if ($shimeStartYMD === '') {
+                    $nextYearData['非活性判定クラス名'] = '';
+                } else {
+                    if ($nextYearData['開始年月日'] <= $shimeStartYMD) {
+                        $nextYearData['非活性判定クラス名'] = 'disabled-true';
+                    } else {
+                        $nextYearData['非活性判定クラス名'] = '';
+                    }
+                }
+            }
+            //時間リスト作成
+            foreach (range(0, 23) as $i) {
+                $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+                $hourList[$value] = $value;
+            }
+            //分リスト作成（15分刻み）
+            foreach (range(0, 45, 15) as $i) {
+                $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+                $minuteList[$value] = $value;
+            }
+            //分リスト作成（５分刻み）
+            foreach (range(0, 55, 5) as $i) {
+                $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+                $minuteFiveList[$value] = $value;
+            }
+            //変形労働ﾊﾟﾀｰﾝリストを取得
+            $changeWorkPatternList = $dao->selectChangeWorkPatternList($shainData['企業CD']);
+            $changeWorkPatternList = ['0' => ''] + $changeWorkPatternList;
 
-        if (!$isInsert) {
-            //データ取得成功時アクセスログの出力
-            $this->logger->accessSuccess('従業員マスタ');
+            if (!$isInsert) {
+                //データ取得成功時アクセスログの出力
+                $this->logger->accessSuccess('従業員マスタ');
+            }
+
+            //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tmf611', 'loadView02');
+            $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tmf611', 'loadView03');
+            $this->addJsUrlParameter('URL_INSERT', 'tmf611', 'insert');
+            $this->addJsUrlParameter('URL_UPDATE', 'tmf611', 'update');
+            $this->addJsUrlParameter('URL_LOAD_VIEW04', 'tmf611', 'loadView04');
+            $this->addJsUrlParameter('URL_LOAD_VIEW05', 'tmf611', 'loadView05');
+            $this->addJsUrlParameter('URL_LOAD_VIEW06', 'tmf611', 'loadView06');
+            $this->addJsUrlParameter('URL_LOAD_VIEW07', 'tmf611', 'loadView07');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_KANRI', 'tmf611', 'loadLayerPaidHolidayKanri');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory');
+            $this->addJsUrlParameter('URL_DELETE_PAID_HOLIDAY_DATA', 'tmf611', 'deletePaidHolidayData');
+            $this->addJsUrlParameter('URL_UPDATE_PAID_HOLIDAY_DATA', 'tmf611', 'updatePaidHolidayData');
+            $this->addJsStringParameter('WARNING_MESSAGE', self::WARNING_MESSAGE);
+            $this->addJsStringParameter('PAID_HOLIDAY_KANRI_MODE_ADD', self::PAID_HOLIDAY_KANRI_MODE_ADD);
+            $this->addJsStringParameter('PAID_HOLIDAY_KANRI_MODE_MODIFY', self::PAID_HOLIDAY_KANRI_MODE_MODIFY);
+            $this->addJsStringParameter('PAID_HOLIDAY_KANRI_UNUSED', KintaiMaster::PAID_HOLIDAY_KANRI_UNUSED);
+            $this->addJsBoolParameter('PAID_HOLIDAY_KANRI_FLAG', $paidHolidayKanriFlag);
+
+            //・画面固有View変数の初期化
+            $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'minuteFiveList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf611Controller->index：検索画面エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
-
-        //・画面JavaScriptの変数初期化用配列への追加
-        $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tmf611', 'loadView02');
-        $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tmf611', 'loadView03');
-        $this->addJsUrlParameter('URL_INSERT', 'tmf611', 'insert');
-        $this->addJsUrlParameter('URL_UPDATE', 'tmf611', 'update');
-        $this->addJsUrlParameter('URL_LOAD_VIEW04', 'tmf611', 'loadView04');
-        $this->addJsUrlParameter('URL_LOAD_VIEW05', 'tmf611', 'loadView05');
-        $this->addJsUrlParameter('URL_LOAD_VIEW06', 'tmf611', 'loadView06');
-        $this->addJsUrlParameter('URL_LOAD_VIEW07', 'tmf611', 'loadView07');
-        $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_KANRI', 'tmf611', 'loadLayerPaidHolidayKanri');
-        $this->addJsUrlParameter('URL_LOAD_LAYER_PAID_HOLIDAY_HISTORY', 'tmf611', 'loadLayerPaidHolidayHistory');
-        $this->addJsUrlParameter('URL_DELETE_PAID_HOLIDAY_DATA', 'tmf611', 'deletePaidHolidayData');
-        $this->addJsUrlParameter('URL_UPDATE_PAID_HOLIDAY_DATA', 'tmf611', 'updatePaidHolidayData');
-        $this->addJsStringParameter('WARNING_MESSAGE', self::WARNING_MESSAGE);
-        $this->addJsStringParameter('PAID_HOLIDAY_KANRI_MODE_ADD', self::PAID_HOLIDAY_KANRI_MODE_ADD);
-        $this->addJsStringParameter('PAID_HOLIDAY_KANRI_MODE_MODIFY', self::PAID_HOLIDAY_KANRI_MODE_MODIFY);
-        $this->addJsStringParameter('PAID_HOLIDAY_KANRI_UNUSED', KintaiMaster::PAID_HOLIDAY_KANRI_UNUSED);
-        $this->addJsBoolParameter('PAID_HOLIDAY_KANRI_FLAG', $paidHolidayKanriFlag);
-
-        //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'minuteFiveList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
     }
 
     /**
@@ -2283,71 +2289,50 @@ class Tmf611Controller extends BaseAspitMasterController
             $kintaiBaseMasterData = $dao->selectKintaiBaseMasterData($shainData_after['argument_kigyoCode'], substr($shainData_after['tenpo'], -4), $shainData_after['employeeKubun']);
             //当月度
             $getsudo = $this->getGetsudo($createDateTime, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-            $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-
-            //TODO: ３次以降のみ有効
-            if (true) {
-                //所定時間(before)を取得
-                $shainFixedTimeSetting = $dao->selectShainFixedTimeSetting($shainData_after['argument_kigyoCode'], $shainData_after['argument_shainCode'], $getsudo);
-                $shainData_before = array_merge($shainData_before, $shainFixedTimeSetting);
-                //所定時間(after)を取得
-                $criteria['kigyoCode'] = $shainData_after['argument_kigyoCode'];
-                $criteria['shainCode'] = $shainData_after['argument_shainCode'];
-                $preGetsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-                $beforePreGetsudo = date_create_immutable($preGetsudo . '/01')->modify('-1 day')->format('Y/m');
-                $fixedTime = $this->getFixedTimeList($shainData_after, $criteria);
-                //昨年度
-                foreach ($fixedTime['fixedTime_lastYear'] as $fixedTime_lastYear) {
-                    //当月度
-                    if ($getsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_currentGetsudo'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //前月度
-                    if ($preGetsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_preGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_preGetsudo'] = $fixedTime_lastYear['所定日数'];
-                    }
-                    //前々月度
-                    if ($beforePreGetsudo === $fixedTime_lastYear['年月']) {
-                        $shainData_after['fixedTime_beforePreGetsudo'] = $fixedTime_lastYear['所定時間'];
-                        $shainData_after['fixedDayCount_beforePreGetsudo'] = $fixedTime_lastYear['所定日数'];
+            //月度のリストを作成（0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後）
+            $getsudoList = [];
+            $shimeMonth = $kintaiBaseMasterData['人件費累計開始日'] === '1' ? '12' : (string)($kintaiBaseMasterData['人件費累計開始日'] - 1);
+            $nendoFlag = $dao->selectKigyoNendoFlag($shainData_after['argument_kigyoCode']);
+            $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
+            for ($idx = 0; $idx <= 5; $idx++) {
+                //所定時間設定の'年月'とマッチングさせやすいよう同様の形「年度/月度」にする
+                $getsudoList[$idx] = $this->getNendoByGetsudo($tmpDate->format('Y/m'), $shimeMonth, $nendoFlag) . '/' . $tmpDate->format('m');
+                $tmpDate = $tmpDate->modify('+1 month');
+            }
+            //所定時間(before)を取得
+            $shainFixedTimeSetting = $dao->selectShainFixedTimeSetting($shainData_after['argument_kigyoCode'], $shainData_after['argument_shainCode'], $getsudoList);
+            $shainData_before = array_merge($shainData_before, $shainFixedTimeSetting);
+            //所定時間(after)を取得
+            $criteria['kigyoCode'] = $shainData_after['argument_kigyoCode'];
+            $criteria['shainCode'] = $shainData_after['argument_shainCode'];
+            $fixedTime = $this->getFixedTimeList($shainData_after, $criteria);
+            //昨年度
+            foreach ($fixedTime['fixedTime_lastYear'] as $fixedTime_lastYear) {
+                //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    if ($fixedTime_lastYear['年月'] === $getsudoList[$idx]) {
+                        $shainData_after["fixedTime_getsudo_$idx"] = $fixedTime_lastYear['所定時間'];
+                        $shainData_after["fixedDayCount_getsudo_$idx"] = $fixedTime_lastYear['所定日数'];
                     }
                 }
-                //今年度
-                foreach ($fixedTime['fixedTime_thisYear'] as $fixedTime_thisYear) {
-                    //当月度
-                    if ($getsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_currentGetsudo'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //前月度
-                    if ($preGetsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_preGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_preGetsudo'] = $fixedTime_thisYear['所定日数'];
-                    }
-                    //前々月度
-                    if ($beforePreGetsudo === $fixedTime_thisYear['年月']) {
-                        $shainData_after['fixedTime_beforePreGetsudo'] = $fixedTime_thisYear['所定時間'];
-                        $shainData_after['fixedDayCount_beforePreGetsudo'] = $fixedTime_thisYear['所定日数'];
+            }
+            //今年度
+            foreach ($fixedTime['fixedTime_thisYear'] as $fixedTime_thisYear) {
+                //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    if ($fixedTime_thisYear['年月'] === $getsudoList[$idx]) {
+                        $shainData_after["fixedTime_getsudo_$idx"] = $fixedTime_thisYear['所定時間'];
+                        $shainData_after["fixedDayCount_getsudo_$idx"] = $fixedTime_thisYear['所定日数'];
                     }
                 }
-                //来年度
-                foreach ($fixedTime['fixedTime_nextYear'] as $fixedTime_nextYear) {
-                    //当月度
-                    if ($getsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_currentGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_currentGetsudo'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //前月度
-                    if ($preGetsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_preGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_preGetsudo'] = $fixedTime_nextYear['所定日数'];
-                    }
-                    //前々月度
-                    if ($beforePreGetsudo === $fixedTime_nextYear['年月']) {
-                        $shainData_after['fixedTime_beforePreGetsudo'] = $fixedTime_nextYear['所定時間'];
-                        $shainData_after['fixedDayCount_beforePreGetsudo'] = $fixedTime_nextYear['所定日数'];
+            }
+            //来年度
+            foreach ($fixedTime['fixedTime_nextYear'] as $fixedTime_nextYear) {
+                //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                for ($idx = 0; $idx <= 5; $idx++) {
+                    if ($fixedTime_nextYear['年月'] === $getsudoList[$idx]) {
+                        $shainData_after["fixedTime_getsudo_$idx"] = $fixedTime_nextYear['所定時間'];
+                        $shainData_after["fixedDayCount_getsudo_$idx"] = $fixedTime_nextYear['所定日数'];
                     }
                 }
             }
@@ -2395,49 +2380,29 @@ class Tmf611Controller extends BaseAspitMasterController
             $checkResult['再計算対象フラグ'] = false;
             return $checkResult;
         }
-        //月度終了日が処理日より大きい場合は、処理日を月度終了日とする
-        if (date_create_immutable($createDateTime)->format(DateTimeUtility::DATE) < $getsudoDate['to']) {
-            $getsudoDate['to'] = date_create_immutable($createDateTime)->format(DateTimeUtility::DATE);
+        //月度ごとに初期値設定
+        //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+        $tmpDate = date_create_immutable($getsudo . '/01')->modify('-2 month');
+        for ($idx = 0; $idx <= 5; $idx++) {
+            $tmpGetsudo = $tmpDate->format('Y/m');
+            $tmpGetsudoDate = $this->getGetsudoDate($tmpGetsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
+            //3か月後の月度の場合は、処理日+3か月を月度終了日とする
+            if ($idx === 5) {
+                $tmpGetsudoDate['to'] = date_create_immutable($createDateTime)->modify('+3 month')->format(DateTimeUtility::DATE);
+            }
+            $checkResult['再計算対象月度']["月度_$idx"]['月度'] = $tmpGetsudo;
+            $checkResult['再計算対象月度']["月度_$idx"]['月度開始日'] = $tmpGetsudoDate['from'];
+            $checkResult['再計算対象月度']["月度_$idx"]['月度終了日'] = $tmpGetsudoDate['to'];
+            //初期値設定
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_所属'] = $recalculationKubun_belonging;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
+            $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
+            $tmpDate = $tmpDate->modify('+1 month');
         }
-        $checkResult['再計算対象月度']['当月度']['月度'] = $getsudo;
-        $checkResult['再計算対象月度']['当月度']['月度開始日'] = $getsudoDate['from'];
-        $checkResult['再計算対象月度']['当月度']['月度終了日'] = $getsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //前月度
-        $getsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-        $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['前月度']['月度'] = $getsudo;
-        $checkResult['再計算対象月度']['前月度']['月度開始日'] = $getsudoDate['from'];
-        $checkResult['再計算対象月度']['前月度']['月度終了日'] = $getsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
-        //前々月度
-        $getsudo = date_create_immutable($getsudo . '/01')->modify('-1 day')->format('Y/m');
-        $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ']);
-        $checkResult['再計算対象月度']['前々月度']['月度'] = $getsudo;
-        $checkResult['再計算対象月度']['前々月度']['月度開始日'] = $getsudoDate['from'];
-        $checkResult['再計算対象月度']['前々月度']['月度終了日'] = $getsudoDate['to'];
-        //初期値設定
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_人件費'] = $recalculationKubun_personalCost;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_交通費'] = $recalculationKubun_trafficCost;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_所属'] = $recalculationKubun_belonging;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_店舗変更_人件費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_店舗変更_交通費'] = $recalculationKubun_changeTenpo;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援交通費'] = $recalculationKubun_ouenTrafficCost;
-        $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援人権費'] = $recalculationKubun_ouenTrafficCost;
         //月度ごとに再計算判定処理
         foreach ($checkResult['再計算対象月度'] as &$data) {
             //勤怠締めチェック（B_勤怠実績締集計F）
@@ -2484,7 +2449,7 @@ class Tmf611Controller extends BaseAspitMasterController
             //人件費
             if (!$data['再計算対象区分_人件費']) {
                 //項目ごとに判定処理
-                if ($this->checkRecalculation_personalCost($shainData_before, $shainData_after, $data)) {
+                if ($this->checkRecalculation_personalCost($shainData_before, $shainData_after, $data, $key)) {
                     //再計算対象なしの場合は、『人件費』に対象外をセット
                     $data['再計算対象区分_人件費'] = true;
                 } else {
@@ -2532,17 +2497,20 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
             }
             //応援交通費・単価UP設定
-            if ($key === '当月度') {
+            if ($key === '月度_0') {
+                //ループ初回でのみ設定
                 $result = $this->checkItem_ouenTrafficCost($shainData_before, $shainData_after);
                 if ($result['trafficCost']) {
-                    $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援交通費'] = true;
-                    $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援交通費'] = true;
-                    $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援交通費'] = true;
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援交通費'] = true;
+                    }
                 }
                 if ($result['personalCost']) {
-                    $checkResult['再計算対象月度']['当月度']['再計算対象区分_応援人権費'] = true;
-                    $checkResult['再計算対象月度']['前月度']['再計算対象区分_応援人権費'] = true;
-                    $checkResult['再計算対象月度']['前々月度']['再計算対象区分_応援人権費'] = true;
+                    //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+                    for ($idx = 0; $idx <= 5; $idx++) {
+                        $checkResult['再計算対象月度']["月度_$idx"]['再計算対象区分_応援人権費'] = true;
+                    }
                 }
             }
             if (!$data['再計算対象区分_応援交通費'] || !$data['再計算対象区分_応援人権費']) {
@@ -2687,32 +2655,16 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
 
-        //TODO: ３次以降のみ有効
-        if (true) {
-            if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
-                //給与区分：月給
-                //所定時間_当月度
-                if ($shainData_before['所定時間_当月度'] !== $shainData_after['fixedTime_currentGetsudo']) {
+        if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
+            //給与区分：月給
+            //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+            for ($idx = 0; $idx <= 5; $idx++) {
+                //所定時間
+                if ($shainData_before["所定時間_月度_$idx"] !== $shainData_after["fixedTime_getsudo_$idx"]) {
                     return false;
                 }
-                //所定日数_当月度
-                if ($shainData_before['所定日数_当月度'] !== $shainData_after['fixedDayCount_currentGetsudo']) {
-                    return false;
-                }
-                //所定時間_前月度
-                if ($shainData_before['所定時間_前月度'] !== $shainData_after['fixedTime_preGetsudo']) {
-                    return false;
-                }
-                //所定日数_前月度
-                if ($shainData_before['所定日数_前月度'] !== $shainData_after['fixedDayCount_preGetsudo']) {
-                    return false;
-                }
-                //所定時間_前々月度
-                if ($shainData_before['所定時間_前々月度'] !== $shainData_after['fixedTime_beforePreGetsudo']) {
-                    return false;
-                }
-                //所定日数_前々月度
-                if ($shainData_before['所定日数_前々月度'] !== $shainData_after['fixedDayCount_beforePreGetsudo']) {
+                //所定日数
+                if ($shainData_before["所定日数_月度_$idx"] !== $shainData_after["fixedDayCount_getsudo_$idx"]) {
                     return false;
                 }
             }
@@ -2923,12 +2875,13 @@ class Tmf611Controller extends BaseAspitMasterController
     /**
      * 再計算対象チェック(人件費)。
      *
-     * @param array $shainData_before
-     * @param array $shainData_after
-     * @param array $data
+     * @param array  $shainData_before
+     * @param array  $shainData_after
+     * @param array  $data
+     * @param string $getsudoIndex
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data): bool
+    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data, string $getsudoIndex): bool
     {
         //人件費
         //社員区分
@@ -3024,41 +2977,19 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
 
-        //TODO: ３次以降のみ有効
-        if (true) {
-            if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
-                //給与区分：月給
-                switch ($key) {
-                    case '当月度':
-                        //所定時間_当月度
-                        if ($shainData_before['所定時間_当月度'] !== $shainData_after['fixedTime_currentGetsudo']) {
-                            return false;
-                        }
-                        //所定日数_当月度
-                        if ($shainData_before['所定日数_当月度'] !== $shainData_after['fixedDayCount_currentGetsudo']) {
-                            return false;
-                        }
-                        break;
-                    case '前月度':
-                        //所定時間_前月度
-                        if ($shainData_before['所定時間_前月度'] !== $shainData_after['fixedTime_preGetsudo']) {
-                            return false;
-                        }
-                        //所定日数_前月度
-                        if ($shainData_before['所定日数_前月度'] !== $shainData_after['fixedDayCount_preGetsudo']) {
-                            return false;
-                        }
-                        break;
-                    case '前々月度':
-                        //所定時間_前々月度
-                        if ($shainData_before['所定時間_前々月度'] !== $shainData_after['fixedTime_beforePreGetsudo']) {
-                            return false;
-                        }
-                        //所定日数_前々月度
-                        if ($shainData_before['所定日数_前々月度'] !== $shainData_after['fixedDayCount_beforePreGetsudo']) {
-                            return false;
-                        }
-                        break;
+        if ($shainData_after['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
+            //給与区分：月給
+            //0:2か月前、1:1か月前、2:当月、3:1か月後、4:2か月後、5:3か月後
+            for ($idx = 0; $idx <= 5; $idx++) {
+                if ($getsudoIndex === "月度_$idx") {
+                    //所定時間
+                    if ($shainData_before["所定時間_月度_$idx"] !== $shainData_after["fixedTime_getsudo_$idx"]) {
+                        return false;
+                    }
+                    //所定日数
+                    if ($shainData_before["所定日数_月度_$idx"] !== $shainData_after["fixedDayCount_getsudo_$idx"]) {
+                        return false;
+                    }
                 }
             }
         }

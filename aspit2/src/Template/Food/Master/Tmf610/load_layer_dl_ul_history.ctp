@@ -181,10 +181,13 @@ use App\View\AspitFoodView;
                                 <td class="td-file-name table-cell-left">
                                     <?php if ($uploadLog['処理ステータス'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ']): ?>
-                                            <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?></span>
-                                        <?php else: ?>
-                                            <?= h($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']) ?>
+                                            <?php if ($uploadLog['テーブル区分'] == Tmf610Controller::UPLOAD_HISTORY_SFTP): ?>
+                                                <span class="link-text download-file" data-source-type="uploadSftp"
+                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h(pathinfo($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ'], PATHINFO_BASENAME)) ?></span>
+                                            <?php else: ?>
+                                                <span class="link-text download-file" data-source-type="upload"
+                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h(Tmf610Controller::UPLOAD_FILE_NAME_JUGYOIN) ?></span>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -211,8 +214,13 @@ use App\View\AspitFoodView;
                                 <td class="td-error-detail table-cell-center">
                                     <?php if ($uploadLog['処理ステータス'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙﾊﾟｽ']): ?>
-                                            <span class="link-text download-file" data-source-type="uploadError"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <?php if ($uploadLog['テーブル区分'] == Tmf610Controller::UPLOAD_HISTORY_SFTP): ?>
+                                                <span class="link-text download-file" data-source-type="uploadErrorSftp"
+                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <?php else: ?>
+                                                <span class="link-text download-file" data-source-type="uploadError"
+                                                      data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>

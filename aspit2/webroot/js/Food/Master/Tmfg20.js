@@ -1,15 +1,12 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
-/*global URL_GET_DATABASE_TIME: false */
+/*global layerForm_loadLayerInsertCopy: false */
+/*global loadInsertCopyMeisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
-/*global URL_UPDATE_RECORDS: false */
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_LOAD_LAYER_INSERT_COPY: false */
 /*global URL_LOAD_INSERT_COPY_MEISAI: false */
-/*global URL_LOAD_INSERT_COPY_MEISAI_FOR_APPEND: false */
 /*global URL_INSERT_RECORD_COPY: false */
 /*global URL_INSERT_RECORD: false */
 /*global URL_DELETE_RECORD: false */
@@ -22,12 +19,11 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerInsert: false */
-/*global MAX_YEAR_HANDLING_DATE: false */
-/*global MIN_YEAR_HANDLING_DATE: false */
+/*global MAX_YEAR: false */
+/*global MIN_YEAR: false */
+/*global SEARCH_RESULT_LIMIT: false */
+/*global gotoTmfg21Form: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「店舗価格マスタ」画面用JavaScriptファイル
@@ -52,13 +48,17 @@
  * @property {Object} kensakuDisplay_daibunrui
  * @property {Object} kensakuDisplay_shokuzai
  * @property {Object} handingEnd
+ * @typedef {Object} layerForm_loadLayerInsertCopy
+ * @property {Object} pageLimitCopy
+ * @property {Object} copySettingTani
+ * @typedef {Object} loadInsertCopyMeisaiForm
  */
 
 //DateObj
 let targetDate_now;
 let targetDate_new;
 //編集フラグ
-let isModified_meisaiForm;
+let isModified_loadLayerInsert;
 //セレクトボックス用のDeferredインタフェース
 let dfd_fcOwner;
 let dfd_tenpo;
@@ -77,7 +77,6 @@ let dfd_daibunrui;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -86,12 +85,12 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
+        //上記の「.prop("disabled", true)」ボタン連打対応している
+        //ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
-            case "commandLoadLayerInsert":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerInsert();
+            case "commandLoadLayerInsertCopy":
+                //複写登録ボタン（コマンドリスト）
+                asOnClick_loadLayerInsertCopy();
                 break;
             case "commandGotoTmfg21":
                 //画面遷移（コマンドリスト）
@@ -113,26 +112,13 @@ function afOnloadOnce() { // jshint ignore:line
                 //履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -144,63 +130,91 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_preview":
-                //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
-                break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
+                asStartPagination_loadMeisai("first");
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+                asStartPagination_loadMeisai("prev");
                 break;
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+                asStartPagination_loadMeisai("next");
                 break;
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
+                asStartPagination_loadMeisai("last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+            case "actionResetCriteria_loadLayerInsert":
+                //登録レイヤ：入力リセット
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    layerForm_loadLayerInsert.reset();
+
+                }
                 break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+            case "actionInsert_loadLayerInsert":
+                //登録レイヤ：更新ボタン
+                asOnClick_insertRecord(this);
+                break;
+            case "actionDelete_loadLayerInsert":
+                //登録レイヤ：削除ボタン
+                asOnClick_deleteRecord(this);
+                break;
+            case "actionToggleCriteriaCopy":
+                //検索条件の開閉（複写登録）
+                asToggleSearchBlockCopy();
+                break;
+            case "actionResetCriteriaCopy":
+                //複写登録：入力リセット
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    layerForm_loadLayerInsertCopy.reset();
+                    // 選択無しオプションを選択
+                    $("#fcOwnerCopy" + " option").each(function () {
+                        if ($(this).val() === "0") {
+                            $(this).prop("selected", true);
+                            return false;
+                        }
+                    });
+                    $("#tenpoCopy" + " option").each(function () {
+                        if ($(this).val() === "0") {
+                            $(this).prop("selected", true);
+                            return false;
+                        }
+                    });
+                }
                 break;
             case "actionSearchCopy":
-                //検索（要求部その他）
-                asOnClick_loadInsertCopyMeisai();
+                //複写登録：検索（要求部その他）
+                asOnClick_loadInsertCopyMeisai(this);
                 break;
             case "loadInsertCopyMeisai_first":
-                //ページネーション処理（明細部）
+                //ページネーション処理（複写登録：明細部）
                 asStartPagination_loadInsertCopyMeisai(this, "first");
                 break;
             case "loadInsertCopyMeisai_prev":
-                //ページネーション処理（明細部）
+                //ページネーション処理（複写登録：明細部）
                 asStartPagination_loadInsertCopyMeisai(this, "prev");
                 break;
             case "loadInsertCopyMeisai_next":
-                //ページネーション処理（明細部）
+                //ページネーション処理（複写登録：明細部）
                 asStartPagination_loadInsertCopyMeisai(this, "next");
                 break;
             case "loadInsertCopyMeisai_last":
-                //ページネーション処理（明細部）
+                //ページネーション処理（複写登録：明細部）
                 asStartPagination_loadInsertCopyMeisai(this, "last");
                 break;
             case "loadInsertCopyMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                //ページ内全選択（複写登録：明細部）
+                $(loadInsertCopyMeisaiForm).find("input.chkCopyTarget").prop("checked", true);
                 break;
             case "loadInsertCopyMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                //ページ内全選択解除（複写登録：明細部）
+                $(loadInsertCopyMeisaiForm).find("input.chkCopyTarget").prop("checked", false);
+                break;
+            case "actionInsert_loadLayerInsertCopy":
+                //複写登録：登録ボタン
+                asOnClick_insertRecordCopy(this);
                 break;
             case "img_reserveDate_now_calender":
                 targetDate_now.openCalendar();
@@ -217,114 +231,32 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_getDatabaseTime").click(function () {
-        asOnClick_getDatabaseTime();
-    });
-    $(document).on("click", ".link-text", function () {
-        const priceSettingTani = $(this).data("priceSettingTani");
-        const taniCode = $(this).data("taniCode");
-        const fcOwnerCode = $(this).data("fcOwnerCode");
-        const tenpoCode = $(this).data("tenpoCode");
-        const name = $(this).data("name");
-        const shiiresakiCode = $(this).data("shiiresakiCode");
-        const daibunruiCode = $(this).data("daibunruiCode");
-        const shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_loadLayerInsert(priceSettingTani, taniCode, fcOwnerCode, tenpoCode, name, shiiresakiCode, daibunruiCode, shokuzaiCode);
-    });
-    $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        const updateMode = $(".updateMode").attr("data-update-mode");
-        const hasOldSetting = $(this).data("hasOldSetting");
-        const hasNewSetting = $(this).data("hasNewSetting");
-        const fcOwnerCode = $(this).data("fcOwnerCode");
-        const tenpoCode = $(this).data("tenpoCode");
-        const shiiresakiCode = $(this).data("shiiresakiCode");
-        const daibunruiCode = $(this).data("daibunruiCode");
-        const shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_insertRecord(updateMode, hasOldSetting, hasNewSetting, fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
-    });
-    $(document).on("click", "#actionDelete_loadLayerInsert", function () {
-        const fcOwnerCode = $(this).data("fcOwnerCode");
-        const tenpoCode = $(this).data("tenpoCode");
-        const shiiresakiCode = $(this).data("shiiresakiCode");
-        const daibunruiCode = $(this).data("daibunruiCode");
-        const shokuzaiCode = $(this).data("shokuzaiCode");
-        asOnClick_deleteRecord(fcOwnerCode, tenpoCode, shiiresakiCode, daibunruiCode, shokuzaiCode);
-    });
-    $("#dummy_loadLayerInsertCopy").click(function () {
-        asOnClick_loadLayerInsertCopy();
-    });
-    $(document).on("click", "#actionInsert_loadLayerInsertCopy", function () {
-        asOnClick_insertRecordCopy();
-    });
-    $("#dummy_loadInsertCopyMeisai").click(function () {
-        asOnClick_loadInsertCopyMeisai();
-    });
-    $("#dummy_kickExeDownload").click(function () {
-        asOnClick_kickExeDownload();
-    });
-    $("#dummy_loadUploadLayer").click(function () {
-        asOnClick_loadUploadLayer();
-    });
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
-    $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
-        asOnClick_loadHistoryLayer_tab(this);
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-        downloadFile(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        alert("帳票出力は未実装です");
-    });
-    $("#dummy_gotoTmfg21").click(function () {
-        asOnClick_gotoTmfg21();
-    });
-
-
-    /*--------------------
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    // TODO カレンダーの選択範囲について現行を確認
-    aspit.setStandardMinYear(2023);
-    aspit.setStandardMaxYear(2026);
-    targetDate_now = aspit.getDateObj("reserveDate_now", "年月日");
-    targetDate_new = aspit.getDateObj("reserveDate_new", "年月日");
-    // TODO 参考元の処理を一旦置いている
-    // targetDate.minYear = MIN_YEAR_HANDLING_DATE;
-    // targetDate.maxYear = MAX_YEAR_HANDLING_DATE;
-    /*
-    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
-    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
+    targetDate_now = aspit.getDateObj("reserveDate_now", "年月日");
+    targetDate_new = aspit.getDateObj("reserveDate_new", "年月日");
+    asChangeReserveDate();
+
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {};
-        //TODO:条件不十分
+        return {"fcOwner": 1, "tankaKubunFilter": 1};
     };
-    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
     dfd_fcOwner = aspit.createSelectboxDeferred(
-        "fcOwnerKigyo",
+        "kigyo",
         "#fcOwner",
         "code",
         "name",
         fcOwnerCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全てのFCｵｰﾅｰ名"}]
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
@@ -338,12 +270,11 @@ function afOnloadOnce() { // jshint ignore:line
         tenpoCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全ての店舗名"}]
     );
     //仕入先セレクト用
     const shiiresakiCriteriaFactory = function () {
         return {"flagRefineOnlyKigyo": 0};
-        //TODO:条件不十分
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred(
         "shiiresaki",
@@ -353,7 +284,7 @@ function afOnloadOnce() { // jshint ignore:line
         shiiresakiCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全ての仕入先"}]
     );
     //大分類セレクト用
     const daibunruiCriteriaFactory = function () {
@@ -367,35 +298,19 @@ function afOnloadOnce() { // jshint ignore:line
         daibunruiCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全ての大分類"}]
     );
-    // //複写登録画面のFCｵｰﾅｰ名セレクト用
-    // const fcOwnerCopyCriteriaFactory = function () {
-    //     return {};
-    //     //TODO:条件不十分
-    // };
-    // // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
-    // dfd_fcOwner = aspit.createSelectboxDeferred(
-    //     "fcOwnerKigyo",
-    //     "#fcOwnerCopy",
-    //     "code",
-    //     "name",
-    //     fcOwnerCopyCriteriaFactory,
-    //     "0",
-    //     false,
-    //     [{value: "0", text: "選択無し"}]
-    // );
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("kigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
     aspit.addSearchLayer("daibunrui", "#idDaibunruiSearch", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
+    //この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
+    //！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -407,24 +322,16 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
+        asStartPagination_loadMeisai(this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#loadInsertCopyMeisai_page, #loadInsertCopyMeisai_limit", function () {
-        asStartPagination_loadInsertCopyMeisai(this, this.name);
-    });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadInsertCopyMeisai_page, #loadInsertCopyMeisai_limit", function () {
-        this.prevValue = this.value;
-    });
 
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
-        isModified_meisaiForm = true;
+    //明細部：リンク押下イベント
+    $(document).on("click", ".link-loadLayerInsert", function () {
+        asOnClick_loadLayerInsert(this);
     });
 
     /*--------------------
@@ -433,54 +340,42 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗価格登録レイヤ：更新モード ラジオボタンの変更イベント
     $(document).on("change", ".update-mode-radio", function () {
         const selectedValue = $(this).val();
-        // 親要素のdata-update-mode属性を更新
-        const $updateMode = $(this).closest(".updateMode");
-        if ($updateMode.length) {
-            $updateMode.attr("data-update-mode", selectedValue);
+        // 更新ボタンのdata-update-mode属性を更新
+        const $updateButton = $("#actionInsert_loadLayerInsert");
+        if ($updateButton.length) {
+            $updateButton.attr("data-update-mode", selectedValue);
+
+            const hasNewSetting = $updateButton.attr("data-has-new-setting") === "1";
 
             // 新価格設定がない場合の処理
-            if ($updateMode.attr("data-has-new-setting") === "0") {
+            if (!hasNewSetting) {
                 if (selectedValue === "1") {
                     $(".tableItem1").removeClass("display-none");
-                    $(".tableItem2").addClass("display-none");
-                    $(".tableItem3").addClass("display-none");
+                    $(".tableItem2, .tableItem3").addClass("display-none");
                 } else {
                     $(".tableItem1").addClass("display-none");
-                    $(".tableItem2").removeClass("display-none");
-                    $(".tableItem3").removeClass("display-none");
+                    $(".tableItem2, .tableItem3").removeClass("display-none");
                 }
             }
 
             // 新価格設定がある場合の処理
-            if ($updateMode.attr("data-has-new-setting") === "1") {
+            if (hasNewSetting) {
                 if (selectedValue === "1") {
                     $(".tableItem3").addClass("display-none");
-                    $(".reserveDate_now_input").removeClass("display-none");
-                    $(".reserveDate_now_label").addClass("display-none");
-                    $(".settingKubun_now_old_input").removeClass("display-none");
-                    $(".settingKubun_now_old_label").addClass("display-none");
-                    $(".settingKubun_now_new_input").removeClass("display-none");
-                    $(".settingKubun_now_new_label").addClass("display-none");
-                    $(".priceSetting_now_old_input").removeClass("display-none");
-                    $(".priceSetting_now_old_label").addClass("display-none");
-                    $(".priceSetting_now_new_input").removeClass("display-none");
-                    $(".priceSetting_now_new_label").addClass("display-none");
+                    $(".reserveDate_now_input, .settingKubun_now_old_input, .settingKubun_now_new_input, .priceSetting_now_old_input, .priceSetting_now_new_input").removeClass("display-none");
+                    $(".reserveDate_now_label, .settingKubun_now_old_label, .settingKubun_now_new_label, .priceSetting_now_old_label, .priceSetting_now_new_label").addClass("display-none");
                 } else {
                     $(".tableItem3").removeClass("display-none");
-                    $(".reserveDate_now_input").addClass("display-none");
-                    $(".reserveDate_now_label").removeClass("display-none");
-                    $(".settingKubun_now_old_input").addClass("display-none");
-                    $(".settingKubun_now_old_label").removeClass("display-none");
-                    $(".settingKubun_now_new_input").addClass("display-none");
-                    $(".settingKubun_now_new_label").removeClass("display-none");
-                    $(".priceSetting_now_old_input").addClass("display-none");
-                    $(".priceSetting_now_old_label").removeClass("display-none");
-                    $(".priceSetting_now_new_input").addClass("display-none");
-                    $(".priceSetting_now_new_label").removeClass("display-none");
+                    $(".reserveDate_now_input, .settingKubun_now_old_input, .settingKubun_now_new_input, .priceSetting_now_old_input, .priceSetting_now_new_input").addClass("display-none");
+                    $(".reserveDate_now_label, .settingKubun_now_old_label, .settingKubun_now_new_label, .priceSetting_now_old_label, .priceSetting_now_new_label").removeClass("display-none");
                 }
             }
         }
     });
+
+    //店舗価格登録レイヤ：予約日変更イベント
+    $(document).on("change", "#reserveDate_now_Y, #reserveDate_now_M, #reserveDate_now_D", asChangeReserveDate);
+    $(document).on("change", "#reserveDate_new_Y, #reserveDate_new_M, #reserveDate_new_D", asChangeReserveDate);
 
     //店舗価格登録レイヤ：設定区分 セレクト変更イベント
     //tableItem1
@@ -499,19 +394,38 @@ function afOnloadOnce() { // jshint ignore:line
         asChangeSettingKubun("new_new");
     });
 
+    //店舗価格登録レイヤ：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerInsert input", () => {
+        isModified_loadLayerInsert = true;
+    });
+
 
     /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
+     * 複写登録画面イベント割り当て
      */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(() => {
-            asScroll_loadMeisai();
-            asScroll_loadInsertCopyMeisai();
+    //複写設定単位 セレクト変更イベント
+    $(document).on("change", "#layerForm_loadLayerInsertCopy input[name=copySettingTani]", asChangeCopySettingTani);
+    //複写登録の明細部：ページ指定・表示件数変更<select>の変更イベント
+    $(document).on("change", "#loadInsertCopyMeisai_page, #loadInsertCopyMeisai_limit", function () {
+        asStartPagination_loadInsertCopyMeisai(this, this.name);
+    });
+    //複写登録の明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+    $(document).on("focus", "#loadInsertCopyMeisai_page, #loadInsertCopyMeisai_limit", function () {
+        this.prevValue = this.value;
+    });
 
-        });
-    }
+    /*--------------------
+     * その他レイヤ画面イベント割り当て
+     */
+    $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
+        asOnClick_loadHistoryLayer_tab(this);
+    });
+    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
+        asOnClick_loadHistoryLayer_detailLink(this);
+    });
+    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
+        downloadFile(this);
+    });
 
     return true;
 }
@@ -533,27 +447,21 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.priceSettingTani).val([aspit.loadCookie("priceSettingTani", 1)]);
+    $(searchForm.kensakuDisplay_daibunrui).val([aspit.loadCookie("kensakuDisplay_daibunrui", 0)]);
+    $(searchForm.kensakuDisplay_shokuzai).val([aspit.loadCookie("kensakuDisplay_shokuzai", 1)]);
+
     //表示制御
     asToggleSearchBlock(true);
     asChangePriceSettingTani();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerInsert,#commandGotoTmfg21,#commandKickExeDownload,#commandLoadUploadLayer,#commandShowLayerDlUlHistory,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerInsertCopy,#commandGotoTmfg21,#commandKickExeDownload,#commandLoadUploadLayer,#commandShowLayerDlUlHistory,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス全部クリア
     $("#fcOwner, #tenpo, #shiiresaki, #daibunrui").empty();
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
     dfd_fcOwner()
         .then(dfd_tenpo)
         .then(dfd_shiiresaki)
@@ -562,44 +470,7 @@ function asInitialize(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    //aspit.closeLoadingWait();
 }
-
-/**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "店舗価格マスタ"))) {
-            return false;
-        }
-    }
-    return true;
-}
-
 
 /**
  * レイヤを非表示にする前に呼び出される処理。
@@ -610,6 +481,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_loadLayerInsert) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+    }
+    isModified_loadLayerInsert = false;
     return true;
 }
 
@@ -625,15 +502,36 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
+}
+
+/**
+ * 複写先検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlockCopy(vFlg) {
+    const $target = $("#criteriaAreaCopy, #requestAdditionFlexContainerCopy,#actionResetCriteriaCopy");
+    const $buttonText = $("#actionToggleCriteriaTextCopy");
+    const $buttonSymbol = $("#actionToggleCriteriaSymbolCopy");
+    let xSwitch;
+
+    if (typeof vFlg === "boolean") {
+        xSwitch = vFlg;
+    } else {
+        xSwitch = $target.hasClass("display-none");
+    }
+
+    // 検索部の表示を切り替え
+    if (xSwitch) {
+        $target.removeClass("display-none");
+    } else {
+        $target.addClass("display-none");
+    }
+
+    // ボタン部分を切り替え
+    $buttonText.text("検索条件" + (xSwitch ? "を閉じる" : "を開く"));
+    $buttonSymbol.text(xSwitch ? "▲" : "▼");
 }
 
 /**
@@ -654,28 +552,6 @@ function asChangePriceSettingTani() {
             //店舗 or 店舗+仕入先
             $fcOwnerSelectArea.hide();
             $tenpoSelectArea.show();
-            break;
-    }
-}
-
-/**
- * 設定区分の変更時処理。
- * @param {string} pattern パターンの文字列（"now" or "now_old" or "now_new" or "new_new"）
- */
-function asChangeSettingKubun(pattern) {
-    const $priceSetting = $(`#priceSetting_${pattern}_suffix`);
-    switch ($(`#settingKubun_${pattern}`).val()) {
-        case "0":
-            //UP率
-            $priceSetting.text("％UP　（例）10％UP");
-            break;
-        case "1":
-            //UP額
-            $priceSetting.text("円UP　（例）50円UP");
-            break;
-        case "2":
-            //金額
-            $priceSetting.text("円　（例）9999.99円");
             break;
     }
 }
@@ -701,84 +577,26 @@ function asHideMainMessage() {
 
 //endregion
 
-//region getDatabaseTime用の関数（現在日時取得処理）
-
-/**
- * getDatabaseTimeボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getDatabaseTime() {
-    //取得実行
-    as_getDatabaseTime(aspit.getFormData(null, null, null));
-}
-
-/**
- * 取得実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_getDatabaseTime(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getDatabaseTime"
-        , url: URL_GET_DATABASE_TIME
-        , data: vData
-        , success: json => { // 正常系処理
-            alert("getDatabaseTimeの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getDatabaseTime");
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region loadMeisai用の関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
+//region loadMeisai用の関数（明細画面を表示）
 
 /**
  * loadMeisaiボタン押下時処理。
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力検索条件を検証する
     if (!afValidate_loadMeisai()) {
-        //TODO:後回し
         return;
     }
 
-    /**
-     * TODO：明細画面で値変更は無いので要らない？
-     if (isModified_meisaiForm) {
-     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-     return;
-     }
-     }
-     isModified_meisaiForm = false;
-     */
-
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).val());
-    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).val());
-    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).val());
+    aspit.saveCookie("priceSettingTani", $(searchForm.priceSettingTani).filter(":checked").val());
+    aspit.saveCookie("kensakuDisplay_daibunrui", $(searchForm.kensakuDisplay_daibunrui).prop("checked") ? 1 : 0);
+    aspit.saveCookie("kensakuDisplay_shokuzai", $(searchForm.kensakuDisplay_shokuzai).prop("checked") ? 1 : 0);
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -790,76 +608,35 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+    if ($(searchForm.priceSettingTani).filter(":checked").val() < "3") {
+        //FCｵｰﾅｰ名セレクト：必須チェック
+        if (!aspit.validateSelected($("#fcOwner"), "FCｵｰﾅｰ名", [])) {
+            return false;
+        }
+    } else {
+        //店舗名セレクト：必須チェック
+        if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+            return false;
+        }
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+
+    //食材コード：コードチェック(最大13桁)・大小比較チェック
+    const $shokuzaiCodeFrom = $(searchForm.shokuzaiCodeFrom);
+    const $shokuzaiCodeTo = $(searchForm.shokuzaiCodeTo);
+    if (!aspit.validateStringCode($shokuzaiCodeFrom, "食材コード(開始)", 13)) {
+        return false;
+    }
+    if (!aspit.validateStringCode($shokuzaiCodeTo, "食材コード(終了)", 13)) {
+        return false;
+    }
+    if (!aspit.validateCompareString($shokuzaiCodeFrom, $shokuzaiCodeTo, "食材コード")) {
+        return false;
+    }
+
+    const $shokuzaiName = $("#shokuzaiName");
+    if ($shokuzaiName.length) {
+        //食材名称：最大長チェック(最大25桁)
+        if (!aspit.validateMaxLength($shokuzaiName, "食材名称", 50)) {
             return false;
         }
     }
@@ -870,66 +647,11 @@ function afValidate_loadMeisai() {
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vObj           押下ボタン<img> or 選択変更<select>
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+function asStartPagination_loadMeisai(vPaginatorName) {
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -945,8 +667,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化　TODO：必要？
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -971,8 +691,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
@@ -981,6 +699,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        case CODE_SEARCHED_RECORD_LIMIT_OVER:
+            asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, SEARCH_RESULT_LIMIT));
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1014,258 +735,38 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
 //endregion
 
-//endregion
-
-//region updateRecords用の関数（店舗価格更新処理）
-
-/**
- * updateRecordsボタン押下時処理。
- */
-function asOnClick_updateRecords() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateRecords()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateRecords(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region loadLayerInsert用の関数（店舗価格登録レイヤ）
+//region loadLayerInsert用の関数（店舗価格登録レイヤを表示）
 
 /**
  * loadLayerInsertボタン押下時処理。
  *
- * @param vPriceSettingTani 価格設定単位
- * @param vTaniCode 設定単位CD
- * @param vFcOwnerCode FCｵｰﾅｰ企業CD
- * @param vTenpoCode 店舗CD
- * @param vName 名称
- * @param vShiiresakiCode 仕入先CD
- * @param vDaibunruiCode 大分類CD
- * @param vShokuzaiCode 企業食材CD
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_loadLayerInsert(vPriceSettingTani, vTaniCode, vFcOwnerCode, vTenpoCode, vName, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_loadLayerInsert(obj) {
+    const $obj = $(obj);
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    let xMergeData = [];
-    xMergeData.push(
-        {"name": "priceSettingTani", "value": vPriceSettingTani},
-        {"name": "taniCode", "value": vTaniCode},
-        {"name": "fcOwnerCode", "value": vFcOwnerCode},
-        {"name": "tenpoCode", "value": vTenpoCode},
-        {"name": "name", "value": vName},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
-        {"name": "daibunruiCode", "value": vDaibunruiCode},
-        {"name": "shokuzaiCode", "value": vShokuzaiCode}
-    );
+    const xMergeData = [
+        {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
+        {"name": "taniCode", "value": $obj.data("taniCode")},
+        {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
+        {"name": "tenpoCode", "value": $obj.data("tenpoCode")},
+        {"name": "name", "value": $obj.data("name")},
+        {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
+        {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
+        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")},
+        {"name": "fcTenpoName", "value": $obj.data("fcTenpoName")},
+        {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")}
+    ];
+
+    isModified_loadLayerInsert = false;
+
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(null, xMergeData, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerInsert() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerInsert");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerInsert");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1274,14 +775,9 @@ function afValidate_loadLayerInsert() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerInsert(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -1298,6 +794,7 @@ function as_loadLayerInsert(vData) {
                 asChangeSettingKubun("now_old");
                 asChangeSettingKubun("now_new");
                 asChangeSettingKubun("new_new");
+                asChangeReserveDate();
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -1315,9 +812,39 @@ function as_loadLayerInsert(vData) {
     });
 }
 
+/**
+ * 予約日の変更時処理。
+ */
+function asChangeReserveDate() {
+    targetDate_now.setWeekName();
+    targetDate_new.setWeekName();
+}
+
+/**
+ * 設定区分の変更時処理。
+ * @param {string} pattern パターンの文字列（"now" or "now_old" or "now_new" or "new_new"）
+ */
+function asChangeSettingKubun(pattern) {
+    const $priceSetting = $(`#priceSetting_${pattern}_suffix`);
+    switch ($(`#settingKubun_${pattern}`).val()) {
+        case "0":
+            //UP率
+            $priceSetting.text("％UP　（例）10％UP");
+            break;
+        case "1":
+            //UP額
+            $priceSetting.text("円UP　（例）50円UP");
+            break;
+        case "2":
+            //金額
+            $priceSetting.text("円　（例）9999.99円");
+            break;
+    }
+}
+
 //endregion
 
-//region loadLayerInsertCopy用の関数（複写登録レイヤ）
+//region loadLayerInsertCopy用の関数（複写登録レイヤを表示）
 
 /**
  * loadLayerInsertCopyボタン押下時処理。
@@ -1327,62 +854,55 @@ function asOnClick_loadLayerInsertCopy() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    //入力検索条件を検証する
+    if (!afValidate_loadLayerInsertCopy()) {
+        return;
+    }
 
     //レイヤ表示
-    as_loadLayerInsertCopy(aspit.getFormData(null, null, null));
+    as_loadLayerInsertCopy(aspit.getFormData(searchForm, null, null));
 }
 
 /**
- * レイヤフォーム入力データを検証する。
+ * 複写登録レイヤ表示条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadLayerInsertCopy() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerInsertCopy");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerInsertCopy");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerInsertCopy");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerInsertCopy");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerInsertCopy");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
+    if ($(searchForm.priceSettingTani).filter(":checked").val() < "3") {
+        const $fcOwner = $("#fcOwner");
+        const fcOwnerSelect = $fcOwner.find("option:selected");
+        //FCｵｰﾅｰ名セレクト：必須チェック
+        if (!aspit.validateSelected($fcOwner, "FCｵｰﾅｰ", [])) {
+            return false;
+        }
+        //FCｵｰﾅｰ名セレクト：選択無しチェック
+        if (fcOwnerSelect.first().val() === "0") {
+            alert("FCｵｰﾅｰが「選択なし」の場合、複写登録はできません。");
+            return;
+        }
+        //FCｵｰﾅｰ名セレクト：複数選択チェック
+        if (fcOwnerSelect.length > 1) {
+            alert("FCｵｰﾅｰが複数選択されている場合、複写登録はできません。");
+            return;
+        }
+    } else {
+        const $tenpo = $("#tenpo");
+        const tenpoSelect = $tenpo.find("option:selected");
+        //店舗名セレクト：必須チェック
+        if (!aspit.validateSelected($tenpo, "店舗", [])) {
+            return false;
+        }
+        //店舗名セレクト：選択無しチェック
+        if (tenpoSelect.first().val() === "0") {
+            alert("店舗が「選択なし」の場合、複写登録はできません。");
+            return;
+        }
+        //店舗名セレクト：複数選択チェック
+        if (tenpoSelect.length > 1) {
+            alert("店舗が複数選択されている場合、複写登録はできません。");
+            return;
+        }
     }
 
     //チェックOK
@@ -1395,14 +915,9 @@ function afValidate_loadLayerInsertCopy() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerInsertCopy(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -1417,6 +932,11 @@ function as_loadLayerInsertCopy(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                getInsertCopyLayerSelectOption();
+                //クッキー値の適用
+                $(layerForm_loadLayerInsertCopy.pageLimitCopy).val(aspit.loadCookie("pageLimitCopy", 10));
+                $(layerForm_loadLayerInsertCopy.copySettingTani).val([aspit.loadCookie("copySettingTani", 1)]);
+                asChangeCopySettingTani();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -1432,19 +952,85 @@ function as_loadLayerInsertCopy(vData) {
     });
 }
 
+/**
+ * 検索条件のセレクトボックスから複写登録レイヤのセレクトボックスのオプションをクローンで取得する。
+ */
+function getInsertCopyLayerSelectOption() {
+    // 各セレクトボックスのID
+    const fcOwnerId = "#fcOwner";
+    const fcOwnerCopyId = "#fcOwnerCopy";
+    const tenpoId = "#tenpo";
+    const tenpoCopyId = "#tenpoCopy";
+    // 現在選択されている価格設定単位を取得
+    const selectedPriceSettingTani = $("input[name='priceSettingTani']:checked").val();
+
+    let fcOwnerOptions;
+    let tenpoOptions;
+
+    if (selectedPriceSettingTani === "1" || selectedPriceSettingTani === "2") {
+        // FC選択
+        // FC：元のセレクトボックスから選択されていない要素のみをクローン
+        // 店舗：それ以外の場合は全てのオプションをクローン
+        fcOwnerOptions = $(fcOwnerId + " option:not(:selected)").clone();
+        tenpoOptions = $(tenpoId + " option").clone();
+    } else {
+        // 店舗選択
+        // FC：それ以外の場合は全てのオプションをクローン
+        // 店舗：元のセレクトボックスから選択されていない要素のみをクローン
+        fcOwnerOptions = $(fcOwnerId + " option").clone();
+        tenpoOptions = $(tenpoId + " option:not(:selected)").clone();
+    }
+    // レイヤのセレクトボックスを空にし、クローンした要素を追加
+    $(fcOwnerCopyId).empty().append(fcOwnerOptions);
+    $(tenpoCopyId).empty().append(tenpoOptions);
+
+    // 選択無しオプションを選択
+    $(fcOwnerCopyId + " option").each(function () {
+        if ($(this).val() === "0") {
+            $(this).prop("selected", true);
+            return false;
+        }
+    });
+    $(tenpoCopyId + " option").each(function () {
+        if ($(this).val() === "0") {
+            $(this).prop("selected", true);
+            return false;
+        }
+    });
+}
+
+/**
+ * 複写設定単位の変更時処理。
+ */
+function asChangeCopySettingTani() {
+    const $fcOwnerSelectAreaCopy = $("#fcOwnerSelectAreaCopy");
+    const $tenpoSelectAreaCopy = $("#tenpoSelectAreaCopy");
+    switch ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val()) {
+        case "1":
+            //FC
+            $tenpoSelectAreaCopy.hide();
+            $fcOwnerSelectAreaCopy.show();
+            break;
+        case "2":
+            //店舗
+            $fcOwnerSelectAreaCopy.hide();
+            $tenpoSelectAreaCopy.show();
+            break;
+    }
+}
+
 //endregion
 
-//region loadInsertCopyMeisai用の関数（複写登録明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadInsertCopyMeisai = false;
+//region loadInsertCopyMeisai用の関数（複写レイヤ明細画面を表示）
 
 /**
  * loadInsertCopyMeisaiボタン押下時処理。
+ *
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_loadInsertCopyMeisai() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadInsertCopyMeisai() の実行順は設計に合わせて変更してもよい
+function asOnClick_loadInsertCopyMeisai(obj) {
+    const $obj = $(obj);
+    asHideMainMessageActionSearchCopy();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1452,18 +1038,58 @@ function asOnClick_loadInsertCopyMeisai() {
     if (!afValidate_loadInsertCopyMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
+
+    //複写先セレクト
+    let selectList = [];
+    if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+        //FC
+        if ($("#fcOwnerCopy>option:selected[value=0]")[0]) {
+            //「選択なし」あり
+            $("#fcOwnerCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+            if (selectList.length === 0) {
+                //セレクトボックスに「選択なし」のみの場合
+                alert("FCｵｰﾅｰ名を選択してください");
+                return;
+            }
+        }
+    } else {
+        //店舗
+        if ($("#tenpoCopy>option:selected[value=0]")[0]) {
+            //「選択なし」あり
+            $("#tenpoCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+            if (selectList.length === 0) {
+                //セレクトボックスに「選択なし」のみの場合
+                alert("店舗名を選択してください");
+                return;
+            }
         }
     }
-    isModified_meisaiForm = false;
+
+    const xMergeData = [
+        //selectListの各要素を展開
+        ...selectList.map((value, index) => ({
+            name: `selectList[${index}]`,
+            value: value
+        })),
+        {"name": "handingEnd", "value": $obj.data("handingEnd")},
+        {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
+        {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")}
+    ];
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("pageLimitCopy", $(layerForm_loadLayerInsertCopy.pageLimitCopy).val());
+    aspit.saveCookie("copySettingTani", $(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val());
 
     //検索実行
-    as_loadInsertCopyMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadInsertCopyMeisai(aspit.getFormData(layerForm_loadLayerInsertCopy, xMergeData, null));
 }
 
 /**
@@ -1472,79 +1098,20 @@ function asOnClick_loadInsertCopyMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadInsertCopyMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+
+    //入力チェック（複写レイヤの検索実行時）
+    if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+        //FCｵｰﾅｰ名セレクト：必須チェック
+        if (!aspit.validateSelected($("#fcOwnerCopy"), "FCｵｰﾅｰ名", [])) {
+            return false;
+        }
+    } else {
+        //店舗名セレクト：必須チェック
+        if (!aspit.validateSelected($("#tenpoCopy"), "店舗名", [])) {
             return false;
         }
     }
+
     //チェックOK
     return true;
 }
@@ -1556,17 +1123,49 @@ function afValidate_loadInsertCopyMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadInsertCopyMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadInsertCopyMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
+
+    //検索条件に「選択無し」が含まれる場合は複写先セレクトリストを用意
+    let selectList = [];
+    if ($(layerForm_loadLayerInsertCopy.copySettingTani).filter(":checked").val() === "1") {
+        //FC
+        if ($("#fcOwnerCopy>option:selected[value=0]")[0]) {
+            $("#fcOwnerCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
         }
-        return;
+    } else {
+        //店舗
+        if ($("#tenpoCopy>option:selected[value=0]")[0]) {
+            $("#tenpoCopy>option").each(function () {
+                if ($(this).val() !== "0") {
+                    selectList.push($(this).val());
+                }
+            });
+        }
     }
+
+    //TODO 検証はいらないけど、選択を保持する
+    //入力明細データを検証する
+    // if (!afValidateMeisai_loadInsertCopyMeisai()) {
+    //     if (vObj.tagName.toLowerCase() === "select") {
+    //         vObj.value = xPrevValue;
+    //         vObj.prevValue = xPrevValue;
+    //     }
+    //     return;
+    // }
+
+    const xMergeData = [
+        //selectListの各要素を展開
+        ...selectList.map((value, index) => ({
+            name: `selectList[${index}]`,
+            value: value
+        }))
+    ];
+
     //検索実行
-    as_loadInsertCopyMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadInsertCopyMeisai(aspit.getFormData(loadInsertCopyMeisaiForm, xMergeData, vPaginatorName));
 }
 
 /**
@@ -1585,14 +1184,6 @@ function afValidateMeisai_loadInsertCopyMeisai() {
             return false;
         }
 
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
 
         //倍率：数値チェック(整数4桁,小数3桁)
         $obj = $("#rate_" + xIdx);
@@ -1626,9 +1217,7 @@ function as_loadInsertCopyMeisai(vData) {
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadInsertCopyMeisai = false;
+    asHideMainMessageActionSearchCopy();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainerCopy"
@@ -1653,19 +1242,17 @@ function as_loadInsertCopyMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainerCopy").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadInsertCopyMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            asShowMainMessageActionSearchCopy(getAspitMessage(CODE_NO_RECORD));
             break;
         case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            asShowMainMessageActionSearchCopy(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
         default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessageActionSearchCopy(getAspitMessage(CODE_DB_ERROR));
             break;
     }
 }
@@ -1679,7 +1266,7 @@ function as_loadInsertCopyMeisai_success(responseText, textStatus, jqXHR) {
  */
 function as_loadInsertCopyMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    asShowMainMessageActionSearchCopy(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
@@ -1691,226 +1278,71 @@ function as_loadInsertCopyMeisai_error(responseText, textStatus, jqXHR) {
  */
 function as_loadInsertCopyMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
-    asToggleSearchBlock(false);
+    asToggleSearchBlockCopy(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（複写登録明細画面）
-
 /**
- * loadInsertCopyMeisai用のスクロール時処理
- */
-function asScroll_loadInsertCopyMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadInsertCopyMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadInsertCopyMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadInsertCopyMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadInsertCopyMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadInsertCopyMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadInsertCopyMeisai用の明細データの追加処理。
+ * メッセージ表示ブロックに指定メッセージを表示する。(複写レイヤ検索実行時)
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param vMessage 指定メッセージ
  */
-function as_loadInsertCopyMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadInsertCopyMeisai");
-    const $endBlock = $("#endBlock_loadInsertCopyMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadInsertCopyMeisai_forAppend"
-        , url: URL_LOAD_INSERT_COPY_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadInsertCopyMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadInsertCopyMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadInsertCopyMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
+function asShowMainMessageActionSearchCopy(vMessage) {
+    $("#messageText_actionSearchCopy").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_actionSearchCopy").removeClass("display-none");
 }
 
 /**
- * as_loadInsertCopyMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
+ * メッセージ表示ブロックを非表示にする。(複写レイヤ検索実行時)
  */
-function as_loadInsertCopyMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
+function asHideMainMessageActionSearchCopy() {
+    $("#messageText_actionSearchCopy").empty();
+    $("#messageContainer_actionSearchCopy").addClass("display-none");
 }
+
 
 //endregion
 
-//endregion
 
-//region insertRecordCopy用の関数（店舗価格複写登録処理）
-
-/**
- * insertRecordCopyボタン押下時処理。
- */
-function asOnClick_insertRecordCopy() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_insertRecordCopy() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    if (!afValidate_insertRecordCopy()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertRecordCopy(aspit.getFormData(layerForm_loadLayerInsert, null, null));
-}
-
-/**
- * 登録対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_insertRecordCopy() {
-    if (!afValidate_loadLayerInsert()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 登録実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_insertRecordCopy(vData) {
-    const xLayerLevel = 1;
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_insertRecordCopy"
-        , url: URL_INSERT_RECORD_COPY
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region insertRecord用の関数（店舗価格登録処理）
+//region insertRecord用の関数（登録処理）
 
 /**
  * insertRecordボタン押下時処理。
  *
- * @param vUpdateMode 更新モード
- * @param vHasOldSetting 現情報あり でTrue
- * @param vHasNewSetting 新情報あり でTrue
- * @param vFcOwnerCode FCｵｰﾅｰ企業CD
- * @param vTenpoCode 店舗CD
- * @param vShiiresakiCode 仕入先CD
- * @param vDaibunruiCode 大分類CD
- * @param vShokuzaiCode 企業食材CD
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_insertRecord(obj) {
+    const $obj = $(obj);
+
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    // if (!afValidate_insertRecord()) {
-    //     return;
-    // }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    const updateMode = $obj.data("updateMode");
+    const hasOldSetting = $obj.data("hasOldSetting");
+    const hasNewSetting = $obj.data("hasNewSetting");
+
+    //入力内容を検証する
+    if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting)) {
         return;
     }
 
-    let xMergeData = [];
-    xMergeData.push(
-        {"name": "updateMode", "value": vUpdateMode},
-        {"name": "hasOldSetting", "value": vHasOldSetting},
-        {"name": "hasNewSetting", "value": vHasNewSetting},
-        {"name": "fcOwnerCode", "value": vFcOwnerCode},
-        {"name": "tenpoCode", "value": vTenpoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
-        {"name": "daibunruiCode", "value": vDaibunruiCode},
-        {"name": "shokuzaiCode", "value": vShokuzaiCode}
-    );
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
+    const xMergeData = [
+        {"name": "updateMode", "value": updateMode},
+        {"name": "hasOldSetting", "value": hasOldSetting},
+        {"name": "hasNewSetting", "value": hasNewSetting},
+        {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
+        {"name": "tenpoCode", "value": $obj.data("tenpoCode")},
+        {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
+        {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
+        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
+    ];
 
-    isModified_meisaiForm = false;
+    isModified_loadLayerInsert = false;
 
     //登録実行
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
@@ -1919,15 +1351,103 @@ function asOnClick_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vFc
 /**
  * 登録対象データを検証する。
  *
+ * @param vUpdateMode 更新モード
+ * @param vHasOldSetting 現設定の有無
+ * @param vHasNewSetting 新設定の有無
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord() {
-    if (!afValidate_loadLayerInsert()) {
-        return false;
+function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
+
+    let $obj;
+    //パターン毎に必要なチェックを実施
+    if (!vHasOldSetting) {
+        //新規登録
+        //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+        $obj = $("#priceSetting_now");
+        if (!aspit.validateNotEmpty($obj, "価格設定")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+            return false;
+        }
+    } else if (!vHasNewSetting) {
+        //現情報があり、新情報がない場合
+        if (vUpdateMode === 0) {
+            //更新モード：新価格登録
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_new_new");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            //予約日：日付妥当性チェック
+            if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
+                return false;
+            }
+        } else {
+            //更新モード：データ修正
+            //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_now");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+        }
+    } else {
+        //現情報があり、新情報もある場合
+        if (vUpdateMode === 0) {
+            //更新モード：新価格登録
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_new_new");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            //予約日：日付妥当性チェック・大小比較チェック
+            if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
+                return false;
+            }
+            const reserveDate_now = new Date(aspit.getDateByPrefix("reserveDate_now"));
+            const reserveDate_new = new Date(aspit.getDateByPrefix("reserveDate_new"));
+            if (reserveDate_now >= reserveDate_new) {
+                alert("現在の設定日より未来日を入力してください。");
+                aspit.setFocus($("#reserveDate_new_Y"));
+                return false;
+            }
+        } else {
+            //更新モード：データ修正
+            //価格設定：店舗価格設定済の場合：現情報の旧設定：必須・桁数チェック(最大8桁)
+            $obj = $("#priceSetting_now_old");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            $obj = $("#priceSetting_now_new");
+            if (!aspit.validateNotEmpty($obj, "価格設定")) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
+                return false;
+            }
+            //予約日：日付妥当性チェック・大小比較チェック
+            if (!aspit.validateDateByPrefix("reserveDate_now", "予約日", true)) {
+                return false;
+            }
+        }
     }
+
     //チェックOK
     return true;
 }
+
 
 /**
  * 登録実行処理。
@@ -1938,10 +1458,6 @@ function as_insertRecord(vData) {
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
@@ -1954,6 +1470,8 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
+            //明細リロード
+            asStartPagination_loadMeisai();
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
@@ -1972,20 +1490,16 @@ function as_insertRecord(vData) {
 
 //endregion
 
-//region deleteRecord用の関数（店舗価格削除処理）
+//region deleteRecord用の関数（削除処理）
 
 /**
  * deleteRecordボタン押下時処理。
  *
- * @param vFcOwnerCode FCｵｰﾅｰ企業CD
- * @param vTenpoCode 店舗CD
- * @param vShiiresakiCode 仕入先CD
- * @param vDaibunruiCode 大分類CD
- * @param vShokuzaiCode 企業食材CD
+ * @param {object} obj 押下ボタンのオブジェクト
  */
-function asOnClick_deleteRecord(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaibunruiCode, vShokuzaiCode) {
+function asOnClick_deleteRecord(obj) {
+    const $obj = $(obj);
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1993,16 +1507,15 @@ function asOnClick_deleteRecord(vFcOwnerCode, vTenpoCode, vShiiresakiCode, vDaib
         return;
     }
 
-    let xMergeData = [];
-    xMergeData.push(
-        {"name": "fcOwnerCode", "value": vFcOwnerCode},
-        {"name": "tenpoCode", "value": vTenpoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
-        {"name": "daibunruiCode", "value": vDaibunruiCode},
-        {"name": "shokuzaiCode", "value": vShokuzaiCode}
-    );
+    const xMergeData = [
+        {"name": "fcOwnerCode", "value": $obj.data("fcOwnerCode")},
+        {"name": "tenpoCode", "value": $obj.data("tenpoCode")},
+        {"name": "shiiresakiCode", "value": $obj.data("shiiresakiCode")},
+        {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
+        {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")}
+    ];
 
-    isModified_meisaiForm = false;
+    isModified_loadLayerInsert = false;
 
     //削除実行
     as_deleteRecord(aspit.getFormData(null, xMergeData, null));
@@ -2017,8 +1530,6 @@ function as_deleteRecord(vData) {
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
@@ -2031,6 +1542,8 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
+            //明細リロード
+            asStartPagination_loadMeisai();
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
@@ -2049,6 +1562,122 @@ function as_deleteRecord(vData) {
 
 //endregion
 
+
+//region insertRecordCopy用の関数（複写登録処理）
+
+/**
+ * insertRecordCopyボタン押下時処理。
+ *
+ * @param {object} obj 押下ボタンのオブジェクト
+ */
+function asOnClick_insertRecordCopy(obj) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //複写対象を取得
+    const $obj = $(obj);
+    const copyTargetData = $obj.data("copyTarget");
+    let copyTargetList = [];
+
+    if (copyTargetData !== "") {
+        copyTargetList = copyTargetData.split(",");
+    }
+    $(".chkCopyTarget").each(function () {
+        const xValue = "" + $(this).val();
+        const xIdx = jQuery.inArray(xValue, copyTargetList);
+        if ($(this).prop("checked")) {
+            if (xIdx === -1) {
+                copyTargetList.push(xValue);
+            }
+        } else {
+            if (xIdx > -1) {
+                copyTargetList.splice(xIdx, 1);
+            }
+        }
+    });
+    copyTargetList.sort(function (a, b) {
+        return (a - b);
+    });
+
+    //入力内容を検証する
+    if (!afValidate_insertRecordCopy(copyTargetList)) {
+        return;
+    }
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
+
+    const xMergeData = [
+        // copyTargetListの各要素を展開
+        ...copyTargetList.map((value, index) => ({
+            name: `copyTarget[${index}]`,
+            value: value
+        })),
+        {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
+        {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")},
+        {"name": "handingEnd", "value": $obj.data("handingEnd")},
+        {"name": "copySettingTani", "value": $obj.data("copySettingTani")}
+    ];
+
+    //登録実行
+    as_insertRecordCopy(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * 登録対象データを検証する。
+ *
+ * @param vCopyTargetList 複写先の配列
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_insertRecordCopy(vCopyTargetList) {
+    //複写先の選択必須チェック
+    if (vCopyTargetList.length < 1) {
+        alert("チェックボックスに１つ以上チェックしてください。");
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * 登録実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_insertRecordCopy(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_insertRecordCopy"
+        , url: URL_INSERT_RECORD_COPY
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            alert("複写登録が正常に終了しました");
+            aspit.closeLayer(xLayerLevel);
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
 //region kickExeDownload用の関数（ダウンロード開始処理）
 
 /**
@@ -2056,27 +1685,18 @@ function as_deleteRecord(vData) {
  */
 function asOnClick_kickExeDownload() {
     //入力内容を検証する
-    if (!afValidate_kickExeDownload()) {
+    if (!afValidate_loadMeisai()) {
         return;
     }
 
-    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
+    //セレクトボックスの名称
+    $("#fcOwnerName").val($("#fcOwner").find("option:selected:first").text());
+    $("#tenpoName").val($("#tenpo").find("option:selected:first").text());
+    $("#shiiresakiName").val($("#shiiresaki").find("option:selected").text());
+    $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
 
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * ダウンロード用の条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_kickExeDownload() {
-    if (!afValidate_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -2150,7 +1770,6 @@ function as_waitDownload(jsonOfWaiting) {
         , success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
@@ -2176,7 +1795,7 @@ function as_waitDownload(jsonOfWaiting) {
 
 //endregion
 
-//region loadUploadLayer用の関数（アップロードレイヤ）
+//region loadUploadLayer用の関数（アップロードレイヤ表示）
 
 /**
  * loadUploadLayerボタン押下時処理。
@@ -2196,7 +1815,6 @@ function asOnClick_loadUploadLayer() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadUploadLayer(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -2325,7 +1943,7 @@ function asInitialize_iFrame_loadUploadLayer(iFrame) {
 
 //endregion
 
-//region uploadForm用の関数（アップロードフォーム）
+//region uploadForm用の関数（アップロード）
 
 /**
  * uploadFormの処理。
@@ -2339,7 +1957,6 @@ function uploadFile_uploadForm($iFrameContents) {
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_uploadForm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -2427,7 +2044,6 @@ function as_waitUpload(jsonOfWaiting) {
         , success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusUpload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
@@ -2453,7 +2069,7 @@ function as_waitUpload(jsonOfWaiting) {
 
 //endregion
 
-//region loadHistoryLayer用の関数（履歴レイヤ）
+//region loadHistoryLayer用の関数（履歴レイヤ表示）
 
 /**
  * loadHistoryLayerボタン押下時処理。
@@ -2462,14 +2078,6 @@ function asOnClick_loadHistoryLayer() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null));
@@ -2518,7 +2126,6 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  * @param {boolean} isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -2648,9 +2255,7 @@ function downloadFile(vObj) {
  * gotoTmfg21ボタン押下時処理。
  */
 function asOnClick_gotoTmfg21() {
-    if (afConfirmForPageClosing()) {
-        gotoTmfg21Form.submit();
-    }
+    gotoTmfg21Form.submit();
 }
 
 //endregion

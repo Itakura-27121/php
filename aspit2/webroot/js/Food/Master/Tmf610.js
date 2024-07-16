@@ -9,6 +9,7 @@
 /*global URL_UPDATE_FOR_APPROVAL: false */
 /*global URL_DELETE: false */
 /*global URL_INSERT_DOWNLOAD: false */
+/*global URL_WAIT_DOWNLOAD: false */
 /*global ALL_TENPO_ALL: false */
 /*global ALL_TENPO_SHAIN: false */
 /*global URL_LOAD_LAYER_DL_UL_HISTORY: false */
@@ -17,6 +18,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global pageMoveToTbf320Form: false */
 /*global URL_WAIT_UPLOAD: false */
+/*global FC_MODE: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -75,8 +77,6 @@ var dfd_kanriKubun2;
 var dfd_kanriKubun3;
 //TMF611の画面
 var windowTMF611;
-// レイヤを開いた時刻
-let openTimestamp;
 //定数
 const $iframeUpload = $("#iframeUpload");
 //アップロードファイル名
@@ -1197,8 +1197,6 @@ function initializeDlUlHistoryLayer(resultCode, open, isProcessing, isUploadComp
     switch (resultCode) {
         case CODE_SUCCESSFUL:
         case CODE_PROCESSING:
-            //グローバル変数に格納
-            openTimestamp = $("#openTimestamp_loadLayerDlUlHistory").val();
             const xExistsProcessing = $("#existsProcessing_loadLayerDlUlHistory").val();
 
             //アップロード後、「違算人件費チェック/再計算へ」ボタン表示
@@ -1232,14 +1230,15 @@ function initializeDlUlHistoryLayer(resultCode, open, isProcessing, isUploadComp
 
             // 処理中データが存在するとき再表示
             if (xExistsProcessing) {
-                setTimeout(function () {
+                const openTimestamp = $("#openTimestamp_loadLayerDlUlHistory").val();
+                setTimeout((vTimeStamp => () => {
                     // 出力履歴レイヤを表示し続けているとき
-                    if ($("#layerLevel1Container").css("display") === "block" && openTimestamp === $("#openTimestamp_loadLayerDlUlHistory").val()) {
+                    if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadLayerDlUlHistory").val()) {
                         const open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
                         const progress = !$("#progressMessage_loadLayerDlUlHistory").hasClass("display-none");
                         as_loadLayerDlUlHistory(aspit.getFormData(null, null, null), open, progress);
                     }
-                }, 60000);
+                })(openTimestamp), 60000);
             }
             break;
         default:

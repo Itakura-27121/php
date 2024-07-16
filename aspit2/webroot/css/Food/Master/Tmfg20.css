@@ -66,7 +66,6 @@
     width: 70px;
 }
 
-
 #detailTable_loadMeisai {
     width: 1000px;
     /*table.detail-table 指定*/
@@ -74,9 +73,19 @@
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
-    /*▼▼▼ TODO:明細業の背景色メモ*/
-    /*background-color: #ffb700;*/
-    /*background-color: #ff98ae;*/
+}
+
+/*▼▼▼ 明細行の背景色 */
+tr.cell_field_fcOwner_tenpo td {
+    background-color: rgba(255, 125, 0, 0.5) !important;
+}
+
+tr.cell_field_shiiresaki td {
+    background-color: rgba(255, 125, 125, 0.75) !important;
+}
+
+tr.cell_field_daibunrui td {
+    background-color: #ffc8c8 !important;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
@@ -89,22 +98,6 @@
 
 #detailTable_loadMeisai tbody tr td.kubun {
     width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
 }
 
 /*endregion*/
