@@ -3459,6 +3459,11 @@ if (typeof (window.Aspit) === "undefined") {
         }
         _CurrentDateObj = vDateObj;
         aspit.setCalendarData(_DefaultYear, _DefaultMonth);
+        //Androidの場合、処理待ち画像を200ミリ秒表示
+        if (aspit.eqDeviceType(DEVICE_ANDROID)) {
+            aspit.openLoadingWait();
+            window.setTimeout(aspit.closeLoadingWait, 200);
+        }
         //カレンダーレイヤ表示
         aspit.openLayerById("layerCalenderContainer", vDateObj.layerLevel, vDateObj.layerTop, vDateObj.layerLeft);
     };
