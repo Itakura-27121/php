@@ -54,7 +54,7 @@ class Tmf420Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.01.29';
+    const REVISION = '24.7.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
