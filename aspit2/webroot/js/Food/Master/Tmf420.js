@@ -1999,25 +1999,13 @@ function scroll_buttonArea_footer_show() {
     if ($Obj.length === 0) {
         return;
     }
-    var hidScrollVal = document.getElementById("hidScrollVal");
-    var scrollHeight = $Obj.get(0).scrollHeight;
-    var scrollPosition = $Obj.height() + jQuery(document).scrollTop();
     var $buttonArea_footer = $("#buttonArea_footer");
-    if ((scrollPosition - scrollHeight) / scrollHeight >= 0.15) {
-        if (hidScrollVal.value === "") {
-            hidScrollVal.value = scrollPosition - scrollHeight;
-        }
+    var scroll = $(window).scrollTop();
+    var buttonTop = $("#actionShonin").offset().top;
+    if (scroll > buttonTop) {
         $buttonArea_footer.removeClass("display-none");
     } else {
         $buttonArea_footer.addClass("display-none");
-    }
-    //2回目以降の表示処理
-    if (hidScrollVal.value !== "") {
-        if (window.scrollY > hidScrollVal.value) {
-            $buttonArea_footer.removeClass("display-none");
-        } else {
-            $buttonArea_footer.addClass("display-none");
-        }
     }
 }
 
