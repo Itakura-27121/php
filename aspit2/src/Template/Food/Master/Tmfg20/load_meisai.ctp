@@ -28,7 +28,7 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td rowspan="2" class="settingTani">設定単位</td>
+                <td rowspan="2" class="settingTani">設定<br>単位</td>
                 <td rowspan="2" class="code">コード</td>
                 <td rowspan="2" class="name">名称【規格】</td>
                 <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
