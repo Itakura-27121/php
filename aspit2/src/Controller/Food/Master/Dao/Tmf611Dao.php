@@ -1489,7 +1489,7 @@ WHERE
   AND B_勤怠実績F.社員CD         = :shainCode
   AND B_勤怠実績F.年月日   BETWEEN :nengappiFrom AND :nengappiTo
 SQL;
-        if (!$data['再計算対象区分_人件費']) {
+        if (!$data['再計算対象区分_人件費'] || !$data['再計算対象区分_所属']) {
             $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6, 9)) '; //5,6:有休、9:欠勤
         } else {
             $sql .= ' AND B_勤怠実績F.実労働時間 > 0 ';
