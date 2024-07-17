@@ -97,7 +97,7 @@ class Tmfg20Controller extends BaseAspitMasterController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'fcOwner' => '1', 'tankaKubunFilter' => '1'];
             //-->店舗リストの存在チェック
             if (!$dao->selectExistTenpoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
@@ -105,7 +105,8 @@ class Tmfg20Controller extends BaseAspitMasterController
                 return;
             }
             //-->FCｵｰﾅｰリストの存在チェック
-            if (!$dao->selectExistFcOwnerList($criteria)) {
+            // 企業セレクトの'fcOwner'=>'1','tankaKubunFilter'=>'1'で判定する
+            if (!$dao->selectExistKigyoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCｵｰﾅｰ'));
                 return;
@@ -187,6 +188,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
+
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
@@ -392,17 +394,27 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                //・ワークデータを登録
+                $this->logger->debug('Spl020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimitCopy'];
                 $pagingData->page = 1;
             } else {
+                //・ワークデータ更新
+                $this->logger->debug('Spl020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
+
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
+
+            //・ワークデータのレコードを取得
             $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
             //複写先の情報取得
-            $pagingData = $dao->selectSearchMeisaiCopy($pagingData, $requestData);
+            $pagingData = $dao->selectSearchMeisaiCopy($createDateTime, $pagingData);
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;

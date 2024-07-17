@@ -64,5 +64,6 @@
  *              : Rev 24.3.5   V2A9-98 食の安心情報サービス　リニューアル（s-1162） 「aspit_Food.js」のIE対応（Aspit.prototype.resizeLayerBackground）を除去 by 中間
  *              : Rev 24.3.29  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）「closeLayer(vLayerLevel)」での非表示実施を１ミリ秒後に変更 by 吉村
  *              : Rev 24.5.8   V2A9-1059 aspit2/webroot/js/Food/aspit_Food.js の警告対応 by 吉村
+ *              : Rev 24.7.16  V2A9-856 iOS17・Android13対応（s-1248） aspit_Food.jsのtouchendイベントがaspit.closeLayer()を呼ぶケースについて、「return false」追加 by 吉村
  *              :
  ************************************************************************/
