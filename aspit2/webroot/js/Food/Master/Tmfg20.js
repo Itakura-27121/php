@@ -1519,34 +1519,10 @@ function asOnClick_insertRecordCopy(obj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //複写対象を取得
     const $obj = $(obj);
-    const copyTargetData = $obj.data("copyTarget");
-    let copyTargetList = [];
 
-    if (copyTargetData !== "") {
-        copyTargetList = copyTargetData.split(",");
-    }
-    $(".chkCopyTarget").each(function () {
-        const xValue = "" + $(this).val();
-        const xIdx = jQuery.inArray(xValue, copyTargetList);
-        if ($(this).prop("checked")) {
-            if (xIdx === -1) {
-                copyTargetList.push(xValue);
-            }
-        } else {
-            if (xIdx > -1) {
-                copyTargetList.splice(xIdx, 1);
-            }
-        }
-    });
-    copyTargetList.sort(function (a, b) {
-        return (a - b);
-    });
-
-    //入力内容を検証する
-    if (!afValidate_insertRecordCopy(copyTargetList)) {
+    // 入力内容を検証する
+    if (!afValidate_insertRecordCopy()) {
         return;
     }
 
@@ -1555,11 +1531,6 @@ function asOnClick_insertRecordCopy(obj) {
     }
 
     const xMergeData = [
-        // copyTargetListの各要素を展開
-        ...copyTargetList.map((value, index) => ({
-            name: `copyTarget[${index}]`,
-            value: value
-        })),
         {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
         {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")},
         {"name": "handingEnd", "value": $obj.data("handingEnd")},
@@ -1567,18 +1538,30 @@ function asOnClick_insertRecordCopy(obj) {
     ];
 
     //登録実行
-    as_insertRecordCopy(aspit.getFormData(null, xMergeData, null));
+    as_insertRecordCopy(aspit.getFormData(loadInsertCopyMeisaiForm, xMergeData, null));
 }
 
 /**
  * 登録対象データを検証する。
  *
- * @param vCopyTargetList 複写先の配列
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecordCopy(vCopyTargetList) {
+function afValidate_insertRecordCopy() {
     //複写先の選択必須チェック
-    if (vCopyTargetList.length < 1) {
+
+    //チェック済み確認
+    //ページ遷移前の状態と表示中チェックボックスの状態を確認
+    let hasCheckedItem;
+    hasCheckedItem = $("#existsSelected_loadInsertCopyMeisai").val() === "1";
+    if (!hasCheckedItem) {
+        $(".chkCopyTarget").each(function () {
+            if ($(this).prop("checked")) {
+                hasCheckedItem = true;
+                return false;
+            }
+        });
+    }
+    if (!(hasCheckedItem)) {
         alert("チェックボックスに１つ以上チェックしてください。");
         return false;
     }

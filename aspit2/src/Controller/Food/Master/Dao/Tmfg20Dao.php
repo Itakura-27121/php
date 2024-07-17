@@ -2552,10 +2552,10 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_店舗価格複写登録先選択] SET
-[選択フラグ] = 1
+[選択フラグ] = :copyFlag
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
---  AND [複写先CD] = :code
+ AND [複写先CD] = :code
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
@@ -2563,16 +2563,16 @@ SQL;
                 //行番号の情報があるレコードを１行ずつ更新する
                 //デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'copyFlag_' . $key       => '0',
+                    'copyFlag_' . $key => '0',
                 ];
 
                 if ($this->notEmpty($requestData['code_' . $key])) {
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-//                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] === '1'));
+                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-//                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
+                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -2646,6 +2646,38 @@ SQL;
 
         return $pagingData;
     }
+
+    /**
+     * 複写先選択有無を取得
+     *
+     * @param string     $createDateTime [作成日時]
+     * @param PagingItem $pagingData     ページネーション用
+     * @return bool 複写先選択有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistCopyFlag(string $createDateTime, PagingItem $pagingData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ *
+ FROM [WM_店舗価格複写登録先選択] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID = :aspitId
+   AND 選択フラグ = 1
+   AND NOT [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
 
     /**
      * 複写先件数データ取得用SQL作成(fc用)
@@ -2959,10 +2991,41 @@ SQL;
      */
     public function insertRecordCopy(array $requestData, string $updateDateTime): int
     {
+
+        //ワークテーブルから複写対象を取得
+        $requestData['copyTarget'] = $this->selectCopyTarget($requestData);
+
         //事前削除
         $this->deleteMasterTableCopy($requestData);
         //INSERT実行
         return $this->insertMasterTableCopy($requestData, $updateDateTime);
+    }
+
+    /**
+     * 複写対象を取得
+     *
+     * @param array $requestData
+     * @return array 複写先CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCopyTarget(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [複写先CD]
+ FROM [WM_店舗価格複写登録先選択] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID = :aspitId
+   AND 選択フラグ = 1
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
 
     /**

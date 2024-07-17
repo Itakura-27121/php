@@ -54,7 +54,9 @@ use App\View\AspitFoodView;
                     <td><?= h($row['現行大分類登録件数']) ?></td>
                     <td><?= h($row['現行食材登録件数']) ?></td>
                     <td>
-                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'value' => $row['複写先CD'], 'checked' => $row['選択フラグ']]); ?>
+                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'chkCopyTarget', 'checked' => $row['選択フラグ']]); ?>
+                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['複写先CD']]); ?>
+                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -62,7 +64,6 @@ use App\View\AspitFoodView;
         </table>
         <div class="flexbox-flex-end">
             <div class="text-button command-important command-button" id="actionInsert_loadLayerInsertCopy"
-                 data-copy-target=""
                  data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                  data-copy-moto-code="<?= h($requestData['copyMotoCode']) ?>"
                  data-handing-end="<?= h($requestData['handingEnd']) ?>"
@@ -72,6 +73,7 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
+    <input type="hidden" id="existsSelected_loadInsertCopyMeisai" value="<?= $requestData['existsSelected'] ? 1 : 0 ?>">
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
