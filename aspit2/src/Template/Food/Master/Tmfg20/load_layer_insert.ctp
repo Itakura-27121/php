@@ -37,7 +37,7 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <table class="criteria-table width-auto" style="margin-bottom: 20px">
+        <table class="criteria-table width-auto updateModeTable">
             <tr>
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
@@ -55,7 +55,6 @@ use App\View\AspitFoodView;
             </tr>
         </table>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
-        <?php /* TODO スタイル指定をCSSに移動 */ ?>
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody class="header">
@@ -86,7 +85,7 @@ use App\View\AspitFoodView;
 
                 <tr>
                     <td class="criteria-cell-label"></td>
-                    <td colspan="2" class="criteria-cell-label">現設定</td>
+                    <td colspan="2" class="criteria-cell-label data-header">現設定</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
@@ -106,11 +105,11 @@ use App\View\AspitFoodView;
                 <tbody class="tableItem2 <?= $settingList['hasOldSetting'] ? '' : 'display-none' ?>">
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
-                    <td colspan="2" class="criteria-cell-label">現設定</td>
+                    <td colspan="2" class="criteria-cell-label data-header">現設定</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">旧</td>
-                    <td class="criteria-cell-label">新</td>
+                    <td class="criteria-cell-label data-header-meisai">旧</td>
+                    <td class="criteria-cell-label data-header-meisai">新</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">予約日</td>
@@ -158,11 +157,11 @@ use App\View\AspitFoodView;
                 <tbody class="tableItem3 <?= $settingList['hasOldSetting'] ? '' : 'display-none' ?>">
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
-                    <td colspan="2" class="criteria-cell-label">新設定</td>
+                    <td colspan="2" class="criteria-cell-label data-header">新設定</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">旧</td>
-                    <td class="criteria-cell-label">新</td>
+                    <td class="criteria-cell-label data-header-meisai">旧</td>
+                    <td class="criteria-cell-label data-header-meisai">新</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">予約日</td>

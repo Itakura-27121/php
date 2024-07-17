@@ -37,8 +37,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsertCopy', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsertCopy">
             <?php /*複写元 ▼▼▼*/ ?>
-            <?php /*TODO styleはCSSファイル製造時に移動 ▼▼▼*/ ?>
-            <table id="criteriaTable_loadLayerInsertCopy_from" class="criteria-table" style="margin-bottom: 20px">
+            <table id="criteriaTable_loadLayerInsertCopy_from" class="criteria-table">
                 <tbody>
                 <tr>
                     <td colspan="3" class="criteria-cell-label">■複写元</td>
@@ -131,9 +130,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-
-            <!--            TODO 個別CSSでpaddingを設定する-->
-            <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between" style="padding-top: 20px;">
+            <div id="requestAdditionFlexContainerCopy" class="flexbox-space-between">
                 <div id="requestAdditionFlexLeft"></div>
                 <div id="actionSearchCopy" class="request-action-button text-button"
                      data-handing-end="<?= h($requestData['handingEnd']) ?>"
