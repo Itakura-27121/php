@@ -1521,10 +1521,10 @@ function asOnClick_insertRecordCopy(obj) {
     aspit.scrollTop();
     const $obj = $(obj);
 
-    //TODO 入力内容を検証する
-    // if (!afValidate_insertRecordCopy(copyTargetList)) {
-    //     return;
-    // }
+    // 入力内容を検証する
+    if (!afValidate_insertRecordCopy()) {
+        return;
+    }
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
@@ -1544,12 +1544,24 @@ function asOnClick_insertRecordCopy(obj) {
 /**
  * 登録対象データを検証する。
  *
- * @param vCopyTargetList 複写先の配列
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecordCopy(vCopyTargetList) {
+function afValidate_insertRecordCopy() {
     //複写先の選択必須チェック
-    if (vCopyTargetList.length < 1) {
+
+    //チェック済み確認
+    //ページ遷移前の状態と表示中チェックボックスの状態を確認
+    let hasCheckedItem;
+    hasCheckedItem = $("#existsSelected_loadInsertCopyMeisai").val() === "1";
+    if (!hasCheckedItem) {
+        $(".chkCopyTarget").each(function () {
+            if ($(this).prop("checked")) {
+                hasCheckedItem = true;
+                return false;
+            }
+        });
+    }
+    if (!(hasCheckedItem)) {
         alert("チェックボックスに１つ以上チェックしてください。");
         return false;
     }

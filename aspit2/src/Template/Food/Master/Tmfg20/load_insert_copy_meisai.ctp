@@ -64,7 +64,6 @@ use App\View\AspitFoodView;
         </table>
         <div class="flexbox-flex-end">
             <div class="text-button command-important command-button" id="actionInsert_loadLayerInsertCopy"
-                 data-copy-target=""
                  data-price-setting-tani="<?= h($requestData['priceSettingTani']) ?>"
                  data-copy-moto-code="<?= h($requestData['copyMotoCode']) ?>"
                  data-handing-end="<?= h($requestData['handingEnd']) ?>"
@@ -74,6 +73,7 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
+    <input type="hidden" id="existsSelected_loadInsertCopyMeisai" value="<?= $requestData['existsSelected'] ? 1 : 0 ?>">
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php

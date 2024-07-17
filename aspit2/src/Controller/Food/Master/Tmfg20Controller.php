@@ -415,6 +415,8 @@ class Tmfg20Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：店舗価格設定件数を取得');
             //複写先の情報取得
             $pagingData = $dao->selectSearchMeisaiCopy($createDateTime, $pagingData);
+            //複写先選択の有無を取得
+            $requestData['existsSelected'] = $dao->selectExistCopyFlag($createDateTime, $pagingData);
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
