@@ -74,6 +74,14 @@ class Tmf611Controller extends BaseAspitMasterController
     /** @var string [B_勤怠実績再計算対象].[入力元区分]：従業員マスタ画面 */
     const INPUT_MOTO_KUBUN = '10';
 
+    //[B_勤怠実績再計算対象].[再計算対象区分]
+    /** @var string [B_勤怠実績再計算対象].[再計算対象区分]：人件費 */
+    const RECALCULATION_KUBUN_PERSONAL_COST = '1';
+    /** @var string [B_勤怠実績再計算対象].[再計算対象区分]：交通費 */
+    const RECALCULATION_KUBUN_TRAFFIC_COST = '10';
+    /** @var string [B_勤怠実績再計算対象].[再計算対象区分]：所属 */
+    const RECALCULATION_KUBUN_BELONGING = '100';
+
     //[M_従業員別応援先店舗].[単価UP設定区分]
     /** @var string [M_従業員別応援先店舗].[単価UP設定区分]：円UP */
     const TANKA_UP_KUBUN_YEN = '0';
@@ -1686,23 +1694,21 @@ class Tmf611Controller extends BaseAspitMasterController
                     if ($checkRecalculation['再計算対象フラグ']) {
                         //月度ごと
                         foreach ($checkRecalculation['再計算対象月度'] as $data) {
-                            //勤怠データの存在チェック(該当データありの場合のみ、再計算対象テーブルへの登録処理を行う)
-                            if ($dao->selectExistKintaiData($criteria['kigyoCode'], $criteria['shainCode'], $data)) {
-                                //再計算対象区分(人件費)
-                                if (!$data['再計算対象区分_人件費']) {
-                                    $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, '1');
-                                    $result['再計算変更フラグ'] = true;
-                                }
-                                //再計算対象区分(交通費)
-                                if (!$data['再計算対象区分_交通費']) {
-                                    $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, '10');
-                                    $result['再計算変更フラグ'] = true;
-                                }
-                                //再計算対象区分(所属)
-                                if (!$data['再計算対象区分_所属']) {
-                                    $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, '100');
-                                    $result['再計算変更フラグ'] = true;
-                                }
+                            //再計算対象かつ勤怠データありの場合のみ、再計算対象テーブルへの登録処理を行う
+                            //再計算対象区分(人件費)
+                            if (!$data['再計算対象区分_人件費'] && $dao->selectExistKintaiData($criteria['kigyoCode'], $criteria['shainCode'], $data, self::RECALCULATION_KUBUN_PERSONAL_COST)) {
+                                $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, self::RECALCULATION_KUBUN_PERSONAL_COST);
+                                $result['再計算変更フラグ'] = true;
+                            }
+                            //再計算対象区分(交通費)
+                            if (!$data['再計算対象区分_交通費'] && $dao->selectExistKintaiData($criteria['kigyoCode'], $criteria['shainCode'], $data, self::RECALCULATION_KUBUN_TRAFFIC_COST)) {
+                                $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, self::RECALCULATION_KUBUN_TRAFFIC_COST);
+                                $result['再計算変更フラグ'] = true;
+                            }
+                            //再計算対象区分(所属)
+                            if (!$data['再計算対象区分_所属'] && $dao->selectExistKintaiData($criteria['kigyoCode'], $criteria['shainCode'], $data, self::RECALCULATION_KUBUN_BELONGING)) {
+                                $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, self::RECALCULATION_KUBUN_BELONGING);
+                                $result['再計算変更フラグ'] = true;
                             }
                         }
                     }

@@ -1468,13 +1468,14 @@ SQL;
     /**
      * [B_勤怠実績F]の存在チェックを行う
      *
-     * @param string $kigyoCode 企業CD
-     * @param string $shainCode 社員CD
-     * @param array  $data      月度データ
+     * @param string $kigyoCode          企業CD
+     * @param string $shainCode          社員CD
+     * @param array  $data               月度データ
+     * @param string $recalculationKubun 再計算対象区分(1:人件費、10:交通費、100:所属)
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistKintaiData(string $kigyoCode, string $shainCode, array $data): bool
+    public function selectExistKintaiData(string $kigyoCode, string $shainCode, array $data, string $recalculationKubun): bool
     {
         $sql = <<<SQL
 SELECT TOP 1
@@ -1489,10 +1490,18 @@ WHERE
   AND B_勤怠実績F.社員CD         = :shainCode
   AND B_勤怠実績F.年月日   BETWEEN :nengappiFrom AND :nengappiTo
 SQL;
-        if (!$data['再計算対象区分_人件費'] || !$data['再計算対象区分_所属']) {
-            $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6, 9)) '; //5,6:有休、9:欠勤
-        } else {
-            $sql .= ' AND B_勤怠実績F.実労働時間 > 0 ';
+        switch ($recalculationKubun) {
+            case Tmf611Controller::RECALCULATION_KUBUN_PERSONAL_COST:
+            case Tmf611Controller::RECALCULATION_KUBUN_BELONGING:
+                //再計算対象：人件費、所属の場合
+                $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 ';
+                $sql .= '      OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6, 9) '; //5,6:有休、9:欠勤
+                $sql .= ' 　　 ) ';
+                break;
+            default:
+                //再計算対象：交通費の場合
+                $sql .= ' AND B_勤怠実績F.実労働時間 > 0 ';
+                break;
         }
 
         //プリペアドステートメント
