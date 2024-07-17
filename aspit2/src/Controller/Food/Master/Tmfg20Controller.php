@@ -395,7 +395,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Spl020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WM_店舗価格複写登録先選択]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -403,7 +403,7 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Spl020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WM_店舗価格複写登録先選択]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -450,8 +450,14 @@ class Tmfg20Controller extends BaseAspitMasterController
             'baseDate'       => $this->getBaseDate(),
         ];
 
+
         //・登録処理
         try {
+
+            //・ワークデータ更新
+            $this->logger->debug('Tmfg20Controller->insertRecordCopy：[WM_店舗価格複写登録先選択]ワークデータ更新');
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
+
             //・トランザクションテーブルへの登録
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);

@@ -2563,7 +2563,7 @@ SQL;
                 //行番号の情報があるレコードを１行ずつ更新する
                 //デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'copyFlag_' . $key       => '0',
+                    'copyFlag_' . $key => '0',
                 ];
 
                 if ($this->notEmpty($requestData['code_' . $key])) {
@@ -2959,11 +2959,41 @@ SQL;
      */
     public function insertRecordCopy(array $requestData, string $updateDateTime): int
     {
-        //ワークテーブルから複写対象を取得し配列で　$requestData['copyTarget']　に入れる
+
+        //ワークテーブルから複写対象を取得
+        $requestData['copyTarget'] = $this->selectCopyTarget($requestData);
+
         //事前削除
         $this->deleteMasterTableCopy($requestData);
         //INSERT実行
         return $this->insertMasterTableCopy($requestData, $updateDateTime);
+    }
+
+    /**
+     * 複写対象を取得
+     *
+     * @param array $requestData
+     * @return array 複写先CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCopyTarget(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [複写先CD]
+ FROM [WM_店舗価格複写登録先選択] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID = :aspitId
+   AND 選択フラグ = 1
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
 
     /**

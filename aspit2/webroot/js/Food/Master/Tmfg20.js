@@ -1519,47 +1519,18 @@ function asOnClick_insertRecordCopy(obj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //複写対象を取得
     const $obj = $(obj);
-    const copyTargetData = $obj.data("copyTarget");
-    let copyTargetList = [];
 
-    if (copyTargetData !== "") {
-        copyTargetList = copyTargetData.split(",");
-    }
-    $(".chkCopyTarget").each(function () {
-        const xValue = "" + $(this).val();
-        const xIdx = jQuery.inArray(xValue, copyTargetList);
-        if ($(this).prop("checked")) {
-            if (xIdx === -1) {
-                copyTargetList.push(xValue);
-            }
-        } else {
-            if (xIdx > -1) {
-                copyTargetList.splice(xIdx, 1);
-            }
-        }
-    });
-    copyTargetList.sort(function (a, b) {
-        return (a - b);
-    });
-
-    //入力内容を検証する
-    if (!afValidate_insertRecordCopy(copyTargetList)) {
-        return;
-    }
+    //TODO 入力内容を検証する
+    // if (!afValidate_insertRecordCopy(copyTargetList)) {
+    //     return;
+    // }
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
 
     const xMergeData = [
-        // copyTargetListの各要素を展開
-        ...copyTargetList.map((value, index) => ({
-            name: `copyTarget[${index}]`,
-            value: value
-        })),
         {"name": "priceSettingTani", "value": $obj.data("priceSettingTani")},
         {"name": "copyMotoCode", "value": $obj.data("copyMotoCode")},
         {"name": "handingEnd", "value": $obj.data("handingEnd")},
@@ -1567,7 +1538,7 @@ function asOnClick_insertRecordCopy(obj) {
     ];
 
     //登録実行
-    as_insertRecordCopy(aspit.getFormData(null, xMergeData, null));
+    as_insertRecordCopy(aspit.getFormData(loadInsertCopyMeisaiForm, xMergeData, null));
 }
 
 /**
