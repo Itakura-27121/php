@@ -24,6 +24,11 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
+    <div class="criteria-none-tab-area">
+        <div id="actionResetCriteria_loadLayerInsert" class="reset-criteria-button text-button">
+            <?= $this->AspitFood->resetIcon(); ?>入力リセット
+        </div>
+    </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
     <div id="messageContainer_loadLayerInsert" class="display-none">
         <div class="flexbox-center">

@@ -102,6 +102,14 @@ function afOnloadOnce() { // jshint ignore:line
                 const fcOwnerCodeForDelete = $(this).data("fcOwnerCode");
                 asOnClick_deleteRecord(fcOwnerCodeForDelete);
                 break;
+            case "actionResetCriteria_loadLayerInsert":
+                //入力リセット（登録レイヤ画面）
+                if (isModified_layer) {
+                    if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                        layerForm_loadLayerInsert.reset();
+                    }
+                }
+                break;
 
         }
         window.setTimeout(() => {
