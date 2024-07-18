@@ -173,7 +173,11 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
                     <td>
-                        <?= $settingList['新_設定区分'] ?>
+                        <?php if ($settingList['hasNewSetting']): ?>
+                            <?= $settingList['新_設定区分'] ?>
+                        <?php else: ?>
+                            <?= $settingList['旧_設定区分'] ?>
+                        <?php endif; ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('settingKubun_new_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => 0]); ?>
@@ -182,7 +186,11 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
                     <td>
-                        <?= number_format_trim_zero($settingList['新_価格設定'], 3) ?>
+                        <?php if ($settingList['hasNewSetting']): ?>
+                            <?= number_format_trim_zero($settingList['新_価格設定'], 3) ?>
+                        <?php else: ?>
+                            <?= number_format_trim_zero($settingList['旧_価格設定'], 3) ?>
+                        <?php endif; ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('priceSetting_new_new', 10, ['id' => 'priceSetting_new_new', 'class' => 'numeric-10', 'val' => '']); ?>

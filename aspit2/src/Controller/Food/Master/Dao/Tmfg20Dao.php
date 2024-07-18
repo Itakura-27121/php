@@ -1995,12 +1995,12 @@ SQL;
             case 1;
                 //UP額
                 $stmt->bindIntValue('upRate', 1);
-                $stmt->bindIntValue('upPrice', $priceSetting);
+                $stmt->bindDecValue('upPrice', $priceSetting);
                 break;
             case 2;
                 //金額
                 $stmt->bindIntValue('upRate', 0);
-                $stmt->bindIntValue('upPrice', $priceSetting);
+                $stmt->bindDecValue('upPrice', $priceSetting);
                 break;
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
@@ -2097,12 +2097,12 @@ SQL;
             case 1;
                 //UP額
                 $stmt->bindIntValue('upRate', 1);
-                $stmt->bindIntValue('upPrice', $priceSetting);
+                $stmt->bindDecValue('upPrice', $priceSetting);
                 break;
             case 2;
                 //金額
                 $stmt->bindIntValue('upRate', 0);
-                $stmt->bindIntValue('upPrice', $priceSetting);
+                $stmt->bindDecValue('upPrice', $priceSetting);
                 break;
         }
 
