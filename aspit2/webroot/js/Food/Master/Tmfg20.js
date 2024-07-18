@@ -260,7 +260,7 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
-        return {"tankaKubunFilter": 1};
+        return {"tenpoKubun": 1, "tankaKubunFilter": 1};
     };
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
