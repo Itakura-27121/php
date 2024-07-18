@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
         <tr id="fcOwnerSelectArea">
             <td class="criteria-cell-label-search" id="idFcOwnerSearch">
                 <label for="fcOwner">FCｵｰﾅｰ名<?= $this->AspitFood->loupeIcon(); ?></label>
-                <?php $this->addSearchLayerList('fcOwner'); ?>
+                <?php $this->addSearchLayerList('kigyo'); ?>
             </td>
             <td>
                 <?= $this->AspitFood->select('fcOwner', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>

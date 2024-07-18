@@ -260,7 +260,7 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //店舗セレクト用
     const tenpoCriteriaFactory = function () {
-        return {"tankaKubunFilter": 1};
+        return {"tenpoKubun": 1, "tankaKubunFilter": 1};
     };
     dfd_tenpo = aspit.createSelectboxDeferred(
         "tenpo",
@@ -1417,7 +1417,6 @@ function as_insertRecord(vData) {
              */
             //明細リロード
             asStartPagination_loadMeisai();
-            asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
         , error: () => { // Ajaxエラー時処理
@@ -1489,7 +1488,6 @@ function as_deleteRecord(vData) {
              */
             //明細リロード
             asStartPagination_loadMeisai();
-            asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
         }
         , error: function () { // Ajaxエラー時処理
