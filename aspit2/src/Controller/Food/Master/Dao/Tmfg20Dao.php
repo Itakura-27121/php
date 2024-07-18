@@ -60,45 +60,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
         return $dao->selectExistList($criteria);
     }
 
-    /**
-     * FCｵｰﾅｰリストの存在チェック処理。
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistKigyoList(array $criteria): bool
-    {
-        $dao = new SelectboxKigyoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
-     * 仕入先リストの存在チェック処理。
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistShiiresakiList(array $criteria): bool
-    {
-        $dao = new SelectboxShiiresakiDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
-     * 大分類リストの存在チェック処理。
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistDaibunruiList(array $criteria): bool
-    {
-        $dao = new SelectboxDaibunruiDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
     //endregion
 
     //region 明細表示（ワークテーブルの操作関連のサンプルメソッド群）
