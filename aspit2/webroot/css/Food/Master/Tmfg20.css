@@ -156,10 +156,6 @@ tr.cell_field_daibunrui td {
     width: 840px;
 }
 
-#loadInsertCopyMeisai_preview {
-    width: 70px;
-}
-
 #detailTable_loadInsertCopyMeisai {
     width: 840px;
     /*table.detail-table 指定*/
@@ -167,34 +163,6 @@ tr.cell_field_daibunrui td {
 
 #detailTable_loadInsertCopyMeisai tbody td {
     text-align: center;
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.name {
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadInsertCopyMeisai tbody tr td.delete {
-    width: 40px;
 }
 
 #actionInsert_loadLayerInsertCopy {
@@ -304,42 +272,6 @@ tr.cell_field_daibunrui td {
 }
 
 #downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
-    width: 100px;
-}
-
-/* 帳票テーブル */
-#previewTable_loadHistoryLayer > tbody > tr > td {
-    text-align: center;
-}
-
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-detail-information {
     width: 100px;
 }
 

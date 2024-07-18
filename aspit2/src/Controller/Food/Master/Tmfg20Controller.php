@@ -104,25 +104,6 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
-            //-->FCｵｰﾅｰリストの存在チェック
-            // 企業セレクトの'fcOwner'=>'1','tankaKubunFilter'=>'1'で判定する
-            if (!$dao->selectExistKigyoList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCｵｰﾅｰ'));
-                return;
-            }
-            //-->仕入先リストの存在チェック
-            if (!$dao->selectExistShiiresakiList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
-                return;
-            }
-            //-->大分類リストの存在チェック
-            if (!$dao->selectExistDaibunruiList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '大分類'));
-                return;
-            }
 
             $minYear = date_create()->modify('-1 year')->format('Y');
             $maxYear = date_create()->modify('+2 year')->format('Y');
