@@ -150,7 +150,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //登録レイヤ：入力リセット
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                     layerForm_loadLayerInsert.reset();
-
                 }
                 break;
             case "actionInsert_loadLayerInsert":
@@ -1264,7 +1263,7 @@ function asOnClick_insertRecord(obj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const updateMode = $obj.data("updateMode");
+    const updateMode = $(".update-mode-radio:checked").val();
     const hasOldSetting = $obj.data("hasOldSetting");
     const hasNewSetting = $obj.data("hasNewSetting");
 
@@ -1324,7 +1323,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         }
     } else if (!vHasNewSetting) {
         //現情報があり、新情報がない場合
-        if (vUpdateMode === 0) {
+        if (vUpdateMode === "0") {
             //更新モード：新価格登録
             //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
             $obj = $("#priceSetting_new_new");
@@ -1365,7 +1364,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         }
     } else {
         //現情報があり、新情報もある場合
-        if (vUpdateMode === 0) {
+        if (vUpdateMode === "0") {
             //更新モード：新価格登録
             //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
             $obj = $("#priceSetting_new_new");
