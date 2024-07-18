@@ -82,29 +82,17 @@ class Tmfg21Controller extends BaseAspitMasterController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'tankaKubunFilter' => '1'];
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
             //-->店舗リストの存在チェック
             if (!$dao->selectExistTenpoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                return;
-            }
-            //-->FCｵｰﾅｰリストの存在チェック
-            if (!$dao->selectExistFcOwnerList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCｵｰﾅｰ'));
-                return;
-            }
-            //-->仕入先リストの存在チェック
-            if (!$dao->selectExistShiiresakiList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
-                return;
-            }
-            //-->大分類リストの存在チェック
-            if (!$dao->selectExistDaibunruiList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '大分類'));
                 return;
             }
 
