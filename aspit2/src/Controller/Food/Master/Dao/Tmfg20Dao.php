@@ -47,6 +47,19 @@ class Tmfg20Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
+     * 企業リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria): bool
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
      * 店舗リストの存在チェック処理。
      *
      *

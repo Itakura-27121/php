@@ -102,6 +102,14 @@ function afOnloadOnce() { // jshint ignore:line
                 const fcOwnerCodeForDelete = $(this).data("fcOwnerCode");
                 asOnClick_deleteRecord(fcOwnerCodeForDelete);
                 break;
+            case "actionResetCriteria_loadLayerInsert":
+                //入力リセット（登録レイヤ画面）
+                if (isModified_layer) {
+                    if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                        layerForm_loadLayerInsert.reset();
+                    }
+                }
+                break;
 
         }
         window.setTimeout(() => {
@@ -115,24 +123,23 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //FCｵｰﾅｰ名セレクト用
     const fcOwnerCriteriaFactory = function () {
-        return {};
+        return {"fcOwner": 1, "tankaKubunFilter": 1};
     };
-    // TODO：fcOwnerKigyoは使用禁止になる予定。kigyoセレクトを改修後に置き換える
     dfd_fcOwner = aspit.createSelectboxDeferred(
-        "fcOwnerKigyo",
+        "kigyo",
         "#fcOwner",
         "code",
         "name",
         fcOwnerCriteriaFactory,
         "0",
         false,
-        [{value: "0", text: "選択無し"}]
+        [{value: "0", text: "全てのFCｵｰﾅｰ名"}]
     );
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("fcOwnerKigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
+    aspit.addSearchLayer("kigyo", "#idFcOwnerSearch", 1, "#fcOwner", "code", "name", fcOwnerCriteriaFactory);
 
     //この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -319,15 +326,7 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
@@ -525,7 +524,7 @@ function as_insertRecord(vData) {
              * @property {string} resultMessage
              */
             //明細リロード
-            asOnClick_loadMeisai();
+            asStartPagination_loadMeisai();
 
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);
@@ -592,7 +591,7 @@ function as_deleteRecord(vData) {
              * @property {string} resultMessage
              */
             //明細リロード
-            asOnClick_loadMeisai();
+            asStartPagination_loadMeisai();
 
             asShowMainMessage(json.resultMessage);
             aspit.closeLayer(xLayerLevel);

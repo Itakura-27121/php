@@ -119,7 +119,13 @@ use App\View\AspitFoodView;
     ?>
     <?php foreach ($requestData as $name => $value): ?>
         <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php if (($name === 'fcOwner')): ?>
+                <?php foreach ($value as $selectValue): ?>
+                    <input type="hidden" name="<?= h($name) ?>[]" value="<?= h($selectValue) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
