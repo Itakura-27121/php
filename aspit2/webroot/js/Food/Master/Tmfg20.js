@@ -1312,8 +1312,15 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         if (!aspit.validateNotEmpty($obj, "価格設定")) {
             return false;
         }
-        if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-            return false;
+        //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+        if ($("#settingKubun_now").val() === "0") {
+            if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                return false;
+            }
+        } else {
+            if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                return false;
+            }
         }
     } else if (!vHasNewSetting) {
         //現情報があり、新情報がない場合
@@ -1324,8 +1331,15 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-                return false;
+            //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+            if ($("#settingKubun_new_new").val() === "0") {
+                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                    return false;
+                }
+            } else {
+                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                    return false;
+                }
             }
             //予約日：日付妥当性チェック
             if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
@@ -1338,8 +1352,15 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-                return false;
+            //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+            if ($("#settingKubun_now").val() === "0") {
+                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                    return false;
+                }
+            } else {
+                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                    return false;
+                }
             }
         }
     } else {
@@ -1351,8 +1372,15 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-                return false;
+            //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+            if ($("#settingKubun_new_new").val() === "0") {
+                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                    return false;
+                }
+            } else {
+                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                    return false;
+                }
             }
             //予約日：日付妥当性チェック・大小比較チェック
             if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
@@ -1372,15 +1400,29 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-                return false;
+            //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+            if ($("#settingKubun_now_old").val() === "0") {
+                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                    return false;
+                }
+            } else {
+                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                    return false;
+                }
             }
             $obj = $("#priceSetting_now_new");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($obj, "価格設定", 10)) {
-                return false;
+            //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+            if ($("#settingKubun_now_new").val() === "0") {
+                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                    return false;
+                }
+            } else {
+                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                    return false;
+                }
             }
             //予約日：日付妥当性チェック・大小比較チェック
             if (!aspit.validateDateByPrefix("reserveDate_now", "予約日", true)) {
