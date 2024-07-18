@@ -97,7 +97,13 @@ class Tmfg20Controller extends BaseAspitMasterController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'fcOwner' => '1', 'tankaKubunFilter' => '1'];
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'tankaKubunFilter' => '1'];
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
             //-->店舗リストの存在チェック
             if (!$dao->selectExistTenpoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
