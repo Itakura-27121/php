@@ -165,7 +165,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asToggleSearchBlockCopy();
                 break;
             case "actionResetCriteriaCopy":
-                //複写登録：入力リセット　TODO
+                //複写登録：入力リセット
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     layerForm_loadLayerInsertCopy.reset();
                     //クッキー値の適用

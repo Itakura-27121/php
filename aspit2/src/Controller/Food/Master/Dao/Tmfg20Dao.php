@@ -2268,7 +2268,7 @@ SQL;
         $sql .= '  ,MT_店舗選択表示.表示名称 AS 店舗名称';
         $sql .= '  FROM MT_店舗選択表示 WITH(NOLOCK)';
         $sql .= '  WHERE MT_店舗選択表示.表示企業CD = :kigyoCode01';
-        $sql .= '  AND 表示順 = :tenpoCode';
+        $sql .= '  AND MT_店舗選択表示.表示店舗CD = :tenpoCode';
         $sql .= ' ) AS TMP';
         $sql .= ' LEFT JOIN';
         $sql .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
@@ -2851,7 +2851,7 @@ SQL;
                 $i++;
             }
         }
-        $meisai_select .= '  AND 表示順 IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= '  AND MT_店舗選択表示.表示店舗CD IN (' . implode(',', $parameterList) . ')';
         $meisai_select .= ' ) AS TMP';
         $meisai_select .= ' LEFT JOIN';
         $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";
