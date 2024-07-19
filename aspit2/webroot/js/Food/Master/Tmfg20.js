@@ -165,9 +165,13 @@ function afOnloadOnce() { // jshint ignore:line
                 asToggleSearchBlockCopy();
                 break;
             case "actionResetCriteriaCopy":
-                //複写登録：入力リセット
+                //複写登録：入力リセット　TODO
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     layerForm_loadLayerInsertCopy.reset();
+                    //クッキー値の適用
+                    $(layerForm_loadLayerInsertCopy.pageLimitCopy).val(aspit.loadCookie("pageLimitCopy", 10));
+                    $(layerForm_loadLayerInsertCopy.copySettingTani).val([aspit.loadCookie("copySettingTani", 1)]);
+                    asChangeCopySettingTani();
                     // 選択無しオプションを選択
                     $("#fcOwnerCopy" + " option").each(function () {
                         if ($(this).val() === "0") {

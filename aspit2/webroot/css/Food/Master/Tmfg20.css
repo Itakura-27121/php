@@ -152,6 +152,10 @@ tr.cell_field_daibunrui td {
     padding-top: 20px;
 }
 
+.header-copy-search {
+    width: 30%;
+}
+
 /*endregion*/
 
 /*region loadInsertCopyMeisai用 */
@@ -173,6 +177,10 @@ tr.cell_field_daibunrui td {
     width: 80px;
     height: 25px;
     margin: 15px;
+}
+
+.header-copy-to {
+    width: 40%;
 }
 
 /*endregion*/

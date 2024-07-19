@@ -31,9 +31,9 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <?php if ($requestData['copySettingTani'] === '1'): ?>
-                    <td rowspan="2" class="criteria-cell-label">FCｵｰﾅｰ名</td>
+                    <td rowspan="2" class="criteria-cell-label header-copy-to">FCｵｰﾅｰ名</td>
                 <?php else: ?>
-                    <td rowspan="2" class="criteria-cell-label">店舗名</td>
+                    <td rowspan="2" class="criteria-cell-label header-copy-to">店舗名</td>
                 <?php endif; ?>
                 <td colspan="3" class="criteria-cell-label">現行仕入先登録件数</td>
                 <td rowspan="2" class="criteria-cell-label">現行大分類登録件数</td>
