@@ -521,13 +521,13 @@ class Tmf597Controller extends BaseAspitMasterController
             if ($changeKubun === self::RE_CALCULATE_SHAIN ||
                 $changeKubun === self::RE_CALCULATE_BOTH ||
                 ($changeKubun === self::RE_CALCULATE_FIXED_TIME && $changeFixedTimeFixedDayCount[0][$nendoGetsudo])) {
-                $dao->insertKintaiReCalculatePersonalCost_Work($dataList, $getsudo, $getsudoDate, true, $changeKubun);
+                $dao->insertKintaiReCalculatePersonalCost_Work($dataList, $getsudo, $getsudoDate, true, $changeKubun, $nendoGetsudo);
             }
 
             if ($changeKubun === self::RE_CALCULATE_PA ||
                 $changeKubun === self::RE_CALCULATE_BOTH ||
                 ($changeKubun === self::RE_CALCULATE_FIXED_TIME && $changeFixedTimeFixedDayCount[1][$nendoGetsudoPa])) {
-                $dao->insertKintaiReCalculatePersonalCost_Work($dataList, $getsudoPa, $getsudoDatePa, false, $changeKubun);
+                $dao->insertKintaiReCalculatePersonalCost_Work($dataList, $getsudoPa, $getsudoDatePa, false, $changeKubun, $nendoGetsudoPa);
             }
 
         }
