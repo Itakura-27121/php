@@ -227,6 +227,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             return false;
         }
     }
+    isModified_layer = false;
     return true;
 }
 

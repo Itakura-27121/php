@@ -44,12 +44,12 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php if ($requestData['priceSettingTani'] < '3'): ?>
                     <tr>
-                        <td colspan="2" class="criteria-cell-label">FCｵｰﾅｰ名</td>
+                        <td colspan="2" class="criteria-cell-label header-copy-from">FCｵｰﾅｰ名</td>
                         <td><?= h($settingList['FCｵｰﾅｰ企業名']) ?></td>
                     </tr>
                 <?php else: ?>
                     <tr>
-                        <td colspan="2" class="criteria-cell-label">店舗名</td>
+                        <td colspan="2" class="criteria-cell-label header-copy-from">店舗名</td>
                         <td><?= h($settingList['店舗名称']) ?></td>
                     </tr>
                 <?php endif; ?>
