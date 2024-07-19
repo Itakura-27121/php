@@ -140,6 +140,10 @@ tr.cell_field_daibunrui td {
     margin-bottom: 20px;
 }
 
+.header-copy-from {
+    width: 50%;
+}
+
 #criteriaTable_loadLayerInsertCopy_search tbody td {
     text-align: center;
 }
