@@ -234,7 +234,7 @@ use App\View\AspitFoodView;
 
 <?php /* 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfg21Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfg21', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('isPopup', ['val' => $isPopup]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
