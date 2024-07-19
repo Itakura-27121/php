@@ -20,9 +20,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
-use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 /**
@@ -4276,6 +4274,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //１次元配列取得用
         $fileInfo = $stmt->selectFirstRow();
