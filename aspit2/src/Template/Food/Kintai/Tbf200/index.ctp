@@ -10,37 +10,38 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
- * @var string  $mainTitle
- * @var string  $subTitle
- * @var string  $module
- * @var bool    $isPopup
- * @var string  $fcmode
- * @var string  $tenpoKubun
- * @var string  $baseDate
- * @var bool   $isAspit
- * @var bool   $isTenpo
+ * @var string        $mainTitle
+ * @var string        $subTitle
+ * @var string        $module
+ * @var bool          $isPopup
+ * @var string        $fcmode
+ * @var string        $tenpoKubun
+ * @var string        $baseDate
+ * @var bool          $isAspit
+ * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array  $searchFormData
- * @var string $minYear
- * @var string $maxYear
- * @var array  $dlPatternEmp
- * @var array  $dlPatternKin
- * @var array  $dlPatternPaidHolidayMng
- * @var array  $dlPatternPaidHolidayHst
- * @var array  $dlPatternEmpKv
- * @var array  $dlPatternKinKv
- * @var array  $dlPatternPaidHolidayMngKv
- * @var array  $dlPatternPaidHolidayHstKv
- * @var array  $dlPatternEmpKvHid
- * @var array  $dlPatternKinKvHid
- * @var array  $dlPatternPaidHolidayMngKvHid
- * @var array  $dlPatternPaidHolidayHstKvHid
- * @var int    $sysNendo
- * @var int    $monthCount
+ * @var array         $searchFormData
+ * @var string        $minYear
+ * @var string        $maxYear
+ * @var array         $dlPatternEmp
+ * @var array         $dlPatternKin
+ * @var array         $dlPatternPaidHolidayMng
+ * @var array         $dlPatternPaidHolidayHst
+ * @var array         $dlPatternEmpKv
+ * @var array         $dlPatternKinKv
+ * @var array         $dlPatternPaidHolidayMngKv
+ * @var array         $dlPatternPaidHolidayHstKv
+ * @var array         $dlPatternEmpKvHid
+ * @var array         $dlPatternKinKvHid
+ * @var array         $dlPatternPaidHolidayMngKvHid
+ * @var array         $dlPatternPaidHolidayHstKvHid
+ * @var int           $sysNendo
+ * @var int           $monthCount
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉村
  */
 ?>
 
@@ -206,7 +207,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
 
-            <tr id="tr_Nendo" >
+            <tr id="tr_Nendo">
                 <td class="criteria-cell-label">
                     <label>対象期間</label>
                 </td>
@@ -318,7 +319,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr class="show-for-kubun-5">
                 <td class="criteria-cell-label-search" id="employeeSearchContainer">
-                    従業員コード<?= $this->AspitFood->loupeIcon(); ?>
+                    従業員<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
                 <td colspan="3">
