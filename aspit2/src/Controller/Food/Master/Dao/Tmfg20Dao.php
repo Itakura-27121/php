@@ -913,6 +913,7 @@ PARTS;
             $sql_Tenpo .= ' AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
         }
         $sql_Tenpo .= '     AND M_店舗.FC区分 = 1';
+        $sql_Tenpo .= '     AND M_店舗.店舗区分 <> 2';
         //--- 価格設定
         switch ($criteria['priceSettingExists']) {
             case '9';  //--- 全て
@@ -1045,6 +1046,7 @@ PARTS;
         $sql_Shiiresaki .= '         M_店舗.企業CD = :kigyoCode_Shiire';
         $params['kigyoCode_Shiire'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Shiiresaki .= '     AND M_店舗.FC区分 = 1';
+        $sql_Shiiresaki .= '     AND M_店舗.店舗区分 <> 2';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
             $sql_Shiiresaki .= ' AND M_店舗.FCｵｰﾅｰ企業CD > 0';
@@ -1254,6 +1256,7 @@ PARTS;
         $sql_Daibunrui .= '        M_店舗.企業CD = :kigyoCode_Daibunrui';
         $params['kigyoCode_Daibunrui'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Daibunrui .= '    AND M_店舗.FC区分 = 1';
+        $sql_Daibunrui .= '    AND M_店舗.店舗区分 <> 2';
         if ($criteria['priceSettingTani'] < 3) {
             //--- FCｵｰﾅｰ選択
             $sql_Daibunrui .= ' AND M_店舗.FCｵｰﾅｰ企業CD > 0';
@@ -1525,6 +1528,7 @@ PARTS;
         $params['shokuzaiKigyoCode_00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $sql_Shokuzai .= '                   AND 店舗単価適用ﾌﾗｸﾞ = 1';
         $sql_Shokuzai .= '                   AND M_店舗.FC区分 = 1';
+        $sql_Shokuzai .= '                   AND M_店舗.店舗区分 <> 2';
         $sql_Shokuzai .= '                   AND 半製品区分 = 0';
         //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
         if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {

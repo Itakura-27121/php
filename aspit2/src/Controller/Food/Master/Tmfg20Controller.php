@@ -949,7 +949,7 @@ class Tmfg20Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        return TenpoKubun::ALL;
+        return TenpoKubun::TENPO;
     }
 
     /**
