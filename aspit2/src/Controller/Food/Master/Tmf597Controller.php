@@ -459,6 +459,14 @@ class Tmf597Controller extends BaseAspitMasterController
         //今月度PAの取得
         $baseGetsudoPa = $this->getGetsudo($shoriDate, $kintaiMasterDataList['締日PA'], $kintaiMasterDataList['月度ﾌﾗｸﾞPA']);
 
+        //年度設定
+        //※人件費累計開始日はFC準拠先、年度ﾌﾗｸﾞは作業ユーザ企業の設定を参照する
+        $nendoSetting = [
+            '締月_社員' => $kintaiMasterDataList['人件費累計開始日'] === '1' ? '12' : (string)($kintaiMasterDataList['人件費累計開始日'] - 1),
+            '締月_PA'   => $kintaiMasterDataList['人件費累計開始日PA'] === '1' ? '12' : (string)($kintaiMasterDataList['人件費累計開始日PA'] - 1),
+            '年度ﾌﾗｸﾞ'  => $kintaiMasterDataList['年度ﾌﾗｸﾞ'],
+        ];
+
         if (!$deleteFlag) {
             $masterFixedTimeSetting = $dao->selectFixedTimeSetting($gyotaiCode, $tenpoCode);
             if ($masterFixedTimeSetting['設定有無フラグ'] === '1') {
@@ -468,7 +476,7 @@ class Tmf597Controller extends BaseAspitMasterController
                 $changeKubun = $this->validateChangePersonalCostColumn($dataList, $masterFixedTimeSetting);
                 $changeFixedTimeFixedDayCount['変更有無'] = false;
                 if ($changeKubun === self::RE_CALCULATE_NO_CHANGE) {
-                    $changeFixedTimeFixedDayCount = $this->validateChangePersonalCostColumn_SalaryOfMonth($dataList, $masterFixedTimeFixedDayCountSettingList, $baseGetsudo, $baseGetsudoPa);
+                    $changeFixedTimeFixedDayCount = $this->validateChangePersonalCostColumn_SalaryOfMonth($dataList, $masterFixedTimeFixedDayCountSettingList, $baseGetsudo, $baseGetsudoPa, $nendoSetting);
                     $changeKubun = $changeFixedTimeFixedDayCount['変更有無'] ? self::RE_CALCULATE_FIXED_TIME : self::RE_CALCULATE_NO_CHANGE;
                 }
             } else {
@@ -485,9 +493,12 @@ class Tmf597Controller extends BaseAspitMasterController
 
         //月度単位のループ
         for ($idx = -2; $idx <= 3; $idx++) {
+            $tmpDate = date_create_immutable($baseGetsudo . '/01')->modify("$idx month");
+            $tmpDatePa = date_create_immutable($baseGetsudoPa . '/01')->modify("$idx month");
+
             //対象月度の設定
-            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("$idx month")->format('Y/m');
-            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("$idx month")->format('Y/m');
+            $getsudo = $tmpDate->format('Y/m');
+            $getsudoPa = $tmpDatePa->format('Y/m');
 
             //対象月度開始日、終了日の取得
             $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
@@ -498,17 +509,24 @@ class Tmf597Controller extends BaseAspitMasterController
                 $getsudoDate['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
                 $getsudoDatePa['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
             }
-            $changeFixedTimeFixedDayCount[0][$getsudo] = isset($changeFixedTimeFixedDayCount[0][$getsudo]) ? true : false;
-            $changeFixedTimeFixedDayCount[1][$getsudoPa] = isset($changeFixedTimeFixedDayCount[1][$getsudoPa]) ? true : false;
+
+            //月度（「年/月度」の形）を年月（「年度/月度」の形）に変換
+            $nendo = $this->getNendoByGetsudo($tmpDate->format('Y/m'), $nendoSetting['締月_社員'], $nendoSetting['年度ﾌﾗｸﾞ']);
+            $nendoPa = $this->getNendoByGetsudo($tmpDatePa->format('Y/m'), $nendoSetting['締月_PA'], $nendoSetting['年度ﾌﾗｸﾞ']);
+            $nendoGetsudo = $nendo . '/' . $tmpDate->format('m');
+            $nendoGetsudoPa = $nendoPa . '/' . $tmpDatePa->format('m');
+
+            $changeFixedTimeFixedDayCount[0][$nendoGetsudo] = isset($changeFixedTimeFixedDayCount[0][$nendoGetsudo]);
+            $changeFixedTimeFixedDayCount[1][$nendoGetsudoPa] = isset($changeFixedTimeFixedDayCount[1][$nendoGetsudoPa]);
             if ($changeKubun === self::RE_CALCULATE_SHAIN ||
                 $changeKubun === self::RE_CALCULATE_BOTH ||
-                ($changeKubun === self::RE_CALCULATE_FIXED_TIME && $changeFixedTimeFixedDayCount[0][$getsudo])) {
+                ($changeKubun === self::RE_CALCULATE_FIXED_TIME && $changeFixedTimeFixedDayCount[0][$nendoGetsudo])) {
                 $dao->insertKintaiReCalculatePersonalCost_Work($dataList, $getsudo, $getsudoDate, true, $changeKubun);
             }
 
             if ($changeKubun === self::RE_CALCULATE_PA ||
                 $changeKubun === self::RE_CALCULATE_BOTH ||
-                ($changeKubun === self::RE_CALCULATE_FIXED_TIME && $changeFixedTimeFixedDayCount[1][$getsudoPa])) {
+                ($changeKubun === self::RE_CALCULATE_FIXED_TIME && $changeFixedTimeFixedDayCount[1][$nendoGetsudoPa])) {
                 $dao->insertKintaiReCalculatePersonalCost_Work($dataList, $getsudoPa, $getsudoDatePa, false, $changeKubun);
             }
 
@@ -569,19 +587,26 @@ class Tmf597Controller extends BaseAspitMasterController
      * @param array  $masterFixedTimeFixedDayCountSettingList マスタ値2
      * @param string $getsudoShain                            今月度(社員)
      * @param string $getsudoPa                               今月度(PA)
+     * @param array  $nendoSetting                            年度設定（締月_社員、締月_PA、年度ﾌﾗｸﾞ）
      * @return array 変更があった月度
      */
     public function validateChangePersonalCostColumn_SalaryOfMonth(array  $dataList,
                                                                    array  $masterFixedTimeFixedDayCountSettingList,
                                                                    string $getsudoShain,
-                                                                   string $getsudoPa)
+                                                                   string $getsudoPa,
+                                                                   array  $nendoSetting): array
     {
         $returnArray = [];
         $getsudo[0] = $getsudoShain;
         $getsudo[1] = $getsudoPa;
         for ($shainKubun = 0; $shainKubun <= 1; $shainKubun++) {
             for ($index = -2; $index <= 3; $index++) {
-                $nendoGetsudo = date_create_immutable($getsudo[$shainKubun] . '/01')->modify("$index month")->format('Y/m');
+                //月度（「年/月度」の形）を年月（「年度/月度」の形）に変換
+                $tmpDate = date_create_immutable($getsudo[$shainKubun] . '/01')->modify("$index month");
+                $shimeMonth = $shainKubun === 0 ? $nendoSetting['締月_社員'] : $nendoSetting['締月_PA'];
+                $nendo = $this->getNendoByGetsudo($tmpDate->format('Y/m'), $shimeMonth, $nendoSetting['年度ﾌﾗｸﾞ']);
+                $nendoGetsudo = $nendo . '/' . $tmpDate->format('m');
+
                 if (isset($masterFixedTimeFixedDayCountSettingList[$nendoGetsudo]['月所定時間'])) {
                     $time1 = number_format((float)$masterFixedTimeFixedDayCountSettingList[$nendoGetsudo]['月所定時間'], 2);
                 } else {
