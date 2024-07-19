@@ -56,7 +56,7 @@ class Tmfg21Controller extends BaseAspitMasterController
         //スマートフォン対応不可
         $this->AspitAuth->disableSmartphone();
         $requestData = $this->request->getData();
-        if ($this->isPopupRequest()||$requestData['isPopup']) {
+        if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
     }

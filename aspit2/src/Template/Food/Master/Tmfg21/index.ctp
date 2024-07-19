@@ -141,7 +141,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfg20Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfg20', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('isPopup', ['val' => $isPopup]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 
