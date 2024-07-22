@@ -7,21 +7,18 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf871Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -81,8 +78,6 @@ class Tmf871Controller extends BaseAspitMasterController
     //TODO: 使わない定数は削除すること
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -95,18 +90,7 @@ class Tmf871Controller extends BaseAspitMasterController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -413,19 +397,18 @@ class Tmf871Controller extends BaseAspitMasterController
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::KIGYO_SELECTION;
+    }
 
     /**
      * FCModeの返却。
@@ -435,14 +418,7 @@ class Tmf871Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -453,7 +429,6 @@ class Tmf871Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -467,14 +442,6 @@ class Tmf871Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

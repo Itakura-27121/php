@@ -52,6 +52,11 @@
     width: calc(50% - 150px);
 }
 
+/*複写元設定*/
+#titleArea .criteria-none-tab {
+    padding: 0;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
@@ -61,7 +66,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 1000px;
