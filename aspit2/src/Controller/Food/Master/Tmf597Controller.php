@@ -493,29 +493,28 @@ class Tmf597Controller extends BaseAspitMasterController
 
         //月度単位のループ
         for ($idx = -2; $idx <= 3; $idx++) {
+            //▼▼▼メソッド呼び出しのための「対象月度」「対象月度開始日、終了日」「年度/月度」の取得
             $tmpDate = date_create_immutable($baseGetsudo . '/01')->modify("$idx month");
             $tmpDatePa = date_create_immutable($baseGetsudoPa . '/01')->modify("$idx month");
-
             //対象月度の設定
             $getsudo = $tmpDate->format('Y/m');
             $getsudoPa = $tmpDatePa->format('Y/m');
-
             //対象月度開始日、終了日の取得
             $getsudoDate = $this->getGetsudoDate($getsudo, $kintaiMasterDataList['締日'], $kintaiMasterDataList['月度ﾌﾗｸﾞ']);
             $getsudoDatePa = $this->getGetsudoDate($getsudoPa, $kintaiMasterDataList['締日PA'], $kintaiMasterDataList['月度ﾌﾗｸﾞPA']);
-
             //3か月後の月度の場合、月度終了日に処理日+3か月を設定
             if ($idx === 3) {
                 $getsudoDate['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
                 $getsudoDatePa['to'] = date_create_immutable($shoriDate)->modify('+3 month')->format(DateTimeUtility::DATE);
             }
-
             //月度（「年/月度」の形）を年月（「年度/月度」の形）に変換
             $nendo = $this->getNendoByGetsudo($tmpDate->format('Y/m'), $nendoSetting['締月_社員'], $nendoSetting['年度ﾌﾗｸﾞ']);
             $nendoPa = $this->getNendoByGetsudo($tmpDatePa->format('Y/m'), $nendoSetting['締月_PA'], $nendoSetting['年度ﾌﾗｸﾞ']);
             $nendoGetsudo = $nendo . '/' . $tmpDate->format('m');
             $nendoGetsudoPa = $nendoPa . '/' . $tmpDatePa->format('m');
+            //▲▲▲メソッド呼び出しのための「対象月度」「対象月度開始日、終了日」「年度/月度」の取得
 
+            //再計算対象ワーク登録
             $changeFixedTimeFixedDayCount[0][$nendoGetsudo] = isset($changeFixedTimeFixedDayCount[0][$nendoGetsudo]);
             $changeFixedTimeFixedDayCount[1][$nendoGetsudoPa] = isset($changeFixedTimeFixedDayCount[1][$nendoGetsudoPa]);
             if ($changeKubun === self::RE_CALCULATE_SHAIN ||
