@@ -10,7 +10,6 @@
     width: auto;
     margin-left: 0px;
 }
-
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     min-width: 90px;
