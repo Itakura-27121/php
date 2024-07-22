@@ -696,16 +696,18 @@ WITH unNumberedRows AS (
 
  SELECT TOP 1 *
  FROM NumberedRows
- WHERE [行番号] <= :rowNumberFrom_03
+ WHERE [行番号] <= :rowNumberFrom_03_00
  AND [単位NO] = 3
+ AND NOT EXISTS(SELECT * FROM NumberedRows WHERE [行番号] = :rowNumberFrom_03_01 AND [単位NO] <= 3)
  ORDER BY [行番号] DESC
 
  UNION
 
  SELECT TOP 1 *
  FROM NumberedRows
- WHERE [行番号] <= :rowNumberFrom_04
+ WHERE [行番号] <= :rowNumberFrom_04_00
  AND [単位NO] = 4
+ AND NOT EXISTS(SELECT * FROM NumberedRows WHERE [行番号] = :rowNumberFrom_04_01 AND [単位NO] <= 4)
  ORDER BY [行番号] DESC
 
  UNION
@@ -740,8 +742,10 @@ PARTS;
         $stmt->bindIntValue('rowNumberFrom_00', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberFrom_01', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberFrom_02', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberFrom_03', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberFrom_04', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_03_00', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_03_01', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_04_00', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_04_01', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
         //複数項目取得
