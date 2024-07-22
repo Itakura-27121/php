@@ -673,13 +673,49 @@ PARTS;
 
 
         //SQL構築(表示用リスト取得)
-        $sql = 'WITH unNumberedRows AS (';
-        $sql .= ' __MEISAI_SELECT__';
-        $sql .= ' )';
-        $sql .= ' SELECT * ';
-        $sql .= ' FROM NumberedRows ';
-        $sql .= ' WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo ';
-        $sql .= ' ORDER BY [行番号] ';
+        $sql = <<< PARTS
+WITH unNumberedRows AS (
+ __MEISAI_SELECT__
+ )
+ SELECT * FROM (
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberTo_01
+ AND [単位NO] = 1
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberTo_02
+ AND [単位NO] = 2
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberTo_03
+ AND [単位NO] = 3
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberTo_04
+ AND [単位NO] = 4
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT *
+ FROM NumberedRows
+ WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo_00
+ ) AS results
+ ORDER BY [行番号]
+PARTS;
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
 
@@ -702,7 +738,11 @@ PARTS;
         }
 
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('rowNumberTo_00', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('rowNumberTo_01', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('rowNumberTo_02', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('rowNumberTo_03', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('rowNumberTo_04', $pagingData->rowNumberTo());
         //複数項目取得
         $data = $stmt->selectArrayData();
 
