@@ -219,8 +219,8 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <div class="description-text-block" id="description_hacchuCommentCriteria">
                 ＜条件＞<br>
                 <table>
-                    <tr>
-                        <td id="description_hacchuCommentCriteriaTabletd">表示内容</td>
+                    <tr id="description_hacchuCommentCriteriaTabletr">
+                        <td>表示内容</td>
                         <td>：</td>
                         <td>数量</td>
                     </tr>
