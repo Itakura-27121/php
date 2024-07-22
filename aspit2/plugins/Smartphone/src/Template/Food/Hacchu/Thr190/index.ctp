@@ -219,13 +219,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <div class="description-text-block" id="description_hacchuCommentCriteria">
                 ＜条件＞<br>
                 <table>
-                    <tr id="description_hacchuCommentCriteriaTabletr">
+                    <tr>
                         <td>表示内容</td>
                         <td>：</td>
                         <td>数量</td>
                     </tr>
                     <tr>
-                        <td id="description_hacchuCommentCriteriaTabletd">出力順</td>
+                        <td>出力順</td>
                         <td>：</td>
                         <td>"仕入先コード、食材コード"
                             <br>"仕入先コード、大分類コード、食材コード"

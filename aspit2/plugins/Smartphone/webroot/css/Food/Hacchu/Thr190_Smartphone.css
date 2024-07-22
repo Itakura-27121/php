@@ -64,15 +64,7 @@
 }
 
 #description_dataKubun {
-    min-width: 150px;
-}
-
-#description_hacchuCommentCriteriaTabletd {
-    white-space: nowrap;
-}
-
-#description_hacchuCommentCriteriaTabletr {
-    white-space: nowrap;
+    min-width: 500px;
 }
 
 /*endregion*/
