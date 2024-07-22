@@ -1183,6 +1183,18 @@ SQL;
                 'name'  => $searchCondName,
                 'value' => $searchCondValue,
             ];
+        }
+        if ($dataKubun === Tbf200Controller::TARGET_DATA_PAID_HOLIDAY_HST) {
+            //有休履歴一覧情報の場合
+            //従業員
+            $searchCondName = '従業員';
+            $searchCondValue = '指定無し';
+            if ($this->notEmpty($criteria['employeeCode'])) {
+                $employeeCode = $criteria['employeeCode'];
+                $employeeName = $this->selectEmployeeName($criteria['kigyo'], $employeeCode);
+                $searchCondValue = "($employeeCode)$employeeName";
+            }
+        } else {
             //氏名
             $searchCondName = '氏名';
             if (!$this->notEmpty($criteria['employeeName'])) {
@@ -1203,23 +1215,11 @@ SQL;
                         break;
                 }
             }
-            $criteriaList[] = [
-                'name'  => $searchCondName,
-                'value' => $searchCondValue,
-            ];
-        } else {
-            //従業員コード
-            $searchCondName = '従業員コード';
-            if ($this->notEmpty($criteria['employeeCode'])) {
-                $searchCondValue = $criteria['employeeCode'];
-            } else {
-                $searchCondValue = '指定無し';
-            }
-            $criteriaList[] = [
-                'name'  => $searchCondName,
-                'value' => $searchCondValue,
-            ];
         }
+        $criteriaList[] = [
+            'name'  => $searchCondName,
+            'value' => $searchCondValue,
+        ];
         //勤怠実績なし
         if ($dataKubun === Tbf200Controller::TARGET_DATA_KINTAI) {
             //対象データ：勤怠実績の場合
@@ -1254,32 +1254,17 @@ SQL;
             if ($criteria['dlTarget'] === Tbf200Controller::DL_TARGET_ALL) {
                 $searchCondValue = '全て';
             } else {
-                $searchCondValue = '絞り込む(';
+                $valueList = [];
                 if ($criteria['dlTarget_Error']) {
-                    $searchCondValue .= 'エラー';
-                    if ($criteria['dlTarget_Modify']) {
-                        $searchCondValue .= '、 修正あり';
-                        if ($criteria['dlTarget_NotExistDakoku']) {
-                            $searchCondValue .= '、 打刻なし';
-                        }
-                    } else {
-                        if ($criteria['dlTarget_NotExistDakoku']) {
-                            $searchCondValue .= '、 打刻なし';
-                        }
-                    }
-                } else {
-                    if ($criteria['dlTarget_Modify']) {
-                        $searchCondValue .= '修正あり';
-                        if ($criteria['dlTarget_NotExistDakoku']) {
-                            $searchCondValue .= '、 打刻なし';
-                        }
-                    } else {
-                        if ($criteria['dlTarget_NotExistDakoku']) {
-                            $searchCondValue .= '打刻なし';
-                        }
-                    }
+                    $valueList[] = 'エラー';
                 }
-                $searchCondValue .= ')';
+                if ($criteria['dlTarget_Modify']) {
+                    $valueList[] = '修正あり';
+                }
+                if ($criteria['dlTarget_NotExistDakoku']) {
+                    $valueList[] = '打刻なし';
+                }
+                $searchCondValue = '絞り込む(' . implode('、', $valueList) . ')';
             }
             $criteriaList[] = [
                 'name'  => $searchCondName,
@@ -1305,6 +1290,29 @@ SQL;
         $dao->insertDownloadCriteria($shoriId, $criteria['createDateTime'], $criteriaList);
 
         return $shoriId;
+    }
+
+    /**
+     * 従業員名称の取得処理
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $employeeCode 表示用従業員CD
+     * @return string [M_社員].[氏名]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectEmployeeName(string $kigyoCode, string $employeeCode): string
+    {
+        //SQL構築
+        $sql = 'SELECT [氏名] FROM [M_社員] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode AND [表示用社員CD] = :employeeCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode ?: $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**
