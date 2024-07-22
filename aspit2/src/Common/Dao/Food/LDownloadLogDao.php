@@ -25,6 +25,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.2.21  No.18_041  食材マスタ関連機能改修 updateDownloadLogStatus_ProcessingToFailed()を追加 by 吉村
  * @version  Rev 19.6.6   管理者ユーザでユーザ操作したファイルがDLできない修正対応（help-4134） by 吉村
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉村
  */
 class LDownloadLogDao extends BaseAspitFoodDao
 {
@@ -62,7 +63,7 @@ INSERT INTO [L_ダウンロードログF]
 ,[ComCD]
 ,[BrcCD]
 ,[ﾌｧｲﾙ名]
-) VALUES 
+) VALUES
 (:sessionId
 ,:createDateTime
 ,:serverName
@@ -133,7 +134,7 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}), :createDateTime_{$suffix})";
+            $sqlValueList[] = "(:shoriId_$suffix, :orderNumber_$suffix, CONVERT(varchar(30), :criteriaName_$suffix), CONVERT(varchar(100), :criteriaValue_$suffix), :createDateTime_$suffix)";
         }
         $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue, :createDateTime)', implode(',', $sqlValueList), $sql);
 
@@ -250,7 +251,7 @@ SELECT TOP 50
  AND ログ.[ComCD] = :workComCode
  AND ログ.[BrcCD] = :workBrcCode
  AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
- ORDER BY ログ.[作成日時] DESC 
+ ORDER BY ログ.[作成日時] DESC
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
@@ -296,7 +297,7 @@ SELECT
 ,[検索条件名]
 ,[検索条件値]
  FROM [L_ダウンロード検索条件F] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = [L_ダウンロード検索条件F].[処理ID]
  AND ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
