@@ -885,6 +885,8 @@ SELECT
 , M_勤怠基本.締日PA
 , M_勤怠基本.月度ﾌﾗｸﾞ
 , M_勤怠基本.月度ﾌﾗｸﾞPA
+, M_勤怠基本.人件費累計開始日
+, M_勤怠基本.人件費累計開始日PA
 , M_企業.年度ﾌﾗｸﾞ
 FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_店舗 WITH(NOLOCK)
@@ -917,18 +919,20 @@ SQL;
     /**
      * 再計算対象ワーク登録処理
      *
-     * @param array  $dataList    ['マスタ']マスタ値 ['更新値']更新値
-     * @param string $getsudo     月度
-     * @param array  $getsudoDate 'from' -> 月度開始日 'to' -> 月度終了日
-     * @param bool   $isShain     true:社員 false:PA
-     * @param string $changeKubun 1:変更なし 2:社員項目変更 3:PA項目変更 4:両方 5:所定時間所定日数変更
+     * @param array  $dataList     ['マスタ']マスタ値 ['更新値']更新値
+     * @param string $getsudo      月度
+     * @param array  $getsudoDate  'from' -> 月度開始日 'to' -> 月度終了日
+     * @param bool   $isShain      true:社員 false:PA
+     * @param string $changeKubun  1:変更なし 2:社員項目変更 3:PA項目変更 4:両方 5:所定時間所定日数変更
+     * @param string $nendoGetsudo 「年度/月度」（[M_月別所定時間所定日数設定].[年月]に相当）
      * @throws AspitDatabaseException
      */
     public function insertKintaiReCalculatePersonalCost_Work(array  $dataList,
                                                              string $getsudo,
                                                              array  $getsudoDate,
                                                              bool   $isShain,
-                                                             string $changeKubun)
+                                                             string $changeKubun,
+                                                             string $nendoGetsudo)
     {
         if ($isShain) {
             $sqlShainKubun = ' AND [TMP_社員].[社員区分] = 0';
@@ -951,6 +955,7 @@ INSERT INTO WM_勤怠実績再計算対象社員
 ,[対象月度終了日]
 ,[給与区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ]
+,[年度_月度]
 )
 SELECT
   :createDatetime1
@@ -964,6 +969,7 @@ SELECT
 , :targetDateTo1
 , [TMP_社員].[給与区分]
 , :timeRoundReCalculateFlag1
+, :nendoGetsudo
 FROM (
 {$this->createSQLReCalculateTargetShainInformation($changeKubun)}
 ) AS TMP_社員
@@ -1001,6 +1007,7 @@ SQL;
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
         $stmt->bindStrValue('targetDateFrom1', $getsudoDate['from']);
         $stmt->bindStrValue('targetDateTo1', $getsudoDate['to']);
+        $stmt->bindStrValue('nendoGetsudo', $nendoGetsudo);
 
         $stmt->bindStrValue('reCalculateTargetShainInformationUpdateDatetime', $dataList['updateDatetime']);
         $stmt->bindStrValue('reCalculateTargetShainInformationDate', $getsudoDate['from']);
@@ -1122,7 +1129,7 @@ SQL;
             $sql .= ' FROM M_従業員別月別所定時間所定日数設定 WITH (NOLOCK) ';
             $sql .= ' WHERE M_従業員別月別所定時間所定日数設定.企業CD = [WM_勤怠実績再計算対象社員].企業CD ';
             $sql .= '   AND M_従業員別月別所定時間所定日数設定.社員CD = [WM_勤怠実績再計算対象社員].社員CD ';
-            $sql .= '   AND M_従業員別月別所定時間所定日数設定.年月 = [WM_勤怠実績再計算対象社員].対象月度 ';
+            $sql .= '   AND M_従業員別月別所定時間所定日数設定.年月 = [WM_勤怠実績再計算対象社員].年度_月度 ';
             $sql .= ' ) ';
         }
 
