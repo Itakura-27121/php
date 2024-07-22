@@ -673,13 +673,49 @@ PARTS;
 
 
         //SQL構築(表示用リスト取得)
-        $sql = 'WITH unNumberedRows AS (';
-        $sql .= ' __MEISAI_SELECT__';
-        $sql .= ' )';
-        $sql .= ' SELECT * ';
-        $sql .= ' FROM NumberedRows ';
-        $sql .= ' WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo ';
-        $sql .= ' ORDER BY [行番号] ';
+        $sql = <<< PARTS
+WITH unNumberedRows AS (
+ __MEISAI_SELECT__
+ )
+ SELECT * FROM (
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberFrom_01
+ AND [単位NO] = 1
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberFrom_02
+ AND [単位NO] = 2
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberFrom_03
+ AND [単位NO] = 3
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT TOP 1 *
+ FROM NumberedRows
+ WHERE [行番号] <= :rowNumberFrom_04
+ AND [単位NO] = 4
+ ORDER BY [行番号] DESC
+
+ UNION
+
+ SELECT *
+ FROM NumberedRows
+ WHERE [行番号] BETWEEN :rowNumberFrom_00 AND :rowNumberTo
+ ) AS results
+ ORDER BY [行番号]
+PARTS;
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
 
@@ -701,8 +737,13 @@ PARTS;
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
 
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_00', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_01', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_02', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_03', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberFrom_04', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+
         //複数項目取得
         $data = $stmt->selectArrayData();
 
