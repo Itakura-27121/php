@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var bool          $existTanaoroshiNotInputOutOfPage
  * @var bool          $existMultipleNouhinDate
  * @version  Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） 新規作成 by 横尾
+ * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  */
 
 /**
@@ -141,7 +142,7 @@ $formatFunc = function ($val, int $decimals): string {
                             <input type="hidden" class="id" value="description_tanaoroshiAmount">
                         </label>
                     </td>
-                    <td class="td-tanaoroshi-amount cell-plain table-cell-left">
+                    <td class="td-tanaoroshi-amount cell-plain table-cell-left" style="white-space: nowrap;">
                         <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
                             <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
                                   class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
@@ -172,7 +173,7 @@ $formatFunc = function ($val, int $decimals): string {
 
                     </td>
                     <td class="td-hacchu-label criteria-cell-label nowrap">発注数</td>
-                    <td class="cell-plain td-hacchu-amount table-cell-left">
+                    <td class="cell-plain td-hacchu-amount table-cell-left" style="white-space: nowrap;">
                         <div id="hacchuAmountModifyMark_<?= h($key) ?>"
                              class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "　")) ?></div>
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>
