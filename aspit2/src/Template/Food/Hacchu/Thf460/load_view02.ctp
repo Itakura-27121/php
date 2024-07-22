@@ -199,7 +199,7 @@ $formatFunc = function ($val, int $decimals): string {
                         <input type="hidden" class="kigyo-shokuzai-name" value="<?= h($row['企業食材名']) ?>"/>
                         <input type="hidden" class="kikaku-name" value="<?= h($row['規格']) ?>"/>
                     </td>
-                    <td class="td-tanaoroshi-amount table-cell-right nowrap">
+                    <td class="td-tanaoroshi-amount table-cell-right" style="white-space: nowrap;">
                         <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
                             <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
                                   class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "")) ?></span>
@@ -259,7 +259,7 @@ $formatFunc = function ($val, int $decimals): string {
                         <input type="hidden" name="keyIndex_<?= h($key) ?>" class="key-index"
                                value="<?= h($key) ?>"/>
                     </td>
-                    <td class="td-hacchu-amount table-cell-right nowrap">
+                    <td class="td-hacchu-amount table-cell-right" style="white-space: nowrap;">
                         <div id="hacchuAmountModifyMark_<?= h($key) ?>"
                              class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "")) ?></div>
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>

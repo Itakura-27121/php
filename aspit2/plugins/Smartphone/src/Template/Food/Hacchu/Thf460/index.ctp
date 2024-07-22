@@ -195,7 +195,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">
             食材名称
         </td>
-        <td class="cell-criteria-field nowrap">
+        <td class="cell-criteria-field" style="white-space: nowrap;">
             ＊ <?= $this->AspitFood->text('shokuzaiName', 50); ?> ＊
         </td>
     </tr>
