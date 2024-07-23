@@ -1535,7 +1535,7 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            if (json.resultCode === 0) {
+            if (json.resultCode === CODE_SUCCESSFUL) {
                 //明細リロード
                 asStartPagination_loadMeisai();
             } else {
