@@ -1276,7 +1276,7 @@ function asOnClick_insertRecord(obj) {
         return;
     }
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     const xMergeData = [
