@@ -1819,7 +1819,7 @@ FROM
         SELECT
             *
         FROM
-            M_店舗仕入単価設定
+            M_店舗仕入単価設定 WITH(NOLOCK)
         WHERE
             企業CD = :kigyoCode00
             AND 仕入先CD = :shiiresakiCode00
@@ -1833,7 +1833,7 @@ FROM
         SELECT
             *
         FROM
-            M_店舗仕入単価設定
+            M_店舗仕入単価設定 WITH(NOLOCK)
         WHERE
             企業CD = :kigyoCode01
             AND 仕入先CD = :shiiresakiCode01
