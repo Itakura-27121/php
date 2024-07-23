@@ -524,10 +524,12 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //明細リロード
-            asStartPagination_loadMeisai();
-
-            asShowMainMessage(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細リロード
+                asStartPagination_loadMeisai();
+            } else {
+                asShowMainMessage(json.resultMessage);
+            }
             aspit.closeLayer(xLayerLevel);
         }
         , error: () => { // Ajaxエラー時処理
@@ -591,10 +593,12 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //明細リロード
-            asStartPagination_loadMeisai();
-
-            asShowMainMessage(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細リロード
+                asStartPagination_loadMeisai();
+            } else {
+                asShowMainMessage(json.resultMessage);
+            }
             aspit.closeLayer(xLayerLevel);
         }
         , error: function () { // Ajaxエラー時処理
