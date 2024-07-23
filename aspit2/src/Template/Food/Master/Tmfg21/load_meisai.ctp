@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
                             FCｵｰﾅｰ
                         <?php endif; ?>
                     </td>
-                    <td>
+                    <td class="name">
                         <span class="name-link link-text"
                               data-hasu-setting-tani="<?= h($requestData['hasuSettingTani']) ?>"
                               data-name="<?= h($row['企業略称']) ?>"
