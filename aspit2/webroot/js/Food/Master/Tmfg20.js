@@ -1621,7 +1621,7 @@ function afValidate_insertRecordCopy() {
 }
 
 /**
- * 登録実行処理。
+ * 登録実行処理。(複写)
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1641,8 +1641,12 @@ function as_insertRecordCopy(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            alert("複写登録が正常に終了しました");
-            aspit.closeLayer(xLayerLevel);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                alert("複写登録が正常に終了しました");
+                aspit.closeLayer(xLayerLevel);
+            } else {
+                asShowMainMessageActionSearchCopy(json.resultMessage);
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
