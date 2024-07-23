@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\PageLimit;
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
@@ -18,14 +18,12 @@ use App\View\AspitFoodView;
  * @var string        $fcmode
  * @var string        $tenpoKubun
  * @var string        $baseDate
- * @var bool          $isChoai
- * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
- * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
+ * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
@@ -33,22 +31,17 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandGotoTmf870" class="text-button command-button display-none">画面遷移</li>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">更新</li>
+<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">次へ</li>
+<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">複写中止</li>
 
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
+<?php if ($urlOfBackToMenu): ?>
+    <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
+    <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
@@ -59,12 +52,30 @@ use App\View\AspitFoodView;
         <div class="title-main"><?= h($mainTitle); ?></div>
         <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
-    <div class="flexbox-flex-end">
-        <div>
-            <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-                <span id="actionToggleCriteriaText">検索条件を閉じる</span>
-                <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
-            </div>
+</div>
+<div id="stepsArea">
+    <div id="registerSteps" class="flexbox-center">
+        <span id="registerStepsInput" class="setting-step">（１）複写先選択</span>
+        <span class="setting-step-arrow"></span>
+        <span id="registerStepsConfirm" class="setting-step">（２）確認画面</span>
+        <span class="setting-step-arrow"></span>
+        <span id="registerStepsInsertComplete" class="setting-step">（３）複写完了</span>
+    </div>
+</div>
+<div class="criteria-none-tab">
+    <div class="criteria-group-header">
+        複写元設定
+    </div>
+    <div class="criteria-group-content">
+        <table id="criteriaTable" class="criteria-table">
+        </table>
+    </div>
+</div>
+<div class="flexbox-flex-end">
+    <div>
+        <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
+            <span id="actionToggleCriteriaText">検索条件を閉じる</span>
+            <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
         </div>
     </div>
 </div>
@@ -80,56 +91,76 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
+    <div class="criteria-group-header">
+        複写先検索
+    </div>
+    <div class="criteria-group-content">
+        <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
+        <table id="criteriaTable" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
+                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                    営業所名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('eigyosho'); ?>
+                </td>
                 <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
+                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
                 </td>
             </tr>
-        <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
-                表示件数
-            </td>
-            <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
-                件
-            </td>
-        </tr>
-    </table>
+            <tr>
+                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                    企業名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    配送パターン名
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label" rowspan="3">
+                <span class="description">
+                    表示条件
+                    <input type="hidden" class="id" value="description_customOnly">
+                </span>
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('customOnly',
+                        [ExistsFilter::EXISTS => '個別設定の登録データのみ表示', ExistsFilter::ALL => '全て表示'],
+                        ['val' => ExistsFilter::ALL]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <?= $this->AspitFood->radio('overwriteWithParent',
+                        [EnableFilter::ENABLE => '上位の設定情報を表示する（上位設定に準拠する場合）', EnableFilter::DISABLE => '上位の設定情報を表示しない'],
+                        ['val' => EnableFilter::DISABLE]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <?= $this->AspitFood->radio('activeTenpoOnly',
+                        [ExistsFilter::EXISTS => '取引のある店舗データのみ表示', ExistsFilter::ALL => '全て表示'],
+                        ['val' => ExistsFilter::ALL]); ?>
+                </td>
+            </tr>
+        </table>
+    </div>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
@@ -145,7 +176,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_gotoTmf870" value="gotoTmf870">
 
 </div>
