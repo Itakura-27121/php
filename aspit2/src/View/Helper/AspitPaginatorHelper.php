@@ -24,6 +24,7 @@ use Cake\View\Helper\UrlHelper;
  * @version  Rev 17.11.22 No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 18.4.6   No.18_009 分類別仕入実績スマホ対応 createForSmartphone()を追加 by 吉村
  * @version  Rev 19.4.25  No.18_044 食材別出荷入力の機能追加(s-858) create()に第４引数$forceを追加 by 吉村
+ * @version  Rev 24.7.23  V2A9-856 iOS17・Android13対応（s-1248）createMini()のclassに細工 by 吉村
  */
 class AspitPaginatorHelper extends Helper
 {
@@ -80,7 +81,7 @@ class AspitPaginatorHelper extends Helper
             $html .= '<div class="flexbox-flex-start">' . PHP_EOL;
             $html .= '    ' . $this->first($data, $idPrefix) . PHP_EOL;
             $html .= '    ' . $this->prev($data, $idPrefix) . PHP_EOL;
-            $html .= '    <div class="pagination-page">' . PHP_EOL;
+            $html .= '    <div class="pagination-page' . ($data->maxpage == 1 ? ' single' : '') . '">' . PHP_EOL;
             $html .= '        ' . $this->page($data, $idPrefix) . PHP_EOL;
             $html .= '        ' . $this->total($data, $idPrefix) . PHP_EOL;
             $html .= '    </div>' . PHP_EOL;
