@@ -23,10 +23,15 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
+ * @var array         $copyFromList
+ * @var array         $requestData
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+
+//検索条件：配送
+$isHaisouSearch = '1';
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -67,7 +72,99 @@ use App\View\AspitFoodView;
         複写元設定
     </div>
     <div class="criteria-group-content">
-        <table id="criteriaTable" class="criteria-table">
+        <table id="detailTable_loadMeisai" class="detail-table">
+            <thead>
+            <tr>
+                <td class="code">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
+                <td class="name">名称</td>
+                <td class="date">納品曜日</td>
+                <td class="weekday sunday">日</td>
+                <td class="weekday">月</td>
+                <td class="weekday">火</td>
+                <td class="weekday">水</td>
+                <td class="weekday">木</td>
+                <td class="weekday">金</td>
+                <td class="weekday saturday">土</td>
+                <?php if ($isHaisouSearch): ?>
+                    <td class="holiday">
+                        その他休日設定
+                        <input type="hidden" class="id" value="description_holiday">
+                    </td>
+                <?php endif; ?>
+            </tr>
+            </thead>
+            <tbody>
+            <?php
+            $rowspan = $isHaisouSearch ? 3 : 1;
+
+            switch ($copyFromList['参照区分']) {
+                case '1': //企業
+                    $trClass = 'juchu-kigyo';
+                    break;
+                case '2': //営業所
+                    $trClass = 'juchu-eigyosho';
+                    break;
+                case '3': //店舗
+                    $trClass = 'juchu-tenpo';
+                    break;
+                default:
+                    $trClass = '';
+                    break;
+            }
+            ?>
+            <tr class="<?= h($trClass) ?>">
+                <td class="code" rowspan="<?= h($rowspan) ?>">
+                    <?= h($copyFromList['コード']) ?>
+                </td>
+                <td class="name" rowspan="<?= h($rowspan) ?>">
+                    <?= h($copyFromList['名称']) ?>
+                </td>
+                <?php if ($isHaisouSearch): ?>
+                    <td class="date description">
+                        受注日
+                        <input type="hidden" class="id" value="description_juchuDate">
+                    </td>
+                    <td class="weekday"><?= h($copyFromList['受注日1']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['受注日2']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['受注日3']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['受注日4']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['受注日5']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['受注日6']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['受注日7']) ?></td>
+                    <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['配送休日']) ?></td>
+                <?php else: ?>
+                    <td class="date description">
+                        受注締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
+                    <td class="weekday"><?= h($copyFromList['締時間1']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['締時間2']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['締時間3']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['締時間4']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['締時間5']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['締時間6']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['締時間7']) ?></td>
+                <?php endif; ?>
+            </tr>
+            <?php if ($isHaisouSearch): ?>
+                <tr>
+                    <td class="date description">
+                        ピッキング日
+                        <input type="hidden" class="id" value="description_picking">
+                    </td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日1']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日2']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日3']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日4']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日5']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日6']) ?></td>
+                    <td class="weekday"><?= h($copyFromList['ピッキング日7']) ?></td>
+                </tr>
+            <?php endif; ?>
+            </tbody>
         </table>
     </div>
 </div>

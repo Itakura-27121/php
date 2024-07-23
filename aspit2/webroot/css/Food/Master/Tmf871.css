@@ -55,6 +55,7 @@
 /*複写元設定*/
 #titleArea .criteria-none-tab {
     padding: 0;
+    margin-top: 10px;
 }
 
 /*endregion*/
@@ -104,6 +105,74 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#detailTable_loadMeisai {
+    width: 1280px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.copy {
+    width: 60px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.date {
+    width: 80px;
+    color: white;
+    background-color: #ea5c52 !important;
+    font-weight: bold;
+}
+
+#detailTable_loadMeisai tbody tr td.weekday {
+    width: 72px;
+}
+
+#detailTable_loadMeisai tbody tr td.parent-notice {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.holiday {
+    width: 144px;
+}
+
+/*endregion*/
+
+/*region 色 */
+table.detail-table tr td.sunday {
+    background-color: #ff3333;
+}
+
+table.detail-table tr td.saturday {
+    background-color: #3333ff;
+}
+
+#detailTable_loadMeisai tbody tr.juchu-kigyo td,
+div.sample-kigyo {
+    background-color: #ffcc66;
+}
+
+#detailTable_loadMeisai tbody tr.juchu-eigyosho td,
+div.sample-eigyosho {
+    background-color: #ff9999;
+}
+
+#detailTable_loadMeisai tbody tr.juchu-tenpo td,
+div.sample-tenpo {
+    background-color: #ffe2ca;
 }
 
 /*endregion*/
