@@ -503,9 +503,9 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
         $sql = str_replace("ORDER BY '__並べ替え条件__'", $orderBy, $sql);
+
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
-        $priceSettingTaniFlg_Shiiresaki = [3, 4, 9, 10, 11, 12, 15, 16];
-        $priceSettingTaniFlg_Daibunrui = [5, 6, 9, 10, 13, 14, 15, 16];
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
@@ -547,6 +547,9 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
         // ページングデータの先頭行が店舗でもFCｵｰﾅｰでもない場合に上位情報取得
         if (!($pagingData->data[0]['単位NO'] === '1' or $pagingData->data[0]['単位NO'] === '2')) {
+
+            $priceSettingTaniFlg_Shiiresaki = [3, 4, 9, 10, 11, 12, 15, 16];
+            $priceSettingTaniFlg_Daibunrui = [5, 6, 9, 10, 13, 14, 15, 16];
 
             if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
                 //FCｵｰﾅｰ情報取得条件
@@ -3357,6 +3360,7 @@ SQL;
         // 明細レコード取得用SQLの構築
         $meisai_select = "";
         $params = [];
+        $orderBy = '';
 
         switch ($priceSettingTaniFlg) {
             case 1;                                 // FC
@@ -3366,12 +3370,7 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD] ';
                 break;
             case 2;                                // 店舗
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3380,12 +3379,7 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD] ';
                 break;
             case 3;                                 // FC＋仕入先
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3396,22 +3390,13 @@ SQL;
                 $sql_Shiiresaki = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD] ';
                 break;
             case 4;                              // 店舗＋仕入先
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3422,22 +3407,13 @@ SQL;
                 $sql_Shiiresaki = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[仕入先CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD],[仕入先CD] ';
                 break;
             case 5;     // FC＋大分類
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3448,22 +3424,13 @@ SQL;
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[大分類CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[大分類CD] ';
                 break;
             case 6;                                 // 店舗＋大分類
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3474,22 +3441,13 @@ SQL;
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[大分類CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD],[大分類CD] ';
                 break;
             case 7;                                  // FC＋食材
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3500,22 +3458,13 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[企業食材CD] ';
                 break;
             case 8;                                  // 店舗＋食材
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3526,22 +3475,13 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD],[企業食材CD] ';
                 break;
             case 9;                                 // FC＋仕入先＋大分類
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3556,9 +3496,6 @@ SQL;
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
@@ -3569,13 +3506,7 @@ SQL;
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD],[大分類CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD],[大分類CD] ';
                 break;
             case 10;                                 // 店舗＋仕入先＋大分類
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3590,9 +3521,6 @@ SQL;
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
@@ -3603,13 +3531,7 @@ SQL;
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[仕入先CD],[大分類CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD],[仕入先CD],[大分類CD] ';
                 break;
             case 11;                                 // FC＋仕入先＋食材
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3624,9 +3546,6 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
@@ -3637,13 +3556,7 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD],[企業食材CD] ';
                 break;
             case 12;                                 // 店舗＋仕入先＋食材
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3658,9 +3571,6 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
@@ -3671,13 +3581,7 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[仕入先CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD],[仕入先CD],[企業食材CD] ';
                 break;
             case 13;                                // FC＋大分類＋食材
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3692,9 +3596,6 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
@@ -3705,13 +3606,7 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[大分類CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[大分類CD],[企業食材CD] ';
                 break;
             case 14;                                 // 店舗＋大分類＋食材
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3726,9 +3621,6 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
@@ -3739,13 +3631,7 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[大分類CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[店舗CD],[大分類CD],[企業食材CD] ';
                 break;
             case 15;                                // FC＋仕入先＋大分類＋食材
                 $result = $this->createSqlMeisai_FCOwner($requestData);
@@ -3764,9 +3650,6 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_FC;
 
                 $meisai_select .= ' UNION ';
@@ -3781,13 +3664,7 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD],[大分類CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = ' ORDER BY [企業CD],[FCｵｰﾅｰ企業CD],[仕入先CD],[大分類CD],[企業食材CD] ';
                 break;
             case 16;                                 // 店舗＋仕入先＋大分類＋食材
                 $result = $this->createSqlMeisai_Tenpo($requestData);
@@ -3806,9 +3683,6 @@ SQL;
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $meisai_select .= ' SELECT * FROM';
-                $meisai_select .= ' ( ';
-
                 $meisai_select .= $sql_Tenpo;
 
                 $meisai_select .= ' UNION ';
@@ -3823,24 +3697,19 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $meisai_select .= ' ) WK_Meisai';
-                $meisai_select .= ')';
-                $meisai_select .= ' , NumberedRows AS ( ';
-                $meisai_select .= ' SELECT * ';
-                $meisai_select .= ' , ROW_NUMBER() OVER (ORDER BY [企業CD],[店舗CD],[仕入先CD],[大分類CD],[企業食材CD]) AS [行番号] ';
-                $meisai_select .= ' FROM';
-                $meisai_select .= ' unNumberedRows';
+                $orderBy = 'ORDER BY 企業CD, 店舗CD, 仕入先CD, 大分類CD, 企業食材CD';
                 break;
         }
 
-        $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
-
-        //SQL構築(表示用リスト取得)
-        $sql = <<<PARTS
-WITH unNumberedRows AS (__MEISAI_SELECT__) SELECT *, :priceSettingTani AS 価格設定単位 FROM NumberedRows WHERE [行番号] BETWEEN 0 AND 1000 ORDER BY [行番号]
-PARTS;
+        //SQL構築
+        $sql = "SELECT *, :priceSettingTani AS 価格設定単位 FROM";
+        $sql .= " ( __MEISAI_SELECT__ ) WK_Meisai";
+        $sql .= "  ORDER BY '__並べ替え条件__'";
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
+        $sql = str_replace("ORDER BY '__並べ替え条件__'", $orderBy, $sql);
+
+        $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
 
         //プリペアドステートメント（※タイムアウトを120秒に指定）
         $stmt = $this->prepareForBatch($sql, 120);
