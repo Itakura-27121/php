@@ -81,6 +81,7 @@
  * @property {Object} weekdayFlg
  * @property {Object} hidTargetDateFrom_Y
  * @property {Object} hidTargetDateFrom_M
+ * @property {Object} hidTargetYm
  * @property {Object} hidTargetYm_Y
  * @property {Object} hidTargetYm_M
  * @property {Object} hidKigyoCode
