@@ -705,6 +705,7 @@ use App\View\AspitFoodView;
            value="<?= h($meisaiFormData['targetDateFrom_Y']) ?>"/>
     <input type="hidden" name="hidTargetDateFrom_M" id="hidTargetDateFrom_M"
            value="<?= h($meisaiFormData['targetDateFrom_M']) ?>"/>
+    <input type="hidden" name="hidTargetYm" id="hidTargetYm" value="<?= h($meisaiFormData['targetYm']) ?>"/>
     <input type="hidden" name="hidTargetYm_Y" id="hidTargetYm_Y" value="<?= h($meisaiFormData['targetYm_Y']) ?>"/>
     <input type="hidden" name="hidTargetYm_M" id="hidTargetYm_M" value="<?= h($meisaiFormData['targetYm_M']) ?>"/>
     <input type="hidden" name="hidKigyoCode" id="hidKigyoCode" value="<?= h($meisaiFormData['kigyoCode']) ?>"/>
