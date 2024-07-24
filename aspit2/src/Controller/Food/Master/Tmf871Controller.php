@@ -137,6 +137,8 @@ class Tmf871Controller extends BaseAspitMasterController
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
+            //・複写元データ取得
+            $copyFromList = $dao->selectTargetInfo();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -152,7 +154,7 @@ class Tmf871Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'copyFromList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf871Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
