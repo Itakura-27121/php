@@ -1475,8 +1475,10 @@ function as_insertRecord(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //明細表示を待ってから処理待ち画像非表示化
+            setTimeout(() => {
+                aspit.closeLoadingWait();
+            }, 3000);
         }
     });
 }
@@ -1550,8 +1552,10 @@ function as_deleteRecord(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //明細表示を待ってから処理待ち画像非表示化
+            setTimeout(() => {
+                aspit.closeLoadingWait();
+            }, 3000);
         }
     });
 }
