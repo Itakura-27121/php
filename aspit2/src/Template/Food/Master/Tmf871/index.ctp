@@ -40,8 +40,9 @@ $isHaisouSearch = '1';
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">次へ</li>
-<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">複写中止</li>
+<li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
+<li id="commandCopyCancel" class="text-button command-button command-important display-none">複写中止</li>
+<li id="commandUpdateHaisou" class="text-button command-button command-important display-none">更新</li>
 
 <?php if ($urlOfBackToMenu): ?>
     <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
