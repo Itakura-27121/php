@@ -2337,34 +2337,33 @@ SQL;
         $params = array_merge($params, $result['params']);
 
         //SQL構築
-        $sql = <<<PARTS
-INSERT INTO [WM_店舗価格複写登録先選択]
-([作成日時]
-,[AspitID]
-,[複写先CD]
-,[複写先名称]
-,[現行仕入先登録件数]
-,[現行仕入先大分類登録件数]
-,[現行仕入先食材登録件数]
-,[現行大分類登録件数]
-,[現行食材登録件数]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
-SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,複写先CD
-,[複写先名称]
-,[現行仕入先登録件数]
-,[現行仕入先大分類登録件数]
-,[現行仕入先食材登録件数]
-,[現行大分類登録件数]
-,[現行食材登録件数]
-,:logonUserId
-,:updateDateTime
- FROM ( __MEISAI_SELECT__ ) AS TMP_MEISAI_SELECT
-PARTS;
+        $sql = 'INSERT INTO';
+        $sql .= ' [WM_店舗価格複写登録先選択]';
+        $sql .= ' ([作成日時]';
+        $sql .= ' ,[AspitID]';
+        $sql .= ' ,[複写先CD]';
+        $sql .= ' ,[複写先名称]';
+        $sql .= ' ,[現行仕入先登録件数]';
+        $sql .= ' ,[現行仕入先大分類登録件数]';
+        $sql .= ' ,[現行仕入先食材登録件数]';
+        $sql .= ' ,[現行大分類登録件数]';
+        $sql .= ' ,[現行食材登録件数]';
+        $sql .= ' ,[ﾕｰｻﾞID]';
+        $sql .= ' ,[更新日付]';
+        $sql .= ' )';
+        $sql .= ' SELECT';
+        $sql .= '  :createDateTime AS [作成日時]';
+        $sql .= ' ,:aspitId AS [AspitID]';
+        $sql .= ' ,複写先CD';
+        $sql .= ' ,[複写先名称]';
+        $sql .= ' ,[現行仕入先登録件数]';
+        $sql .= ' ,[現行仕入先大分類登録件数]';
+        $sql .= ' ,[現行仕入先食材登録件数]';
+        $sql .= ' ,[現行大分類登録件数]';
+        $sql .= ' ,[現行食材登録件数]';
+        $sql .= ' ,:logonUserId';
+        $sql .= ' ,:updateDateTime';
+        $sql .= '  FROM ( __MEISAI_SELECT__ ) AS TMP_MEISAI_SELECT';
 
         $sql = str_replace('__MEISAI_SELECT__', $meisai_select, $sql);
         $params['createDateTime'] = ['type' => 'str', 'value' => $createDateTime];
@@ -2964,7 +2963,8 @@ SQL;
     {
         $params = [];
 
-        $sql = 'INSERT INTO [M_店舗仕入単価設定]';
+        $sql = 'INSERT INTO';
+        $sql .= ' [M_店舗仕入単価設定]';
         $sql .= ' ([企業CD]';
         $sql .= ',[仕入先CD]';
         $sql .= ',[FCｵｰﾅｰ企業CD]';
@@ -3009,8 +3009,8 @@ SQL;
         $params['updateDateTime'] = ['type' => 'str', 'value' => $updateDateTime];
         $sql .= ' FROM [M_店舗仕入単価設定] WITH(NOLOCK)';
         $sql .= '  CROSS JOIN';
+        $sql .= ' (SELECT';
         if ($requestData['copySettingTani'] === '1') {
-            $sql .= ' (SELECT';
             $sql .= '   企業CD AS 複写先FCｵｰﾅｰ企業CD';
             $sql .= '  ,0 AS 複写先店舗CD';
             $sql .= '  FROM M_企業 WITH(NOLOCK)';
@@ -3023,9 +3023,7 @@ SQL;
                 $i++;
             }
             $sql .= '  WHERE 企業CD IN (' . implode(',', $parameterList) . ')';
-            $sql .= ' ) AS TMP';
         } else {
-            $sql .= ' (SELECT';
             $sql .= '   0 AS 複写先FCｵｰﾅｰ企業CD';
             $sql .= '  ,店舗CD AS 複写先店舗CD';
             $sql .= '  FROM M_店舗 WITH(NOLOCK)';
@@ -3040,8 +3038,8 @@ SQL;
                 $i++;
             }
             $sql .= '  AND 店舗CD IN (' . implode(',', $parameterList) . ')';
-            $sql .= ' ) AS TMP';
         }
+        $sql .= ' ) AS TMP';
         $sql .= '  WHERE [企業CD] = :kigyoCode01';
         $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         if ($requestData['priceSettingTani'] === '1') {
