@@ -528,6 +528,7 @@ function as_insertRecord(vData) {
                 //明細リロード
                 asStartPagination_loadMeisai();
             } else {
+                aspit.closeLoadingWait();
                 asShowMainMessage(json.resultMessage);
             }
             aspit.closeLayer(xLayerLevel);
@@ -539,10 +540,6 @@ function as_insertRecord(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //明細表示を待ってから処理待ち画像非表示化
-            setTimeout(() => {
-                aspit.closeLoadingWait();
-            }, 3000);
         }
     });
 }
@@ -599,6 +596,7 @@ function as_deleteRecord(vData) {
                 //明細リロード
                 asStartPagination_loadMeisai();
             } else {
+                aspit.closeLoadingWait();
                 asShowMainMessage(json.resultMessage);
             }
             aspit.closeLayer(xLayerLevel);
@@ -610,10 +608,6 @@ function as_deleteRecord(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //明細表示を待ってから処理待ち画像非表示化
-            setTimeout(() => {
-                aspit.closeLoadingWait();
-            }, 3000);
         }
     });
 }
