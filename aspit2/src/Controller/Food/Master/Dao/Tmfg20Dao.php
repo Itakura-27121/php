@@ -492,7 +492,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $orderBy = 'ORDER BY 企業CD, 店舗CD, 仕入先CD, 大分類CD, 企業食材CD';
+                $orderBy = ' ORDER BY [企業CD], [店舗CD], [仕入先CD], [大分類CD], [企業食材CD]';
 
                 break;
         }
@@ -3697,7 +3697,7 @@ SQL;
 
                 $meisai_select .= $sql_Shokuzai;
 
-                $orderBy = 'ORDER BY 企業CD, 店舗CD, 仕入先CD, 大分類CD, 企業食材CD';
+                $orderBy = ' ORDER BY [企業CD], [店舗CD], [仕入先CD], [大分類CD], [企業食材CD]';
                 break;
         }
 
