@@ -186,6 +186,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $baseInformationDataList = $this->request->getData();
         $baseInformationDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
         $baseInformationDataList['fcTenpoSetting'] = $baseInformationDataList['fcTenpoSetting'] ? $baseInformationDataList['fcTenpoSetting'] : '0';
+        $baseInformationDataList['holidayShiftIn40Hour'] = $baseInformationDataList['calculateTargetHolidayShift'] ? $baseInformationDataList['holidayShiftIn40Hour'] : '1';
         $baseInformationDataList['myCarLitterTanka'] = $baseInformationDataList['myCarLitterTanka'] !== '' ? $baseInformationDataList['myCarLitterTanka'] : '0';
         if ($baseInformationDataList['myCarTankaChangeDate'] !== '') {
             $baseInformationDataList['myCarLitterNewTanka'] = $baseInformationDataList['myCarLitterNewTanka'] !== '' ? $baseInformationDataList['myCarLitterNewTanka'] : '0';
