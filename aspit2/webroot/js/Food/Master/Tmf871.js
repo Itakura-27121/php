@@ -7,6 +7,7 @@
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
 /*global URL_LOAD_CONFIRM: false */
+/*global gotoTmf870Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -32,6 +33,8 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+//処理モード
+let processMode;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -66,18 +69,22 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updateHaisou();
                 break;
+            case "commandUpdateShimeTime":
+                //更新（コマンドリスト）
+                asOnClick_updateShimeTime();
+                break;
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
                 asOnClick_loadConfirm(aspit.getFormData(searchForm, null, null));
                 break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
+            case "commandReturn":
+                //戻る（コマンドリスト）
+                processMode = "return";
+                asOnClick_loadMeisai();
                 break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
+            case "commandCopyCancel":
+                //複写中止
+                asOnClick_gotoTmf870();
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -99,6 +106,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
+                processMode = "search";
                 asOnClick_loadMeisai();
                 break;
             case "loadMeisai_preview":
@@ -107,29 +115,13 @@ function afOnloadOnce() { // jshint ignore:line
                 //asOnClick_meisaiPreview();
                 asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
                 break;
-            case "loadMeisai_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
-                break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
-                break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
-                break;
-            case "loadMeisai_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
-                break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.copyFlag").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(meisaiForm).find("input.copyFlag").prop("checked", false);
                 break;
 
         }
@@ -538,8 +530,21 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandLoadConfirm").addClass("display-none");
+    switch (processMode) {
+        case "return":
+            //コマンドボタンを非表示
+            $("#commandReturn").addClass("display-none");
+            $("#commandUpdateHaisou").addClass("display-none");
+            //処理フェーズを表示
+            $("#registerStepsConfirm").removeClass("setting-step-current");
+            //検索開閉ボタンを表示
+            $("#actionToggleCriteria").removeClass("display-none");
+            break;
+        case "search":
+            //コマンドボタンを非表示
+            $("#commandLoadConfirm").addClass("display-none");
+            break;
+    }
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -573,6 +578,10 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
+            if (processMode === "return") {
+                //処理フェーズを表示
+                $("#registerStepsInput").addClass("setting-step-current");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -865,6 +874,9 @@ function as_updateShimeTime(vData) {
  * gotoTmf870ボタン押下時処理。
  */
 function asOnClick_gotoTmf870() {
+    if (!confirm("複写を中止しますが、よろしいですか？")) {
+        return;
+    }
     if (afConfirmForPageClosing()) {
         gotoTmf870Form.submit();
     }
@@ -886,8 +898,12 @@ function asOnClick_loadConfirm(vData) {
     }
     //処理待ち画像表示
     aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandLoadConfirm").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
+    //処理フェーズを非表示
+    $("#registerStepsInput").removeClass("setting-step-current");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
@@ -895,13 +911,38 @@ function asOnClick_loadConfirm(vData) {
         , name: "as_loadConfirm"
         , url: URL_LOAD_CONFIRM
         , data: vData
-        , success: as_loadMeisai_success
+        , success: as_loadConfirm_success
         , error: as_loadMeisai_error
         , complete: as_loadMeisai_complete
     });
 }
 
-//endregion
+function as_loadConfirm_success() {
+    switch ($("#resultCode_loadMeisai").val() - 0) {
+        case CODE_SUCCESSFUL:
+            //明細Divを表示
+            $("#resultContainer").show();
+            //処理フェーズを表示
+            $("#registerStepsConfirm").addClass("setting-step-current");
+            //スマートフォン用の明細追加可否フラグを立てる
+            appendable_loadMeisai = true;
+            //コマンドボタンを表示
+            $("#commandUpdateHaisou").removeClass("display-none");
+            $("#commandReturn").removeClass("display-none");
+            //検索開閉ボタンを非表示
+            $("#actionToggleCriteria").addClass("display-none");
+            break;
+        case CODE_NO_RECORD:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        default: //CODE_DB_ERROR
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
+}
 
 /**
  * 入力値を検証する。
@@ -909,7 +950,21 @@ function asOnClick_loadConfirm(vData) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadConfirm() {
+    //複写対象の選択必須チェック
+    let hasCheckedItem;
+    $(".copyFlag").each(function () {
+        if ($(this).prop("checked")) {
+            hasCheckedItem = true;
+            return false;
+        }
+    });
+    if (!(hasCheckedItem)) {
+        alert("複写対象を1つ以上選択してください");
+        return false;
+    }
     // チェックOK
     return true;
 }
+
+//endregion
 
