@@ -489,7 +489,7 @@ function asOnClick_insertRecord(vFcOwnerCode) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_layer = false;
