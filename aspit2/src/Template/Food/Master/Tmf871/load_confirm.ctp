@@ -28,7 +28,7 @@ $isHaisouSearch = '1';
             <span class="text-red">複写により、複写先で個別設定済みのデータは複写元の設定で上書きされます。ご注意ください。</span>
         </div>
     </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
     <div class="criteria-group-header">
         複写先
     </div>

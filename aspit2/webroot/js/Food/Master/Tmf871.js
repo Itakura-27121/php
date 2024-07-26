@@ -951,14 +951,7 @@ function as_loadConfirm_success() {
  */
 function afValidate_loadConfirm() {
     //複写対象の選択必須チェック
-    let hasCheckedItem;
-    $(".copyFlag").each(function () {
-        if ($(this).prop("checked")) {
-            hasCheckedItem = true;
-            return false;
-        }
-    });
-    if (!(hasCheckedItem)) {
+    if ($("#detailTable_loadMeisai .copyFlag:checked").length === 0) {
         alert("複写対象を1つ以上選択してください");
         return false;
     }

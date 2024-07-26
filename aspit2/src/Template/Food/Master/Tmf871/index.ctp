@@ -12,7 +12,6 @@ use App\View\AspitFoodView;
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
- * @var string        $subTitle
  * @var string        $module
  * @var string        $fcmode
  * @var string        $tenpoKubun
@@ -52,7 +51,6 @@ $isHaisouSearch = '1';
 <div class="flexbox-space-between">
     <div>
         <div class="title-main"><?= h($mainTitle); ?></div>
-        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
 </div>
 <div id="stepsArea">
