@@ -72,10 +72,7 @@ $isHaisouSearch = '1';
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">
-                    コード
-                    <input type="hidden" class="id" value="description_code">
-                </td>
+                <td class="code">コード</td>
                 <td class="name">名称</td>
                 <td class="date">納品曜日</td>
                 <td class="weekday sunday">日</td>
@@ -86,10 +83,7 @@ $isHaisouSearch = '1';
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
                 <?php if ($isHaisouSearch): ?>
-                    <td class="holiday">
-                        その他休日設定
-                        <input type="hidden" class="id" value="description_holiday">
-                    </td>
+                    <td class="holiday">その他休日設定</td>
                 <?php endif; ?>
             </tr>
             </thead>
@@ -120,10 +114,7 @@ $isHaisouSearch = '1';
                     <?= h($copyFromList['名称']) ?>
                 </td>
                 <?php if ($isHaisouSearch): ?>
-                    <td class="date description">
-                        受注日
-                        <input type="hidden" class="id" value="description_juchuDate">
-                    </td>
+                    <td class="date">受注日</td>
                     <td class="weekday"><?= h($copyFromList['受注日1']) ?></td>
                     <td class="weekday"><?= h($copyFromList['受注日2']) ?></td>
                     <td class="weekday"><?= h($copyFromList['受注日3']) ?></td>
@@ -133,10 +124,7 @@ $isHaisouSearch = '1';
                     <td class="weekday"><?= h($copyFromList['受注日7']) ?></td>
                     <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['配送休日']) ?></td>
                 <?php else: ?>
-                    <td class="date description">
-                        受注締時間
-                        <input type="hidden" class="id" value="description_shimeTime">
-                    </td>
+                    <td class="date">受注締時間</td>
                     <td class="weekday"><?= h($copyFromList['締時間1']) ?></td>
                     <td class="weekday"><?= h($copyFromList['締時間2']) ?></td>
                     <td class="weekday"><?= h($copyFromList['締時間3']) ?></td>
@@ -148,10 +136,7 @@ $isHaisouSearch = '1';
             </tr>
             <?php if ($isHaisouSearch): ?>
                 <tr>
-                    <td class="date description">
-                        ピッキング日
-                        <input type="hidden" class="id" value="description_picking">
-                    </td>
+                    <td class="date">ピッキング日</td>
                     <td class="weekday"><?= h($copyFromList['ピッキング日1']) ?></td>
                     <td class="weekday"><?= h($copyFromList['ピッキング日2']) ?></td>
                     <td class="weekday"><?= h($copyFromList['ピッキング日3']) ?></td>
