@@ -146,6 +146,7 @@ class Tmf871Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf871', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmf871', 'updateHaisou');
             $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmf871', 'updateShimeTime');
+            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf871', 'loadConfirm');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -221,6 +222,67 @@ class Tmf871Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+    }
+
+    /**
+     * 確認画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf871/loadConfirm で呼ばれる。
+     */
+    public function loadConfirm()
+    {
+        $this->logger->operation('確認画面HTML読み込み処理');
+        $this->logger->debug('Tmf871Controller->loadConfirm：確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
+        $dao = new Tmf871Dao($this);
+        $pagingData = new PagingItem();
+        $createDateTime = $requestData['createDateTime'];
+        try {
+            //TODO: ↓一旦ダミーデータ取得
+            //TODO: loadMeisai()を模倣しているので今後修正予定。
+            if ($createDateTime === '') {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = $createDateTime;
+
+                //・ワークデータを登録
+                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                //・ワークデータ更新
+                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf871Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }

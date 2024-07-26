@@ -6,6 +6,7 @@
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
+/*global URL_LOAD_CONFIRM: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -14,7 +15,7 @@
 /**
  * 「配送・締時間設定(複写登録)」画面用JavaScriptファイル
  *
- * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
+ * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
 /**
@@ -64,6 +65,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandUpdateHaisou":
                 //更新（コマンドリスト）
                 asOnClick_updateHaisou();
+                break;
+            case "commandLoadConfirm":
+                //次へ（コマンドリスト）
+                asOnClick_loadConfirm(aspit.getFormData(searchForm, null, null));
                 break;
 
             case "commandDummy":
@@ -310,7 +315,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -519,30 +524,6 @@ function afValidateMeisai_loadMeisai() {
         if (!aspit.validateMaxLength($obj, "名称", 30)) {
             return false;
         }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
     }
 
     //チェックOK
@@ -558,7 +539,7 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
+    $("#commandLoadConfirm").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -591,7 +572,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            $("#commandUpdateHaisou").removeClass("display-none");
+            $("#commandLoadConfirm").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -890,3 +871,45 @@ function asOnClick_gotoTmf870() {
 }
 
 //endregion
+
+//region loadConfirm用の関数（確認画面）
+/**
+ * loadConfirmボタン押下時処理。
+ */
+function asOnClick_loadConfirm(vData) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!afValidate_loadConfirm()) {
+        return;
+    }
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadConfirm"
+        , url: URL_LOAD_CONFIRM
+        , data: vData
+        , success: as_loadMeisai_success
+        , error: as_loadMeisai_error
+        , complete: as_loadMeisai_complete
+    });
+}
+
+//endregion
+
+/**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadConfirm() {
+    // チェックOK
+    return true;
+}
+
