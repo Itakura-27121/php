@@ -247,7 +247,7 @@ SQL;
             $rowCount -= $this->deleteWorkTableForMasterTankaDifference($criteria['createDateTime'], $criteria['masterTankaDifference']);
             //ワークテーブルの更新処理
             $this->logger->debug('Tjf040Dao->insertWorkTable：[WTJ_未出荷一覧]更新処理');
-            $this->updateWorkRowNumberAndDenpyoInputTargetKubun($criteria['createDateTime'], $criteria['isChoai']);
+            $this->updateWorkRowNumberAndDenpyoInputTargetKubun($criteria['createDateTime']);
 
             // ワークデータ件数の上限オーバーチェック
             if ($rowCount > Tjf040Controller::MEISAI_MAX_COUNT) {
@@ -1273,10 +1273,9 @@ SQL;
      * ・行番号
      *
      * @param string $createDateTime 作成日時
-     * @param string $isChoai        帳合仕入先フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRowNumberAndDenpyoInputTargetKubun(string $createDateTime, string $isChoai)
+    private function updateWorkRowNumberAndDenpyoInputTargetKubun(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1336,6 +1335,7 @@ LEFT HASH JOIN (
   AND [TMP].[伝票番号] = [未出荷一覧明細].[伝票番号]
 WHERE [TMP].[作成日時] = [WTJ_未出荷一覧].[作成日時]
   AND [TMP].[AspitID] = [WTJ_未出荷一覧].[AspitID]
+  AND [TMP].[業者CD] = [WTJ_未出荷一覧].[業者CD]
   AND [TMP].[出荷日] = [WTJ_未出荷一覧].[出荷日]
   AND [TMP].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [TMP].[店舗CD] = [WTJ_未出荷一覧].[店舗CD]
@@ -1343,33 +1343,12 @@ WHERE [TMP].[作成日時] = [WTJ_未出荷一覧].[作成日時]
   AND [TMP].[伝票番号] = [WTJ_未出荷一覧].[伝票番号]
 SQL;
 
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            if ($isChoai) {
-                //帳合仕入先の場合
-                $sql .= <<<PARTS
- AND EXISTS (
-   SELECT *
-   FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
-   WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [TMP].[企業CD]
-     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [TMP].[伝票番号]
-     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode
- )
-PARTS;
-            } else {
-                //帳合でない仕入先の場合
-                $sql .= 'AND [TMP].[業者CD] = :shiiresakiCode';
-            }
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_01', $createDateTime);
         $stmt->bindStrValue('aspitId_01', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_02', $createDateTime);
         $stmt->bindStrValue('aspitId_02', $this->getAspitID());
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        }
         //更新処理
         $stmt->executeSql();
     }
