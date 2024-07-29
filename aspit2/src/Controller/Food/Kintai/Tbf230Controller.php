@@ -18,6 +18,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\Food\AspitNoDakokuException;
 use App\Common\Item\Food\Kintai\KintaiCommonResult;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\DateTimeUtility;
@@ -52,12 +53,13 @@ use Cake\Http\Response;
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
  * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
+ * @version  Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.3.11';
+    const REVISION = '24.7.29';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -374,9 +376,13 @@ class Tbf230Controller extends BaseAspitKintaiController
                     }
 
                     // 打刻ファイル登録
-                    $tmpResultCode = $this->transaction(function () use ($dao, $request) {
-                        return $dao->executeDakoku($request);
-                    }, $dao->getConnectionNo());
+                    try {
+                        $tmpResultCode = $this->transaction(function () use ($dao, $request) {
+                            return $dao->executeDakoku($request);
+                        }, $dao->getConnectionNo());
+                    } catch (AspitException $e) {
+                        throw new AspitNoDakokuException($e);
+                    }
                 }
 
                 // ﾀｲﾑﾚｺｰﾀﾞｰ共通処理
@@ -438,10 +444,14 @@ class Tbf230Controller extends BaseAspitKintaiController
                 $isMultipleDakoku = true;
             }
 
+        } catch (AspitNoDakokuException $e) {
+            $resultCode = CODE_UPDATE_FAILED;
+            $resultMessage = $this->getMessage($resultCode);
+            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku失敗：' . $e);
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku失敗：' . $e);
+            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeTimeRecorderCommon失敗：' . $e);
         }
 
         switch ($resultCode) {
@@ -468,6 +478,11 @@ class Tbf230Controller extends BaseAspitKintaiController
                 // マージ不可・データなし
                 $errorInfo["errorType"] = "9";
                 $errorInfo["message"] = "データが存在しないか、データの操作に失敗しました。";
+                break;
+            case CODE_UPDATE_FAILED:
+                //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]への登録失敗の場合、エラーメッセージを表示・操作可能とする
+                $errorInfo["errorType"] = "1";
+                $errorInfo["message"] = "打刻に失敗しました。";
                 break;
             case CODE_SQL_TIMEOUT:
                 $errorInfo["errorType"] = "9";
