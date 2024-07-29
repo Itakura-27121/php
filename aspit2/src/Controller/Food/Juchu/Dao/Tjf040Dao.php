@@ -43,6 +43,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
  * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
+ * @version  Rev 24.7.29  V2A9-1098 未出荷一覧デッドロック対応 by 松本
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -1285,6 +1286,7 @@ FROM
 ( SELECT
     [WTJ_未出荷一覧].[作成日時]
   , [WTJ_未出荷一覧].[AspitID]
+  , [WTJ_未出荷一覧].[業者CD]
   , [WTJ_未出荷一覧].[出荷日]
   , [WTJ_未出荷一覧].[企業CD]
   , [WTJ_未出荷一覧].[店舗CD]
@@ -1333,6 +1335,7 @@ LEFT HASH JOIN (
   AND [TMP].[伝票番号] = [未出荷一覧明細].[伝票番号]
 WHERE [TMP].[作成日時] = [WTJ_未出荷一覧].[作成日時]
   AND [TMP].[AspitID] = [WTJ_未出荷一覧].[AspitID]
+  AND [TMP].[業者CD] = [WTJ_未出荷一覧].[業者CD]
   AND [TMP].[出荷日] = [WTJ_未出荷一覧].[出荷日]
   AND [TMP].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [TMP].[店舗CD] = [WTJ_未出荷一覧].[店舗CD]
