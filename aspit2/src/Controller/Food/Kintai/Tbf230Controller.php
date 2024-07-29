@@ -54,6 +54,7 @@ use Cake\Http\Response;
  * @version  Rev 24.3.11 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 古いプログラムの状態で打刻すると二重打刻チェックで弾かれる現象に対応 by 吉田
  * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  * @version  Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
+ * @version  Rev 24.7.29  V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 打刻中断時にログ出力するよう修正 by 横尾
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -442,6 +443,8 @@ class Tbf230Controller extends BaseAspitKintaiController
                 //打刻確定処理を中断
                 $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
                 $isMultipleDakoku = true;
+                $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku中断：企業CD=' . $request["hidKigyoCode"] . " and 社員CD=" . $request["hidEmployeeCode"] .
+                    " and 年月日='" . $request["hidToday"] . "' and 入力店舗CD=" . $request["hidTenpoCode"] . " and 打刻区分=" . $request["hidDakokuKubun"]);
             }
 
         } catch (AspitNoDakokuException $e) {
