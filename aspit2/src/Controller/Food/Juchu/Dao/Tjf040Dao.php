@@ -43,6 +43,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
  * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
+ * @version  Rev 24.7.29  V2A9-1098 未出荷一覧デッドロック対応 by 松本
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -246,7 +247,7 @@ SQL;
             $rowCount -= $this->deleteWorkTableForMasterTankaDifference($criteria['createDateTime'], $criteria['masterTankaDifference']);
             //ワークテーブルの更新処理
             $this->logger->debug('Tjf040Dao->insertWorkTable：[WTJ_未出荷一覧]更新処理');
-            $this->updateWorkRowNumberAndDenpyoInputTargetKubun($criteria['createDateTime']);
+            $this->updateWorkRowNumberAndDenpyoInputTargetKubun($criteria['createDateTime'], $criteria['isChoai']);
 
             // ワークデータ件数の上限オーバーチェック
             if ($rowCount > Tjf040Controller::MEISAI_MAX_COUNT) {
@@ -1272,9 +1273,10 @@ SQL;
      * ・行番号
      *
      * @param string $createDateTime 作成日時
+     * @param string $isChoai        帳合仕入先フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRowNumberAndDenpyoInputTargetKubun(string $createDateTime)
+    private function updateWorkRowNumberAndDenpyoInputTargetKubun(string $createDateTime, string $isChoai)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1285,6 +1287,7 @@ FROM
 ( SELECT
     [WTJ_未出荷一覧].[作成日時]
   , [WTJ_未出荷一覧].[AspitID]
+  , [WTJ_未出荷一覧].[業者CD]
   , [WTJ_未出荷一覧].[出荷日]
   , [WTJ_未出荷一覧].[企業CD]
   , [WTJ_未出荷一覧].[店舗CD]
@@ -1340,12 +1343,33 @@ WHERE [TMP].[作成日時] = [WTJ_未出荷一覧].[作成日時]
   AND [TMP].[伝票番号] = [WTJ_未出荷一覧].[伝票番号]
 SQL;
 
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            if ($isChoai) {
+                //帳合仕入先の場合
+                $sql .= <<<PARTS
+ AND EXISTS (
+   SELECT *
+   FROM [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+   WHERE [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [TMP].[企業CD]
+     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [TMP].[伝票番号]
+     AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD] = :shiiresakiCode
+ )
+PARTS;
+            } else {
+                //帳合でない仕入先の場合
+                $sql .= 'AND [TMP].[業者CD] = :shiiresakiCode';
+            }
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_01', $createDateTime);
         $stmt->bindStrValue('aspitId_01', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_02', $createDateTime);
         $stmt->bindStrValue('aspitId_02', $this->getAspitID());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        }
         //更新処理
         $stmt->executeSql();
     }
