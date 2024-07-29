@@ -86,6 +86,7 @@
  * @version Rev 23.12.12 【保守対応】V2A9-976 タイムレコーダーのGPS許可範囲設定が登録できない。(help-10531) by 廣瀬
  * @version Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
+ * @version Rev 24.7.29  help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
  */
 
 //編集フラグ
@@ -1338,7 +1339,7 @@ function asToggleCountDetailButton(vToShow) {
             // 確定ボタンの高さを低くする
             $commitButton.removeClass("c-button--size_6");
             $commitButton.addClass("c-button--size_7");
-            
+
             // カウントボタンの高さを低くする
             $countButton.removeClass("c-button--size_4");
             $countButton.addClass("c-button--size_8");
@@ -1351,7 +1352,7 @@ function asToggleCountDetailButton(vToShow) {
             // 確定ボタンの高さをもとに戻す
             $commitButton.removeClass("c-button--size_7");
             $commitButton.addClass("c-button--size_6");
-            
+
             // カウントボタンの高さをもとに戻す
             $countButton.removeClass("c-button--size_8");
             $countButton.addClass("c-button--size_4");
@@ -1845,7 +1846,7 @@ function asUpdateDakokuData(vData) {
                 asLoadCommonFunctionKintaiBatch_Success();
                 var $notCriticalErrorMessage = $("#notCriticalErrorMessage");
                 if (jsonData["errorInfo"]["message"]) {
-                    $notCriticalErrorMessage.html(jsonData["errorInfo"]["message"]);
+                    $notCriticalErrorMessage.html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
                     $notCriticalErrorMessage.show();
                 }
 

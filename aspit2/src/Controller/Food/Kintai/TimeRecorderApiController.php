@@ -18,6 +18,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\Food\AspitNoDakokuException;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\StringUtility;
@@ -699,7 +700,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
      * @param array $request
      * @return string
      * @throws AspitDatabaseException
-     * @throws AspitNoRecordException
+     * @throws AspitException
      */
     private function _updateDakokuData(array $request): string
     {
@@ -751,9 +752,13 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     // ▲▲▲▲▲【Rev 22.10.5 保守調査用】▲▲▲▲▲
 
                     // 打刻ファイル登録
-                    $tmpResultCode = $this->transaction(function () use ($tbf230Dao, $requestData) {
-                        return $tbf230Dao->executeDakoku($requestData);
-                    }, $tbf230Dao->getConnectionNo());
+                    try {
+                        $tmpResultCode = $this->transaction(function () use ($tbf230Dao, $requestData) {
+                            return $tbf230Dao->executeDakoku($requestData);
+                        }, $tbf230Dao->getConnectionNo());
+                    } catch (AspitException $e) {
+                        throw new AspitNoDakokuException($e);
+                    }
                 }
 
                 // ﾀｲﾑﾚｺｰﾀﾞｰ共通処理
@@ -820,10 +825,14 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 $isMultipleDakoku = true;
             }
 
+        } catch (AspitNoDakokuException $e) {
+            $resultCode = CODE_UPDATE_FAILED;
+            $resultMessage = $this->getMessage($resultCode);
+            $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku失敗：' . $e);
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku失敗：' . $e);
+            $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230Dao->executeTimeRecorderCommon失敗：' . $e);
         }
 
         switch ($resultCode) {
@@ -841,6 +850,10 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             case KintaiCommonResultCode::ERROR_NO_RECORD_TERM_GAINFUL_COUNT:
                 // B_期間別有休残Fレコードなし
                 $resultMessage = "期間別有休残が未設定のため更新できません。";
+                break;
+            case CODE_UPDATE_FAILED:
+                //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]への登録失敗の場合、エラーメッセージを表示する
+                $resultMessage = "打刻に失敗しました。";
                 break;
             case KintaiCommonResultCode::ERROR_CAN_NOT_MERGE:
             case KintaiCommonResultCode::ERROR_NO_DATA_KINTAI:
