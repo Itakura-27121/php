@@ -1,7 +1,10 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
+/*global gotoTmrc00Form: false */
+/*global gotoTmf871Form: false */
+/*global gotoTmf880Form: false */
+
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_GET_VALIDATION_RESULT_SHIME_TIME: false */
@@ -28,11 +31,9 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
+ * @property {Object} customOnly
+ * @property {Object} overwriteWithParent
+ * @property {Object} activeTenpoOnly
  */
 
 /**
@@ -63,7 +64,6 @@ let dfd_haisouPattern;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -72,29 +72,15 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
-            case "commandLoadLayerHaisou":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerHaisou();
-                break;
             case "commandGotoTmrc00":
-                //画面遷移（コマンドリスト）
+                //配送確認カレンダ（コマンドリスト）
                 asOnClick_gotoTmrc00();
                 break;
-            case "commandUpdateHaisou":
-                //更新（コマンドリスト）
-                asOnClick_updateHaisou();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
+            case "commandGotoTmf871":
+                //配送・締時間設定(臨時)（コマンドリスト）
+                alert("TODO 未実装");
+                //TODO asOnClick_gotoTmf880();
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -102,11 +88,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -117,12 +99,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
-                break;
-            case "loadMeisai_preview":
-                //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -140,13 +116,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+            case "actionCopy_loadLayerShimeTime":
+                //締時間設定レイヤ：複写
+                asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerShimeTime":
                 //締時間設定レイヤ：更新
@@ -156,12 +128,16 @@ function afOnloadOnce() { // jshint ignore:line
                 //締時間設定レイヤ：個別設定削除
                 asOnClick_deleteShimeTime();
                 break;
+            case "actionCopy_loadLayerHaisou":
+                //配送設定レイヤ：複写
+                asOnClick_gotoTmf871();
+                break;
             case "actionUpdate_loadLayerHaisou":
-                //締時間設定レイヤ：更新
+                //配送設定レイヤ：更新
                 asOnClick_updateHaisou();
                 break;
             case "actionDelete_loadLayerHaisou":
-                //締時間設定レイヤ：個別設定削除
+                //配送設定レイヤ：個別設定削除
                 asOnClick_deleteHaisou();
                 break;
             default:
@@ -262,8 +238,8 @@ function afOnloadOnce() { // jshint ignore:line
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }).always(aspit.closeLoadingWait);
     });
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //変更イベント：表示条件１行目
+    $(document).on("change", "#searchForm input[name=customOnly]", asChangeCustomOnly);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -314,9 +290,12 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.customOnly).val([aspit.loadCookie("customOnly", 9)]);
+    $(searchForm.overwriteWithParent).val([aspit.loadCookie("overwriteWithParent", 0)]);
+    $(searchForm.activeTenpoOnly).val([aspit.loadCookie("activeTenpoOnly", 9)]);
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeCustomOnly();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -385,38 +364,11 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 表示条件１行目の変更時処理
+ * - "個別設定の登録データのみ表示"選択時、表示条件２行目を非活性にする。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-    }
+function asChangeCustomOnly() {
+    $("input[name=overwriteWithParent]").prop("disabled", ($(searchForm.customOnly).filter(":checked").val() === "1"));
 }
 
 /**
@@ -466,6 +418,9 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("customOnly", $(searchForm.customOnly).filter(":checked").val());
+    aspit.saveCookie("overwriteWithParent", $(searchForm.overwriteWithParent).filter(":checked").val());
+    aspit.saveCookie("activeTenpoOnly", $(searchForm.activeTenpoOnly).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -1479,7 +1434,7 @@ function as_loadLayerShimeTime(vData) {
 //region gotoTmrc00用の関数（Tmrc00への画面遷移）
 
 /**
- * gotoTmrc00ボタン押下時処理。
+ * 「配送確認カレンダ」コマンドボタン押下時処理。
  */
 function asOnClick_gotoTmrc00() {
     if (afConfirmForPageClosing()) {
@@ -1492,7 +1447,7 @@ function asOnClick_gotoTmrc00() {
 //region gotoTmf871用の関数（Tmf871への画面遷移）
 
 /**
- * gotoTmf871ボタン押下時処理。
+ * 「複写」ボタン押下時処理。
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmForPageClosing()) {
@@ -1505,7 +1460,7 @@ function asOnClick_gotoTmf871() {
 //region gotoTmf880用の関数（Tmf880への画面遷移）
 
 /**
- * gotoTmf880ボタン押下時処理。
+ * 「配送・締時間設定(臨時)」コマンドボタン押下時処理。
  */
 function asOnClick_gotoTmf880() {
     if (afConfirmForPageClosing()) {

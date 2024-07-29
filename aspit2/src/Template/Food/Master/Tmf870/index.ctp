@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
+use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
 /**
@@ -335,6 +336,7 @@ use App\View\AspitFoodView;
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backUrl" value="<?= h(AspitPath::getBasePathOfPhp() . '/food/master/tmf870') ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmf871Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmf871', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
