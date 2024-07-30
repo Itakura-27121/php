@@ -564,7 +564,299 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region getValidationResultShimeTime用の関数（配送更新前チェック結果取得）
+//region レイヤ表示ボタン押下時処理用の関数
+
+/**
+ * 個別設定ボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ */
+function asOnClick_entryButton(vObj) {
+    if ($(meisaiForm.searchType).val() === "1") {
+        //配送
+        asOnClick_loadLayerHaisou(vObj, false);
+    } else {
+        //締時間
+        asOnClick_loadLayerShimeTime(vObj, false);
+    }
+}
+
+/**
+ * 設定修正ボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ */
+function asOnClick_modifyButton(vObj) {
+    if ($(meisaiForm.searchType).val() === "1") {
+        //配送
+        asOnClick_loadLayerHaisou(vObj, true);
+    } else {
+        //締時間
+        asOnClick_loadLayerShimeTime(vObj, true);
+    }
+}
+
+//endregion
+
+//region loadLayerHaisou用の関数（配送設定レイヤ）
+
+/**
+ * loadLayerHaisouボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
+ */
+function asOnClick_loadLayerHaisou(vObj, vIsModify) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //TODO: 必要ならば、確認メッセージ表示
+    //if (isModified_meisaiForm) {
+    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+    //        return;
+    //    }
+    //}
+    //isModified_meisaiForm = false;
+
+    //TODO
+    const xData = $(vObj).data();
+    const xMergeData = [
+        {"name": "createDateTime", "value": 0},
+        {"name": "rowNumber", "value": 0},
+        {"name": "isModify", "value": vIsModify ? 1 : 0},
+        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
+    ];
+
+    //レイヤ表示
+    as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * レイヤフォーム入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadLayerHaisou() {
+    let $obj;
+    //コード：コードチェック(最大8桁)
+    $obj = $("#code_loadLayerHaisou");
+    if (!aspit.validateNotEmpty($obj, "コード")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+        return false;
+    }
+
+    //名称：最大長チェック(最大30桁)
+    $obj = $("#name_loadLayerHaisou");
+    if (!aspit.validateMaxLength($obj, "名称", 30)) {
+        return false;
+    }
+
+    //数量：数値チェック(整数8桁・最小値・最大値)
+    $obj = $("#amount_loadLayerHaisou");
+    if (!aspit.validateNotEmpty($obj, "数量")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+        return false;
+    }
+
+    //倍率：数値チェック(整数4桁,小数3桁)
+    $obj = $("#rate_loadLayerHaisou");
+    if (!aspit.validateNotEmpty($obj, "倍率")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+        return false;
+    }
+
+    //ファイル名：最大長チェック(最大100桁)
+    $obj = $("#fileName_loadLayerHaisou");
+    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerHaisou(vData) {
+    //TODO: 以下はレイヤレベル１の場合
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //TODO: 必要ならば、コマンドボタンを非表示
+    //$("#commandUpdate").addClass("display-none");
+    //TODO: 必要ならば、明細Divをクリア・非表示
+    //$("#resultContainer").empty().hide();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerHaisou"
+        , url: URL_LOAD_LAYER_HAISOU
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerHaisou").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region loadLayerShimeTime用の関数（締時間設定レイヤ）
+
+/**
+ * loadLayerShimeTimeボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
+ */
+function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //TODO: 必要ならば、確認メッセージ表示
+    //if (isModified_meisaiForm) {
+    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+    //        return;
+    //    }
+    //}
+    //isModified_meisaiForm = false;
+
+    //TODO
+    const xData = $(vObj).data();
+    const xMergeData = [
+        {"name": "createDateTime", "value": 0},
+        {"name": "rowNumber", "value": 0},
+        {"name": "isModify", "value": vIsModify ? 1 : 0},
+        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
+    ];
+
+    //レイヤ表示
+    as_loadLayerShimeTime(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * レイヤフォーム入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadLayerShimeTime() {
+    let $obj;
+    //コード：コードチェック(最大8桁)
+    $obj = $("#code_loadLayerShimeTime");
+    if (!aspit.validateNotEmpty($obj, "コード")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+        return false;
+    }
+
+    //名称：最大長チェック(最大30桁)
+    $obj = $("#name_loadLayerShimeTime");
+    if (!aspit.validateMaxLength($obj, "名称", 30)) {
+        return false;
+    }
+
+    //数量：数値チェック(整数8桁・最小値・最大値)
+    $obj = $("#amount_loadLayerShimeTime");
+    if (!aspit.validateNotEmpty($obj, "数量")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+        return false;
+    }
+
+    //倍率：数値チェック(整数4桁,小数3桁)
+    $obj = $("#rate_loadLayerShimeTime");
+    if (!aspit.validateNotEmpty($obj, "倍率")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+        return false;
+    }
+
+    //ファイル名：最大長チェック(最大100桁)
+    $obj = $("#fileName_loadLayerShimeTime");
+    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerShimeTime(vData) {
+    //TODO: 以下はレイヤレベル１の場合
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //TODO: 必要ならば、コマンドボタンを非表示
+    //$("#commandUpdate").addClass("display-none");
+    //TODO: 必要ならば、明細Divをクリア・非表示
+    //$("#resultContainer").empty().hide();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerShimeTime"
+        , url: URL_LOAD_LAYER_SHIME_TIME
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerShimeTime").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region getValidationResultShimeTime用の関数（締時間更新前チェック結果取得）
 
 /**
  * getValidationResultShimeTimeボタン押下時処理。
@@ -607,7 +899,7 @@ function as_getValidationResultShimeTime(vData) {
 
 //endregion
 
-//region getValidationResultHaisou用の関数（締時間更新前チェック結果取得）
+//region getValidationResultHaisou用の関数（配送更新前チェック結果取得）
 
 /**
  * getValidationResultHaisouボタン押下時処理。
@@ -954,297 +1246,6 @@ function as_deleteShimeTime(vData) {
 
 //endregion
 
-//region レイヤ表示ボタン押下時処理用の関数
-
-/**
- * 個別設定ボタン押下時処理。
- *
- * @param {Object} vObj 対象オブジェクト
- */
-function asOnClick_entryButton(vObj) {
-    if ($(meisaiForm.searchType).val() === "1") {
-        //配送
-        asOnClick_loadLayerHaisou(vObj, false);
-    } else {
-        //締時間
-        asOnClick_loadLayerShimeTime(vObj, false);
-    }
-}
-
-/**
- * 設定修正ボタン押下時処理。
- *
- * @param {Object} vObj 対象オブジェクト
- */
-function asOnClick_modifyButton(vObj) {
-    if ($(meisaiForm.searchType).val() === "1") {
-        //配送
-        asOnClick_loadLayerHaisou(vObj, true);
-    } else {
-        //締時間
-        asOnClick_loadLayerShimeTime(vObj, true);
-    }
-}
-
-//endregion
-
-//region loadLayerHaisou用の関数（配送設定レイヤ）
-
-/**
- * loadLayerHaisouボタン押下時処理。
- *
- * @param {Object} vObj 対象オブジェクト
- * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
- */
-function asOnClick_loadLayerHaisou(vObj, vIsModify) {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
-    //TODO
-    const xData = $(vObj).data();
-    const xMergeData = [
-        {"name": "createDateTime", "value": 0},
-        {"name": "rowNumber", "value": 0},
-        {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
-    ];
-
-    //レイヤ表示
-    as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerHaisou() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerHaisou");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerHaisou");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerHaisou");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerHaisou");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerHaisou");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
- * レイヤ表示処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadLayerHaisou(vData) {
-    //TODO: 以下はレイヤレベル１の場合
-    const xLayerLevel = 1;
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
-    $("#layerLevel1Container").empty();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerHaisou"
-        , url: URL_LOAD_LAYER_HAISOU
-        , data: vData
-        , success: () => {
-            const resultCode = +$("#resultCode_loadLayerHaisou").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
-            }
-        }
-        , error: () => {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region loadLayerShimeTime用の関数（締時間設定レイヤ）
-
-/**
- * loadLayerShimeTimeボタン押下時処理。
- *
- * @param {Object} vObj 対象オブジェクト
- * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
- */
-function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
-    //TODO
-    const xData = $(vObj).data();
-    const xMergeData = [
-        {"name": "createDateTime", "value": 0},
-        {"name": "rowNumber", "value": 0},
-        {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
-    ];
-
-    //レイヤ表示
-    as_loadLayerShimeTime(aspit.getFormData(null, xMergeData, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerShimeTime() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShimeTime");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShimeTime");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShimeTime");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShimeTime");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShimeTime");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
- * レイヤ表示処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadLayerShimeTime(vData) {
-    //TODO: 以下はレイヤレベル１の場合
-    const xLayerLevel = 1;
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
-    $("#layerLevel1Container").empty();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerShimeTime"
-        , url: URL_LOAD_LAYER_SHIME_TIME
-        , data: vData
-        , success: () => {
-            const resultCode = +$("#resultCode_loadLayerShimeTime").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
-            }
-        }
-        , error: () => {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
 
 //region gotoTmrc00用の関数（Tmrc00への画面遷移）
 
