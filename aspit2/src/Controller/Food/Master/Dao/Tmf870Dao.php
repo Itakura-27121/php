@@ -623,33 +623,42 @@ SQL;
                         }, range(1, $maxWeekday))));
             }, ''
         );
-
+        $publicHoliday = array_rand($publicHolidays);
         $record = [
-            '上位名称'       => '上位名称＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾',
-            '配送休日'       => $this->getHolidaysString($holiday),
-            '祝祭日休業区分' => $publicHolidays[array_rand($publicHolidays)],
+            '上位名称'           => '上位名称＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾',
+            '配送休日'           => $holiday,
+            '配送休日表示'       => $this->getHolidaysString($holiday),
+            '祝祭日休業区分'     => $publicHoliday,
+            '祝祭日休業区分表示' => $publicHolidays[$publicHoliday],
         ];
         for ($j = 1; $j <= $maxWeekday; $j++) {
             $leadTimeList = $this->getWeekdaysList($j);
-            $leadTime = $leadTimeList[array_rand($leadTimeList)];
+            $leadTime = array_rand($leadTimeList);
+            $leadTimeText = $leadTimeList[$leadTime];
+            $shimeTime = array_rand($shimeTimeOptions);
             $pickingList = $this->getWeekdaysList($j, 7);
+            $picking = array_rand($pickingList);
 
-            $pos = mb_strrpos($leadTime, '（');
+            $pos = mb_strrpos($leadTimeText, '（');
             if ($pos !== false) {
-                $str = mb_substr($leadTime, 0, $pos);
+                $str = mb_substr($leadTimeText, 0, $pos);
             } else {
-                $str = $leadTime;
+                $str = $leadTimeText;
             }
-            $record["受注日$j"] = mb_convert_kana($str, 'n');
+            $record["リードタイム$j"] = $leadTime;
+            $record["リードタイム表示$j"] = mb_convert_kana($str, 'n');
 
-            $pos = mb_strpos($leadTime, '（');
+            $pos = mb_strpos($leadTimeText, '（');
             if ($pos !== false) {
-                $str = mb_substr($leadTime, $pos + 1, 1);
+                $str = mb_substr($leadTimeText, $pos + 1, 1);
             } else {
-                $str = $leadTime;
+                $str = $leadTimeText;
             }
-            $record["締時間$j"] = empty($leadTime) ? '' : "{$str}　{$shimeTimeOptions[array_rand($shimeTimeOptions)]}";
-            $record["ピッキング日$j"] = empty($leadTime) ? '' : mb_convert_kana($pickingList[array_rand($pickingList)], 'n');
+            $record["締時間$j"] = $shimeTime;
+            $record["締時間表示$j"] = $shimeTimeOptions[$shimeTime];
+            $record["締時間曜日表示$j"] = empty($leadTimeText) ? '' : "{$str}　$shimeTimeOptions[$shimeTime]";
+            $record["ピッキング日$j"] = $picking;
+            $record["ピッキング日表示$j"] = empty($leadTimeText) ? '' : mb_convert_kana($pickingList[$picking], 'n');
         }
         return $record;
     }
@@ -683,9 +692,11 @@ SQL;
             '祝祭日休業区分' => array_rand($publicHolidays),
         ];
         for ($j = 1; $j <= $maxWeekday; $j++) {
-            $record["受注日$j"] = array_rand($leadTimeOptions);
+            $shimeTime = array_rand($shimeTimeOptions);
+            $record["リードタイム$j"] = array_rand($leadTimeOptions);
             $record["ピッキング日$j"] = array_rand($pickingOptions);
-            $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
+            $record["締時間$j"] = $shimeTime;
+            $record["締時間表示$j"] = $shimeTimeOptions[$shimeTime];
         }
         for ($week = 1; $week <= 5; $week++) {
             $array = [
@@ -722,8 +733,8 @@ SQL;
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            $time = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $timeArray[$time] = $time;
+            $formatTime = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $timeArray[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
         }
         return $timeArray;

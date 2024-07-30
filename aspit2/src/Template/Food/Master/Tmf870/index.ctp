@@ -310,7 +310,7 @@ use App\View\AspitFoodView;
         ピッキングを行う日（納品日の○日前）を表示します。
     </div>
 </div>
-<div class="layer-description" id="description_publicHolidays">
+<div class="layer-description" id="description_publicHoliday">
     <div class="flexbox-space-between">
         <div class="title-main">「祝祭日休業設定」の説明</div>
         <div>

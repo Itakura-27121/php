@@ -111,7 +111,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                         <?php else: ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
                                  data-juchu-type="1">
-                                個別修正
+                                個別設定
                             </div>
                         <?php endif; ?>
                     </td>
@@ -171,7 +171,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             <?php else: ?>
                                 <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
                                      data-juchu-type="2">
-                                    個別修正
+                                    個別設定
                                 </div>
                             <?php endif; ?>
                         <?php endif; ?>

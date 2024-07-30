@@ -1,12 +1,13 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global layerForm_loadLayerShimeTime: false */
+/*global layerForm_loadLayerHaisou: false */
 /*global gotoTmrc00Form: false */
 /*global gotoTmf871Form: false */
 /*global gotoTmf880Form: false */
 
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_GET_VALIDATION_RESULT_SHIME_TIME: false */
 /*global URL_GET_VALIDATION_RESULT_HAISOU: false */
 /*global URL_UPDATE_HAISOU: false */
@@ -15,7 +16,6 @@
 /*global URL_DELETE_SHIME_TIME: false */
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
-/*global layerForm_loadLayerHaisou: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -41,6 +41,20 @@
  *
  * @typedef {Object} meisaiForm
  * @property {Object} searchType
+ */
+
+/**
+ * 締時間設定レイヤフォームの要素定義
+ *
+ * @typedef {Object} layerForm_loadLayerShimeTime
+ */
+
+/**
+ * 配送設定レイヤフォームの要素定義
+ *
+ * @typedef {Object} layerForm_loadLayerHaisou
+ * @property {Object} isModifyButton
+ * @property {Object} isNormalJuchu
  */
 
 //DateObj
@@ -119,16 +133,16 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopyParent_loadLayerShimeTime":
                 //締時間設定レイヤ：上位設定反映
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_parentCopyButton_loadLayerShimeTime();
                 break;
             case "actionCopyAll_loadLayerShimeTime":
                 //締時間設定レイヤ：一括反映
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_allCopyButton_loadLayerShimeTime();
                 break;
             case "actionReset_loadLayerShimeTime":
                 //締時間設定レイヤ：入力リセット
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    //TODO asInitialize_loadLayerShimeTime(true);
+                    asInitialize_loadLayerShimeTime(true);
                 }
                 break;
             case "actionCopy_loadLayerShimeTime":
@@ -145,16 +159,16 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopyParent_loadLayerHaisou":
                 //配送設定レイヤ：上位設定反映
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_parentCopyButton_loadLayerHaisou();
                 break;
             case "actionCopyAll_loadLayerHaisou":
                 //配送設定レイヤ：一括反映
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_allCopyButton_loadLayerHaisou();
                 break;
             case "actionReset_loadLayerHaisou":
                 //配送設定レイヤ：入力リセット
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    //TODO asInitialize_loadLayerHaisou(true);
+                    asInitialize_loadLayerHaisou(true);
                 }
                 break;
             case "actionCopy_loadLayerHaisou":
@@ -275,18 +289,21 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 締時間設定レイヤイベント割り当て
      */
-
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayerShimeTime input", () => {
+    //レイヤ部フォーム：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerShimeTime input, #layerForm_loadLayerShimeTime select", () => {
         isModified_layerForm = true;
     });
 
     /*--------------------
      * 配送設定レイヤイベント割り当て
      */
+    //変更イベント：リードタイム
+    $(document).on("change", "#detailTable_loadLayerHaisou select[name^=leadTime]", function () {
+        asChangeLeadTime($(this).val(), this.id.split("_")[1]);
+    });
 
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayerHaisou input", () => {
+    //レイヤ部フォーム：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerHaisou input, #layerForm_loadLayerHaisou select", () => {
         isModified_layerForm = true;
     });
 
@@ -357,11 +374,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (isModified_layerForm) {
+    if (isModified_layerForm && vLayerLevel === 1) {
         //TODO メッセージの精査
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "配送締時間設定レイヤ"))) {
             return false;
         }
+        isModified_layerForm = false;
     }
     return true;
 }
@@ -564,7 +582,34 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region レイヤ表示ボタン押下時処理用の関数
+//region レイヤ用の押下処理・変更処理
+
+/**
+ * 締時間設定レイヤの表示初期処理。
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerShimeTime(vResetFlg) {
+    if (vResetFlg) {
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerShimeTime.reset();
+    }
+}
+
+/**
+ * 配送設定レイヤの表示初期処理。
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerHaisou(vResetFlg) {
+    if (vResetFlg) {
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerHaisou.reset();
+    }
+    $("select[name^=leadTime]").each(function () {
+        asChangeLeadTime($(this).val(), this.id.split("_")[1]);
+    });
+}
 
 /**
  * 個別設定ボタン押下時処理。
@@ -596,6 +641,125 @@ function asOnClick_modifyButton(vObj) {
     }
 }
 
+/**
+ * 締時間設定レイヤ：上位設定反映ボタン押下時処理。
+ */
+function asOnClick_parentCopyButton_loadLayerShimeTime() {
+    //・締時間
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        $(`#shimeTime_${xIdx}`).val($(`#parentShimeTime_${xIdx}`).val());
+    }
+}
+
+/**
+ * 配送設定レイヤ：上位設定反映ボタン押下時処理。
+ */
+function asOnClick_parentCopyButton_loadLayerHaisou() {
+    //・リードタイム
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        const $parent = $(`#parentLeadTime_${xIdx}`);
+        if ($parent.val() < 0 || $parent.val() > 14) {
+            $(`#leadTime_${xIdx}`).val(-1);
+        } else {
+            $(`#leadTime_${xIdx}`).val($parent.val());
+        }
+        asChangeLeadTime($parent.val(), xIdx);
+    }
+    //・ピッキング日
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        $(`#picking_${xIdx}`).val($(`#parentPicking_${xIdx}`).val());
+    }
+    //通常受注の場合
+    if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
+        //・特殊休日設定
+        //2文字ずつに分割し、1文字目を「第何曜日」、2文字目を「曜日」として解釈し、該当のチェックボックスを選択状態にする
+        const xHolidays = $("#parentSpecialHoliday").val().match(/.{2}/g);
+        $("input[name^=specialHoliday]").prop("checked", false);
+        if (xHolidays) {
+            xHolidays.forEach((value) => {
+                $(`input[name=specialHoliday_${value.split("")[0]}_${value.split("")[1]}]`).prop("checked", true);
+            });
+        }
+        //・祝祭日休業設定
+        $("input[name=publicHoliday]").val([$("#parentPublicHoliday").val()]);
+    }
+}
+
+/**
+ * リードタイム変更時処理。
+ *
+ * - 締時間の表示制御を行う。
+ * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
+ *
+ * @param {number} vLeadTime 選択値
+ * @param {number} vWeekday 曜日(1:日～7:土）
+ */
+function asChangeLeadTime(vLeadTime, vWeekday) {
+    const $shimeTime = $(`#shimeTimeText_${vWeekday}`);
+    const $picking = $(`#picking_${vWeekday}`);
+    if (+vLeadTime === -1) {
+        $shimeTime.text("");
+        $picking.val(-1);
+        $picking.addClass("display-none");
+    } else {
+        //・選択曜日の締時間を表示
+        const xShimeTime = $(`#shimeTime_${(vWeekday - vLeadTime % 7 + 6) % 7 + 1}`).val();
+        $shimeTime.text(xShimeTime);
+        if (xShimeTime === "") {
+            $picking.val(-1);
+            $picking.addClass("display-none");
+        } else {
+            $picking.removeClass("display-none");
+        }
+    }
+}
+
+/**
+ * 締時間設定レイヤ：一括反映ボタン押下時処理。
+ */
+function asOnClick_allCopyButton_loadLayerShimeTime() {
+    const $shimeTime = $("#shimeTimeSource");
+    //・締時間の一括反映
+    if ($shimeTime.val() > "") {
+        $("select[name^=shimeTime]").each(function () {
+            $(this).val($shimeTime.val());
+        });
+    } else {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
+        $shimeTime.focus();
+    }
+}
+
+/**
+ * 配送設定レイヤ：一括反映ボタン押下時処理。
+ */
+function asOnClick_allCopyButton_loadLayerHaisou() {
+    const $leadTime = $("#leadTimeSource");
+    const $picking = $("#pickingSource");
+    //・リードタイムの一括反映
+    if ($leadTime.val() > -1) {
+        $("select[name^=leadTime]").each(function () {
+            $(this).val($leadTime.val());
+            asChangeLeadTime($leadTime.val(), this.id.split("_")[1]);
+        });
+    } else {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
+        $leadTime.focus();
+        return;
+    }
+    //・ピッキング日の一括反映
+    if ($picking.val() > -1) {
+        $("select[name^=picking]").each(function () {
+            if ($(this).is(":visible")) {
+                $(this).val($picking.val());
+            }
+        });
+    } else {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
+        $picking.focus();
+    }
+}
+
 //endregion
 
 //region loadLayerHaisou用の関数（配送設定レイヤ）
@@ -604,7 +768,7 @@ function asOnClick_modifyButton(vObj) {
  * loadLayerHaisouボタン押下時処理。
  *
  * @param {Object} vObj 対象オブジェクト
- * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
+ * @param {boolean} vIsModify true：設定修正ボタン、false：個別設定ボタン
  */
 function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     asHideMainMessage();
@@ -624,8 +788,8 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     const xMergeData = [
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
-        {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
+        {"name": "isModifyButton", "value": vIsModify ? 1 : 0},
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
     ];
 
     //レイヤ表示
@@ -710,6 +874,7 @@ function as_loadLayerHaisou(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                asInitialize_loadLayerHaisou();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -733,7 +898,7 @@ function as_loadLayerHaisou(vData) {
  * loadLayerShimeTimeボタン押下時処理。
  *
  * @param {Object} vObj 対象オブジェクト
- * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
+ * @param {boolean} vIsModify true：設定修正ボタン、false：個別設定ボタン
  */
 function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     asHideMainMessage();
@@ -753,8 +918,8 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     const xMergeData = [
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
-        {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isNormal", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
+        {"name": "isModifyButton", "value": vIsModify ? 1 : 0},
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
     ];
 
     //レイヤ表示
@@ -1246,7 +1411,6 @@ function as_deleteShimeTime(vData) {
 
 //endregion
 
-
 //region gotoTmrc00用の関数（Tmrc00への画面遷移）
 
 /**
@@ -1266,7 +1430,8 @@ function asOnClick_gotoTmrc00() {
  * 「複写」ボタン押下時処理。
  */
 function asOnClick_gotoTmf871() {
-    if (afConfirmForPageClosing()) {
+    if (afConfirmCloseLayer(1)) {
+        //TODO 引継ぎ値
         gotoTmf871Form.submit();
     }
 }
