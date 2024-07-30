@@ -20,9 +20,10 @@ use App\View\AspitFoodView;
  *
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
+ * @version  Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  */
 ?>
-<div id="view03LayerContainer">
+<div id="view03LayerContainer" style="display: inline-block">
     <div class="flexbox-space-between">
         <div class="title-main">
             応援設定
