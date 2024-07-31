@@ -32,7 +32,10 @@ $isHaisouSearch = '1';
             <thead>
             <tr>
                 <td class="copy">複写対象</td>
-                <td class="code">コード</td>
+                <td class="code description">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
                 <td class="name">名称</td>
                 <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '受注曜日') ?></td>
                 <td class="weekday sunday">日</td>
