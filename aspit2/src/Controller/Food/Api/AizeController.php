@@ -158,7 +158,7 @@ class AizeController extends BaseAspitKintaiController
     {
         $this->request->allowMethod(['post']);
         $this->logger->operation('認証');
-        $requestData = $this->request->getData() + ['kigyoCode' => '', 'tenpoCode' => '', 'today' => '', 'shainCode' => ''];
+        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => ''];
         $this->logger->debug('AizeController->identify：認証：' . self::dataTo1Line($requestData));
 
         try {
@@ -239,9 +239,17 @@ class AizeController extends BaseAspitKintaiController
             return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
         }
 
-        //マスタ顔画像マスタと比較
+
         try {
-            $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId, $requestData['tenpoCode'], $requestData['today']);
+            //マスタ顔画像マスタと比較
+            $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
+            // 従業員存在チェック
+            $existEmployee = $dao->selectExistsEmployee($requestData['kigyoCode'],$requestData['tenpoCode'],$shainCode,$requestData['today']);
+            if ($existEmployee !== true) {
+                $this->logger->error('AizeController->identifyLogic：該当する従業員は存在しません');
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
+                return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
+            }
         } catch (AspitNoRecordException $e) {
             $this->logger->error('AizeController->identifyLogic：', $e);
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
@@ -251,7 +259,7 @@ class AizeController extends BaseAspitKintaiController
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
         }
-        //L_認証時顔画像（成功）
+
         $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $identificationId, true);
 
         //正常終了

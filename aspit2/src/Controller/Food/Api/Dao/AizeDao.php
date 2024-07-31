@@ -19,7 +19,6 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 22.6.7' V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
- * @version  Rev 24.7.31  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  */
 class AizeDao extends BaseAspitFoodDao
 {
@@ -75,249 +74,28 @@ SQL;
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
      * @param string $personId  person_id
-     * @param string $tenpoCode 店舗CD
-     * @param string $today     日付
      * @return string 社員CD
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなしの場合
      */
-    public function selectShainCodeFromMasterFaceImages(string $kigyoCode, string $shainCode, string $personId, string $tenpoCode, string $today): string
+    public function selectShainCodeFromMasterFaceImages(string $kigyoCode, string $shainCode, string $personId): string
     {
         //SQL構築
-        if ($shainCode) {
-            $sql = <<<SQL
+        $sql = <<<SQL
 SELECT
  [社員CD]
  FROM [M_マスタ顔画像] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [person_id] = :personId
- AND [社員CD] = :shainCode
 SQL;
-        } else {
-            //M_マスタ顔画像から従業員が存在している社員CDを抽出
-            $sql = <<<SQL
-SELECT
-  M_マスタ顔画像.社員CD
- FROM
- (
-    SELECT DISTINCT
-      M_社員.*
-    FROM
-    [M_社員] AS M_社員 WITH (NOLOCK)
-      INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH (NOLOCK)
-        ON M_社員.企業CD = TMP_店舗別勤怠基本.企業CD
-            AND CASE
-          WHEN M_社員.新店舗開始日 > :today_1
-            THEN M_社員.店舗CD
-          ELSE M_社員.新店舗CD
-          END = TMP_店舗別勤怠基本.店舗CD
-      LEFT JOIN (
-                SELECT
-          M_社員.企業CD
-          , M_従業員別応援先店舗.応援先店舗CD AS 応援先店舗CD
-          , M_社員.社員CD
-          , M_社員.店舗CD
-          , M_社員.新店舗CD
-          , M_社員.新店舗開始日
-          , M_従業員別応援先店舗.応援交通費 AS 応援交通費
-          , M_従業員別応援先店舗.交通費支払元 AS 交通費支払元
-        FROM
-        [M_社員] AS M_社員 WITH (NOLOCK)
-          LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH (NOLOCK)
-            ON M_社員.企業CD = M_従業員別応援先店舗.企業CD
-            AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
-        WHERE
-          M_社員.企業CD = :kigyoCode_prefix_0
-            AND M_社員.応援区分 = 1
-            AND M_従業員別応援先店舗.企業CD IS NOT NULL
-        UNION
-        SELECT
-          M_社員.企業CD
-          , M_店舗別応援先店舗.応援先店舗CD AS 応援先店舗CD
-          , M_社員.社員CD
-          , M_社員.店舗CD
-          , M_社員.新店舗CD
-          , M_社員.新店舗開始日
-          , M_店舗別応援先店舗.応援交通費 AS 応援交通費
-          , M_店舗別応援先店舗.交通費支払元 AS 交通費支払元
-        FROM
-        [M_社員] AS M_社員 WITH (NOLOCK)
-          LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH (NOLOCK)
-            ON M_社員.企業CD = M_店舗別応援先店舗.企業CD
-            AND CASE
-              WHEN M_社員.新店舗開始日 > :targetDate_prefix_0
-                THEN M_社員.店舗CD
-              ELSE M_社員.新店舗CD
-              END = M_店舗別応援先店舗.店舗CD
-        WHERE
-          M_社員.企業CD = :kigyoCode_prefix_1
-            AND M_社員.応援区分 = 1
-            AND M_店舗別応援先店舗.企業CD IS NOT NULL
-            AND NOT EXISTS (
-                SELECT
-                *
-                FROM
-                [M_従業員別応援先店舗] WITH (NOLOCK)
-            WHERE
-              M_社員.企業CD = M_従業員別応援先店舗.企業CD
-              AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
-          )
-        UNION
-        SELECT DISTINCT
-          TMP_応援先設定.企業CD
-          , TMP_応援先設定.応援先店舗CD
-          , TMP_応援先設定.社員CD
-          , TMP_応援先設定.店舗CD
-          , TMP_応援先設定.新店舗CD
-          , TMP_応援先設定.新店舗開始日
-          , TMP_応援先設定.応援交通費
-          , TMP_応援先設定.交通費支払元
-        FROM
-        (
-            SELECT
-              M_社員.企業CD
-              , M_店舗.店舗CD AS 応援先店舗CD
-              , M_社員.社員CD
-              , M_社員.店舗CD
-              , M_社員.新店舗CD
-              , M_社員.新店舗開始日
-              , 0 AS 応援交通費
-              , ISNULL(TMP_店舗別勤怠基本.交通費支払元, 0) AS 交通費支払元
-            FROM
-            [M_店舗] AS M_店舗 WITH (NOLOCK)
-              INNER JOIN [M_社員] AS M_社員 WITH (NOLOCK)
-                ON M_店舗.企業CD = M_社員.企業CD
-              LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH (NOLOCK)
-                ON M_店舗.企業CD = M_従業員別応援先店舗.企業CD
-            AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
-              LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH (NOLOCK)
-                ON M_社員.企業CD = M_店舗別応援先店舗.企業CD
-            AND CASE
-                  WHEN M_社員.新店舗開始日 > :targetDate_prefix_1
-                    THEN M_社員.店舗CD
-                  ELSE M_社員.新店舗CD
-                  END = M_店舗別応援先店舗.店舗CD
-              LEFT JOIN TMP_店舗別勤怠基本 WITH (NOLOCK)
-                ON TMP_店舗別勤怠基本.企業CD = M_店舗.企業CD
-            AND TMP_店舗別勤怠基本.店舗CD = CASE
-                  WHEN M_社員.新店舗開始日 > :targetDate_prefix_2
-                    THEN M_社員.店舗CD
-                  ELSE M_社員.新店舗CD
-                  END
-            WHERE
-              M_店舗.企業CD = :kigyoCode_prefix_2
-            AND (
-            (
-                M_社員.応援区分 = 1
-                AND M_従業員別応援先店舗.企業CD IS NULL
-            AND M_店舗別応援先店舗.企業CD IS NULL
-                )
-                OR (
-                  CASE
-                    WHEN M_社員.新店舗開始日 > :targetDate_prefix_3
-                      THEN M_社員.店舗CD
-                    ELSE M_社員.新店舗CD
-                    END = M_店舗.店舗CD
-                )
-              )
-          ) TMP_応援先設定
-        WHERE
-          NOT EXISTS (
-                SELECT
-                *
-                FROM
-              M_店舗別応援先店舗 WITH (NOLOCK)
-            WHERE
-              M_店舗別応援先店舗.企業CD = TMP_応援先設定.企業CD
-              AND M_店舗別応援先店舗.店舗CD = CASE
-                WHEN TMP_応援先設定.新店舗開始日 <= :targetDate_prefix_4
-                  THEN TMP_応援先設定.新店舗CD
-                ELSE TMP_応援先設定.店舗CD
-                END
-                AND M_店舗別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD
-          )
-          AND NOT EXISTS (
-                SELECT
-                *
-                FROM
-              M_従業員別応援先店舗 WITH (NOLOCK)
-              INNER JOIN M_社員 WITH (NOLOCK)
-                ON M_従業員別応援先店舗.企業CD = M_社員.企業CD
-            WHERE
-              M_従業員別応援先店舗.企業CD = TMP_応援先設定.企業CD
-              AND M_従業員別応援先店舗.社員CD = TMP_応援先設定.社員CD
-              AND M_従業員別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD
-          )
-      ) AS 従業員別応援先店舗
-        ON M_社員.企業CD = 従業員別応援先店舗.企業CD
-            AND M_社員.社員CD = 従業員別応援先店舗.社員CD
-    WHERE
-      M_社員.企業CD = :kigyoCode_1
-            AND DATEADD(
-                DAY
-                , - 1 * TMP_店舗別勤怠基本.入社前猶予期間
-                , CONVERT(DATETIME, M_社員.入社年月日, 120)
-            ) <= CONVERT(DATETIME, :today_2, 120)
-      AND (
-        CASE
-          WHEN (
-              ISNULL(M_社員.退社年月日, '') = ''
-              OR M_社員.退社年月日 = '9999/99/99'
-          )
-            THEN CONVERT(DATETIME, :today_3, 120)
-          ELSE DATEADD(
-                DAY
-                , TMP_店舗別勤怠基本.退社後猶予期間
-                , CONVERT(DATETIME, M_社員.退社年月日, 120)
-            )
-          END >= CONVERT(DATETIME, :today_4, 120)
-      )
-      AND (
-        CASE
-          WHEN M_社員.新店舗開始日 > :today_5
-            THEN M_社員.店舗CD
-          ELSE M_社員.新店舗CD
-          END = :tenpoCode_1
-            OR (
-                M_社員.応援区分 = 1
-                AND :tenpoCode_2 IN (ISNULL(従業員別応援先店舗.応援先店舗CD, :tenpoCode_3))
-        )
-      )
- ) AS M_社員
- INNER JOIN M_マスタ顔画像
-   ON M_社員.企業CD = M_マスタ顔画像.企業CD
-   AND M_社員.社員CD = M_マスタ顔画像.社員CD
- WHERE
- [M_マスタ顔画像].[企業CD] = :kigyoCode_2
- AND [M_マスタ顔画像].[person_id] = :personId
-SQL;
+        if ($shainCode) {
+            $sql .= ' AND [社員CD] = :shainCode';
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         if ($shainCode) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('shainCode', $shainCode);
-        } else {
-            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-            $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
-            $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
-            $stmt->bindIntValue('tenpoCode_3', $tenpoCode);
-            $stmt->bindStrValue('today_1', $today);
-            $stmt->bindStrValue('today_2', $today);
-            $stmt->bindStrValue('today_3', $today);
-            $stmt->bindStrValue('today_4', $today);
-            $stmt->bindStrValue('today_5', $today);
-
-            $stmt->bindStrValue("targetDate_prefix_0", $today);
-            $stmt->bindStrValue("targetDate_prefix_1", $today);
-            $stmt->bindStrValue("targetDate_prefix_2", $today);
-            $stmt->bindStrValue("targetDate_prefix_3", $today);
-            $stmt->bindStrValue("targetDate_prefix_4", $today);
-            $stmt->bindIntValue("kigyoCode_prefix_0", $kigyoCode);
-            $stmt->bindIntValue("kigyoCode_prefix_1", $kigyoCode);
-            $stmt->bindIntValue("kigyoCode_prefix_2", $kigyoCode);
         }
         $stmt->bindStrValue('personId', $personId);
         //単一項目取得
@@ -635,5 +413,229 @@ SQL;
         $stmt->bindStrValue('errorMessage', $errorMessage);
         //UPDATE実行
         return $stmt->executeSql();
+    }
+
+    /**
+     * 従業員の存在判定
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $tenpoCode    店舗CD
+     * @param string $employeeCode 社員CD
+     * @param string $targetDate   年月日
+     * @return bool
+     * @throws AspitDatabaseException
+     */
+    public function selectExistsEmployee(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate):bool
+    {
+        $this->logger->debug('AizeController->identify：認証：' . $targetDate);
+        $sql = <<<SQL
+SELECT
+  TOP(1) *
+FROM
+  [M_社員] AS M_社員 WITH (NOLOCK)
+  LEFT JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+    AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]
+  LEFT JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+  INNER JOIN [M_勤怠基本] AS M_勤怠基本 WITH(NOLOCK)
+    ON M_勤怠基本.[企業CD] = CASE WHEN [M_企業修正].[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_店舗].[企業CD] END
+    AND CASE
+      WHEN M_社員.新店舗開始日 > :targetDate_1
+        THEN M_社員.店舗CD
+      ELSE M_社員.新店舗CD
+      END = [M_店舗].店舗CD
+  LEFT JOIN (
+    SELECT
+      M_社員.企業CD
+      , M_従業員別応援先店舗.応援先店舗CD AS 応援先店舗CD
+      , M_社員.社員CD
+      , M_社員.店舗CD
+      , M_社員.新店舗CD
+      , M_社員.新店舗開始日
+    FROM
+      [M_社員] AS M_社員 WITH (NOLOCK)
+      LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH (NOLOCK)
+        ON M_社員.企業CD = M_従業員別応援先店舗.企業CD
+        AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
+    WHERE
+      M_社員.企業CD = :kigyoCode_1
+      AND M_社員.社員CD = :employeeCode_1
+      AND M_社員.応援区分 = 1
+      AND M_従業員別応援先店舗.企業CD IS NOT NULL
+    UNION
+    SELECT
+      M_社員.企業CD
+      , M_店舗別応援先店舗.応援先店舗CD AS 応援先店舗CD
+      , M_社員.社員CD
+      , M_社員.店舗CD
+      , M_社員.新店舗CD
+      , M_社員.新店舗開始日
+    FROM
+      [M_社員] AS M_社員 WITH (NOLOCK)
+      LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH (NOLOCK)
+        ON M_社員.企業CD = M_店舗別応援先店舗.企業CD
+        AND CASE
+          WHEN M_社員.新店舗開始日 > :targetDate_2
+            THEN M_社員.店舗CD
+          ELSE M_社員.新店舗CD
+          END = M_店舗別応援先店舗.店舗CD
+    WHERE
+      M_社員.企業CD = :kigyoCode_2
+      AND M_社員.社員CD = :employeeCode_2
+      AND M_社員.応援区分 = 1
+      AND M_店舗別応援先店舗.企業CD IS NOT NULL
+      AND NOT EXISTS (
+        SELECT
+          *
+        FROM
+          [M_従業員別応援先店舗] WITH (NOLOCK)
+        WHERE
+          M_社員.企業CD = M_従業員別応援先店舗.企業CD
+          AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
+      )
+    UNION
+    SELECT DISTINCT
+      TMP_応援先設定.企業CD
+      , TMP_応援先設定.応援先店舗CD
+      , TMP_応援先設定.社員CD
+      , TMP_応援先設定.店舗CD
+      , TMP_応援先設定.新店舗CD
+      , TMP_応援先設定.新店舗開始日
+    FROM
+      (
+        SELECT
+          M_社員.企業CD
+          , M_店舗.店舗CD AS 応援先店舗CD
+          , M_社員.社員CD
+          , M_社員.店舗CD
+          , M_社員.新店舗CD
+          , M_社員.新店舗開始日
+        FROM
+          [M_店舗] AS M_店舗 WITH (NOLOCK)
+          INNER JOIN [M_社員] AS M_社員 WITH (NOLOCK)
+            ON M_店舗.企業CD = M_社員.企業CD
+            AND M_社員.社員CD = :employeeCode_3
+          LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH (NOLOCK)
+            ON M_店舗.企業CD = M_従業員別応援先店舗.企業CD
+            AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
+          LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH (NOLOCK)
+            ON M_社員.企業CD = M_店舗別応援先店舗.企業CD
+            AND CASE
+              WHEN M_社員.新店舗開始日 > :targetDate_3
+                THEN M_社員.店舗CD
+              ELSE M_社員.新店舗CD
+              END = M_店舗別応援先店舗.店舗CD
+        WHERE
+          M_店舗.企業CD = :kigyoCode_3
+          AND (
+            (
+              M_社員.応援区分 = 1
+              AND M_従業員別応援先店舗.企業CD IS NULL
+              AND M_店舗別応援先店舗.企業CD IS NULL
+            )
+            OR (
+              CASE
+                WHEN M_社員.新店舗開始日 > :targetDate_4
+                  THEN M_社員.店舗CD
+                ELSE M_社員.新店舗CD
+                END = M_店舗.店舗CD
+            )
+          )
+      ) TMP_応援先設定
+    WHERE
+      NOT EXISTS (
+        SELECT
+          *
+        FROM
+          M_店舗別応援先店舗 WITH (NOLOCK)
+        WHERE
+          M_店舗別応援先店舗.企業CD = TMP_応援先設定.企業CD
+          AND M_店舗別応援先店舗.店舗CD = CASE
+            WHEN TMP_応援先設定.新店舗開始日 <= :targetDate_5
+              THEN TMP_応援先設定.新店舗CD
+            ELSE TMP_応援先設定.店舗CD
+            END
+          AND M_店舗別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD
+      )
+      AND NOT EXISTS (
+        SELECT
+          *
+        FROM
+          M_従業員別応援先店舗 WITH (NOLOCK)
+          INNER JOIN M_社員 WITH (NOLOCK)
+            ON M_従業員別応援先店舗.企業CD = M_社員.企業CD
+            AND M_社員.社員CD = :employeeCode_4
+        WHERE
+          M_従業員別応援先店舗.企業CD = TMP_応援先設定.企業CD
+          AND M_従業員別応援先店舗.社員CD = TMP_応援先設定.社員CD
+          AND M_従業員別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD
+          AND M_従業員別応援先店舗.社員CD = :employeeCode_5
+      )
+  ) AS 従業員別応援先店舗
+    ON M_社員.企業CD = 従業員別応援先店舗.企業CD
+    AND M_社員.社員CD = 従業員別応援先店舗.社員CD
+WHERE
+  M_社員.企業CD = :kigyoCode_4
+  AND M_社員.社員CD = :employeeCode_6
+  AND DATEADD(
+    DAY
+    , - 1 * M_勤怠基本.入社前猶予期間
+    , CONVERT(DATETIME, M_社員.入社年月日, 120)
+  ) <= CONVERT(DATETIME, :targetDate_6, 120)
+  AND (
+    CASE
+      WHEN (
+        ISNULL(M_社員.退社年月日, '') = ''
+        OR M_社員.退社年月日 = '9999/99/99'
+      )
+        THEN CONVERT(DATETIME, :targetDate_7, 120)
+      ELSE DATEADD(
+        DAY
+        , M_勤怠基本.退社後猶予期間
+        , CONVERT(DATETIME, M_社員.退社年月日, 120)
+      )
+      END >= CONVERT(DATETIME, :targetDate_8, 120)
+  )
+  AND (
+    CASE
+      WHEN M_社員.新店舗開始日 > :targetDate_9
+        THEN M_社員.店舗CD
+      ELSE M_社員.新店舗CD
+      END = :tenpoCode_1
+    OR (
+      M_社員.応援区分 = 1
+      AND :tenpoCode_2 IN (ISNULL(従業員別応援先店舗.応援先店舗CD, :tenpoCode_3))
+    )
+  )
+SQL;
+        $this->logger->debug('AizeController->identify：認証：' . $sql);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_4', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_3', $tenpoCode);
+        $stmt->bindIntValue('employeeCode_1', $employeeCode);
+        $stmt->bindIntValue('employeeCode_2', $employeeCode);
+        $stmt->bindIntValue('employeeCode_3', $employeeCode);
+        $stmt->bindIntValue('employeeCode_4', $employeeCode);
+        $stmt->bindIntValue('employeeCode_5', $employeeCode);
+        $stmt->bindIntValue('employeeCode_6', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindStrValue('targetDate_3', $targetDate);
+        $stmt->bindStrValue('targetDate_4', $targetDate);
+        $stmt->bindStrValue('targetDate_5', $targetDate);
+        $stmt->bindStrValue('targetDate_6', $targetDate);
+        $stmt->bindStrValue('targetDate_7', $targetDate);
+        $stmt->bindStrValue('targetDate_8', $targetDate);
+        $stmt->bindStrValue('targetDate_9', $targetDate);
+
+        return $stmt->selectExistData();
     }
 }
