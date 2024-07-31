@@ -196,7 +196,7 @@ use App\View\AspitFoodView;
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <span id="shimeTimeText_<?= h($i) ?>"></span>
-                            <input type="hidden" id="shimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間表示$i"]) ?>"/>
+                            <input type="hidden" id="shimeTime_<?= h($i) ?>" value="<?= h($rowData["締時間表示$i"]) ?>"/>
                         </td>
                     <?php endfor; ?>
                 </tr>

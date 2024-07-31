@@ -59,7 +59,6 @@
 
 //DateObj
 //編集フラグ
-let isModified_meisaiForm;
 let isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_eigyosho;
@@ -141,9 +140,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionReset_loadLayerShimeTime":
                 //締時間設定レイヤ：入力リセット
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize_loadLayerShimeTime(true);
-                }
+                asInitialize_loadLayerShimeTime(true);
                 break;
             case "actionCopy_loadLayerShimeTime":
                 //締時間設定レイヤ：複写
@@ -167,9 +164,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionReset_loadLayerHaisou":
                 //配送設定レイヤ：入力リセット
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize_loadLayerHaisou(true);
-                }
+                asInitialize_loadLayerHaisou(true);
                 break;
             case "actionCopy_loadLayerHaisou":
                 //配送設定レイヤ：複写
@@ -281,11 +276,6 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
 
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
-        isModified_meisaiForm = true;
-    });
-
     /*--------------------
      * 締時間設定レイヤイベント割り当て
      */
@@ -356,11 +346,6 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "配送・締時間設定(基本)"))) {
-            return false;
-        }
-    }
     return true;
 }
 
@@ -442,12 +427,6 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
@@ -465,7 +444,12 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //TODO 入力チェック
+    //・店舗名
+    if ($("#idTenpo :selected").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
+        $("#idTenpo").focus();
+        return false;
+    }
     //チェックOK
     return true;
 }
@@ -477,15 +461,6 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
@@ -496,8 +471,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_loadMeisai() {
-    //TODO 入力チェック
-
     //チェックOK
     return true;
 }
@@ -657,13 +630,9 @@ function asOnClick_parentCopyButton_loadLayerShimeTime() {
 function asOnClick_parentCopyButton_loadLayerHaisou() {
     //・リードタイム
     for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        const $parent = $(`#parentLeadTime_${xIdx}`);
-        if ($parent.val() < 0 || $parent.val() > 14) {
-            $(`#leadTime_${xIdx}`).val(-1);
-        } else {
-            $(`#leadTime_${xIdx}`).val($parent.val());
-        }
-        asChangeLeadTime($parent.val(), xIdx);
+        const xLeadTime = $(`#parentLeadTime_${xIdx}`).val();
+        $(`#leadTime_${xIdx}`).val(xLeadTime);
+        asChangeLeadTime(xLeadTime, xIdx);
     }
     //・ピッキング日
     for (let xIdx = 1; xIdx <= 7; xIdx++) {
@@ -737,7 +706,7 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
     const $leadTime = $("#leadTimeSource");
     const $picking = $("#pickingSource");
     //・リードタイムの一括反映
-    if ($leadTime.val() > -1) {
+    if (+$leadTime.val() > -1) {
         $("select[name^=leadTime]").each(function () {
             $(this).val($leadTime.val());
             asChangeLeadTime($leadTime.val(), this.id.split("_")[1]);
@@ -748,7 +717,7 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
         return;
     }
     //・ピッキング日の一括反映
-    if ($picking.val() > -1) {
+    if (+$picking.val() > -1) {
         $("select[name^=picking]").each(function () {
             if ($(this).is(":visible")) {
                 $(this).val($picking.val());
@@ -775,15 +744,7 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
-    //TODO
+    //TODO リクエスト値の精査
     const xData = $(vObj).data();
     const xMergeData = [
         {"name": "createDateTime", "value": 0},
@@ -797,62 +758,11 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
 }
 
 /**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerHaisou() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerHaisou");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerHaisou");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerHaisou");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerHaisou");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerHaisou");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerHaisou(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -874,6 +784,7 @@ function as_loadLayerHaisou(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //初期表示
                 asInitialize_loadLayerHaisou();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
@@ -905,15 +816,7 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
-    //TODO
+    //TODO リクエスト値の精査
     const xData = $(vObj).data();
     const xMergeData = [
         {"name": "createDateTime", "value": 0},
@@ -927,62 +830,11 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
 }
 
 /**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerShimeTime() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShimeTime");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShimeTime");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShimeTime");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShimeTime");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShimeTime");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerShimeTime(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1004,6 +856,8 @@ function as_loadLayerShimeTime(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //初期表示
+                asInitialize_loadLayerShimeTime();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -1125,7 +979,7 @@ function asOnClick_updateHaisou() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //更新実行
     as_updateHaisou(aspit.getFormData(meisaiForm, null, null));
@@ -1207,7 +1061,7 @@ function asOnClick_updateShimeTime() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //更新実行
     as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
@@ -1282,14 +1136,9 @@ function asOnClick_deleteHaisou() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteHaisou()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
@@ -1352,14 +1201,9 @@ function asOnClick_deleteShimeTime() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteShimeTime()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等

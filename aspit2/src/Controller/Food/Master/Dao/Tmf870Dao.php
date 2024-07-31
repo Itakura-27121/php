@@ -685,7 +685,7 @@ SQL;
         ];
         $leadTimeOptions = $this->getWeekdaysList();
         $pickingOptions = $this->getWeekdaysList(0, 7);
-        $shimeTimeOptions = $this->getShimeTimeList();
+        $shimeTimeOptions = ['' => ''] + $this->getShimeTimeList();
         $maxWeekday = 7;
         $record = [
             '配送休日リスト'    => [],
