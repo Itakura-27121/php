@@ -425,7 +425,7 @@ SQL;
      * @return bool
      * @throws AspitDatabaseException
      */
-    public function selectExistsEmployee(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate):bool
+    public function selectExistsEmployee(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate): bool
     {
         $sql = <<<SQL
 SELECT
