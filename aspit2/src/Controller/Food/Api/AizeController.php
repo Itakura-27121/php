@@ -244,8 +244,7 @@ class AizeController extends BaseAspitKintaiController
             //マスタ顔画像マスタと比較
             $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
             // 従業員存在チェック
-            $existEmployee = $dao->selectExistsEmployee($requestData['kigyoCode'],$requestData['tenpoCode'],$shainCode,$requestData['today']);
-            if ($existEmployee !== true) {
+            if (!$dao->selectExistsEmployee($requestData['kigyoCode'], $requestData['tenpoCode'], $shainCode, $requestData['today'])) {
                 $this->logger->error('AizeController->identifyLogic：該当する従業員は存在しません');
                 $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
                 return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];

@@ -427,214 +427,75 @@ SQL;
      */
     public function selectExistsEmployee(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate):bool
     {
-        $this->logger->debug('AizeController->identify：認証：' . $targetDate);
         $sql = <<<SQL
 SELECT
-  TOP(1) *
-FROM
-  [M_社員] AS M_社員 WITH (NOLOCK)
+  *
+ FROM
+  [M_社員] WITH (NOLOCK)
   LEFT JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [M_社員].[企業CD]
-    AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]
+    AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_1 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
   LEFT JOIN [M_企業修正] WITH(NOLOCK)
     ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
-  INNER JOIN [M_勤怠基本] AS M_勤怠基本 WITH(NOLOCK)
-    ON M_勤怠基本.[企業CD] = CASE WHEN [M_企業修正].[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_店舗].[企業CD] END
-    AND CASE
-      WHEN M_社員.新店舗開始日 > :targetDate_1
-        THEN M_社員.店舗CD
-      ELSE M_社員.新店舗CD
-      END = [M_店舗].店舗CD
-  LEFT JOIN (
-    SELECT
-      M_社員.企業CD
-      , M_従業員別応援先店舗.応援先店舗CD AS 応援先店舗CD
-      , M_社員.社員CD
-      , M_社員.店舗CD
-      , M_社員.新店舗CD
-      , M_社員.新店舗開始日
-    FROM
-      [M_社員] AS M_社員 WITH (NOLOCK)
-      LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH (NOLOCK)
-        ON M_社員.企業CD = M_従業員別応援先店舗.企業CD
-        AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
-    WHERE
-      M_社員.企業CD = :kigyoCode_1
-      AND M_社員.社員CD = :employeeCode_1
-      AND M_社員.応援区分 = 1
-      AND M_従業員別応援先店舗.企業CD IS NOT NULL
-    UNION
-    SELECT
-      M_社員.企業CD
-      , M_店舗別応援先店舗.応援先店舗CD AS 応援先店舗CD
-      , M_社員.社員CD
-      , M_社員.店舗CD
-      , M_社員.新店舗CD
-      , M_社員.新店舗開始日
-    FROM
-      [M_社員] AS M_社員 WITH (NOLOCK)
-      LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH (NOLOCK)
-        ON M_社員.企業CD = M_店舗別応援先店舗.企業CD
-        AND CASE
-          WHEN M_社員.新店舗開始日 > :targetDate_2
-            THEN M_社員.店舗CD
-          ELSE M_社員.新店舗CD
-          END = M_店舗別応援先店舗.店舗CD
-    WHERE
-      M_社員.企業CD = :kigyoCode_2
-      AND M_社員.社員CD = :employeeCode_2
-      AND M_社員.応援区分 = 1
-      AND M_店舗別応援先店舗.企業CD IS NOT NULL
-      AND NOT EXISTS (
-        SELECT
-          *
-        FROM
-          [M_従業員別応援先店舗] WITH (NOLOCK)
-        WHERE
-          M_社員.企業CD = M_従業員別応援先店舗.企業CD
-          AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
-      )
-    UNION
-    SELECT DISTINCT
-      TMP_応援先設定.企業CD
-      , TMP_応援先設定.応援先店舗CD
-      , TMP_応援先設定.社員CD
-      , TMP_応援先設定.店舗CD
-      , TMP_応援先設定.新店舗CD
-      , TMP_応援先設定.新店舗開始日
-    FROM
-      (
-        SELECT
-          M_社員.企業CD
-          , M_店舗.店舗CD AS 応援先店舗CD
-          , M_社員.社員CD
-          , M_社員.店舗CD
-          , M_社員.新店舗CD
-          , M_社員.新店舗開始日
-        FROM
-          [M_店舗] AS M_店舗 WITH (NOLOCK)
-          INNER JOIN [M_社員] AS M_社員 WITH (NOLOCK)
-            ON M_店舗.企業CD = M_社員.企業CD
-            AND M_社員.社員CD = :employeeCode_3
-          LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH (NOLOCK)
-            ON M_店舗.企業CD = M_従業員別応援先店舗.企業CD
-            AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
-          LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH (NOLOCK)
-            ON M_社員.企業CD = M_店舗別応援先店舗.企業CD
-            AND CASE
-              WHEN M_社員.新店舗開始日 > :targetDate_3
-                THEN M_社員.店舗CD
-              ELSE M_社員.新店舗CD
-              END = M_店舗別応援先店舗.店舗CD
-        WHERE
-          M_店舗.企業CD = :kigyoCode_3
-          AND (
-            (
-              M_社員.応援区分 = 1
-              AND M_従業員別応援先店舗.企業CD IS NULL
-              AND M_店舗別応援先店舗.企業CD IS NULL
+  INNER JOIN [M_勤怠基本] WITH(NOLOCK)
+    ON [M_勤怠基本].[企業CD] = CASE WHEN [M_企業修正].[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_店舗].[企業CD] END
+  WHERE [M_社員].[企業CD] = :kigyoCode_1
+    AND [M_社員].[社員CD] = :employeeCode_1
+    AND [M_社員].[入社年月日] <= CONVERT(VARCHAR, DATEADD(DAY, [M_勤怠基本].[入社前猶予期間], :targetDate_2), 120)
+    AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * [M_勤怠基本].[退社後猶予期間], :targetDate_3), 120)
+    AND (
+        CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_4 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END = :tenpoCode_1
+        OR (
+            [M_社員].[応援区分] = 1
+            AND (
+                EXISTS (
+                    SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                    WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                      AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                      AND [M_従業員別応援先店舗].[応援先店舗CD] = :tenpoCode_2
+                )
+                OR EXISTS (
+                    SELECT * FROM [M_店舗別応援先店舗] WITH (NOLOCK)
+                    WHERE [M_店舗別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                      AND [M_店舗別応援先店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_5 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+                      AND [M_店舗別応援先店舗].[応援先店舗CD] = :tenpoCode_3
+                      AND NOT EXISTS (
+                          SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                          WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                            AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                      )
+                )
+                OR (
+                    NOT EXISTS (
+                        SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                        WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                          AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                    )
+                    AND NOT EXISTS (
+                        SELECT * FROM [M_店舗別応援先店舗] WITH(NOLOCK)
+                        WHERE [M_店舗別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                          AND [M_店舗別応援先店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_6 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+                    )
+                )
             )
-            OR (
-              CASE
-                WHEN M_社員.新店舗開始日 > :targetDate_4
-                  THEN M_社員.店舗CD
-                ELSE M_社員.新店舗CD
-                END = M_店舗.店舗CD
-            )
-          )
-      ) TMP_応援先設定
-    WHERE
-      NOT EXISTS (
-        SELECT
-          *
-        FROM
-          M_店舗別応援先店舗 WITH (NOLOCK)
-        WHERE
-          M_店舗別応援先店舗.企業CD = TMP_応援先設定.企業CD
-          AND M_店舗別応援先店舗.店舗CD = CASE
-            WHEN TMP_応援先設定.新店舗開始日 <= :targetDate_5
-              THEN TMP_応援先設定.新店舗CD
-            ELSE TMP_応援先設定.店舗CD
-            END
-          AND M_店舗別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD
-      )
-      AND NOT EXISTS (
-        SELECT
-          *
-        FROM
-          M_従業員別応援先店舗 WITH (NOLOCK)
-          INNER JOIN M_社員 WITH (NOLOCK)
-            ON M_従業員別応援先店舗.企業CD = M_社員.企業CD
-            AND M_社員.社員CD = :employeeCode_4
-        WHERE
-          M_従業員別応援先店舗.企業CD = TMP_応援先設定.企業CD
-          AND M_従業員別応援先店舗.社員CD = TMP_応援先設定.社員CD
-          AND M_従業員別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD
-          AND M_従業員別応援先店舗.社員CD = :employeeCode_5
-      )
-  ) AS 従業員別応援先店舗
-    ON M_社員.企業CD = 従業員別応援先店舗.企業CD
-    AND M_社員.社員CD = 従業員別応援先店舗.社員CD
-WHERE
-  M_社員.企業CD = :kigyoCode_4
-  AND M_社員.社員CD = :employeeCode_6
-  AND DATEADD(
-    DAY
-    , - 1 * M_勤怠基本.入社前猶予期間
-    , CONVERT(DATETIME, M_社員.入社年月日, 120)
-  ) <= CONVERT(DATETIME, :targetDate_6, 120)
-  AND (
-    CASE
-      WHEN (
-        ISNULL(M_社員.退社年月日, '') = ''
-        OR M_社員.退社年月日 = '9999/99/99'
-      )
-        THEN CONVERT(DATETIME, :targetDate_7, 120)
-      ELSE DATEADD(
-        DAY
-        , M_勤怠基本.退社後猶予期間
-        , CONVERT(DATETIME, M_社員.退社年月日, 120)
-      )
-      END >= CONVERT(DATETIME, :targetDate_8, 120)
-  )
-  AND (
-    CASE
-      WHEN M_社員.新店舗開始日 > :targetDate_9
-        THEN M_社員.店舗CD
-      ELSE M_社員.新店舗CD
-      END = :tenpoCode_1
-    OR (
-      M_社員.応援区分 = 1
-      AND :tenpoCode_2 IN (ISNULL(従業員別応援先店舗.応援先店舗CD, :tenpoCode_3))
+        )
     )
-  )
+
 SQL;
-        $this->logger->debug('AizeController->identify：認証：' . $sql);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_4', $kigyoCode);
         $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
         $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
         $stmt->bindIntValue('tenpoCode_3', $tenpoCode);
         $stmt->bindIntValue('employeeCode_1', $employeeCode);
-        $stmt->bindIntValue('employeeCode_2', $employeeCode);
-        $stmt->bindIntValue('employeeCode_3', $employeeCode);
-        $stmt->bindIntValue('employeeCode_4', $employeeCode);
-        $stmt->bindIntValue('employeeCode_5', $employeeCode);
-        $stmt->bindIntValue('employeeCode_6', $employeeCode);
         $stmt->bindStrValue('targetDate_1', $targetDate);
         $stmt->bindStrValue('targetDate_2', $targetDate);
         $stmt->bindStrValue('targetDate_3', $targetDate);
         $stmt->bindStrValue('targetDate_4', $targetDate);
         $stmt->bindStrValue('targetDate_5', $targetDate);
         $stmt->bindStrValue('targetDate_6', $targetDate);
-        $stmt->bindStrValue('targetDate_7', $targetDate);
-        $stmt->bindStrValue('targetDate_8', $targetDate);
-        $stmt->bindStrValue('targetDate_9', $targetDate);
 
         return $stmt->selectExistData();
     }
