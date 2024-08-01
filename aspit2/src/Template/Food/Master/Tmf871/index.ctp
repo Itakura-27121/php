@@ -220,7 +220,7 @@ $isHaisouSearch = '1';
                     配送パターン名
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
                 </td>
             </tr>
             <tr>

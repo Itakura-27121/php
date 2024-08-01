@@ -39,6 +39,10 @@ let processMode;
 //TODO:TMF870から受け取る想定のため一旦1とする
 let isHaisouSearch = 1;
 //セレクトボックス用のDeferredインタフェース
+let dfd_eigyosho;
+let dfd_kigyo;
+let dfd_tenpo;
+let dfd_haisouPattern;
 
 //region 共通定義の上書き関数
 
@@ -144,33 +148,72 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_gotoTmf870();
     });
 
-
-    /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-    /*
-    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
-    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //営業所セレクト用
+    const eigyoshoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての営業所",
+    }]);
+    //企業セレクト用
+    const kigyoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての企業",
+    }]);
+    //店舗セレクト用
+    const tenpoCriteriaFactory = () => {
+        return {
+            kigyoCode: 0,
+        };
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての店舗",
+    }]);
+    //配送パターンセレクト用
+    const haisouPatternCriteriaFactory = () => {
+        const xKigyoCode = $("#kigyo").val();
+        const xFixOnly = (xKigyoCode === "0");
+        return {
+            fixOnly: xFixOnly,  // preDataValue のみ表示するために必要
+            kigyoCode: xKigyoCode,
+            preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
+        };
+    };
+    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //変更イベント：企業セレクト
+    $(document).on("change", "#kigyo", () => {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //店舗、配送パターンを初期化
+        jQuery.when(
+            dfd_tenpo(),
+            dfd_haisouPattern()
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -229,37 +272,14 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTmf870,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    $("#eigyosho, #kigyo, #tenpo").empty();
+    jQuery.when(
+        dfd_eigyosho(),
+        dfd_kigyo().then(() => jQuery.when(dfd_tenpo(), dfd_haisouPattern()))
+    ).fail(() => {
+        asToggleSearchBlock(false);
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(aspit.closeLoadingWait);
 }
 
 /**
