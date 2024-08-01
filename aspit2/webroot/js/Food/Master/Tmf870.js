@@ -1,25 +1,21 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global layerForm_loadLayerShimeTime: false */
 /*global layerForm_loadLayerHaisou: false */
+/*global layerForm_loadLayerShimeTime: false */
 /*global gotoTmrc00Form: false */
 /*global gotoTmf871Form: false */
 /*global gotoTmf880Form: false */
 
 /*global URL_LOAD_MEISAI: false */
-/*global URL_GET_VALIDATION_RESULT_SHIME_TIME: false */
 /*global URL_GET_VALIDATION_RESULT_HAISOU: false */
+/*global URL_GET_VALIDATION_RESULT_SHIME_TIME: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
 /*global URL_DELETE_HAISOU: false */
 /*global URL_DELETE_SHIME_TIME: false */
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「配送・締時間設定(基本)」画面用JavaScriptファイル
@@ -44,17 +40,17 @@
  */
 
 /**
- * 締時間設定レイヤフォームの要素定義
- *
- * @typedef {Object} layerForm_loadLayerShimeTime
- */
-
-/**
  * 配送設定レイヤフォームの要素定義
  *
  * @typedef {Object} layerForm_loadLayerHaisou
  * @property {Object} isModifyButton
  * @property {Object} isNormalJuchu
+ */
+
+/**
+ * 締時間設定レイヤフォームの要素定義
+ *
+ * @typedef {Object} layerForm_loadLayerShimeTime
  */
 
 //DateObj
