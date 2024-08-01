@@ -1247,7 +1247,7 @@ function as_deleteHaisou(vData) {
         name: "as_deleteHaisou"
         , url: URL_DELETE_HAISOU
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: (json) => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
@@ -1259,11 +1259,11 @@ function as_deleteHaisou(vData) {
 
             //asShowMainMessage(json.resultMessage);
         }
-        , error: function () { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () { // 共通後処理
+        , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -1352,7 +1352,7 @@ function as_deleteShimeTime(vData) {
         name: "as_deleteShimeTime"
         , url: URL_DELETE_SHIME_TIME
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: (json) => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
@@ -1364,11 +1364,11 @@ function as_deleteShimeTime(vData) {
 
             //asShowMainMessage(json.resultMessage);
         }
-        , error: function () { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () { // 共通後処理
+        , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
