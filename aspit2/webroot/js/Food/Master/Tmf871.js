@@ -35,6 +35,9 @@
 let isModified_meisaiForm;
 //処理モード
 let processMode;
+//検索条件：配送締時間区分値
+//TODO:TMF870から受け取る想定のため一旦1とする
+let isHaisouSearch = 1;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -534,7 +537,11 @@ function as_loadMeisai(vData) {
         case "return":
             //コマンドボタンを非表示
             $("#commandReturn").addClass("display-none");
-            $("#commandUpdateHaisou").addClass("display-none");
+            if (isHaisouSearch) {
+                $("#commandUpdateHaisou").addClass("display-none");
+            } else {
+                $("#commandUpdateShimeTime").addClass("display-none");
+            }
             //処理フェーズを表示
             $("#registerStepsConfirm").removeClass("setting-step-current");
             //検索開閉ボタンを表示
@@ -759,8 +766,12 @@ function afValidate_updateHaisou() {
 function as_updateHaisou(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
+    if (isHaisouSearch) {
+        //コマンドボタンを非表示
+        $("#commandUpdateHaisou").addClass("display-none");
+    } else {
+        $("#commandUpdateShimeTime").addClass("display-none");
+    }
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -836,8 +847,12 @@ function afValidate_updateShimeTime() {
 function as_updateShimeTime(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
+    if (isHaisouSearch) {
+        //コマンドボタンを非表示
+        $("#commandUpdateHaisou").addClass("display-none");
+    } else {
+        $("#commandUpdateShimeTime").addClass("display-none");
+    }
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -927,7 +942,11 @@ function as_loadConfirm_success() {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            $("#commandUpdateHaisou").removeClass("display-none");
+            if (isHaisouSearch) {
+                $("#commandUpdateHaisou").removeClass("display-none");
+            } else {
+                $("#commandUpdateShimeTime").removeClass("display-none");
+            }
             $("#commandReturn").removeClass("display-none");
             //検索開閉ボタンを非表示
             $("#actionToggleCriteria").addClass("display-none");
