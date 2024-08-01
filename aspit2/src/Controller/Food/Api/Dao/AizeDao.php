@@ -441,8 +441,8 @@ SELECT
     ON [M_勤怠基本].[企業CD] = CASE WHEN [M_企業修正].[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_店舗].[企業CD] END
   WHERE [M_社員].[企業CD] = :kigyoCode_1
     AND [M_社員].[社員CD] = :employeeCode_1
-    AND [M_社員].[入社年月日] <= CONVERT(VARCHAR, DATEADD(DAY, [M_勤怠基本].[入社前猶予期間], :targetDate_2), 120)
-    AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * [M_勤怠基本].[退社後猶予期間], :targetDate_3), 120)
+    AND [M_社員].[入社年月日] <= CONVERT(VARCHAR, DATEADD(DAY, [M_勤怠基本].[入社前猶予期間], :targetDate_2), 111)
+    AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * [M_勤怠基本].[退社後猶予期間], :targetDate_3), 111)
     AND (
         CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_4 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END = :tenpoCode_1
         OR (
