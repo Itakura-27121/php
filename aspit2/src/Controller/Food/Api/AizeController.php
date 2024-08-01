@@ -243,11 +243,14 @@ class AizeController extends BaseAspitKintaiController
         try {
             //マスタ顔画像マスタと比較
             $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
-            // 従業員の指定店舗への出勤または応援可否判定
-            if (!$dao->selectExistsEmployee($requestData['kigyoCode'], $requestData['tenpoCode'], $shainCode, $requestData['today'])) {
-                $this->logger->error('AizeController->identifyLogic：該当する従業員は存在しません');
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $identificationId, false);
-                return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
+            // 顔認証（常時）の時
+            if ($requestData['shainCode'] === 0) {
+                // 従業員の指定店舗への出勤または応援可否判定
+                if (!$dao->selectExistsEmployee($requestData['kigyoCode'], $requestData['tenpoCode'], $shainCode, $requestData['today'])) {
+                    $this->logger->error('AizeController->identifyLogic：該当する従業員は存在しません');
+                    $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $identificationId, false);
+                    return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
+                }
             }
         } catch (AspitNoRecordException $e) {
             $this->logger->error('AizeController->identifyLogic：', $e);
