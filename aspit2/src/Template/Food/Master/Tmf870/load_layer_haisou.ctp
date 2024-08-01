@@ -187,7 +187,8 @@ use App\View\AspitFoodView;
                     <td class="label" colspan="2">リードタイム受注曜日</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= $this->AspitFood->select("leadTime_$i", $leadTimeList[$i], ['val' => $rowData["リードタイム$i"], 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->select("leadTime_$i", $leadTimeList[$i],
+                                ['val' => $rowData["リードタイム$i"], 'data-weekday' => $i, 'class' => 'width-full']); ?>
                         </td>
                     <?php endfor; ?>
                 </tr>

@@ -288,8 +288,8 @@ function afOnloadOnce() { // jshint ignore:line
      * 配送設定レイヤイベント割り当て
      */
     //変更イベント：リードタイム
-    $(document).on("change", "#detailTable_loadLayerHaisou select[name^=leadTime]", function () {
-        asChangeLeadTime($(this).val(), this.id.split("_")[1]);
+    $(document).on("change", "#detailTable_loadLayerHaisou select[name^=leadTime_]", function () {
+        asChangeLeadTime($(this).val(), $(this).data("weekday"));
     });
 
     //レイヤ部フォーム：編集フラグの有効可
@@ -466,16 +466,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 }
 
 /**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    //チェックOK
-    return true;
-}
-
-/**
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -555,34 +545,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region レイヤ用の押下処理・変更処理
-
-/**
- * 締時間設定レイヤの表示初期処理。
- *
- * @param vResetFlg リセット時のみtrue
- */
-function asInitialize_loadLayerShimeTime(vResetFlg) {
-    if (vResetFlg) {
-        //フォームコンポーネントの初期化
-        layerForm_loadLayerShimeTime.reset();
-    }
-}
-
-/**
- * 配送設定レイヤの表示初期処理。
- *
- * @param vResetFlg リセット時のみtrue
- */
-function asInitialize_loadLayerHaisou(vResetFlg) {
-    if (vResetFlg) {
-        //フォームコンポーネントの初期化
-        layerForm_loadLayerHaisou.reset();
-    }
-    $("select[name^=leadTime]").each(function () {
-        asChangeLeadTime($(this).val(), this.id.split("_")[1]);
-    });
-}
+//region レイヤ表示用の関数
 
 /**
  * 個別設定ボタン押下時処理。
@@ -591,10 +554,10 @@ function asInitialize_loadLayerHaisou(vResetFlg) {
  */
 function asOnClick_entryButton(vObj) {
     if ($(meisaiForm.searchType).val() === "1") {
-        //配送
+        //検索条件：配送
         asOnClick_loadLayerHaisou(vObj, false);
     } else {
-        //締時間
+        //検索条件：締時間
         asOnClick_loadLayerShimeTime(vObj, false);
     }
 }
@@ -606,126 +569,11 @@ function asOnClick_entryButton(vObj) {
  */
 function asOnClick_modifyButton(vObj) {
     if ($(meisaiForm.searchType).val() === "1") {
-        //配送
+        //検索条件：配送
         asOnClick_loadLayerHaisou(vObj, true);
     } else {
-        //締時間
+        //検索条件：締時間
         asOnClick_loadLayerShimeTime(vObj, true);
-    }
-}
-
-/**
- * 締時間設定レイヤ：上位設定反映ボタン押下時処理。
- */
-function asOnClick_parentCopyButton_loadLayerShimeTime() {
-    //・締時間
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        $(`#shimeTime_${xIdx}`).val($(`#parentShimeTime_${xIdx}`).val());
-    }
-}
-
-/**
- * 配送設定レイヤ：上位設定反映ボタン押下時処理。
- */
-function asOnClick_parentCopyButton_loadLayerHaisou() {
-    //・リードタイム
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        const xLeadTime = $(`#parentLeadTime_${xIdx}`).val();
-        $(`#leadTime_${xIdx}`).val(xLeadTime);
-        asChangeLeadTime(xLeadTime, xIdx);
-    }
-    //・ピッキング日
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        $(`#picking_${xIdx}`).val($(`#parentPicking_${xIdx}`).val());
-    }
-    //通常受注の場合
-    if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
-        //・特殊休日設定
-        //2文字ずつに分割し、1文字目を「第何曜日」、2文字目を「曜日」として解釈し、該当のチェックボックスを選択状態にする
-        const xHolidays = $("#parentSpecialHoliday").val().match(/.{2}/g);
-        $("input[name^=specialHoliday]").prop("checked", false);
-        if (xHolidays) {
-            xHolidays.forEach((value) => {
-                $(`input[name=specialHoliday_${value.split("")[0]}_${value.split("")[1]}]`).prop("checked", true);
-            });
-        }
-        //・祝祭日休業設定
-        $("input[name=publicHoliday]").val([$("#parentPublicHoliday").val()]);
-    }
-}
-
-/**
- * リードタイム変更時処理。
- *
- * - 締時間の表示制御を行う。
- * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
- *
- * @param {number} vLeadTime 選択値
- * @param {number} vWeekday 曜日(1:日～7:土）
- */
-function asChangeLeadTime(vLeadTime, vWeekday) {
-    const $shimeTime = $(`#shimeTimeText_${vWeekday}`);
-    const $picking = $(`#picking_${vWeekday}`);
-    if (+vLeadTime === -1) {
-        $shimeTime.text("");
-        $picking.val(-1);
-        $picking.addClass("display-none");
-    } else {
-        //・選択曜日の締時間を表示
-        const xShimeTime = $(`#shimeTime_${(vWeekday - vLeadTime % 7 + 6) % 7 + 1}`).val();
-        $shimeTime.text(xShimeTime);
-        if (xShimeTime === "") {
-            $picking.val(-1);
-            $picking.addClass("display-none");
-        } else {
-            $picking.removeClass("display-none");
-        }
-    }
-}
-
-/**
- * 締時間設定レイヤ：一括反映ボタン押下時処理。
- */
-function asOnClick_allCopyButton_loadLayerShimeTime() {
-    const $shimeTime = $("#shimeTimeSource");
-    //・締時間の一括反映
-    if ($shimeTime.val() > "") {
-        $("select[name^=shimeTime]").each(function () {
-            $(this).val($shimeTime.val());
-        });
-    } else {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
-        $shimeTime.focus();
-    }
-}
-
-/**
- * 配送設定レイヤ：一括反映ボタン押下時処理。
- */
-function asOnClick_allCopyButton_loadLayerHaisou() {
-    const $leadTime = $("#leadTimeSource");
-    const $picking = $("#pickingSource");
-    //・リードタイムの一括反映
-    if (+$leadTime.val() > -1) {
-        $("select[name^=leadTime]").each(function () {
-            $(this).val($leadTime.val());
-            asChangeLeadTime($leadTime.val(), this.id.split("_")[1]);
-        });
-    } else {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
-        $leadTime.focus();
-        return;
-    }
-    //・ピッキング日の一括反映
-    if (+$picking.val() > -1) {
-        $("select[name^=picking]").each(function () {
-            if ($(this).is(":visible")) {
-                $(this).val($picking.val());
-            }
-        });
-    } else {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
-        $picking.focus();
     }
 }
 
@@ -875,88 +723,150 @@ function as_loadLayerShimeTime(vData) {
 
 //endregion
 
-//region getValidationResultShimeTime用の関数（締時間更新前チェック結果取得）
+//region レイヤ用の初期処理・押下処理・変更処理
 
 /**
- * getValidationResultShimeTimeボタン押下時処理。
+ * 配送設定レイヤ：表示初期処理。
  *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
+ * @param vResetFlg リセット時のみtrue
  */
-function asOnClick_getValidationResultShimeTime() {
-    //取得実行
-    as_getValidationResultShimeTime(aspit.getFormData(null, null, null));
+function asInitialize_loadLayerHaisou(vResetFlg) {
+    if (vResetFlg) {
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerHaisou.reset();
+    }
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        asChangeLeadTime($(`#shimeTime_${xIdx}`).val(), xIdx);
+    }
 }
 
 /**
- * 取得実行処理。
+ * 締時間設定レイヤ：表示初期処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param vResetFlg リセット時のみtrue
  */
-function as_getValidationResultShimeTime(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getValidationResultShimeTime"
-        , url: URL_GET_VALIDATION_RESULT_SHIME_TIME
-        , data: vData
-        , success: json => { // 正常系処理
-            alert("getValidationResultShimeTimeの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationResultShimeTime");
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
+function asInitialize_loadLayerShimeTime(vResetFlg) {
+    if (vResetFlg) {
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerShimeTime.reset();
+    }
 }
 
-//endregion
-
-//region getValidationResultHaisou用の関数（配送更新前チェック結果取得）
 
 /**
- * getValidationResultHaisouボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
+ * 締時間設定レイヤ：上位設定反映ボタン押下時処理。
  */
-function asOnClick_getValidationResultHaisou() {
-    //取得実行
-    as_getValidationResultHaisou(aspit.getFormData(null, null, null));
+function asOnClick_parentCopyButton_loadLayerShimeTime() {
+    //・締時間
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        $(`#shimeTime_${xIdx}`).val($(`#parentShimeTime_${xIdx}`).val());
+    }
 }
 
 /**
- * 取得実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * 配送設定レイヤ：上位設定反映ボタン押下時処理。
  */
-function as_getValidationResultHaisou(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getValidationResultHaisou"
-        , url: URL_GET_VALIDATION_RESULT_HAISOU
-        , data: vData
-        , success: json => { // 正常系処理
-            alert("getValidationResultHaisouの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationResultHaisou");
+function asOnClick_parentCopyButton_loadLayerHaisou() {
+    //・リードタイム
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        const xLeadTime = $(`#parentLeadTime_${xIdx}`).val();
+        $(`#leadTime_${xIdx}`).val(xLeadTime);
+        asChangeLeadTime(xLeadTime, xIdx);
+    }
+    //・ピッキング日
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        $(`#picking_${xIdx}`).val($(`#parentPicking_${xIdx}`).val());
+    }
+    //通常受注の場合
+    if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
+        //・特殊休日設定
+        //一旦すべてチェックOFF
+        $("input[name^=specialHoliday_]").prop("checked", false);
+        //2文字ずつに分割し、1文字目を「第何曜日」、2文字目を「曜日」として解釈し、該当のチェックボックスを選択状態にする
+        const xHolidays = $("#parentSpecialHoliday").val().match(/.{2}/g);
+        if (xHolidays) {
+            xHolidays.forEach((value) => {
+                $(`input[name=specialHoliday_${value.split("")[0]}_${value.split("")[1]}]`).prop("checked", true);
+            });
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        //・祝祭日休業設定
+        $("input[name=publicHoliday]").val([$("#parentPublicHoliday").val()]);
+    }
+}
+
+/**
+ * リードタイム変更時処理。
+ *
+ * - 締時間の表示制御を行う。
+ * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
+ *
+ * @param {number} vLeadTime 選択値
+ * @param {number} vWeekday 曜日(1:日～7:土）
+ */
+function asChangeLeadTime(vLeadTime, vWeekday) {
+    const $shimeTime = $(`#shimeTimeText_${vWeekday}`);
+    const $picking = $(`#picking_${vWeekday}`);
+    if (+vLeadTime === -1) {
+        $shimeTime.text("");
+        $picking.val(-1);
+        $picking.addClass("display-none");
+    } else {
+        //・選択曜日の締時間を表示
+        const xShimeTime = $(`#shimeTime_${((vWeekday - 1 - vLeadTime % 7 + 7) % 7) + 1}`).val();
+        $shimeTime.text(xShimeTime);
+        if (xShimeTime === "") {
+            $picking.val(-1);
+            $picking.addClass("display-none");
+        } else {
+            $picking.removeClass("display-none");
         }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+    }
+}
+
+/**
+ * 締時間設定レイヤ：一括反映ボタン押下時処理。
+ */
+function asOnClick_allCopyButton_loadLayerShimeTime() {
+    const $shimeTimeSource = $("#shimeTimeSource");
+    //・締時間の一括反映
+    if ($shimeTimeSource.val() > "") {
+        $("select[name^=shimeTime_]").each(function () {
+            $(this).val($shimeTimeSource.val());
+        });
+    } else {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
+        $shimeTimeSource.focus();
+    }
+}
+
+/**
+ * 配送設定レイヤ：一括反映ボタン押下時処理。
+ */
+function asOnClick_allCopyButton_loadLayerHaisou() {
+    const $leadTimeSource = $("#leadTimeSource");
+    const $pickingSource = $("#pickingSource");
+    //・リードタイムの一括反映
+    if (+$leadTimeSource.val() > -1) {
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            $(`#leadTime_${xIdx}`).val($leadTimeSource.val());
+            asChangeLeadTime($leadTimeSource.val(), xIdx);
         }
-    });
+    } else {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
+        $leadTimeSource.focus();
+        return;
+    }
+    //・ピッキング日の一括反映
+    if (+$pickingSource.val() > -1) {
+        $("select[name^=picking_]").each(function () {
+            if ($(this).is(":visible")) {
+                $(this).val($pickingSource.val());
+            }
+        });
+    } else {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
+        $pickingSource.focus();
+    }
 }
 
 //endregion
@@ -964,42 +874,133 @@ function as_getValidationResultHaisou(vData) {
 //region updateHaisou用の関数（配送更新処理）
 
 /**
- * updateHaisouボタン押下時処理。
+ * 配送設定レイヤ：更新ボタン押下時処理。
+ *
+ * TODO: 未実装
  */
 function asOnClick_updateHaisou() {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_updateHaisou() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
-    aspit.scrollTop();
+    // aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    // if (!afValidate_deleteShimeTime()) {
-    //     return;
-    // }
+    //入力内容を検証する
+    if (!afValidate_updateHaisou()) {
+        return;
+    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_layerForm = false;
 
-    //更新実行
-    as_updateHaisou(aspit.getFormData(meisaiForm, null, null));
+    //更新前チェック結果取得
+    as_getValidationUpdateHaisou(aspit.getFormData(null, null, null));
 }
 
 /**
- * 更新対象データを検証する。
+ * 配送設定レイヤ：更新対象データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateHaisou() {
-    if (!afValidateMeisai_loadMeisai()) {
+    //・リードタイム：必須チェック
+    const $leadTimes = $("select[name^=leadTime_]");
+    if ($leadTimes.toArray().every(select => +$(select).val() === -1)) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム受注曜日"));
+        $leadTimes[0].focus();
         return false;
+    }
+    //・リードタイム：先付設定チェック
+    /**
+     * 先付設定チェックのアラート表示
+     * @param {Object} $obj 対象オブジェクト
+     */
+    const xShowLeadTimeError = ($obj) => {
+        alert("リードタイム受注曜日を正しく設定してください");
+        $obj.focus();
+    };
+    let xKeepDay = Infinity;
+    let xKeepIdx;
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        const $leadTime = $(`#leadTime_${xIdx}`);
+        if (+$leadTime.val() > -1) {
+            if (+$leadTime.val() - xKeepDay > xIdx - 1) {
+                xShowLeadTimeError($leadTime);
+                //チェックNG
+                return false;
+            }
+            if (xKeepDay === Infinity) {
+                xKeepIdx = xIdx;
+            }
+            xKeepDay = +$leadTime.val() - (xIdx - 1);
+        }
+    }
+    const $leadTime = $(`#leadTime_${xKeepIdx}`);
+    if (+$leadTime.val() - xKeepDay > 7 + (xKeepIdx - 1)) {
+        xShowLeadTimeError($leadTime);
+        //チェックNG
+        return false;
+    }
+    //・締時間：必須チェック
+    for (let xIdx = 1; xIdx <= 7; xIdx++) {
+        const $leadTime = $(`#leadTime_${xIdx}`);
+        if (+$leadTime.val() > -1 && $(`#shimeTimeText_${xIdx}`).text().trim() === "") {
+            alert("締時間が未設定です。\n「検索条件開く」を押し、「検索条件」を「締時間」に変更後、検索実行してから締時間の設定を行ってください。");
+            $leadTime.focus();
+            return false;
+        }
+    }
+    //通常受注の場合
+    if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
+        //・特殊休日設定：選択チェック
+        if ($("input[name^=specialHoliday_]").toArray().every(checkbox => $(checkbox).prop("checked"))) {
+            alert("特殊休日設定を全てチェックすることは出来ません。");
+            return false;
+        }
     }
     //チェックOK
     return true;
 }
 
 /**
- * 更新実行処理。
+ * 配送設定レイヤ：更新前チェック結果取得処理。
+ *
+ * TODO: 未実装
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationUpdateHaisou(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationUpdateHaisou"
+        , url: URL_GET_VALIDATION_RESULT_HAISOU
+        , data: vData
+        , success: json => { // 正常系処理
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateHaisou");
+
+            //TODO 確認アラート（更新続行） or アラート（更新中断） or 想定外エラー
+            isModified_layerForm = false;
+            //更新実行
+            as_updateHaisou(aspit.getFormData(meisaiForm, null, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 配送設定レイヤ：更新実行処理。
+ *
+ * TODO: 未実装
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1046,34 +1047,39 @@ function as_updateHaisou(vData) {
 //region updateShimeTime用の関数（締時間更新処理）
 
 /**
- * updateShimeTimeボタン押下時処理。
+ * 締時間設定レイヤ：更新ボタン押下時処理。
+ *
+ * TODO: 未実装
  */
 function asOnClick_updateShimeTime() {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_updateShimeTime() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
-    aspit.scrollTop();
+    //aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    // if (!afValidate_updateShimeTime()) {
-    //     return;
-    // }
+    //入力内容を検証する
+    if (!afValidate_updateShimeTime()) {
+        return;
+    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_layerForm = false;
 
-    //更新実行
-    as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
+    //更新前チェック結果取得
+    as_getValidationUpdateShimeTime(aspit.getFormData(null, null, null));
 }
 
 /**
- * 更新対象データを検証する。
+ * 締時間設定レイヤ：更新対象データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateShimeTime() {
-    if (!afValidateMeisai_loadMeisai()) {
+    //・締時間：必須チェック
+    const $shimeTimes = $("select[name^=shimeTime_]");
+    if ($shimeTimes.toArray().every(select => $(select).val() === "")) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
+        $shimeTimes[0].focus();
         return false;
     }
     //チェックOK
@@ -1081,7 +1087,45 @@ function afValidate_updateShimeTime() {
 }
 
 /**
- * 更新実行処理。
+ * 締時間設定レイヤ：更新前チェック結果取得処理。
+ *
+ * TODO: 未実装
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationUpdateShimeTime(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationUpdateShimeTime"
+        , url: URL_GET_VALIDATION_RESULT_SHIME_TIME
+        , data: vData
+        , success: json => { // 正常系処理
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateShimeTime");
+
+            isModified_layerForm = false;
+
+            //更新実行
+            as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 締時間設定レイヤ：更新実行処理。
+ *
+ * TODO: 未実装
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1128,25 +1172,65 @@ function as_updateShimeTime(vData) {
 //region deleteHaisou用の関数（配送削除処理）
 
 /**
- * deleteHaisouボタン押下時処理。
+ * 締時間設定レイヤ：個別設定削除ボタン押下時処理。
+ *
+ * TODO: 未実装
  */
 function asOnClick_deleteHaisou() {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_deleteHaisou() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
-    aspit.scrollTop();
+    //aspit.scrollTop();
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
 
-    //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteHaisou(aspit.getFormData(searchForm, null, null));
+    //削除前チェック結果取得
+    as_getValidationDeleteHaisou(aspit.getFormData(null, null, null));
 }
 
 /**
- * 削除実行処理。
+ * 配送設定レイヤ：削除前チェック結果取得処理。
+ *
+ * TODO: 未実装
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationDeleteHaisou(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationDeleteHaisou"
+        , url: URL_GET_VALIDATION_RESULT_HAISOU
+        , data: vData
+        , success: json => { // 正常系処理
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateHaisou");
+
+            //TODO 確認アラート（更新続行） or アラート（更新中断） or 想定外エラー
+            isModified_layerForm = false;
+            //削除実行
+            //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
+            as_deleteHaisou(aspit.getFormData(searchForm, null, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 配送設定レイヤ：削除実行処理。
+ *
+ * TODO: 未実装
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1193,25 +1277,65 @@ function as_deleteHaisou(vData) {
 //region deleteShimeTime用の関数（締時間削除処理）
 
 /**
- * deleteShimeTimeボタン押下時処理。
+ * 締時間設定レイヤ：個別設定削除ボタン押下時処理。
+ *
+ * TODO: 未実装
  */
 function asOnClick_deleteShimeTime() {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_deleteShimeTime() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
-    aspit.scrollTop();
+    //aspit.scrollTop();
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
 
-    //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteShimeTime(aspit.getFormData(searchForm, null, null));
+    //削除前チェック結果取得
+    as_getValidationDeleteShimeTime(aspit.getFormData(null, null, null));
 }
 
 /**
- * 削除実行処理。
+ * 締時間設定レイヤ：削除前チェック結果取得処理。
+ *
+ * TODO: 未実装
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationDeleteShimeTime(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationDeleteShimeTime"
+        , url: URL_GET_VALIDATION_RESULT_SHIME_TIME
+        , data: vData
+        , success: json => { // 正常系処理
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteShimeTime");
+
+            isModified_layerForm = false;
+
+            //削除実行
+            //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
+            as_deleteShimeTime(aspit.getFormData(searchForm, null, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 締時間設定レイヤ：削除実行処理。
+ *
+ * TODO: 未実装
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1272,6 +1396,8 @@ function asOnClick_gotoTmrc00() {
 
 /**
  * 「複写」ボタン押下時処理。
+ *
+ * TODO: 未実装
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
