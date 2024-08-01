@@ -144,7 +144,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopy_loadLayerShimeTime":
                 //締時間設定レイヤ：複写
-                asOnClick_gotoTmf871();
+                alert("TODO 未実装");
+                //TODO asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerShimeTime":
                 //締時間設定レイヤ：更新
@@ -168,7 +169,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopy_loadLayerHaisou":
                 //配送設定レイヤ：複写
-                asOnClick_gotoTmf871();
+                alert("TODO 未実装");
+                //TODO asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerHaisou":
                 //配送設定レイヤ：更新
@@ -752,7 +754,6 @@ function asInitialize_loadLayerShimeTime(vResetFlg) {
     }
 }
 
-
 /**
  * 締時間設定レイヤ：上位設定反映ボタン押下時処理。
  */
@@ -892,7 +893,7 @@ function asOnClick_updateHaisou() {
         return;
     }
 
-    //更新前チェック結果取得
+    //更新前チェック結果取得 -> 更新処理
     as_getValidationUpdateHaisou(aspit.getFormData(null, null, null));
 }
 
@@ -1065,7 +1066,7 @@ function asOnClick_updateShimeTime() {
         return;
     }
 
-    //更新前チェック結果取得
+    //更新前チェック結果取得 -> 更新処理
     as_getValidationUpdateShimeTime(aspit.getFormData(null, null, null));
 }
 
@@ -1186,7 +1187,7 @@ function asOnClick_deleteHaisou() {
         return;
     }
 
-    //削除前チェック結果取得
+    //削除前チェック結果取得 -> 削除処理
     as_getValidationDeleteHaisou(aspit.getFormData(null, null, null));
 }
 
@@ -1206,7 +1207,7 @@ function as_getValidationDeleteHaisou(vData) {
         , url: URL_GET_VALIDATION_RESULT_HAISOU
         , data: vData
         , success: json => { // 正常系処理
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateHaisou");
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteHaisou");
 
             //TODO 確認アラート（更新続行） or アラート（更新中断） or 想定外エラー
             isModified_layerForm = false;
@@ -1291,7 +1292,7 @@ function asOnClick_deleteShimeTime() {
         return;
     }
 
-    //削除前チェック結果取得
+    //削除前チェック結果取得 -> 削除処理
     as_getValidationDeleteShimeTime(aspit.getFormData(null, null, null));
 }
 
@@ -1396,8 +1397,6 @@ function asOnClick_gotoTmrc00() {
 
 /**
  * 「複写」ボタン押下時処理。
- *
- * TODO: 未実装
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
