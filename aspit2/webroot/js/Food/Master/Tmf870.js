@@ -709,6 +709,42 @@ function as_loadLayerShimeTime(vData) {
 //region レイヤ用の初期処理・押下処理・変更処理
 
 /**
+ * 配送設定レイヤ：メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerHaisou(vMessage) {
+    $("#messageText_loadLayerHaisou").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerHaisou").removeClass("display-none");
+}
+
+/**
+ * 配送設定レイヤ：メッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerHaisou() {
+    $("#messageText_loadLayerHaisou").empty();
+    $("#messageContainer_loadLayerHaisou").addClass("display-none");
+}
+
+/**
+ * 締時間設定レイヤ：メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerShimeTime(vMessage) {
+    $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
+}
+
+/**
+ * 締時間設定レイヤ：メッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerShimeTime() {
+    $("#messageText_loadLayerShimeTime").empty();
+    $("#messageContainer_loadLayerShimeTime").addClass("display-none");
+}
+
+/**
  * 配送設定レイヤ：表示初期処理。
  *
  * @param vResetFlg リセット時のみtrue
@@ -718,8 +754,8 @@ function asInitialize_loadLayerHaisou(vResetFlg) {
         //フォームコンポーネントの初期化
         layerForm_loadLayerHaisou.reset();
     }
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        asChangeLeadTime($(`#shimeTime_${xIdx}`).val(), xIdx);
+    for (let i = 1; i <= 7; i++) {
+        asChangeLeadTime($(`#leadTime_${i}`).val(), i);
     }
 }
 
@@ -740,8 +776,8 @@ function asInitialize_loadLayerShimeTime(vResetFlg) {
  */
 function asOnClick_parentCopyButton_loadLayerShimeTime() {
     //・締時間
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        $(`#shimeTime_${xIdx}`).val($(`#parentShimeTime_${xIdx}`).val());
+    for (let i = 1; i <= 7; i++) {
+        $(`#shimeTime_${i}`).val($(`#parentShimeTime_${i}`).val());
     }
 }
 
@@ -750,14 +786,14 @@ function asOnClick_parentCopyButton_loadLayerShimeTime() {
  */
 function asOnClick_parentCopyButton_loadLayerHaisou() {
     //・リードタイム
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        const xLeadTime = $(`#parentLeadTime_${xIdx}`).val();
-        $(`#leadTime_${xIdx}`).val(xLeadTime);
-        asChangeLeadTime(xLeadTime, xIdx);
+    for (let i = 1; i <= 7; i++) {
+        const xLeadTime = $(`#parentLeadTime_${i}`).val();
+        $(`#leadTime_${i}`).val(xLeadTime);
+        asChangeLeadTime(xLeadTime, i);
     }
     //・ピッキング日
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        $(`#picking_${xIdx}`).val($(`#parentPicking_${xIdx}`).val());
+    for (let i = 1; i <= 7; i++) {
+        $(`#picking_${i}`).val($(`#parentPicking_${i}`).val());
     }
     //通常受注の場合
     if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
@@ -782,7 +818,7 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
  * - 締時間の表示制御を行う。
  * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
  *
- * @param {number} vLeadTime 選択値
+ * @param {number} vLeadTime リードタイム選択値
  * @param {number} vWeekday 曜日(1:日～7:土）
  */
 function asChangeLeadTime(vLeadTime, vWeekday) {
@@ -829,9 +865,9 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
     const $pickingSource = $("#pickingSource");
     //・リードタイムの一括反映
     if (+$leadTimeSource.val() > -1) {
-        for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            $(`#leadTime_${xIdx}`).val($leadTimeSource.val());
-            asChangeLeadTime($leadTimeSource.val(), xIdx);
+        for (let i = 1; i <= 7; i++) {
+            $(`#leadTime_${i}`).val($leadTimeSource.val());
+            asChangeLeadTime($leadTimeSource.val(), i);
         }
     } else {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
@@ -900,32 +936,32 @@ function afValidate_updateHaisou() {
         alert("リードタイム受注曜日を正しく設定してください");
         $obj.focus();
     };
-    let xKeepDay = Infinity;
-    let xKeepIdx;
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        const $leadTime = $(`#leadTime_${xIdx}`);
+    let xPrevValue = Infinity;
+    let xFirstValidIndex;
+    for (let i = 1; i <= 7; i++) {
+        const $leadTime = $(`#leadTime_${i}`);
         if (+$leadTime.val() > -1) {
-            if (+$leadTime.val() - xKeepDay > xIdx - 1) {
+            if (+$leadTime.val() - xPrevValue > i - 1) {
                 xShowLeadTimeError($leadTime);
                 //チェックNG
                 return false;
             }
-            if (xKeepDay === Infinity) {
-                xKeepIdx = xIdx;
+            if (xPrevValue === Infinity) {
+                xFirstValidIndex = i;
             }
-            xKeepDay = +$leadTime.val() - (xIdx - 1);
+            xPrevValue = +$leadTime.val() - (i - 1);
         }
     }
-    const $leadTime = $(`#leadTime_${xKeepIdx}`);
-    if (+$leadTime.val() - xKeepDay > 7 + (xKeepIdx - 1)) {
+    const $leadTime = $(`#leadTime_${xFirstValidIndex}`);
+    if (+$leadTime.val() - xPrevValue > 7 + (xFirstValidIndex - 1)) {
         xShowLeadTimeError($leadTime);
         //チェックNG
         return false;
     }
     //・締時間：必須チェック
-    for (let xIdx = 1; xIdx <= 7; xIdx++) {
-        const $leadTime = $(`#leadTime_${xIdx}`);
-        if (+$leadTime.val() > -1 && $(`#shimeTimeText_${xIdx}`).text().trim() === "") {
+    for (let i = 1; i <= 7; i++) {
+        const $leadTime = $(`#leadTime_${i}`);
+        if (+$leadTime.val() > -1 && $(`#shimeTimeText_${i}`).text().trim() === "") {
             alert("締時間が未設定です。\n「検索条件開く」を押し、「検索条件」を「締時間」に変更後、検索実行してから締時間の設定を行ってください。");
             $leadTime.focus();
             return false;
@@ -989,11 +1025,8 @@ function as_getValidationUpdateHaisou(vData) {
 function as_updateHaisou(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideMainMessage_loadLayerHaisou();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateHaisou"
@@ -1005,8 +1038,7 @@ function as_updateHaisou(vData) {
              * @property {string} resultMessage
              */
             //TODO メッセージはレイヤ上
-            $("#messageText_loadLayerHaisou").html(aspit.lfToBr(json.resultMessage));
-            $("#messageContainer_loadLayerHaisou").removeClass("display-none");
+            asShowMainMessage_loadLayerHaisou(json.resultMessage);
             $("#detailArea_loadLayerHaisou").empty();
 
             //asShowMainMessage(json.resultMessage);
@@ -1114,11 +1146,8 @@ function as_getValidationUpdateShimeTime(vData) {
 function as_updateShimeTime(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideMainMessage_loadLayerShimeTime();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateShimeTime"
@@ -1130,8 +1159,7 @@ function as_updateShimeTime(vData) {
              * @property {string} resultMessage
              */
             //TODO メッセージはレイヤ上
-            $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(json.resultMessage));
-            $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
+            asShowMainMessage_loadLayerShimeTime(json.resultMessage);
             $("#detailArea_loadLayerShimeTime").empty();
 
             //asShowMainMessage(json.resultMessage);
@@ -1219,11 +1247,8 @@ function as_getValidationDeleteHaisou(vData) {
 function as_deleteHaisou(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideMainMessage_loadLayerHaisou();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteHaisou"
@@ -1235,8 +1260,7 @@ function as_deleteHaisou(vData) {
              * @property {string} resultMessage
              */
             //TODO メッセージはレイヤ上
-            $("#messageText_loadLayerHaisou").html(aspit.lfToBr(json.resultMessage));
-            $("#messageContainer_loadLayerHaisou").removeClass("display-none");
+            asShowMainMessage_loadLayerHaisou(json.resultMessage);
             $("#detailArea_loadLayerHaisou").empty();
 
             //asShowMainMessage(json.resultMessage);
@@ -1324,11 +1348,8 @@ function as_getValidationDeleteShimeTime(vData) {
 function as_deleteShimeTime(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideMainMessage_loadLayerShimeTime();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteShimeTime"
@@ -1340,8 +1361,7 @@ function as_deleteShimeTime(vData) {
              * @property {string} resultMessage
              */
             //TODO メッセージはレイヤ上
-            $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(json.resultMessage));
-            $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
+            asShowMainMessage_loadLayerShimeTime(json.resultMessage);
             $("#detailArea_loadLayerShimeTime").empty();
 
             //asShowMainMessage(json.resultMessage);
