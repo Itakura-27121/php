@@ -417,7 +417,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -442,7 +441,7 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //・店舗名
+    //・店舗名：必須チェック
     if ($("#idTenpo :selected").length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
         $("#idTenpo").focus();
@@ -471,8 +470,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -500,8 +497,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandUpdateHaisou").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -547,6 +542,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 /**
  * 個別設定ボタン押下時処理。
+ * - 検索条件によって表示するレイヤを制御する
  *
  * @param {Object} vObj 対象オブジェクト
  */
@@ -562,6 +558,7 @@ function asOnClick_entryButton(vObj) {
 
 /**
  * 設定修正ボタン押下時処理。
+ * - 検索条件によって表示するレイヤを制御する
  *
  * @param {Object} vObj 対象オブジェクト
  */
@@ -595,16 +592,16 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     const xMergeData = [
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
-        {"name": "isModifyButton", "value": vIsModify ? 1 : 0},
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
+        {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0}, //true:通常受注, false:追加受注
     ];
 
-    //レイヤ表示
+    //配送レイヤ表示
     as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
- * レイヤ表示処理。
+ * 配送設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -612,10 +609,6 @@ function as_loadLayerHaisou(vData) {
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -636,12 +629,10 @@ function as_loadLayerHaisou(vData) {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
         }
-        , error: () => {
-            //Ajaxエラー
+        , error: () => { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => {
-            //処理待ち画像非表示化
+        , complete: () => {  // 共通後処理
             aspit.closeLoadingWait();
         }
     });
@@ -667,8 +658,8 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     const xMergeData = [
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
-        {"name": "isModifyButton", "value": vIsModify ? 1 : 0},
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0},
+        {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0}, //true:通常受注, false:追加受注
     ];
 
     //レイヤ表示
@@ -676,7 +667,7 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
 }
 
 /**
- * レイヤ表示処理。
+ * 締時間設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -684,10 +675,6 @@ function as_loadLayerShimeTime(vData) {
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -708,12 +695,10 @@ function as_loadLayerShimeTime(vData) {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
         }
-        , error: () => {
-            //Ajaxエラー
+        , error: () => { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => {
-            //処理待ち画像非表示化
+        , complete: () => { // 共通後処理
             aspit.closeLoadingWait();
         }
     });
@@ -808,7 +793,7 @@ function asChangeLeadTime(vLeadTime, vWeekday) {
         $picking.val(-1);
         $picking.addClass("display-none");
     } else {
-        //・選択曜日の締時間を表示
+        //リードタイム選択値が示す曜日の締時間を表示
         const xShimeTime = $(`#shimeTime_${((vWeekday - 1 - vLeadTime % 7 + 7) % 7) + 1}`).val();
         $shimeTime.text(xShimeTime);
         if (xShimeTime === "") {
