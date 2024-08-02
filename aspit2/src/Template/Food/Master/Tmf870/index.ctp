@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandGotoTmrc00" class="text-button command-button display-none">配送確認<br>カレンダ</li>
-<li id="commandGotoTmf871" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
+<li id="commandGotoTmf880" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
 <?php if ($urlOfBackToMenu): ?>
     <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>
@@ -87,7 +87,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('eigyosho'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('idEigyosho', [], ['class' => 'width-full']); ?>
+                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
             </td>
         </tr>
         <tr>
@@ -96,7 +96,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('kigyo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('idKigyo', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('idTenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
             </td>
         </tr>
         <tr>
@@ -113,7 +113,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>

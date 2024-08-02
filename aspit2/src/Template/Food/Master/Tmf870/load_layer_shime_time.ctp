@@ -81,10 +81,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="label">締時間</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <td class="weekday">
-                            <?= h($parentData["締時間表示$i"]) ?>
-                            <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間$i"]) ?>"/>
-                        </td>
+                        <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
                     <?php endfor; ?>
                 </tr>
                 </tbody>
@@ -105,6 +102,11 @@ use App\View\AspitFoodView;
                         ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
                         上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
                     </div>
+                    <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間$i"]) ?>"/>
+                    <?php endfor; ?>
+                    <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
                 <?php endif; ?>
             </div>
             <div class="flexbox-space-between">
@@ -167,6 +169,12 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <?php /* ▼ 明細画面からの引継ぎ情報（ load_layer_haisou.ctp と同じであること） ▼ */ ?>
+        <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+        <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
+        <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
+        <input type="hidden" name="isNormalJuchu" value="<?= h($requestData['isNormalJuchu'] ? 1 : 0) ?>"/>
+        <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

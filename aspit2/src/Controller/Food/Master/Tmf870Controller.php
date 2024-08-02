@@ -26,10 +26,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/master/tmf870/ と対応。
  *
- * TODO: 次にやるべきこと
- * TODO: ２．Tmf870Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
  * TODO: 以降は、以下の手順での作業を「推奨」します
  * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
  * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
@@ -88,7 +84,6 @@ class Tmf870Controller extends BaseAspitMasterController
         $this->AspitAuth->disableSmartphone();
     }
 
-
     /**
      * 検索条件画面初期表示。
      *
@@ -132,11 +127,11 @@ class Tmf870Controller extends BaseAspitMasterController
             $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf870', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf870', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_GET_VALIDATION_RESULT_SHIME_TIME', 'tmf870', 'getValidationResultShimeTime');
-            $this->addJsUrlParameter('URL_GET_VALIDATION_RESULT_HAISOU', 'tmf870', 'getValidationResultHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_HAISOU', 'tmf870', 'getValidationUpdateHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_SHIME_TIME', 'tmf870', 'getValidationUpdateShimeTime');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_DELETE_HAISOU', 'tmf870', 'getValidationDeleteHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_DELETE_SHIME_TIME', 'tmf870', 'getValidationDeleteShimeTime');
             $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmf870', 'updateHaisou');
             $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmf870', 'updateShimeTime');
             $this->addJsUrlParameter('URL_DELETE_HAISOU', 'tmf870', 'deleteHaisou');
@@ -166,17 +161,14 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmf870Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'page'           => 1,
         ];
         $dao = new Tmf870Dao($this);
         $pagingData = new PagingItem();
@@ -188,14 +180,16 @@ class Tmf870Controller extends BaseAspitMasterController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
+                //TODO: ワークデータ登録処理
                 $this->logger->debug('Tmf870Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
-                //・初回は１ページ目を表示
+                //・初回は１ページ目を表示（更新・削除後の再描画はページを保持する）
                 $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+                $pagingData->page = (int)$requestData['page'];
             } else {
                 //・ワークデータ更新
+                //TODO: ワークデータ更新は不要のはず
                 $this->logger->debug('Tmf870Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
@@ -223,107 +217,164 @@ class Tmf870Controller extends BaseAspitMasterController
     }
 
     /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
+     * 配送更新前チェック結果取得。
      *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf870/loadMeisaiForAppend で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf870/getValidationUpdateHaisou で呼ばれる。
      */
-    public function loadMeisaiForAppend()
+    public function getValidationUpdateHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmf870Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('配送更新前チェック結果取得');
+        $this->logger->debug('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
+            'rowNumber'      => 0,
         ];
-        $dao = new Tmf870Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf870Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf870Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
-    }
-
-    /**
-     * 配送更新前チェック結果取得。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf870/getValidationResultShimeTime で呼ばれる。
-     */
-    public function getValidationResultShimeTime()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('配送更新前チェック結果取得');
-        $this->logger->debug('Tmf870Controller->getValidationResultShimeTime：配送更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmf870Dao($this);
 
         try {
             //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
+            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
+            //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
+            //[$alertType, $resultMessage] = $dao->selectValidationUpdateHaisou($requestData);
+
+
+            //TODO ↓ダミー
+            //[$alertType, $resultMessage] = ["valid", ""];
+            [$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_UPDATE_FAILED)];
+
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf870Controller->getValidationResultShimeTime：配送更新前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $this->logger->error('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
+            $alertType = "error";
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('alertType', 'resultMessage'));
     }
 
     /**
      * 締時間更新前チェック結果取得。
      *
-     * URL:/ASPIT_BASE/food/master/tmf870/getValidationResultHaisou で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf870/getValidationUpdateShimeTime で呼ばれる。
      */
-    public function getValidationResultHaisou()
+    public function getValidationUpdateShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間更新前チェック結果取得');
-        $this->logger->debug('Tmf870Controller->getValidationResultHaisou：締時間更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmf870Dao($this);
 
         try {
             //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
+            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
+            //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
+            //[$alertType, $resultMessage] = $dao->selectValidationUpdateShimeTime($requestData);
+
+            //TODO ↓ダミー
+            [$alertType, $resultMessage] = ["valid", ""];
+            //[$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_UPDATE_FAILED)];
+
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf870Controller->getValidationResultHaisou：締時間更新前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $this->logger->error('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
+            $alertType = "error";
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('alertType', 'resultMessage'));
+    }
+
+    /**
+     * 配送削除前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf870/getValidationDeleteHaisou で呼ばれる。
+     */
+    public function getValidationDeleteHaisou()
+    {
+        $this->logger->operation('配送削除前チェック結果取得');
+        $this->logger->debug('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
+        $dao = new Tmf870Dao($this);
+
+        try {
+            //TODO: 返却データの取得
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
+            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
+            //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
+            //[$alertType, $resultMessage] = $dao->selectValidationDeleteHaisou($requestData);
+
+            //TODO ↓ダミー
+            //[$alertType, $resultMessage] = ["valid", ""];
+            //[$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_DELETE)];
+            [$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_DELETE_FAILED)];
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
+            $alertType = "error";
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('alertType', 'resultMessage'));
+    }
+
+    /**
+     * 締時間削除前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf870/getValidationDeleteShimeTime で呼ばれる。
+     */
+    public function getValidationDeleteShimeTime()
+    {
+        $this->logger->operation('締時間削除前チェック結果取得');
+        $this->logger->debug('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
+        $dao = new Tmf870Dao($this);
+
+        try {
+            //TODO: 返却データの取得
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
+            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
+            //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
+            //[$alertType, $resultMessage] = $dao->selectValidationDeleteShimeTime($requestData);
+
+            //TODO ↓ダミー
+            //[$alertType, $resultMessage] = ["valid", ""];
+            //[$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_DELETE)];
+            [$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_DELETE_FAILED)];
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
+            $alertType = "error";
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('alertType', 'resultMessage'));
     }
 
     /**
@@ -333,18 +384,19 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function updateHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('配送更新処理');
         $this->logger->debug('Tmf870Controller->updateHaisou：配送更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmf870Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
             $this->logger->debug('Tmf870Controller->updateHaisou：[WZ_PHPプロトタイプ用]ワークデータ更新');
@@ -353,20 +405,23 @@ class Tmf870Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                //TODO: 更新処理を実行
+                //TODO: マスタ更新 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                return ""; //$dao->updateHaisou($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
+            if (!$this->notEmpty($resultMessage)) {
+                //更新成功
                 $this->logger->debug('Tmf870Controller->updateHaisou：配送更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultCode = CODE_UPDATE_SUCCESSFUL;
+                $resultMessage = $this->getMessage($resultCode);
                 $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
-                $this->logger->debug('Tmf870Controller->updateHaisou：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                //更新失敗（チェックNG）
+                $this->logger->debug('Tmf870Controller->updateHaisou：配送更新処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->updateHaisou：配送更新処理エラー', $e);
@@ -385,18 +440,19 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function updateShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間更新処理');
         $this->logger->debug('Tmf870Controller->updateShimeTime：締時間更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmf870Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
             $this->logger->debug('Tmf870Controller->updateShimeTime：[WZ_PHPプロトタイプ用]ワークデータ更新');
@@ -405,20 +461,23 @@ class Tmf870Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                //TODO: 更新処理を実行
+                //TODO: マスタ更新 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                return ""; //$dao->updateShimeTime($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
+            if (!$this->notEmpty($resultMessage)) {
+                //更新成功
                 $this->logger->debug('Tmf870Controller->updateShimeTime：締時間更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultCode = CODE_UPDATE_SUCCESSFUL;
+                $resultMessage = $this->getMessage($resultCode);
                 $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
-                $this->logger->debug('Tmf870Controller->updateShimeTime：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                //更新失敗（チェックNG）
+                $this->logger->debug('Tmf870Controller->updateShimeTime：締時間更新処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->updateShimeTime：締時間更新処理エラー', $e);
@@ -437,29 +496,41 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function deleteHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tmf870Controller->deleteHaisou：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('配送削除処理');
+        $this->logger->debug('Tmf870Controller->deleteHaisou：配送削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmf870Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                //return $dao->delete();
+            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
+                //TODO: 削除処理を実行
+                //TODO: マスタ削除 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                return ""; // $dao->deleteHaisou($requestData);
             }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+
+            if (!$this->notEmpty($resultMessage)) {
+                //削除成功
+                $this->logger->debug('Tmf870Controller->deleteHaisou：配送削除処理成功');
+                $resultCode = CODE_DELETE_SUCCESSFUL;
+                $resultMessage = $this->getMessage($resultCode);
+            } else {
+                //削除失敗（チェックNG）
+                $this->logger->debug('Tmf870Controller->deleteHaisou：配送削除処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
+            }
         } catch (AspitException $e) {
+            $this->logger->error('Tmf870Controller->deleteHaisou：配送削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf870Controller->deleteHaisou：削除処理', $e);
         }
 
         //・JSON形式で結果返却
@@ -473,29 +544,40 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function deleteShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tmf870Controller->deleteShimeTime：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('締時間削除処理');
+        $this->logger->debug('Tmf870Controller->deleteShimeTime：締時間削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmf870Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                //return $dao->delete();
+            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
+                //TODO: 削除処理を実行
+                //TODO: マスタ削除 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                return ""; // $dao->deleteShimeTime($requestData);
             }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            if (!$this->notEmpty($resultMessage)) {
+                //削除成功
+                $this->logger->debug('Tmf870Controller->deleteHaisou：締時間削除処理成功');
+                $resultCode = CODE_DELETE_SUCCESSFUL;
+                $resultMessage = $this->getMessage($resultCode);
+            } else {
+                //削除失敗（チェックNG）
+                $this->logger->debug('Tmf870Controller->deleteHaisou：締時間削除処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
+            }
         } catch (AspitException $e) {
+            $this->logger->error('Tmf870Controller->deleteShimeTime：締時間削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf870Controller->deleteShimeTime：削除処理', $e);
         }
 
         //・JSON形式で結果返却
@@ -509,7 +591,6 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function loadLayerHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('配送設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmf870Controller->loadLayerHaisou：配送設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -519,7 +600,6 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tmf870Dao($this);
         $leadTimeList = [];
@@ -530,12 +610,16 @@ class Tmf870Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
+            //TODO: ・リードタイムセレクトボックス
+            //TODO: ・ピッキング日セレクトボックス
             for ($i = 0; $i <= 7; $i++) {
                 //$i=0は、一括反映用
                 $leadTimeList[$i] = $this->getWeekdaysList($i);
                 $pickingList[$i] = $this->getWeekdaysList($i, 7);
             }
-            //TODO: 画面表示に必要な情報の取得
+            //TODO: ・選択した締時間設定のキー情報
+            //TODO: ・選択した締時間設定の上位設定
+            //TODO: ・選択した締時間設定の個別設定
             $targetInfoData = $dao->selectTargetInfo($requestData);
             $parentData = $dao->selectParentData($requestData);
             $rowData = $dao->selectSingleRowMeisai($requestData);
@@ -558,7 +642,6 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function loadLayerShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmf870Controller->loadLayerShimeTime：締時間設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -568,7 +651,6 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tmf870Dao($this);
         $targetInfoData = [];
@@ -578,6 +660,9 @@ class Tmf870Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
+            //TODO: ・選択した締時間設定のキー情報
+            //TODO: ・選択した締時間設定の上位設定
+            //TODO: ・選択した締時間設定の個別設定
             $targetInfoData = $dao->selectTargetInfo($requestData);
             $parentData = $dao->selectParentData($requestData);
             $rowData = $dao->selectSingleRowMeisai($requestData);
@@ -681,14 +766,6 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
