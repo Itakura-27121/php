@@ -1479,10 +1479,8 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
         //--- 検索条件「取扱終了」　含まない場合の条件
         if ($criteria['handingEnd'] <> 1) {
-            $sql_Shokuzai .= '                HAVING (    MAX(VM_店舗使用食材一覧.取扱開始日) < :sysShokuzaiDate_03';
-            $sql_Shokuzai .= '                        AND MIN(VM_店舗使用食材一覧.取扱終了日) >= :sysShokuzaiDate_04)';
+            $sql_Shokuzai .= '                HAVING (    MIN(VM_店舗使用食材一覧.取扱終了日) >= :sysShokuzaiDate_03)';
             $params['sysShokuzaiDate_03'] = ['type' => 'string', 'value' => $criteria['baseDate']];
-            $params['sysShokuzaiDate_04'] = ['type' => 'string', 'value' => $criteria['baseDate']];
         }
         $sql_Shokuzai .= '               ) WK_マスタ';
         //****** 現情報JOIN ******
@@ -2092,8 +2090,7 @@ SQL;
             $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate01';
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2122,8 +2119,7 @@ SQL;
             $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2137,8 +2133,6 @@ SQL;
             $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
             $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
             $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
         }
 
         try {
@@ -2217,8 +2211,7 @@ SQL;
             $sql .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate01';
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,店舗CD';
@@ -2247,8 +2240,7 @@ SQL;
             $sql .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
             $sql .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
             $sql .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
-            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
+            $sql .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
             $sql .= '    )';
         }
         $sql .= '  GROUP BY 企業CD,店舗CD';
@@ -2263,8 +2255,6 @@ SQL;
             $stmt->bindStrValue('sysDate00', $requestData['baseDate']);
             $stmt->bindStrValue('sysDate01', $requestData['baseDate']);
             $stmt->bindStrValue('sysDate02', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate03', $requestData['baseDate']);
-            $stmt->bindStrValue('sysDate04', $requestData['baseDate']);
         }
 
         try {
@@ -2650,10 +2640,8 @@ SQL;
             $meisai_select .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate01';
             $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
-            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $meisai_select .= '    )';
         }
         $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2682,10 +2670,8 @@ SQL;
             $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD = M_店舗仕入単価設定.FCｵｰﾅｰ企業CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
-            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
-            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $meisai_select .= '    )';
         }
         $meisai_select .= '  GROUP BY 企業CD,FCｵｰﾅｰ企業CD';
@@ -2800,10 +2786,8 @@ SQL;
             $meisai_select .= '       AND VM_店舗使用食材一覧.仕入先CD = M_店舗仕入単価設定.仕入先CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate01';
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate01';
             $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
-            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $meisai_select .= '    )';
         }
         $meisai_select .= '  GROUP BY 企業CD,店舗CD';
@@ -2832,10 +2816,8 @@ SQL;
             $meisai_select .= '     WHERE VM_店舗使用食材一覧.企業CD = M_店舗仕入単価設定.企業CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.店舗CD = M_店舗仕入単価設定.店舗CD';
             $meisai_select .= '       AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱開始日 <= :sysDate03';
-            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate04';
-            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
+            $meisai_select .= '       AND VM_店舗使用食材一覧.取扱終了日 >= :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $meisai_select .= '    )';
         }
         $meisai_select .= '  GROUP BY 企業CD,店舗CD';
@@ -3083,11 +3065,8 @@ SQL;
             }
             $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
             $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate01';
+            $sql .= '     AND VM_店舗使用食材一覧.取扱終了日 < :sysDate01';
             $params['sysDate01'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate02';
-            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '  )';
             $sql .= '     AND M_店舗仕入単価設定.仕入先CD <> 0';
             $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
             $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
@@ -3103,11 +3082,8 @@ SQL;
             }
             $sql .= '     AND VM_店舗使用食材一覧.大分類CD = M_店舗仕入単価設定.大分類CD';
             $sql .= '     AND VM_店舗使用食材一覧.企業食材CD = M_店舗仕入単価設定.企業食材CD';
-            $sql .= '     AND (VM_店舗使用食材一覧.取扱開始日 > :sysDate03';
-            $params['sysDate03'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '     OR VM_店舗使用食材一覧.取扱終了日 < :sysDate04';
-            $params['sysDate04'] = ['type' => 'str', 'value' => $requestData['baseDate']];
-            $sql .= '  )';
+            $sql .= '     AND VM_店舗使用食材一覧.取扱終了日 < :sysDate02';
+            $params['sysDate02'] = ['type' => 'str', 'value' => $requestData['baseDate']];
             $sql .= '     AND M_店舗仕入単価設定.仕入先CD = 0';
             $sql .= '     AND M_店舗仕入単価設定.大分類CD = 0';
             $sql .= "     AND M_店舗仕入単価設定.企業食材CD <> ''";
