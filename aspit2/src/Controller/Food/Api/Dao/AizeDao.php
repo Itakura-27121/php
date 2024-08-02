@@ -417,7 +417,9 @@ SQL;
 
     /**
      * 従業員の指定店舗への出勤または応援可否判定
+     *
      * 社員情報から出勤可能店舗、または従業員別・店舗別の応援先店舗情報を加味し、応援可能店舗かを判定する
+     *
      * @param string $kigyoCode    企業CD
      * @param string $tenpoCode    店舗CD
      * @param string $employeeCode 社員CD
