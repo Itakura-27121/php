@@ -28,6 +28,8 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} customOnly
+ * @property {Object} overwriteWithParent
  */
 
 //DateObj
@@ -170,7 +172,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗セレクト用
     const tenpoCriteriaFactory = () => {
         return {
-            kigyoCode: 0,
+            kigyoCode: $("#kigyo").val(),
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
@@ -214,6 +216,8 @@ function afOnloadOnce() { // jshint ignore:line
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }).always(aspit.closeLoadingWait);
     });
+
+    $(document).on("change", "#searchForm input[name=customOnly]", asChangeCustomOnly);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -332,6 +336,14 @@ function asToggleSearchBlock(vFlg) {
 //    } else {
     aspit.toggleSearchBlock(vFlg);
 //    }
+}
+
+/**
+ * 表示条件・個別設定の変更時処理。
+ *
+ */
+function asChangeCustomOnly() {
+    $(searchForm.overwriteWithParent).prop("disabled", $(searchForm.customOnly).filter(":checked").val() === "1");
 }
 
 /**
