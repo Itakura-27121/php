@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandGotoTmrc00" class="text-button command-button display-none">配送確認<br>カレンダ</li>
-<li id="commandGotoTmf871" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
+<li id="commandGotoTmf880" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
 <?php if ($urlOfBackToMenu): ?>
     <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>

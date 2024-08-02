@@ -88,7 +88,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //配送確認カレンダ（コマンドリスト）
                 asOnClick_gotoTmrc00();
                 break;
-            case "commandGotoTmf871":
+            case "commandGotoTmf880":
                 //配送・締時間設定(臨時)（コマンドリスト）
                 alert("TODO 未実装");
                 //TODO asOnClick_gotoTmf880();
@@ -325,7 +325,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTmf871,#commandGotoTmrc00").removeClass("display-none");
+        $("#commandGotoTmf880, #commandGotoTmrc00").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     jQuery.when(
@@ -780,35 +780,6 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
 }
 
 /**
- * リードタイム変更時処理。
- *
- * - 締時間の表示制御を行う。
- * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
- *
- * @param {number} vLeadTime リードタイム選択値
- * @param {number} vWeekday 曜日(1:日～7:土）
- */
-function asChangeLeadTime(vLeadTime, vWeekday) {
-    const $shimeTime = $(`#shimeTimeText_${vWeekday}`);
-    const $picking = $(`#picking_${vWeekday}`);
-    if (+vLeadTime === -1) {
-        $shimeTime.text("");
-        $picking.val(-1);
-        $picking.addClass("display-none");
-    } else {
-        //リードタイム選択値が示す曜日の締時間を表示
-        const xShimeTime = $(`#shimeTime_${((vWeekday - 1 - vLeadTime % 7 + 7) % 7) + 1}`).val();
-        $shimeTime.text(xShimeTime);
-        if (xShimeTime === "") {
-            $picking.val(-1);
-            $picking.addClass("display-none");
-        } else {
-            $picking.removeClass("display-none");
-        }
-    }
-}
-
-/**
  * 締時間設定レイヤ：一括反映ボタン押下時処理。
  */
 function asOnClick_allCopyButton_loadLayerShimeTime() {
@@ -861,6 +832,35 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
     isModified_layerForm = true;
 }
 
+/**
+ * リードタイム変更時処理。
+ *
+ * - 締時間の表示制御を行う。
+ * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
+ *
+ * @param {number} vLeadTime リードタイム選択値
+ * @param {number} vWeekday 曜日(1:日～7:土）
+ */
+function asChangeLeadTime(vLeadTime, vWeekday) {
+    const $shimeTime = $(`#shimeTimeText_${vWeekday}`);
+    const $picking = $(`#picking_${vWeekday}`);
+    if (+vLeadTime === -1) {
+        $shimeTime.text("");
+        $picking.val(-1);
+        $picking.addClass("display-none");
+    } else {
+        //リードタイム選択値が示す曜日の締時間を表示
+        const xShimeTime = $(`#shimeTime_${((vWeekday - 1 - vLeadTime % 7 + 7) % 7) + 1}`).val().trim();
+        $shimeTime.text(xShimeTime);
+        if (xShimeTime === "") {
+            $picking.val(-1);
+            $picking.addClass("display-none");
+        } else {
+            $picking.removeClass("display-none");
+        }
+    }
+}
+
 //endregion
 
 //region updateHaisou用の関数（配送更新処理）
@@ -910,8 +910,9 @@ function afValidate_updateHaisou() {
     let xFirstValidIndex;
     for (let i = 1; i <= 7; i++) {
         const $leadTime = $(`#leadTime_${i}`);
-        if (+$leadTime.val() > -1) {
-            if (+$leadTime.val() - xPrevValue > i - 1) {
+        const xLeadTime = +$leadTime.val();
+        if (xLeadTime > -1) {
+            if (xLeadTime - xPrevValue > i - 1) {
                 xShowLeadTimeError($leadTime);
                 //チェックNG
                 return false;
@@ -919,7 +920,7 @@ function afValidate_updateHaisou() {
             if (xPrevValue === Infinity) {
                 xFirstValidIndex = i;
             }
-            xPrevValue = +$leadTime.val() - (i - 1);
+            xPrevValue = xLeadTime - (i - 1);
         }
     }
     const $leadTime = $(`#leadTime_${xFirstValidIndex}`);
@@ -976,9 +977,7 @@ function as_getValidationUpdateHaisou(vData) {
             })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
             as_getValidation_success(json.alertType, json.resultMessage, xFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            as_getValidation_error();
-        }
+        , error: as_getValidation_error
     });
 }
 
@@ -1073,9 +1072,7 @@ function as_getValidationUpdateShimeTime(vData) {
             })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
             as_getValidation_success(json.alertType, json.resultMessage, xFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            as_getValidation_error();
-        }
+        , error: as_getValidation_error
     });
 }
 
@@ -1149,9 +1146,7 @@ function as_getValidationDeleteHaisou(vData) {
             })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
             as_getValidation_success(json.alertType, json.resultMessage, xFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            as_getValidation_error();
-        }
+        , error: as_getValidation_error
     });
 }
 
@@ -1225,9 +1220,7 @@ function as_getValidationDeleteShimeTime(vData) {
             })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
             as_getValidation_success(json.alertType, json.resultMessage, xFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            as_getValidation_error();
-        }
+        , error: as_getValidation_error
     });
 }
 
@@ -1303,8 +1296,12 @@ function as_getValidation_success(vType, vMessage, vFunc) {
 
 /**
  * as_getValidationXXXのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
  */
-function as_getValidation_error() {
+function as_getValidation_error(responseText, textStatus, jqXHR) {
     //レイヤを閉じる
     isModified_layerForm = false;
     aspit.closeLayer(1);

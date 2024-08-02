@@ -169,10 +169,12 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <?php /* ▼ 明細画面からの引継ぎ情報（ load_layer_haisou.ctp と同じであること） ▼ */ ?>
         <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
         <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
         <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
         <input type="hidden" name="isNormalJuchu" value="<?= h($requestData['isNormalJuchu'] ? 1 : 0) ?>"/>
+        <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

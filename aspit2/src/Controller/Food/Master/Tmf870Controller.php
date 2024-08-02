@@ -236,13 +236,16 @@ class Tmf870Controller extends BaseAspitMasterController
 
         try {
             //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", $this->getMessage(CODE_CONFIRM_UPDATE) 表示しないけど一応
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
             //[$alertType, $resultMessage] = $dao->selectValidationUpdateHaisou($requestData);
 
+
             //TODO ↓ダミー
-            [$alertType, $resultMessage] = ["valid", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$alertType, $resultMessage] = ["valid", ""];
+            [$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_UPDATE_FAILED)];
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
@@ -274,13 +277,15 @@ class Tmf870Controller extends BaseAspitMasterController
 
         try {
             //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", $this->getMessage(CODE_CONFIRM_UPDATE) 表示しないけど一応
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
             //[$alertType, $resultMessage] = $dao->selectValidationUpdateShimeTime($requestData);
 
             //TODO ↓ダミー
-            [$alertType, $resultMessage] = ["valid", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            [$alertType, $resultMessage] = ["valid", ""];
+            //[$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_UPDATE_FAILED)];
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
@@ -312,13 +317,15 @@ class Tmf870Controller extends BaseAspitMasterController
 
         try {
             //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", $this->getMessage(CODE_CONFIRM_UPDATE) 表示しないけど一応
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
             //[$alertType, $resultMessage] = $dao->selectValidationDeleteHaisou($requestData);
 
             //TODO ↓ダミー
-            [$alertType, $resultMessage] = ["valid", $this->getMessage(CODE_CONFIRM_DELETE)];
+            //[$alertType, $resultMessage] = ["valid", ""];
+            //[$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_DELETE)];
+            [$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_DELETE_FAILED)];
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
@@ -350,13 +357,15 @@ class Tmf870Controller extends BaseAspitMasterController
 
         try {
             //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", $this->getMessage(CODE_CONFIRM_UPDATE) 表示しないけど一応
+            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
             //[$alertType, $resultMessage] = $dao->selectValidationDeleteShimeTime($requestData);
 
             //TODO ↓ダミー
-            [$alertType, $resultMessage] = ["valid", $this->getMessage(CODE_CONFIRM_DELETE)];
+            //[$alertType, $resultMessage] = ["valid", ""];
+            //[$alertType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_DELETE)];
+            [$alertType, $resultMessage] = ["alert", $this->getMessage(CODE_DELETE_FAILED)];
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
