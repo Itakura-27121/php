@@ -279,7 +279,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 締時間設定レイヤイベント割り当て
      */
     //レイヤ部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayerShimeTime input, #layerForm_loadLayerShimeTime select", () => {
+    $(document).on("change", "#detailTable_loadLayerShimeTime input, #detailTable_loadLayerShimeTime select", () => {
         isModified_layerForm = true;
     });
 
@@ -292,7 +292,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //レイヤ部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayerHaisou input, #layerForm_loadLayerHaisou select", () => {
+    $(document).on("change", "#detailTable_loadLayerHaisou input, #detailTable_loadLayerHaisou select", () => {
         isModified_layerForm = true;
     });
 
@@ -358,8 +358,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (isModified_layerForm && vLayerLevel === 1) {
-        //TODO メッセージの精査
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "配送締時間設定レイヤ"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, `${$(meisaiForm.searchType).val() === "1" ? "配送" : "締時間"}設定レイヤ`))) {
             return false;
         }
         isModified_layerForm = false;
@@ -743,6 +742,8 @@ function asOnClick_parentCopyButton_loadLayerShimeTime() {
     for (let i = 1; i <= 7; i++) {
         $(`#shimeTime_${i}`).val($(`#parentShimeTime_${i}`).val());
     }
+
+    isModified_layerForm = true;
 }
 
 /**
@@ -774,6 +775,8 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
         //・祝祭日休業設定
         $("input[name=publicHoliday]").val([$("#parentPublicHoliday").val()]);
     }
+
+    isModified_layerForm = true;
 }
 
 /**
@@ -810,15 +813,18 @@ function asChangeLeadTime(vLeadTime, vWeekday) {
  */
 function asOnClick_allCopyButton_loadLayerShimeTime() {
     const $shimeTimeSource = $("#shimeTimeSource");
-    //・締時間の一括反映
-    if ($shimeTimeSource.val() > "") {
-        $("select[name^=shimeTime_]").each(function () {
-            $(this).val($shimeTimeSource.val());
-        });
-    } else {
+    //・締時間：必須チェック
+    if ($shimeTimeSource.val() === "") {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
         $shimeTimeSource.focus();
+        return;
     }
+    //・締時間：一括反映
+    $("select[name^=shimeTime_]").each(function () {
+        $(this).val($shimeTimeSource.val());
+    });
+
+    isModified_layerForm = true;
 }
 
 /**
@@ -827,28 +833,32 @@ function asOnClick_allCopyButton_loadLayerShimeTime() {
 function asOnClick_allCopyButton_loadLayerHaisou() {
     const $leadTimeSource = $("#leadTimeSource");
     const $pickingSource = $("#pickingSource");
-    //・リードタイムの一括反映
-    if (+$leadTimeSource.val() > -1) {
-        for (let i = 1; i <= 7; i++) {
-            $(`#leadTime_${i}`).val($leadTimeSource.val());
-            asChangeLeadTime($leadTimeSource.val(), i);
-        }
-    } else {
+    //・リードタイム：必須チェック
+    if (+$leadTimeSource.val() === -1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
         $leadTimeSource.focus();
         return;
     }
-    //・ピッキング日の一括反映
-    if (+$pickingSource.val() > -1) {
-        $("select[name^=picking_]").each(function () {
-            if ($(this).is(":visible")) {
-                $(this).val($pickingSource.val());
-            }
-        });
-    } else {
+    //・ピッキング日：必須チェック
+    if (+$pickingSource.val() === -1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
         $pickingSource.focus();
+        return;
     }
+
+    //・リードタイム：一括反映
+    for (let i = 1; i <= 7; i++) {
+        $(`#leadTime_${i}`).val($leadTimeSource.val());
+        asChangeLeadTime($leadTimeSource.val(), i);
+    }
+    //・ピッキング日：一括反映
+    $("select[name^=picking_]").each(function () {
+        if ($(this).is(":visible")) {
+            $(this).val($pickingSource.val());
+        }
+    });
+
+    isModified_layerForm = true;
 }
 
 //endregion
