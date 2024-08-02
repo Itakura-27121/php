@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 //検索条件：配送
 $isHaisouSearch = '1';
@@ -29,12 +28,18 @@ $isHaisouSearch = '1';
             <span class="text-red">複写により、複写先で個別設定済みのデータは複写元の設定で上書きされます。ご注意ください。</span>
         </div>
     </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="detailArea_loadMeisai">
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
+    <div class="criteria-group-header">
+        複写先
+    </div>
+    <div class="criteria-group-content">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
+                <td class="code description">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
                 <td class="name">名称</td>
                 <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '受注曜日') ?></td>
                 <td class="weekday sunday">日</td>
