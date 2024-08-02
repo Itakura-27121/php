@@ -39,9 +39,9 @@ $isHaisouSearch = '1';
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandReturn" class="text-button command-button display-none">戻る</li>
 <?php if ($isHaisouSearch): ?>
-    <li id="commandUpdateHaisou" class="text-button command-button command-important display-none">登録</li>
+    <li id="commandInsertHaisouCopy" class="text-button command-button command-important display-none">登録</li>
 <?php else: ?>
-    <li id="commandUpdateShimeTime" class="text-button command-button command-important display-none">登録</li>
+    <li id="commandInsertShimeTimeCopy" class="text-button command-button command-important display-none">登録</li>
 <?php endif; ?>
 <li id="commandCopyCancel" class="text-button command-button">複写中止</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>

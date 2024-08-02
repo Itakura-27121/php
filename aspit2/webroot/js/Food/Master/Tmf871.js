@@ -1,11 +1,12 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global confirmForm: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
-/*global URL_UPDATE_HAISOU: false */
-/*global URL_UPDATE_SHIME_TIME: false */
+/*global URL_INSERT_HAISOU_COPY: false */
+/*global URL_INSERT_SHIME_TIME_COPY: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global gotoTmf870Form: false */
 
@@ -74,13 +75,13 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmf870();
                 break;
-            case "commandUpdateHaisou":
-                //更新（コマンドリスト）
-                asOnClick_updateHaisou();
+            case "commandInsertHaisouCopy":
+                //複写登録（コマンドリスト）
+                asOnClick_insertHaisouCopy();
                 break;
-            case "commandUpdateShimeTime":
-                //更新（コマンドリスト）
-                asOnClick_updateShimeTime();
+            case "commandInsertShimeTimeCopy":
+                //複写登録（コマンドリスト）
+                asOnClick_insertShimeTimeCopy();
                 break;
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
@@ -570,9 +571,9 @@ function as_loadMeisai(vData) {
             //コマンドボタンを非表示
             $("#commandReturn").addClass("display-none");
             if (isHaisouSearch) {
-                $("#commandUpdateHaisou").addClass("display-none");
+                $("#commandInsertHaisouCopy").addClass("display-none");
             } else {
-                $("#commandUpdateShimeTime").addClass("display-none");
+                $("#commandInsertShimeTimeCopy").addClass("display-none");
             }
             //処理フェーズを表示
             $("#registerStepsConfirm").removeClass("setting-step-current");
@@ -753,64 +754,45 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//region updateHaisou用の関数（配送更新処理）
+//region insertHaisouCopy用の関数（配送複写登録処理）
 
 /**
- * updateHaisouボタン押下時処理。
+ * insertHaisouCopyボタン押下時処理。
  */
-function asOnClick_updateHaisou() {
+function asOnClick_insertHaisouCopy() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateHaisou() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateHaisou()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_meisaiForm = false;
 
-    //更新実行
-    as_updateHaisou(aspit.getFormData(meisaiForm, null, null));
+    //複写登録実行
+    as_insertHaisouCopy(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateHaisou() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
+ * 複写登録実行処理。（配送）
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateHaisou(vData) {
+function as_insertHaisouCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     if (isHaisouSearch) {
         //コマンドボタンを非表示
-        $("#commandUpdateHaisou").addClass("display-none");
+        $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
-        $("#commandUpdateShimeTime").addClass("display-none");
+        $("#commandInsertShimeTimeCopy").addClass("display-none");
     }
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateHaisou"
-        , url: URL_UPDATE_HAISOU
+        name: "as_insertHaisouCopy"
+        , url: URL_INSERT_HAISOU_COPY
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -834,64 +816,45 @@ function as_updateHaisou(vData) {
 
 //endregion
 
-//region updateShimeTime用の関数（締時間更新処理）
+//region insertShimeTimeCopy用の関数（締時間複写登録処理）
 
 /**
- * updateShimeTimeボタン押下時処理。
+ * insertShimeTimeCopyボタン押下時処理。
  */
-function asOnClick_updateShimeTime() {
+function asOnClick_insertShimeTimeCopy() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateShimeTime() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateShimeTime()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_meisaiForm = false;
 
-    //更新実行
-    as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
+    //複写登録実行
+    as_insertShimeTimeCopy(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateShimeTime() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
+ * 複写登録実行処理。（締時間）
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateShimeTime(vData) {
+function as_insertShimeTimeCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     if (isHaisouSearch) {
         //コマンドボタンを非表示
-        $("#commandUpdateHaisou").addClass("display-none");
+        $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
-        $("#commandUpdateShimeTime").addClass("display-none");
+        $("#commandInsertShimeTimeCopy").addClass("display-none");
     }
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateShimeTime"
-        , url: URL_UPDATE_SHIME_TIME
+        name: "as_insertShimeTimeCopy"
+        , url: URL_INSERT_SHIME_TIME_COPY
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -975,9 +938,9 @@ function as_loadConfirm_success() {
             appendable_loadMeisai = true;
             //コマンドボタンを表示
             if (isHaisouSearch) {
-                $("#commandUpdateHaisou").removeClass("display-none");
+                $("#commandInsertHaisouCopy").removeClass("display-none");
             } else {
-                $("#commandUpdateShimeTime").removeClass("display-none");
+                $("#commandInsertShimeTimeCopy").removeClass("display-none");
             }
             $("#commandReturn").removeClass("display-none");
             //検索開閉ボタンを非表示
