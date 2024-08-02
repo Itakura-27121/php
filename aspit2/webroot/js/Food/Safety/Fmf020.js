@@ -495,6 +495,44 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //商品名・長
+    $(document).on("change", "#fdbInput_0_0_80, #fdbInput_1_0_12", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_80").val(value);
+        $("#fdbInput_1_0_12").val(value);
+    });
+    //商品カナ名・長
+    $(document).on("change", "#fdbInput_0_1_82, #fdbInput_1_1_13", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_1_82").val(value);
+        $("#fdbInput_1_1_13").val(value);
+    });
+    //商品名・短
+    $(document).on("change", "#fdbInput_0_1_81, #fdbInput_1_1_14", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_1_81").val(value);
+        $("#fdbInput_1_1_14").val(value);
+    });
+    //メーカー正式商品名（カナ）（PITS標準項目タブにもある）
+    $(document).on("change", "#fdbInput_0_1_78, #fdbInput_1_1_11, #fdbPits_0_1_78, #fdbPits_1_1_11", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_1_78").val(value);
+        $("#fdbInput_1_1_11").val(value);
+        $("#fdbPits_0_1_78").val(value);
+        $("#fdbPits_1_1_11").val(value);
+    });
+    //酒類識別区分（PITS標準項目タブにもある）
+    $(document).on("change", "#fdbInput_0_10_110, #fdbInput_1_0_10, #fdbPits_0_10_110", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_10_110").val(value);
+        $("#fdbInput_1_0_10").val(value);
+        $("#fdbPits_0_10_110").val(value);
+    });
     //ITFコード
     $(document).on("change", "#fdbInput_1_0_1", function () {
         //・[WM_FDBITF情報].[ＩＴＦコード識別区分]の更新条件と合わせる
@@ -2238,6 +2276,10 @@ function dfd_validateFdbInput(vMasterKeyCode) {
         }
         if (["ITFコード", "メーカーコード", "メーカープライベートコード", "共通商品コード"].includes(vName)) {
             // キー項目は、チェックOKとする
+            return "";
+        }
+        if (["商品名・長", "商品カナ名・長", "商品名・短", "メーカー正式商品名（カナ）", "酒類識別区分"].includes(vName)) {
+            // 自動設定される項目は、チェックOKとする
             return "";
         }
 
