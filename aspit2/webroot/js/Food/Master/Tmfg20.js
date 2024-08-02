@@ -96,10 +96,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmfg21();
                 break;
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
-                asOnClick_updateRecords();
-                break;
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
                 asOnClick_kickExeDownload();
@@ -1276,7 +1272,7 @@ function asOnClick_insertRecord(obj) {
         return;
     }
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     const xMergeData = [
@@ -1310,7 +1306,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
     //パターン毎に必要なチェックを実施
     if (!vHasOldSetting) {
         //新規登録
-        //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+        //価格設定：店舗価格未設定の場合：必須・桁数チェック
         $obj = $("#priceSetting_now");
         if (!aspit.validateNotEmpty($obj, "価格設定")) {
             return false;
@@ -1329,7 +1325,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         //現情報があり、新情報がない場合
         if (vUpdateMode === "0") {
             //更新モード：新価格登録
-            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック
             $obj = $("#priceSetting_new_new");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
@@ -1350,7 +1346,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             }
         } else {
             //更新モード：データ修正
-            //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+            //価格設定：店舗価格未設定の場合：必須・桁数チェック
             $obj = $("#priceSetting_now");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
@@ -1370,7 +1366,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         //現情報があり、新情報もある場合
         if (vUpdateMode === "0") {
             //更新モード：新価格登録
-            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック
             $obj = $("#priceSetting_new_new");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
@@ -1427,7 +1423,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
                     return false;
                 }
             }
-            //予約日：日付妥当性チェック・大小比較チェック
+            //予約日：日付妥当性チェック
             if (!aspit.validateDateByPrefix("reserveDate_now", "予約日", true)) {
                 return false;
             }
@@ -1464,6 +1460,7 @@ function as_insertRecord(vData) {
                 //明細リロード
                 asStartPagination_loadMeisai();
             } else {
+                aspit.closeLoadingWait();
                 asShowMainMessage(json.resultMessage);
             }
             aspit.closeLayer(xLayerLevel);
@@ -1475,8 +1472,6 @@ function as_insertRecord(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1539,6 +1534,7 @@ function as_deleteRecord(vData) {
                 //明細リロード
                 asStartPagination_loadMeisai();
             } else {
+                aspit.closeLoadingWait();
                 asShowMainMessage(json.resultMessage);
             }
             aspit.closeLayer(xLayerLevel);
@@ -1550,8 +1546,6 @@ function as_deleteRecord(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }

@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
+use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
 /**
@@ -86,7 +87,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('eigyosho'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
+                <?= $this->AspitFood->select('idEigyosho', [], ['class' => 'width-full']); ?>
             </td>
         </tr>
         <tr>
@@ -95,7 +96,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('kigyo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('idKigyo', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -104,7 +105,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+                <?= $this->AspitFood->select('idTenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
             </td>
         </tr>
         <tr>
@@ -112,7 +113,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -309,7 +310,7 @@ use App\View\AspitFoodView;
         ピッキングを行う日（納品日の○日前）を表示します。
     </div>
 </div>
-<div class="layer-description" id="description_publicHolidays">
+<div class="layer-description" id="description_publicHoliday">
     <div class="flexbox-space-between">
         <div class="title-main">「祝祭日休業設定」の説明</div>
         <div>
@@ -335,6 +336,7 @@ use App\View\AspitFoodView;
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backUrl" value="<?= h(AspitPath::getBasePathOfPhp() . '/food/master/tmf870') ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmf871Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmf871', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>

@@ -614,8 +614,8 @@ class Tmf870Controller extends BaseAspitMasterController
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            $time = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $timeArray[$time] = $time;
+            $formatTime = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $timeArray[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
         }
         return $timeArray;
