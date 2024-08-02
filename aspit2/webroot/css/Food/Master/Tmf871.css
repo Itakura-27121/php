@@ -199,3 +199,25 @@ div.sample-tenpo {
 /*endregion*/
 
 /*endregion*/
+
+/*region 凡例用 */
+div.sample-container {
+    width: 400px;
+    margin: 10px 0 5px 0;
+}
+
+div.sample-kigyo, div.sample-eigyosho, div.sample-tenpo {
+    display: table-cell;
+    width: 40px;
+    height: 20px;
+    border: 1px #bbbbbb solid;
+}
+
+div.sample-text {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding: 0 25px 0 5px;
+}
+
+/*endregion*/
