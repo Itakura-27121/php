@@ -221,6 +221,8 @@ use App\View\AspitFoodView;
                      data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
                      data-daibunrui-code="<?= h($requestData['daibunruiCode']) ?>"
                      data-shokuzai-code="<?= h($requestData['shokuzaiCode']) ?>"
+                     data-tani-code="<?= h($requestData['taniCode']) ?>"
+                     data-handing-start="<?= h($requestData['handingStart']) ?>"
                 >
                     更新
                 </div>

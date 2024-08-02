@@ -640,6 +640,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_FC .= '     , NULL AS マスタ単価';
         $sql_FC .= '     , NULL AS 新単価開始日';
         $sql_FC .= '     , NULL AS 新マスタ単価';
+        $sql_FC .= '     , NULL AS 取扱開始日';
         $sql_FC .= '     ,現情報.UP率 AS 現_UP率';
         $sql_FC .= '     ,現情報.UP額 AS 現_UP額';
         $sql_FC .= '     ,Null AS 現_適用後単価';
@@ -766,6 +767,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Tenpo .= '      , NULL AS マスタ単価';
         $sql_Tenpo .= '      , NULL AS 新単価開始日';
         $sql_Tenpo .= '      , NULL AS 新マスタ単価';
+        $sql_Tenpo .= '      , NULL AS 取扱開始日';
         $sql_Tenpo .= '      , 現情報.UP率 AS 現_UP率';
         $sql_Tenpo .= '      , 現情報.UP額 AS 現_UP額';
         $sql_Tenpo .= '      , NULL AS 現_適用後単価';
@@ -875,6 +877,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shiiresaki .= '     , NULL AS マスタ単価';
         $sql_Shiiresaki .= '     , NULL AS 新単価開始日';
         $sql_Shiiresaki .= '     , NULL AS 新マスタ単価';
+        $sql_Shiiresaki .= '     , NULL AS 取扱開始日';
         $sql_Shiiresaki .= '     ,現情報.UP率 AS 現_UP率';
         $sql_Shiiresaki .= '     ,現情報.UP額 AS 現_UP額';
         $sql_Shiiresaki .= '     ,Null AS 現_適用後単価';
@@ -1063,6 +1066,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Daibunrui .= '    , NULL AS マスタ単価';
         $sql_Daibunrui .= '    , NULL AS 新単価開始日';
         $sql_Daibunrui .= '    , NULL AS 新マスタ単価';
+        $sql_Daibunrui .= '    , NULL AS 取扱開始日';
         $sql_Daibunrui .= '    ,現情報.UP率 AS 現_UP率';
         $sql_Daibunrui .= '    ,現情報.UP額 AS 現_UP額';
         $sql_Daibunrui .= '    ,Null AS 現_適用後単価';
@@ -1291,9 +1295,10 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '     , WK_食材.企業食材名称';
         $sql_Shokuzai .= "     , IsNull( WK_食材.規格 , '' ) AS 規格";
         //--- マスタ情報
-        $sql_Shokuzai .= '     , WK_食材.本部旧売価';
-        $sql_Shokuzai .= '     , WK_食材.新単価開始日';
-        $sql_Shokuzai .= '     , WK_食材.本部新売価';
+        $sql_Shokuzai .= '     , WK_食材.本部旧売価 AS マスタ単価';
+        $sql_Shokuzai .= '     , WK_食材.新単価開始日 AS 新単価開始日';
+        $sql_Shokuzai .= '     , WK_食材.本部新売価 AS 新マスタ単価';
+        $sql_Shokuzai .= '     , WK_食材.取扱開始日 AS 取扱開始日';
         //--- 現情報
         $sql_Shokuzai .= '     , WK_食材.UP率_現';
         $sql_Shokuzai .= '     , WK_食材.UP額_現';
@@ -1396,6 +1401,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '             , WK_マスタ.本部新売価';
         $sql_Shokuzai .= '             , WK_マスタ.店舗新売価';
         $sql_Shokuzai .= '             , WK_マスタ.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '             , WK_マスタ.取扱開始日';
         $sql_Shokuzai .= '             , IsNull(M_店舗仕入単価端数設定_FC.端数処理区分, M_店舗仕入単価端数設定_企業.端数処理区分) As 端数処理区分';
         $sql_Shokuzai .= '             , IsNull(M_店舗仕入単価端数設定_FC.端数桁数, M_店舗仕入単価端数設定_企業.端数桁数) As 端数桁数';
 
@@ -1423,6 +1429,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗単価適用ﾌﾗｸﾞ';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.開始日';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.取扱開始日';
         $sql_Shokuzai .= '                  FROM VM_店舗使用食材一覧 WITH(NOLOCK)';
         $sql_Shokuzai .= '                       LEFT JOIN';
         $sql_Shokuzai .= '                       M_店舗 WITH(NOLOCK)';
@@ -1477,6 +1484,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗単価適用ﾌﾗｸﾞ';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.開始日';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.取扱開始日';
         //--- 検索条件「取扱終了」　含まない場合の条件
         if ($criteria['handingEnd'] <> 1) {
             $sql_Shokuzai .= '                HAVING (    MIN(VM_店舗使用食材一覧.取扱終了日) >= :sysShokuzaiDate_03)';

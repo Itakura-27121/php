@@ -303,6 +303,7 @@ use App\View\AspitFoodView;
                                       data-name="<?= h($row['名称']) ?>"
                                       data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
                                       data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
+                                      data-handing-start="<?= h($row['取扱開始日']) ?>"
                                 ><?= h($row['企業食材CD']) ?></span>
                                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['企業食材CD']]); ?>
                                 <?php break;
@@ -384,6 +385,7 @@ use App\View\AspitFoodView;
                                       data-name="<?= h($row['名称']) ?>"
                                       data-fc-tenpo-name="<?= h($row['FC_店舗名']) ?>"
                                       data-shiiresaki-name="<?= h($row['仕入先略称']) ?>"
+                                      data-handing-start="<?= h($row['取扱開始日']) ?>"
                                 ><?= h($row['名称']) ?>
                                     <?php if ($row['規格']): ?>【<?= h($row['規格']) ?>】<?php endif; ?>
                         </span>
