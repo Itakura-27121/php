@@ -203,7 +203,7 @@ function afOnloadOnce() { // jshint ignore:line
     const eigyoshoCriteriaFactory = () => {
         return {};
     };
-    dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#idEigyosho", "code", "name", eigyoshoCriteriaFactory, "0", false, [{
+    dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての営業所",
     }]);
@@ -211,23 +211,23 @@ function afOnloadOnce() { // jshint ignore:line
     const kigyoCriteriaFactory = () => {
         return {};
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#idKigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての企業",
     }]);
     //店舗セレクト用
     const tenpoCriteriaFactory = () => {
         return {
-            kigyoCode: $("#idKigyo").val(),
+            kigyoCode: $("#kigyo").val(),
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#idTenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての店舗",
     }]);
     //配送パターンセレクト用
     const haisouPatternCriteriaFactory = () => {
-        const xKigyoCode = $("#idKigyo").val();
+        const xKigyoCode = $("#kigyo").val();
         const xFixOnly = (xKigyoCode === "0");
         return {
             fixOnly: xFixOnly,  // preDataValue のみ表示するために必要
@@ -235,20 +235,20 @@ function afOnloadOnce() { // jshint ignore:line
             preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
         };
     };
-    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
+    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#haisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#idEigyosho", "code", "name", eigyoshoCriteriaFactory);
-    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#idKigyo", "code", "name", kigyoCriteriaFactory);
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#idTenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //変更イベント：企業セレクト
-    $(document).on("change", "#idKigyo", () => {
+    $(document).on("change", "#kigyo", () => {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //店舗、配送パターンを初期化
@@ -442,9 +442,9 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //・店舗名：必須チェック
-    if ($("#idTenpo :selected").length === 0) {
+    if ($("#tenpo :selected").length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        $("#idTenpo").focus();
+        $("#tenpo").focus();
         return false;
     }
     //チェックOK
@@ -1054,7 +1054,7 @@ function as_getValidationUpdateShimeTime(vData) {
              * @typedef {Object} json
              * @property {string} alertType
              * @property {string} resultMessage
-             */
+             **/
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateShimeTime");
 
             //結果を基にアラート表示
@@ -1261,7 +1261,9 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             isModified_layerForm = false;
 
             //更新実行 or 削除実行
-            vFunc();
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
             break;
         case "confirm": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
             if (!confirm(aspit.lfToBr(vMessage))) {
@@ -1273,7 +1275,9 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             isModified_layerForm = false;
 
             //更新実行 or 削除実行
-            vFunc();
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
             break;
         case "alert": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
             alert(aspit.lfToBr(vMessage));
@@ -1327,8 +1331,12 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
                 $("#detailArea_loadLayerShimeTime").empty().hide();
             }
 
-            //TODO 明細を描画更新する（再検索？）
-            //TODO ページを保持する必要がある
+            //明細を描画更新する
+            const xMergeData = [
+                {"name": "createDateTime", "value": ""}, //作成日時をリセットしてワークを再登録させる
+                {"name": "pageLimit", "value": $(meisaiForm.limit).val()}, //明細部の表示件数で上書き
+            ];
+            as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 
             break;
         case CODE_UPDATE_FAILED:

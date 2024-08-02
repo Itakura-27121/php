@@ -87,7 +87,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('eigyosho'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('idEigyosho', [], ['class' => 'width-full']); ?>
+                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
             </td>
         </tr>
         <tr>
@@ -96,7 +96,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('kigyo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('idKigyo', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('idTenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
             </td>
         </tr>
         <tr>
@@ -113,7 +113,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
