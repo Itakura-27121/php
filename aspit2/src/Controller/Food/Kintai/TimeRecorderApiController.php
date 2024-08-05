@@ -719,12 +719,22 @@ class TimeRecorderApiController extends BaseAspitKintaiController
         $isMultipleDakoku = false;
         $resultMessage = "";
         try {
+            $isBefore = false;
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($requestData["hidSelectedEmployeeDateTime"] === "" || is_null($requestData["hidSelectedEmployeeDateTime"]) || $tbf230Dao->selectProcessedFlg($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"])) {
-                if ($requestData["hidSelectedEmployeeDateTime"] !== "" && !is_null($requestData["hidSelectedEmployeeDateTime"])) {
-                    //[L_タイムレコーダー打刻管理]の更新処理
-                    $tbf230Dao->updateEmployeeTimeRecorder($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"]);
+            if ($requestData["hidSelectedEmployeeDateTime"] === "" || is_null($requestData["hidSelectedEmployeeDateTime"])) {
+                $isBefore = true;
+            } else {
+                try {
+                    if ($tbf230Dao->selectProcessedFlg($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"])) {
+                        //[L_タイムレコーダー打刻管理]の更新処理
+                        $tbf230Dao->updateEmployeeTimeRecorder($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"]);
+                        $isBefore = true;
+                    }
+                } catch (AspitDatabaseException $e) {
+                    throw new AspitNoDakokuException($e);
                 }
+            }
+            if ($isBefore) {
                 // データチェック
                 if (!$tbf230Dao->validateDakokuData($requestData)) {
                     // error
