@@ -759,7 +759,8 @@ function asOnClick_loadLayerInsert(obj) {
         {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
         {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")},
         {"name": "fcTenpoName", "value": $obj.data("fcTenpoName")},
-        {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")}
+        {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")},
+        {"name": "handingStart", "value": $obj.data("handingStart")}
     ];
 
     isModified_loadLayerInsert = false;
@@ -1266,9 +1267,11 @@ function asOnClick_insertRecord(obj) {
     const updateMode = $(".update-mode-radio:checked").val();
     const hasOldSetting = $obj.data("hasOldSetting");
     const hasNewSetting = $obj.data("hasNewSetting");
+    const taniCode = $obj.data("taniCode");
+    const handingStart = $obj.data("handingStart");
 
     //入力内容を検証する
-    if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting)) {
+    if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting, taniCode, handingStart)) {
         return;
     }
 
@@ -1298,11 +1301,15 @@ function asOnClick_insertRecord(obj) {
  * @param vUpdateMode 更新モード
  * @param vHasOldSetting 現設定の有無
  * @param vHasNewSetting 新設定の有無
+ * @param vTaniCode 単位NO
+ * @param vHandingStart 食材マスタ.取扱開始日
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
+function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vTaniCode, vHandingStart) {
 
     let $obj;
+    const handingStartDate = new Date(vHandingStart);
+
     //パターン毎に必要なチェックを実施
     if (!vHasOldSetting) {
         //新規登録
@@ -1343,6 +1350,15 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             //予約日：日付妥当性チェック
             if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
                 return false;
+            }
+            if (vTaniCode === 5) {
+                //食材単位で設定する場合、取扱開始日以降のチェック
+                const reserveDate_new = new Date(aspit.getDateByPrefix("reserveDate_new"));
+                if (handingStartDate > reserveDate_new) {
+                    alert("食材取扱開始日以降の日付を入力してください。");
+                    aspit.setFocus($("#reserveDate_new_Y"));
+                    return false;
+                }
             }
         } else {
             //更新モード：データ修正
@@ -1392,6 +1408,14 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
                 aspit.setFocus($("#reserveDate_new_Y"));
                 return false;
             }
+            if (vTaniCode === 5) {
+                //食材単位で設定する場合、食材取扱開始日以降のチェック
+                if (handingStartDate > reserveDate_new) {
+                    alert("食材取扱開始日以降の日付を入力してください。");
+                    aspit.setFocus($("#reserveDate_new_Y"));
+                    return false;
+                }
+            }
         } else {
             //更新モード：データ修正
             //価格設定：店舗価格設定済の場合：現情報の旧設定：必須・桁数チェック(最大8桁)
@@ -1426,6 +1450,15 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             //予約日：日付妥当性チェック
             if (!aspit.validateDateByPrefix("reserveDate_now", "予約日", true)) {
                 return false;
+            }
+            if (vTaniCode === 5) {
+                //食材単位で設定する場合、食材取扱開始日以降のチェック
+                const reserveDate_now = new Date(aspit.getDateByPrefix("reserveDate_now"));
+                if (handingStartDate > reserveDate_now) {
+                    alert("食材取扱開始日以降の日付を入力してください。");
+                    aspit.setFocus($("#reserveDate_now_Y"));
+                    return false;
+                }
             }
         }
     }

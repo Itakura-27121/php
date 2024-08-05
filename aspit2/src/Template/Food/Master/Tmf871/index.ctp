@@ -62,6 +62,15 @@ $isHaisouSearch = '1';
         <span id="registerStepsInsertComplete" class="setting-step">（３）複写完了</span>
     </div>
 </div>
+<?php //凡例 ?>
+<div class="sample-container">
+    <div class="sample-kigyo"></div>
+    <div class="sample-text">：企業</div>
+    <div class="sample-eigyosho"></div>
+    <div class="sample-text">：営業所</div>
+    <div class="sample-tenpo"></div>
+    <div class="sample-text">：店舗</div>
+</div>
 <div class="criteria-none-tab">
     <div class="criteria-group-header">
         複写元設定
@@ -72,7 +81,7 @@ $isHaisouSearch = '1';
             <tr>
                 <td class="code">コード</td>
                 <td class="name">名称</td>
-                <td class="date">納品曜日</td>
+                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '受注曜日') ?></td>
                 <td class="weekday sunday">日</td>
                 <td class="weekday">月</td>
                 <td class="weekday">火</td>
@@ -105,12 +114,18 @@ $isHaisouSearch = '1';
             }
             ?>
             <tr class="<?= h($trClass) ?>">
-                <td class="code" rowspan="<?= h($rowspan) ?>">
-                    <?= h($copyFromList['コード']) ?>
-                </td>
-                <td class="name" rowspan="<?= h($rowspan) ?>">
-                    <?= h($copyFromList['名称']) ?>
-                </td>
+                <?php if ($copyFromList['参照区分'] === '1'): ?>
+                    <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
+                        <?= h($copyFromList['名称']) ?>
+                    </td>
+                <?php else: ?>
+                    <td class="code" rowspan="<?= h($rowspan) ?>">
+                        <?= h($copyFromList['コード']) ?>
+                    </td>
+                    <td class="name" rowspan="<?= h($rowspan) ?>">
+                        <?= h($copyFromList['名称']) ?>
+                    </td>
+                <?php endif; ?>
                 <?php if ($isHaisouSearch): ?>
                     <td class="date">受注日</td>
                     <td class="weekday"><?= h($copyFromList['受注日1']) ?></td>
@@ -205,7 +220,7 @@ $isHaisouSearch = '1';
                     配送パターン名
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
                 </td>
             </tr>
             <tr>

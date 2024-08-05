@@ -22,6 +22,18 @@ $isHaisouSearch = '1';
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <div class="flexbox-flex-start">
+        <span class="text-red">※下記一覧より複写先の対象をチェックして「次へ」ボタンを押してください。</span>
+    </div>
+    <?php //凡例 ?>
+    <div class="sample-container">
+        <div class="sample-kigyo"></div>
+        <div class="sample-text">：企業</div>
+        <div class="sample-eigyosho"></div>
+        <div class="sample-text">：営業所</div>
+        <div class="sample-tenpo"></div>
+        <div class="sample-text">：店舗</div>
+    </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
         <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
@@ -57,7 +69,7 @@ $isHaisouSearch = '1';
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php
                 $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
-                $rowspan = $isHaisouSearch && $isShowMultiRows ? ($row['ピッキング有無'] ? 3 : 2) : 1;
+                $rowspan = $isHaisouSearch && $row['ピッキング有無'] ? 2 : 1;
                 $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
 
                 switch ($row['参照区分']) {
@@ -79,12 +91,18 @@ $isHaisouSearch = '1';
                     <td class="copy" rowspan="<?= h($rowspan) ?>">
                         <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['']]); ?>
                     </td>
-                    <td class="code" rowspan="<?= h($rowspan) ?>">
-                        <?= h($row['コード']) ?>
-                    </td>
-                    <td class="name" rowspan="<?= h($rowspan) ?>">
-                        <?= h($row['名称']) ?>
-                    </td>
+                    <?php if ($row['参照区分'] === '1'): ?>
+                        <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
+                            <?= h($row['名称']) ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="code" rowspan="<?= h($rowspan) ?>">
+                            <?= h($row['コード']) ?>
+                        </td>
+                        <td class="name" rowspan="<?= h($rowspan) ?>">
+                            <?= h($row['名称']) ?>
+                        </td>
+                    <?php endif; ?>
                     <?php if ($isHaisouSearch): ?>
                         <td class="date description">
                             受注日
@@ -120,20 +138,7 @@ $isHaisouSearch = '1';
                         <?php endif; ?>
                     <?php endif; ?>
                 </tr>
-                <?php if ($isHaisouSearch && $isShowMultiRows): ?>
-                    <tr>
-                        <td class="date description">
-                            受注締時間
-                            <input type="hidden" class="id" value="description_shimeTime">
-                        </td>
-                        <td class="weekday"><?= h($row['締時間1']) ?></td>
-                        <td class="weekday"><?= h($row['締時間2']) ?></td>
-                        <td class="weekday"><?= h($row['締時間3']) ?></td>
-                        <td class="weekday"><?= h($row['締時間4']) ?></td>
-                        <td class="weekday"><?= h($row['締時間5']) ?></td>
-                        <td class="weekday"><?= h($row['締時間6']) ?></td>
-                        <td class="weekday"><?= h($row['締時間7']) ?></td>
-                    </tr>
+                <?php if ($isHaisouSearch): ?>
                     <?php if ($row['ピッキング有無']): ?>
                         <tr>
                             <td class="date description">
