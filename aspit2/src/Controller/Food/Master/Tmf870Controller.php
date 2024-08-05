@@ -161,19 +161,17 @@ class Tmf870Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                $requestData['baseDate'] = $this->getBaseDate();
+
                 //・ワークデータを登録
-                //TODO: ワークデータ登録処理
-                $this->logger->debug('Tmf870Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送締時間基本設定]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示（更新・削除後の再描画はページを保持する）
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = (int)$requestData['page'];
             } else {
-                //・ワークデータ更新
-                //TODO: ワークデータ更新は不要のはず
-                $this->logger->debug('Tmf870Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //・ワークデータ更新なし
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];

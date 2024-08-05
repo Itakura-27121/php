@@ -9,7 +9,8 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -120,13 +121,11 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -137,6 +136,14 @@ SQL;
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+        //UPDATE実行
+        if ($criteria['searchType'] === '1') {
+            //配送設定の更新
+            $this->updateWorkHaisou($createDateTime, $criteria);
+        }
+        //締時間
+        //$this->updateWorkShimeTime($createDateTime, $criteria);
+
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -145,16 +152,14 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WM_配送締時間基本設定]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -167,49 +172,151 @@ SQL;
     }
 
     /**
-     * 検索条件指定によるワークテーブル登録処理。
+     * ワークテーブル登録処理。
+     * - 企業設定、営業所設定、店舗設定を別々で登録する
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
-([作成日時]
-,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
+        $selectList = [];
+        //企業設定
+        $selectList[] = <<<SQL
+SELECT DISTINCT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[M_企業選択].[仕入先CD]
+,[M_企業選択].[企業CD]
+,0 AS [営業所CD]
+,0 AS [店舗CD]
+,0 AS [仕入先営業所CD]
+,:haisouPattern AS [配送パターンCD]
+,1 AS [参照区分]
+,[M_企業選択].[企業CD] AS [コード]
+,[M_企業].[企業略称] AS [名称]
+,NULL AS [上位名称]
+,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
+ FROM [M_企業選択] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_企業選択].[企業CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
+ ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業修正] WITH (NOLOCK)
+ ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+ LEFT JOIN [M_取引設定] WITH(NOLOCK)
+ ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+SQL;
+        //営業所設定
+        $selectList[] = <<<SQL
+SELECT DISTINCT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[M_企業選択].[仕入先CD]
+,[M_企業選択].[企業CD]
+,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [営業所CD]
+,0 AS [店舗CD]
+,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
+,:haisouPattern AS [配送パターンCD]
+,2 AS [参照区分]
+,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [コード]
+,ISNULL([M_仕入先営業所].[営業所略称], 0) AS [名称]
+,[M_企業].[企業略称] AS [上位名称]
+,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
+ FROM [M_企業選択] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_企業選択].[企業CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ INNER JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+ ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
+ AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
+ LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
+ ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業修正] WITH (NOLOCK)
+ ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+ LEFT JOIN [M_取引設定] WITH(NOLOCK)
+ ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+SQL;
+        //店舗設定
+        $selectList[] = <<<SQL
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+,[M_企業選択].[仕入先CD]
+,[M_企業選択].[企業CD]
+,0 AS [営業所CD]
+,[M_店舗].[店舗CD]
+,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
+,:haisouPattern AS [配送パターンCD]
+,3 AS [参照区分]
+,[M_店舗].[店舗CD] AS [コード]
+,[M_店舗].[店舗名称] AS [名称]
+,CASE WHEN [M_仕入先営業所設定].[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE [M_企業].[企業略称] END AS [上位名称]
+,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
+ FROM [M_企業選択] WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_企業選択].[企業CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+ ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
+ AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
+ LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
+ ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業修正] WITH (NOLOCK)
+ ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+ LEFT JOIN [M_取引設定] WITH(NOLOCK)
+ ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_配送締時間基本設定]
+([作成日時]
+,[AspitID]
+,[仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[仕入先営業所CD]
+,[配送パターンCD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[追加配送区分]
+)
+SELECT '','',0,0,0,0,0,0,0,0,'','',0
+SQL;
+        $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
+
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addStrValue('workComCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -217,64 +324,225 @@ SQL;
         //---------------------------------------------------------
 
         //--------------------
-        // コード
+        // 企業名
         //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
-                break;
+        if ($criteria['kigyo'] !== '0') {
+            $sql .= ' AND [M_企業選択].[企業CD] = :kigyoCode';
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
-        // 名称
+        // 営業所名
         //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
+        if ($criteria['eigyosho'] !== '0') {
+            $sql .= ' AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode';
+            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
         }
+
+        //--------------------
+        // 店舗名
+        //--------------------
+        if (in_array('0', $criteria['tenpo'])) {
+            //全ての店舗を含む場合、閉店店舗を除外する
+            $sql .= <<<PARTS
+ AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
+     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
+     ELSE '9999/99/99'
+     END >= CONVERT(VARCHAR, :baseDate, 111)
+PARTS;
+            $parameterInfoList->addStrValue('baseDate', $criteria['baseDate']);
+        } else {
+            $partsList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterInfoList->addStrValue($tenpoParameter, $criteria['tenpo'][$idx]);
+                $partsList[] = $tenpoParameter;
+            }
+            $sql .= " AND RIGHT('00000000' + CONVERT(VARCHAR, [M_店舗].[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, [M_店舗].[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+        }
+
+        //--------------------
+        // 表示条件３行目（取引のある店舗データのみ表示／全て表示）
+        //--------------------
+        if ($criteria['activeTenpoOnly'] === ExistsFilter::EXISTS) {
+            $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ WHERE [M_店舗仕入先選択].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_店舗仕入先選択].[仕入先CD] = [M_企業選択].[仕入先CD]
+ AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+        }
+        $count = 0;
+        foreach ($selectList as $select) {
+            //プリペアドステートメント
+            $stmt = $this->prepare(str_replace("SELECT '','',0,0,0,0,0,0,0,0,'','',0", $select, $sql));
+            $stmt->bindParameterInfoList($parameterInfoList);
+            $count += $stmt->executeSql();
+        }
+        return $count;
+    }
+
+    /**
+     * ワークテーブルの配送設定更新処理。
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkHaisou(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE TMP SET
+ [行番号] = NULL
+ FROM [WM_配送締時間基本設定] AS TMP
+ LEFT JOIN [M_配送基本2014] AS 個別 WITH(NOLOCK)
+ ON 個別.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別.[企業CD] = TMP.[企業CD]
+ AND 個別.[営業所CD] = TMP.[営業所CD]
+ AND 個別.[店舗CD] = TMP.[店舗CD]
+ AND 個別.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014] AS 上位営業所 WITH(NOLOCK)
+ ON 上位営業所.[仕入先CD] = TMP.[仕入先CD]
+ AND 上位営業所.[企業CD] = TMP.[企業CD]
+ AND 上位営業所.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 上位営業所.[営業所CD] <> 0
+ AND 上位営業所.[店舗CD] = 0
+ AND 上位営業所.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014] AS 上位企業 WITH(NOLOCK)
+ ON 上位企業.[仕入先CD] = TMP.[仕入先CD]
+ AND 上位企業.[企業CD] = TMP.[企業CD]
+ AND 上位企業.[営業所CD] = 0
+ AND 上位企業.[店舗CD] = 0
+ AND 上位企業.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014_追加] AS 個別_追加 WITH(NOLOCK)
+ ON 個別_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別_追加.[企業CD] = TMP.[企業CD]
+ AND 個別_追加.[営業所CD] = TMP.[営業所CD]
+ AND 個別_追加.[店舗CD] = TMP.[店舗CD]
+ AND 個別_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014_追加] AS 上位営業所_追加 WITH(NOLOCK)
+ ON 上位営業所_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 上位営業所_追加.[企業CD] = TMP.[企業CD]
+ AND 上位営業所_追加.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 上位営業所_追加.[営業所CD] <> 0
+ AND 上位営業所_追加.[店舗CD] = 0
+ AND 上位営業所_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014_追加] AS 上位企業_追加 WITH(NOLOCK)
+ ON 上位企業_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 上位企業_追加.[企業CD] = TMP.[企業CD]
+ AND 上位企業_追加.[営業所CD] = 0
+ AND 上位企業_追加.[店舗CD] = 0
+ AND 上位企業_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
+SQL;
+        $leadTimes = [];
+        $pickings = [];
+        $existNormal = [];
+        $existAdditional = [];
+        $existPicking = [];
+
+        for ($i = 1; $i <= 7; $i++) {
+            //・通常受注有無
+            $existNormal[] = "個別.[納品日$i] IS NOT NULL";
+            //・追加受注有無
+            $existAdditional[] = "個別_追加.[納品日$i] IS NOT NULL";
+        }
+
+        if ($criteria['juchuType'] === '1') {
+            //---------------------------
+            // 表示情報：通常受注
+            //---------------------------
+            for ($i = 1; $i <= 7; $i++) {
+                //・納品日1～7
+                $leadTimes[] = <<<PARTS
+ [納品日$i] = CASE
+     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
+     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
+     ELSE 上位企業.[納品日$i]
+ END
+PARTS;
+                //・ピッキング日1～7
+                $pickings[] = <<<PARTS
+ [ピッキング日$i] = CASE
+     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
+     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
+     ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
+ END
+PARTS;
+                //・ピッキング有無
+                if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+                    //上位の設定情報を表示する
+                    $existPicking[] = <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+ END <> -1
+PARTS;
+                } else {
+                    //上位の設定情報を表示しない
+                    $existPicking[] = "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                }
+            }
+        } else {
+            //---------------------------
+            // 表示情報：即受け追加受注
+            //---------------------------
+            for ($i = 1; $i <= 7; $i++) {
+                //・納品日1～7
+                $leadTimes[] = <<<PARTS
+ [納品日$i] = CASE
+ WHEN 個別.[企業CD] IS NOT NULL
+   OR 個別_追加.[企業CD] IS NOT NULL
+   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
+ WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
+ ELSE 上位企業_追加.[納品日$i]
+ END
+PARTS;
+                //・ピッキング日1～7
+                $pickings[] = <<<PARTS
+ [ピッキング日$i] = CASE
+ WHEN 個別.[企業CD] IS NOT NULL
+   OR 個別_追加.[企業CD] IS NOT NULL
+   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
+ WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+ ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+ END
+PARTS;
+                //・ピッキング有無
+                if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+                    //上位の設定情報を表示する
+                    $existPicking[] = <<<PARTS
+ CASE WHEN 個別_追加.[企業CD] IS NOT NULL THEN ISNULL(個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN ISNULL(上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      ELSE ISNULL(上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+ END <> -1
+PARTS;
+                } else {
+                    //上位の設定情報を表示しない
+                    $existPicking[] = "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                }
+            }
+        }
+
+        $updateList = [];
+        $updateList = array_merge($updateList, $leadTimes);
+        $updateList = array_merge($updateList, $pickings);
+        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
+        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
+        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $existPicking) . ' THEN 1 ELSE 0 END';
+
+        $sql = str_replace('[行番号] = NULL', implode(',', $updateList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        return $stmt->executeSql();
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
     }
 
     /**
