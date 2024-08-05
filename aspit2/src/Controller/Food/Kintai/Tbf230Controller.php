@@ -350,12 +350,22 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         $kintaiMasterData = [];
         try {
+            $isBefore = false;
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"]) || $dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
-                if ($request["hidSelectedEmployeeDateTime"] !== "" && !is_null($request["hidSelectedEmployeeDateTime"])) {
-                    //[L_タイムレコーダー打刻管理]の更新処理
-                    $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
+            if ($request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"])) {
+                $isBefore = true;
+            } else {
+                try {
+                    if ($dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
+                        //[L_タイムレコーダー打刻管理]の更新処理
+                        $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
+                        $isBefore = true;
+                    }
+                } catch (AspitDatabaseException $e) {
+                    throw new AspitNoDakokuException($e);
                 }
+            }
+            if ($isBefore) {
                 //サーバー時間取得
                 $now = date_create()->format("Y/m/d H:i:s");
                 $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
