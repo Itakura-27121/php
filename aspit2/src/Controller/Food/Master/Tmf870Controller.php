@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -53,18 +52,6 @@ class Tmf870Controller extends BaseAspitMasterController
     const REVISION = '24.7.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -91,7 +78,6 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tmf870Controller->index：検索条件画面初期表示');
 
@@ -101,29 +87,31 @@ class Tmf870Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13084, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmf870Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
+            //-->店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
+            }
+            //-->営業所リストの存在チェック
+            if (!$dao->selectExistEigyoshoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '営業所'));
+                return;
             }
 
             //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -139,13 +127,7 @@ class Tmf870Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_HAISOU', 'tmf870', 'loadLayerHaisou');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHIME_TIME', 'tmf870', 'loadLayerShimeTime');
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('settingList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->index：検索条件画面初期表示エラー', $e);
@@ -239,8 +221,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
-            //[$alertType, $resultMessage] = $dao->selectValidationUpdateHaisou($requestData);
-
+            [$alertType, $resultMessage] = $dao->selectValidationUpdateHaisou($requestData);
 
             //TODO ↓ダミー
             //[$alertType, $resultMessage] = ["valid", ""];
@@ -280,7 +261,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
-            //[$alertType, $resultMessage] = $dao->selectValidationUpdateShimeTime($requestData);
+            [$alertType, $resultMessage] = $dao->selectValidationUpdateShimeTime($requestData);
 
             //TODO ↓ダミー
             [$alertType, $resultMessage] = ["valid", ""];
@@ -320,7 +301,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
-            //[$alertType, $resultMessage] = $dao->selectValidationDeleteHaisou($requestData);
+            [$alertType, $resultMessage] = $dao->selectValidationDeleteHaisou($requestData);
 
             //TODO ↓ダミー
             //[$alertType, $resultMessage] = ["valid", ""];
@@ -360,7 +341,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
             //TODO:  JSでアラート表示　　："alert", ～のため更新できません的な文言
-            //[$alertType, $resultMessage] = $dao->selectValidationDeleteShimeTime($requestData);
+            [$alertType, $resultMessage] = $dao->selectValidationDeleteShimeTime($requestData);
 
             //TODO ↓ダミー
             //[$alertType, $resultMessage] = ["valid", ""];
@@ -398,18 +379,18 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・更新処理
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmf870Controller->updateHaisou：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //・ワークテーブル取得
+            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
+            $workData = [];
 
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
+            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //TODO: 更新処理を実行
                 //TODO: マスタ更新 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
-                return ""; //$dao->updateHaisou($requestData, $updateDateTime);
+                return $dao->updateHaisou($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if (!$this->notEmpty($resultMessage)) {
@@ -454,18 +435,18 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・更新処理
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmf870Controller->updateShimeTime：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //・ワークテーブル取得
+            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
+            $workData = [];
 
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
+            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //TODO: 更新処理を実行
                 //TODO: マスタ更新 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
-                return ""; //$dao->updateShimeTime($requestData, $updateDateTime);
+                return $dao->updateShimeTime($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if (!$this->notEmpty($resultMessage)) {
@@ -509,12 +490,16 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・削除処理
         try {
+            //・ワークテーブル取得
+            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
+            $workData = [];
+
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
+            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
                 //TODO: 削除処理を実行
                 //TODO: マスタ削除 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
-                return ""; // $dao->deleteHaisou($requestData);
+                return $dao->deleteHaisou($requestData, $workData);
             }, $dao->getConnectionNo());
 
             if (!$this->notEmpty($resultMessage)) {
@@ -557,12 +542,16 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・削除処理
         try {
+            //・ワークテーブル取得
+            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
+            $workData = [];
+
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $resultMessage = $this->transaction(function () use ($dao, $requestData) {
+            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
                 //TODO: 削除処理を実行
                 //TODO: マスタ削除 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
-                return ""; // $dao->deleteShimeTime($requestData);
+                return $dao->deleteShimeTime($requestData, $workData);
             }, $dao->getConnectionNo());
             if (!$this->notEmpty($resultMessage)) {
                 //削除成功
@@ -792,7 +781,10 @@ class Tmf870Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        return FcMode::NORMAL;
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
     }
 
     /**

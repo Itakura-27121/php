@@ -151,19 +151,24 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('searchType', ['1' => '配送', '2' => '締時間'], ['val' => '1']); ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
+        <?php if ($settingList['existAdditionalJuchu']): ?>
+            <tr>
+                <td class="criteria-cell-label">
                 <span class="description">
                     表示情報
                     <input type="hidden" class="id" value="description_juchuType">
                 </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
-            </td>
-        </tr>
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
 </div>
+<?php foreach ($settingList as $name => $value): ?>
+    <input type="hidden" name="<?= h($name); ?>" value="<?= h($value); ?>"/>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
