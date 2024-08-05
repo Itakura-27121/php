@@ -140,9 +140,15 @@ SQL;
         if ($criteria['searchType'] === '1') {
             //配送設定の更新
             $this->updateWorkHaisou($createDateTime, $criteria);
+            //TODO: 配送休日の更新
+            //$this->updateWorkHoliday($createDateTime, $criteria);
         }
-        //締時間
+        //TODO: 締時間の更新
         //$this->updateWorkShimeTime($createDateTime, $criteria);
+        if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
+            //TODO: 個別設定が無いワークを削除
+            //$this->deleteWorkNotExist($createDateTime, $criteria);
+        }
 
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
