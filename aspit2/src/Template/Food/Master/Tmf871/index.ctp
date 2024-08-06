@@ -39,9 +39,9 @@ $isHaisouSearch = '1';
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandReturn" class="text-button command-button display-none">戻る</li>
 <?php if ($isHaisouSearch): ?>
-    <li id="commandUpdateHaisou" class="text-button command-button command-important display-none">登録</li>
+    <li id="commandInsertHaisouCopy" class="text-button command-button command-important display-none">登録</li>
 <?php else: ?>
-    <li id="commandUpdateShimeTime" class="text-button command-button command-important display-none">登録</li>
+    <li id="commandInsertShimeTimeCopy" class="text-button command-button command-important display-none">登録</li>
 <?php endif; ?>
 <li id="commandCopyCancel" class="text-button command-button">複写中止</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
@@ -128,35 +128,29 @@ $isHaisouSearch = '1';
                 <?php endif; ?>
                 <?php if ($isHaisouSearch): ?>
                     <td class="date">受注日</td>
-                    <td class="weekday"><?= h($copyFromList['受注日1']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['受注日2']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['受注日3']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['受注日4']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['受注日5']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['受注日6']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['受注日7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= h($copyFromList["受注日$i"]) ?>
+                        </td>
+                    <?php endfor; ?>
                     <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['配送休日']) ?></td>
                 <?php else: ?>
                     <td class="date">受注締時間</td>
-                    <td class="weekday"><?= h($copyFromList['締時間1']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['締時間2']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['締時間3']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['締時間4']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['締時間5']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['締時間6']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['締時間7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= h($copyFromList["締時間$i"]) ?>
+                        </td>
+                    <?php endfor; ?>
                 <?php endif; ?>
             </tr>
             <?php if ($isHaisouSearch): ?>
                 <tr>
                     <td class="date">ピッキング日</td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日1']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日2']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日3']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日4']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日5']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日6']) ?></td>
-                    <td class="weekday"><?= h($copyFromList['ピッキング日7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= h($copyFromList["ピッキング日$i"]) ?>
+                        </td>
+                    <?php endfor; ?>
                 </tr>
             <?php endif; ?>
             </tbody>

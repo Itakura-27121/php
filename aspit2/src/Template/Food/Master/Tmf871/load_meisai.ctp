@@ -109,13 +109,11 @@ $isHaisouSearch = '1';
                             <input type="hidden" class="id" value="description_juchuDate">
                         </td>
                         <?php if ($isShowMultiRows): ?>
-                            <td class="weekday"><?= h($row['受注日1']) ?></td>
-                            <td class="weekday"><?= h($row['受注日2']) ?></td>
-                            <td class="weekday"><?= h($row['受注日3']) ?></td>
-                            <td class="weekday"><?= h($row['受注日4']) ?></td>
-                            <td class="weekday"><?= h($row['受注日5']) ?></td>
-                            <td class="weekday"><?= h($row['受注日6']) ?></td>
-                            <td class="weekday"><?= h($row['受注日7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= h($row["受注日$i"]) ?>
+                                </td>
+                            <?php endfor; ?>
                         <?php else: ?>
                             <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
@@ -126,13 +124,11 @@ $isHaisouSearch = '1';
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
                         <?php if ($isShowMultiRows): ?>
-                            <td class="weekday"><?= h($row['締時間1']) ?></td>
-                            <td class="weekday"><?= h($row['締時間2']) ?></td>
-                            <td class="weekday"><?= h($row['締時間3']) ?></td>
-                            <td class="weekday"><?= h($row['締時間4']) ?></td>
-                            <td class="weekday"><?= h($row['締時間5']) ?></td>
-                            <td class="weekday"><?= h($row['締時間6']) ?></td>
-                            <td class="weekday"><?= h($row['締時間7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= h($row["締時間$i"]) ?>
+                                </td>
+                            <?php endfor; ?>
                         <?php else: ?>
                             <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
@@ -145,13 +141,11 @@ $isHaisouSearch = '1';
                                 ピッキング日
                                 <input type="hidden" class="id" value="description_picking">
                             </td>
-                            <td class="weekday"><?= h($row['ピッキング日1']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日2']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日3']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日4']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日5']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日6']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= h($row["ピッキング日$i"]) ?>
+                                </td>
+                            <?php endfor; ?>
                         </tr>
                     <?php endif; ?>
                 <?php endif; ?>
