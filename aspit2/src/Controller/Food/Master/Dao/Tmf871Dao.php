@@ -23,6 +23,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -57,9 +58,20 @@ class Tmf871Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 企業リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria): bool
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 店舗リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -67,7 +79,6 @@ class Tmf871Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
@@ -359,9 +370,8 @@ SQL;
     /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -369,44 +379,27 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
+UPDATE [WM_配送締時間基本設定_複写] SET
+ [選択フラグ] = :copyFlag
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+ AND [コード] = :code
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
                 //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
+                    'copyFlag_' . $key => '0',
                 ];
 
                 if ($this->notEmpty($requestData['code_' . $key])) {
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
+                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -961,6 +954,260 @@ SQL;
         //登録処理
         return $stmt->executeSql();
     }
+
+    /**
+     * 複写登録処理。(配送設定)
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertHaisouRecordCopy(array $requestData, string $updateDateTime)
+    {
+        //ワークテーブルから複写対象を取得
+        $requestData['copyTarget'] = $this->selectHaisouCopyTarget($requestData);
+
+        foreach ($requestData['copyTarget'] as $targetRow) {
+            switch ($targetRow['参照区分']) {
+                case 1: //企業の場合
+                    $targetRow += [
+                        'copyToEigyoshoCD' => 0,
+                        'copyToTenpoCD'    => 0,
+                    ];
+                    break;
+                case 2: //営業所の場合
+                    $targetRow += [
+                        'copyToEigyoshoCD' => $targetRow['コード'],
+                        'copyToTenpoCD'    => 0,
+                    ];
+                    break;
+                case 3: //店舗の場合
+                    $targetRow += [
+                        'copyToEigyoshoCD' => 0,
+                        'copyToTenpoCD'    => $targetRow['コード'],
+                    ];
+                    break;
+            }
+
+            //事前削除
+            $this->deleteHaisouMasterCopy($targetRow);
+            //INSERT実行
+            $this->insertHaisouMasterTableCopy($targetRow, $updateDateTime);
+            if ($targetRow['HaisouSetting']) {
+                //事前削除
+                $this->deleteHolidayMasterCopy($targetRow);
+                //INSERT実行
+                $this->insertHolidayTableCopy($targetRow, $updateDateTime);
+            }
+        }
+    }
+
+    /**
+     * 複写対象を取得。（配送設定）
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array $requestData
+     * @return array 複写先CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHaisouCopyTarget(array $requestData): array
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //複数項目取得
+//TODO        return $stmt->selectArrayData();
+        return [];
+    }
+
+    /**
+     * [M_配送基本2014]の削除処理。
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteHaisouMasterCopy(array $requestData)
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //登録処理
+//TODO        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_配送休日設定]の削除処理。
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteHolidayMasterCopy(array $requestData)
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //登録処理
+//TODO        $stmt->executeSql();
+    }
+
+    /**
+     * [M_配送基本2014]の登録処理。
+     *
+     * TODO: 後ほど中身の処理作成
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertHaisouMasterTableCopy(array $requestData, string $updateDateTime)
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //登録処理
+//TODO        $stmt->executeSql();
+    }
+
+    /**
+     * [M_配送休日設定]の登録処理。
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertHolidayTableCopy(array $requestData, string $updateDateTime)
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //登録処理
+//TODO        $stmt->executeSql();
+    }
+
+    /**
+     * 複写登録処理。(締時間設定)
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertShimeTimeRecordCopy(array $requestData, string $updateDateTime)
+    {
+        //ワークテーブルから複写対象を取得
+        $requestData['copyTarget'] = $this->selectShimeTimeCopyTarget($requestData);
+
+        foreach ($requestData['copyTarget'] as $targetRow) {
+            switch ($targetRow['参照区分']) {
+                case 1: //企業の場合
+                    $targetRow += [
+                        'copyToEigyoshoCD' => 0,
+                        'copyToTenpoCD'    => 0,
+                    ];
+                    break;
+                case 2: //営業所の場合
+                    $targetRow += [
+                        'copyToEigyoshoCD' => $targetRow['コード'],
+                        'copyToTenpoCD'    => 0,
+                    ];
+                    break;
+                case 3: //店舗の場合
+                    $targetRow += [
+                        'copyToEigyoshoCD' => 0,
+                        'copyToTenpoCD'    => $targetRow['コード'],
+                    ];
+                    break;
+            }
+
+            //事前削除
+            $this->deleteShimeTimeMasterCopy($targetRow);
+            //INSERT実行
+            $this->insertShimeTimeMasterTableCopy($targetRow, $updateDateTime);
+        }
+    }
+
+    /**
+     * [M_発注締時間]の削除処理。
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteShimeTimeMasterCopy(array $requestData)
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //SQL実行
+//TODO        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_発注締時間]の登録処理。
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertShimeTimeMasterTableCopy(array $requestData, string $updateDateTime)
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //登録処理
+//TODO       $stmt->executeSql();
+    }
+
+    /**
+     * 複写対象を取得。（配送設定）
+     *
+     * TODO: SQL作成予定
+     *
+     * @param array $requestData
+     * @return array 複写先CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShimeTimeCopyTarget(array $requestData): array
+    {
+        //SQL構築
+//TODO        $sql = <<<SQL
+//TODO SQL;
+//TODO        //プリペアドステートメント
+//TODO        $stmt = $this->prepare($sql);
+//TODO        //１項目の全行取得
+//TODO       return $stmt->selectFirstCol();
+        return [];
+    }
+
     //endregion
 
     //region previewメソッドでの利用を想定したサンプルメソッド

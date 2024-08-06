@@ -39,8 +39,10 @@ let isModified_meisaiForm;
 //処理モード
 let processMode;
 //検索条件：配送締時間区分値
-//TODO:TMF870から受け取る想定のため一旦1とする
-let isHaisouSearch = 1;
+//TODO:↓ TMF870から受け取る想定のため一旦1とする
+let isHaisouSearchKubun = 1;
+let isNormalAddKubun = 1;
+//TODO:↑
 //セレクトボックス用のDeferredインタフェース
 let dfd_eigyosho;
 let dfd_kigyo;
@@ -85,7 +87,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
-                asOnClick_loadConfirm(aspit.getFormData(searchForm, null, null));
+                const xMergeData = [
+                    {"name": "isHaisouSearchKubun", "value": isHaisouSearchKubun},
+                    {"name": "isNormalAddKubun", "value": isNormalAddKubun}
+                ];
+                asOnClick_loadConfirm(aspit.getFormData(searchForm, xMergeData, null));
                 break;
             case "commandReturn":
                 //戻る（コマンドリスト）
@@ -570,7 +576,7 @@ function as_loadMeisai(vData) {
         case "return":
             //コマンドボタンを非表示
             $("#commandReturn").addClass("display-none");
-            if (isHaisouSearch) {
+            if (isHaisouSearchKubun) {
                 $("#commandInsertHaisouCopy").addClass("display-none");
             } else {
                 $("#commandInsertShimeTimeCopy").addClass("display-none");
@@ -780,7 +786,7 @@ function asOnClick_insertHaisouCopy() {
 function as_insertHaisouCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (isHaisouSearch) {
+    if (isHaisouSearchKubun) {
         //コマンドボタンを非表示
         $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
@@ -842,7 +848,7 @@ function asOnClick_insertShimeTimeCopy() {
 function as_insertShimeTimeCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (isHaisouSearch) {
+    if (isHaisouSearchKubun) {
         //コマンドボタンを非表示
         $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
@@ -937,7 +943,7 @@ function as_loadConfirm_success() {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            if (isHaisouSearch) {
+            if (isHaisouSearchKubun) {
                 $("#commandInsertHaisouCopy").removeClass("display-none");
             } else {
                 $("#commandInsertShimeTimeCopy").removeClass("display-none");

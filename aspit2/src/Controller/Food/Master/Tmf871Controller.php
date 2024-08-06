@@ -64,9 +64,6 @@ class Tmf871Controller extends BaseAspitMasterController
     const REVISION = '24.7.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string 閉店基点日。 */
@@ -101,18 +98,17 @@ class Tmf871Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13085, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmf871Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
@@ -339,21 +335,22 @@ class Tmf871Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf871Dao($this);
+        $requestData += [
+            'createDateTime' => '',
+        ];
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmf871Controller->insertHaisouCopy：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Tmf871Controller->insertHaisouCopy：[WM_配送締時間基本設定_複写]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->updateRecords($createDateTime, $updateDateTime);
+                $dao->insertHaisouRecordCopy($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理成功');
@@ -383,13 +380,16 @@ class Tmf871Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf871Dao($this);
+        $requestData += [
+            'createDateTime' => '',
+        ];
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：[WM_配送締時間基本設定_複写]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
@@ -397,7 +397,7 @@ class Tmf871Controller extends BaseAspitMasterController
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->updateRecords($createDateTime, $updateDateTime);
+                $dao->insertShimeTimeRecordCopy($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理成功');
