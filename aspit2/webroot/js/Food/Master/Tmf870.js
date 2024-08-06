@@ -966,7 +966,7 @@ function as_getValidationUpdateHaisou(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} alertType
+             * @property {string} resultType
              * @property {string} resultMessage
              */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateHaisou");
@@ -975,7 +975,7 @@ function as_getValidationUpdateHaisou(vData) {
             const xFunc = (vData => {
                 return () => as_updateHaisou(vData);
             })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
-            as_getValidation_success(json.alertType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1061,7 +1061,7 @@ function as_getValidationUpdateShimeTime(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} alertType
+             * @property {string} resultType
              * @property {string} resultMessage
              **/
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateShimeTime");
@@ -1070,7 +1070,7 @@ function as_getValidationUpdateShimeTime(vData) {
             const xFunc = (vData => {
                 return () => as_updateShimeTime(vData);
             })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
-            as_getValidation_success(json.alertType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1135,7 +1135,7 @@ function as_getValidationDeleteHaisou(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} alertType
+             * @property {string} resultType
              * @property {string} resultMessage
              */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteHaisou");
@@ -1144,7 +1144,7 @@ function as_getValidationDeleteHaisou(vData) {
             const xFunc = (vData => {
                 return () => as_deleteHaisou(vData);
             })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
-            as_getValidation_success(json.alertType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1209,7 +1209,7 @@ function as_getValidationDeleteShimeTime(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} alertType
+             * @property {string} resultType
              * @property {string} resultMessage
              */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteShimeTime");
@@ -1218,7 +1218,7 @@ function as_getValidationDeleteShimeTime(vData) {
             const xFunc = (vData => {
                 return () => as_deleteShimeTime(vData);
             })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
-            as_getValidation_success(json.alertType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1282,7 +1282,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
                 vFunc();
             }
             break;
-        case "alert": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
+        case "error": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
             alert(aspit.lfToBr(vMessage));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
