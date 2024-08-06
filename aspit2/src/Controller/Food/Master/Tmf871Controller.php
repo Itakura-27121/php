@@ -238,6 +238,19 @@ class Tmf871Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                if ($requestData['isHaisouSearchKubun']) {
+                    //配送設定の場合
+                    [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
+                } else {
+                    //締時間設定の場合
+                    [$resultType, $resultMessage] = $dao->selectValidationInsertShimeTime($requestData);
+                }
+
+                //TODO ↓ダミー
+                //[$resultType, $resultMessage] = ["valid", ""];
+                [$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+                //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
+
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
@@ -348,9 +361,9 @@ class Tmf871Controller extends BaseAspitMasterController
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->insertHaisouRecordCopy($createDateTime, $updateDateTime);
+                $dao->insertHaisouRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理成功');
@@ -395,9 +408,9 @@ class Tmf871Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->insertShimeTimeRecordCopy($createDateTime, $updateDateTime);
+                $dao->insertShimeTimeRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理成功');

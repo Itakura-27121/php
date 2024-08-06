@@ -170,6 +170,303 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+
+    /**
+     * 配送更新前チェック結果の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectValidationInsertHaisou(array $requestData): array
+    {
+        //複写先取得
+        $requestData['copyTarget'] = $this->selectHaisouCopyTarget($requestData);
+
+        //複写元の配送情報の取得
+        //TODO: exist = $dao->selectExistCopyFromData($requestData);
+        //TODO: if (!exist) {
+        //TODO: return ['valid', "～～"];
+        //TODO: }
+
+        //・チェック処理
+        if ($requestData['isNormalAddKubun']) {
+            //通常受注の場合
+            foreach ($requestData['copyTarget'] as $targetRow) {
+                switch ($targetRow['参照区分']) {
+                    case 1: //企業の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 2: //営業所の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => $targetRow['コード'],
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 3: //店舗の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => $targetRow['コード'],
+                        ];
+                        break;
+                }
+
+                //TODO: ↓ダミー
+                $targetRow['参照区分'] = '1';
+
+                //・配送締時間を取得
+                switch ($targetRow['参照区分']) {
+                    case '1': //参照区分=企業
+                        //TODO: 企業の[M_配送基本2014_追加]が存在しない場合、アラート表示なし
+                        //TODO: if (!exist) {
+                        //TODO: return ['valid', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示なし
+                        //TODO: ※配送設定があって締時間設定が無いのはありえないパターン
+                        //TODO: if (!exist) {
+                        //TODO: return ['valid', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示なし
+                        //TODO: ※締時間設定が無いのはありえないパターン
+                        //TODO: if (!exist) {
+                        //TODO: return ['valid', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_発注締時間]を取得
+                        break;
+                    case '2': //参照区分=営業所
+                        //TODO: 営業所も企業同様の流れを行う
+                        break;
+                    case '3': //参照区分=店舗
+                        //TODO: 店舗も企業同様の流れを行う
+                        break;
+                    default:
+                        //あり得ない
+                        throw new AspitUnexpectedException();
+                }
+
+            }
+        } else {
+            //追加受注の場合
+            foreach ($requestData['copyTarget'] as $targetRow) {
+                switch ($targetRow['参照区分']) {
+                    case 1: //企業の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 2: //営業所の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => $targetRow['コード'],
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 3: //店舗の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => $targetRow['コード'],
+                        ];
+                        break;
+                }
+
+                //TODO: ↓ダミー ワークテーブル.参照区分の想定
+                $kubun = '1';
+
+                //・配送締時間を取得
+                switch ($kubun) {
+                    case '1': //参照区分=企業
+                        //TODO: 企業の[M_配送基本2014]が存在しない場合、アラート表示
+                        //TODO: if (!exist) {
+                        //TODO: return ['error', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示
+                        //TODO: if (!exist) {
+                        //TODO: return ['error', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示
+                        //TODO: ※締時間設定が無いのはありえないパターン
+                        //TODO: if (!exist) {
+                        //TODO: return ['error', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_発注締時間_追加]を取得
+                        break;
+                    case '2': //参照区分=営業所
+                        //TODO: 営業所も企業同様の流れを行う
+                        break;
+                    case '3': //参照区分=店舗
+                        //TODO: 店舗も企業同様の流れを行う
+                        break;
+                    default:
+                        //あり得ない
+                        throw new AspitUnexpectedException();
+                }
+            }
+
+            //・締時間の整合性チェック
+            //TODO: [M_配送基本2014]、画面の締時間  、[M_発注締時間_追加]
+            //TODO: [M_配送基本2014]、[M_発注締時間]、画面の締時間
+            //TODO:
+            //TODO: if (M_配送基本2014 < M_配送基本2014_追加) {
+            //TODO: return ['error', "～～"];
+            //TODO: }
+            //TODO: if (M_配送基本2014 == M_配送基本2014_追加) {
+            //TODO: ・[M_配送基本2014].[納品日]が示す曜日の締時間
+            //TODO: if (M_発注締時間 >= M_発注締時間_追加) {
+            //TODO: return ['error', "～～"];
+            //TODO: }
+            //TODO: }
+
+        }
+        //OK
+        return ['valid', "～～"];
+    }
+
+    /**
+     * 締時間更新前チェック結果の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectValidationInsertShimeTime(array $requestData): array
+    {
+        //複写先取得
+        $requestData['copyTarget'] = $this->selectShimeTimeCopyTarget($requestData);
+
+        //複写元の締時間情報の取得
+        //TODO: exist = $dao->selectExistCopyFromData($requestData);
+        //TODO: if (!exist) {
+        //TODO: return ['valid', "～～"];
+        //TODO: }
+
+        //・チェック処理
+        if ($requestData['isNormalJuchu']) {
+            //通常受注の場合
+            foreach ($requestData['copyTarget'] as $targetRow) {
+                switch ($targetRow['参照区分']) {
+                    case 1: //企業の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 2: //営業所の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => $targetRow['コード'],
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 3: //店舗の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => $targetRow['コード'],
+                        ];
+                        break;
+                }
+
+                //TODO: ↓ダミー
+                $targetRow['参照区分'] = '1';
+
+                //・配送締時間を取得
+                switch ($targetRow['参照区分']) {
+                    case '1': //参照区分=企業
+                        //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示なし
+                        //TODO: if (!exist) {
+                        //TODO: return ['valid', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_配送基本2014_追加]が存在しない場合、アラート表示なし
+                        //TODO: if (!exist) {
+                        //TODO: return ['valid', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_配送基本2014]が存在しない場合、アラート表示なし
+                        //TODO: if (!exist) {
+                        //TODO: return ['valid', "～～"];
+                        //TODO: }
+                        break;
+                    case '2': //参照区分=営業所
+                        //TODO: 営業所も企業同様の流れを行う
+                        break;
+                    case '3': //参照区分=店舗
+                        //TODO: 店舗も企業同様の流れを行う
+                        break;
+                    default:
+                        //あり得ない
+                        throw new AspitUnexpectedException();
+                }
+            }
+        } else {
+            //追加受注の場合
+            foreach ($requestData['copyTarget'] as $targetRow) {
+                switch ($targetRow['参照区分']) {
+                    case 1: //企業の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 2: //営業所の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => $targetRow['コード'],
+                            'copyToTenpoCD'    => 0,
+                        ];
+                        break;
+                    case 3: //店舗の場合
+                        $targetRow += [
+                            'copyToEigyoshoCD' => 0,
+                            'copyToTenpoCD'    => $targetRow['コード'],
+                        ];
+                        break;
+                }
+
+                //TODO: ↓ダミー
+                $targetRow['参照区分'] = '1';
+
+                //・配送締時間を取得
+                switch ($targetRow['参照区分']) {
+                    case '1': //参照区分=企業
+                        //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示
+                        //TODO: if (!exist) {
+                        //TODO: return ['error', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_配送基本2014]が存在しない場合、アラート表示
+                        //TODO: if (!exist) {
+                        //TODO: return ['error', "～～"];
+                        //TODO: }
+                        //TODO: 企業の[M_配送基本2014_追加]が存在しない場合、アラート表示
+                        //TODO: if (!exist) {
+                        //TODO: return ['error', "～～"];
+                        //TODO: }
+                        break;
+                    case '2': //参照区分=営業所
+                        //TODO: 営業所も企業同様の流れを行う
+                        break;
+                    case '3': //参照区分=店舗
+                        //TODO: 店舗も企業同様の流れを行う
+                        break;
+                    default:
+                        //あり得ない
+                        throw new AspitUnexpectedException();
+                }
+            }
+
+            //・締時間の整合性チェック
+            //TODO: [M_配送基本2014]、画面の締時間  、[M_発注締時間_追加]
+            //TODO: [M_配送基本2014]、[M_発注締時間]、画面の締時間
+            //TODO:
+            //TODO: ・[M_配送基本2014].[納品日]が示す曜日の締時間
+            //TODO: if (M_発注締時間 >= M_発注締時間_追加) {
+            //TODO: return ['error', "～～"];
+            //TODO: }
+
+        }
+        //OK
+        return ['valid', "～～"];
+    }
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
