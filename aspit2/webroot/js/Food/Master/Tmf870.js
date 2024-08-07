@@ -56,7 +56,7 @@
  */
 
 //定数
-//・Ajax結果タイプ
+//・結果タイプ
 const RESULT_TYPE_VALID = "0";
 const RESULT_TYPE_CONFIRM = "1";
 const RESULT_TYPE_ERROR = "9";
@@ -1260,7 +1260,7 @@ function as_deleteShimeTime(vData) {
 /**
  * as_getValidationXXXの成功時処理。
  *
- * @param {string} vType アラートタイプ（alert, confirm)
+ * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
  * @param {Function} vFunc 更新関数、削除関数
  */

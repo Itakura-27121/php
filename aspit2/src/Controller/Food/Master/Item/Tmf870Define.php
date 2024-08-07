@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master\Item;
 
 //インポート
+use App\Common\Utility\DateTimeUtility;
 
 /**
  * 「配送・締時間設定(基本)」画面の定義情報管理用アイテムクラス。
@@ -18,7 +19,17 @@ namespace App\Controller\Food\Master\Item;
  */
 class Tmf870Define
 {
-    //region Ajax結果タイプ
+    //region [WM_配送締時間基本設定].[参照区分]
+    /** 企業 */
+    const ROW_TYPE_KIGYO = '1';
+    /** 営業所 */
+    const ROW_TYPE_EIGYOSHO = '2';
+    /** 店舗 */
+    const ROW_TYPE_TENPO = '3';
+
+    //endregion
+
+    //region 結果タイプ
     /** 処理続行 */
     const RESULT_TYPE_VALID = '0';
     /** 確認 */
@@ -27,29 +38,52 @@ class Tmf870Define
     const RESULT_TYPE_ERROR = '9';
 
     /**
-     * 「値 => テキスト」の表示パターン一覧の返却。
+     * 処理続行の取得処理。
      *
-     * @return array 「値 => テキスト」の検索条件一覧。
+     * @return array [結果タイプ, メッセージ]
      */
-    public static function getPatternList(): array
+    public static function getValid(): array
     {
-        return [
-            self::RESULT_TYPE_VALID   => 'valid',
-            self::RESULT_TYPE_CONFIRM => 'confirm',
-            self::RESULT_TYPE_ERROR   => 'error',
-        ];
+        return [self::RESULT_TYPE_VALID, ''];
     }
 
     /**
-     * 表示パターン名称の取得処理。
+     * 確認・上位設定準拠メッセージの取得処理。
      *
-     * @param string $pattern 表示パターン
-     * @return string 表示パターン名称
+     * @return array [結果タイプ, メッセージ]
      */
-    public static function getPatternName(string $pattern): string
+    public static function getConfirmOverwriteWithParent(): array
     {
-        return self::getPatternList()[$pattern];
+        return [self::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\nよろしいですか？"];
     }
+
+    /**
+     * 確認・発注締め警告メッセージの取得処理。
+     *
+     * @return array [結果タイプ, メッセージ]
+     */
+    public static function getConfirmIncompleteHacchu(): array
+    {
+        return [self::RESULT_TYPE_CONFIRM, "即受け追加受注設定を削除します。\nこの設定を削除すると発注入力済みのものが締められない可能性がありますがよろしいですか？"];
+    }
+
+    /**
+     * エラー・休日設定不可メッセージの取得処理。
+     *
+     * TODO: 仮実装、エラー時に呼ぶ想定
+     *
+     * @param array $weekdayList 曜日リスト
+     * @return array [結果タイプ, メッセージ]
+     */
+    public static function getErrorInvalidHolidays(array $weekdayList): array
+    {
+        $str = implode('、', array_map(function ($weekday) {
+            return DateTimeUtility::getWeekdayAbbrByWeekdayNumber($weekday) . '曜日';
+        }, $weekdayList));
+        return [self::RESULT_TYPE_ERROR, sprintf("%sは即受け追加受注が設定されています。\n通常受注は休日に設定できません。", $str)];
+    }
+
+    //TODO 追加予定
 
     //endregion
 }

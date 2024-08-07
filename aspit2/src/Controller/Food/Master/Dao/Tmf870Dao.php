@@ -22,6 +22,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 
 
 /**
@@ -188,6 +189,11 @@ SQL;
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
         $selectList = [];
         //企業設定
         $selectList[] = <<<SQL
@@ -200,7 +206,7 @@ SELECT DISTINCT
 ,0 AS [店舗CD]
 ,0 AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,1 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_KIGYO)} AS [参照区分]
 ,[M_企業選択].[企業CD] AS [コード]
 ,[M_企業].[企業略称] AS [名称]
 ,NULL AS [上位名称]
@@ -229,7 +235,7 @@ SELECT DISTINCT
 ,0 AS [店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,2 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_EIGYOSHO)} AS [参照区分]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [コード]
 ,ISNULL([M_仕入先営業所].[営業所略称], 0) AS [名称]
 ,[M_企業].[企業略称] AS [上位名称]
@@ -261,7 +267,7 @@ SELECT
 ,[M_店舗].[店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,3 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_TENPO)} AS [参照区分]
 ,[M_店舗].[店舗CD] AS [コード]
 ,[M_店舗].[店舗名称] AS [名称]
 ,CASE WHEN [M_仕入先営業所設定].[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE [M_企業].[企業略称] END AS [上位名称]
@@ -1041,7 +1047,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1052,7 +1058,7 @@ SQL;
                     //TODO: }
                     //TODO: 企業の[M_発注締時間]を取得
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1063,7 +1069,7 @@ SQL;
                     //TODO: }
                     //TODO: 営業所の[M_発注締時間]を取得
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1086,7 +1092,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1097,7 +1103,7 @@ SQL;
                     //TODO: }
                     //TODO: 企業の[M_発注締時間_追加]を取得
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1108,7 +1114,7 @@ SQL;
                     //TODO: }
                     //TODO: 営業所の[M_発注締時間_追加]を取得
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1140,7 +1146,7 @@ SQL;
         //TODO: }
 
         //OK
-        return ['valid', "～～"];
+        return Tmf870Define::getValid();
     }
 
     /**
@@ -1165,7 +1171,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1175,7 +1181,7 @@ SQL;
                     //TODO: return ['valid', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1185,7 +1191,7 @@ SQL;
                     //TODO: return ['valid', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1207,7 +1213,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1217,7 +1223,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1227,7 +1233,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1253,7 +1259,7 @@ SQL;
         //TODO: }
 
         //OK
-        return ['valid', "～～"];
+        return Tmf870Define::getValid();
     }
 
     /**
@@ -1278,7 +1284,7 @@ SQL;
 
             //・追加受注の配送締時間の存在チェック
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1288,7 +1294,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1298,7 +1304,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1314,7 +1320,8 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "上位設定に準拠します。よろしいですか？"];
+            return Tmf870Define::getConfirmOverwriteWithParent();
+
         } else {
             //追加受注の場合
 
@@ -1322,12 +1329,12 @@ SQL;
             $kubun = '1';
 
             switch ($kubun) {
-                case '1': //参照区分=企業
-                    //TODO: 確認アラート表示
-                    //TODO: return ['confirm', "上位設定に準拠します。よろしいですか？"];
+                case Tmf870Define::ROW_TYPE_KIGYO:
+                    //標準のメッセージ
+                    return Tmf870Define::getConfirmOverwriteWithParent();
                     break;
-                case '2': //参照区分=営業所
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //標準のメッセージ
                     break;
                 default:
@@ -1336,7 +1343,7 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "即受け追加受注設定を削除します。\nこの設定を削除すると発注入力済みのものが締められない可能性がありますが、よろしいでしょうか？"];
+            return Tmf870Define::getConfirmIncompleteHacchu();
         }
     }
 
@@ -1363,7 +1370,7 @@ SQL;
             //TODO: ↓ 内容は配送削除前チェックと同じ
             //・追加受注の配送締時間の存在チェック
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1373,7 +1380,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1383,7 +1390,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1399,7 +1406,7 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "上位設定に準拠します。よろしいですか？"];
+            return Tmf870Define::getConfirmOverwriteWithParent();
         } else {
             //追加受注の場合
 
@@ -1408,17 +1415,17 @@ SQL;
 
             //・追加受注の上位締時間の非存在チェック
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 確認アラート表示
                     //TODO: return ['confirm', "上位設定に準拠します。よろしいですか？"];
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、確認アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['confirm', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、確認アラート表示
                     //TODO: if (!exist) {
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、確認アラート表示
@@ -1433,7 +1440,7 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "即受け追加受注設定を削除します。\nこの設定を削除すると発注入力済みのものが締められない可能性がありますが、よろしいでしょうか？"];
+            return Tmf870Define::getConfirmIncompleteHacchu();
         }
     }
     //endregion
