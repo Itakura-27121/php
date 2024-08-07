@@ -214,11 +214,6 @@ SELECT DISTINCT
  ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -251,11 +246,6 @@ SELECT DISTINCT
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -288,11 +278,6 @@ SELECT
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -316,12 +301,24 @@ INSERT INTO [WM_配送締時間基本設定]
 )
 SELECT '','',0,0,0,0,0,0,0,0,'','',0
 SQL;
+        //仕入先の絞り込み
         $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
 
+        //店舗サブクエリの絞り込み
+        $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM ($subQuery) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+
+        $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('workComCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addStrValue('workComCode', $aspitSession->workComCode());
         $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
 
         //---------------------------------------------------------
@@ -348,16 +345,7 @@ SQL;
         //--------------------
         // 店舗名
         //--------------------
-        if (in_array('0', $criteria['tenpo'])) {
-            //全ての店舗を含む場合、閉店店舗を除外する
-            $sql .= <<<PARTS
- AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
-     ELSE '9999/99/99'
-     END >= CONVERT(VARCHAR, :baseDate, 111)
-PARTS;
-            $parameterInfoList->addStrValue('baseDate', $criteria['baseDate']);
-        } else {
+        if (!in_array('0', $criteria['tenpo'])) {
             $partsList = [];
             for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
                 $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
@@ -385,6 +373,7 @@ PARTS;
             //プリペアドステートメント
             $stmt = $this->prepare(str_replace("SELECT '','',0,0,0,0,0,0,0,0,'','',0", $select, $sql));
             $stmt->bindParameterInfoList($parameterInfoList);
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
             $count += $stmt->executeSql();
         }
         return $count;

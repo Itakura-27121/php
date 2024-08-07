@@ -91,7 +91,12 @@ class Tmf870Controller extends BaseAspitMasterController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'kigyoTenpo' => $this->getKigyoTenpo(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate()
+            ];
             //-->企業リストの存在チェック
             if (!$dao->selectExistKigyoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
@@ -161,11 +166,13 @@ class Tmf870Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                $requestData['baseDate'] = $this->getBaseDate();
-
                 //・ワークデータを登録
                 $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送締時間基本設定]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertWorkTable($createDateTime, $requestData + [
+                        'kigyoTenpo' => $this->getKigyoTenpo(),
+                        'tenpoKubun' => $this->getTenpoKubun(),
+                        'baseDate'   => $this->getBaseDate()
+                    ]);
 
                 //・初回は１ページ目を表示（更新・削除後の再描画はページを保持する）
                 $pagingData->limit = (int)$requestData['pageLimit'];
