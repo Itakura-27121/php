@@ -453,36 +453,40 @@ SQL;
 
         for ($i = 1; $i <= 7; $i++) {
             //・納品日1～7
-            $leadTimes[] = $isNormal ? <<<PARTS
- [納品日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
-     ELSE 上位企業.[納品日$i]
+            $leadTimes[] = "[納品日$i] = " . $isNormal ?
+                //通常受注
+                <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
+      WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
+      ELSE 上位企業.[納品日$i]
  END
-PARTS: <<<PARTS
- [納品日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL
-       OR 個別_追加.[企業CD] IS NOT NULL
-       OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
-     WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
-     ELSE 上位企業_追加.[納品日$i]
+PARTS:
+                //即受け追加受注
+                <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL
+        OR 個別_追加.[企業CD] IS NOT NULL
+        OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
+      WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
+      ELSE 上位企業_追加.[納品日$i]
  END
 PARTS;
 
             //・ピッキング日1～7
-            $pickings[] = $isNormal ? <<<PARTS
- [ピッキング日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
-     ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
+            $pickings[] = "[ピッキング日$i] = " . $isNormal ?
+                //通常受注
+                <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
+      ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
-PARTS: <<<PARTS
- [ピッキング日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL
-       OR 個別_追加.[企業CD] IS NOT NULL
-       OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
-     WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
-     ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+PARTS:
+                //即受け追加受注
+                <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL
+        OR 個別_追加.[企業CD] IS NOT NULL
+        OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
 PARTS;
 
@@ -494,27 +498,33 @@ PARTS;
 
             //・ピッキング有無
             if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                //上位の設定情報を表示する
-                $existPicking[] = $isNormal ? <<<PARTS
+                //表示条件：上位の設定情報を表示する
+                $existPicking[] = $isNormal ?
+                    //通常受注
+                    <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
-PARTS: <<<PARTS
+PARTS:
+                    //即受け追加受注
+                    <<<PARTS
  CASE WHEN 個別_追加.[企業CD] IS NOT NULL THEN ISNULL(個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN ISNULL(上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
 PARTS;
             } else {
-                //上位の設定情報を表示しない
-                $existPicking[] = $isNormal ? "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1" : "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                //表示条件：上位の設定情報を表示しない
+                $existPicking[] = $isNormal ?
+                    //通常受注
+                    "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1" :
+                    //即受け追加受注
+                    "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
             }
         }
 
-        $updateList = [];
-        $updateList = array_merge($updateList, $leadTimes);
-        $updateList = array_merge($updateList, $pickings);
+        $updateList = array_merge($leadTimes, $pickings);
         $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
         $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
         $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $existPicking) . ' THEN 1 ELSE 0 END';
