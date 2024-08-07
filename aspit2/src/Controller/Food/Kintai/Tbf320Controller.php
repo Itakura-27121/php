@@ -37,13 +37,14 @@ use Cake\Http\Response;
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  * @version  Rev 21.7.19  No222_勤怠データ再計算における人件費処理の改修 by 倉元
  * @version  Rev 24.6.12  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉田
+ * @version  Rev 24.6.17  V2A9-856 iOS17・Android13対応（s-1248） by 横尾
  * @version  Rev 24.7.4   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉村
  */
 class Tbf320Controller extends BaseAspitKintaiController
 {
     //region 定数・変数
     /** 画面Revision。 */
-    const REVISION = '24.6.12';
+    const REVISION = '24.7.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */

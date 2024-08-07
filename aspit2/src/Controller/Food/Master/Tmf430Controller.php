@@ -101,11 +101,12 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 21.8.19  No.273 【保守対応】,が入っている食材がエラーにならない（help-6575） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
+ * @version  Rev 24.7.9   V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.6.04';
+    const REVISION = '24.7.9';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
