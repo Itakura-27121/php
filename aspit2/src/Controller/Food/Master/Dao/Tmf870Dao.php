@@ -472,13 +472,14 @@ PARTS;
  END
 PARTS: <<<PARTS
  [ピッキング日$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
- ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+     WHEN 個別.[企業CD] IS NOT NULL
+       OR 個別_追加.[企業CD] IS NOT NULL
+       OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+     WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+     ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
 PARTS;
+
             //・通常受注有無
             $existNormal[] = "個別.[納品日$i] IS NOT NULL";
 
