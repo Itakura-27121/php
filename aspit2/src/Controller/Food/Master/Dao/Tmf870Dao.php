@@ -434,71 +434,43 @@ UPDATE TMP SET
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
+        //表示情報：通常受注の場合True
+        $isNormal = $criteria['juchuType'] === '1';
+
+        //更新項目：納品日1～7、ピッキング日1～7
         $leadTimes = [];
         $pickings = [];
+        //更新判断条件：通常受注有無、追加受注有無、ピッキング有無
         $existNormal = [];
         $existAdditional = [];
         $existPicking = [];
 
         for ($i = 1; $i <= 7; $i++) {
-            //・通常受注有無
-            $existNormal[] = "個別.[納品日$i] IS NOT NULL";
-            //・追加受注有無
-            $existAdditional[] = "個別_追加.[納品日$i] IS NOT NULL";
-        }
-
-        if ($criteria['juchuType'] === '1') {
-            //---------------------------
-            // 表示情報：通常受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・納品日1～7
-                $leadTimes[] = <<<PARTS
+            //・納品日1～7
+            $leadTimes[] = $isNormal ? <<<PARTS
  [納品日$i] = CASE
      WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
      WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
      ELSE 上位企業.[納品日$i]
  END
+PARTS: <<<PARTS
+ [納品日$i] = CASE
+     WHEN 個別.[企業CD] IS NOT NULL
+       OR 個別_追加.[企業CD] IS NOT NULL
+       OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
+     WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
+     ELSE 上位企業_追加.[納品日$i]
+ END
 PARTS;
-                //・ピッキング日1～7
-                $pickings[] = <<<PARTS
+
+            //・ピッキング日1～7
+            $pickings[] = $isNormal ? <<<PARTS
  [ピッキング日$i] = CASE
      WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
      WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
      ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
-PARTS;
-                //・ピッキング有無
-                if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                    //上位の設定情報を表示する
-                    $existPicking[] = <<<PARTS
- CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
- END <> -1
-PARTS;
-                } else {
-                    //上位の設定情報を表示しない
-                    $existPicking[] = "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
-                }
-            }
-        } else {
-            //---------------------------
-            // 表示情報：即受け追加受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・納品日1～7
-                $leadTimes[] = <<<PARTS
- [納品日$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
- ELSE 上位企業_追加.[納品日$i]
- END
-PARTS;
-                //・ピッキング日1～7
-                $pickings[] = <<<PARTS
+PARTS: <<<PARTS
  [ピッキング日$i] = CASE
  WHEN 個別.[企業CD] IS NOT NULL
    OR 個別_追加.[企業CD] IS NOT NULL
@@ -507,19 +479,29 @@ PARTS;
  ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
 PARTS;
-                //・ピッキング有無
-                if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                    //上位の設定情報を表示する
-                    $existPicking[] = <<<PARTS
+            //・通常受注有無
+            $existNormal[] = "個別.[納品日$i] IS NOT NULL";
+
+            //・追加受注有無
+            $existAdditional[] = "個別_追加.[納品日$i] IS NOT NULL";
+
+            //・ピッキング有無
+            if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+                //上位の設定情報を表示する
+                $existPicking[] = $isNormal ? <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+ END <> -1
+PARTS: <<<PARTS
  CASE WHEN 個別_追加.[企業CD] IS NOT NULL THEN ISNULL(個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN ISNULL(上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
 PARTS;
-                } else {
-                    //上位の設定情報を表示しない
-                    $existPicking[] = "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
-                }
+            } else {
+                //上位の設定情報を表示しない
+                $existPicking[] = $isNormal ? "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1" : "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
             }
         }
 
