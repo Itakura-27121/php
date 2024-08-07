@@ -44,7 +44,7 @@ class Tbf320Controller extends BaseAspitKintaiController
 {
     //region 定数・変数
     /** 画面Revision。 */
-    const REVISION = '24.6.17';
+    const REVISION = '24.7.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
