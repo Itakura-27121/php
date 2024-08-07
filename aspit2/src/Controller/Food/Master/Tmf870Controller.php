@@ -199,7 +199,6 @@ class Tmf870Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
@@ -229,12 +228,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
             [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou($requestData);
 
-            //TODO ↓ダミー
-            //[$resultType, $resultMessage] = ["valid", ""];
-            [$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
-            //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
-
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
@@ -269,12 +263,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
             [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime($requestData);
 
-            //TODO ↓ダミー
-            [$resultType, $resultMessage] = ["valid", ""];
-            //[$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
-            //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
-
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
@@ -309,12 +298,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
             [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou($requestData);
 
-            //TODO ↓ダミー
-            //[$resultType, $resultMessage] = ["valid", ""];
-            //[$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_DELETE)];
-            [$resultType, $resultMessage] = ['error', $this->getMessage(CODE_DELETE_FAILED)];
-
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
@@ -349,12 +333,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
             [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime($requestData);
 
-            //TODO ↓ダミー
-            //[$resultType, $resultMessage] = ["valid", ""];
-            //[$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_DELETE)];
-            [$resultType, $resultMessage] = ['error', $this->getMessage(CODE_DELETE_FAILED)];
-
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
@@ -476,7 +455,7 @@ class Tmf870Controller extends BaseAspitMasterController
     }
 
     /**
-     * 削除処理。
+     * 配送削除処理。
      *
      * URL:/ASPIT_BASE/food/master/tmf870/deleteHaisou で呼ばれる。
      */
@@ -528,7 +507,7 @@ class Tmf870Controller extends BaseAspitMasterController
     }
 
     /**
-     * 削除処理。
+     * 締時間削除処理。
      *
      * URL:/ASPIT_BASE/food/master/tmf870/deleteShimeTime で呼ばれる。
      */
