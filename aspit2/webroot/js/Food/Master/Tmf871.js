@@ -40,8 +40,8 @@ let isModified_meisaiForm;
 let processMode;
 //検索条件：配送締時間区分値
 //TODO:↓ TMF870から受け取る想定のため一旦1とする
-let isHaisouSearchKubun = 1;
-let isNormalAddKubun = 1;
+let searchType = 1; //1:配送設定 2:締時間設定
+let juchuType = 1; //1:通常受注 2:即受け追加受注
 //TODO:↑
 //セレクトボックス用のDeferredインタフェース
 let dfd_eigyosho;
@@ -88,8 +88,8 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
                 const xMergeData = [
-                    {"name": "isHaisouSearchKubun", "value": isHaisouSearchKubun},
-                    {"name": "isNormalAddKubun", "value": isNormalAddKubun}
+                    {"name": "searchType", "value": searchType},
+                    {"name": "juchuType", "value": juchuType}
                 ];
                 asOnClick_loadConfirm(aspit.getFormData(searchForm, xMergeData, null));
                 break;
@@ -436,8 +436,13 @@ function asOnClick_loadMeisai() {
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
+    const xMergeData = [
+        {"name": "searchType", "value": searchType},
+        {"name": "juchuType", "value": juchuType}
+    ];
+
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -576,7 +581,7 @@ function as_loadMeisai(vData) {
         case "return":
             //コマンドボタンを非表示
             $("#commandReturn").addClass("display-none");
-            if (isHaisouSearchKubun) {
+            if (searchType == 1) {
                 $("#commandInsertHaisouCopy").addClass("display-none");
             } else {
                 $("#commandInsertShimeTimeCopy").addClass("display-none");
@@ -786,7 +791,7 @@ function asOnClick_insertHaisouCopy() {
 function as_insertHaisouCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (isHaisouSearchKubun) {
+    if (searchType == 1) {
         //コマンドボタンを非表示
         $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
@@ -848,7 +853,7 @@ function asOnClick_insertShimeTimeCopy() {
 function as_insertShimeTimeCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (isHaisouSearchKubun) {
+    if (searchType == 1) {
         //コマンドボタンを非表示
         $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
@@ -943,7 +948,7 @@ function as_loadConfirm_success() {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            if (isHaisouSearchKubun) {
+            if (searchType == 1) {
                 $("#commandInsertHaisouCopy").removeClass("display-none");
             } else {
                 $("#commandInsertShimeTimeCopy").removeClass("display-none");
