@@ -58,10 +58,8 @@
 //定数
 //・検索条件
 const SEARCH_TYPE_HAISOU = "1";
-const SEARCH_TYPE_SHIME_TIME = "2";
 //・表示情報
 const JUCHU_TYPE_NORMAL = "1";
-const JUCHU_TYPE_ADDITIONAL = "2";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
 const RESULT_TYPE_CONFIRM = "1";
@@ -670,7 +668,7 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
     ];
 
     //締時間設定レイヤ表示
