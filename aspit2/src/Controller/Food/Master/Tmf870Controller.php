@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -154,8 +156,13 @@ class Tmf870Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'page'           => 1,
+            'createDateTime'      => '',
+            'page'                => 1,
+            'customOnly'          => ExistsFilter::ALL,
+            'overwriteWithParent' => EnableFilter::DISABLE,
+            'activeTenpoOnly'     => ExistsFilter::ALL,
+            'searchType'          => '1',
+            'juchuType'           => '1',
         ];
         $dao = new Tmf870Dao($this);
         $pagingData = new PagingItem();

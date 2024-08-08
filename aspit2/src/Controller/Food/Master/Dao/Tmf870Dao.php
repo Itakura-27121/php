@@ -135,25 +135,26 @@ SQL;
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
+
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+
         //UPDATE実行
+        //・配送設定の更新
         if ($criteria['searchType'] === '1') {
-            //配送設定の更新
             $this->updateWorkHaisou($createDateTime, $criteria);
-            //配送休日の更新
+        }
+        //・締時間の更新
+        $this->updateWorkShimeTime($createDateTime, $criteria);
+        //・個別設定が無いワークを削除
+        if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
+            $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
+        }
+        //・配送休日の更新
+        if ($criteria['searchType'] === '1') {
             $this->updateWorkHolidays($createDateTime, $criteria);
         }
-
-        //締時間の更新
-        $this->updateWorkShimeTime($createDateTime, $criteria);
-
-        if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
-            //TODO: 個別設定が無いワークを削除
-            //$this->deleteWorkNotExist($createDateTime, $criteria);
-        }
-
-        //行番号の更新
+        //・行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
     }
@@ -836,10 +837,10 @@ PARTS;
             //-- 表示条件：上位の設定情報を表示しない
             if ($isNormalJuchu) {
                 //-- 通常受注
-                $parts = "CASE WHEN TMP.[通常受注有無] = 1 THEN NULL ELSE 個別配送休日.[配送休日] END";
+                $parts = "CASE WHEN TMP.[通常受注有無] = 1 THEN 個別配送休日.[配送休日] ELSE NULL END";
             } else {
                 //-- 即受け追加受注
-                $parts = "CASE WHEN TMP.[通常受注有無] = 0 THEN NULL ELSE 個別配送休日.[配送休日] END";
+                $parts = "CASE WHEN TMP.[追加受注有無] = 1 THEN 個別配送休日.[配送休日] ELSE NULL END";
             }
         }
 
@@ -852,10 +853,35 @@ PARTS;
     }
 
     /**
-     * ワークテーブルの行番号更新処理。
+     * 個別設定が存在しないワークテーブルを削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
+     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_配送締時間基本設定]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        if ($criteria['juchuType'] === '1') {
+            $sql .= ' AND [通常受注有無] = 0';
+        } else {
+            $sql .= ' AND [追加受注有無] = 0';
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
