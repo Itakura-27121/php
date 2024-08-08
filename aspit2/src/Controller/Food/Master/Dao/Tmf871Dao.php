@@ -1360,10 +1360,10 @@ SQL;
             for ($j = 1; $j <= 7; $j++) {
                 $leadTimeList = $this->getWeekdaysList($j);
                 $pickingList = $this->getWeekdaysList($j, 7);
-                if ($record["納品日$j"] == null || $record["納品日$j"] > 14) {
+                if (is_null($record["納品日$j"]) || $record["納品日$j"] > 14) {
                     $record["納品日$j"] = '-1';
                 }
-                if ($record["ピッキング日$j"] == null || $record["ピッキング日$j"] > 14) {
+                if (is_null($record["ピッキング日$j"]) || $record["ピッキング日$j"] > 14) {
                     $record["ピッキング日$j"] = '-1';
                 }
                 $record["納品日$j"] = mb_convert_kana($leadTimeList[$record["納品日$j"]], 'n');
