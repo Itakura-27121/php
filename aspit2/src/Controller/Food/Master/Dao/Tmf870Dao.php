@@ -141,7 +141,7 @@ SQL;
 
         //UPDATE実行
         //・配送設定の更新
-        if ($criteria['searchType'] === '1') {
+        if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             $this->updateWorkHaisou($createDateTime, $criteria);
         }
         //・締時間の更新
@@ -151,7 +151,7 @@ SQL;
             $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
         }
         //・配送休日の更新
-        if ($criteria['searchType'] === '1') {
+        if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             $this->updateWorkHolidays($createDateTime, $criteria);
         }
         //・行番号の更新
@@ -444,7 +444,7 @@ UPDATE TMP SET
  AND TMP.[AspitID] = :aspitId
 SQL;
         //表示情報：通常受注の場合True
-        $isNormalJuchu = $criteria['juchuType'] === '1';
+        $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 
         //更新項目：納品日1～7、ピッキング日1～7
         $leadTimes = [];
@@ -654,7 +654,7 @@ SQL;
 
         //・締時間1～7
         for ($i = 1; $i <= 7; $i++) {
-            if ($criteria['juchuType'] === '1') {
+            if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //-- 通常受注
                 $parts = <<<PARTS
  CASE WHEN 個別締時間.[企業CD] > 0 THEN 個別締時間.[締時間$i]
@@ -750,7 +750,7 @@ SQL;
 
         //２．配送休日の取得条件を構築
         //表示情報：通常受注の場合True
-        $isNormalJuchu = $criteria['juchuType'] === '1';
+        $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 
         if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
             //-- 表示条件：上位の設定情報を表示する
@@ -867,7 +867,7 @@ DELETE FROM [WM_配送締時間基本設定]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        if ($criteria['juchuType'] === '1') {
+        if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
             $sql .= ' AND [通常受注有無] = 0';
         } else {
             $sql .= ' AND [追加受注有無] = 0';

@@ -18,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf870Dao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -161,8 +162,8 @@ class Tmf870Controller extends BaseAspitMasterController
             'customOnly'          => ExistsFilter::ALL,
             'overwriteWithParent' => EnableFilter::DISABLE,
             'activeTenpoOnly'     => ExistsFilter::ALL,
-            'searchType'          => '1',
-            'juchuType'           => '1',
+            'searchType'          => Tmf870Define::SEARCH_TYPE_HAISOU,
+            'juchuType'           => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $pagingData = new PagingItem();
