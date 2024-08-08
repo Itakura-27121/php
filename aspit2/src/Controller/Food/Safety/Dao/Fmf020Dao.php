@@ -3456,9 +3456,18 @@ SQL;
 
         //・WM_FDB商品情報
         $fdbColumnList = $this->selectFdbColumnListAsTableName(MasterKeyCode::SHOHIN, []);
-        $tableNameList = array_unique(array_map(function ($item) {
+        $shohinTableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
+
+        $tableNameList = array_merge($shohinTableNameList, [
+            'M_FDBITF情報',
+            'M_FDB内訳情報',
+            'M_FDB画像情報',
+            'M_FDBASPIT添付ファイル',
+            'M_FDB公開商品設定',
+            'M_FDBﾒｰｶｰ登録商品_IN',
+        ]);
         foreach ($tableNameList as $baseTableName) {
             $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $baseTableName);
             $sql = 'UPDATE' . " [$tableName] " . 'SET';
@@ -3477,126 +3486,6 @@ SQL;
             //UPDATE実行
             $stmt->executeSql();
         }
-
-        //・WM_FDBITF情報
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDBITF情報] SET
- [メーカーコード] = :makerCode
-,[メーカープライベートコード] = :makerPrivateCode
-,[共通商品コード] = :commonShohinCode
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $makerCode);
-        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
-        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
-
-        //・WM_FDB内訳情報
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDB内訳情報] SET
- [メーカーコード] = :makerCode
-,[メーカープライベートコード] = :makerPrivateCode
-,[共通商品コード] = :commonShohinCode
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $makerCode);
-        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
-        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
-
-        //・WM_FDB画像情報
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDB画像情報] SET
- [メーカーコード] = :makerCode
-,[メーカープライベートコード] = :makerPrivateCode
-,[共通商品コード] = :commonShohinCode
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $makerCode);
-        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
-        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
-
-        //・WM_FDBASPIT添付ファイル
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDBASPIT添付ファイル] SET
- [メーカーコード] = :makerCode
-,[メーカープライベートコード] = :makerPrivateCode
-,[共通商品コード] = :commonShohinCode
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $makerCode);
-        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
-        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
-
-        //・WM_FDB公開商品設定
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDB公開商品設定] SET
- [メーカーコード] = :makerCode
-,[メーカープライベートコード] = :makerPrivateCode
-,[共通商品コード] = :commonShohinCode
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $makerCode);
-        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
-        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
-
-        //・WM_FDBﾒｰｶｰ登録商品_IN
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDBﾒｰｶｰ登録商品_IN] SET
- [メーカーコード] = :makerCode
-,[メーカープライベートコード] = :makerPrivateCode
-,[共通商品コード] = :commonShohinCode
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $makerCode);
-        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
-        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //UPDATE実行
-        $stmt->executeSql();
     }
 
     /**
@@ -6531,6 +6420,7 @@ INSERT INTO [M_履歴_FDBﾒｰｶｰ登録商品] (
 ,[FDB取込ﾌﾗｸﾞ]
 ,[品質非公開ﾌﾗｸﾞ]
 ,[価格非公開ﾌﾗｸﾞ]
+,[初回公開日付]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
@@ -6545,6 +6435,7 @@ SELECT
 ,[FDB取込ﾌﾗｸﾞ]
 ,[品質非公開ﾌﾗｸﾞ]
 ,[価格非公開ﾌﾗｸﾞ]
+,[初回公開日付]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
  FROM [M_FDBﾒｰｶｰ登録商品_IN]
