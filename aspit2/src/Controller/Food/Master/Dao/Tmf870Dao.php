@@ -453,42 +453,44 @@ SQL;
 
         for ($i = 1; $i <= 7; $i++) {
             //・納品日1～7
-            $leadTimes[] = "[納品日$i] = " . $isNormal ?
-                //通常受注
-                <<<PARTS
+            $leadTimes[] = "[納品日$i] = " . ($isNormal ?
+                    //-- 通常受注
+                    <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
       WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
       ELSE 上位企業.[納品日$i]
  END
 PARTS:
-                //即受け追加受注
-                <<<PARTS
+                    //-- 即受け追加受注
+                    <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL
         OR 個別_追加.[企業CD] IS NOT NULL
         OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
       WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
       ELSE 上位企業_追加.[納品日$i]
  END
-PARTS;
+PARTS
+                );
 
             //・ピッキング日1～7
-            $pickings[] = "[ピッキング日$i] = " . $isNormal ?
-                //通常受注
-                <<<PARTS
+            $pickings[] = "[ピッキング日$i] = " . ($isNormal ?
+                    //-- 通常受注
+                    <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
       WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
       ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
 PARTS:
-                //即受け追加受注
-                <<<PARTS
+                    //-- 即受け追加受注
+                    <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL
         OR 個別_追加.[企業CD] IS NOT NULL
         OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
       WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
       ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
-PARTS;
+PARTS
+                );
 
             //・通常受注有無
             $existNormal[] = "個別.[納品日$i] IS NOT NULL";
@@ -498,16 +500,16 @@ PARTS;
 
             //・ピッキング有無
             if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                //表示条件：上位の設定情報を表示する
+                //-- 表示条件：上位の設定情報を表示する
                 $existPicking[] = $isNormal ?
-                    //通常受注
+                    //-- 通常受注
                     <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
 PARTS:
-                    //即受け追加受注
+                    //-- 即受け追加受注
                     <<<PARTS
  CASE WHEN 個別_追加.[企業CD] IS NOT NULL THEN ISNULL(個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN ISNULL(上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
@@ -515,11 +517,11 @@ PARTS:
  END <> -1
 PARTS;
             } else {
-                //表示条件：上位の設定情報を表示しない
+                //-- 表示条件：上位の設定情報を表示しない
                 $existPicking[] = $isNormal ?
-                    //通常受注
+                    //-- 通常受注
                     "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1" :
-                    //即受け追加受注
+                    //-- 即受け追加受注
                     "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
             }
         }
@@ -552,23 +554,28 @@ PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
+UPDATE [WM_配送締時間基本設定] SET
+ [行番号] = TMP.[行番号]
  FROM
 (SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
+ [WM_配送締時間基本設定].[作成日時]
+,[WM_配送締時間基本設定].[AspitID]
+,[WM_配送締時間基本設定].[仕入先CD]
+,[WM_配送締時間基本設定].[企業CD]
+,[WM_配送締時間基本設定].[営業所CD]
+,[WM_配送締時間基本設定].[店舗CD]
+,ROW_NUMBER() OVER (ORDER BY [WM_配送締時間基本設定].[企業CD],[WM_配送締時間基本設定].[仕入先営業所CD],[WM_配送締時間基本設定].[店舗CD]) AS 行番号
+ FROM [WM_配送締時間基本設定]
+ WHERE [WM_配送締時間基本設定].[作成日時] = :createDateTime
+ AND [WM_配送締時間基本設定].[AspitID] = :aspitId
 ) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
+ WHERE TMP.[作成日時] = [WM_配送締時間基本設定].[作成日時]
+ AND TMP.[AspitID] = [WM_配送締時間基本設定].[AspitID]
+ AND TMP.[仕入先CD] = [WM_配送締時間基本設定].[仕入先CD]
+ AND TMP.[企業CD] = [WM_配送締時間基本設定].[企業CD]
+ AND TMP.[営業所CD] = [WM_配送締時間基本設定].[営業所CD]
+ AND TMP.[店舗CD] = [WM_配送締時間基本設定].[店舗CD]
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -651,7 +658,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0

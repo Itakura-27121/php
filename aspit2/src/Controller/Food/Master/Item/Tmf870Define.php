@@ -72,15 +72,13 @@ class Tmf870Define
      *
      * TODO: 仮実装、エラー時に呼ぶ想定
      *
-     * @param array $weekdayList 曜日リスト
+     * @param int $weekday 曜日
      * @return array [結果タイプ, メッセージ]
      */
-    public static function getErrorInvalidHolidays(array $weekdayList): array
+    public static function getErrorInvalidHolidays(int $weekday): array
     {
-        $str = implode('、', array_map(function ($weekday) {
-            return DateTimeUtility::getWeekdayAbbrByWeekdayNumber($weekday) . '曜日';
-        }, $weekdayList));
-        return [self::RESULT_TYPE_ERROR, sprintf("%sは即受け追加受注が設定されています。\n通常受注は休日に設定できません。", $str)];
+        $s = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
+        return [self::RESULT_TYPE_ERROR, sprintf("%sは即受け追加受注が設定されています。\n通常受注は休日に設定できません。", $s)];
     }
 
     //TODO 追加予定
