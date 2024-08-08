@@ -489,7 +489,7 @@ function asOnClick_insertRecord(vFcOwnerCode) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_layer = false;
@@ -524,10 +524,13 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //明細リロード
-            asStartPagination_loadMeisai();
-
-            asShowMainMessage(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細リロード
+                asStartPagination_loadMeisai();
+            } else {
+                aspit.closeLoadingWait();
+                asShowMainMessage(json.resultMessage);
+            }
             aspit.closeLayer(xLayerLevel);
         }
         , error: () => { // Ajaxエラー時処理
@@ -537,8 +540,6 @@ function as_insertRecord(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -591,10 +592,13 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //明細リロード
-            asStartPagination_loadMeisai();
-
-            asShowMainMessage(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細リロード
+                asStartPagination_loadMeisai();
+            } else {
+                aspit.closeLoadingWait();
+                asShowMainMessage(json.resultMessage);
+            }
             aspit.closeLayer(xLayerLevel);
         }
         , error: function () { // Ajaxエラー時処理
@@ -604,8 +608,6 @@ function as_deleteRecord(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }

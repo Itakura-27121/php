@@ -11,6 +11,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
@@ -21,7 +22,6 @@ use App\Controller\Food\Master\Dao\Tmfg20Dao;
 use Cake\Event\Event;
 use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -70,7 +70,6 @@ class Tmfg20Controller extends BaseAspitMasterController
         $this->AspitAuth->disableTablet();
         //スマートフォン対応不可
         $this->AspitAuth->disableSmartphone();
-        $requestData = $this->request->getData();
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
@@ -899,13 +898,8 @@ class Tmfg20Controller extends BaseAspitMasterController
             //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException|AspitUnexpectedException|AspitNoRecordException $e) {
             $this->logger->error('Tmfg20Controller->downloadFile：ダウンロード失敗：', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (Exception $e) {
-            $this->logger->error('Tmfg20Controller->downloadFile：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;

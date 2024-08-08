@@ -96,10 +96,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmfg21();
                 break;
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
-                asOnClick_updateRecords();
-                break;
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
                 asOnClick_kickExeDownload();
@@ -763,7 +759,8 @@ function asOnClick_loadLayerInsert(obj) {
         {"name": "daibunruiCode", "value": $obj.data("daibunruiCode")},
         {"name": "shokuzaiCode", "value": $obj.data("shokuzaiCode")},
         {"name": "fcTenpoName", "value": $obj.data("fcTenpoName")},
-        {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")}
+        {"name": "shiiresakiName", "value": $obj.data("shiiresakiName")},
+        {"name": "handingStart", "value": $obj.data("handingStart")}
     ];
 
     isModified_loadLayerInsert = false;
@@ -1270,13 +1267,15 @@ function asOnClick_insertRecord(obj) {
     const updateMode = $(".update-mode-radio:checked").val();
     const hasOldSetting = $obj.data("hasOldSetting");
     const hasNewSetting = $obj.data("hasNewSetting");
+    const taniCode = $obj.data("taniCode");
+    const handingStart = $obj.data("handingStart");
 
     //入力内容を検証する
-    if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting)) {
+    if (!afValidate_insertRecord(updateMode, hasOldSetting, hasNewSetting, taniCode, handingStart)) {
         return;
     }
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     const xMergeData = [
@@ -1302,15 +1301,19 @@ function asOnClick_insertRecord(obj) {
  * @param vUpdateMode 更新モード
  * @param vHasOldSetting 現設定の有無
  * @param vHasNewSetting 新設定の有無
+ * @param vTaniCode 単位NO
+ * @param vHandingStart 食材マスタ.取扱開始日
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
+function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vTaniCode, vHandingStart) {
 
     let $obj;
+    const handingStartDate = new Date(vHandingStart);
+
     //パターン毎に必要なチェックを実施
     if (!vHasOldSetting) {
         //新規登録
-        //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+        //価格設定：店舗価格未設定の場合：必須・桁数チェック
         $obj = $("#priceSetting_now");
         if (!aspit.validateNotEmpty($obj, "価格設定")) {
             return false;
@@ -1329,7 +1332,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         //現情報があり、新情報がない場合
         if (vUpdateMode === "0") {
             //更新モード：新価格登録
-            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック
             $obj = $("#priceSetting_new_new");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
@@ -1348,9 +1351,18 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
             if (!aspit.validateDateByPrefix("reserveDate_new", "予約日", true)) {
                 return false;
             }
+            if (vTaniCode === 5) {
+                //食材単位で設定する場合、取扱開始日以降のチェック
+                const reserveDate_new = new Date(aspit.getDateByPrefix("reserveDate_new"));
+                if (handingStartDate > reserveDate_new) {
+                    alert("食材取扱開始日以降の日付を入力してください。");
+                    aspit.setFocus($("#reserveDate_new_Y"));
+                    return false;
+                }
+            }
         } else {
             //更新モード：データ修正
-            //価格設定：店舗価格未設定の場合：必須・桁数チェック(最大8桁)
+            //価格設定：店舗価格未設定の場合：必須・桁数チェック
             $obj = $("#priceSetting_now");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
@@ -1370,7 +1382,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
         //現情報があり、新情報もある場合
         if (vUpdateMode === "0") {
             //更新モード：新価格登録
-            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック(最大8桁)
+            //価格設定：店舗価格設定済の場合：新情報の新設定：必須・桁数チェック
             $obj = $("#priceSetting_new_new");
             if (!aspit.validateNotEmpty($obj, "価格設定")) {
                 return false;
@@ -1395,6 +1407,14 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
                 alert("現在の設定日より未来日を入力してください。");
                 aspit.setFocus($("#reserveDate_new_Y"));
                 return false;
+            }
+            if (vTaniCode === 5) {
+                //食材単位で設定する場合、食材取扱開始日以降のチェック
+                if (handingStartDate > reserveDate_new) {
+                    alert("食材取扱開始日以降の日付を入力してください。");
+                    aspit.setFocus($("#reserveDate_new_Y"));
+                    return false;
+                }
             }
         } else {
             //更新モード：データ修正
@@ -1427,9 +1447,18 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting) {
                     return false;
                 }
             }
-            //予約日：日付妥当性チェック・大小比較チェック
+            //予約日：日付妥当性チェック
             if (!aspit.validateDateByPrefix("reserveDate_now", "予約日", true)) {
                 return false;
+            }
+            if (vTaniCode === 5) {
+                //食材単位で設定する場合、食材取扱開始日以降のチェック
+                const reserveDate_now = new Date(aspit.getDateByPrefix("reserveDate_now"));
+                if (handingStartDate > reserveDate_now) {
+                    alert("食材取扱開始日以降の日付を入力してください。");
+                    aspit.setFocus($("#reserveDate_now_Y"));
+                    return false;
+                }
             }
         }
     }
@@ -1460,8 +1489,13 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //明細リロード
-            asStartPagination_loadMeisai();
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細リロード
+                asStartPagination_loadMeisai();
+            } else {
+                aspit.closeLoadingWait();
+                asShowMainMessage(json.resultMessage);
+            }
             aspit.closeLayer(xLayerLevel);
         }
         , error: () => { // Ajaxエラー時処理
@@ -1471,8 +1505,6 @@ function as_insertRecord(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1531,8 +1563,13 @@ function as_deleteRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            //明細リロード
-            asStartPagination_loadMeisai();
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細リロード
+                asStartPagination_loadMeisai();
+            } else {
+                aspit.closeLoadingWait();
+                asShowMainMessage(json.resultMessage);
+            }
             aspit.closeLayer(xLayerLevel);
         }
         , error: function () { // Ajaxエラー時処理
@@ -1542,8 +1579,6 @@ function as_deleteRecord(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1613,7 +1648,7 @@ function afValidate_insertRecordCopy() {
 }
 
 /**
- * 登録実行処理。
+ * 登録実行処理。(複写)
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1633,8 +1668,12 @@ function as_insertRecordCopy(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            alert("複写登録が正常に終了しました");
-            aspit.closeLayer(xLayerLevel);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                alert("複写登録が正常に終了しました");
+                aspit.closeLayer(xLayerLevel);
+            } else {
+                asShowMainMessageActionSearchCopy(json.resultMessage);
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

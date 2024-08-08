@@ -439,7 +439,7 @@ table.search-layer-detail-table tbody tr td {
     width: 30px;
 }
 
-.layer-search .pagination-page {
+.layer-search .pagination-page:not(.single) {
     width: 95px;
 }
 

@@ -3,7 +3,7 @@
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\NameMethod;
-use App\Controller\Food\Kintai\Tbf200Controller AS TBF200;
+use App\Controller\Food\Kintai\Tbf200Controller as TBF200;
 use App\View\AspitFoodView;
 
 /**
@@ -11,12 +11,13 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var mixed[]       $searchFormData
- * @var mixed[]       $criteria
+ * @var array         $searchFormData
+ * @var array         $criteria
  * @var int           $monthCount
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
  * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
+ * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 吉村
  */
 ?>
 <div id="detailArea_loadCriteriaSetting">
@@ -145,7 +146,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr class="show-for-kubun-4">
                 <td class="criteria-cell-label-search" id="employeeSearchContainer">
-                    従業員コード<?= $this->AspitFood->loupeIcon(); ?>
+                    従業員<?= $this->AspitFood->loupeIcon(); ?>
                 </td>
                 <td colspan="3">
                     <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => h($criteria['employeeCode_From'])]); ?>

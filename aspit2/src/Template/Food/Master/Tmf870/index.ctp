@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
+use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
 /**
@@ -34,7 +35,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandGotoTmrc00" class="text-button command-button display-none">配送確認<br>カレンダ</li>
-<li id="commandGotoTmf871" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
+<li id="commandGotoTmf880" class="text-button command-button display-none">配送・締時間<br>設定(臨時)</li>
 <?php if ($urlOfBackToMenu): ?>
     <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>
@@ -112,7 +113,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -150,19 +151,24 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('searchType', ['1' => '配送', '2' => '締時間'], ['val' => '1']); ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
+        <?php if ($settingList['existAdditionalJuchu']): ?>
+            <tr>
+                <td class="criteria-cell-label">
                 <span class="description">
                     表示情報
                     <input type="hidden" class="id" value="description_juchuType">
                 </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
-            </td>
-        </tr>
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
 </div>
+<?php foreach ($settingList as $name => $value): ?>
+    <input type="hidden" name="<?= h($name); ?>" value="<?= h($value); ?>"/>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -309,7 +315,7 @@ use App\View\AspitFoodView;
         ピッキングを行う日（納品日の○日前）を表示します。
     </div>
 </div>
-<div class="layer-description" id="description_publicHolidays">
+<div class="layer-description" id="description_publicHoliday">
     <div class="flexbox-space-between">
         <div class="title-main">「祝祭日休業設定」の説明</div>
         <div>
@@ -335,6 +341,7 @@ use App\View\AspitFoodView;
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backUrl" value="<?= h(AspitPath::getBasePathOfPhp() . '/food/master/tmf870') ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmf871Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmf871', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>

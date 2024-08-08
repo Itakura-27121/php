@@ -63,4 +63,8 @@
     width: 150px;
 }
 
+#description_dataKubun {
+    min-width: 500px;
+}
+
 /*endregion*/

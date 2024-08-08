@@ -57,7 +57,8 @@
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
- * @version Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
+ * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
+ * @version Rev 24.7.19  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 
 /**
@@ -133,6 +134,9 @@ let dfd_eigyoshoCell;
 let dfd_juchuShiiresaki;
 let dfd_juchuEigyosho;
 let dfd_juchuEigyoshoCell;
+
+//伝票種別の管理用
+let denpyoTypeObj = {"value": "", "prevValue": ""};
 
 //発注グループを使うかどうか
 let dfd_useHacchuGroup;
@@ -972,12 +976,24 @@ function afOnloadOnce() { // jshint ignore:line
             });
         }
     }
-    
+
     /*--------------------
      * 外部サービスの利用
      */
     //fullstar
-    fs.clear();fs.show("48452144-e98c-4903-af9c-43ec1ca8c41a", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
+    fs.clear();
+    fs.show("48452144-e98c-4903-af9c-43ec1ca8c41a", "ユーザーのUUID", {
+        company_name: "ユーザーの会社名",
+        user_name: "ユーザーの氏名",
+        user_email: "ユーザーのEmail",
+        plan_name: "ユーザーのプラン名",
+        tags: ""
+    });
+    fs.tracking();
+    fs.survey();
+    fs.guide();
+    fs.checklist();
+    fs.tooltip();
     //チャットBOT
     (function (c, n, s) {
         if (c[n] === void 0) {
@@ -1703,7 +1719,21 @@ function afGetDenpyoType() {
 function asOnClickDenpyoType() {
     $("#directDeliveryList, #directDelivery").prop("disabled", true);
     const DENPYO_TYPE_DIRECT_SHIIRESAKI = "2";
-    if (afGetDenpyoType() === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
+    const DENPYO_TYPE_REBATE = "3";
+    const denpyoType = afGetDenpyoType();
+    denpyoTypeObj.value = denpyoType;
+    if (denpyoTypeObj.prevValue !== "") {
+        //伝票種別がリベートから非リベートに変わったとき、及びその逆ならば明細初期化処理を行う
+        if (((denpyoTypeObj.prevValue === DENPYO_TYPE_REBATE) && (denpyoType !== DENPYO_TYPE_REBATE)) ||
+            ((denpyoTypeObj.prevValue !== DENPYO_TYPE_REBATE) && (denpyoType === DENPYO_TYPE_REBATE))) {
+            if (!afCheck_resetDenpyo(denpyoTypeObj)) {
+                //「伝票詳細情報をクリアします。よろしいですか？」をキャンセルならば中断
+                return;
+            }
+        }
+    }
+    denpyoTypeObj.prevValue = denpyoType;
+    if (denpyoType === DENPYO_TYPE_DIRECT_SHIIRESAKI) {
         //伝票種別が直送（仕入先登録）の場合
         $("#directDeliveryList").prop("disabled", false);
     }
@@ -1921,8 +1951,8 @@ function asChange_juchuShiiresaki(vObj) {
  *
  * ・企業or店舗or受注仕入先セレクト変更時に実行される想定。
  *
- * @param {object} vObj 企業or店舗or受注仕入先セレクトオブジェクト
- * @return {bool} 処理続行時true
+ * @param {object} vObj 企業or店舗or受注仕入先セレクトオブジェクト or 伝票種別の管理用オブジェクト
+ * @return {boolean} 処理続行時true
  */
 function afCheck_resetDenpyo(vObj) {
     const $rows = $(".denpyo-meisai-row");
@@ -1941,6 +1971,9 @@ function afCheck_resetDenpyo(vObj) {
             //選択値を変更前にもどす
             vObj.value = xPrevValue;
             vObj.prevValue = xPrevValue;
+            if (vObj === denpyoTypeObj) {
+                $("#denpyoTypeRow input[name=denpyoType]").val([xPrevValue]);
+            }
             return false;
         }
         //帳合先名クリア

@@ -7,21 +7,18 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf871Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -58,7 +55,7 @@ use Exception;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
- * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
+ * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 class Tmf871Controller extends BaseAspitMasterController
 {
@@ -67,22 +64,8 @@ class Tmf871Controller extends BaseAspitMasterController
     const REVISION = '24.7.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -95,18 +78,7 @@ class Tmf871Controller extends BaseAspitMasterController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -117,30 +89,26 @@ class Tmf871Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tmf871Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '配送・締時間設定(複写登録)';
+            parent::initializeForIndexPage(13085, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmf871Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
@@ -153,13 +121,16 @@ class Tmf871Controller extends BaseAspitMasterController
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
+            //・複写元データ取得
+            $copyFromList = $dao->selectTargetInfo();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf871', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf871', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmf871', 'updateHaisou');
-            $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmf871', 'updateShimeTime');
+            $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmf871', 'insertHaisouCopy');
+            $this->addJsUrlParameter('URL_INSERT_SHIME_TIME_COPY', 'tmf871', 'insertShimeTimeCopy');
+            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf871', 'loadConfirm');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -168,7 +139,7 @@ class Tmf871Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'copyFromList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf871Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -204,6 +175,8 @@ class Tmf871Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                $requestData['baseDate'] = $this->getBaseDate();
+
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
@@ -235,6 +208,80 @@ class Tmf871Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+    }
+
+    /**
+     * 確認画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf871/loadConfirm で呼ばれる。
+     */
+    public function loadConfirm()
+    {
+        $this->logger->operation('確認画面HTML読み込み処理');
+        $this->logger->debug('Tmf871Controller->loadConfirm：確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
+        $dao = new Tmf871Dao($this);
+        $pagingData = new PagingItem();
+        $createDateTime = $requestData['createDateTime'];
+        try {
+            //TODO: ↓一旦ダミーデータ取得
+            //TODO: loadMeisai()を模倣しているので今後修正予定。
+            if ($createDateTime === '') {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = $createDateTime;
+
+                if ($requestData['searchType'] === '1') {
+                    //配送設定の場合
+                    [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
+                } else {
+                    //締時間設定の場合
+                    [$resultType, $resultMessage] = $dao->selectValidationInsertShimeTime($requestData);
+                }
+
+                //TODO ↓ダミー
+                //[$resultType, $resultMessage] = ["valid", ""];
+                [$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+                //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
+
+                //・ワークデータを登録
+                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                //$dao->insertWorkTable($createDateTime, $requestData);
+
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                //・ワークデータ更新
+                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf871Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
@@ -290,48 +337,42 @@ class Tmf871Controller extends BaseAspitMasterController
     }
 
     /**
-     * 配送更新処理。
+     * 配送複写登録処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf871/updateHaisou で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf871/insertHaisouCopy で呼ばれる。
      */
-    public function updateHaisou()
+    public function insertHaisouCopy()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('配送更新処理');
-        $this->logger->debug('Tmf871Controller->updateHaisou：配送更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('配送複写登録処理');
+        $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf871Dao($this);
+        $requestData += [
+            'createDateTime' => '',
+        ];
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmf871Controller->updateHaisou：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Tmf871Controller->insertHaisouCopy：[WM_配送締時間基本設定_複写]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                $dao->insertHaisouRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmf871Controller->updateHaisou：配送更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmf871Controller->updateHaisou：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf871Controller->updateHaisou：配送更新処理エラー', $e);
+            $this->logger->error('Tmf871Controller->insertHaisouCopy：配送複写登録更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -341,48 +382,44 @@ class Tmf871Controller extends BaseAspitMasterController
     }
 
     /**
-     * 締時間更新処理。
+     * 締時間複写登録処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmf871/updateShimeTime で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmf871/insertShimeTimeCopy で呼ばれる。
      */
-    public function updateShimeTime()
+    public function insertShimeTimeCopy()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('締時間更新処理');
-        $this->logger->debug('Tmf871Controller->updateShimeTime：締時間更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('締時間複写登録処理');
+        $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf871Dao($this);
+        $requestData += [
+            'createDateTime' => '',
+        ];
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmf871Controller->updateShimeTime：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：[WM_配送締時間基本設定_複写]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                $dao->insertShimeTimeRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmf871Controller->updateShimeTime：締時間更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmf871Controller->updateShimeTime：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf871Controller->updateShimeTime：締時間更新処理エラー', $e);
+            $this->logger->error('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -413,19 +450,18 @@ class Tmf871Controller extends BaseAspitMasterController
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::KIGYO_SELECTION;
+    }
 
     /**
      * FCModeの返却。
@@ -435,14 +471,7 @@ class Tmf871Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -453,7 +482,6 @@ class Tmf871Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -467,14 +495,6 @@ class Tmf871Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

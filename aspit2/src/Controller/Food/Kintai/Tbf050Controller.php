@@ -1111,7 +1111,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                     if ($meisaiFormData['updateKbn'] === "1" && $meisaiFormData['hidSearchCondition'] === $dao::SEARCH_EMPLOYEE) {
                         //[B_勤怠再計算対象]のレコードを削除
                         $this->logger->debug('Tbf050Controller->update3：[B_勤怠再計算対象]のレコードを削除');
-                        $dao->deleteKintaiReCalculationData($meisaiFormData['hidKigyoCode'], $meisaiFormData['hidEmployeeCode_0'], substr($meisaiFormData['hidNengappi_0'], 0, 7));
+                        $dao->deleteKintaiReCalculationData($meisaiFormData['hidKigyoCode'], $meisaiFormData['hidEmployeeCode_0'], $meisaiFormData['hidTargetYm']);
                     }
                     break;
                 case KintaiCommonResultCode::ERROR_SHIME_FINISH:

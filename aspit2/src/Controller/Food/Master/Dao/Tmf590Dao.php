@@ -959,7 +959,7 @@ SQL;
         $stmt->bindDecValue('salaryOfMonthTankaCalculate', $dataList['salaryOfMonthTankaCalculate']);
         $stmt->bindDecValue('calculateTargetOvertimeWork', $dataList['calculateTargetOvertimeWork']);
         $stmt->bindDecValue('overtimeWork40HourOver', $dataList['overtimeWork40HourOver']);
-        $stmt->bindDecValue('holidayShiftIn40Hour', $dataList['calculateTargetHolidayShift'] === '1' ? $dataList['holidayShiftIn40Hour'] : '1');
+        $stmt->bindDecValue('holidayShiftIn40Hour', $dataList['holidayShiftIn40Hour']);
         $stmt->bindDecValue('calculateTargetMidnightTime', $dataList['calculateTargetMidnightTime']);
         $stmt->bindDecValue('calculateTargetHolidayShift', $dataList['calculateTargetHolidayShift']);
         $stmt->bindDecValue('calculateTargetAbsence', $dataList['calculateTargetAbsence']);

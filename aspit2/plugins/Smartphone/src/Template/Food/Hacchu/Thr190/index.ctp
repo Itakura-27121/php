@@ -24,6 +24,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
+ * @version  Rev 24.7.22  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
+ * @version  Rev 24.7.22  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
  */
 //ヘッダ固定のため、fixed_midashi.jsを利用
 $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
@@ -225,7 +227,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                     <tr>
                         <td>出力順</td>
                         <td>：</td>
-                        <td>"仕入先コード、食材コード"</td>
+                        <td>"仕入先コード、食材コード"
+                            <br>"仕入先コード、大分類コード、食材コード"
+                            <br>"仕入先コード、大分類コード、中分類コード、食材コード"
+                        </td>
                     </tr>
                 </table>
             </div>

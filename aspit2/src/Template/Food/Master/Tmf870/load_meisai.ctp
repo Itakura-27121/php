@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 //検索条件：配送
 $isHaisouSearch = $requestData['searchType'] === '1';
@@ -73,10 +72,12 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                         <input type="hidden" class="id" value="description_holiday">
                     </td>
                 <?php endif; ?>
-                <td class="additional-juchu description">
-                    即受け追加受注
-                    <input type="hidden" class="id" value="description_additionalJuchu">
-                </td>
+                <?php if ($requestData['existAdditionalJuchu'] === '1'): ?>
+                    <td class="additional-juchu description">
+                        即受け追加受注
+                        <input type="hidden" class="id" value="description_additionalJuchu">
+                    </td>
+                <?php endif; ?>
             </tr>
             </thead>
             <tbody>
@@ -111,7 +112,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                         <?php else: ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
                                  data-juchu-type="1">
-                                個別修正
+                                個別設定
                             </div>
                         <?php endif; ?>
                     </td>
@@ -161,21 +162,23 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <td class="additional-juchu" rowspan="<?= h($rowspan) ?>">
-                        <?php if ($row['追加配送区分']): ?>
-                            <?php if ($row['追加個別設定有無']): ?>
-                                <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                     data-juchu-type="2">
-                                    設定修正
-                                </div>
-                            <?php else: ?>
-                                <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                     data-juchu-type="2">
-                                    個別修正
-                                </div>
+                    <?php if ($requestData['existAdditionalJuchu'] === '1'): ?>
+                        <td class="additional-juchu" rowspan="<?= h($rowspan) ?>">
+                            <?php if ($row['追加配送区分']): ?>
+                                <?php if ($row['追加個別設定有無']): ?>
+                                    <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                         data-juchu-type="2">
+                                        設定修正
+                                    </div>
+                                <?php else: ?>
+                                    <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                         data-juchu-type="2">
+                                        個別設定
+                                    </div>
+                                <?php endif; ?>
                             <?php endif; ?>
-                        <?php endif; ?>
-                    </td>
+                        </td>
+                    <?php endif; ?>
                 </tr>
                 <?php if ($isHaisouSearch && $isShowMultiRows): ?>
                     <tr>
@@ -213,7 +216,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php //TODO 精査
+    <?php
     /**
      * meisaiFormに含まれる名称かどうか判定
      *
@@ -224,12 +227,6 @@ $isHaisouSearch = $requestData['searchType'] === '1';
         $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
         if (in_array($name, $nameList)) {
             return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
         }
         return false;
     };

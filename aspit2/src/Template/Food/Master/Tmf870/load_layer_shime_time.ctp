@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerShimeTime">
     <div class="flexbox-space-between">
-        <div class="title-main"><?= h($requestData['isNormal'] ? '受注締時間設定' : '即受け追加受注締時間設定') ?></div>
+        <div class="title-main"><?= h($requestData['isNormalJuchu'] ? '受注締時間設定' : '即受け追加受注締時間設定') ?></div>
         <div>
             <div id="actionCloseLayer_loadLayerShimeTime" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -80,18 +80,14 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="label">締時間</td>
-                    <td class="weekday"><?= h($parentData['締時間1']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間2']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間3']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間4']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間5']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間6']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
+                    <?php endfor; ?>
                 </tr>
                 </tbody>
             </table>
             <div id="parentCopyContainer_loadLayerShimeTime" class="flexbox-space-between">
-                <?php if ($requestData['isModify']): ?>
+                <?php if ($requestData['isModifyButton']): ?>
                     <div class="parent-copy-notice">
                         ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
                         上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
@@ -106,6 +102,11 @@ use App\View\AspitFoodView;
                         ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
                         上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
                     </div>
+                    <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間$i"]) ?>"/>
+                    <?php endfor; ?>
+                    <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
                 <?php endif; ?>
             </div>
             <div class="flexbox-space-between">
@@ -146,32 +147,16 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="label">締時間</td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime1', $shimeTimeList, ['val' => $rowData['締時間1'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime2', $shimeTimeList, ['val' => $rowData['締時間2'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime3', $shimeTimeList, ['val' => $rowData['締時間3'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime4', $shimeTimeList, ['val' => $rowData['締時間4'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime5', $shimeTimeList, ['val' => $rowData['締時間5'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime6', $shimeTimeList, ['val' => $rowData['締時間6'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime7', $shimeTimeList, ['val' => $rowData['締時間7'], 'class' => 'width-full']); ?>
-                    </td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $rowData["締時間$i"], 'class' => 'width-full']); ?>
+                        </td>
+                    <?php endfor; ?>
                 </tr>
                 </tbody>
             </table>
             <div class="layer-bottom-container flexbox-flex-end">
-                <?php if ($requestData['isModify']): ?>
+                <?php if ($requestData['isModifyButton']): ?>
                     <div id="actionCopy_loadLayerShimeTime" class="text-button command-button">
                         複写
                     </div>
@@ -184,6 +169,12 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <?php /* ▼ 明細画面からの引継ぎ情報（ load_layer_haisou.ctp と同じであること） ▼ */ ?>
+        <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+        <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
+        <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
+        <input type="hidden" name="isNormalJuchu" value="<?= h($requestData['isNormalJuchu'] ? 1 : 0) ?>"/>
+        <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

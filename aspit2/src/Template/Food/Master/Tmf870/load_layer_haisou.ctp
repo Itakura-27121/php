@@ -22,7 +22,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerHaisou">
     <div class="flexbox-space-between">
-        <div class="title-main"><?= h($requestData['isNormal'] ? '配送設定' : '即受け追加受注設定') ?></div>
+        <div class="title-main"><?= h($requestData['isNormalJuchu'] ? '配送設定' : '即受け追加受注設定') ?></div>
         <div>
             <div id="actionCloseLayer_loadLayerHaisou" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -81,49 +81,37 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="label">リードタイム</td>
-                    <td class="weekday"><?= h($parentData['受注日1']) ?></td>
-                    <td class="weekday"><?= h($parentData['受注日2']) ?></td>
-                    <td class="weekday"><?= h($parentData['受注日3']) ?></td>
-                    <td class="weekday"><?= h($parentData['受注日4']) ?></td>
-                    <td class="weekday"><?= h($parentData['受注日5']) ?></td>
-                    <td class="weekday"><?= h($parentData['受注日6']) ?></td>
-                    <td class="weekday"><?= h($parentData['受注日7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($parentData["リードタイム表示$i"]) ?></td>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="label">受注曜日・締時間</td>
-                    <td class="weekday"><?= h($parentData['締時間1']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間2']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間3']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間4']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間5']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間6']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($parentData["締時間曜日表示$i"]) ?></td>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="label">ピッキング日（曜日）</td>
-                    <td class="weekday"><?= h($parentData['ピッキング日1']) ?></td>
-                    <td class="weekday"><?= h($parentData['ピッキング日2']) ?></td>
-                    <td class="weekday"><?= h($parentData['ピッキング日3']) ?></td>
-                    <td class="weekday"><?= h($parentData['ピッキング日4']) ?></td>
-                    <td class="weekday"><?= h($parentData['ピッキング日5']) ?></td>
-                    <td class="weekday"><?= h($parentData['ピッキング日6']) ?></td>
-                    <td class="weekday"><?= h($parentData['ピッキング日7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($parentData["ピッキング日表示$i"]) ?></td>
+                    <?php endfor; ?>
                 </tr>
-                <?php if ($requestData['isNormal']): ?>
+                <?php if ($requestData['isNormalJuchu']): ?>
                     <tr>
                         <td class="label">特殊休日設定</td>
-                        <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日']}　が休日設定となります。" : '') ?></td>
+                        <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日表示']}　が休日設定となります。" : '') ?></td>
                     </tr>
                     <tr>
                         <td class="label">祝祭日休業設定</td>
-                        <td><?= h($parentData['祝祭日休業区分']) ?></td>
+                        <td><?= h($parentData['祝祭日休業区分表示']) ?></td>
                         <td class="dummy" colspan="6"></td>
                     </tr>
                 <?php endif; ?>
                 </tbody>
             </table>
             <div id="parentCopyContainer_loadLayerHaisou" class="flexbox-space-between">
-                <?php if ($requestData['isModify']): ?>
+                <?php if ($requestData['isModifyButton']): ?>
                     <div class="parent-copy-notice">
                         ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
                         上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
@@ -138,6 +126,17 @@ use App\View\AspitFoodView;
                         ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
                         上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
                     </div>
+                    <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <input type="hidden" id="parentLeadTime_<?= h($i) ?>" value="<?= h($parentData["リードタイム$i"]) ?>"/>
+                        <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間表示$i"]) ?>"/>
+                        <input type="hidden" id="parentPicking_<?= h($i) ?>" value="<?= h($parentData["ピッキング日$i"]) ?>"/>
+                    <?php endfor; ?>
+                    <?php if ($requestData['isNormalJuchu']): ?>
+                        <input type="hidden" id="parentSpecialHoliday" value="<?= h($parentData["配送休日"]) ?>"/>
+                        <input type="hidden" id="parentPublicHoliday" value="<?= h($parentData["祝祭日休業区分"]) ?>"/>
+                    <?php endif; ?>
+                    <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
                 <?php endif; ?>
             </div>
             <div class="flexbox-space-between">
@@ -182,107 +181,61 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="label" colspan="2">リードタイム受注曜日</td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime1', $leadTimeList[1], ['val' => $rowData['受注日1'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime2', $leadTimeList[2], ['val' => $rowData['受注日2'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime3', $leadTimeList[3], ['val' => $rowData['受注日3'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime4', $leadTimeList[4], ['val' => $rowData['受注日4'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime5', $leadTimeList[5], ['val' => $rowData['受注日5'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime6', $leadTimeList[6], ['val' => $rowData['受注日6'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('leadTime7', $leadTimeList[7], ['val' => $rowData['受注日7'], 'class' => 'width-full']); ?>
-                    </td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= $this->AspitFood->select("leadTime_$i", $leadTimeList[$i],
+                                ['val' => $rowData["リードタイム$i"], 'data-weekday' => $i, 'class' => 'width-full']); ?>
+                        </td>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="label" colspan="2">締時間</td>
-                    <td class="weekday"><?= h($rowData['締時間1']) ?></td>
-                    <td class="weekday"><?= h($rowData['締時間2']) ?></td>
-                    <td class="weekday"><?= h($rowData['締時間3']) ?></td>
-                    <td class="weekday"><?= h($rowData['締時間4']) ?></td>
-                    <td class="weekday"><?= h($rowData['締時間5']) ?></td>
-                    <td class="weekday"><?= h($rowData['締時間6']) ?></td>
-                    <td class="weekday"><?= h($rowData['締時間7']) ?></td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><span id="shimeTimeText_<?= h($i) ?>"></span></td>
+                    <?php endfor; ?>
                 </tr>
                 <tr>
                     <td class="label" colspan="2">ピッキング日（曜日）</td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking1', $pickingList[1], ['val' => $rowData['ピッキング日1'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking2', $pickingList[2], ['val' => $rowData['ピッキング日2'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking3', $pickingList[3], ['val' => $rowData['ピッキング日3'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking4', $pickingList[4], ['val' => $rowData['ピッキング日4'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking5', $pickingList[5], ['val' => $rowData['ピッキング日5'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking6', $pickingList[6], ['val' => $rowData['ピッキング日6'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('picking7', $pickingList[7], ['val' => $rowData['ピッキング日7'], 'class' => 'width-full']); ?>
-                    </td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= $this->AspitFood->select("picking_$i", $pickingList[$i], ['val' => $rowData["ピッキング日$i"], 'class' => 'width-full']); ?>
+                        </td>
+                    <?php endfor; ?>
                 </tr>
-                <?php if ($requestData['isNormal']): ?>
+                <?php if ($requestData['isNormalJuchu']): ?>
                     <?php foreach ($rowData['配送休日リスト'] as $key => $row): ?>
                         <tr>
                             <?php if ($row['第Ｎ曜日'] === '1'): ?>
                                 <td class="label" rowspan="<?= h(count($rowData['配送休日リスト'])) ?>">特殊休日設定</td>
                             <?php endif; ?>
                             <td class="weekday-label"><?= h($row['第Ｎ曜日名']) ?></td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}1", ['checked' => $row['配送休日1']]); ?>
-                            </td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}2", ['checked' => $row['配送休日2']]); ?>
-                            </td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}3", ['checked' => $row['配送休日3']]); ?>
-                            </td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}4", ['checked' => $row['配送休日4']]); ?>
-                            </td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}5", ['checked' => $row['配送休日5']]); ?>
-                            </td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}6", ['checked' => $row['配送休日6']]); ?>
-                            </td>
-                            <td class="weekday">
-                                <?= $this->AspitFood->checkbox("holiday{$row['第Ｎ曜日']}7", ['checked' => $row['配送休日7']]); ?>
-                            </td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= $this->AspitFood->checkbox("specialHoliday_{$row['第Ｎ曜日']}_$i", ['checked' => $row["配送休日$i"]]); ?>
+                                </td>
+                            <?php endfor; ?>
                         </tr>
                     <?php endforeach; ?>
                     <tr>
                         <td class="label description" colspan="2">
                             祝祭日休業設定
-                            <input type="hidden" class="id" value="description_publicHolidays">
+                            <input type="hidden" class="id" value="description_publicHoliday">
                         </td>
                         <td>
-                            <?= $this->AspitFood->radio('publicHolidays', ['1' => '通常', '2' => '休日'], ['val' => $rowData['祝祭日休業区分']]); ?>
+                            <?= $this->AspitFood->radio('publicHoliday', ['1' => '通常', '2' => '休日'], ['val' => $rowData['祝祭日休業区分']]); ?>
                         </td>
                         <td class="dummy" colspan="6"></td>
                     </tr>
                 <?php endif; ?>
                 </tbody>
             </table>
+            <?php /* ▼ 個別設定の隠し情報 ▼ */ ?>
+            <?php for ($i = 1; $i <= 7; $i++): ?>
+                <input type="hidden" id="shimeTime_<?= h($i) ?>" value="<?= h($rowData["締時間表示$i"]) ?>"/>
+            <?php endfor; ?>
+            <?php /* ▲ 個別設定の隠し情報 ▲ */ ?>
             <div class="layer-bottom-container flexbox-flex-end">
-                <?php if ($requestData['isModify']): ?>
+                <?php if ($requestData['isModifyButton']): ?>
                     <div id="actionCopy_loadLayerHaisou" class="text-button command-button">
                         複写
                     </div>
@@ -295,6 +248,12 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <?php /* ▼ 明細画面からの引継ぎ情報（ load_layer_shime_time.ctp と同じであること） ▼ */ ?>
+        <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+        <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
+        <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
+        <input type="hidden" name="isNormalJuchu" value="<?= h($requestData['isNormalJuchu'] ? 1 : 0) ?>"/>
+        <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
