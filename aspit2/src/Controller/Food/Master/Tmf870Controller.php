@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\KigyoTenpoSelection;
@@ -168,6 +169,8 @@ class Tmf870Controller extends BaseAspitMasterController
         $dao = new Tmf870Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $leadTimeList = [];
+        $pickingList = [];
 
         try {
             if ($createDateTime === '') {
@@ -182,19 +185,24 @@ class Tmf870Controller extends BaseAspitMasterController
                         'baseDate'   => $this->getBaseDate()
                     ]);
 
-                //・初回は１ページ目を表示（更新・削除後の再描画はページを保持する）
+                //・初回は検索時の表示件数
                 $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = (int)$requestData['page'];
             } else {
                 //・ワークデータ更新なし
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+            }
+            //・更新後の明細再表示にページを維持する／指定ページへのページネーション
+            $pagingData->page = (int)$requestData['page'];
+
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
+                $pickingList[$i] = $this->getPreviousDaysList(7, $i);
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf870Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送締時間基本設定]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -207,7 +215,7 @@ class Tmf870Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'leadTimeList', 'pickingList'));
     }
 
     /**
@@ -595,8 +603,8 @@ class Tmf870Controller extends BaseAspitMasterController
             //TODO: ・ピッキング日セレクトボックス
             for ($i = 0; $i <= 7; $i++) {
                 //$i=0は、一括反映用
-                $leadTimeList[$i] = $this->getWeekdaysList($i);
-                $pickingList[$i] = $this->getWeekdaysList($i, 7);
+                $leadTimeList[$i] = $this->getPreviousDaysList(14);
+                $pickingList[$i] = $this->getPreviousDaysList(7);
             }
             //TODO: ・選択した締時間設定のキー情報
             //TODO: ・選択した締時間設定の上位設定
@@ -647,7 +655,10 @@ class Tmf870Controller extends BaseAspitMasterController
             $targetInfoData = $dao->selectTargetInfo($requestData);
             $parentData = $dao->selectParentData($requestData);
             $rowData = $dao->selectSingleRowMeisai($requestData);
-            $shimeTimeList = ['' => ''] + $this->getShimeTimeList();
+
+            //発注日切替時間から締時間リストを構築
+            $mControlDao = new MControlDao($this);
+            $shimeTimeList = ['' => ''] + $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -661,82 +672,57 @@ class Tmf870Controller extends BaseAspitMasterController
     }
 
     /**
-     * 締時間リストの取得処理。
+     * 締時間のリスト取得処理。
      *
-     * TODO 一旦作成
-     * TODO Daoにも同じもの有り
-     *
-     * @param string $end      切替時刻
-     * @param int    $interval 間隔（分）
+     * @param string $switchTime 切替時刻
+     * @param int    $interval   間隔（分）
      * @return array 締時間リスト
      */
-    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
+    public static function getShimeTimeList(string $switchTime, int $interval = 30): array
     {
-        $timeArray = [];
-        $endTime = date_create_immutable($end);
-        $currentTime = $endTime->modify("+$interval minutes");
-        $endTime = $endTime->modify('+1 day');
-
+        $currentTime = date_create_immutable($switchTime)->modify("+$interval minutes");
+        $endTime = date_create_immutable($switchTime)->modify('+1 day');
+        $options = [];
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            $formatTime = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $timeArray[$time] = $formatTime;
+            $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
         }
-        return $timeArray;
+        return $options;
     }
 
     /**
-     * リードタイムリスト・ピッキングリストの取得処理。
+     * リードタイム、ピッキング日のリスト取得処理。
      *
-     * TODO 一旦作成
-     * TODO Daoにも同じもの有り
-     *
-     * @param int $weekday 基準曜日（1：日～7：土）、0の場合「（曜日）」は付与しない。
-     * @param int $days    表示日数（7 or 14）
-     * @return array 締時間リスト
+     * @param int $days        リストに含める日数
+     * @param int $baseWeekday 基準曜日（1：日～7：土）。1～7以外の場合、曜日は付与しない。
+     * @return array リードタイムリスト、ピッキングリスト
      */
-    private function getWeekdaysList(int $weekday = 0, int $days = 14): array
+    private function getPreviousDaysList(int $days, int $baseWeekday = 0): array
     {
-        $baseOptions = [
-            -1 => "",
-            0  => "当日",
-            1  => "前日",
-            2  => "２日前",
-            3  => "３日前",
-            4  => "４日前",
-            5  => "５日前",
-            6  => "６日前",
-            7  => "７日前",
-            8  => "８日前",
-            9  => "９日前",
-            10 => "１０日前",
-            11 => "１１日前",
-            12 => "１２日前",
-            13 => "１３日前",
-            14 => "１４日前"
-        ];
-        $result = [];
-        if ($weekday === 0) {
-            //内容はそのまま
-            $result = $baseOptions;
-        } else {
-            //基準曜日に対しての曜日を付与する
-            foreach ($baseOptions as $key => $value) {
-                if ($key < 0) {
-                    $result[$key] = $value;
-                } else {
-                    $result[$key] = $value . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($weekday - ($key % 7) + 6) % 7 + 1)) . '）';
-                }
+        $options = [];
+        for ($i = -1; $i <= $days; $i++) {
+            switch ($i) {
+                case -1:
+                    $text = '';
+                    break;
+                case 0:
+                    $text = '当日';
+                    break;
+                default:
+                    $text = mb_convert_kana("{$i}日前", 'n');
+                    break;
             }
-        }
-        foreach ($result as $key => $value) {
-            if ($key > $days) {
-                unset($result[$key]);
+            if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
+                //基準曜日に対しての曜日を付与する
+                $weekday = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - ($i % 7) + 7) % 7 + 1));
+                $text .= "（{$weekday}）";
             }
+            $options[$i] = $text;
         }
-        return $result;
+        return $options;
     }
 
     /**
