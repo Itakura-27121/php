@@ -687,7 +687,7 @@ PARTS;
         }
 
         $updateList = $shimeTimes;
-        if ($criteria['searchType'] === '2') {
+        if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_SHIME_TIME) {
             //締時間の場合に更新（配送の場合は、配送設定更新処理で更新済み）
             $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
             $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
