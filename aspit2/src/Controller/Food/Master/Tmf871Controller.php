@@ -175,6 +175,8 @@ class Tmf871Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                $requestData['baseDate'] = $this->getBaseDate();
+
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
@@ -238,7 +240,7 @@ class Tmf871Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                if ($requestData['isHaisouSearchKubun']) {
+                if ($requestData['searchType'] === '1') {
                     //配送設定の場合
                     [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
                 } else {
@@ -253,7 +255,7 @@ class Tmf871Controller extends BaseAspitMasterController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                //$dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
