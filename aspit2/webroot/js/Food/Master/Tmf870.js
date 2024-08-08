@@ -55,6 +55,12 @@
  * @typedef {Object} layerForm_loadLayerShimeTime
  */
 
+//定数
+//・結果タイプ
+const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_CONFIRM = "1";
+const RESULT_TYPE_ERROR = "9";
+
 //編集フラグ
 let isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
@@ -1254,13 +1260,13 @@ function as_deleteShimeTime(vData) {
 /**
  * as_getValidationXXXの成功時処理。
  *
- * @param {string} vType アラートタイプ（alert, confirm)
+ * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
  * @param {Function} vFunc 更新関数、削除関数
  */
 function as_getValidation_success(vType, vMessage, vFunc) {
     switch (vType) {
-        case "valid": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
+        case RESULT_TYPE_VALID:
             isModified_layerForm = false;
 
             //更新実行 or 削除実行
@@ -1268,7 +1274,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
                 vFunc();
             }
             break;
-        case "confirm": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
+        case RESULT_TYPE_CONFIRM:
             if (!confirm(aspit.lfToBr(vMessage))) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
@@ -1282,7 +1288,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
                 vFunc();
             }
             break;
-        case "error": //TODO 定数にする？ addJsStringParameter で渡す or 結果コードで代用できる？
+        case RESULT_TYPE_ERROR:
             alert(aspit.lfToBr(vMessage));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();

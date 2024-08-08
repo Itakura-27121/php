@@ -22,6 +22,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 
 
 /**
@@ -188,6 +189,11 @@ SQL;
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
         $selectList = [];
         //企業設定
         $selectList[] = <<<SQL
@@ -200,7 +206,7 @@ SELECT DISTINCT
 ,0 AS [店舗CD]
 ,0 AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,1 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_KIGYO)} AS [参照区分]
 ,[M_企業選択].[企業CD] AS [コード]
 ,[M_企業].[企業略称] AS [名称]
 ,NULL AS [上位名称]
@@ -214,11 +220,6 @@ SELECT DISTINCT
  ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -234,7 +235,7 @@ SELECT DISTINCT
 ,0 AS [店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,2 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_EIGYOSHO)} AS [参照区分]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [コード]
 ,ISNULL([M_仕入先営業所].[営業所略称], 0) AS [名称]
 ,[M_企業].[企業略称] AS [上位名称]
@@ -251,11 +252,6 @@ SELECT DISTINCT
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -271,7 +267,7 @@ SELECT
 ,[M_店舗].[店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,3 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_TENPO)} AS [参照区分]
 ,[M_店舗].[店舗CD] AS [コード]
 ,[M_店舗].[店舗名称] AS [名称]
 ,CASE WHEN [M_仕入先営業所設定].[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE [M_企業].[企業略称] END AS [上位名称]
@@ -288,11 +284,6 @@ SELECT
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -316,12 +307,24 @@ INSERT INTO [WM_配送締時間基本設定]
 )
 SELECT '','',0,0,0,0,0,0,0,0,'','',0
 SQL;
+        //仕入先の絞り込み
         $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
 
+        //店舗サブクエリの絞り込み
+        $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM ($subQuery) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+
+        $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('workComCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
         $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
 
         //---------------------------------------------------------
@@ -348,16 +351,7 @@ SQL;
         //--------------------
         // 店舗名
         //--------------------
-        if (in_array('0', $criteria['tenpo'])) {
-            //全ての店舗を含む場合、閉店店舗を除外する
-            $sql .= <<<PARTS
- AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
-     ELSE '9999/99/99'
-     END >= CONVERT(VARCHAR, :baseDate, 111)
-PARTS;
-            $parameterInfoList->addStrValue('baseDate', $criteria['baseDate']);
-        } else {
+        if (!in_array('0', $criteria['tenpo'])) {
             $partsList = [];
             for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
                 $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
@@ -385,6 +379,7 @@ PARTS;
             //プリペアドステートメント
             $stmt = $this->prepare(str_replace("SELECT '','',0,0,0,0,0,0,0,0,'','',0", $select, $sql));
             $stmt->bindParameterInfoList($parameterInfoList);
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
             $count += $stmt->executeSql();
         }
         return $count;
@@ -445,98 +440,93 @@ UPDATE TMP SET
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
+        //表示情報：通常受注の場合True
+        $isNormal = $criteria['juchuType'] === '1';
+
+        //更新項目：納品日1～7、ピッキング日1～7
         $leadTimes = [];
         $pickings = [];
+        //更新判断条件：通常受注有無、追加受注有無、ピッキング有無
         $existNormal = [];
         $existAdditional = [];
         $existPicking = [];
 
         for ($i = 1; $i <= 7; $i++) {
+            //・納品日1～7
+            $leadTimes[] = "[納品日$i] = " . ($isNormal ?
+                    //-- 通常受注
+                    <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
+      WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
+      ELSE 上位企業.[納品日$i]
+ END
+PARTS:
+                    //-- 即受け追加受注
+                    <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL
+        OR 個別_追加.[企業CD] IS NOT NULL
+        OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
+      WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
+      ELSE 上位企業_追加.[納品日$i]
+ END
+PARTS
+                );
+
+            //・ピッキング日1～7
+            $pickings[] = "[ピッキング日$i] = " . ($isNormal ?
+                    //-- 通常受注
+                    <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
+      ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
+ END
+PARTS:
+                    //-- 即受け追加受注
+                    <<<PARTS
+ CASE WHEN 個別.[企業CD] IS NOT NULL
+        OR 個別_追加.[企業CD] IS NOT NULL
+        OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+ END
+PARTS
+                );
+
             //・通常受注有無
             $existNormal[] = "個別.[納品日$i] IS NOT NULL";
+
             //・追加受注有無
             $existAdditional[] = "個別_追加.[納品日$i] IS NOT NULL";
-        }
 
-        if ($criteria['juchuType'] === '1') {
-            //---------------------------
-            // 表示情報：通常受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・納品日1～7
-                $leadTimes[] = <<<PARTS
- [納品日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
-     ELSE 上位企業.[納品日$i]
- END
-PARTS;
-                //・ピッキング日1～7
-                $pickings[] = <<<PARTS
- [ピッキング日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
-     ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
- END
-PARTS;
-                //・ピッキング有無
-                if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                    //上位の設定情報を表示する
-                    $existPicking[] = <<<PARTS
+            //・ピッキング有無
+            if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+                //-- 表示条件：上位の設定情報を表示する
+                $existPicking[] = $isNormal ?
+                    //-- 通常受注
+                    <<<PARTS
  CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
-PARTS;
-                } else {
-                    //上位の設定情報を表示しない
-                    $existPicking[] = "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
-                }
-            }
-        } else {
-            //---------------------------
-            // 表示情報：即受け追加受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・納品日1～7
-                $leadTimes[] = <<<PARTS
- [納品日$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
- ELSE 上位企業_追加.[納品日$i]
- END
-PARTS;
-                //・ピッキング日1～7
-                $pickings[] = <<<PARTS
- [ピッキング日$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
- ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
- END
-PARTS;
-                //・ピッキング有無
-                if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                    //上位の設定情報を表示する
-                    $existPicking[] = <<<PARTS
+PARTS:
+                    //-- 即受け追加受注
+                    <<<PARTS
  CASE WHEN 個別_追加.[企業CD] IS NOT NULL THEN ISNULL(個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN ISNULL(上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
 PARTS;
-                } else {
-                    //上位の設定情報を表示しない
-                    $existPicking[] = "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
-                }
+            } else {
+                //-- 表示条件：上位の設定情報を表示しない
+                $existPicking[] = $isNormal ?
+                    //-- 通常受注
+                    "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1" :
+                    //-- 即受け追加受注
+                    "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
             }
         }
 
-        $updateList = [];
-        $updateList = array_merge($updateList, $leadTimes);
-        $updateList = array_merge($updateList, $pickings);
+        $updateList = array_merge($leadTimes, $pickings);
         $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
         $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
         $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $existPicking) . ' THEN 1 ELSE 0 END';
@@ -564,23 +554,28 @@ PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
+UPDATE [WM_配送締時間基本設定] SET
+ [行番号] = TMP.[行番号]
  FROM
 (SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
+ [WM_配送締時間基本設定].[作成日時]
+,[WM_配送締時間基本設定].[AspitID]
+,[WM_配送締時間基本設定].[仕入先CD]
+,[WM_配送締時間基本設定].[企業CD]
+,[WM_配送締時間基本設定].[営業所CD]
+,[WM_配送締時間基本設定].[店舗CD]
+,ROW_NUMBER() OVER (ORDER BY [WM_配送締時間基本設定].[企業CD],[WM_配送締時間基本設定].[仕入先営業所CD],[WM_配送締時間基本設定].[店舗CD]) AS 行番号
+ FROM [WM_配送締時間基本設定]
+ WHERE [WM_配送締時間基本設定].[作成日時] = :createDateTime
+ AND [WM_配送締時間基本設定].[AspitID] = :aspitId
 ) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
+ WHERE TMP.[作成日時] = [WM_配送締時間基本設定].[作成日時]
+ AND TMP.[AspitID] = [WM_配送締時間基本設定].[AspitID]
+ AND TMP.[仕入先CD] = [WM_配送締時間基本設定].[仕入先CD]
+ AND TMP.[企業CD] = [WM_配送締時間基本設定].[企業CD]
+ AND TMP.[営業所CD] = [WM_配送締時間基本設定].[営業所CD]
+ AND TMP.[店舗CD] = [WM_配送締時間基本設定].[店舗CD]
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -663,7 +658,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -1069,7 +1064,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1080,7 +1075,7 @@ SQL;
                     //TODO: }
                     //TODO: 企業の[M_発注締時間]を取得
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1091,7 +1086,7 @@ SQL;
                     //TODO: }
                     //TODO: 営業所の[M_発注締時間]を取得
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1114,7 +1109,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1125,7 +1120,7 @@ SQL;
                     //TODO: }
                     //TODO: 企業の[M_発注締時間_追加]を取得
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1136,7 +1131,7 @@ SQL;
                     //TODO: }
                     //TODO: 営業所の[M_発注締時間_追加]を取得
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1168,7 +1163,7 @@ SQL;
         //TODO: }
 
         //OK
-        return ['valid', "～～"];
+        return Tmf870Define::getValid();
     }
 
     /**
@@ -1193,7 +1188,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1203,7 +1198,7 @@ SQL;
                     //TODO: return ['valid', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1213,7 +1208,7 @@ SQL;
                     //TODO: return ['valid', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在しない場合、アラート表示なし
                     //TODO: if (!exist) {
                     //TODO: return ['valid', "～～"];
@@ -1235,7 +1230,7 @@ SQL;
 
             //・配送締時間を取得
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1245,7 +1240,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1255,7 +1250,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在しない場合、アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['error', "～～"];
@@ -1281,7 +1276,7 @@ SQL;
         //TODO: }
 
         //OK
-        return ['valid', "～～"];
+        return Tmf870Define::getValid();
     }
 
     /**
@@ -1306,7 +1301,7 @@ SQL;
 
             //・追加受注の配送締時間の存在チェック
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1316,7 +1311,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1326,7 +1321,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1342,7 +1337,8 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "上位設定に準拠します。よろしいですか？"];
+            return Tmf870Define::getConfirmOverwriteWithParent();
+
         } else {
             //追加受注の場合
 
@@ -1350,12 +1346,12 @@ SQL;
             $kubun = '1';
 
             switch ($kubun) {
-                case '1': //参照区分=企業
-                    //TODO: 確認アラート表示
-                    //TODO: return ['confirm', "上位設定に準拠します。よろしいですか？"];
+                case Tmf870Define::ROW_TYPE_KIGYO:
+                    //標準のメッセージ
+                    return Tmf870Define::getConfirmOverwriteWithParent();
                     break;
-                case '2': //参照区分=営業所
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //標準のメッセージ
                     break;
                 default:
@@ -1364,7 +1360,7 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "即受け追加受注設定を削除します。\nこの設定を削除すると発注入力済みのものが締められない可能性がありますが、よろしいでしょうか？"];
+            return Tmf870Define::getConfirmIncompleteHacchu();
         }
     }
 
@@ -1391,7 +1387,7 @@ SQL;
             //TODO: ↓ 内容は配送削除前チェックと同じ
             //・追加受注の配送締時間の存在チェック
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 企業の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1401,7 +1397,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1411,7 +1407,7 @@ SQL;
                     //TODO: return ['error', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 店舗の[M_発注締時間_追加]が存在する場合、アラート表示
                     //TODO: if (exist) {
                     //TODO: return ['error', "～～"];
@@ -1427,7 +1423,7 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "上位設定に準拠します。よろしいですか？"];
+            return Tmf870Define::getConfirmOverwriteWithParent();
         } else {
             //追加受注の場合
 
@@ -1436,17 +1432,17 @@ SQL;
 
             //・追加受注の上位締時間の非存在チェック
             switch ($kubun) {
-                case '1': //参照区分=企業
+                case Tmf870Define::ROW_TYPE_KIGYO:
                     //TODO: 確認アラート表示
                     //TODO: return ['confirm', "上位設定に準拠します。よろしいですか？"];
                     break;
-                case '2': //参照区分=営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、確認アラート表示
                     //TODO: if (!exist) {
                     //TODO: return ['confirm', "～～"];
                     //TODO: }
                     break;
-                case '3': //参照区分=店舗
+                case Tmf870Define::ROW_TYPE_TENPO:
                     //TODO: 営業所の[M_発注締時間_追加]が存在しない場合、確認アラート表示
                     //TODO: if (!exist) {
                     //TODO: 企業の[M_発注締時間_追加]が存在しない場合、確認アラート表示
@@ -1461,7 +1457,7 @@ SQL;
             }
 
             //標準のメッセージ
-            return ['confirm', "即受け追加受注設定を削除します。\nこの設定を削除すると発注入力済みのものが締められない可能性がありますが、よろしいでしょうか？"];
+            return Tmf870Define::getConfirmIncompleteHacchu();
         }
     }
     //endregion
