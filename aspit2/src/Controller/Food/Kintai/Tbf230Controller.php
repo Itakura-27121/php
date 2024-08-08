@@ -340,6 +340,9 @@ class Tbf230Controller extends BaseAspitKintaiController
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
         $request = $this->request->getData() + ["isLocal" => false, "identificationId" => ''];
 
+        //サーバー時間取得
+        $now = date_create()->format("Y/m/d H:i:s");
+
         // 打刻処理
         $errorInfo = ["errorType" => "0", "message" => ""];
         $resultMessage = "";
@@ -366,9 +369,6 @@ class Tbf230Controller extends BaseAspitKintaiController
                 }
             }
             if ($isBefore) {
-                //サーバー時間取得
-                $now = date_create()->format("Y/m/d H:i:s");
-
                 // データチェック
                 if (!$dao->validateDakokuData($request)) {
                     // error
