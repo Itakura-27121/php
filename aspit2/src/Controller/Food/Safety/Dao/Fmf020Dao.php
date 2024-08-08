@@ -3537,6 +3537,66 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
         $stmt->executeSql();
+
+        //・WM_FDBASPIT添付ファイル
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBASPIT添付ファイル] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB公開商品設定
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB公開商品設定] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDBﾒｰｶｰ登録商品_IN
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBﾒｰｶｰ登録商品_IN] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     /**
