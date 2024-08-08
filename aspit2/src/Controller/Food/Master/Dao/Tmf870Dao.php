@@ -451,79 +451,96 @@ SQL;
         $existAdditional = [];
         $existPicking = [];
 
+        //・納品日1～7
         for ($i = 1; $i <= 7; $i++) {
-            //・納品日1～7
-            $leadTimes[] = "[納品日$i] = " . ($isNormalJuchu ?
-                    //-- 通常受注
-                    <<<PARTS
- CASE WHEN 個別配送.[企業CD] IS NOT NULL THEN 個別配送.[納品日$i]
-      WHEN 営業所配送.[企業CD] IS NOT NULL THEN 営業所配送.[納品日$i]
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0 THEN 個別配送.[納品日$i]
+      WHEN 営業所配送.[企業CD] > 0 THEN 営業所配送.[納品日$i]
       ELSE 企業配送.[納品日$i]
  END
-PARTS:
-                    //-- 即受け追加受注
-                    <<<PARTS
- CASE WHEN 個別配送.[企業CD] IS NOT NULL
-        OR 個別配送_追加.[企業CD] IS NOT NULL
-        OR 営業所配送.[企業CD] IS NOT NULL AND 営業所配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[納品日$i]
-      WHEN 営業所配送_追加.[企業CD] IS NOT NULL THEN 営業所配送_追加.[納品日$i]
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0
+        OR 個別配送_追加.[企業CD] > 0
+        OR 営業所配送.[企業CD] > 0 AND 営業所配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[納品日$i]
+      WHEN 営業所配送_追加.[企業CD] > 0 THEN 営業所配送_追加.[納品日$i]
       ELSE 企業配送_追加.[納品日$i]
  END
-PARTS
-                );
+PARTS;
+            }
+            $leadTimes[] = "[納品日$i] = $parts";
+        }
 
-            //・ピッキング日1～7
-            $pickings[] = "[ピッキング日$i] = " . ($isNormalJuchu ?
-                    //-- 通常受注
-                    <<<PARTS
- CASE WHEN 個別配送.[企業CD] IS NOT NULL THEN 個別配送.[ﾋﾟｯｷﾝｸﾞ日$i]
-      WHEN 営業所配送.[企業CD] IS NOT NULL THEN 営業所配送.[ﾋﾟｯｷﾝｸﾞ日$i]
+        //・ピッキング日1～7
+        for ($i = 1; $i <= 7; $i++) {
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0 THEN 個別配送.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 営業所配送.[企業CD] > 0 THEN 営業所配送.[ﾋﾟｯｷﾝｸﾞ日$i]
       ELSE 企業配送.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
-PARTS:
-                    //-- 即受け追加受注
-                    <<<PARTS
- CASE WHEN 個別配送.[企業CD] IS NOT NULL
-        OR 個別配送_追加.[企業CD] IS NOT NULL
-        OR 営業所配送.[企業CD] IS NOT NULL AND 営業所配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
-      WHEN 営業所配送_追加.[企業CD] IS NOT NULL THEN 営業所配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0
+        OR 個別配送_追加.[企業CD] > 0
+        OR 営業所配送.[企業CD] > 0 AND 営業所配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 営業所配送_追加.[企業CD] > 0 THEN 営業所配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
       ELSE 企業配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
  END
-PARTS
-                );
+PARTS;
+            }
+            $pickings[] = "[ピッキング日$i] = $parts";
+        }
 
-            //・通常受注有無
+        //・通常受注有無
+        for ($i = 1; $i <= 7; $i++) {
             $existNormal[] = "個別配送.[納品日$i] IS NOT NULL";
+        }
 
-            //・追加受注有無
+        //・追加受注有無
+        for ($i = 1; $i <= 7; $i++) {
             $existAdditional[] = "個別配送_追加.[納品日$i] IS NOT NULL";
+        }
 
-            //・ピッキング有無
+        //・ピッキング有無
+        for ($i = 1; $i <= 7; $i++) {
             if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
                 //-- 表示条件：上位の設定情報を表示する
-                $existPicking[] = $isNormalJuchu ?
+                if ($isNormalJuchu) {
                     //-- 通常受注
-                    <<<PARTS
- CASE WHEN 個別配送.[企業CD] IS NOT NULL THEN ISNULL(個別配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      WHEN 営業所配送.[企業CD] IS NOT NULL THEN ISNULL(営業所配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+                    $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0 THEN ISNULL(個別配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 営業所配送.[企業CD] > 0 THEN ISNULL(営業所配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(企業配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
-PARTS:
+PARTS;
+                } else {
                     //-- 即受け追加受注
-                    <<<PARTS
- CASE WHEN 個別配送_追加.[企業CD] IS NOT NULL THEN ISNULL(個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      WHEN 営業所配送_追加.[企業CD] IS NOT NULL THEN ISNULL(営業所配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+                    $parts = <<<PARTS
+ CASE WHEN 個別配送_追加.[企業CD] > 0 THEN ISNULL(個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 営業所配送_追加.[企業CD] > 0 THEN ISNULL(営業所配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
       ELSE ISNULL(企業配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
  END <> -1
 PARTS;
+                }
             } else {
                 //-- 表示条件：上位の設定情報を表示しない
-                $existPicking[] = $isNormalJuchu ?
+                if ($isNormalJuchu) {
                     //-- 通常受注
-                    "個別配送.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1" :
+                    $parts = "個別配送.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                } else {
                     //-- 即受け追加受注
-                    "個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                    $parts = "個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                }
             }
+            $existPicking[] = $parts;
         }
 
         $updateList = array_merge($leadTimes, $pickings);
@@ -618,7 +635,7 @@ SQL;
 SQL;
         $sql = str_replace('[M_発注締時間_追加]', $subQuery, $sql);
 
-        //３．サブクエリの締時間を置換
+        //３．サブクエリのSELECT句を、発注曜日ごとの発注締時間に置換
         $selectList = [];
         for ($i = 1; $i <= 7; $i++) {
             $selectList[] = "MAX(CASE WHEN [発注曜日] = $i THEN [発注締時間] END) AS 締時間$i";
@@ -636,24 +653,24 @@ SQL;
         for ($i = 1; $i <= 7; $i++) {
             if ($criteria['juchuType'] === '1') {
                 //-- 通常受注
-                $case = <<<PARTS
- CASE WHEN 個別締時間.[企業CD] IS NOT NULL THEN 個別締時間.[締時間$i]
-      WHEN 営業所締時間.[企業CD] IS NOT NULL THEN 営業所締時間.[締時間$i]
+                $parts = <<<PARTS
+ CASE WHEN 個別締時間.[企業CD] > 0 THEN 個別締時間.[締時間$i]
+      WHEN 営業所締時間.[企業CD] > 0 THEN 営業所締時間.[締時間$i]
       ELSE 企業締時間.[締時間$i]
  END
 PARTS;
             } else {
                 //-- 即受け追加受注
-                $case = <<<PARTS
- CASE WHEN 個別締時間.[企業CD] IS NOT NULL
-        OR 個別締時間_追加.[企業CD] IS NOT NULL
-        OR 営業所締時間.[企業CD] IS NOT NULL AND 営業所締時間_追加.[企業CD] IS NULL THEN 個別締時間_追加.[締時間$i]
-      WHEN 営業所締時間_追加.[企業CD] IS NOT NULL THEN 営業所締時間_追加.[締時間$i]
+                $parts = <<<PARTS
+ CASE WHEN 個別締時間.[企業CD] > 0
+        OR 個別締時間_追加.[企業CD] > 0
+        OR 営業所締時間.[企業CD] > 0 AND 営業所締時間_追加.[企業CD] IS NULL THEN 個別締時間_追加.[締時間$i]
+      WHEN 営業所締時間_追加.[企業CD] > 0 THEN 営業所締時間_追加.[締時間$i]
       ELSE 企業締時間_追加.[締時間$i]
  END
 PARTS;
             }
-            $shimeTimes[] = "[締時間$i] = $case";
+            $shimeTimes[] = "[締時間$i] = $parts";
         }
 
         //・通常受注有無
@@ -667,9 +684,8 @@ PARTS;
         }
 
         $updateList = $shimeTimes;
-        //[通常受注有無],[追加受注有無]は、配送設定更新処理で更新済み
         if ($criteria['searchType'] === '2') {
-            //締時間の場合
+            //締時間の場合に更新（配送の場合は、配送設定更新処理で更新済み）
             $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
             $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
         }

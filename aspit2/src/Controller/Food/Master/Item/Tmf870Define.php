@@ -14,6 +14,11 @@ use App\Common\Utility\DateTimeUtility;
  *
  * インスタンス化はしない。
  *
+ * TODO: getValid()～getErrorInvalidHolidays()について、ベタで書く方が誤解が少ない。
+ * TODO: べた書きを上回るメリットがあるかどうか・・・？
+ * TODO: ※ただし、getErrorInvalidHolidays()については、getErrorMessage_InvalidHolidays(int $weekday)的なのが無いと…ではある
+ * TODO: 要検討
+ *
  * @category Item
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
