@@ -141,11 +141,13 @@ SQL;
         if ($criteria['searchType'] === '1') {
             //配送設定の更新
             $this->updateWorkHaisou($createDateTime, $criteria);
-            //TODO: 配送休日の更新
-            //$this->updateWorkHoliday($createDateTime, $criteria);
+            //配送休日の更新
+            $this->updateWorkHolidays($createDateTime, $criteria);
         }
+
         //締時間の更新
         $this->updateWorkShimeTime($createDateTime, $criteria);
+
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
             //TODO: 個別設定が無いワークを削除
             //$this->deleteWorkNotExist($createDateTime, $criteria);
@@ -692,6 +694,157 @@ PARTS;
 
         //プリペアドステートメント
         $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * ワークテーブルの配送休日更新処理。
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkHolidays(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE TMP SET
+ [行番号] = NULL
+ FROM [WM_配送締時間基本設定] AS TMP
+ LEFT JOIN [M_配送休日設定] AS 個別配送休日
+ ON 個別配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別配送休日.[企業CD] = TMP.[企業CD]
+ AND 個別配送休日.[営業所CD] = TMP.[営業所CD]
+ AND 個別配送休日.[店舗CD] = TMP.[店舗CD]
+ AND 個別配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送休日設定] AS 営業所配送休日
+ ON 営業所配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所配送休日.[企業CD] = TMP.[企業CD]
+ AND 営業所配送休日.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所配送休日.[営業所CD] <> 0
+ AND 営業所配送休日.[店舗CD] = 0
+ AND 営業所配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送休日設定] AS 企業配送休日
+ ON 企業配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業配送休日.[企業CD] = TMP.[企業CD]
+ AND 企業配送休日.[営業所CD] = 0
+ AND 企業配送休日.[店舗CD] = 0
+ AND 企業配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
+SQL;
+        //１．[M_配送休日設定]をサブクエリに置換
+        $subQuery = <<<SQL
+(SELECT
+ [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+,STRING_AGG(CONCAT([第何曜日],[曜日]), '') WITHIN GROUP (ORDER BY [第何曜日],[曜日]) AS [配送休日]
+ FROM [M_配送休日設定] WITH(NOLOCK)
+ GROUP BY [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+)
+SQL;
+        $sql = str_replace('[M_配送休日設定]', $subQuery, $sql);
+
+        //２．配送休日の取得条件を構築
+        //表示情報：通常受注の場合True
+        $isNormalJuchu = $criteria['juchuType'] === '1';
+
+        if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+            //-- 表示条件：上位の設定情報を表示する
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+      WHERE 個別配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 個別配送.[企業CD] = TMP.[企業CD]
+      AND 個別配送.[営業所CD] = TMP.[営業所CD]
+      AND 個別配送.[店舗CD] = TMP.[店舗CD]
+      AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 個別配送休日.[配送休日]
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 営業所配送休日.[配送休日]
+      ELSE 企業配送休日.[配送休日]
+ END
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN TMP.[通常受注有無] = 1 AND TMP.[追加受注有無] = 0
+      THEN NULL
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+      WHERE 個別配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 個別配送.[企業CD] = TMP.[企業CD]
+      AND 個別配送.[営業所CD] = TMP.[営業所CD]
+      AND 個別配送.[店舗CD] = TMP.[店舗CD]
+      AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      OR EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      AND NOT EXISTS
+     (SELECT * FROM [M_配送基本2014_追加] AS 営業所配送_追加 WITH(NOLOCK)
+      WHERE 営業所配送_追加.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送_追加.[企業CD] = TMP.[企業CD]
+      AND 営業所配送_追加.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送_追加.[営業所CD] <> 0
+      AND 営業所配送_追加.[店舗CD] = 0
+      AND 営業所配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      OR NOT EXISTS
+     (SELECT * FROM [M_配送基本2014_追加] AS 企業配送_追加 WITH(NOLOCK)
+      WHERE 企業配送_追加.[仕入先CD] = TMP.[仕入先CD]
+      AND 企業配送_追加.[企業CD] = TMP.[企業CD]
+      AND 企業配送_追加.[営業所CD] = 0
+      AND 企業配送_追加.[店舗CD] = 0
+      AND 企業配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 個別配送休日.[配送休日]
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 営業所配送休日.[配送休日]
+      ELSE 企業配送休日.[配送休日]
+ END
+PARTS;
+            }
+        } else {
+            //-- 表示条件：上位の設定情報を表示しない
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = "CASE WHEN TMP.[通常受注有無] = 1 THEN NULL ELSE 個別配送休日.[配送休日] END";
+            } else {
+                //-- 即受け追加受注
+                $parts = "CASE WHEN TMP.[通常受注有無] = 0 THEN NULL ELSE 個別配送休日.[配送休日] END";
+            }
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare(str_replace('[行番号] = NULL', "[配送休日] = $parts", $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理

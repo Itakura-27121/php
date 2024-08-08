@@ -159,6 +159,12 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             <td class="weekday"><?= h($row['締時間6']) ?></td>
                             <td class="weekday"><?= h($row['締時間7']) ?></td>
                         <?php else: ?>
+                            <?php
+                            //TODO: 通常受注 上位の設定情報を表示しない → colspan = 8
+                            //TODO: 追加受注 上位の設定情報を表示しない → colspan = 7
+                            //TODO: 通常受注 上位の設定情報を表示する → colspan = 7
+                            //TODO: 追加受注 上位の設定情報を表示する → colspan = 7
+                            ?>
                             <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>

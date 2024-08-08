@@ -43,6 +43,13 @@ class Tmf870Define
     const RESULT_TYPE_ERROR = '9';
 
     /**
+     * コンストラクタ
+     */
+    private function __construct()
+    {
+    }
+
+    /**
      * 処理続行の取得処理。
      *
      * @return array [結果タイプ, メッセージ]
