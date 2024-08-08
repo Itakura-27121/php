@@ -240,7 +240,7 @@ SELECT DISTINCT
 ,:haisouPattern AS [配送パターンCD]
 ,{$def(Tmf870Define::ROW_TYPE_EIGYOSHO)} AS [参照区分]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [コード]
-,ISNULL([M_仕入先営業所].[営業所略称], 0) AS [名称]
+,ISNULL([M_仕入先営業所].[営業所略称], '') AS [名称]
 ,[M_企業].[企業略称] AS [上位名称]
 ,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
  FROM [M_企業選択] WITH(NOLOCK)
@@ -1016,39 +1016,107 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [WM_配送締時間基本設定]単一レコード取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return array 選択明細データ
+     * @return array 選択データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectTargetInfo(array $requestData): array
+    public function selectWorkByRowNumber(array $requestData): array
     {
-        //TODO ワークから行番号を条件に取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [参照区分]
+,[仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[仕入先営業所CD]
+,[配送パターンCD]
+ FROM [WM_配送締時間基本設定] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] = :rowNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumber', $requestData['rowNumber']);
 
-
-        //TODO ↓ ダミーデータ
-        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
-        return [
-            '企業名'     => '企業＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐参',
-            '営業所名'   => '営業所＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐',
-            '店舗名'     => '店舗＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐参',
-            '配送パターン名' => '配送パターン＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖',
-        ];
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * 選択明細に紐づく名称レコード取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param array $workData 選択データ
+     * @return array 名称データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetInfo(array $workData): array
+    {
+        try {
+            $data = [];
+
+            //・企業名
+            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            //単一項目取得
+            $data['企業名'] = $stmt->selectFirstData();
+
+            //・営業所名
+            $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $workData['仕入先CD']);
+            $stmt->bindIntValue('eigyoshoCode', $workData['仕入先営業所CD']);
+            //単一項目取得
+            $data['営業所名'] = $stmt->selectFirstData();
+
+            //・店舗名
+            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('tenpoCode', $workData['店舗CD']);
+            //単一項目取得
+            $data['店舗名'] = $stmt->selectFirstData();
+
+            //・配送パターン名
+            $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [仕入先CD] = :shiiresakiCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('shiiresakiCode', $workData['仕入先CD']);
+            $stmt->bindIntValue('haisouPatternCode', $workData['配送パターンCD']);
+            //単一項目取得
+            $data['配送パターン名'] = $stmt->selectFirstData();
+
+            return $data;
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 選択明細に紐づく上位レコード取得処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param array $workData 選択データ
      * @return array 選択明細データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectParentData(array $requestData): array
+    public function selectParentData(array $workData): array
     {
         //TODO ワークから行番号を条件に取得
 

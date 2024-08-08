@@ -10,9 +10,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $targetInfoData
+ * @var array         $targetInfo
  * @var array         $parentData
- * @var array         $rowData
+ * @var array         $singleData
  * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
@@ -43,19 +43,19 @@ use App\View\AspitFoodView;
                     <tbody>
                     <tr>
                         <td class="criteria-cell-label">企業名</td>
-                        <td><?= h($targetInfoData['企業名']) ?></td>
+                        <td><?= h($targetInfo['企業名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">営業所名</td>
-                        <td><?= h($targetInfoData['営業所名']) ?></td>
+                        <td><?= h($targetInfo['営業所名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">店舗名</td>
-                        <td><?= h($targetInfoData['店舗名']) ?></td>
+                        <td><?= h($targetInfo['店舗名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">配送パターン名</td>
-                        <td><?= h($targetInfoData['配送パターン名']) ?></td>
+                        <td><?= h($targetInfo['配送パターン名']) ?></td>
                     </tr>
                     </tbody>
                 </table>
@@ -149,7 +149,7 @@ use App\View\AspitFoodView;
                     <td class="label">締時間</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $rowData["締時間$i"], 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $singleData["締時間$i"], 'class' => 'width-full']); ?>
                         </td>
                     <?php endfor; ?>
                 </tr>

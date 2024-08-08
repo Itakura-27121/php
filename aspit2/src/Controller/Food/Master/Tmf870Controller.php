@@ -589,29 +589,38 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'isModifyButton' => 0,
+            'isNormalJuchu'  => 1,
         ];
         $dao = new Tmf870Dao($this);
+        $targetInfo = [];
+        $parentData = [];
+        $singleData = [];
         $leadTimeList = [];
         $pickingList = [];
-        $targetInfoData = [];
-        $parentData = [];
-        $rowData = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            //TODO: ・リードタイムセレクトボックス
-            //TODO: ・ピッキング日セレクトボックス
-            for ($i = 0; $i <= 7; $i++) {
-                //$i=0は、一括反映用
-                $leadTimeList[$i] = $this->getPreviousDaysList(14);
-                $pickingList[$i] = $this->getPreviousDaysList(7);
+            //明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            if ($requestData['isNormalJuchu']) {
+                //TODO: 同じキーで M_発注締時間 の存在チェック
+                //TODO: 存在しない場合、レイヤは表示せずアラート表示
+                $resultCode = CODE_SUCCESSFUL;
             }
-            //TODO: ・選択した締時間設定のキー情報
+            $targetInfo = $dao->selectTargetInfo($workData);
+
             //TODO: ・選択した締時間設定の上位設定
             //TODO: ・選択した締時間設定の個別設定
-            $targetInfoData = $dao->selectTargetInfo($requestData);
-            $parentData = $dao->selectParentData($requestData);
-            $rowData = $dao->selectSingleRowMeisai($requestData);
+            $parentData = $dao->selectParentData($workData);
+            $singleData = $dao->selectSingleRowMeisai($workData);
+
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 0; $i <= 7; $i++) {
+                //$i=0は、一括反映用
+                $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
+                $pickingList[$i] = $this->getPreviousDaysList(7, $i);
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -620,8 +629,7 @@ class Tmf870Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'targetInfoData', 'parentData', 'rowData', 'leadTimeList', 'pickingList'));
+        $this->set(compact('resultCode', 'requestData', 'targetInfo', 'parentData', 'singleData', 'leadTimeList', 'pickingList'));
     }
 
     /**
@@ -640,21 +648,30 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'isModifyButton' => 0,
+            'isNormalJuchu'  => 1,
         ];
         $dao = new Tmf870Dao($this);
-        $targetInfoData = [];
+        $targetInfo = [];
         $parentData = [];
-        $rowData = [];
+        $singleData = [];
         $shimeTimeList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            //TODO: ・選択した締時間設定のキー情報
+            //明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            if ($requestData['isNormalJuchu']) {
+                //TODO: 同じキーで M_発注締時間 の存在チェック
+                //TODO: 存在しない場合、レイヤは表示せずアラート表示
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            $targetInfo = $dao->selectTargetInfo($workData);
+
             //TODO: ・選択した締時間設定の上位設定
             //TODO: ・選択した締時間設定の個別設定
-            $targetInfoData = $dao->selectTargetInfo($requestData);
-            $parentData = $dao->selectParentData($requestData);
-            $rowData = $dao->selectSingleRowMeisai($requestData);
+            $parentData = $dao->selectParentData($workData);
+            $singleData = $dao->selectSingleRowMeisai($workData);
 
             //発注日切替時間から締時間リストを構築
             $mControlDao = new MControlDao($this);
@@ -667,8 +684,7 @@ class Tmf870Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'targetInfoData', 'parentData', 'rowData', 'shimeTimeList'));
+        $this->set(compact('resultCode', 'requestData', 'targetInfo', 'parentData', 'singleData', 'shimeTimeList'));
     }
 
     /**
