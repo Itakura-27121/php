@@ -324,7 +324,7 @@ PARTS;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('workComCode', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
         $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
 
         //---------------------------------------------------------
