@@ -95,7 +95,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandReturn":
                 //戻る（コマンドリスト）
-                processMode = "return";
+                processMode = "back";
                 asOnClick_loadMeisai();
                 break;
             case "commandCopyCancel":
@@ -429,7 +429,7 @@ function asOnClick_loadMeisai() {
 
     let xForm;
     switch (processMode) {
-        case "return":  //戻る
+        case "back":  //戻る
             xForm = confirmForm;
             break;
         case "search":  //検索
@@ -578,7 +578,7 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     switch (processMode) {
-        case "return":
+        case "back":
             //コマンドボタンを非表示
             $("#commandReturn").addClass("display-none");
             if (searchType === 1) {
@@ -629,7 +629,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
-            if (processMode === "return") {
+            if (processMode === "back") {
                 //処理フェーズを表示
                 $("#registerStepsInput").addClass("setting-step-current");
             }
