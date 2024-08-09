@@ -154,20 +154,16 @@ class Tmf871Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmf871Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $resultData = [];
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tmf871Dao($this);
-        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
         try {
@@ -178,26 +174,18 @@ class Tmf871Controller extends BaseAspitMasterController
                 $requestData['baseDate'] = $this->getBaseDate();
 
                 //・ワークデータを登録
-                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
+            $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
+            $resultData = $dao->selectSearchMeisai($createDateTime);
+            if (count($resultData) === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
@@ -208,8 +196,7 @@ class Tmf871Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'resultData'));
     }
 
     /**
@@ -272,7 +259,7 @@ class Tmf871Controller extends BaseAspitMasterController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            //$pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -284,56 +271,6 @@ class Tmf871Controller extends BaseAspitMasterController
         }
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf871/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmf871Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmf871Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf871Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**

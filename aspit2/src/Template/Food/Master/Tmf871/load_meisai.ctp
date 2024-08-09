@@ -1,7 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -12,7 +10,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $resultData
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -21,7 +19,7 @@ use App\View\AspitFoodView;
 $isHaisouSearch = '1';
 ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if (count($resultData) > 0): ?>
     <div class="flexbox-flex-start">
         <span class="text-red">※下記一覧より複写先の対象をチェックして「次へ」ボタンを押してください。</span>
     </div>
@@ -66,9 +64,9 @@ $isHaisouSearch = '1';
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
+            <?php foreach ($resultData as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
+                $isShowMultiRows = $row['通常受注有無'];
                 $rowspan = $isHaisouSearch && $row['ピッキング有無'] ? 2 : 1;
                 $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
 
@@ -111,7 +109,7 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["受注日$i"]) ?>
+                                    <?= h($row["納品日$i"]) ?>
                                 </td>
                             <?php endfor; ?>
                         <?php else: ?>
@@ -183,7 +181,7 @@ $isHaisouSearch = '1';
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($resultData)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
