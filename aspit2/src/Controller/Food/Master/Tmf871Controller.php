@@ -224,7 +224,7 @@ class Tmf871Controller extends BaseAspitMasterController
             //複写先の情報取得
             $resultData = $dao->selectCopyTarget($createDateTime);
 
-            //TODO: 確認処理修正予定。
+            //TODO: 確認前チェック処理修正予定。
             //if ($requestData['searchType'] === '1') {
             //    //配送設定の場合
             //    [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
