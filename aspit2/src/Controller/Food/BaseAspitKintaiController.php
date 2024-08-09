@@ -165,7 +165,8 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
             $dao->setRestrictedLogonKey($restrictedLogonKey);
         }
         if (!$dao->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
-            $retryMaxCount = 3; //TODO：configから取得
+            $retryMaxCount = 3; //TODO:configから取得
+            $retryWaitSeconds = 1; //TODO:configから取得
             $retryCount = 0;
             while (true) {
                 try {
@@ -174,9 +175,10 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
                     });
                     break;
                 } catch (AspitException $e) {
-                    if ($retryCount < $retryMaxCount) {
+                    if ($e->isSystemRetryPossible() && $retryCount < $retryMaxCount) {
                         $retryCount++;
-                        $this->logger->debug("リトライ{$retryCount}回目");
+                        sleep($retryWaitSeconds);
+                        $this->logger->debug("TankaTimeConfigDao->createTmpTankaTimeConfig()のリトライ{$retryCount}回目");
                     } else {
                         throw $e;
                     }
