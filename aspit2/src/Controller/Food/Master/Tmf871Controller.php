@@ -12,7 +12,6 @@ use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
@@ -162,6 +161,7 @@ class Tmf871Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'baseDate'       => $this->getBaseDate(),
         ];
         $dao = new Tmf871Dao($this);
         $createDateTime = $requestData['createDateTime'];
@@ -170,8 +170,6 @@ class Tmf871Controller extends BaseAspitMasterController
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
-
-                $requestData['baseDate'] = $this->getBaseDate();
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ登録');
@@ -213,54 +211,32 @@ class Tmf871Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+        $resultData = [];
         $dao = new Tmf871Dao($this);
-        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
         try {
-            //TODO: ↓一旦ダミーデータ取得
-            //TODO: loadMeisai()を模倣しているので今後修正予定。
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                if ($requestData['searchType'] === '1') {
-                    //配送設定の場合
-                    [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
-                } else {
-                    //締時間設定の場合
-                    [$resultType, $resultMessage] = $dao->selectValidationInsertShimeTime($requestData);
-                }
-
-                //TODO ↓ダミー
-                //[$resultType, $resultMessage] = ["valid", ""];
-                [$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
-                //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
-
-                //・ワークデータを登録
-                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                //$dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
+            //・ワークデータ更新
+            $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf871Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            //$pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
+            $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
+            //複写先の情報取得
+            $resultData = $dao->selectCopyTarget($createDateTime);
+
+            //TODO: 確認前チェック処理修正予定。
+            //if ($requestData['searchType'] === '1') {
+            //    //配送設定の場合
+            //    [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
+            //} else {
+            //    //締時間設定の場合
+            //    [$resultType, $resultMessage] = $dao->selectValidationInsertShimeTime($requestData);
+            //}
+            //[$resultType, $resultMessage] = ["valid", ""];
+            //[$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
+
+            if (count($resultData) === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
@@ -269,8 +245,7 @@ class Tmf871Controller extends BaseAspitMasterController
             $this->logger->error('Tmf871Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime'));
     }
 
     /**
