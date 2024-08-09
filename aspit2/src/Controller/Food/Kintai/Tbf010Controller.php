@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
-use App\Common\Dao\Food\Kintai\TankaTimeConfigDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
@@ -38,8 +37,9 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
  * @version  Rev 20.4.10  No.113 店舗ログオン時応援先店舗に紐付く部署が表示されるようにする改修 店舗ログオンかつ入力店舗が応援先の場合、エラーになる不具合解消 by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
- * @version Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
+ * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version  Rev 24.7.31  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
+ * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  */
 class Tbf010Controller extends BaseAspitKintaiController
 {
@@ -971,8 +971,7 @@ class Tbf010Controller extends BaseAspitKintaiController
                 }
                 $tankaTenpoCodeList = array_unique($tankaTenpoCodeList);
                 //所属店舗・応援先店舗の単価時間設定の登録を行う
-                $tankaTimeConfigDao = new TankaTimeConfigDao($this);
-                $tankaTimeConfigDao->selectTmpTankaTimeConfig($requestData['kigyoCode'], $tankaTenpoCodeList, date_create($getsudoDate['from']), date_create($getsudoDate['to']));
+                $this->recreateTmpTankaTimeConfig($requestData['kigyoCode'], $tankaTenpoCodeList, date_create($getsudoDate['from']), date_create($getsudoDate['to']));
 
                 //[WB_勤怠実績ﾃﾞｰﾀ更新F]の事前削除
                 $dao->deleteTranData($requestData['updateDateTime']);
