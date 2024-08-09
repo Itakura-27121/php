@@ -15,6 +15,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Item\Food\Kintai\KintaiCommonResult;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\AspitPath;
+use Cake\Core\Configure;
 use Cake\Event\Event;
 use Cake\Http\Response;
 use DateTimeInterface;
@@ -165,8 +166,9 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
             $dao->setRestrictedLogonKey($restrictedLogonKey);
         }
         if (!$dao->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
-            $retryMaxCount = 3; //TODO:configから取得
-            $retryWaitSeconds = 1; //TODO:configから取得
+            $retrySetting = Configure::read('Aspit.inner.retry.TankaTimeConfigDao');
+            $retryMaxCount = in_array($retrySetting['maxCount'], range(0, 10)) ? $retrySetting['maxCount'] : 3;
+            $retryWaitSeconds = in_array($retrySetting['waitSeconds'], range(0, 60)) ? $retrySetting['waitSeconds'] : 1;
             $retryCount = 0;
             while (true) {
                 try {
