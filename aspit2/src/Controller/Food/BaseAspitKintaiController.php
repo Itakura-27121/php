@@ -167,8 +167,8 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
         }
         if (!$dao->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
             $retrySetting = Configure::read('Aspit.inner.retry.TankaTimeConfigDao');
-            $retryMaxCount = in_array($retrySetting['maxCount'], range(0, 10)) ? $retrySetting['maxCount'] : 3;
-            $retryWaitSeconds = in_array($retrySetting['waitSeconds'], range(0, 60)) ? $retrySetting['waitSeconds'] : 1;
+            $retryMaxCount = in_array($retrySetting['maxCount'], range(0, 10), true) ? $retrySetting['maxCount'] : 3;
+            $retryWaitSeconds = in_array($retrySetting['waitSeconds'], range(0, 60), true) ? $retrySetting['waitSeconds'] : 1;
             $retryCount = 0;
             while (true) {
                 try {
