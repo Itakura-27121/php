@@ -8,10 +8,8 @@ namespace App\Common\Dao\Food\Kintai;
 
 
 //インポート
-use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\Food\Kintai\TankaTimeConfig;
 use App\Common\Utility\DateTimeUtility;
 use DateTimeInterface;
 
@@ -55,110 +53,6 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         //DELETE発行
         return $stmt->executeSql();
-    }
-
-    /**
-     * [TMP_日別店舗別単価時間設定]のリスト取得。
-     *
-     * TODO:削除
-     *
-     * @param string            $kigyoCode     企業CD
-     * @param array             $tenpoCodeList 店舗CDのリスト
-     * @param DateTimeInterface $dateFrom      年月日（開始）
-     * @param DateTimeInterface $dateTo        年月日（終了）
-     * @return array [店舗CD => [年月日 => TankaTimeConfig]]形式の[TMP_日別店舗別単価時間設定]のリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectTmpTankaTimeConfig(string $kigyoCode, array $tenpoCodeList, DateTimeInterface $dateFrom, DateTimeInterface $dateTo): array
-    {
-        if ($dateFrom > $dateTo) {
-            throw new AspitDatabaseArgumentException(strval($dateFrom) . '-' . strval($dateTo));
-        }
-
-        if (!$this->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
-            try {
-                $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
-            } catch (AspitDatabaseException $e) {
-                // タイムアウトエラーの発生は極めて稀と考えられるため、暫定対応としてスリープ制御は置かずリトライ回数は1回としています。。
-                try {
-                    //リトライログ出力
-                    $this->logger->info('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理');
-                    //１回リトライ
-                    $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
-                } catch (AspitDatabaseException $e) {
-                    $this->logger->error('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理に失敗しました。');
-                    throw new AspitDatabaseException($e->getMessage(), $e->getCode());
-                }
-            }
-
-        }
-        //SQL生成
-        $sql = <<< SQL
-SELECT
- [店舗CD]
-,[年月日]
-,[適用区分]
-,[適用区分名称]
-,[適用区分略称]
-,[基本単価UP乗算係数]
-,[基本単価UP加算係数]
-,[特別単価UP適用]
-,[時間帯1_開始時間]
-,[時間帯1_単価UP乗算係数]
-,[時間帯1_単価UP加算係数]
-,[時間帯1_深夜区分]
-,[時間帯2_開始時間]
-,[時間帯2_単価UP乗算係数]
-,[時間帯2_単価UP加算係数]
-,[時間帯2_深夜区分]
-,[時間帯3_開始時間]
-,[時間帯3_単価UP乗算係数]
-,[時間帯3_単価UP加算係数]
-,[時間帯3_深夜区分]
-,[時間帯4_開始時間]
-,[時間帯4_単価UP乗算係数]
-,[時間帯4_単価UP加算係数]
-,[時間帯4_深夜区分]
-,[残業UP乗算係数]
-,[残業UP加算係数]
- FROM [TMP_日別店舗別単価時間設定] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [店舗CD] IN (:tenpoCodeList)
- AND [年月日] BETWEEN :dateFrom AND :dateTo
- ORDER BY
- [店舗CD], [年月日]
-SQL;
-        $tenpoCodeMap = [];
-        $parameterList = [];
-        foreach ($tenpoCodeList as $idx => $tenpoCode) {
-            $parameterKey = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-            $tenpoCodeMap[$parameterKey] = $tenpoCode;
-            $parameterList[] = ':' . $parameterKey;
-        }
-        $sql = str_replace(':tenpoCodeList', implode(',', $parameterList), $sql);
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        foreach ($tenpoCodeMap as $key => $value) {
-            $stmt->bindIntValue($key, $value);
-        }
-        $stmt->bindStrValue('dateFrom', $dateFrom->format(DateTimeUtility::DATE));
-        $stmt->bindStrValue('dateTo', $dateTo->format(DateTimeUtility::DATE));
-        //複数項目取得
-        $list = $stmt->selectArrayData();
-
-        $tenpoList = [];
-        $tenpoCode = '';
-        foreach ($list as $item) {
-            if ($tenpoCode !== $item['店舗CD']) {
-                $tenpoCode = $item['店舗CD'];
-                $tenpoList[$tenpoCode] = [];
-            }
-            //TankaTimeConfigの配列として詰め替え
-            ($tenpoList[$tenpoCode])[$item['年月日']] = new TankaTimeConfig($item);
-        }
-        return $tenpoList;
     }
 
     /**

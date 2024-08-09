@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Dao\Food\Hacchu\HacchuDao;
 use App\Common\Dao\Food\Kintai\KintaiDao;
-use App\Common\Dao\Food\Kintai\TankaTimeConfigDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
@@ -54,6 +53,7 @@ use Exception;
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
@@ -319,7 +319,6 @@ class Tbf050Controller extends BaseAspitKintaiController
             ];
         $dao = new Tbf050Dao($this);
         $hacDao = new HacchuDao($this);
-        $tankaTimeConfigDao = new TankaTimeConfigDao($this);
         $fcmode = $meisaiFormData['fcmode'];
         $meisaiTenpoInfo = array();
         $meisaiTenpoList = array();
@@ -426,7 +425,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                     }
 
                     //[TMP_日別店舗別単価時間設定]を登録
-                    $tankaTimeConfigDao->selectTmpTankaTimeConfig($meisaiFormData['kigyoCode'], $tenpoCodeArray, date_create($meisaiFormData['targetDateFrom']), date_create($meisaiFormData['targetDateFrom']));
+                    $this->recreateTmpTankaTimeConfig($meisaiFormData['kigyoCode'], $tenpoCodeArray, date_create($meisaiFormData['targetDateFrom']), date_create($meisaiFormData['targetDateFrom']));
 
                     //[WB_勤怠実績ﾃﾞｰﾀ更新F]を登録
                     $this->logger->debug('Tbf050Controller->loadView02：[WB_勤怠実績ﾃﾞｰﾀ更新F]を登録(年月日検索)');
@@ -494,7 +493,7 @@ class Tbf050Controller extends BaseAspitKintaiController
 
                                 if ($searchDateF <= $searchDateT) {
                                     //[TMP_日別店舗別単価時間設定]を登録
-                                    $tankaTimeConfigDao->selectTmpTankaTimeConfig($meisaiFormData['kigyoCode'], $tenpoCodeArray, date_create($searchDateF), date_create($searchDateT));
+                                    $this->recreateTmpTankaTimeConfig($meisaiFormData['kigyoCode'], $tenpoCodeArray, date_create($searchDateF), date_create($searchDateT));
 
                                     //[WB_勤怠実績ﾃﾞｰﾀ更新F]を登録
                                     $this->logger->debug('Tbf050Controller->loadView02：[WB_勤怠実績ﾃﾞｰﾀ更新F]を登録(従業員検索)');
@@ -539,7 +538,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                     }
 
                     //[TMP_日別店舗別単価時間設定]を登録
-                    $tankaTimeConfigDao->selectTmpTankaTimeConfig($meisaiFormData['kigyoCode'], $tenpoCodeArray, date_create($meisaiFormData['nengappiF']), date_create($meisaiFormData['nengappiT']));
+                    $this->recreateTmpTankaTimeConfig($meisaiFormData['kigyoCode'], $tenpoCodeArray, date_create($meisaiFormData['nengappiF']), date_create($meisaiFormData['nengappiT']));
 
                     //[WB_勤怠実績ﾃﾞｰﾀ更新F]を登録
                     $this->logger->debug('Tbf050Controller->loadView02：[WB_勤怠実績ﾃﾞｰﾀ更新F]を登録(エラーデータ等検索)');
