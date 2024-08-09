@@ -91,11 +91,11 @@ function afOnloadOnce() { // jshint ignore:line
                     {"name": "searchType", "value": searchType},
                     {"name": "juchuType", "value": juchuType}
                 ];
-                asOnClick_loadConfirm(aspit.getFormData(searchForm, xMergeData, null));
+                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
                 break;
-            case "commandReturn":
+            case "commandBack":
                 //戻る（コマンドリスト）
-                processMode = "return";
+                processMode = "back";
                 asOnClick_loadMeisai();
                 break;
             case "commandCopyCancel":
@@ -426,23 +426,23 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
+
+    let xForm;
+    switch (processMode) {
+        case "back":  //戻る
+            xForm = confirmForm;
+            break;
+        case "search":  //検索
+            xForm = searchForm;
+            break;
     }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-
     const xMergeData = [
         {"name": "searchType", "value": searchType},
-        {"name": "juchuType", "value": juchuType}
+        {"name": "juchuType", "value": juchuType},
     ];
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+    as_loadMeisai(aspit.getFormData(xForm, xMergeData, null));
 }
 
 /**
@@ -578,10 +578,10 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     switch (processMode) {
-        case "return":
+        case "back":
             //コマンドボタンを非表示
-            $("#commandReturn").addClass("display-none");
-            if (searchType == 1) {
+            $("#commandBack").addClass("display-none");
+            if (searchType === 1) {
                 $("#commandInsertHaisouCopy").addClass("display-none");
             } else {
                 $("#commandInsertShimeTimeCopy").addClass("display-none");
@@ -629,7 +629,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
-            if (processMode === "return") {
+            if (processMode === "back") {
                 //処理フェーズを表示
                 $("#registerStepsInput").addClass("setting-step-current");
             }
@@ -791,7 +791,7 @@ function asOnClick_insertHaisouCopy() {
 function as_insertHaisouCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (searchType == 1) {
+    if (searchType === 1) {
         //コマンドボタンを非表示
         $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
@@ -853,7 +853,7 @@ function asOnClick_insertShimeTimeCopy() {
 function as_insertShimeTimeCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (searchType == 1) {
+    if (searchType === 1) {
         //コマンドボタンを非表示
         $("#commandInsertHaisouCopy").addClass("display-none");
     } else {
@@ -948,12 +948,12 @@ function as_loadConfirm_success() {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            if (searchType == 1) {
+            if (searchType === 1) {
                 $("#commandInsertHaisouCopy").removeClass("display-none");
             } else {
                 $("#commandInsertShimeTimeCopy").removeClass("display-none");
             }
-            $("#commandReturn").removeClass("display-none");
+            $("#commandBack").removeClass("display-none");
             //検索開閉ボタンを非表示
             $("#actionToggleCriteria").addClass("display-none");
             break;

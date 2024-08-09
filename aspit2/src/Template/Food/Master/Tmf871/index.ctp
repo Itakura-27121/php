@@ -37,7 +37,7 @@ $isHaisouSearch = '1';
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
-<li id="commandReturn" class="text-button command-button display-none">戻る</li>
+<li id="commandBack" class="text-button command-button display-none">戻る</li>
 <?php if ($isHaisouSearch): ?>
     <li id="commandInsertHaisouCopy" class="text-button command-button command-important display-none">登録</li>
 <?php else: ?>
