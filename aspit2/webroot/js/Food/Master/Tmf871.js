@@ -93,7 +93,7 @@ function afOnloadOnce() { // jshint ignore:line
                 ];
                 asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
                 break;
-            case "commandReturn":
+            case "commandBack":
                 //戻る（コマンドリスト）
                 processMode = "back";
                 asOnClick_loadMeisai();
@@ -580,7 +580,7 @@ function as_loadMeisai(vData) {
     switch (processMode) {
         case "back":
             //コマンドボタンを非表示
-            $("#commandReturn").addClass("display-none");
+            $("#commandBack").addClass("display-none");
             if (searchType === 1) {
                 $("#commandInsertHaisouCopy").addClass("display-none");
             } else {
@@ -953,7 +953,7 @@ function as_loadConfirm_success() {
             } else {
                 $("#commandInsertShimeTimeCopy").removeClass("display-none");
             }
-            $("#commandReturn").removeClass("display-none");
+            $("#commandBack").removeClass("display-none");
             //検索開閉ボタンを非表示
             $("#actionToggleCriteria").addClass("display-none");
             break;
