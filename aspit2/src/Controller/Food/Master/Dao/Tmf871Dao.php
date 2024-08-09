@@ -1268,7 +1268,10 @@ UPDATE [WM_配送締時間基本設定_複写] SET
  [選択フラグ] = :copyFlag
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [コード] = :code
+ AND [仕入先CD] = :shiiresakiCD
+ AND [企業CD] = :kigyoCD
+ AND [営業所CD] = :eigyoshoCD
+ AND [店舗CD] = :tenpoCD
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
@@ -1278,16 +1281,17 @@ SQL;
                     'copyFlag_' . $key => '0',
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    //更新処理
-                    $stmt->executeSql();
-                }
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('shiiresakiCD', $requestData['shiiresaki_' . $key]);
+                $stmt->bindIntValue('kigyoCD', $requestData['kigyo_' . $key]);
+                $stmt->bindIntValue('eigyoshoCD', $requestData['eigyosho_' . $key]);
+                $stmt->bindIntValue('tenpoCD', $requestData['tenpo_' . $key]);
+                //更新処理
+                $stmt->executeSql();
             }
         }
     }
@@ -1305,7 +1309,8 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-[仕入先CD]
+[作成日時]
+,[仕入先CD]
 ,[企業CD]
 ,[営業所CD]
 ,[店舗CD]
@@ -1373,6 +1378,90 @@ SQL;
             }
         }
 
+        return $data;
+    }
+
+    /**
+     * 複写対象を取得
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 複写先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCopyTarget(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[仕入先営業所CD]
+,[配送パターンCD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[締時間1]
+,[締時間2]
+,[締時間3]
+,[締時間4]
+,[締時間5]
+,[締時間6]
+,[締時間7]
+,[ピッキング日1]
+,[ピッキング日2]
+,[ピッキング日3]
+,[ピッキング日4]
+,[ピッキング日5]
+,[ピッキング日6]
+,[ピッキング日7]
+,[配送休日]
+,[通常受注有無]
+,[ピッキング有無]
+,[追加配送区分]
+,[追加受注有無]
+,[行番号]
+,[選択フラグ]
+,[比較先ピッキング設定区分]
+ FROM [WM_配送締時間基本設定_複写] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID = :aspitId
+   AND 選択フラグ = 1
+ ORDER BY [行番号]
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        $shimeTimeOptions = $this->getShimeTimeList();
+        foreach ($data as &$record) {
+            for ($j = 1; $j <= 7; $j++) {
+                $leadTimeList = $this->getWeekdaysList($j);
+                $pickingList = $this->getWeekdaysList($j, 7);
+                if (is_null($record["納品日$j"]) || $record["納品日$j"] > 14) {
+                    $record["納品日$j"] = '-1';
+                }
+                if (is_null($record["ピッキング日$j"]) || $record["ピッキング日$j"] > 14) {
+                    $record["ピッキング日$j"] = '-1';
+                }
+                $record["納品日$j"] = mb_convert_kana($leadTimeList[$record["納品日$j"]], 'n');
+                $record["ピッキング日$j"] = mb_convert_kana($pickingList[$record["ピッキング日$j"]], 'n');
+                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
+            }
+        }
         return $data;
     }
 

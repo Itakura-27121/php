@@ -87,7 +87,7 @@ $isHaisouSearch = '1';
                 ?>
                 <tr class="<?= h($trClass) ?>">
                     <td class="copy" rowspan="<?= h($rowspan) ?>">
-                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['']]); ?>
+                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['選択フラグ']]); ?>
                     </td>
                     <?php if ($row['参照区分'] === '1'): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
@@ -147,6 +147,11 @@ $isHaisouSearch = '1';
                         </tr>
                     <?php endif; ?>
                 <?php endif; ?>
+                <?= $this->AspitFood->hidden('shiiresaki_' . $key, ['val' => $row["仕入先CD"]]); ?>
+                <?= $this->AspitFood->hidden('kigyo_' . $key, ['val' => $row["企業CD"]]); ?>
+                <?= $this->AspitFood->hidden('eigyosho_' . $key, ['val' => $row["営業所CD"]]); ?>
+                <?= $this->AspitFood->hidden('tenpo_' . $key, ['val' => $row["店舗CD"]]); ?>
+                <input type="hidden" name="key" value="<?= h($key) ?>"/>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -165,7 +170,7 @@ $isHaisouSearch = '1';
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'copyFlag_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

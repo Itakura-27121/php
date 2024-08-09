@@ -91,7 +91,7 @@ function afOnloadOnce() { // jshint ignore:line
                     {"name": "searchType", "value": searchType},
                     {"name": "juchuType", "value": juchuType}
                 ];
-                asOnClick_loadConfirm(aspit.getFormData(searchForm, xMergeData, null));
+                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
                 break;
             case "commandReturn":
                 //戻る（コマンドリスト）
@@ -426,23 +426,23 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
+
+    let xForm;
+    switch (processMode) {
+        case "return":  //戻る
+            xForm = confirmForm;
+            break;
+        case "search":  //検索
+            xForm = searchForm;
+            break;
     }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-
     const xMergeData = [
         {"name": "searchType", "value": searchType},
-        {"name": "juchuType", "value": juchuType}
+        {"name": "juchuType", "value": juchuType},
     ];
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+    as_loadMeisai(aspit.getFormData(xForm, xMergeData, null));
 }
 
 /**
