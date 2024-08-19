@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -17,7 +18,7 @@ use App\View\AspitFoodView;
  */
 
 //検索条件：配送
-$isHaisouSearch = $requestData['searchType'] === '1';
+$isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -30,7 +31,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
         <div class="sample-tenpo"></div>
         <div class="sample-text">：店舗</div>
     </div>
-    <?php if ($requestData['juchuType'] === '2'): ?>
+    <?php if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL): ?>
         <div class="additional-juchu-notice">
             <div>即受け追加受注設定中</div>
             <div>
@@ -85,16 +86,16 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                 <?php
                 $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
                 $rowspan = $isHaisouSearch && $isShowMultiRows ? ($row['ピッキング有無'] ? 3 : 2) : 1;
-                $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
+                $parentNotice = $row['参照区分'] !== Tmf870Define::ROW_TYPE_KIGYO ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
 
                 switch ($row['参照区分']) {
-                    case '1': //企業
+                    case Tmf870Define::ROW_TYPE_KIGYO: //企業
                         $trClass = 'juchu-kigyo';
                         break;
-                    case '2': //営業所
+                    case Tmf870Define::ROW_TYPE_EIGYOSHO: //営業所
                         $trClass = 'juchu-eigyosho';
                         break;
-                    case '3': //店舗
+                    case Tmf870Define::ROW_TYPE_TENPO: //店舗
                         $trClass = 'juchu-tenpo';
                         break;
                     default:
@@ -106,17 +107,17 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                     <td class="normal-juchu" rowspan="<?= h($rowspan) ?>">
                         <?php if ($row['個別設定有無']): ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                 data-juchu-type="1">
+                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>">
                                 設定修正
                             </div>
                         <?php else: ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                 data-juchu-type="1">
+                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>">
                                 個別設定
                             </div>
                         <?php endif; ?>
                     </td>
-                    <?php if ($row['参照区分'] === '1'): ?>
+                    <?php if ($row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
                             <?= h($row['名称']) ?>
                         </td>
@@ -159,6 +160,12 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             <td class="weekday"><?= h($row['締時間6']) ?></td>
                             <td class="weekday"><?= h($row['締時間7']) ?></td>
                         <?php else: ?>
+                            <?php
+                            //TODO: 通常受注 上位の設定情報を表示しない → colspan = 8
+                            //TODO: 追加受注 上位の設定情報を表示しない → colspan = 7
+                            //TODO: 通常受注 上位の設定情報を表示する → colspan = 7
+                            //TODO: 追加受注 上位の設定情報を表示する → colspan = 7
+                            ?>
                             <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>
@@ -167,12 +174,12 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             <?php if ($row['追加配送区分']): ?>
                                 <?php if ($row['追加個別設定有無']): ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                         data-juchu-type="2">
+                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>">
                                         設定修正
                                     </div>
                                 <?php else: ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                         data-juchu-type="2">
+                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>">
                                         個別設定
                                     </div>
                                 <?php endif; ?>

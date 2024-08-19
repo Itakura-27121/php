@@ -4,6 +4,7 @@ use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\AspitPath;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -148,7 +149,8 @@ use App\View\AspitFoodView;
                 検索条件
             </td>
             <td>
-                <?= $this->AspitFood->radio('searchType', ['1' => '配送', '2' => '締時間'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('searchType', Tmf870Define::getSearchTypeList(),
+                    ['val' => Tmf870Define::SEARCH_TYPE_HAISOU]); ?>
             </td>
         </tr>
         <?php if ($settingList['existAdditionalJuchu']): ?>
@@ -160,7 +162,8 @@ use App\View\AspitFoodView;
                 </span>
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
+                    <?= $this->AspitFood->radio('juchuType', Tmf870Define::getJuchuTypeList(),
+                        ['val' => Tmf870Define::JUCHU_TYPE_NORMAL]); ?>
                 </td>
             </tr>
         <?php endif; ?>

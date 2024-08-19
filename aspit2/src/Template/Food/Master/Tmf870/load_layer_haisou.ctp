@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -222,7 +223,8 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="id" value="description_publicHoliday">
                         </td>
                         <td>
-                            <?= $this->AspitFood->radio('publicHoliday', ['1' => '通常', '2' => '休日'], ['val' => $rowData['祝祭日休業区分']]); ?>
+                            <?= $this->AspitFood->radio('publicHoliday', Tmf870Define::getPublicHolidayList(),
+                                ['val' => $rowData['祝祭日休業区分']]); ?>
                         </td>
                         <td class="dummy" colspan="6"></td>
                     </tr>

@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -16,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf870Dao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -154,8 +157,13 @@ class Tmf870Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'page'           => 1,
+            'createDateTime'      => '',
+            'page'                => 1,
+            'customOnly'          => ExistsFilter::ALL,
+            'overwriteWithParent' => EnableFilter::DISABLE,
+            'activeTenpoOnly'     => ExistsFilter::ALL,
+            'searchType'          => Tmf870Define::SEARCH_TYPE_HAISOU,
+            'juchuType'           => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $pagingData = new PagingItem();
