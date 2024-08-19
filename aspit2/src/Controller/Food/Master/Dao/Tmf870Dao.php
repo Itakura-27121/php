@@ -144,18 +144,23 @@ SQL;
         if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             $this->updateWorkHaisou($createDateTime, $criteria);
         }
+
         //・締時間の更新
         $this->updateWorkShimeTime($createDateTime, $criteria);
+
         //・個別設定が無いワークを削除
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
-            $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
+            $rowCount -= $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
         }
+
         //・配送休日の更新
         if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             $this->updateWorkHolidays($createDateTime, $criteria);
         }
+
         //・行番号の更新
         $this->updateWorkRowNumber($createDateTime);
+
         return $rowCount;
     }
 
@@ -391,6 +396,25 @@ PARTS;
     /**
      * ワークテーブルの配送設定更新処理。
      *
+     * [WM_配送締時間基本設定]の以下の項目を更新
+     * ・[納品日1]
+     * ・[納品日2]
+     * ・[納品日3]
+     * ・[納品日4]
+     * ・[納品日5]
+     * ・[納品日6]
+     * ・[納品日7]
+     * ・[ピッキング日1]
+     * ・[ピッキング日2]
+     * ・[ピッキング日3]
+     * ・[ピッキング日4]
+     * ・[ピッキング日5]
+     * ・[ピッキング日6]
+     * ・[ピッキング日7]
+     * ・[通常受注有無]
+     * ・[追加受注有無]
+     * ・[ピッキング有無]
+     *
      * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
@@ -446,13 +470,8 @@ SQL;
         //表示情報：通常受注の場合True
         $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 
-        //更新項目：納品日1～7、ピッキング日1～7
-        $leadTimes = [];
-        $pickings = [];
-        //更新判断条件：通常受注有無、追加受注有無、ピッキング有無
-        $existNormal = [];
-        $existAdditional = [];
-        $existPicking = [];
+        //項目更新リスト（納品日1～7、ピッキング日1～7、通常受注有無、追加受注有無、ピッキング有無）
+        $updateList = [];
 
         //・納品日1～7
         for ($i = 1; $i <= 7; $i++) {
@@ -475,7 +494,7 @@ PARTS;
  END
 PARTS;
             }
-            $leadTimes[] = "[納品日$i] = $parts";
+            $updateList[] = "[納品日$i] = $parts";
         }
 
         //・ピッキング日1～7
@@ -499,20 +518,25 @@ PARTS;
  END
 PARTS;
             }
-            $pickings[] = "[ピッキング日$i] = $parts";
+            $updateList[] = "[ピッキング日$i] = $parts";
         }
 
         //・通常受注有無
+        $list = [];
         for ($i = 1; $i <= 7; $i++) {
-            $existNormal[] = "個別配送.[納品日$i] IS NOT NULL";
+            $list[] = "個別配送.[納品日$i] IS NOT NULL";
         }
+        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
 
         //・追加受注有無
+        $list = [];
         for ($i = 1; $i <= 7; $i++) {
-            $existAdditional[] = "個別配送_追加.[納品日$i] IS NOT NULL";
+            $list[] = "個別配送_追加.[納品日$i] IS NOT NULL";
         }
+        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
 
         //・ピッキング有無
+        $list = [];
         for ($i = 1; $i <= 7; $i++) {
             if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
                 //-- 表示条件：上位の設定情報を表示する
@@ -543,13 +567,9 @@ PARTS;
                     $parts = "個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
                 }
             }
-            $existPicking[] = $parts;
+            $list[] = $parts;
         }
-
-        $updateList = array_merge($leadTimes, $pickings);
-        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
-        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
-        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $existPicking) . ' THEN 1 ELSE 0 END';
+        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
 
         //プリペアドステートメント
         $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
@@ -561,6 +581,17 @@ PARTS;
 
     /**
      * ワークテーブルの締時間設定更新処理。
+     *
+     * [WM_配送締時間基本設定]の以下の項目を更新
+     * ・[締時間1]
+     * ・[締時間2]
+     * ・[締時間3]
+     * ・[締時間4]
+     * ・[締時間5]
+     * ・[締時間6]
+     * ・[締時間7]
+     * ・[通常受注有無] （「検索条件：締時間」の場合）
+     * ・[追加受注有無] （「検索条件：締時間」の場合）
      *
      * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -614,7 +645,7 @@ UPDATE TMP SET
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
-        //１．[M_発注締時間]をサブクエリに置換
+        //１．[M_発注締時間]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
         $subQuery = <<<SQL
 (SELECT
  [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
@@ -626,7 +657,7 @@ SQL;
 SQL;
         $sql = str_replace('[M_発注締時間]', $subQuery, $sql);
 
-        //２．[M_発注締時間_追加]をサブクエリに置換
+        //２．[M_発注締時間_追加]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
         $subQuery = <<<SQL
 (SELECT
  [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
@@ -638,7 +669,7 @@ SQL;
 SQL;
         $sql = str_replace('[M_発注締時間_追加]', $subQuery, $sql);
 
-        //３．サブクエリのSELECT句を、発注曜日ごとの発注締時間に置換
+        //３．サブクエリのSELECT句を、発注曜日ごとの発注締時間に置換（共通項がある部分をstr_replace()を活用して記述）
         $selectList = [];
         for ($i = 1; $i <= 7; $i++) {
             $selectList[] = "MAX(CASE WHEN [発注曜日] = $i THEN [発注締時間] END) AS 締時間$i";
@@ -646,11 +677,8 @@ SQL;
         $sql = str_replace('MAX([発注締時間]) AS 締時間', implode(',', $selectList), $sql);
 
         //４．UPDATEする項目を構築
-        //更新項目：締時間1～7
-        $shimeTimes = [];
-        //更新判断条件：通常受注有無、追加受注有無
-        $existNormal = [];
-        $existAdditional = [];
+        //項目更新リスト（締時間1～7、通常受注有無、追加受注有無）
+        $updateList = [];
 
         //・締時間1～7
         for ($i = 1; $i <= 7; $i++) {
@@ -673,24 +701,25 @@ PARTS;
  END
 PARTS;
             }
-            $shimeTimes[] = "[締時間$i] = $parts";
+            $updateList[] = "[締時間$i] = $parts";
         }
 
-        //・通常受注有無
-        for ($i = 1; $i <= 7; $i++) {
-            $existNormal[] = "個別締時間.[締時間$i] IS NOT NULL";
-        }
-
-        //・追加受注有無
-        for ($i = 1; $i <= 7; $i++) {
-            $existAdditional[] = "個別締時間_追加.[締時間$i] IS NOT NULL";
-        }
-
-        $updateList = $shimeTimes;
         if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_SHIME_TIME) {
-            //締時間の場合に更新（配送の場合は、配送設定更新処理で更新済み）
-            $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
-            $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
+            //「検索条件：締時間」の場合に更新する（「検索条件：配送」の場合は、配送設定更新処理で更新済み）
+
+            //・通常受注有無
+            $list = [];
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別締時間.[締時間$i] IS NOT NULL";
+            }
+            $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+            //・追加受注有無
+            $list = [];
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別締時間_追加.[締時間$i] IS NOT NULL";
+            }
+            $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
         }
 
         //プリペアドステートメント
@@ -713,7 +742,7 @@ PARTS;
         //SQL構築
         $sql = <<<SQL
 UPDATE TMP SET
- [行番号] = NULL
+ [配送休日] = NULL
  FROM [WM_配送締時間基本設定] AS TMP
  LEFT JOIN [M_配送休日設定] AS 個別配送休日
  ON 個別配送休日.[仕入先CD] = TMP.[仕入先CD]
@@ -737,7 +766,7 @@ UPDATE TMP SET
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
-        //１．[M_配送休日設定]をサブクエリに置換
+        //１．[M_配送休日設定]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
         $subQuery = <<<SQL
 (SELECT
  [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
@@ -845,7 +874,7 @@ PARTS;
         }
 
         //プリペアドステートメント
-        $stmt = $this->prepare(str_replace('[行番号] = NULL', "[配送休日] = $parts", $sql));
+        $stmt = $this->prepare(str_replace('[配送休日] = NULL', "[配送休日] = $parts", $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
@@ -857,9 +886,10 @@ PARTS;
      *
      * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int DELETE件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria)
+    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -877,7 +907,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
