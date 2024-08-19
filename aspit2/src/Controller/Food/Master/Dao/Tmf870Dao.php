@@ -1265,25 +1265,24 @@ SQL;
      * TODO Daoにも同じもの有り
      * TODO ダミーデータ用なので後々削除
      *
-     * @param string $end      切替時刻
-     * @param int    $interval 間隔（分）
+     * @param string $switchTime 発注日切替時間
+     * @param int    $interval   間隔（分）
      * @return array 締時間リスト
      */
-    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
+    private function getShimeTimeList(string $switchTime = '04:00', int $interval = 30): array
     {
-        $timeArray = [];
-        $endTime = date_create_immutable($end);
+        $options = [];
+        $endTime = date_create_immutable($switchTime);
         $currentTime = $endTime->modify("+$interval minutes");
         $endTime = $endTime->modify('+1 day');
-
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            $formatTime = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $timeArray[$time] = $formatTime;
+            $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
         }
-        return $timeArray;
+        return $options;
     }
 
     /**
@@ -1328,17 +1327,20 @@ SQL;
      * TODO 一旦作成
      * TODO これは多分使う
      *
-     * @param string $holiday 配送休日（2文字毎）
+     * @param string|null $holidays 配送休日（2文字毎）
      * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
      */
-    private function getHolidaysString(string $holiday): string
+    private function getHolidaysString(?string $holidays): string
     {
-        return $holiday !== '' && strlen($holiday) % 2 === 0
-            ? implode('、', array_map(
-                function ($pair) {
-                    return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
-                }, str_split($holiday, 2)
-            )) : '';
+        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
+            //配送休日に設定無し
+            return '';
+        }
+        return implode('、', array_map(
+            function ($pair) {
+                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
+            }, str_split($holidays, 2)
+        ));
     }
     //endregion
 

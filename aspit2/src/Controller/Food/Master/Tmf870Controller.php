@@ -171,6 +171,7 @@ class Tmf870Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
         $leadTimeList = [];
         $pickingList = [];
+        $shimeTimeList = [];
 
         try {
             if ($createDateTime === '') {
@@ -200,6 +201,9 @@ class Tmf870Controller extends BaseAspitMasterController
                 $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
                 $pickingList[$i] = $this->getPreviousDaysList(7, $i);
             }
+            //締時間リスト（発注日切替時間から構築）
+            $mControlDao = new MControlDao($this);
+            $shimeTimeList = ['' => ''] + $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送締時間基本設定]ワークデータのレコードを取得');
@@ -215,7 +219,7 @@ class Tmf870Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'leadTimeList', 'pickingList'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**
@@ -673,7 +677,7 @@ class Tmf870Controller extends BaseAspitMasterController
             $parentData = $dao->selectParentData($workData);
             $singleData = $dao->selectSingleRowMeisai($workData);
 
-            //発注日切替時間から締時間リストを構築
+            //締時間リスト（発注日切替時間から構築）
             $mControlDao = new MControlDao($this);
             $shimeTimeList = ['' => ''] + $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
 
@@ -690,15 +694,16 @@ class Tmf870Controller extends BaseAspitMasterController
     /**
      * 締時間のリスト取得処理。
      *
-     * @param string $switchTime 切替時刻
+     * @param string $switchTime 発注日切替時間
      * @param int    $interval   間隔（分）
      * @return array 締時間リスト
      */
-    public static function getShimeTimeList(string $switchTime, int $interval = 30): array
+    private function getShimeTimeList(string $switchTime, int $interval = 30): array
     {
-        $currentTime = date_create_immutable($switchTime)->modify("+$interval minutes");
-        $endTime = date_create_immutable($switchTime)->modify('+1 day');
         $options = [];
+        $endTime = date_create_immutable($switchTime);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
@@ -727,14 +732,16 @@ class Tmf870Controller extends BaseAspitMasterController
                 case 0:
                     $text = '当日';
                     break;
+                case 1:
+                    $text = '前日';
+                    break;
                 default:
                     $text = mb_convert_kana("{$i}日前", 'n');
                     break;
             }
             if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
-                //基準曜日に対しての曜日を付与する
-                $weekday = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - ($i % 7) + 7) % 7 + 1));
-                $text .= "（{$weekday}）";
+                //"当日"以外に、基準曜日に対しての曜日を付与する
+                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - ($i % 7) + 7) % 7 + 1)) . '）';
             }
             $options[$i] = $text;
         }

@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var array         $leadTimeList
  * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 
@@ -150,7 +151,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                         </td>
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
-                                <td class="weekday"><?= h($row["締時間$i"]) ?></td>
+                                <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
                             <?php endfor; ?>
                         <?php else: ?>
                             <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
@@ -181,7 +182,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <td class="weekday"><?= h($row["締時間$i"]) ?></td>
+                            <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <?php if ($row['ピッキング有無']): ?>
