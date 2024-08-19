@@ -1093,37 +1093,53 @@ SQL;
      */
     public function selectTargetInfo(array $workData): array
     {
-        try {
-            $data = [];
+        //取得項目（初期値）
+        $data = [
+            '企業名'     => '',
+            '営業所名'   => '',
+            '店舗名'     => '',
+            '配送パターン名' => '',
+        ];
 
-            //・企業名
-            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode";
+        //取得項目の取得（存在しない場合は、初期値とする）
+        //・企業名
+        try {
+            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [企業CD] > 0";
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
             //単一項目取得
             $data['企業名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
 
-            //・営業所名
-            $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
+        //・営業所名
+        try {
+            $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode AND [営業所CD] > 0";
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shiiresakiCode', $workData['仕入先CD']);
             $stmt->bindIntValue('eigyoshoCode', $workData['仕入先営業所CD']);
             //単一項目取得
             $data['営業所名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
 
-            //・店舗名
-            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode";
+        //・店舗名
+        try {
+            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [店舗CD] > 0";
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
             $stmt->bindIntValue('tenpoCode', $workData['店舗CD']);
             //単一項目取得
             $data['店舗名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
 
-            //・配送パターン名
-            $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [仕入先CD] = :shiiresakiCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode";
+        //・配送パターン名
+        try {
+            $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [仕入先CD] = :shiiresakiCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode AND [配送ﾊﾟﾀｰﾝCD] > 0";
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
@@ -1131,12 +1147,10 @@ SQL;
             $stmt->bindIntValue('haisouPatternCode', $workData['配送パターンCD']);
             //単一項目取得
             $data['配送パターン名'] = $stmt->selectFirstData();
-
-            return $data;
         } catch (AspitNoRecordException $e) {
-            //あり得ない
-            throw new AspitDatabaseUnexpectedException();
         }
+
+        return $data;
     }
 
     /**

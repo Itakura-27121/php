@@ -38,6 +38,7 @@
  * 明細フォームの要素定義
  *
  * @typedef {Object} meisaiForm
+ * @property {Object} createDateTime
  * @property {Object} searchType
  */
 
@@ -599,8 +600,8 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     //TODO リクエスト値の精査
     const xData = $(vObj).data();
     const xMergeData = [
-        {"name": "createDateTime", "value": 0},
-        {"name": "rowNumber", "value": 0},
+        {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
+        {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
         {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
     ];
@@ -665,8 +666,8 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     //TODO リクエスト値の精査
     const xData = $(vObj).data();
     const xMergeData = [
-        {"name": "createDateTime", "value": 0},
-        {"name": "rowNumber", "value": 0},
+        {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
+        {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
         {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
     ];

@@ -109,12 +109,14 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                     <td class="normal-juchu" rowspan="<?= h($rowspan) ?>">
                         <?php if ($row['通常受注有無']): ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>">
+                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>"
+                                 data-row-number="<?= h($row['行番号']) ?>">
                                 設定修正
                             </div>
                         <?php else: ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>">
+                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>"
+                                 data-row-number="<?= h($row['行番号']) ?>">
                                 個別設定
                             </div>
                         <?php endif; ?>
@@ -162,12 +164,14 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                             <?php if ($row['追加配送区分']): ?>
                                 <?php if ($row['追加受注有無']): ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>">
+                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>"
+                                         data-row-number="<?= h($row['行番号']) ?>">
                                         設定修正
                                     </div>
                                 <?php else: ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>">
+                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>"
+                                         data-row-number="<?= h($row['行番号']) ?>">
                                         個別設定
                                     </div>
                                 <?php endif; ?>
