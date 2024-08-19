@@ -212,26 +212,16 @@ abstract class BaseAspitFoodController extends BaseAspitController
         $result = parent::beforeFilter($event);
         if ($action === 'index') {
             //・ASPITシステム ユーザ利用動向収集
-            $this->updatePageAccessCount();
+            try {
+                $dao = new LPageAccessCountDao($this);
+                $dao->update();
+            } catch (AspitException $e) {
+                //この処理のエラーでは例外を投げない
+                $this->logger->debug('ASPITシステム ユーザ利用動向収集でエラー：' . $e->getTraceAsString());
+            }
         }
         //・結果返却
         return $result;
-    }
-
-    /**
-     * [L_画面アクセス回数]の更新処理呼び出し。
-     *
-     * indexが呼ばれたときに実行する想定。
-     * 例外を投げないように実装。
-     */
-    private function updatePageAccessCount()
-    {
-        try {
-            $dao = new LPageAccessCountDao($this);
-            $dao->update();
-        } catch (AspitException $e) {
-            $this->logger->debug('updatePageAccessCount()でエラー：' . $e->getTraceAsString());
-        }
     }
 
     /**
