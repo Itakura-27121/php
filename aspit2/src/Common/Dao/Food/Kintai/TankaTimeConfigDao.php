@@ -8,10 +8,8 @@ namespace App\Common\Dao\Food\Kintai;
 
 
 //インポート
-use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\Food\Kintai\TankaTimeConfig;
 use App\Common\Utility\DateTimeUtility;
 use DateTimeInterface;
 
@@ -22,6 +20,7 @@ use DateTimeInterface;
  * @version  Rev 18.4.3   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.2.15  No.17_001 No.17_088 勤怠大改修PJ_2次 by 力久
  * @version  Rev 23.8.9   V2A9-874 単価時間帯設定適用区分（曜日up）が正しく表示されていない(help-9645) by 末永
+ * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  */
 class TankaTimeConfigDao extends BaseKintaiDao
 {
@@ -57,108 +56,6 @@ SQL;
     }
 
     /**
-     * [TMP_日別店舗別単価時間設定]のリスト取得。
-     *
-     * @param string            $kigyoCode     企業CD
-     * @param array             $tenpoCodeList 店舗CDのリスト
-     * @param DateTimeInterface $dateFrom      年月日（開始）
-     * @param DateTimeInterface $dateTo        年月日（終了）
-     * @return array [店舗CD => [年月日 => TankaTimeConfig]]形式の[TMP_日別店舗別単価時間設定]のリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectTmpTankaTimeConfig(string $kigyoCode, array $tenpoCodeList, DateTimeInterface $dateFrom, DateTimeInterface $dateTo): array
-    {
-        if ($dateFrom > $dateTo) {
-            throw new AspitDatabaseArgumentException(strval($dateFrom) . '-' . strval($dateTo));
-        }
-
-        if (!$this->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
-            try {
-                $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
-            } catch (AspitDatabaseException $e) {
-                // タイムアウトエラーの発生は極めて稀と考えられるため、暫定対応としてスリープ制御は置かずリトライ回数は1回としています。。
-            	try {
-                    //リトライログ出力
-                    $this->logger->info('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理');
-                    //１回リトライ
-                    $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
-                } catch (AspitDatabaseException $e) {
-                    $this->logger->error('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理に失敗しました。');
-                    throw new AspitDatabaseException($e->getMessage(), $e->getCode());
-                }
-            }
-
-        }
-        //SQL生成
-        $sql = <<< SQL
-SELECT
- [店舗CD]
-,[年月日]
-,[適用区分]
-,[適用区分名称]
-,[適用区分略称]
-,[基本単価UP乗算係数]
-,[基本単価UP加算係数]
-,[特別単価UP適用]
-,[時間帯1_開始時間]
-,[時間帯1_単価UP乗算係数]
-,[時間帯1_単価UP加算係数]
-,[時間帯1_深夜区分]
-,[時間帯2_開始時間]
-,[時間帯2_単価UP乗算係数]
-,[時間帯2_単価UP加算係数]
-,[時間帯2_深夜区分]
-,[時間帯3_開始時間]
-,[時間帯3_単価UP乗算係数]
-,[時間帯3_単価UP加算係数]
-,[時間帯3_深夜区分]
-,[時間帯4_開始時間]
-,[時間帯4_単価UP乗算係数]
-,[時間帯4_単価UP加算係数]
-,[時間帯4_深夜区分]
-,[残業UP乗算係数]
-,[残業UP加算係数]
- FROM [TMP_日別店舗別単価時間設定] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [店舗CD] IN (:tenpoCodeList)
- AND [年月日] BETWEEN :dateFrom AND :dateTo
- ORDER BY 
- [店舗CD], [年月日]
-SQL;
-        $tenpoCodeMap = [];
-        $parameterList = [];
-        foreach ($tenpoCodeList as $idx => $tenpoCode) {
-            $parameterKey = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-            $tenpoCodeMap[$parameterKey] = $tenpoCode;
-            $parameterList[] = ':' . $parameterKey;
-        }
-        $sql = str_replace(':tenpoCodeList', implode(',', $parameterList), $sql);
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        foreach ($tenpoCodeMap as $key => $value) {
-            $stmt->bindIntValue($key, $value);
-        }
-        $stmt->bindStrValue('dateFrom', $dateFrom->format(DateTimeUtility::DATE));
-        $stmt->bindStrValue('dateTo', $dateTo->format(DateTimeUtility::DATE));
-        //複数項目取得
-        $list = $stmt->selectArrayData();
-
-        $tenpoList = [];
-        $tenpoCode = '';
-        foreach ($list as $item) {
-            if ($tenpoCode !== $item['店舗CD']) {
-                $tenpoCode = $item['店舗CD'];
-                $tenpoList[$tenpoCode] = [];
-            }
-            //TankaTimeConfigの配列として詰め替え
-            ($tenpoList[$tenpoCode])[$item['年月日']] = new TankaTimeConfig($item);
-        }
-        return $tenpoList;
-    }
-
-    /**
      * [TMP_日別店舗別単価時間設定]の未登録レコード存在チェック処理。
      *
      * @param string            $kigyoCode     企業CD
@@ -168,7 +65,7 @@ SQL;
      * @return bool 全てレコードが存在する（未登録なし）場合、true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistsAllTmpTankaTimeConfig(string $kigyoCode, array $tenpoCodeList, DateTimeInterface $dateFrom, DateTimeInterface $dateTo): bool
+    public function selectExistsAllTmpTankaTimeConfig(string $kigyoCode, array $tenpoCodeList, DateTimeInterface $dateFrom, DateTimeInterface $dateTo): bool
     {
         //SQL生成
         $sql = <<< SQL
@@ -215,7 +112,7 @@ SQL;
      * @param DateTimeInterface $dateTo        年月日（終了）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function createTmpTankaTimeConfig(string $kigyoCode, array $tenpoCodeList, DateTimeInterface $dateFrom, DateTimeInterface $dateTo)
+    public function createTmpTankaTimeConfig(string $kigyoCode, array $tenpoCodeList, DateTimeInterface $dateFrom, DateTimeInterface $dateTo)
     {
         $createDate = (string)date_create()->format(DateTimeUtility::DATE_TIME);
 
@@ -421,7 +318,7 @@ INSERT INTO [WM_単価時間設定_対象日別設定]
 ,[時間帯4_深夜区分]
 ,[残業UP乗算係数]
 ,[残業UP加算係数]
-) 
+)
 SELECT
  対象日付.[作成日時]
 ,対象日付.[AspitID]
@@ -456,11 +353,11 @@ SELECT
 ,CASE WHEN [M_単価時間設定].[残業UP設定区分] = 0 THEN [M_単価時間設定].[残業UP設定] ELSE 0 END AS 残業UP加算係数
  FROM [WM_単価時間設定_対象日付] AS 対象日付 WITH(NOLOCK)
  INNER JOIN [M_単価時間設定] WITH(NOLOCK)
-    ON EXISTS 
+    ON EXISTS
        (SELECT * FROM [WM_単価時間設定_対象店舗] AS 対象店舗 WITH(NOLOCK)
          WHERE 対象店舗.[作成日時] = :createDate_1
            AND 対象店舗.[AspitID] = :aspitId_1
-           AND 
+           AND
            (
                ([M_単価時間設定].[企業CD] = 対象店舗.[企業CD] AND [M_単価時間設定].[店舗CD] IN (0, 対象店舗.[店舗CD]))
                OR
@@ -501,49 +398,49 @@ SELECT
              AND [M_単価時間設定適用期間].[適用区分] = [M_単価時間設定].[適用区分]
              AND (
              -- 日指定かつ年月日
-                     ( 
-                         [M_単価時間設定適用期間].[適用範囲区分] = 0 
-                     AND [M_単価時間設定適用期間].[適用単位区分] = 0 
-                     AND 対象日付.[年月日] = [M_単価時間設定適用期間].[適用開始日] 
-                     ) 
+                     (
+                         [M_単価時間設定適用期間].[適用範囲区分] = 0
+                     AND [M_単価時間設定適用期間].[適用単位区分] = 0
+                     AND 対象日付.[年月日] = [M_単価時間設定適用期間].[適用開始日]
+                     )
              -- 日指定かつ月日
-                  OR ( 
-                         [M_単価時間設定適用期間].[適用範囲区分] = 0 
-                     AND [M_単価時間設定適用期間].[適用単位区分] = 1 
-                     AND 対象日付.[月日] = [M_単価時間設定適用期間].[適用開始日] 
+                  OR (
+                         [M_単価時間設定適用期間].[適用範囲区分] = 0
+                     AND [M_単価時間設定適用期間].[適用単位区分] = 1
+                     AND 対象日付.[月日] = [M_単価時間設定適用期間].[適用開始日]
                      )
              -- 期間指定かつ年月日
-                  OR ( 
-                         [M_単価時間設定適用期間].[適用範囲区分] = 1 
-                     AND [M_単価時間設定適用期間].[適用単位区分] = 0 
-                     AND ( 
-                                 ( 
-                                         対象日付.[年月日] >= [M_単価時間設定適用期間].[適用開始日] 
+                  OR (
+                         [M_単価時間設定適用期間].[適用範囲区分] = 1
+                     AND [M_単価時間設定適用期間].[適用単位区分] = 0
+                     AND (
+                                 (
+                                         対象日付.[年月日] >= [M_単価時間設定適用期間].[適用開始日]
                                      AND 対象日付.[年月日] <= [M_単価時間設定適用期間].[適用終了日]
-                                 ) 
-                         OR ( 
-                                 ( 
-                                         対象日付.[年月日] >= [M_単価時間設定適用期間].[適用開始日] 
+                                 )
+                         OR (
+                                 (
+                                         対象日付.[年月日] >= [M_単価時間設定適用期間].[適用開始日]
                                       OR 対象日付.[年月日] <= [M_単価時間設定適用期間].[適用終了日]
-                                 ) 
+                                 )
                              AND [M_単価時間設定適用期間].[適用開始日] > [M_単価時間設定適用期間].[適用終了日]
                             )
                          )
                     )
              -- 期間指定かつ月日
-                  OR ( 
-                         [M_単価時間設定適用期間].[適用範囲区分] = 1 
-                     AND [M_単価時間設定適用期間].[適用単位区分] = 1 
-                     AND ( 
-                                 ( 
-                                         対象日付.[月日] >= [M_単価時間設定適用期間].[適用開始日] 
+                  OR (
+                         [M_単価時間設定適用期間].[適用範囲区分] = 1
+                     AND [M_単価時間設定適用期間].[適用単位区分] = 1
+                     AND (
+                                 (
+                                         対象日付.[月日] >= [M_単価時間設定適用期間].[適用開始日]
                                      AND 対象日付.[月日] <= [M_単価時間設定適用期間].[適用終了日]
-                                 ) 
-                         OR ( 
-                                 ( 
-                                         対象日付.[月日] >= [M_単価時間設定適用期間].[適用開始日] 
+                                 )
+                         OR (
+                                 (
+                                         対象日付.[月日] >= [M_単価時間設定適用期間].[適用開始日]
                                      OR 対象日付.[月日] <= [M_単価時間設定適用期間].[適用終了日]
-                                 ) 
+                                 )
                              AND [M_単価時間設定適用期間].[適用開始日] > [M_単価時間設定適用期間].[適用終了日]
                             )
                          )
@@ -669,7 +566,7 @@ SELECT
 ,企業単位設定.[残業UP加算係数]
 ,対象店舗.[作成日時] AS [更新日付]
  FROM [WM_単価時間設定_対象店舗] AS 対象店舗 WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
 (SELECT
  対象日別設定.[企業CD]
 ,対象日別設定.[年月日]
@@ -792,7 +689,7 @@ UPDATE [TMP_日別店舗別単価時間設定] SET
 ,業態単位設定.[残業UP加算係数]
 ,対象店舗.[作成日時]
  FROM [WM_単価時間設定_対象店舗] AS 対象店舗 WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
 (SELECT
  対象日別設定.[企業CD]
 ,対象日別設定.[業態CD]
@@ -921,7 +818,7 @@ UPDATE [TMP_日別店舗別単価時間設定] SET
 ,ＦＣ単位設定.[残業UP加算係数]
 ,対象店舗.[作成日時]
  FROM [WM_単価時間設定_対象店舗] AS 対象店舗 WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
 (SELECT
  対象日別設定.[企業CD]
 ,対象日別設定.[業態CD]
@@ -1048,7 +945,7 @@ UPDATE [TMP_日別店舗別単価時間設定] SET
 ,店舗単位設定.[残業UP加算係数]
 ,対象店舗.[作成日時]
  FROM [WM_単価時間設定_対象店舗] AS 対象店舗 WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
 (SELECT
  対象日別設定.[企業CD]
 ,対象日別設定.[店舗CD]
