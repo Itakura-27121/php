@@ -594,7 +594,7 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'isModifyButton' => 0,
-            'isNormalJuchu'  => 1, //TODO : juchuType に置き換え予定
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $targetInfo = [];
@@ -607,9 +607,9 @@ class Tmf870Controller extends BaseAspitMasterController
             //明細で選択したレコードを取得
             $workData = $dao->selectWorkByRowNumber($requestData);
 
-            if (!$requestData['isNormalJuchu']) {
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
                 //TODO: 「表示情報：即受け追加受注」の場合にチェック
-                //TODO: ・店舗 > 営業所 > 企業 の優先度で[M_発注締時間]が存在しない場合、レイヤは表示せずアラート表示する。
+                //TODO: ・個別の[M_配送基本2014]が存在しない場合、レイヤは表示せずアラート表示する。
                 //TODO: 　メッセージ「基本配送が設定されていないため\n即受け追加受注の登録更新処理はできません。」
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -654,7 +654,7 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'isModifyButton' => 0,
-            'isNormalJuchu'  => 1, //TODO : juchuType に置き換え予定
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $targetInfo = [];
@@ -666,7 +666,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //明細で選択したレコードを取得
             $workData = $dao->selectWorkByRowNumber($requestData);
 
-            if ($requestData['isNormalJuchu']) {
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
                 //TODO: 「表示情報：即受け追加受注」の場合にチェック
                 //TODO: ・個別の[M_発注締時間]が存在しない場合、レイヤは表示せずアラート表示する。
                 //TODO: 　メッセージ「基本配送が設定されていないため\n即受け追加受注の登録更新処理はできません。」

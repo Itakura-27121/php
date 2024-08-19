@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -17,11 +18,15 @@ use App\View\AspitFoodView;
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+//表示情報：通常受注の場合True
+$isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
+
 ?>
 
 <div id="layerContainer_loadLayerShimeTime">
     <div class="flexbox-space-between">
-        <div class="title-main"><?= h($requestData['isNormalJuchu'] ? '受注締時間設定' : '即受け追加受注締時間設定') ?></div>
+        <div class="title-main"><?= h($isNormalJuchu ? '受注締時間設定' : '即受け追加受注締時間設定') ?></div>
         <div>
             <div id="actionCloseLayer_loadLayerShimeTime" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -173,7 +178,7 @@ use App\View\AspitFoodView;
         <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
         <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
         <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
-        <input type="hidden" name="isNormalJuchu" value="<?= h($requestData['isNormalJuchu'] ? 1 : 0) ?>"/>
+        <input type="hidden" name="juchuType" value="<?= h($requestData['juchuType']) ?>"/>
         <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

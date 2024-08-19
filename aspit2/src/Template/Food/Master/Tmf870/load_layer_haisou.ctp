@@ -19,11 +19,15 @@ use App\View\AspitFoodView;
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+//表示情報：通常受注の場合True
+$isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
+
 ?>
 
 <div id="layerContainer_loadLayerHaisou">
     <div class="flexbox-space-between">
-        <div class="title-main"><?= h($requestData['isNormalJuchu'] ? '配送設定' : '即受け追加受注設定') ?></div>
+        <div class="title-main"><?= h($isNormalJuchu ? '配送設定' : '即受け追加受注設定') ?></div>
         <div>
             <div id="actionCloseLayer_loadLayerHaisou" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -98,7 +102,7 @@ use App\View\AspitFoodView;
                         <td class="weekday"><?= h($parentData["ピッキング日表示$i"]) ?></td>
                     <?php endfor; ?>
                 </tr>
-                <?php if ($requestData['isNormalJuchu']): ?>
+                <?php if ($isNormalJuchu): ?>
                     <tr>
                         <td class="label">特殊休日設定</td>
                         <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日表示']}　が休日設定となります。" : '') ?></td>
@@ -133,7 +137,7 @@ use App\View\AspitFoodView;
                         <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間表示$i"]) ?>"/>
                         <input type="hidden" id="parentPicking_<?= h($i) ?>" value="<?= h($parentData["ピッキング日$i"]) ?>"/>
                     <?php endfor; ?>
-                    <?php if ($requestData['isNormalJuchu']): ?>
+                    <?php if ($isNormalJuchu): ?>
                         <input type="hidden" id="parentSpecialHoliday" value="<?= h($parentData["配送休日"]) ?>"/>
                         <input type="hidden" id="parentPublicHoliday" value="<?= h($parentData["祝祭日休業区分"]) ?>"/>
                     <?php endif; ?>
@@ -203,7 +207,7 @@ use App\View\AspitFoodView;
                         </td>
                     <?php endfor; ?>
                 </tr>
-                <?php if ($requestData['isNormalJuchu']): ?>
+                <?php if ($isNormalJuchu): ?>
                     <?php foreach ($singleData['配送休日リスト'] as $key => $row): ?>
                         <tr>
                             <?php if ($row['第Ｎ曜日'] === '1'): ?>
@@ -254,7 +258,7 @@ use App\View\AspitFoodView;
         <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
         <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
         <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
-        <input type="hidden" name="isNormalJuchu" value="<?= h($requestData['isNormalJuchu'] ? 1 : 0) ?>"/>
+        <input type="hidden" name="juchuType" value="<?= h($requestData['juchuType']) ?>"/>
         <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
