@@ -1321,14 +1321,16 @@ SQL;
                 case 0:
                     $text = '当日';
                     break;
+                case 1:
+                    $text = '前日';
+                    break;
                 default:
                     $text = mb_convert_kana("{$i}日前", 'n');
                     break;
             }
             if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
-                //基準曜日に対しての曜日を付与する
-                $weekday = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - ($i % 7) + 7) % 7 + 1));
-                $text .= "（{$weekday}）";
+                //"当日"以外に、基準曜日に対しての曜日を付与する
+                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - ($i % 7) + 7) % 7 + 1)) . '）';
             }
             $options[$i] = $text;
         }
