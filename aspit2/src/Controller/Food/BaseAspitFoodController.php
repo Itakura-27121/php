@@ -214,22 +214,6 @@ abstract class BaseAspitFoodController extends BaseAspitController
     }
 
     /**
-     * [L_画面アクセス回数]の更新処理呼び出し。
-     *
-     * indexが呼ばれたときに実行する想定。
-     * 例外を投げないように実装。
-     */
-    private function updatePageAccessCount()
-    {
-        try {
-            $dao = new LPageAccessCountDao($this);
-            $dao->update();
-        } catch (AspitException $e) {
-            $this->logger->debug('updatePageAccessCount()でエラー：' . $e->getTraceAsString());
-        }
-    }
-
-    /**
      * Aspitの業務画面初期表示の共通処理。
      *
      * index()アクションの中で呼び出されることを想定。
@@ -409,6 +393,22 @@ abstract class BaseAspitFoodController extends BaseAspitController
         return true;
     }
     //endregion
+
+    /**
+     * [L_画面アクセス回数]の更新処理呼び出し。
+     *
+     * indexが呼ばれたときに実行する想定。
+     * 例外を投げないように実装。
+     */
+    private function updatePageAccessCount()
+    {
+        try {
+            $dao = new LPageAccessCountDao($this);
+            $dao->update();
+        } catch (AspitException $e) {
+            $this->logger->debug('updatePageAccessCount()でエラー：' . $e->getTraceAsString());
+        }
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
