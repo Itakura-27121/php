@@ -144,18 +144,23 @@ SQL;
         if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             $this->updateWorkHaisou($createDateTime, $criteria);
         }
+
         //・締時間の更新
         $this->updateWorkShimeTime($createDateTime, $criteria);
+
         //・個別設定が無いワークを削除
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
-            $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
+            $rowCount -= $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
         }
+
         //・配送休日の更新
         if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             $this->updateWorkHolidays($createDateTime, $criteria);
         }
+
         //・行番号の更新
         $this->updateWorkRowNumber($createDateTime);
+
         return $rowCount;
     }
 
@@ -240,7 +245,7 @@ SELECT DISTINCT
 ,:haisouPattern AS [配送パターンCD]
 ,{$def(Tmf870Define::ROW_TYPE_EIGYOSHO)} AS [参照区分]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [コード]
-,ISNULL([M_仕入先営業所].[営業所略称], 0) AS [名称]
+,ISNULL([M_仕入先営業所].[営業所略称], '') AS [名称]
 ,[M_企業].[企業略称] AS [上位名称]
 ,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
  FROM [M_企業選択] WITH(NOLOCK)
@@ -391,6 +396,25 @@ PARTS;
     /**
      * ワークテーブルの配送設定更新処理。
      *
+     * [WM_配送締時間基本設定]の以下の項目を更新
+     * ・[納品日1]
+     * ・[納品日2]
+     * ・[納品日3]
+     * ・[納品日4]
+     * ・[納品日5]
+     * ・[納品日6]
+     * ・[納品日7]
+     * ・[ピッキング日1]
+     * ・[ピッキング日2]
+     * ・[ピッキング日3]
+     * ・[ピッキング日4]
+     * ・[ピッキング日5]
+     * ・[ピッキング日6]
+     * ・[ピッキング日7]
+     * ・[通常受注有無]
+     * ・[追加受注有無]
+     * ・[ピッキング有無]
+     *
      * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
@@ -446,13 +470,8 @@ SQL;
         //表示情報：通常受注の場合True
         $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 
-        //更新項目：納品日1～7、ピッキング日1～7
-        $leadTimes = [];
-        $pickings = [];
-        //更新判断条件：通常受注有無、追加受注有無、ピッキング有無
-        $existNormal = [];
-        $existAdditional = [];
-        $existPicking = [];
+        //項目更新リスト（納品日1～7、ピッキング日1～7、通常受注有無、追加受注有無、ピッキング有無）
+        $updateList = [];
 
         //・納品日1～7
         for ($i = 1; $i <= 7; $i++) {
@@ -475,7 +494,7 @@ PARTS;
  END
 PARTS;
             }
-            $leadTimes[] = "[納品日$i] = $parts";
+            $updateList[] = "[納品日$i] = $parts";
         }
 
         //・ピッキング日1～7
@@ -499,20 +518,25 @@ PARTS;
  END
 PARTS;
             }
-            $pickings[] = "[ピッキング日$i] = $parts";
+            $updateList[] = "[ピッキング日$i] = $parts";
         }
 
         //・通常受注有無
+        $list = [];
         for ($i = 1; $i <= 7; $i++) {
-            $existNormal[] = "個別配送.[納品日$i] IS NOT NULL";
+            $list[] = "個別配送.[納品日$i] IS NOT NULL";
         }
+        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
 
         //・追加受注有無
+        $list = [];
         for ($i = 1; $i <= 7; $i++) {
-            $existAdditional[] = "個別配送_追加.[納品日$i] IS NOT NULL";
+            $list[] = "個別配送_追加.[納品日$i] IS NOT NULL";
         }
+        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
 
         //・ピッキング有無
+        $list = [];
         for ($i = 1; $i <= 7; $i++) {
             if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
                 //-- 表示条件：上位の設定情報を表示する
@@ -543,13 +567,9 @@ PARTS;
                     $parts = "個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
                 }
             }
-            $existPicking[] = $parts;
+            $list[] = $parts;
         }
-
-        $updateList = array_merge($leadTimes, $pickings);
-        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
-        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
-        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $existPicking) . ' THEN 1 ELSE 0 END';
+        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
 
         //プリペアドステートメント
         $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
@@ -561,6 +581,17 @@ PARTS;
 
     /**
      * ワークテーブルの締時間設定更新処理。
+     *
+     * [WM_配送締時間基本設定]の以下の項目を更新
+     * ・[締時間1]
+     * ・[締時間2]
+     * ・[締時間3]
+     * ・[締時間4]
+     * ・[締時間5]
+     * ・[締時間6]
+     * ・[締時間7]
+     * ・[通常受注有無] （「検索条件：締時間」の場合）
+     * ・[追加受注有無] （「検索条件：締時間」の場合）
      *
      * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -614,7 +645,7 @@ UPDATE TMP SET
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
-        //１．[M_発注締時間]をサブクエリに置換
+        //１．[M_発注締時間]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
         $subQuery = <<<SQL
 (SELECT
  [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
@@ -626,7 +657,7 @@ SQL;
 SQL;
         $sql = str_replace('[M_発注締時間]', $subQuery, $sql);
 
-        //２．[M_発注締時間_追加]をサブクエリに置換
+        //２．[M_発注締時間_追加]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
         $subQuery = <<<SQL
 (SELECT
  [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
@@ -638,7 +669,7 @@ SQL;
 SQL;
         $sql = str_replace('[M_発注締時間_追加]', $subQuery, $sql);
 
-        //３．サブクエリのSELECT句を、発注曜日ごとの発注締時間に置換
+        //３．サブクエリのSELECT句を、発注曜日ごとの発注締時間に置換（共通項がある部分をstr_replace()を活用して記述）
         $selectList = [];
         for ($i = 1; $i <= 7; $i++) {
             $selectList[] = "MAX(CASE WHEN [発注曜日] = $i THEN [発注締時間] END) AS 締時間$i";
@@ -646,11 +677,8 @@ SQL;
         $sql = str_replace('MAX([発注締時間]) AS 締時間', implode(',', $selectList), $sql);
 
         //４．UPDATEする項目を構築
-        //更新項目：締時間1～7
-        $shimeTimes = [];
-        //更新判断条件：通常受注有無、追加受注有無
-        $existNormal = [];
-        $existAdditional = [];
+        //項目更新リスト（締時間1～7、通常受注有無、追加受注有無）
+        $updateList = [];
 
         //・締時間1～7
         for ($i = 1; $i <= 7; $i++) {
@@ -673,24 +701,25 @@ PARTS;
  END
 PARTS;
             }
-            $shimeTimes[] = "[締時間$i] = $parts";
+            $updateList[] = "[締時間$i] = $parts";
         }
 
-        //・通常受注有無
-        for ($i = 1; $i <= 7; $i++) {
-            $existNormal[] = "個別締時間.[締時間$i] IS NOT NULL";
-        }
-
-        //・追加受注有無
-        for ($i = 1; $i <= 7; $i++) {
-            $existAdditional[] = "個別締時間_追加.[締時間$i] IS NOT NULL";
-        }
-
-        $updateList = $shimeTimes;
         if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_SHIME_TIME) {
-            //締時間の場合に更新（配送の場合は、配送設定更新処理で更新済み）
-            $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
-            $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
+            //「検索条件：締時間」の場合に更新する（「検索条件：配送」の場合は、配送設定更新処理で更新済み）
+
+            //・通常受注有無
+            $list = [];
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別締時間.[締時間$i] IS NOT NULL";
+            }
+            $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+            //・追加受注有無
+            $list = [];
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別締時間_追加.[締時間$i] IS NOT NULL";
+            }
+            $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
         }
 
         //プリペアドステートメント
@@ -713,7 +742,7 @@ PARTS;
         //SQL構築
         $sql = <<<SQL
 UPDATE TMP SET
- [行番号] = NULL
+ [配送休日] = NULL
  FROM [WM_配送締時間基本設定] AS TMP
  LEFT JOIN [M_配送休日設定] AS 個別配送休日
  ON 個別配送休日.[仕入先CD] = TMP.[仕入先CD]
@@ -737,7 +766,7 @@ UPDATE TMP SET
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
-        //１．[M_配送休日設定]をサブクエリに置換
+        //１．[M_配送休日設定]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
         $subQuery = <<<SQL
 (SELECT
  [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
@@ -845,7 +874,7 @@ PARTS;
         }
 
         //プリペアドステートメント
-        $stmt = $this->prepare(str_replace('[行番号] = NULL', "[配送休日] = $parts", $sql));
+        $stmt = $this->prepare(str_replace('[配送休日] = NULL', "[配送休日] = $parts", $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
@@ -857,9 +886,10 @@ PARTS;
      *
      * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int DELETE件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria)
+    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -877,7 +907,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
@@ -921,69 +951,9 @@ SQL;
     }
 
     /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     * [WM_配送締時間基本設定]レコード取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
-SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
-
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
-            }
-        }
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WM_配送締時間基本設定].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -1016,17 +986,41 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+ [企業CD]
+,[営業所CD]
+,[店舗CD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[締時間1]
+,[締時間2]
+,[締時間3]
+,[締時間4]
+,[締時間5]
+,[締時間6]
+,[締時間7]
+,[ピッキング日1]
+,[ピッキング日2]
+,[ピッキング日3]
+,[ピッキング日4]
+,[ピッキング日5]
+,[ピッキング日6]
+,[ピッキング日7]
+,[配送休日]
+,[通常受注有無]
+,[ピッキング有無]
+,[追加配送区分]
+,[追加受注有無]
 ,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -1041,130 +1035,132 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-
-        //TODO ↓ ダミーデータ
-        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる。
-        $dummy = [];
-        $kubunOptions = [
-            1 => '企業',
-            2 => '営業所',
-            3 => '店舗',
-        ];
-        $shimeTimeOptions = $this->getShimeTimeList();
-        $maxWeek = 5;
-        $maxWeekday = 7;
-        $nextKubun = '1';
-        $tenpoCount = 0;
-        $kigyoName = '';
-        $eigyoshoName = '';
-        $isEigyosho = false;
-        for ($i = $pagingData->rowNumberFrom(); $i < $pagingData->rowNumberTo(); $i++) {
-            $record = [];
-            $record['参照区分'] = $nextKubun;
-            $record['上位名称'] = $isEigyosho ? $eigyoshoName : $kigyoName;
-            $kigyoCode = 1000 + $i;
-            $eigyoshoCode = 100 + $i;
-            $tenpoCode = 10 + $i;
-            if ($nextKubun === '1') {
-                $code = $kigyoCode;
-                $tenpoCount = rand(1, 3);
-                $kigyoName = '企業' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
-                $nextKubun = '3';
-                $isEigyosho = false;
-            } else {
-                $code = $tenpoCode;
-                $tenpoCount -= 1;
-                if ($tenpoCount < 0) {
-                    if (rand(0, 1)) {
-                        $code = $kigyoCode;
-                        $tenpoCount = rand(1, 3);
-                        $kigyoName = '企業' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
-                        $record['参照区分'] = '1';
-                        $isEigyosho = false;
-                    } else {
-                        $code = $eigyoshoCode;
-                        $tenpoCount = rand(1, 3);
-                        $isEigyosho = true;
-                        $eigyoshoName = '営業所' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
-                        $record['参照区分'] = '2';
-                    }
-                    $record['上位名称'] = $kigyoName;
-                    $nextKubun = '3';
-                }
-            }
-            $holiday = array_reduce(
-                range(1, $maxWeek),
-                function ($carry, $week) use ($maxWeekday) {
-                    return $carry . implode('', array_filter(
-                            array_map(function ($weekday) use ($week) {
-                                return rand(0, 50) < 1 ? $week . $weekday : '';
-                            }, range(1, $maxWeekday))));
-                }, ''
-            );
-            $exist = rand(0, 3) < 1 ? 1 : 0;
-            $record += [
-                'コード'              => $code,
-                '名称'             => $kubunOptions[$record['参照区分']] . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐',
-                '配送休日'         => $this->getHolidaysString($holiday),
-                '個別設定有無'     => $exist,
-                '追加個別設定有無' => $exist ? rand(0, 1) : 0,
-                'ピッキング有無'        => rand(0, 4) < 4 ? 1 : 0,
-                '追加配送区分'     => $exist ? rand(0, 1) : 0,
-                '行番号'           => $i,
-            ];
-            for ($j = 1; $j <= $maxWeekday; $j++) {
-                $leadTimeList = $this->getWeekdaysList($j);
-                $pickingList = $this->getWeekdaysList($j, 7);
-                $record["受注日$j"] = mb_convert_kana($leadTimeList[array_rand($leadTimeList)], 'n');
-                $record["ピッキング日$j"] = mb_convert_kana($pickingList[array_rand($pickingList)], 'n');
-                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
-            }
-            $dummy[] = $record;
+        //$dataの加工
+        foreach ($data as &$row) {
+            $row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
+            $row['上位設定参照'] = $row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO ? '' : "※{$row['上位名称']}の設定と同じになります。";
         }
-        $pagingData->data = $dummy;
-        //TODO ↑ ダミーデータ
+        $pagingData->data = $data;
 
         return $pagingData;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [WM_配送締時間基本設定]単一レコード取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return array 選択明細データ
+     * @return array 選択データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectTargetInfo(array $requestData): array
+    public function selectWorkByRowNumber(array $requestData): array
     {
-        //TODO ワークから行番号を条件に取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [参照区分]
+,[仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[仕入先営業所CD]
+,[配送パターンCD]
+ FROM [WM_配送締時間基本設定] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] = :rowNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumber', $requestData['rowNumber']);
 
-
-        //TODO ↓ ダミーデータ
-        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
-        return [
-            '企業名'     => '企業＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐参',
-            '営業所名'   => '営業所＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐',
-            '店舗名'     => '店舗＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾壱弐参',
-            '配送パターン名' => '配送パターン＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖',
-        ];
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * 選択明細に紐づく名称レコード取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param array $workData 選択データ
+     * @return array 名称データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetInfo(array $workData): array
+    {
+        //取得項目（初期値）
+        $data = [
+            '企業名'     => '',
+            '営業所名'   => '',
+            '店舗名'     => '',
+            '配送パターン名' => '',
+        ];
+
+        //取得項目の取得（存在しない場合は、初期値とする）
+        //・企業名
+        try {
+            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [企業CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            //単一項目取得
+            $data['企業名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        //・営業所名
+        try {
+            $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode AND [営業所CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $workData['仕入先CD']);
+            $stmt->bindIntValue('eigyoshoCode', $workData['仕入先営業所CD']);
+            //単一項目取得
+            $data['営業所名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        //・店舗名
+        try {
+            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [店舗CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('tenpoCode', $workData['店舗CD']);
+            //単一項目取得
+            $data['店舗名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        //・配送パターン名
+        try {
+            $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [仕入先CD] = :shiiresakiCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode AND [配送ﾊﾟﾀｰﾝCD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('shiiresakiCode', $workData['仕入先CD']);
+            $stmt->bindIntValue('haisouPatternCode', $workData['配送パターンCD']);
+            //単一項目取得
+            $data['配送パターン名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        return $data;
+    }
+
+    /**
+     * 選択明細に紐づく上位レコード取得処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param array $workData 選択データ
      * @return array 選択明細データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectParentData(array $requestData): array
+    public function selectParentData(array $workData): array
     {
         //TODO ワークから行番号を条件に取得
 
@@ -1196,11 +1192,11 @@ SQL;
             '祝祭日休業区分表示' => $publicHolidays[$publicHoliday],
         ];
         for ($j = 1; $j <= $maxWeekday; $j++) {
-            $leadTimeList = $this->getWeekdaysList($j);
+            $leadTimeList = $this->getPreviousDaysList(14, $j);
             $leadTime = array_rand($leadTimeList);
             $leadTimeText = $leadTimeList[$leadTime];
             $shimeTime = array_rand($shimeTimeOptions);
-            $pickingList = $this->getWeekdaysList($j, 7);
+            $pickingList = $this->getPreviousDaysList(7, $j);
             $picking = array_rand($pickingList);
 
             $pos = mb_strrpos($leadTimeText, '（');
@@ -1247,8 +1243,8 @@ SQL;
             '1' => '通常',
             '2' => '休日',
         ];
-        $leadTimeOptions = $this->getWeekdaysList();
-        $pickingOptions = $this->getWeekdaysList(0, 7);
+        $leadTimeOptions = $this->getPreviousDaysList(14);
+        $pickingOptions = $this->getPreviousDaysList(7);
         $shimeTimeOptions = ['' => ''] + $this->getShimeTimeList();
         $maxWeekday = 7;
         $record = [
@@ -1283,25 +1279,24 @@ SQL;
      * TODO Daoにも同じもの有り
      * TODO ダミーデータ用なので後々削除
      *
-     * @param string $end      切替時刻
-     * @param int    $interval 間隔（分）
+     * @param string $switchTime 発注日切替時間
+     * @param int    $interval   間隔（分）
      * @return array 締時間リスト
      */
-    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
+    private function getShimeTimeList(string $switchTime = '04:00', int $interval = 30): array
     {
-        $timeArray = [];
-        $endTime = date_create_immutable($end);
+        $options = [];
+        $endTime = date_create_immutable($switchTime);
         $currentTime = $endTime->modify("+$interval minutes");
         $endTime = $endTime->modify('+1 day');
-
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            $formatTime = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $timeArray[$time] = $formatTime;
+            $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
         }
-        return $timeArray;
+        return $options;
     }
 
     /**
@@ -1311,69 +1306,57 @@ SQL;
      * TODO Controllerにも同じもの有り
      * TODO ダミーデータ用なので後々削除
      *
-     * @param int $weekday 基準曜日（1：日～7：土）、0の場合「（曜日）」は付与しない。
-     * @param int $days    表示日数（7 or 14）
-     * @return array 締時間リスト
+     * @param int $days        リストに含める日数
+     * @param int $baseWeekday 基準曜日（1：日～7：土）。1～7以外の場合、曜日は付与しない。
+     * @return array リードタイムリスト、ピッキングリスト
      */
-    private function getWeekdaysList(int $weekday = 0, int $days = 14): array
+    private function getPreviousDaysList(int $days, int $baseWeekday = 0): array
     {
-        $baseOptions = [
-            -1 => "",
-            0  => "当日",
-            1  => "前日",
-            2  => "２日前",
-            3  => "３日前",
-            4  => "４日前",
-            5  => "５日前",
-            6  => "６日前",
-            7  => "７日前",
-            8  => "８日前",
-            9  => "９日前",
-            10 => "１０日前",
-            11 => "１１日前",
-            12 => "１２日前",
-            13 => "１３日前",
-            14 => "１４日前"
-        ];
-        $result = [];
-        if ($weekday === 0) {
-            //内容はそのまま
-            $result = $baseOptions;
-        } else {
-            //基準曜日に対しての曜日を付与する
-            foreach ($baseOptions as $key => $value) {
-                if ($key < 0) {
-                    $result[$key] = $value;
-                } else {
-                    $result[$key] = $value . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($weekday - ($key % 7) + 6) % 7 + 1)) . '）';
-                }
+        $options = [];
+        for ($i = -1; $i <= $days; $i++) {
+            switch ($i) {
+                case -1:
+                    $text = '';
+                    break;
+                case 0:
+                    $text = '当日';
+                    break;
+                case 1:
+                    $text = '前日';
+                    break;
+                default:
+                    $text = mb_convert_kana("{$i}日前", 'n');
+                    break;
             }
-        }
-        foreach ($result as $key => $value) {
-            if ($key > $days) {
-                unset($result[$key]);
+            if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
+                //"当日"以外に、基準曜日に対しての曜日を付与する
+                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - ($i % 7) + 7) % 7 + 1)) . '）';
             }
+            $options[$i] = $text;
         }
-        return $result;
+        return $options;
     }
 
     /**
-     * リードタイムリスト・ピッキングリストの取得処理。
+     * 配送休日の曜日変換処理。
      *
      * TODO 一旦作成
      * TODO これは多分使う
      *
-     * @param string $holiday 配送休日（2文字毎）
+     * @param string|null $holidays 配送休日（2文字毎）
      * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
      */
-    private function getHolidaysString(string $holiday): string
+    private function getHolidaysString(?string $holidays): string
     {
-        return $holiday !== '' && strlen($holiday) % 2 === 0
-            ? implode('、', array_map(
-                function ($pair) {
-                    return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
-                }, str_split($holiday, 2)
-            )) : '';
+        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
+            //配送休日に設定無し
+            return '';
+        }
+        return implode('、', array_map(
+            function ($pair) {
+                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
+            }, str_split($holidays, 2)
+        ));
     }
     //endregion
 
@@ -1685,7 +1668,6 @@ SQL;
                 case Tmf870Define::ROW_TYPE_KIGYO:
                     //標準のメッセージ
                     return Tmf870Define::getConfirmOverwriteWithParent();
-                    break;
                 case Tmf870Define::ROW_TYPE_EIGYOSHO:
                 case Tmf870Define::ROW_TYPE_TENPO:
                     //標準のメッセージ
