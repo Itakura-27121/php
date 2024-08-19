@@ -208,9 +208,30 @@ abstract class BaseAspitFoodController extends BaseAspitController
                 throw new BadRequestException('命名規約違反');
             }
         }
-
         //・BaseAspitControllerの処理を呼ぶ（DB接続）
-        return parent::beforeFilter($event);
+        $result = parent::beforeFilter($event);
+        if ($action === 'index') {
+            //・ASPITシステム ユーザ利用動向収集
+            $this->updatePageAccessCount();
+        }
+        //・結果返却
+        return $result;
+    }
+
+    /**
+     * [L_画面アクセス回数]の更新処理呼び出し。
+     *
+     * indexが呼ばれたときに実行する想定。
+     * 例外を投げないように実装。
+     */
+    private function updatePageAccessCount()
+    {
+        try {
+            $dao = new LPageAccessCountDao($this);
+            $dao->update();
+        } catch (AspitException $e) {
+            $this->logger->debug('updatePageAccessCount()でエラー：' . $e->getTraceAsString());
+        }
     }
 
     /**
@@ -395,22 +416,6 @@ abstract class BaseAspitFoodController extends BaseAspitController
     //endregion
 
     /**
-     * [L_画面アクセス回数]の更新処理呼び出し。
-     *
-     * indexが呼ばれたときに実行する想定。
-     * 例外を投げないように実装。
-     */
-    private function updatePageAccessCount()
-    {
-        try {
-            $dao = new LPageAccessCountDao($this);
-            $dao->update();
-        } catch (AspitException $e) {
-            $this->logger->debug('updatePageAccessCount()でエラー：' . $e->getTraceAsString());
-        }
-    }
-
-    /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
      * @param Event $event イベントオブジェクト
@@ -422,8 +427,6 @@ abstract class BaseAspitFoodController extends BaseAspitController
         /* @noinspection PhpUndefinedFieldInspection マジックメソッド */
         $action = $this->request->action;
         if ($action === 'index') {
-            //・ASPITシステム ユーザ利用動向収集
-            $this->updatePageAccessCount();
             //・業務基盤View変数の設定
             $this->set([
                 'urlOfBackToMenu' => $this->urlOfBackToMenu,
