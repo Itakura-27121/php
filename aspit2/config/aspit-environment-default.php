@@ -416,8 +416,8 @@ return [
             /**
              *リトライ設定:
              *
-             * 'maxCount' ： 最大リトライ回数
-             * 'waitSeconds' ： スリープ秒数
+             * 'maxCount' ： 最大リトライ回数（0～10の整数）
+             * 'waitSeconds' ： スリープ秒数（0～60の整数）
              */
             'retry'                          => [
                 'TankaTimeConfigDao' => [

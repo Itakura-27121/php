@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -13,11 +14,14 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 
 //検索条件：配送
-$isHaisouSearch = $requestData['searchType'] === '1';
+$isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -30,7 +34,7 @@ $isHaisouSearch = $requestData['searchType'] === '1';
         <div class="sample-tenpo"></div>
         <div class="sample-text">：店舗</div>
     </div>
-    <?php if ($requestData['juchuType'] === '2'): ?>
+    <?php if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL): ?>
         <div class="additional-juchu-notice">
             <div>即受け追加受注設定中</div>
             <div>
@@ -83,18 +87,17 @@ $isHaisouSearch = $requestData['searchType'] === '1';
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
+                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常受注有無'];
                 $rowspan = $isHaisouSearch && $isShowMultiRows ? ($row['ピッキング有無'] ? 3 : 2) : 1;
-                $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
 
                 switch ($row['参照区分']) {
-                    case '1': //企業
+                    case Tmf870Define::ROW_TYPE_KIGYO: //企業
                         $trClass = 'juchu-kigyo';
                         break;
-                    case '2': //営業所
+                    case Tmf870Define::ROW_TYPE_EIGYOSHO: //営業所
                         $trClass = 'juchu-eigyosho';
                         break;
-                    case '3': //店舗
+                    case Tmf870Define::ROW_TYPE_TENPO: //店舗
                         $trClass = 'juchu-tenpo';
                         break;
                     default:
@@ -104,19 +107,21 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                 ?>
                 <tr class="<?= h($trClass) ?>">
                     <td class="normal-juchu" rowspan="<?= h($rowspan) ?>">
-                        <?php if ($row['個別設定有無']): ?>
+                        <?php if ($row['通常受注有無']): ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                 data-juchu-type="1">
+                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>"
+                                 data-row-number="<?= h($row['行番号']) ?>">
                                 設定修正
                             </div>
                         <?php else: ?>
                             <div id="actionNormalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                 data-juchu-type="1">
+                                 data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_NORMAL) ?>"
+                                 data-row-number="<?= h($row['行番号']) ?>">
                                 個別設定
                             </div>
                         <?php endif; ?>
                     </td>
-                    <?php if ($row['参照区分'] === '1'): ?>
+                    <?php if ($row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
                             <?= h($row['名称']) ?>
                         </td>
@@ -134,45 +139,39 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             <input type="hidden" class="id" value="description_juchuDate">
                         </td>
                         <?php if ($isShowMultiRows): ?>
-                            <td class="weekday"><?= h($row['受注日1']) ?></td>
-                            <td class="weekday"><?= h($row['受注日2']) ?></td>
-                            <td class="weekday"><?= h($row['受注日3']) ?></td>
-                            <td class="weekday"><?= h($row['受注日4']) ?></td>
-                            <td class="weekday"><?= h($row['受注日5']) ?></td>
-                            <td class="weekday"><?= h($row['受注日6']) ?></td>
-                            <td class="weekday"><?= h($row['受注日7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday"><?= h($leadTimeList[$i][$row["納品日$i"]]) ?></td>
+                            <?php endfor; ?>
+                            <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="8"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
-                        <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日']) ?></td>
                     <?php else: ?>
                         <td class="date description">
                             受注締時間
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
                         <?php if ($isShowMultiRows): ?>
-                            <td class="weekday"><?= h($row['締時間1']) ?></td>
-                            <td class="weekday"><?= h($row['締時間2']) ?></td>
-                            <td class="weekday"><?= h($row['締時間3']) ?></td>
-                            <td class="weekday"><?= h($row['締時間4']) ?></td>
-                            <td class="weekday"><?= h($row['締時間5']) ?></td>
-                            <td class="weekday"><?= h($row['締時間6']) ?></td>
-                            <td class="weekday"><?= h($row['締時間7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
+                            <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($requestData['existAdditionalJuchu'] === '1'): ?>
                         <td class="additional-juchu" rowspan="<?= h($rowspan) ?>">
                             <?php if ($row['追加配送区分']): ?>
-                                <?php if ($row['追加個別設定有無']): ?>
+                                <?php if ($row['追加受注有無']): ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                         data-juchu-type="2">
+                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>"
+                                         data-row-number="<?= h($row['行番号']) ?>">
                                         設定修正
                                     </div>
                                 <?php else: ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                         data-juchu-type="2">
+                                         data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>"
+                                         data-row-number="<?= h($row['行番号']) ?>">
                                         個別設定
                                     </div>
                                 <?php endif; ?>
@@ -186,13 +185,9 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                             受注締時間
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
-                        <td class="weekday"><?= h($row['締時間1']) ?></td>
-                        <td class="weekday"><?= h($row['締時間2']) ?></td>
-                        <td class="weekday"><?= h($row['締時間3']) ?></td>
-                        <td class="weekday"><?= h($row['締時間4']) ?></td>
-                        <td class="weekday"><?= h($row['締時間5']) ?></td>
-                        <td class="weekday"><?= h($row['締時間6']) ?></td>
-                        <td class="weekday"><?= h($row['締時間7']) ?></td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
+                        <?php endfor; ?>
                     </tr>
                     <?php if ($row['ピッキング有無']): ?>
                         <tr>
@@ -200,13 +195,9 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                                 ピッキング日
                                 <input type="hidden" class="id" value="description_picking">
                             </td>
-                            <td class="weekday"><?= h($row['ピッキング日1']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日2']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日3']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日4']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日5']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日6']) ?></td>
-                            <td class="weekday"><?= h($row['ピッキング日7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday"><?= h($pickingList[$i][$row["ピッキング日$i"]]) ?></td>
+                            <?php endfor; ?>
                         </tr>
                     <?php endif; ?>
                 <?php endif; ?>

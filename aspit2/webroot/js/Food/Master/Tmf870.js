@@ -38,6 +38,7 @@
  * 明細フォームの要素定義
  *
  * @typedef {Object} meisaiForm
+ * @property {Object} createDateTime
  * @property {Object} searchType
  */
 
@@ -56,6 +57,10 @@
  */
 
 //定数
+//・検索条件
+const SEARCH_TYPE_HAISOU = "1";
+//・表示情報
+const JUCHU_TYPE_NORMAL = "1";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
 const RESULT_TYPE_CONFIRM = "1";
@@ -364,7 +369,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (isModified_layerForm && vLayerLevel === 1) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, `${$(meisaiForm.searchType).val() === "1" ? "配送" : "締時間"}設定レイヤ`))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, `${$(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? "配送" : "締時間"}設定レイヤ`))) {
             return false;
         }
         isModified_layerForm = false;
@@ -552,7 +557,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * @param {Object} vObj 対象オブジェクト
  */
 function asOnClick_entryButton(vObj) {
-    if ($(meisaiForm.searchType).val() === "1") {
+    if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
         //検索条件：配送
         asOnClick_loadLayerHaisou(vObj, false);
     } else {
@@ -568,7 +573,7 @@ function asOnClick_entryButton(vObj) {
  * @param {Object} vObj 対象オブジェクト
  */
 function asOnClick_modifyButton(vObj) {
-    if ($(meisaiForm.searchType).val() === "1") {
+    if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
         //検索条件：配送
         asOnClick_loadLayerHaisou(vObj, true);
     } else {
@@ -595,10 +600,10 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     //TODO リクエスト値の精査
     const xData = $(vObj).data();
     const xMergeData = [
-        {"name": "createDateTime", "value": 0},
-        {"name": "rowNumber", "value": 0},
+        {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
+        {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0}, //true:通常受注, false:追加受注
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
     ];
 
     //配送設定レイヤ表示
@@ -661,10 +666,10 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     //TODO リクエスト値の精査
     const xData = $(vObj).data();
     const xMergeData = [
-        {"name": "createDateTime", "value": 0},
-        {"name": "rowNumber", "value": 0},
+        {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
+        {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === 1 ? 1 : 0}, //true:通常受注, false:追加受注
+        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
     ];
 
     //締時間設定レイヤ表示
@@ -1328,7 +1333,7 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
     switch (+vResultCode) {
         case CODE_UPDATE_SUCCESSFUL:
         case CODE_DELETE_SUCCESSFUL:
-            if ($(meisaiForm.searchType).val() === "1") {
+            if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
                 //・配送設定レイヤ
                 //メッセージ表示
                 $("#messageText_loadLayerHaisou").html(aspit.lfToBr(vResultMessage));

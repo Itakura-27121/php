@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -10,9 +11,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $targetInfoData
+ * @var array         $targetInfo
  * @var array         $parentData
- * @var array         $rowData
+ * @var array         $singleData
  * @var array         $leadTimeList
  * @var array         $pickingList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
@@ -44,19 +45,19 @@ use App\View\AspitFoodView;
                     <tbody>
                     <tr>
                         <td class="criteria-cell-label">企業名</td>
-                        <td><?= h($targetInfoData['企業名']) ?></td>
+                        <td><?= h($targetInfo['企業名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">営業所名</td>
-                        <td><?= h($targetInfoData['営業所名']) ?></td>
+                        <td><?= h($targetInfo['営業所名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">店舗名</td>
-                        <td><?= h($targetInfoData['店舗名']) ?></td>
+                        <td><?= h($targetInfo['店舗名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">配送パターン名</td>
-                        <td><?= h($targetInfoData['配送パターン名']) ?></td>
+                        <td><?= h($targetInfo['配送パターン名']) ?></td>
                     </tr>
                     </tbody>
                 </table>
@@ -184,7 +185,7 @@ use App\View\AspitFoodView;
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= $this->AspitFood->select("leadTime_$i", $leadTimeList[$i],
-                                ['val' => $rowData["リードタイム$i"], 'data-weekday' => $i, 'class' => 'width-full']); ?>
+                                ['val' => $singleData["リードタイム$i"], 'data-weekday' => $i, 'class' => 'width-full']); ?>
                         </td>
                     <?php endfor; ?>
                 </tr>
@@ -198,15 +199,15 @@ use App\View\AspitFoodView;
                     <td class="label" colspan="2">ピッキング日（曜日）</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= $this->AspitFood->select("picking_$i", $pickingList[$i], ['val' => $rowData["ピッキング日$i"], 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->select("picking_$i", $pickingList[$i], ['val' => $singleData["ピッキング日$i"], 'class' => 'width-full']); ?>
                         </td>
                     <?php endfor; ?>
                 </tr>
                 <?php if ($requestData['isNormalJuchu']): ?>
-                    <?php foreach ($rowData['配送休日リスト'] as $key => $row): ?>
+                    <?php foreach ($singleData['配送休日リスト'] as $key => $row): ?>
                         <tr>
                             <?php if ($row['第Ｎ曜日'] === '1'): ?>
-                                <td class="label" rowspan="<?= h(count($rowData['配送休日リスト'])) ?>">特殊休日設定</td>
+                                <td class="label" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">特殊休日設定</td>
                             <?php endif; ?>
                             <td class="weekday-label"><?= h($row['第Ｎ曜日名']) ?></td>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
@@ -222,7 +223,8 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="id" value="description_publicHoliday">
                         </td>
                         <td>
-                            <?= $this->AspitFood->radio('publicHoliday', ['1' => '通常', '2' => '休日'], ['val' => $rowData['祝祭日休業区分']]); ?>
+                            <?= $this->AspitFood->radio('publicHoliday', Tmf870Define::getPublicHolidayList(),
+                                ['val' => $singleData['祝祭日休業区分']]); ?>
                         </td>
                         <td class="dummy" colspan="6"></td>
                     </tr>
@@ -231,7 +233,7 @@ use App\View\AspitFoodView;
             </table>
             <?php /* ▼ 個別設定の隠し情報 ▼ */ ?>
             <?php for ($i = 1; $i <= 7; $i++): ?>
-                <input type="hidden" id="shimeTime_<?= h($i) ?>" value="<?= h($rowData["締時間表示$i"]) ?>"/>
+                <input type="hidden" id="shimeTime_<?= h($i) ?>" value="<?= h($singleData["締時間表示$i"]) ?>"/>
             <?php endfor; ?>
             <?php /* ▲ 個別設定の隠し情報 ▲ */ ?>
             <div class="layer-bottom-container flexbox-flex-end">

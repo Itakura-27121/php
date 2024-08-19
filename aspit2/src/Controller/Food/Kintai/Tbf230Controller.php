@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai;
 //インポート
 use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
-use App\Common\Dao\Food\Kintai\TankaTimeConfigDao;
 use App\Common\Dao\Food\Kintai\TimeRecorderDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
@@ -55,6 +54,7 @@ use Cake\Http\Response;
  * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  * @version  Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
  * @version  Rev 24.7.29  V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 打刻中断時にログ出力するよう修正 by 横尾
+ * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -415,12 +415,11 @@ class Tbf230Controller extends BaseAspitKintaiController
                     }
                     if ($canCalcPersonalCost) {
                         // 単価時間設定の作成
-                        $tankaTimeConfigDao = new TankaTimeConfigDao($this);
-                        $tankaTimeConfigDao->setRestrictedLogonKey($this->_restrictedLogonKey);
-                        $tankaTimeConfigDao->selectTmpTankaTimeConfig($request["hidKigyoCode"]
+                        $this->recreateTmpTankaTimeConfig($request["hidKigyoCode"]
                             , [$request["hidTenpoCode"]]
                             , date_create($request["targetDate"])
                             , date_create($request["targetDate"])
+                            , $this->_restrictedLogonKey
                         ); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
 
                         // ワーク作成
