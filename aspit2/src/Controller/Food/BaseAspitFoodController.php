@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\Controller\Food;
 
 //インポート
+use App\Common\Dao\Food\LPageAccessCountDao;
 use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Dao\Food\ZBatchServiceDao;
 use App\Common\Enum\ConnectionNo;
@@ -56,6 +57,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） requestPdf()について、請求用接続の追加に対応 by 吉村
  * @version  Rev 22.10.13 V2A9-81 請求システム開発支援（s-1115） requestPdfMulti()を追加 by 吉村
  * @version  Rev 23.11.17 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） isChoai()を追加 by 吉村
+ * @version  Rev 24.8.19  V2A9-956 ASPITシステム 画面毎の利用頻度収集機能追加の件（s-1288） by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -209,6 +211,22 @@ abstract class BaseAspitFoodController extends BaseAspitController
 
         //・BaseAspitControllerの処理を呼ぶ（DB接続）
         return parent::beforeFilter($event);
+    }
+
+    /**
+     * [L_画面アクセス回数]の更新処理呼び出し。
+     *
+     * indexが呼ばれたときに実行する想定。
+     * 例外を投げないように実装。
+     */
+    private function updatePageAccessCount()
+    {
+        try {
+            $dao = new LPageAccessCountDao($this);
+            $dao->update();
+        } catch (AspitException $e) {
+            $this->logger->debug('updatePageAccessCount()でエラー：' . $e->getTraceAsString());
+        }
     }
 
     /**
@@ -404,6 +422,8 @@ abstract class BaseAspitFoodController extends BaseAspitController
         /* @noinspection PhpUndefinedFieldInspection マジックメソッド */
         $action = $this->request->action;
         if ($action === 'index') {
+            //・ASPITシステム ユーザ利用動向収集
+            $this->updatePageAccessCount();
             //・業務基盤View変数の設定
             $this->set([
                 'urlOfBackToMenu' => $this->urlOfBackToMenu,
