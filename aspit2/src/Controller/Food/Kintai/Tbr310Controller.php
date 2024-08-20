@@ -38,11 +38,12 @@ use Cake\Http\Response;
  * @version  Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  *            Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
  *            Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
+ *            Rev 24.8.20  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  */
 class Tbr310Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.5.27';
+    const REVISION = '24.8.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 20;
 
