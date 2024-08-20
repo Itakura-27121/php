@@ -148,6 +148,8 @@ class AizeController extends BaseAspitKintaiController
      * リクエストボディパラメータ
      * ・kigyoCode:企業CD
      * ・shainCode:社員CD
+     * ・tenpoCode:店舗CD
+     * ・today:本日日付
      * ・face:顔画像
      *
      * 認証結果を返却。
@@ -158,7 +160,7 @@ class AizeController extends BaseAspitKintaiController
     {
         $this->request->allowMethod(['post']);
         $this->logger->operation('認証');
-        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => ''];
+        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => '', 'tenpoCode' => '', 'today' => ''];
         $this->logger->debug('AizeController->identify：認証：' . self::dataTo1Line($requestData));
 
         try {
@@ -243,8 +245,8 @@ class AizeController extends BaseAspitKintaiController
         try {
             //マスタ顔画像マスタと比較
             $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
-            // 顔認証（常時）の時
-            if ($requestData['shainCode'] === '0') {
+            //顔認証・常時　WEB版の時　（現状は引数に店舗CDがある時のみ）
+            if ($requestData['tenpoCode']) {
                 // 従業員の指定店舗への出勤または応援可否判定
                 if (!$dao->selectExistsEmployee($requestData['kigyoCode'], $requestData['tenpoCode'], $shainCode, $requestData['today'])) {
                     $this->logger->error('AizeController->identifyLogic：該当する従業員は存在しません');
