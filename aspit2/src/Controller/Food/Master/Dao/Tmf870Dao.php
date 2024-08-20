@@ -121,9 +121,11 @@ SQL;
 
         return $settingList;
     }
+
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
+
     /**
      * ワークテーブル登録処理。
      *
@@ -1289,7 +1291,6 @@ SQL;
         return $data;
     }
 
-
     /**
      * 個別設定の配送のレコード取得処理。
      *
@@ -1417,7 +1418,6 @@ SQL;
         return $data;
     }
 
-
     /**
      * 通常受注締時間の存在チェック処理。
      *
@@ -1504,7 +1504,6 @@ SQL;
                 throw new AspitUnexpectedException();
         }
     }
-
 
     /**
      * 個別設定の締時間のレコード取得処理。
@@ -1761,43 +1760,6 @@ SQL;
         return $options;
     }
 
-    /**
-     * リードタイムリスト・ピッキングリストの取得処理。
-     *
-     * TODO 一旦作成
-     * TODO Controllerにも同じもの有り
-     * TODO ダミーデータ用なので後々削除
-     *
-     * @param int $days        リストに含める日数
-     * @param int $baseWeekday 基準曜日（1：日～7：土）。1～7以外の場合、曜日は付与しない。
-     * @return array リードタイムリスト、ピッキングリスト
-     */
-    private function getPreviousDaysList(int $days, int $baseWeekday = 0): array
-    {
-        $options = [];
-        for ($i = -1; $i <= $days; $i++) {
-            switch ($i) {
-                case -1:
-                    $text = '';
-                    break;
-                case 0:
-                    $text = '当日';
-                    break;
-                case 1:
-                    $text = '前日';
-                    break;
-                default:
-                    $text = mb_convert_kana("{$i}日前", 'n');
-                    break;
-            }
-            if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
-                //"当日"以外に、基準曜日に対しての曜日を付与する
-                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
-            }
-            $options[$i] = $text;
-        }
-        return $options;
-    }
     //endregion
 
     //region getメソッドでの利用を想定したメソッド
