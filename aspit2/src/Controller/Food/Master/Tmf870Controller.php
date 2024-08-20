@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Dao\Food\MControlDao;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\KigyoTenpoSelection;
@@ -201,9 +200,8 @@ class Tmf870Controller extends BaseAspitMasterController
                 $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
                 $pickingList[$i] = $this->getPreviousDaysList(7, $i);
             }
-            //締時間リスト（発注日切替時間から構築）
-            $mControlDao = new MControlDao($this);
-            $shimeTimeList = ['' => ''] + $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送締時間基本設定]ワークデータのレコードを取得');
@@ -632,9 +630,8 @@ class Tmf870Controller extends BaseAspitMasterController
                 $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
                 $pickingList[$i] = $this->getPreviousDaysList(7, $i);
             }
-            //締時間リスト（発注日切替時間から構築）
-            $mControlDao = new MControlDao($this);
-            $shimeTimeList = ['' => ''] + $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
@@ -686,14 +683,13 @@ class Tmf870Controller extends BaseAspitMasterController
             $targetInfo = $dao->selectTargetInfo($workData);
 
             //TODO: ・選択した締時間設定の上位設定
-            $parentData = $dao->selectParentData($workData);
+            $parentData = $dao->selectParentDataShimeTime($workData);
 
             //・選択データの個別設定取得
             $singleData = $dao->selectSingleDataShimeTime($requestData, $workData);
 
-            //締時間リスト（発注日切替時間から構築）
-            $mControlDao = new MControlDao($this);
-            $shimeTimeList = ['' => ''] + $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
@@ -703,29 +699,6 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'targetInfo', 'parentData', 'singleData', 'shimeTimeList'));
-    }
-
-    /**
-     * 締時間のリスト取得処理。
-     *
-     * @param string $switchTime 発注日切替時間
-     * @param int    $interval   間隔（分）
-     * @return array 締時間リスト
-     */
-    private function getShimeTimeList(string $switchTime, int $interval = 30): array
-    {
-        $options = [];
-        $endTime = date_create_immutable($switchTime);
-        $currentTime = $endTime->modify("+$interval minutes");
-        $endTime = $endTime->modify('+1 day');
-        while ($currentTime <= $endTime) {
-            $time = $currentTime->format('H:i');
-            $hour = (int)$currentTime->format('H');
-            $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $options[$time] = $formatTime;
-            $currentTime = $currentTime->modify("+$interval minutes");
-        }
-        return $options;
     }
 
     /**

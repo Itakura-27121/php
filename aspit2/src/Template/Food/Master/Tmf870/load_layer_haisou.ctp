@@ -88,17 +88,8 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 <tr>
                     <td class="label">リードタイム</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <?php //リードタイムの曜日部分を締時間に移動させる
-                        $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
-                        $pos = mb_strrpos($leadTime, '（');
-                        if ($pos !== false) {
-                            $str = mb_substr($leadTime, 0, $pos);
-                        } else {
-                            $str = $leadTime;
-                        }
-                        $leadTimeText = mb_convert_kana($str, 'n');
-                        ?>
-                        <td class="weekday"><?= h($leadTimeText) ?></td>
+                        <?php //曜日表示なしで表示 ?>
+                        <td class="weekday"><?= h($leadTimeList[0][$parentData["納品日$i"]]) ?></td>
                     <?php endfor; ?>
                 </tr>
                 <tr>
@@ -110,12 +101,8 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                         //リードタイムの曜日部分を締時間に移動させる
                         $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
                         $pos = mb_strpos($leadTime, '（');
-                        if ($pos !== false) {
-                            $str = mb_substr($leadTime, $pos + 1, 1);
-                        } else {
-                            $str = $leadTime;
-                        }
-                        $shimeTimeText = empty($leadTime) ? '' : "{$str}　{$shimeTimeList[$parentData["締時間$leadTimeWeekday"]]}";
+                        $str = ($pos !== false) ? mb_substr($leadTime, $pos + 1, 1) : $leadTime;
+                        $shimeTimeText = $leadTime ? "{$str}　{$shimeTimeList[$parentData["締時間$leadTimeWeekday"]]}" : '';
                         ?>
                         <td class="weekday"><?= h($shimeTimeText) ?></td>
                     <?php endfor; ?>

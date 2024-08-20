@@ -8,6 +8,7 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
@@ -1064,6 +1065,7 @@ SELECT
 ,[店舗CD]
 ,[仕入先営業所CD]
 ,[配送パターンCD]
+,[上位名称]
  FROM [WM_配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -1102,7 +1104,7 @@ SQL;
             '企業名'     => '',
             '営業所名'   => '',
             '店舗名'     => '',
-            '配送パターン名' => '',
+            '配送パターン名' => $workData['配送パターンCD'] === '0' ? '基本配送' : '',
         ];
 
         //取得項目の取得（存在しない場合は、初期値とする）
@@ -1224,6 +1226,7 @@ SQL;
             'ピッキング日7'       => -1,
             '配送休日'       => '',
             '祝祭日休業設定' => Tmf870Define::PUBLIC_HOLIDAY_NORMAL,
+            '上位名称'       => $workData['上位名称']
         ];
 
         //配送、締時間、配送休日の取得
@@ -1683,11 +1686,45 @@ SQL;
     }
 
     /**
-     * 締時間リストの取得処理。
+     * 配送休日の曜日変換処理。
      *
      * TODO 一旦作成
-     * TODO Daoにも同じもの有り
-     * TODO ダミーデータ用なので後々削除
+     * TODO これは多分使う
+     *
+     * @param string|null $holidays 配送休日（2文字毎）
+     * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
+     */
+    private function getHolidaysString(?string $holidays): string
+    {
+        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
+            //配送休日に設定無し
+            return '';
+        }
+        return implode('、', array_map(
+            function ($pair) {
+                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
+            }, str_split($holidays, 2)
+        ));
+    }
+    //endregion
+
+    //region セレクトボックス用のリスト取得メソッド
+
+    /**
+     * 締時間リスト取得処理。
+     *
+     * @return array 締時間リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSwitchTime(): array
+    {
+        //発注日切替時間から構築
+        $mControlDao = new MControlDao($this->info);
+        return $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
+    }
+
+    /**
+     * 締時間リストの取得処理。
      *
      * @param string $switchTime 発注日切替時間
      * @param int    $interval   間隔（分）
@@ -1745,28 +1782,6 @@ SQL;
             $options[$i] = $text;
         }
         return $options;
-    }
-
-    /**
-     * 配送休日の曜日変換処理。
-     *
-     * TODO 一旦作成
-     * TODO これは多分使う
-     *
-     * @param string|null $holidays 配送休日（2文字毎）
-     * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
-     */
-    private function getHolidaysString(?string $holidays): string
-    {
-        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
-            //配送休日に設定無し
-            return '';
-        }
-        return implode('、', array_map(
-            function ($pair) {
-                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
-            }, str_split($holidays, 2)
-        ));
     }
     //endregion
 
