@@ -161,7 +161,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                     <?php endif; ?>
                     <?php if ($requestData['existAdditionalJuchu'] === '1'): ?>
                         <td class="additional-juchu" rowspan="<?= h($rowspan) ?>">
-                            <?php if ($row['追加配送区分']): ?>
+                            <?php if ($row['追加配送区分'] && $row['通常受注有無']): ?>
                                 <?php if ($row['追加受注有無']): ?>
                                     <div id="actionAdditionalJuchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
                                          data-juchu-type="<?= h(Tmf870Define::JUCHU_TYPE_ADDITIONAL) ?>"
@@ -186,7 +186,10 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
+                            <?php //リードタイムが指す曜日の締時間を取得
+                            $leadTimeWeekday = $row["納品日$i"] > -1 ? (($i - 1 - $row["納品日$i"] % 7 + 7) % 7) + 1 : $i;
+                            ?>
+                            <td class="weekday"><?= h($shimeTimeList[$row["締時間$leadTimeWeekday"]]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <?php if ($row['ピッキング有無']): ?>

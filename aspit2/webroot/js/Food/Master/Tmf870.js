@@ -47,7 +47,7 @@
  *
  * @typedef {Object} layerForm_loadLayerHaisou
  * @property {Object} isModifyButton
- * @property {Object} isNormalJuchu
+ * @property {Object} juchuType
  */
 
 /**
@@ -603,7 +603,7 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
         {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
         {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
+        {"name": "juchuType", "value": $(vObj).data("juchuType")},
     ];
 
     //配送設定レイヤ表示
@@ -669,7 +669,7 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
         {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
         {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
-        {"name": "isNormalJuchu", "value": $(vObj).data("juchuType") === +JUCHU_TYPE_NORMAL ? 1 : 0}, //true:通常受注, false:追加受注
+        {"name": "juchuType", "value": $(vObj).data("juchuType")},
     ];
 
     //締時間設定レイヤ表示
@@ -772,7 +772,7 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
         $(`#picking_${i}`).val($(`#parentPicking_${i}`).val());
     }
     //通常受注の場合
-    if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
+    if ($(layerForm_loadLayerHaisou.juchuType).val() === JUCHU_TYPE_NORMAL) {
         //・特殊休日設定
         //一旦すべてチェックOFF
         $("input[name^=specialHoliday_]").prop("checked", false);
@@ -950,7 +950,7 @@ function afValidate_updateHaisou() {
         }
     }
     //通常受注の場合
-    if (+$(layerForm_loadLayerHaisou.isNormalJuchu).val()) {
+    if ($(layerForm_loadLayerHaisou.juchuType).val() === JUCHU_TYPE_NORMAL) {
         //・特殊休日設定：選択チェック
         if ($("input[name^=specialHoliday_]").toArray().every(checkbox => $(checkbox).prop("checked"))) {
             alert("特殊休日設定を全てチェックすることは出来ません。");

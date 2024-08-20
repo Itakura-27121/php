@@ -77,9 +77,9 @@ class Tmf870Define
     //region 祝祭日休業設定
 
     /** 通常受注 */
-    const PUBLIC_HOLIDAY_NORMAL = '1';
+    const PUBLIC_HOLIDAY_NORMAL = '0';
     /** 即受け追加受注 */
-    const PUBLIC_HOLIDAY_HOLIDAY = '2';
+    const PUBLIC_HOLIDAY_HOLIDAY = '1';
 
     /**
      * 「値 => テキスト」の祝祭日休業設定一覧の返却。
