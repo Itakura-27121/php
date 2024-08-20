@@ -39,7 +39,7 @@ class LPageAccessCountDao extends BaseAspitFoodDao
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [L_画面アクセス回数] USING (
+MERGE INTO [L_画面アクセス回数] WITH(ROWLOCK, UPDLOCK) USING (
  SELECT
  :url AS [URL]
 ,FORMAT(GETDATE(), 'yyyy/MM/dd') AS [年月日]
