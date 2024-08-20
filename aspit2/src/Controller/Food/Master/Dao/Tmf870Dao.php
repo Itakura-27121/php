@@ -1732,20 +1732,12 @@ SQL;
      */
     public function selectSwitchTime(): array
     {
-        //発注日切替時間から構築
+        //発注日切替時間
         $mControlDao = new MControlDao($this->info);
-        return $this->getShimeTimeList($mControlDao->selectData()['発注日切替時間']);
-    }
+        $switchTime = $mControlDao->selectData()['発注日切替時間'];
+        //間隔(分)
+        $interval = 30;
 
-    /**
-     * 締時間リストの取得処理。
-     *
-     * @param string $switchTime 発注日切替時間
-     * @param int    $interval   間隔（分）
-     * @return array 締時間リスト
-     */
-    private function getShimeTimeList(string $switchTime = '04:00', int $interval = 30): array
-    {
         $options = [];
         $endTime = date_create_immutable($switchTime);
         $currentTime = $endTime->modify("+$interval minutes");
