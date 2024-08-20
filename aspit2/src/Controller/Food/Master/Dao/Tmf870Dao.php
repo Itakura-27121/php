@@ -1738,6 +1738,7 @@ SQL;
         //間隔(分)
         $interval = 30;
 
+        //・リストの作成（[発注日切替時間] + 30m, [発注日切替時間] + 60m,・・・, [発注日切替時間]）
         $options = [];
         $endTime = date_create_immutable($switchTime);
         $currentTime = $endTime->modify("+$interval minutes");
@@ -1745,6 +1746,7 @@ SQL;
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
+            //日付を跨る場合は、「28:00 (04:00)」のようにする
             $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
             $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
