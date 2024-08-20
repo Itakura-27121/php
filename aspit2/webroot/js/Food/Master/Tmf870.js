@@ -597,15 +597,12 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO リクエスト値の精査
-    const xData = $(vObj).data();
     const xMergeData = [
         {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
         {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
-        {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
+        {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //1:設定修正, 0:個別設定
         {"name": "juchuType", "value": $(vObj).data("juchuType")},
     ];
-
     //配送設定レイヤ表示
     as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
 }
@@ -630,13 +627,19 @@ function as_loadLayerHaisou(vData) {
         , data: vData
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerHaisou").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-                //初期表示
-                asInitialize_loadLayerHaisou();
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+            switch (resultCode) {
+                case CODE_SUCCESSFUL:
+                    //レイヤを初期化して表示
+                    aspit.openLayer(xLayerLevel);
+                    //初期表示
+                    asInitialize_loadLayerHaisou();
+                    break;
+                case CODE_INSERT_NO_RECORD:
+                    alert("基本配送が設定されていないため、\n即受け追加受注の登録更新処理はできません。");
+                    break;
+                default:
+                    asShowMainMessage(getAspitMessage(resultCode));
+                    break;
             }
         }
         , error: () => { // Ajaxエラー時処理
@@ -663,15 +666,12 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO リクエスト値の精査
-    const xData = $(vObj).data();
     const xMergeData = [
         {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
         {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
-        {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //true:設定修正, false:個別設定
+        {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //1:設定修正, 0:個別設定
         {"name": "juchuType", "value": $(vObj).data("juchuType")},
     ];
-
     //締時間設定レイヤ表示
     as_loadLayerShimeTime(aspit.getFormData(null, xMergeData, null));
 }
@@ -696,13 +696,19 @@ function as_loadLayerShimeTime(vData) {
         , data: vData
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerShimeTime").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-                //初期表示
-                asInitialize_loadLayerShimeTime();
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+            switch (resultCode) {
+                case CODE_SUCCESSFUL:
+                    //レイヤを初期化して表示
+                    aspit.openLayer(xLayerLevel);
+                    //初期表示
+                    asInitialize_loadLayerShimeTime();
+                    break;
+                case CODE_INSERT_NO_RECORD:
+                    alert("基本配送が設定されていないため、\n即受け追加受注の登録更新処理はできません。");
+                    break;
+                default:
+                    asShowMainMessage(getAspitMessage(resultCode));
+                    break;
             }
         }
         , error: () => { // Ajaxエラー時処理

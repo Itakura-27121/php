@@ -68,96 +68,98 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 </table>
                 <?= $this->Html->image('Food/tmf870/System.jpg', ['id' => 'img_haisouShimeTimeSystem']) . PHP_EOL; ?>
             </div>
-            <table id="parentDetailTable_loadLayerHaisou" class="haisou-shime-time-table detail-table">
-                <thead>
-                <tr>
-                    <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
-                </tr>
-                <tr>
-                    <td class="header">納品曜日</td>
-                    <td class="weekday sunday">日</td>
-                    <td class="weekday">月</td>
-                    <td class="weekday">火</td>
-                    <td class="weekday">水</td>
-                    <td class="weekday">木</td>
-                    <td class="weekday">金</td>
-                    <td class="weekday saturday">土</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td class="label">リードタイム</td>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <?php //曜日表示なしで表示 ?>
-                        <td class="weekday"><?= h($leadTimeList[0][$parentData["納品日$i"]]) ?></td>
-                    <?php endfor; ?>
-                </tr>
-                <tr>
-                    <td class="label">受注曜日・締時間</td>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <?php
-                        //リードタイムが指す曜日の締時間を取得
-                        $leadTimeWeekday = $parentData["納品日$i"] > -1 ? (($i - 1 - $parentData["納品日$i"] % 7 + 7) % 7) + 1 : $i;
-                        //リードタイムの曜日部分を締時間に移動させる
-                        $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
-                        $pos = mb_strpos($leadTime, '（');
-                        $str = ($pos !== false) ? mb_substr($leadTime, $pos + 1, 1) : $leadTime;
-                        $shimeTimeText = $leadTime ? "{$str}　{$shimeTimeList[$parentData["締時間$leadTimeWeekday"]]}" : '';
-                        ?>
-                        <td class="weekday"><?= h($shimeTimeText) ?></td>
-                    <?php endfor; ?>
-                </tr>
-                <tr>
-                    <td class="label">ピッキング日（曜日）</td>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <?php //リードタイムが設定されてない場合、非表示
-                        $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
-                        $pickingText = empty($leadTime) ? '' : mb_convert_kana($pickingList[$i][$parentData["ピッキング日$i"]], 'n');
-                        ?>
-                        <td class="weekday"><?= h($pickingText) ?></td>
-                    <?php endfor; ?>
-                </tr>
-                <?php if ($isNormalJuchu): ?>
+            <?php if (!empty($parentData)): ?>
+                <table id="parentDetailTable_loadLayerHaisou" class="haisou-shime-time-table detail-table">
+                    <thead>
                     <tr>
-                        <td class="label">特殊休日設定</td>
-                        <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日表示']}　が休日設定となります。" : '') ?></td>
+                        <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
                     </tr>
                     <tr>
-                        <td class="label">祝祭日休業設定</td>
-                        <td><?= h(Tmf870Define::getPublicHolidayList()[$parentData['祝祭日休業設定']]) ?></td>
-                        <td class="dummy" colspan="6"></td>
+                        <td class="header">納品曜日</td>
+                        <td class="weekday sunday">日</td>
+                        <td class="weekday">月</td>
+                        <td class="weekday">火</td>
+                        <td class="weekday">水</td>
+                        <td class="weekday">木</td>
+                        <td class="weekday">金</td>
+                        <td class="weekday saturday">土</td>
                     </tr>
-                <?php endif; ?>
-                </tbody>
-            </table>
-            <div id="parentCopyContainer_loadLayerHaisou" class="flexbox-space-between">
-                <?php if ($requestData['isModifyButton']): ?>
-                    <div class="parent-copy-notice">
-                        ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
-                        上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
-                        以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
-                    </div>
-                <?php else: ?>
-                    <div id="actionCopyParent_loadLayerHaisou" class="parent-copy-button text-button">
-                        <span><?= h($parentData['上位名称']) ?></span>
-                        <span>の設定情報を下の個別設定に反映させます</span>
-                    </div>
-                    <div class="parent-copy-notice">
-                        ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
-                        上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
-                    </div>
-                    <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <input type="hidden" id="parentLeadTime_<?= h($i) ?>" value="<?= h($parentData["納品日$i"]) ?>"/>
-                        <input type="hidden" id="parentPicking_<?= h($i) ?>" value="<?= h($parentData["ピッキング日$i"]) ?>"/>
-                    <?php endfor; ?>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td class="label">リードタイム</td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <?php //曜日表示なしで表示 ?>
+                            <td class="weekday"><?= h($leadTimeList[0][$parentData["納品日$i"]]) ?></td>
+                        <?php endfor; ?>
+                    </tr>
+                    <tr>
+                        <td class="label">受注曜日・締時間</td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <?php
+                            //リードタイムが指す曜日の締時間を取得
+                            $leadTimeWeekday = $parentData["納品日$i"] > -1 ? (($i - 1 - $parentData["納品日$i"] % 7 + 7) % 7) + 1 : $i;
+                            //リードタイムの曜日部分を締時間に移動させる
+                            $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
+                            $pos = mb_strpos($leadTime, '（');
+                            $str = ($pos !== false) ? mb_substr($leadTime, $pos + 1, 1) : $leadTime;
+                            $shimeTimeText = $leadTime ? "{$str}　{$shimeTimeList[$parentData["締時間$leadTimeWeekday"]]}" : '';
+                            ?>
+                            <td class="weekday"><?= h($shimeTimeText) ?></td>
+                        <?php endfor; ?>
+                    </tr>
+                    <tr>
+                        <td class="label">ピッキング日（曜日）</td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <?php //リードタイムが設定されてない場合、非表示
+                            $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
+                            $pickingText = empty($leadTime) ? '' : mb_convert_kana($pickingList[$i][$parentData["ピッキング日$i"]], 'n');
+                            ?>
+                            <td class="weekday"><?= h($pickingText) ?></td>
+                        <?php endfor; ?>
+                    </tr>
                     <?php if ($isNormalJuchu): ?>
-                        <input type="hidden" id="parentSpecialHoliday" value="<?= h($parentData["配送休日"]) ?>"/>
-                        <input type="hidden" id="parentPublicHoliday" value="<?= h($parentData["祝祭日休業設定"]) ?>"/>
+                        <tr>
+                            <td class="label">特殊休日設定</td>
+                            <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日表示']}　が休日設定となります。" : '') ?></td>
+                        </tr>
+                        <tr>
+                            <td class="label">祝祭日休業設定</td>
+                            <td><?= h(Tmf870Define::getPublicHolidayList()[$parentData['祝祭日休業設定']]) ?></td>
+                            <td class="dummy" colspan="6"></td>
+                        </tr>
                     <?php endif; ?>
-                    <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
-                <?php endif; ?>
-            </div>
+                    </tbody>
+                </table>
+                <div id="parentCopyContainer_loadLayerHaisou" class="flexbox-space-between">
+                    <?php if ($requestData['isModifyButton']): ?>
+                        <div class="parent-copy-notice">
+                            ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
+                            上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
+                            以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
+                        </div>
+                    <?php else: ?>
+                        <div id="actionCopyParent_loadLayerHaisou" class="parent-copy-button text-button">
+                            <span><?= h($parentData['上位名称']) ?></span>
+                            <span>の設定情報を下の個別設定に反映させます</span>
+                        </div>
+                        <div class="parent-copy-notice">
+                            ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
+                            上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
+                        </div>
+                        <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <input type="hidden" id="parentLeadTime_<?= h($i) ?>" value="<?= h($parentData["納品日$i"]) ?>"/>
+                            <input type="hidden" id="parentPicking_<?= h($i) ?>" value="<?= h($parentData["ピッキング日$i"]) ?>"/>
+                        <?php endfor; ?>
+                        <?php if ($isNormalJuchu): ?>
+                            <input type="hidden" id="parentSpecialHoliday" value="<?= h($parentData["配送休日"]) ?>"/>
+                            <input type="hidden" id="parentPublicHoliday" value="<?= h($parentData["祝祭日休業設定"]) ?>"/>
+                        <?php endif; ?>
+                        <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
             <div class="flexbox-space-between">
                 <table id="sourceDetailTable_loadLayerHaisou" class="detail-table">
                     <thead>

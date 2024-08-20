@@ -66,54 +66,56 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 </table>
                 <?= $this->Html->image('Food/tmf870/System.jpg', ['id' => 'img_haisouShimeTimeSystem']) . PHP_EOL; ?>
             </div>
-            <table id="parentDetailTable_loadLayerShimeTime" class="haisou-shime-time-table detail-table">
-                <thead>
-                <tr>
-                    <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
-                </tr>
-                <tr>
-                    <td class="header">受注曜日</td>
-                    <td class="weekday sunday">日</td>
-                    <td class="weekday">月</td>
-                    <td class="weekday">火</td>
-                    <td class="weekday">水</td>
-                    <td class="weekday">木</td>
-                    <td class="weekday">金</td>
-                    <td class="weekday saturday">土</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td class="label">締時間</td>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <td class="weekday"><?= h($shimeTimeList[$parentData["締時間$i"]]) ?></td>
-                    <?php endfor; ?>
-                </tr>
-                </tbody>
-            </table>
-            <div id="parentCopyContainer_loadLayerShimeTime" class="flexbox-space-between">
-                <?php if ($requestData['isModifyButton']): ?>
-                    <div class="parent-copy-notice">
-                        ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
-                        上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
-                        以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
-                    </div>
-                <?php else: ?>
-                    <div id="actionCopyParent_loadLayerShimeTime" class="parent-copy-button text-button">
-                        <span><?= h($parentData['上位名称']) ?></span>
-                        <span>の設定情報を下の個別設定に反映させます</span>
-                    </div>
-                    <div class="parent-copy-notice">
-                        ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
-                        上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
-                    </div>
-                    <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間$i"]) ?>"/>
-                    <?php endfor; ?>
-                    <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
-                <?php endif; ?>
-            </div>
+            <?php if (!empty($parentData)): ?>
+                <table id="parentDetailTable_loadLayerShimeTime" class="haisou-shime-time-table detail-table">
+                    <thead>
+                    <tr>
+                        <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
+                    </tr>
+                    <tr>
+                        <td class="header">受注曜日</td>
+                        <td class="weekday sunday">日</td>
+                        <td class="weekday">月</td>
+                        <td class="weekday">火</td>
+                        <td class="weekday">水</td>
+                        <td class="weekday">木</td>
+                        <td class="weekday">金</td>
+                        <td class="weekday saturday">土</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td class="label">締時間</td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <td class="weekday"><?= h($shimeTimeList[$parentData["締時間$i"]]) ?></td>
+                        <?php endfor; ?>
+                    </tr>
+                    </tbody>
+                </table>
+                <div id="parentCopyContainer_loadLayerShimeTime" class="flexbox-space-between">
+                    <?php if ($requestData['isModifyButton']): ?>
+                        <div class="parent-copy-notice">
+                            ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
+                            上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
+                            以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
+                        </div>
+                    <?php else: ?>
+                        <div id="actionCopyParent_loadLayerShimeTime" class="parent-copy-button text-button">
+                            <span><?= h($parentData['上位名称']) ?></span>
+                            <span>の設定情報を下の個別設定に反映させます</span>
+                        </div>
+                        <div class="parent-copy-notice">
+                            ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
+                            上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
+                        </div>
+                        <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間$i"]) ?>"/>
+                        <?php endfor; ?>
+                        <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
             <div class="flexbox-space-between">
                 <table id="sourceDetailTable_loadLayerShimeTime" class="detail-table">
                     <thead>
