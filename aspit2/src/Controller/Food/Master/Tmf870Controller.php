@@ -275,6 +275,12 @@ class Tmf870Controller extends BaseAspitMasterController
         $resultType = '';
 
         try {
+            //TODO: （仕様追加）
+            //TODO:「締時間設定レイヤ(個別設定)」
+            //TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
+            //TODO:「締時間設定レイヤ(設定修正)」
+            //TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
+
             //TODO: 返却データの取得
             //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
@@ -345,6 +351,12 @@ class Tmf870Controller extends BaseAspitMasterController
         $resultType = '';
 
         try {
+            //TODO: （仕様追加）
+            //TODO:「締時間設定レイヤ(個別設定)」
+            //TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
+            //TODO:「締時間設定レイヤ(設定修正)」
+            //TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
+
             //TODO: 返却データの取得
             //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
             //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
@@ -618,7 +630,7 @@ class Tmf870Controller extends BaseAspitMasterController
             //・選択データの名称取得
             $targetInfo = $dao->selectTargetInfo($workData);
 
-            //・選択した締時間設定の上位設定
+            //・選択データの上位設定取得
             $parentData = $dao->selectParentDataHaisou($requestData, $workData);
 
             //・選択データの個別設定取得
@@ -680,10 +692,12 @@ class Tmf870Controller extends BaseAspitMasterController
                     //TODO: 　メッセージ「基本配送が設定されていないため\n即受け追加受注の登録更新処理はできません。」固定 ← jsに記載
                 }
             }
+
+            //・選択データの名称取得
             $targetInfo = $dao->selectTargetInfo($workData);
 
-            //TODO: ・選択した締時間設定の上位設定
-            $parentData = $dao->selectParentDataShimeTime($workData);
+            //・選択データの上位設定取得
+            $parentData = $dao->selectParentDataShimeTime($requestData, $workData);
 
             //・選択データの個別設定取得
             $singleData = $dao->selectSingleDataShimeTime($requestData, $workData);

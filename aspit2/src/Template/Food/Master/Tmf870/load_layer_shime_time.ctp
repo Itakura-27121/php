@@ -86,7 +86,7 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 <tr>
                     <td class="label">締時間</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
+                        <td class="weekday"><?= h($shimeTimeList[$parentData["締時間$i"]]) ?></td>
                     <?php endfor; ?>
                 </tr>
                 </tbody>

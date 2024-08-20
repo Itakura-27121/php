@@ -1195,7 +1195,7 @@ SQL;
      *
      * @param array $requestData 画面からのリクエストデータ
      * @param array $workData    選択データ
-     * @return array 対象レコード
+     * @return array 対象レコード（空の場合、上位設定非表示）
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
@@ -1203,6 +1203,7 @@ SQL;
     {
         //取得項目（初期値）
         $data = [
+            '上位名称'       => $workData['上位名称'],
             '納品日1'        => -1,
             '納品日2'        => -1,
             '納品日3'        => -1,
@@ -1224,43 +1225,53 @@ SQL;
             'ピッキング日5'       => -1,
             'ピッキング日6'       => -1,
             'ピッキング日7'       => -1,
-            '配送休日'       => '',
             '祝祭日休業設定' => Tmf870Define::PUBLIC_HOLIDAY_NORMAL,
-            '上位名称'       => $workData['上位名称']
+            '配送休日'       => '',
         ];
 
-        //配送、締時間、配送休日の取得
+        //参照テーブルの制御：[M_配送基本2014] or [M_配送基本2014_追加]、[M_発注締時間] or [M_発注締時間_追加]
         $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
+
+        //配送、締時間、配送休日の取得
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
-                //・上位設定が存在しない場合は空で返却（企業の上位設定は存在しない）
+                //上位設定が存在しない場合は空で返却（企業の上位設定は存在しない）
                 return [];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
                 //・配送（企業）
                 $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                if (!$this->notEmpty($haisou)) {
-                    //・上位設定が存在しない場合は空で返却
+                if ($this->notEmpty($haisou)) {
+                    //・締時間（企業）
+                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                    //・配送休日（企業）
+                    $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
+                } else {
+                    //上位設定が存在しないので空で返却
                     return [];
                 }
-                //・締時間（企業）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                //・配送休日（企業）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
                 break;
             case Tmf870Define::ROW_TYPE_TENPO:
+                //営業所設定が無ければ、企業設定を取得する
                 //・配送（営業所）
                 $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
-                if (!$this->notEmpty($haisou)) {
-                    //・上位設定が存在しない場合は空で返却
-                    return [];
+                if ($this->notEmpty($haisou)) {
+                    //・締時間（営業所）
+                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                    //・配送休日（営業所）
+                    $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
+                } else {
+                    //・配送（企業）
+                    $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                    if ($this->notEmpty($haisou)) {
+                        //・締時間（企業）
+                        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                        //・配送休日（企業）
+                        $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
+                    } else {
+                        //上位設定が存在しないので空で返却
+                        return [];
+                    }
                 }
-                //・締時間（営業所 > 企業）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
-                if (!$this->notEmpty($shimeTime)) {
-                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                }
-                //・配送休日（営業所）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
                 break;
             default:
                 //あり得ない
@@ -1329,36 +1340,23 @@ SQL;
             $data['配送休日リスト'][] = $weekData;
         }
 
-        //個別設定の場合、初期値を返却
-//        if (!$requestData['isModifyButton']) {
-//            return $data;
-//        }
-
-        //配送、締時間、配送休日の取得
+        //参照テーブルの制御：[M_配送基本2014] or [M_配送基本2014_追加]、[M_発注締時間] or [M_発注締時間_追加]
         $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
+
+        //締時間を取得（個別設定が無ければ、上位設定を取得する）
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
-                //・配送（企業）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
                 //・締時間（企業）
                 $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                //・配送休日（企業）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
                 break;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・配送（営業所）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 //・締時間（営業所 > 企業）
                 $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 if (!$this->notEmpty($shimeTime)) {
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
                 }
-                //・配送休日（営業所）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
                 break;
             case Tmf870Define::ROW_TYPE_TENPO:
-                //・配送（店舗）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
                 //・締時間（店舗 > 営業所 > 企業）
                 $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
                 if (!$this->notEmpty($shimeTime)) {
@@ -1367,6 +1365,36 @@ SQL;
                         $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
                     }
                 }
+                break;
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
+        //取得結果で上書きする
+        $data = array_merge($data, $shimeTime);
+
+        //個別設定の場合、配送設定は取得しない
+        if (!$requestData['isModifyButton']) {
+            return $data;
+        }
+
+        //配送、配送休日の取得（個別設定）
+        switch ($workData['参照区分']) {
+            case Tmf870Define::ROW_TYPE_KIGYO:
+                //・配送（企業）
+                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                //・配送休日（企業）
+                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
+                break;
+            case Tmf870Define::ROW_TYPE_EIGYOSHO:
+                //・配送（営業所）
+                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                //・配送休日（営業所）
+                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
+                break;
+            case Tmf870Define::ROW_TYPE_TENPO:
+                //・配送（店舗）
+                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
                 //・配送休日（店舗）
                 $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
                 break;
@@ -1375,7 +1403,7 @@ SQL;
                 throw new AspitUnexpectedException();
         }
         //取得結果で上書きする
-        $data = array_merge($data, $haisou, $shimeTime);
+        $data = array_merge($data, $haisou);
 
         //配送休日のフラグを設定
         foreach ($data['配送休日リスト'] as &$row) {
@@ -1425,71 +1453,56 @@ SQL;
     /**
      * 上位設定の締時間のレコード取得処理。
      *
-     * @param array $workData 選択データ
-     * @return array 対象レコード
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $workData    選択データ
+     * @return array 対象レコード（空の場合、上位設定非表示）
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectParentDataShimeTime(array $workData): array
+    public function selectParentDataShimeTime(array $requestData, array $workData): array
     {
-        //TODO ワークから行番号を条件に取得
-
-
-        //TODO ↓ ダミーデータ
-        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる
-        $publicHolidays = [
-            '1' => '通常',
-            '2' => '休日',
+        //取得項目（初期値）
+        $data = [
+            '上位名称' => $workData['上位名称'],
+            '締時間1'  => '',
+            '締時間2'  => '',
+            '締時間3'  => '',
+            '締時間4'  => '',
+            '締時間5'  => '',
+            '締時間6'  => '',
+            '締時間7'  => '',
         ];
-        $shimeTimeOptions = $this->getShimeTimeList();
-        $maxWeekday = 7;
 
-        $holiday = array_reduce(
-            range(1, 5),
-            function ($carry, $week) use ($maxWeekday) {
-                return $carry . implode('', array_filter(
-                        array_map(function ($weekday) use ($week) {
-                            return rand(0, 50) < 1 ? $week . $weekday : '';
-                        }, range(1, $maxWeekday))));
-            }, ''
-        );
-        $publicHoliday = array_rand($publicHolidays);
-        $record = [
-            '上位名称'           => '上位名称＿壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖拾',
-            '配送休日'           => $holiday,
-            '配送休日表示'       => $this->getHolidaysString($holiday),
-            '祝祭日休業区分'     => $publicHoliday,
-            '祝祭日休業区分表示' => $publicHolidays[$publicHoliday],
-        ];
-        for ($j = 1; $j <= $maxWeekday; $j++) {
-            $leadTimeList = $this->getPreviousDaysList(14, $j);
-            $leadTime = array_rand($leadTimeList);
-            $leadTimeText = $leadTimeList[$leadTime];
-            $shimeTime = array_rand($shimeTimeOptions);
-            $pickingList = $this->getPreviousDaysList(7, $j);
-            $picking = array_rand($pickingList);
+        //参照テーブルの制御：[M_発注締時間] or [M_発注締時間_追加]
+        $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
 
-            $pos = mb_strrpos($leadTimeText, '（');
-            if ($pos !== false) {
-                $str = mb_substr($leadTimeText, 0, $pos);
-            } else {
-                $str = $leadTimeText;
-            }
-            $record["リードタイム$j"] = $leadTime;
-            $record["リードタイム表示$j"] = mb_convert_kana($str, 'n');
-
-            $pos = mb_strpos($leadTimeText, '（');
-            if ($pos !== false) {
-                $str = mb_substr($leadTimeText, $pos + 1, 1);
-            } else {
-                $str = $leadTimeText;
-            }
-            $record["締時間$j"] = $shimeTime;
-            $record["締時間表示$j"] = $shimeTimeOptions[$shimeTime];
-            $record["締時間曜日表示$j"] = empty($leadTimeText) ? '' : "{$str}　$shimeTimeOptions[$shimeTime]";
-            $record["ピッキング日$j"] = $picking;
-            $record["ピッキング日表示$j"] = empty($leadTimeText) ? '' : mb_convert_kana($pickingList[$picking], 'n');
+        //配送、締時間、配送休日の取得
+        switch ($workData['参照区分']) {
+            case Tmf870Define::ROW_TYPE_KIGYO:
+                //上位設定が存在しない場合は空で返却（企業の上位設定は存在しない）
+                return [];
+            case Tmf870Define::ROW_TYPE_EIGYOSHO:
+                //・締時間（企業）
+                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                //上位設定が存在しない場合、空で返却
+                return $this->notEmpty($shimeTime) ? array_merge($data, $shimeTime) : [];
+            case Tmf870Define::ROW_TYPE_TENPO:
+                //営業所設定が無ければ、企業設定を取得する
+                //・締時間（営業所）
+                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                if ($this->notEmpty($shimeTime)) {
+                    //取得結果で上書きする
+                    return array_merge($data, $shimeTime);
+                } else {
+                    //・締時間（企業）
+                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                    //上位設定が存在しない場合、空で返却
+                    return $this->notEmpty($shimeTime) ? array_merge($data, $shimeTime) : [];
+                }
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
         }
-        return $record;
     }
 
 
@@ -1517,8 +1530,10 @@ SQL;
             ];
         }
 
-        //締時間の取得
+        //参照テーブルの制御：[M_発注締時間] or [M_発注締時間_追加]
         $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
+
+        //締時間の取得
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //・締時間（企業）
