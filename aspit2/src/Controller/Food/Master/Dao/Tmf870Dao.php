@@ -1800,12 +1800,6 @@ SQL;
     /**
      * 通常受注の配送更新前チェック結果の取得処理。
      *
-     * TODO: （仕様追加）
-     * TODO:「締時間設定レイヤ(個別設定)」
-     * TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-     * TODO:「締時間設定レイヤ(設定修正)」
-     * TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-     *
      * @param array $requestData 画面からのリクエストデータ
      * @param array $workData    選択データ
      * @return array [結果タイプ, 結果メッセージ]
@@ -1818,6 +1812,7 @@ SQL;
         $haisou1 = [];
         for ($i = 1; $i <= 7; $i++) {
             $haisou1["納品日$i"] = $requestData["leadTime_$i"];
+            $haisou1["ピッキング日$i"] = $requestData["picking_$i"];
         }
 
         switch ($workData['参照区分']) {
@@ -1850,19 +1845,19 @@ SQL;
                 throw new AspitUnexpectedException();
         }
 
-        if (!$this->notEmpty($shimeTime2) || !$this->notEmpty($haisou2)) {
-            //追加受注が存在しない場合OK
-            return [Tmf870Define::RESULT_TYPE_VALID];
-        }
-
         //・リードタイムと締時間の相関チェック
-        $message = $this->getMessageOfValidateSchedule($haisou1, $haisou2, $shimeTime1, $shimeTime2, Tmf870Define::SEARCH_TYPE_HAISOU, false);
+        $message = $this->getMessageOfValidateHaisouShimeTime($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_HAISOU, false);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
         }
 
-        //TODO: ピッキング日の相関チェック
+        //・ピッキング日の相関チェック
+        $message = $this->getMessageOfValidatePicking($haisou1, $haisou2, false);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmf870Define::RESULT_TYPE_ERROR, $message];
+        }
 
         //OK
         return [Tmf870Define::RESULT_TYPE_VALID];
@@ -1870,12 +1865,6 @@ SQL;
 
     /**
      * 追加受注の配送更新前チェック結果の取得処理。
-     *
-     * TODO: （仕様追加）
-     * TODO:「締時間設定レイヤ(個別設定)」
-     * TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-     * TODO:「締時間設定レイヤ(設定修正)」
-     * TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
      *
      * @param array $requestData 画面からのリクエストデータ
      * @param array $workData    選択データ
@@ -1889,6 +1878,7 @@ SQL;
         $haisou2 = [];
         for ($i = 1; $i <= 7; $i++) {
             $haisou2["納品日$i"] = $requestData["leadTime_$i"];
+            $haisou2["ピッキング日$i"] = $requestData["picking_$i"];
         }
 
         switch ($workData['参照区分']) {
@@ -1921,22 +1911,22 @@ SQL;
                 throw new AspitUnexpectedException();
         }
 
-        if (!$this->notEmpty($shimeTime1) || !$this->notEmpty($haisou1)) {
-            //通常受注が存在しない場合NG
-            return [Tmf870Define::RESULT_TYPE_ERROR, "通常受注が未設定です。\n即受け追加受注は設定できません。"];
-        }
-
         //・リードタイムと締時間の相関チェック
-        $message = $this->getMessageOfValidateSchedule($haisou1, $haisou2, $shimeTime1, $shimeTime2, Tmf870Define::SEARCH_TYPE_HAISOU, true);
+        $message = $this->getMessageOfValidateHaisouShimeTime($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_HAISOU, true);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
         }
 
-        //TODO: ピッキング日の相関チェック
+        //・ピッキング日の相関チェック
+        $message = $this->getMessageOfValidatePicking($haisou1, $haisou2, true);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmf870Define::RESULT_TYPE_ERROR, $message];
+        }
 
         //OK
-        return Tmf870Define::getValid(); //TODO:ベタで良いのでは？
+        return [Tmf870Define::RESULT_TYPE_VALID];
     }
 
     /**
@@ -1992,13 +1982,13 @@ SQL;
                 throw new AspitUnexpectedException();
         }
 
-        if (!$this->notEmpty($haisou1) || !$this->notEmpty($shimeTime2) || !$this->notEmpty($haisou2)) {
+        if (!$this->notEmpty($haisou1)) {
             //存在しない場合OK
             return [Tmf870Define::RESULT_TYPE_VALID];
         }
 
         //・リードタイムと締時間の相関チェック
-        $message = $this->getMessageOfValidateSchedule($haisou1, $haisou2, $shimeTime1, $shimeTime2, Tmf870Define::SEARCH_TYPE_SHIME_TIME, false);
+        $message = $this->getMessageOfValidateHaisouShimeTime($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_SHIME_TIME, false);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -2060,18 +2050,13 @@ SQL;
                 throw new AspitUnexpectedException();
         }
 
-        if (!$this->notEmpty($shimeTime1) || !$this->notEmpty($haisou1)) {
-            //通常受注が存在しない場合NG
-            return [Tmf870Define::RESULT_TYPE_ERROR, "通常受注が未設定です。\n即受け追加受注は設定できません。"];
-        }
-
         if (!$this->notEmpty($haisou2)) {
             //存在しない場合OK
             return [Tmf870Define::RESULT_TYPE_VALID];
         }
 
         //・リードタイムと締時間の相関チェック
-        $message = $this->getMessageOfValidateSchedule($haisou1, $haisou2, $shimeTime1, $shimeTime2, Tmf870Define::SEARCH_TYPE_SHIME_TIME, false);
+        $message = $this->getMessageOfValidateHaisouShimeTime($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_SHIME_TIME, true);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -2084,19 +2069,28 @@ SQL;
     /**
      * リードタイムと締時間の相関チェック結果の取得処理。
      *
-     * @param array  $haisou1      [M_配送基本2014]
-     * @param array  $haisou2      [M_配送基本2014_追加]
      * @param array  $shimeTime1   [M_発注締時間]
      * @param array  $shimeTime2   [M_発注締時間_追加]
+     * @param array  $haisou1      [M_配送基本2014]
+     * @param array  $haisou2      [M_配送基本2014_追加]
      * @param string $searchType   配送 or 締時間 の更新時
-     * @param bool   $isAdditional 通常受注 or 即受け追加受注 のボタンから遷移
+     * @param bool   $isAdditional false:通常受注の更新、true:追加受注の更新
      * @return string 結果メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getMessageOfValidateSchedule(array $haisou1, array $haisou2, array $shimeTime1, array $shimeTime2, string $searchType, bool $isAdditional): string
+    private function getMessageOfValidateHaisouShimeTime(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, string $searchType, bool $isAdditional): string
     {
         $leadTimeList = $this->selectPreviousDaysList(14);
         $shimeTimeList = ['' => ''] + $this->selectSwitchTime(true);
+
+        if (!$isAdditional && (!$this->notEmpty($shimeTime2) || !$this->notEmpty($haisou2))) {
+            //通常受注 → 追加受注が存在しない場合OK
+            return '';
+        }
+        if ($isAdditional && (!$this->notEmpty($shimeTime1) || !$this->notEmpty($haisou1))) {
+            //追加受注 → 通常受注が存在しない場合NG
+            return "通常受注が未設定です。\n即受け追加受注は設定できません。";
+        }
 
         for ($i = 1; $i <= 7; $i++) {
             //リードタイムを取得
@@ -2107,7 +2101,7 @@ SQL;
             $switchTime1 = $shimeTimeList[$shimeTime1["締時間$baseWeekday"] ?? ''];
             $switchTime2 = $shimeTimeList[$shimeTime2["締時間$baseWeekday"] ?? ''];
 
-            if ($leadTime1 <> -1) {
+            if ($leadTime1 !== '-1') {
                 //指定有りの場合、以下のいずれか満たすときNG
                 // 1.通常受注リードタイム < 追加受注リードタイム
                 // 2.通常受注リードタイム = 追加受注リードタイム かつ 通常受注締時間 >= 追加受注締時間
@@ -2125,7 +2119,7 @@ SQL;
                 }
             } else {
                 //-1(休日)の場合、追加受注が休日でないときNG
-                if ($leadTime2 <> -1) {
+                if ($leadTime2 !== '-1') {
                     //NG
                     $abbr = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i);
                     if ($isAdditional) {
@@ -2134,6 +2128,52 @@ SQL;
                         return "{$abbr}曜日は即受け追加受注が設定されています。\n通常受注は休日に設定できません。";
                     }
                 }
+            }
+        }
+
+        //OK
+        return '';
+    }
+
+    /**
+     * ピッキング日の相関チェック結果の取得処理。
+     *
+     * @param array $haisou1      [M_配送基本2014]
+     * @param array $haisou2      [M_配送基本2014_追加]
+     * @param bool  $isAdditional false:通常受注の更新、true:追加受注の更新
+     * @return string 結果メッセージ
+     */
+    private function getMessageOfValidatePicking(array $haisou1, array $haisou2, bool $isAdditional): string
+    {
+        //対の配送設定が存在しない場合、チェックOKとする
+        if (!$isAdditional && !$this->notEmpty($haisou2) || $isAdditional && !$this->notEmpty($haisou1)) {
+            return '';
+        }
+
+        //ピッキング日1～7のうち、いずれかが設定ありかどうか判定する。
+        $exist1 = (bool)array_filter($haisou1, function ($value, $key) {
+            return strpos($key, 'ピッキング日') === 0 && $value !== '-1';
+        }, ARRAY_FILTER_USE_BOTH);
+        $exist2 = (bool)array_filter($haisou2, function ($value, $key) {
+            return strpos($key, 'ピッキング日') === 0 && $value !== '-1';
+        }, ARRAY_FILTER_USE_BOTH);
+
+        //更新する受注によってメッセージ変更、片方が設定ありの場合NG
+        if ($isAdditional) {
+            //追加受注
+            if ($exist1 && !$exist2) {
+                return "通常受注でピッキング日が設定されているので、ピッキング日を設定してください。";
+            }
+            if (!$exist1 && $exist2) {
+                return "通常受注でピッキング日が設定されていないので、ピッキング日の設定はできません。";
+            }
+        } else {
+            //通常受注
+            if (!$exist1 && $exist2) {
+                return "即受け追加受注でピッキング日が設定されているので、ピッキング日を設定してください。";
+            }
+            if ($exist1 && !$exist2) {
+                return "即受け追加受注でピッキング日が設定されていないので、ピッキング日の設定はできません。\nピッキング日を設定する場合は一度即受け追加受注の設定を削除してください。";
             }
         }
 

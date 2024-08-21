@@ -236,7 +236,7 @@ class Tmf870Controller extends BaseAspitMasterController
             'createDateTime' => '',
             'rowNumber'      => 0,
             'isModifyButton' => 0,
-            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL, //TODO: 検索条件とは扱いが違う。どっちのボタンを押したかどうかなのでJUCHU_TYPE_NORMALでは不適当
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
