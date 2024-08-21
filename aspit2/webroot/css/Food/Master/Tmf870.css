@@ -70,7 +70,7 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai {
-    width: 1280px;
+    width: 1300px;
     /*table.detail-table 指定*/
 }
 
@@ -93,7 +93,7 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai tbody tr td.date {
-    width: 80px;
+    width: 84px;
     color: white;
     background-color: #ea5c52 !important;
     font-weight: bold;
@@ -108,7 +108,7 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai tbody tr td.holiday {
-    width: 144px;
+    width: 148px;
 }
 
 #detailTable_loadMeisai tbody tr td.additional-juchu {

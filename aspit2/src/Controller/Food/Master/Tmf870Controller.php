@@ -197,8 +197,8 @@ class Tmf870Controller extends BaseAspitMasterController
 
             //リードタイムリスト、ピッキング日リスト（曜日ごと）
             for ($i = 1; $i <= 7; $i++) {
-                $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
-                $pickingList[$i] = $this->getPreviousDaysList(7, $i);
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
             }
             //締時間リスト
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
@@ -235,17 +235,24 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
+            'isModifyButton' => 0,
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
 
         try {
-            //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
-            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
-            //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
-            [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou($requestData);
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
+            //・チェック結果の取得
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Normal($requestData, $workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Additional($requestData, $workData);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -270,23 +277,24 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
+            'isModifyButton' => 0,
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
 
         try {
-            //TODO: （仕様追加）
-            //TODO:「締時間設定レイヤ(個別設定)」
-            //TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-            //TODO:「締時間設定レイヤ(設定修正)」
-            //TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
-            //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
-            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
-            //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
-            [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime($requestData);
-
+            //・チェック結果の取得
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_Normal($requestData, $workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_Additional($requestData, $workData);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -311,6 +319,8 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
+            'isModifyButton' => 0,
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
@@ -346,6 +356,8 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
+            'isModifyButton' => 0,
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
@@ -598,11 +610,10 @@ class Tmf870Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf870Controller->loadLayerHaisou：配送設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'rowNumber'      => 0,
             'isModifyButton' => 0,
             'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
@@ -618,34 +629,31 @@ class Tmf870Controller extends BaseAspitMasterController
             //明細で選択したレコードを取得
             $workData = $dao->selectWorkByRowNumber($requestData);
 
-            //表示情報：即受け追加受注の場合に通常受注配送の存在チェック
-            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
-                if (!$dao->selectExistNormalHaisou($workData)) {
-                    //TODO: ここで処理終了し、画面にアラートを出したい
-                    //TODO: 「resultType」なるものを追加してjsで分岐？
-                    //TODO: 　メッセージ「基本配送が設定されていないため\n即受け追加受注の登録更新処理はできません。」固定 ← jsに記載
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL && !$dao->selectExistNormalHaisou($workData)) {
+                //表示情報：即受け追加受注かつ通常受注配送が存在しない場合
+                //・レイヤは表示しない
+                //・アラート表示「基本配送が設定されていないため、即受け追加受注の登録更新処理はできません。」
+                $resultCode = CODE_INSERT_NO_RECORD;
+            } else {
+                //レイヤ表示用のデータ群を取得する
+                //・名称取得
+                $targetInfo = $dao->selectTargetInfo($workData);
+                //・上位設定取得
+                $parentData = $dao->selectParentDataHaisou($requestData, $workData);
+                //・個別設定取得
+                $singleData = $dao->selectSingleDataHaisou($requestData, $workData);
+
+                //リードタイムリスト、ピッキング日リスト（曜日ごと）
+                for ($i = 0; $i <= 7; $i++) {
+                    //$i=0は、一括反映用
+                    $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                    $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
                 }
+                //締時間リスト
+                $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+                $resultCode = CODE_SUCCESSFUL;
             }
-
-            //・選択データの名称取得
-            $targetInfo = $dao->selectTargetInfo($workData);
-
-            //・選択データの上位設定取得
-            $parentData = $dao->selectParentDataHaisou($requestData, $workData);
-
-            //・選択データの個別設定取得
-            $singleData = $dao->selectSingleDataHaisou($requestData, $workData);
-
-            //リードタイムリスト、ピッキング日リスト（曜日ごと）
-            for ($i = 0; $i <= 7; $i++) {
-                //$i=0は、一括反映用
-                $leadTimeList[$i] = $this->getPreviousDaysList(14, $i);
-                $pickingList[$i] = $this->getPreviousDaysList(7, $i);
-            }
-            //締時間リスト
-            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
-
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->loadLayerHaisou：配送設定レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -666,11 +674,10 @@ class Tmf870Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf870Controller->loadLayerShimeTime：締時間設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'rowNumber'      => 0,
             'isModifyButton' => 0,
             'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
@@ -685,27 +692,25 @@ class Tmf870Controller extends BaseAspitMasterController
             $workData = $dao->selectWorkByRowNumber($requestData);
 
             //表示情報：即受け追加受注の場合に通常受注締時間の存在チェック
-            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
-                if (!$dao->selectExistNormalShimeTime($workData)) {
-                    //TODO: ここで処理終了し、画面にアラートを出したい
-                    //TODO: 「resultType」なるものを追加してjsで分岐？
-                    //TODO: 　メッセージ「基本配送が設定されていないため\n即受け追加受注の登録更新処理はできません。」固定 ← jsに記載
-                }
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL && !$dao->selectExistNormalShimeTime($workData)) {
+                //表示情報：即受け追加受注かつ通常受注配送が存在しない場合
+                //・レイヤは表示しない
+                //・アラート表示「基本配送が設定されていないため、即受け追加受注の登録更新処理はできません。」
+                $resultCode = CODE_INSERT_NO_RECORD;
+            } else {
+                //レイヤ表示用のデータ群を取得する
+                //・名称取得
+                $targetInfo = $dao->selectTargetInfo($workData);
+                //・上位設定取得
+                $parentData = $dao->selectParentDataShimeTime($requestData, $workData);
+                //・個別設定取得
+                $singleData = $dao->selectSingleDataShimeTime($requestData, $workData);
+
+                //締時間リスト
+                $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+                $resultCode = CODE_SUCCESSFUL;
             }
-
-            //・選択データの名称取得
-            $targetInfo = $dao->selectTargetInfo($workData);
-
-            //・選択データの上位設定取得
-            $parentData = $dao->selectParentDataShimeTime($requestData, $workData);
-
-            //・選択データの個別設定取得
-            $singleData = $dao->selectSingleDataShimeTime($requestData, $workData);
-
-            //締時間リスト
-            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
-
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->loadLayerShimeTime：締時間設定レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -713,40 +718,6 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'targetInfo', 'parentData', 'singleData', 'shimeTimeList'));
-    }
-
-    /**
-     * リードタイム、ピッキング日のリスト取得処理。
-     *
-     * @param int $days        リストに含める日数
-     * @param int $baseWeekday 基準曜日（1：日～7：土）。1～7以外の場合、曜日は付与しない。
-     * @return array リードタイムリスト、ピッキングリスト
-     */
-    private function getPreviousDaysList(int $days, int $baseWeekday = 0): array
-    {
-        $options = [];
-        for ($i = -1; $i <= $days; $i++) {
-            switch ($i) {
-                case -1:
-                    $text = '';
-                    break;
-                case 0:
-                    $text = '当日';
-                    break;
-                case 1:
-                    $text = '前日';
-                    break;
-                default:
-                    $text = mb_convert_kana("{$i}日前", 'n');
-                    break;
-            }
-            if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
-                //"当日"以外に、基準曜日に対しての曜日を付与する
-                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
-            }
-            $options[$i] = $text;
-        }
-        return $options;
     }
 
     /**
