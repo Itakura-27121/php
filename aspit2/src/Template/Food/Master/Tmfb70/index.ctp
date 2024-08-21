@@ -149,11 +149,11 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 <span class="description">
                     表示情報
-                    <input type="hidden" class="id" value="description_juchuType">
+                    <input type="hidden" class="id" value="description_hacchuType">
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->radio('juchuType', ['1' => '通常受注', '2' => '即受け追加受注'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('hacchuType', ['1' => '通常発注', '2' => '即受け追加発注'], ['val' => '1']); ?>
             </td>
         </tr>
     </table>
@@ -192,7 +192,7 @@ use App\View\AspitFoodView;
         「上位の設定と同じになります」と表示するかの選択になります。<br>
     </div>
 </div>
-<div class="layer-description" id="description_juchuType">
+<div class="layer-description" id="description_hacchuType">
     <div class="flexbox-space-between">
         <div class="title-main">「表示情報」の説明</div>
         <div>
