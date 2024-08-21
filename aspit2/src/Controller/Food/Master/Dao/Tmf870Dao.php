@@ -1195,24 +1195,27 @@ SQL;
     /**
      * 上位設定の配送のレコード取得処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param array $workData    選択データ
+     * @param array $requestData   画面からのリクエストデータ
+     * @param array $workData      選択データ
+     * @param array $leadTimeList  リードタイムリスト（[0～7][当日～１４日前]）
+     * @param array $pickingList   ピッキング日リスト（[0～7][当日～７日前]）
+     * @param array $shimeTimeList 締時間リスト（[04:30～28:00]）
      * @return array 対象レコード（空の場合、上位設定非表示）
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectParentDataHaisou(array $requestData, array $workData): array
+    public function selectParentDataHaisou(array $requestData, array $workData, array $leadTimeList, array $pickingList, array $shimeTimeList): array
     {
         //取得項目（初期値）
         $data = [
             '上位名称'       => $workData['上位名称'],
-            '納品日1'        => -1,
-            '納品日2'        => -1,
-            '納品日3'        => -1,
-            '納品日4'        => -1,
-            '納品日5'        => -1,
-            '納品日6'        => -1,
-            '納品日7'        => -1,
+            '納品日1'        => '-1',
+            '納品日2'        => '-1',
+            '納品日3'        => '-1',
+            '納品日4'        => '-1',
+            '納品日5'        => '-1',
+            '納品日6'        => '-1',
+            '納品日7'        => '-1',
             '締時間1'        => '',
             '締時間2'        => '',
             '締時間3'        => '',
@@ -1220,15 +1223,14 @@ SQL;
             '締時間5'        => '',
             '締時間6'        => '',
             '締時間7'        => '',
-            'ピッキング日1'       => -1,
-            'ピッキング日2'       => -1,
-            'ピッキング日3'       => -1,
-            'ピッキング日4'       => -1,
-            'ピッキング日5'       => -1,
-            'ピッキング日6'       => -1,
-            'ピッキング日7'       => -1,
+            'ピッキング日1'       => '-1',
+            'ピッキング日2'       => '-1',
+            'ピッキング日3'       => '-1',
+            'ピッキング日4'       => '-1',
+            'ピッキング日5'       => '-1',
+            'ピッキング日6'       => '-1',
+            'ピッキング日7'       => '-1',
             '祝祭日休業設定' => Tmf870Define::PUBLIC_HOLIDAY_NORMAL,
-            '配送休日'       => '',
         ];
 
         //参照テーブルの制御：[M_配送基本2014] or [M_配送基本2014_追加]、[M_発注締時間] or [M_発注締時間_追加]
@@ -1282,6 +1284,40 @@ SQL;
         //取得結果で上書きする
         $data = array_merge($data, $haisou, $shimeTime);
 
+        //表示用項目を設定
+        for ($i = 1; $i <= 7; $i++) {
+            $leadTime = $data["納品日$i"];
+
+            //・納品日表示：曜日表示なし
+            $data["納品日表示$i"] = $leadTimeList[0][$leadTime];
+
+            //・締時間表示
+            if ($leadTime !== '-1') {
+                $leadTimeText = $leadTimeList[$i][$leadTime];
+                //納品日の曜日部分を締時間に移動させる
+                $pos = mb_strpos($leadTimeText, '（');
+                if ($pos !== false) {
+                    $abbr = mb_substr($leadTimeText, $pos + 1, 1);
+                } else {
+                    $abbr = '';
+                }
+                //納品日が指す曜日の締時間を取得
+                $leadTimeWeekday = ($i - 1 - $leadTime % 7 + 7) % 7 + 1;
+                $data["締時間表示$i"] = "{$abbr}　{$shimeTimeList[$data["締時間$leadTimeWeekday"]]}";
+            } else {
+                //非表示
+                $data["締時間表示$i"] = '';
+            }
+
+            //・ピッキング日表示
+            if ($leadTime !== '-1') {
+                $data["ピッキング日表示$i"] = mb_convert_kana($pickingList[$i][$data["ピッキング日$i"]], 'n');
+            } else {
+                //非表示
+                $data["ピッキング日表示$i"] = '';
+            }
+        }
+
         //配送休日を設定
         $data['配送休日'] = array_reduce($holidays, function ($carry, $item) {
             return $carry . $item['第何曜日'] . $item['曜日'];
@@ -1304,13 +1340,13 @@ SQL;
     {
         //取得項目（初期値）
         $data = [
-            '納品日1'        => -1,
-            '納品日2'        => -1,
-            '納品日3'        => -1,
-            '納品日4'        => -1,
-            '納品日5'        => -1,
-            '納品日6'        => -1,
-            '納品日7'        => -1,
+            '納品日1'        => '-1',
+            '納品日2'        => '-1',
+            '納品日3'        => '-1',
+            '納品日4'        => '-1',
+            '納品日5'        => '-1',
+            '納品日6'        => '-1',
+            '納品日7'        => '-1',
             '締時間1'        => '',
             '締時間2'        => '',
             '締時間3'        => '',
@@ -1318,13 +1354,13 @@ SQL;
             '締時間5'        => '',
             '締時間6'        => '',
             '締時間7'        => '',
-            'ピッキング日1'       => -1,
-            'ピッキング日2'       => -1,
-            'ピッキング日3'       => -1,
-            'ピッキング日4'       => -1,
-            'ピッキング日5'       => -1,
-            'ピッキング日6'       => -1,
-            'ピッキング日7'       => -1,
+            'ピッキング日1'       => '-1',
+            'ピッキング日2'       => '-1',
+            'ピッキング日3'       => '-1',
+            'ピッキング日4'       => '-1',
+            'ピッキング日5'       => '-1',
+            'ピッキング日6'       => '-1',
+            'ピッキング日7'       => '-1',
             '配送休日リスト'    => [],
             '祝祭日休業設定' => Tmf870Define::PUBLIC_HOLIDAY_NORMAL,
         ];
@@ -1453,13 +1489,14 @@ SQL;
     /**
      * 上位設定の締時間のレコード取得処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param array $workData    選択データ
+     * @param array $requestData   画面からのリクエストデータ
+     * @param array $workData      選択データ
+     * @param array $shimeTimeList 締時間リスト（[04:30～28:00]）
      * @return array 対象レコード（空の場合、上位設定非表示）
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectParentDataShimeTime(array $requestData, array $workData): array
+    public function selectParentDataShimeTime(array $requestData, array $workData, array $shimeTimeList): array
     {
         //取得項目（初期値）
         $data = [
@@ -1484,25 +1521,37 @@ SQL;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
                 //・締時間（企業）
                 $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                //上位設定が存在しない場合、空で返却
-                return $this->notEmpty($shimeTime) ? array_merge($data, $shimeTime) : [];
+                if (!$this->notEmpty($shimeTime)) {
+                    //上位設定が存在しないので空で返却
+                    return [];
+                }
+                break;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //営業所設定が無ければ、企業設定を取得する
                 //・締時間（営業所）
                 $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
-                if ($this->notEmpty($shimeTime)) {
-                    //取得結果で上書きする
-                    return array_merge($data, $shimeTime);
-                } else {
+                if (!$this->notEmpty($shimeTime)) {
                     //・締時間（企業）
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                    //上位設定が存在しない場合、空で返却
-                    return $this->notEmpty($shimeTime) ? array_merge($data, $shimeTime) : [];
+                    if (!$this->notEmpty($shimeTime)) {
+                        //上位設定が存在しないので空で返却
+                        return [];
+                    }
                 }
+                break;
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
         }
+        //取得結果で上書きする
+        $data = array_merge($data, $shimeTime);
+
+        //表示用項目を設定
+        for ($i = 1; $i <= 7; $i++) {
+            $data["締時間表示$i"] = $shimeTimeList[$data["締時間$i"]];
+        }
+
+        return $data;
     }
 
     /**
@@ -1784,8 +1833,8 @@ SQL;
                     $text = mb_convert_kana("{$i}日前", 'n');
                     break;
             }
-            if ($i >= 0 && $baseWeekday >= 1 && $baseWeekday <= 7) {
-                //"当日"以外に、基準曜日に対しての曜日を付与する
+            if ($i > -1 && $baseWeekday >= 1 && $baseWeekday <= 7) {
+                //基準曜日に対しての曜日を付与する
                 $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
             }
             $options[$i] = $text;
@@ -2097,7 +2146,7 @@ SQL;
             $leadTime1 = $haisou1["納品日$i"] ?? '-1';
             $leadTime2 = $haisou2["納品日$i"] ?? '-1';
             //締時間を取得（[M_配送基本2014]のリードタイムが示す曜日を基準とする）
-            $baseWeekday = $leadTime1 > -1 ? (($i - 1 - $leadTime1 % 7 + 7) % 7) + 1 : $i;
+            $baseWeekday = $leadTime1 !== '-1' ? ($i - 1 - $leadTime1 % 7 + 7) % 7 + 1 : $i;
             $switchTime1 = $shimeTimeList[$shimeTime1["締時間$baseWeekday"] ?? ''];
             $switchTime2 = $shimeTimeList[$shimeTime2["締時間$baseWeekday"] ?? ''];
 

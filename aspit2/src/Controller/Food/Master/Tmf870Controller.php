@@ -635,14 +635,6 @@ class Tmf870Controller extends BaseAspitMasterController
                 //・アラート表示「基本配送が設定されていないため、即受け追加受注の登録更新処理はできません。」
                 $resultCode = CODE_INSERT_NO_RECORD;
             } else {
-                //レイヤ表示用のデータ群を取得する
-                //・名称取得
-                $targetInfo = $dao->selectTargetInfo($workData);
-                //・上位設定取得
-                $parentData = $dao->selectParentDataHaisou($requestData, $workData);
-                //・個別設定取得
-                $singleData = $dao->selectSingleDataHaisou($requestData, $workData);
-
                 //リードタイムリスト、ピッキング日リスト（曜日ごと）
                 for ($i = 0; $i <= 7; $i++) {
                     //$i=0は、一括反映用
@@ -651,6 +643,14 @@ class Tmf870Controller extends BaseAspitMasterController
                 }
                 //締時間リスト
                 $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+                //レイヤ表示用のデータ群を取得する
+                //・名称取得
+                $targetInfo = $dao->selectTargetInfo($workData);
+                //・上位設定取得
+                $parentData = $dao->selectParentDataHaisou($requestData, $workData, $leadTimeList, $pickingList, $shimeTimeList);
+                //・個別設定取得
+                $singleData = $dao->selectSingleDataHaisou($requestData, $workData);
 
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -698,16 +698,16 @@ class Tmf870Controller extends BaseAspitMasterController
                 //・アラート表示「基本配送が設定されていないため、即受け追加受注の登録更新処理はできません。」
                 $resultCode = CODE_INSERT_NO_RECORD;
             } else {
+                //締時間リスト
+                $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
                 //レイヤ表示用のデータ群を取得する
                 //・名称取得
                 $targetInfo = $dao->selectTargetInfo($workData);
                 //・上位設定取得
-                $parentData = $dao->selectParentDataShimeTime($requestData, $workData);
+                $parentData = $dao->selectParentDataShimeTime($requestData, $workData, $shimeTimeList);
                 //・個別設定取得
                 $singleData = $dao->selectSingleDataShimeTime($requestData, $workData);
-
-                //締時間リスト
-                $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
                 $resultCode = CODE_SUCCESSFUL;
             }

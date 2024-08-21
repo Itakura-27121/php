@@ -19,11 +19,9 @@ use App\View\AspitFoodView;
  * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 //表示情報：通常受注の場合True
 $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
-
 ?>
 
 <div id="layerContainer_loadLayerHaisou">
@@ -89,33 +87,19 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     <tr>
                         <td class="label">リードタイム</td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <?php //曜日表示なしで表示 ?>
-                            <td class="weekday"><?= h($leadTimeList[0][$parentData["納品日$i"]]) ?></td>
+                            <td class="weekday"><?= h($parentData["納品日表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
                         <td class="label">受注曜日・締時間</td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <?php
-                            //リードタイムが指す曜日の締時間を取得
-                            $leadTimeWeekday = $parentData["納品日$i"] > -1 ? (($i - 1 - $parentData["納品日$i"] % 7 + 7) % 7) + 1 : $i;
-                            //リードタイムの曜日部分を締時間に移動させる
-                            $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
-                            $pos = mb_strpos($leadTime, '（');
-                            $str = ($pos !== false) ? mb_substr($leadTime, $pos + 1, 1) : $leadTime;
-                            $shimeTimeText = $leadTime ? "{$str}　{$shimeTimeList[$parentData["締時間$leadTimeWeekday"]]}" : '';
-                            ?>
-                            <td class="weekday"><?= h($shimeTimeText) ?></td>
+                            <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
                         <td class="label">ピッキング日（曜日）</td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <?php //リードタイムが設定されてない場合、非表示
-                            $leadTime = $leadTimeList[$i][$parentData["納品日$i"]];
-                            $pickingText = empty($leadTime) ? '' : mb_convert_kana($pickingList[$i][$parentData["ピッキング日$i"]], 'n');
-                            ?>
-                            <td class="weekday"><?= h($pickingText) ?></td>
+                            <td class="weekday"><?= h($parentData["ピッキング日表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <?php if ($isNormalJuchu): ?>
