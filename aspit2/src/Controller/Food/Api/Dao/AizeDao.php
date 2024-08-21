@@ -414,4 +414,91 @@ SQL;
         //UPDATE実行
         return $stmt->executeSql();
     }
+
+    /**
+     * 従業員の指定店舗への出勤または応援可否判定
+     *
+     * 社員情報から出勤可能店舗、または従業員別・店舗別の応援先店舗情報を加味し、応援可能店舗かを判定する
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $tenpoCode    店舗CD
+     * @param string $employeeCode 社員CD
+     * @param string $targetDate   年月日
+     * @return bool
+     * @throws AspitDatabaseException
+     */
+    public function selectExistsEmployee(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate): bool
+    {
+        $sql = <<<SQL
+SELECT
+  *
+ FROM
+  [M_社員] WITH (NOLOCK)
+  LEFT JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+    AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_1 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+  LEFT JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+  INNER JOIN [M_勤怠基本] WITH(NOLOCK)
+    ON [M_勤怠基本].[企業CD] = CASE WHEN [M_企業修正].[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_店舗].[企業CD] END
+  WHERE [M_社員].[企業CD] = :kigyoCode_1
+    AND [M_社員].[社員CD] = :employeeCode_1
+    AND [M_社員].[入社年月日] <= CONVERT(VARCHAR, DATEADD(DAY, [M_勤怠基本].[入社前猶予期間], :targetDate_2), 111)
+    AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * [M_勤怠基本].[退社後猶予期間], :targetDate_3), 111)
+    AND (
+        CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_4 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END = :tenpoCode_1
+        OR (
+            [M_社員].[応援区分] = 1
+            AND (
+                EXISTS (
+                    SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                    WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                      AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                      AND [M_従業員別応援先店舗].[応援先店舗CD] = :tenpoCode_2
+                )
+                OR EXISTS (
+                    SELECT * FROM [M_店舗別応援先店舗] WITH (NOLOCK)
+                    WHERE [M_店舗別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                      AND [M_店舗別応援先店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_5 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+                      AND [M_店舗別応援先店舗].[応援先店舗CD] = :tenpoCode_3
+                      AND NOT EXISTS (
+                          SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                          WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                            AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                      )
+                )
+                OR (
+                    NOT EXISTS (
+                        SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                        WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                          AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                    )
+                    AND NOT EXISTS (
+                        SELECT * FROM [M_店舗別応援先店舗] WITH(NOLOCK)
+                        WHERE [M_店舗別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                          AND [M_店舗別応援先店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_6 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+                    )
+                )
+            )
+        )
+    )
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_3', $tenpoCode);
+        $stmt->bindIntValue('employeeCode_1', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindStrValue('targetDate_3', $targetDate);
+        $stmt->bindStrValue('targetDate_4', $targetDate);
+        $stmt->bindStrValue('targetDate_5', $targetDate);
+        $stmt->bindStrValue('targetDate_6', $targetDate);
+
+        return $stmt->selectExistData();
+    }
 }

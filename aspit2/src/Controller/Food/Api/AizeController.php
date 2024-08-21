@@ -26,6 +26,7 @@ use ReflectionException;
  *
  * @category Controller
  * @version  Rev 22.6.7   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version  Rev 24.7.31  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  */
 class AizeController extends BaseAspitKintaiController
 {
@@ -147,6 +148,8 @@ class AizeController extends BaseAspitKintaiController
      * リクエストボディパラメータ
      * ・kigyoCode:企業CD
      * ・shainCode:社員CD
+     * ・tenpoCode:店舗CD
+     * ・today:本日日付
      * ・face:顔画像
      *
      * 認証結果を返却。
@@ -157,7 +160,7 @@ class AizeController extends BaseAspitKintaiController
     {
         $this->request->allowMethod(['post']);
         $this->logger->operation('認証');
-        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => ''];
+        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => '', 'tenpoCode' => '', 'today' => ''];
         $this->logger->debug('AizeController->identify：認証：' . self::dataTo1Line($requestData));
 
         try {
@@ -238,9 +241,19 @@ class AizeController extends BaseAspitKintaiController
             return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
         }
 
-        //マスタ顔画像マスタと比較
+
         try {
+            //マスタ顔画像マスタと比較
             $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
+            //顔認証・常時　WEB版の時　（現状は引数に店舗CDがある時のみ）
+            if ($requestData['tenpoCode']) {
+                // 従業員の指定店舗への出勤または応援可否判定
+                if (!$dao->selectExistsEmployee($requestData['kigyoCode'], $requestData['tenpoCode'], $shainCode, $requestData['today'])) {
+                    $this->logger->error('AizeController->identifyLogic：該当する従業員は存在しません');
+                    $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $identificationId, false);
+                    return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
+                }
+            }
         } catch (AspitNoRecordException $e) {
             $this->logger->error('AizeController->identifyLogic：', $e);
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
@@ -250,6 +263,7 @@ class AizeController extends BaseAspitKintaiController
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
         }
+
         $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $identificationId, true);
 
         //正常終了
