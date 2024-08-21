@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\EnableFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -16,56 +16,170 @@ use App\View\AspitFoodView;
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+//検索条件：配送
+$isHaisouSearch = $requestData['searchType'] === '1';
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <?php //凡例 ?>
+    <div id="tableRowSampleColor_loadMeisai">
+        <label class="sample-basic"></label>
+        <span>：基本設定</span>
+        <label class="sample-chiku"></label>
+        <span>：地区</span>
+        <label class="sample-tenpo"></label>
+        <span>：店舗</span>
+    </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
         <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
         </div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
+                <td class="normal-hacchu description">
+                    通常発注
+                    <input type="hidden" class="id" value="description_normalHacchu">
+                </td>
+                <td class="code description">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
                 <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
+                <td class="weekday sunday">日</td>
+                <td class="weekday">月</td>
+                <td class="weekday">火</td>
+                <td class="weekday">水</td>
+                <td class="weekday">木</td>
+                <td class="weekday">金</td>
+                <td class="weekday saturday">土</td>
+                <?php if ($isHaisouSearch): ?>
+                    <td class="picking description">
+                        ﾋﾟｯｷﾝｸﾞ日
+                        <input type="hidden" class="id" value="description_pickingDate">
+                    </td>
+                    <td class="holiday description">
+                        その他休日設定
+                        <input type="hidden" class="id" value="description_holiday">
+                    </td>
+                <?php endif; ?>
+                <td class="additional-hacchu description">即受け追加発注<input type="hidden" class="id" value="description_additionalHacchu"></td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                <?php
+                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
+                $rowspan = $isHaisouSearch && $isShowMultiRows ? 2 : 1;
+                $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
+
+                switch ($row['参照区分']) {
+                    case '1': //基本設定
+                        $trClass = 'hacchu-basic';
+                        break;
+                    case '2': //地区
+                        $trClass = 'hacchu-chiku';
+                        break;
+                    case '3': //店舗
+                        $trClass = 'hacchu-tenpo';
+                        break;
+                    default:
+                        $trClass = '';
+                        break;
+                }
+                ?>
+                <tr class="<?= h($trClass) ?>">
+                    <td class="normal-hacchu" rowspan="<?= h($rowspan) ?>">
+                        <?php if ($row['個別設定有無']): ?>
+                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button">
+                                設定修正
+                            </div>
+                        <?php else: ?>
+                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button">
+                                個別修正
+                            </div>
+                        <?php endif; ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <?php if ($row['参照区分'] === '1'): ?>
+                        <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
+                            <?= h($row['名称']) ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="code" rowspan="<?= h($rowspan) ?>">
+                            <?= h($row['コード']) ?>
+                        </td>
+                        <td class="name" rowspan="<?= h($rowspan) ?>">
+                            <?= h($row['名称']) ?>
+                        </td>
+                    <?php endif; ?>
+                    <?php if ($isHaisouSearch): ?>
+                        <td class="date description">
+                            発注日
+                            <input type="hidden" class="id" value="description_hacchuDate">
+                        </td>
+                        <?php if ($isShowMultiRows): ?>
+                            <td class="weekday"><?= h($row['発注日1']) ?></td>
+                            <td class="weekday"><?= h($row['発注日2']) ?></td>
+                            <td class="weekday"><?= h($row['発注日3']) ?></td>
+                            <td class="weekday"><?= h($row['発注日4']) ?></td>
+                            <td class="weekday"><?= h($row['発注日5']) ?></td>
+                            <td class="weekday"><?= h($row['発注日6']) ?></td>
+                            <td class="weekday"><?= h($row['発注日7']) ?></td>
+                        <?php else: ?>
+                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                        <?php endif; ?>
+                        <td class="picking" rowspan="<?= h($rowspan) ?>"></td>
+                        <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日']) ?></td>
+                    <?php else: ?>
+                        <td class="date description">
+                            発注締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
+                        <?php if ($isShowMultiRows): ?>
+                            <td class="weekday"><?= h($row['締時間1']) ?></td>
+                            <td class="weekday"><?= h($row['締時間2']) ?></td>
+                            <td class="weekday"><?= h($row['締時間3']) ?></td>
+                            <td class="weekday"><?= h($row['締時間4']) ?></td>
+                            <td class="weekday"><?= h($row['締時間5']) ?></td>
+                            <td class="weekday"><?= h($row['締時間6']) ?></td>
+                            <td class="weekday"><?= h($row['締時間7']) ?></td>
+                        <?php else: ?>
+                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <td class="additional-hacchu" rowspan="<?= h($rowspan) ?>">
+                        <?php if ($row['追加配送区分']): ?>
+                            <?php if ($row['追加個別設定有無']): ?>
+                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button">
+                                    設定修正
+                                </div>
+                            <?php else: ?>
+                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button">
+                                    個別修正
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
+                <?php if ($isHaisouSearch && $isShowMultiRows): ?>
+                    <tr>
+                        <td class="date description">
+                            発注締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
+                        <td class="weekday"><?= h($row['締時間1']) ?></td>
+                        <td class="weekday"><?= h($row['締時間2']) ?></td>
+                        <td class="weekday"><?= h($row['締時間3']) ?></td>
+                        <td class="weekday"><?= h($row['締時間4']) ?></td>
+                        <td class="weekday"><?= h($row['締時間5']) ?></td>
+                        <td class="weekday"><?= h($row['締時間6']) ?></td>
+                        <td class="weekday"><?= h($row['締時間7']) ?></td>
+                    </tr>
+                <?php endif; ?>
             <?php endforeach; ?>
             </tbody>
         </table>

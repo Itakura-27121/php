@@ -25,21 +25,9 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
+/*コマンドボタン*/
+#commandGotoTmfb71 {
+    width: 95px; /*幅調整*/
 }
 
 #requestAdditionFlexContainer {
@@ -55,21 +43,45 @@
 /*endregion*/
 
 /*region loadMeisai用 */
+/* 凡例 */
+#tableRowSampleColor_loadMeisai {
+    padding: 9px 0;
+}
+
+#tableRowSampleColor_loadMeisai > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+#tableRowSampleColor_loadMeisai > label:before {
+    content: "\003000\003000\003000";
+}
+
+#tableRowSampleColor_loadMeisai > span:not(:last-child) {
+    margin-right: 30px;
+}
 
 #paginationArea_loadMeisai {
     width: 1000px;
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 1280px;
     /*table.detail-table 指定*/
 }
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.normal-hacchu {
+    width: 72px;
+    text-align: right;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
@@ -78,26 +90,40 @@
 }
 
 #detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.date {
+    width: 80px;
+    color: white;
+    background-color: #ea5c52 !important;
+    font-weight: bold;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.weekday {
+    width: 72px;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.parent-notice {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.holiday {
+    width: 144px;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.additional-hacchu {
+    width: 104px;
+}
+
+#detailTable_loadMeisai tbody tr td div.modify-button {
+    color: white;
+    background-color: #ee2f2f;
+}
+
+#detailTable_loadMeisai tbody tr td div.entry-button {
+    color: white;
+    background-color: #ff7781;
 }
 
 /*endregion*/
@@ -128,6 +154,32 @@
     width: 80px;
     height: 25px;
     margin: 15px;
+}
+
+/*endregion*/
+
+/*region 色 */
+#detailTable_loadMeisai tr td.sunday {
+    background-color: #ff3333;
+}
+
+#detailTable_loadMeisai tr td.saturday {
+    background-color: #3333ff;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-basic td,
+.sample-basic {
+    background-color: #ffcc66;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-chiku td,
+.sample-chiku {
+    background-color: #ff9999;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-tenpo td,
+.sample-tenpo {
+    background-color: #ffe2ca;
 }
 
 /*endregion*/
