@@ -549,12 +549,25 @@ class Tmfb70Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
+        $targetInfoData = [];
+        $parentData = [];
+        $rowData = [];
+        $shimeTimeList = [];
         $dao = new Tmfb70Dao($this);
         $settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            $targetInfoData = $dao->selectTargetInfo($requestData);
+            $parentData = $dao->selectParentData($requestData);
+            $rowData = $dao->selectSingleRowMeisai($requestData);
+            $shimeTimeList = ['' => ''] + $this->getShimeTimeList();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -564,7 +577,40 @@ class Tmfb70Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'targetInfoData', 'parentData', 'rowData', 'shimeTimeList'));
+    }
+
+    /**
+     * 締時間リストの取得処理。
+     *
+     * TODO 一旦作成
+     *
+     * @param string $end      切替時刻
+     * @param int    $interval 間隔（分）
+     * @return array 締時間リスト
+     */
+    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
+    {
+        $timeArray = [];
+        $currentTime = strtotime($end) + $interval * 60;
+        $endTime = strtotime($end);
+        // 終了時間が開始時間より前の場合、1日を加算
+        if ($endTime <= $currentTime) {
+            $endTime = strtotime('+1 day', $endTime);
+        }
+        while ($currentTime <= $endTime) {
+            $date = date('H:i', $currentTime);
+            $hour = intval(substr($date, 0, 2));
+            if ($date <= $end) {
+                $altHour = $hour + 24;
+                $time = sprintf("%02d:%s (%s)", $altHour, substr($date, 3), $date);
+            } else {
+                $time = $date;
+            }
+            $timeArray[$date] = $time;
+            $currentTime += $interval * 60;
+        }
+        return $timeArray;
     }
 
 
