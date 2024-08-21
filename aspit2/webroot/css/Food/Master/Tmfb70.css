@@ -1,0 +1,133 @@
+@charset "utf-8";
+/**
+ * 「配送部門用配送・締時間設定(基本)」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#protoName {
+    width: calc(100% - 50px);
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft,
+#requestAdditionFlexRight {
+    width: calc(50% - 150px);
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 1000px;
+}
+
+#loadMeisai_preview {
+    width: 70px;}
+
+#detailTable_loadMeisai {
+    width: 1000px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+}
+
+#detailTable_loadMeisai tbody tr td.kubun {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.amount {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.rate {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.file {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.delete {
+    width: 40px;
+}
+
+/*endregion*/
+
+/*region loadLayerHaisou用 */
+#layerContainer_loadLayerHaisou {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionInsert_loadLayerHaisou {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
+/*endregion*/
+
+/*region loadLayerShimeTime用 */
+#layerContainer_loadLayerShimeTime {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionInsert_loadLayerShimeTime {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
+/*endregion*/
