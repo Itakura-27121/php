@@ -23,11 +23,11 @@ $isHaisouSearch = $requestData['searchType'] === '1';
 <?php if ($pagingData->total > 0): ?>
     <?php //凡例 ?>
     <div id="tableRowSampleColor_loadMeisai">
-        <label class="basic-base-color"></label>
+        <label class="sample-basic"></label>
         <span>：基本設定</span>
-        <label class="chiku-base-color"></label>
+        <label class="sample-chiku"></label>
         <span>：地区</span>
-        <label class="tenpo-base-color"></label>
+        <label class="sample-tenpo"></label>
         <span>：店舗</span>
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -40,8 +40,14 @@ $isHaisouSearch = $requestData['searchType'] === '1';
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="normal-hacchu description">通常発注<input type="hidden" class="id" value="description_normalHacchu"></td>
-                <td class="code description">コード<input type="hidden" class="id" value="description_code"></td>
+                <td class="normal-hacchu description">
+                    通常発注
+                    <input type="hidden" class="id" value="description_normalHacchu">
+                </td>
+                <td class="code description">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
                 <td class="name">名称</td>
                 <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
                 <td class="weekday sunday">日</td>
@@ -52,8 +58,14 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
                 <?php if ($isHaisouSearch): ?>
-                    <td class="picking description">ﾋﾟｯｷﾝｸﾞ日<input type="hidden" class="id" value="description_pickingDate"></td>
-                    <td class="holiday description">その他休日設定<input type="hidden" class="id" value="description_holiday"></td>
+                    <td class="picking description">
+                        ﾋﾟｯｷﾝｸﾞ日
+                        <input type="hidden" class="id" value="description_pickingDate">
+                    </td>
+                    <td class="holiday description">
+                        その他休日設定
+                        <input type="hidden" class="id" value="description_holiday">
+                    </td>
                 <?php endif; ?>
                 <td class="additional-hacchu description">即受け追加発注<input type="hidden" class="id" value="description_additionalHacchu"></td>
             </tr>
@@ -123,7 +135,10 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                         <td class="picking" rowspan="<?= h($rowspan) ?>"></td>
                         <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日']) ?></td>
                     <?php else: ?>
-                        <td class="date description">発注締時間<input type="hidden" class="id" value="description_shimeTime"></td>
+                        <td class="date description">
+                            発注締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
                         <?php if ($isShowMultiRows): ?>
                             <td class="weekday"><?= h($row['締時間1']) ?></td>
                             <td class="weekday"><?= h($row['締時間2']) ?></td>
@@ -152,7 +167,10 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                 </tr>
                 <?php if ($isHaisouSearch && $isShowMultiRows): ?>
                     <tr>
-                        <td class="date description">発注締時間<input type="hidden" class="id" value="description_shimeTime"></td>
+                        <td class="date description">
+                            発注締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
                         <td class="weekday"><?= h($row['締時間1']) ?></td>
                         <td class="weekday"><?= h($row['締時間2']) ?></td>
                         <td class="weekday"><?= h($row['締時間3']) ?></td>

@@ -168,17 +168,17 @@
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-basic td,
-.basic-base-color {
+.sample-basic {
     background-color: #ffcc66;
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-chiku td,
-.chiku-base-color {
+.sample-chiku {
     background-color: #ff9999;
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-tenpo td,
-.tenpo-base-color {
+.sample-tenpo {
     background-color: #ffe2ca;
 }
 
