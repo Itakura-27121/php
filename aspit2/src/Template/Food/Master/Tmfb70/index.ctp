@@ -205,6 +205,103 @@ use App\View\AspitFoodView;
         明細に表示する配送設定を選択します。
     </div>
 </div>
+<div class="layer-description" id="description_normalHacchu">
+    <div class="flexbox-space-between">
+        <div class="title-main">「通常発注」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        通常の配送・締時間を設定します。
+    </div>
+</div>
+<div class="layer-description" id="description_code">
+    <div class="flexbox-space-between">
+        <div class="title-main">「配送部門用コード」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        地区コードもしくは店舗コードを表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_holiday">
+    <div class="flexbox-space-between">
+        <div class="title-main">「その他休日設定」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        設定済みの特殊休日設定を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_additionalHacchu">
+    <div class="flexbox-space-between">
+        <div class="title-main">「即受け追加発注」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        通常の配送・締時間を過ぎてから追加で注文を受け付ける場合に設定します。<br><br>
+        【例】基本は、前日の20:00で注文を締め切るが、特別に当日の朝10:00まで追加注文を受け付ける<br>
+        [設定]<br>
+        ・通常発注：リードタイム前日 締時間20:00<br>
+        ・即受け追加発注：リードタイム当日 締時間10:00<br>
+        上記の場合、前日の夜20:00締後から当日の朝10:00までの間に<br>
+        発注したデータについては、発注した時点で即受注データとなります。<br>
+    </div>
+</div>
+<div class="layer-description" id="description_hacchuDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「発注日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        納品曜日に対する受注日（○日前）を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_shimeTime">
+    <div class="flexbox-space-between">
+        <div class="title-main">「発注締時間」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        受注日の締時間を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_pickingDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「ピッキング日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        ピッキングを行う日（納品日の○日前）を表示します。
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
