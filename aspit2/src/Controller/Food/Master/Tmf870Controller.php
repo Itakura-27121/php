@@ -235,7 +235,6 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
-            'isModifyButton' => 0,
             'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
@@ -277,7 +276,6 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
-            'isModifyButton' => 0,
             'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
@@ -319,19 +317,23 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
-            'isModifyButton' => 0,
             'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
 
         try {
-            //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
-            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
-            //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
-            [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou($requestData);
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
+            //・チェック結果の取得
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_Normal($workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_Additional($workData);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -356,25 +358,23 @@ class Tmf870Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
-            'isModifyButton' => 0,
             'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf870Dao($this);
         $resultType = '';
 
         try {
-            //TODO: （仕様追加）
-            //TODO:「締時間設定レイヤ(個別設定)」
-            //TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-            //TODO:「締時間設定レイヤ(設定修正)」
-            //TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
-            //TODO: 返却データの取得
-            //TODO:  JSでアラート表示なし："valid", アラート表示しないので空文字で良い
-            //TODO:  JSで確認アラート表示："confirm", 更新してよいかの確認文言
-            //TODO:  JSでアラート表示　　："error", ～のため更新できません的な文言
-            [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime($requestData);
-
+            //・チェック結果の取得
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_Normal($workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_Additional($workData);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
