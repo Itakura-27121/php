@@ -1180,20 +1180,14 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //TODO
     const xData = $(vObj).data();
-    const xMergeData = [{"name": "createDateTime", "value": 0}, {"name": "rowNumber", "value": 0}, {
-        "name": "isModify",
-        "value": vIsModify ? 1 : 0
-    }, {"name": "isAdditional", "value": 0},];
+    const xMergeData = [
+        {"name": "createDateTime", "value": 0},
+        {"name": "rowNumber", "value": 0},
+        {"name": "isModify", "value": vIsModify ? 1 : 0},
+        {"name": "isAdditional", "value": 0},
+    ];
 
     //レイヤ表示
     as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
@@ -1307,20 +1301,14 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //TODO
     const xData = $(vObj).data();
-    const xMergeData = [{"name": "createDateTime", "value": 0}, {"name": "rowNumber", "value": 0}, {
-        "name": "isModify",
-        "value": vIsModify ? 1 : 0
-    }, {"name": "isAdditional", "value": 0},];
+    const xMergeData = [
+        {"name": "createDateTime", "value": 0},
+        {"name": "rowNumber", "value": 0},
+        {"name": "isModify", "value": vIsModify ? 1 : 0},
+        {"name": "isAdditional", "value": 0},
+    ];
 
     //レイヤ表示
     as_loadLayerShimeTime(aspit.getFormData(null, xMergeData, null));
