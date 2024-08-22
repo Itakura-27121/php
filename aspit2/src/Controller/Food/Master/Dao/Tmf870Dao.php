@@ -1774,11 +1774,14 @@ SQL;
     /**
      * 締時間リスト取得処理。
      *
-     * @param bool $hideRealTime 実時刻を非表示
+     * $shortFormatがfalseの場合、日付を跨る時刻を「28:00 (04:00)」のように出力する
+     * $shortFormatがtrueの場合、「28:00」のようにして実時刻を付加しない
+     *
+     * @param bool $shortFormat 短いフォーマットにするかどうか
      * @return array 締時間リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSwitchTime(bool $hideRealTime = false): array
+    public function selectSwitchTime(bool $shortFormat = false): array
     {
         //発注日切替時間
         $mControlDao = new MControlDao($this->info);
@@ -1794,7 +1797,7 @@ SQL;
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            if ($hideRealTime) {
+            if ($shortFormat) {
                 $formatTime = $time <= $switchTime ? sprintf("%02d:%s", $hour + 24, $currentTime->format('i')) : $time;
             } else {
                 //日付を跨る場合は、「28:00 (04:00)」のようにする
@@ -1809,18 +1812,18 @@ SQL;
     /**
      * リードタイム、ピッキング日のリスト取得処理。
      *
+     * [-1 => '', 0 => '当日（月）', 0 => '前日（日）', 0 => '２日前（土）', 0 => '３日前（金）', …]のようなリストを返却する
+     *
      * @param int $days        リストに含める日数（基本的に、リードタイム=14、ピッキング日=7）
-     * @param int $baseWeekday 基準曜日（1：日～7：土）。1～7以外の場合、曜日は付与しない。
+     * @param int $baseWeekday 基準曜日（1:日～7:土）。1～7以外の場合、曜日は付与しない。
      * @return array リードタイムリスト、ピッキング日リスト
      */
     public function selectPreviousDaysList(int $days, int $baseWeekday = 0): array
     {
         $options = [];
-        for ($i = -1; $i <= $days; $i++) {
+        $options[-1] = ''; //休日
+        for ($i = 0; $i <= $days; $i++) {
             switch ($i) {
-                case -1:
-                    $text = '';
-                    break;
                 case 0:
                     $text = '当日';
                     break;
@@ -1831,7 +1834,7 @@ SQL;
                     $text = mb_convert_kana("{$i}日前", 'n');
                     break;
             }
-            if ($i > -1 && $baseWeekday >= 1 && $baseWeekday <= 7) {
+            if ($baseWeekday >= 1 && $baseWeekday <= 7) {
                 //基準曜日に対しての曜日を付与する
                 $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
             }
