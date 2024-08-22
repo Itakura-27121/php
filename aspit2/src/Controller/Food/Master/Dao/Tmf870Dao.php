@@ -2520,7 +2520,7 @@ SQL;
     private function mergeHaisouData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, array $mergeData, bool $isAdditional): int
     {
         //SQL構築（抽出条件）
-        $sql = <<<PARTS
+        $sql = <<<SQL
 MERGE INTO [M_配送基本2014] AS 配送基本 USING
 (SELECT
  :shiiresakiCode AS 仕入先CD
@@ -2534,84 +2534,98 @@ MERGE INTO [M_配送基本2014] AS 配送基本 USING
  AND SUB.[営業所CD] = 配送基本.[営業所CD]
  AND SUB.[店舗CD] = 配送基本.[店舗CD]
  AND SUB.[配送パターンCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-PARTS;
+ WHEN MATCHED THEN
+ UPDATE SET
+ [納品日1] = :leadTime_1_1
+,[納品日2] = :leadTime_2_1
+,[納品日3] = :leadTime_3_1
+,[納品日4] = :leadTime_4_1
+,[納品日5] = :leadTime_5_1
+,[納品日6] = :leadTime_6_1
+,[納品日7] = :leadTime_7_1
+,[ﾋﾟｯｷﾝｸﾞ日1] = :picking_1_1
+,[ﾋﾟｯｷﾝｸﾞ日2] = :picking_2_1
+,[ﾋﾟｯｷﾝｸﾞ日3] = :picking_3_1
+,[ﾋﾟｯｷﾝｸﾞ日4] = :picking_4_1
+,[ﾋﾟｯｷﾝｸﾞ日5] = :picking_5_1
+,[ﾋﾟｯｷﾝｸﾞ日6] = :picking_6_1
+,[ﾋﾟｯｷﾝｸﾞ日7] = :picking_7_1
+,[祝祭日休業設定] = :publicHoliday_1
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT
+([仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[ﾋﾟｯｷﾝｸﾞ日1]
+,[ﾋﾟｯｷﾝｸﾞ日2]
+,[ﾋﾟｯｷﾝｸﾞ日3]
+,[ﾋﾟｯｷﾝｸﾞ日4]
+,[ﾋﾟｯｷﾝｸﾞ日5]
+,[ﾋﾟｯｷﾝｸﾞ日6]
+,[ﾋﾟｯｷﾝｸﾞ日7]
+,[祝祭日休業設定]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+(SUB.[仕入先CD]
+,SUB.[企業CD]
+,SUB.[営業所CD]
+,SUB.[店舗CD]
+,SUB.[配送パターンCD]
+,:leadTime_1_2
+,:leadTime_2_2
+,:leadTime_3_2
+,:leadTime_4_2
+,:leadTime_5_2
+,:leadTime_6_2
+,:leadTime_7_2
+,:picking_1_2
+,:picking_2_2
+,:picking_3_2
+,:picking_4_2
+,:picking_5_2
+,:picking_6_2
+,:picking_7_2
+,:publicHoliday_2
+,:userId_2
+,:updateDateTime_2
+);
+SQL;
         if ($isAdditional) {
             $sql = str_replace('[M_配送基本2014]', '[M_配送基本2014_追加]', $sql);
         }
 
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('shiiresakiCode', $shiiresakiCode);
-        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
-        $parameterInfoList->addIntValue('eigyoshoCode', $eigyoshoCode);
-        $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
-        $parameterInfoList->addIntValue('haisouPatternCode', $haisouPatternCode);
-
-        //・UPDATE句の構築
-        //項目更新リスト（納品日1～7、ピッキング日1～7、祝祭日休業設定、ﾕｰｻﾞID、更新日付）
-        $updateList = [];
-        for ($i = 1; $i <= 7; $i++) {
-            $parameter = ":leadTime_{$i}_1";
-            $updateList["納品日$i"] = $parameter;
-            $parameterInfoList->addIntValue($parameter, $mergeData["leadTime_$i"] ?? '-1');
-        }
-        for ($i = 1; $i <= 7; $i++) {
-            $parameter = ":picking_{$i}_1";
-            $updateList["ﾋﾟｯｷﾝｸﾞ日$i"] = $parameter;
-            $parameterInfoList->addIntValue($parameter, $mergeData["picking_$i"] ?? '-1');
-        }
-        $updateList["祝祭日休業設定"] = ":publicHoliday_1";
-        $updateList["ﾕｰｻﾞID"] = ":userId_1";
-        $updateList["更新日付"] = ":updateDateTime_1";
-        $parameterInfoList->addIntValue(":publicHoliday_1", $mergeData['publicHoliday']);
-        $parameterInfoList->addStrValue(":userId_1", $mergeData['userId']);
-        $parameterInfoList->addStrValue(":updateDateTime_1", $mergeData['updateDateTime']);
-
-        //-- SQL構築
-        $sql .= ' WHEN MATCHED THEN';
-        $sql .= ' UPDATE SET';
-        $sql .= implode(',', array_map(function ($key, $value) {
-            return "[$key] = $value";
-        }, array_keys($updateList), $updateList));
-
-        //・INSERT句の構築
-        //登録項目リスト（キー項目、納品日1～7、ピッキング日1～7、祝祭日休業設定、ﾕｰｻﾞID、更新日付）
-        $insertList = [
-            '仕入先CD'    => 'SUB.[仕入先CD]',
-            '企業CD'      => 'SUB.[企業CD]',
-            '営業所CD'    => 'SUB.[営業所CD]',
-            '店舗CD'      => 'SUB.[店舗CD]',
-            '配送ﾊﾟﾀｰﾝCD' => 'SUB.[配送パターンCD]',
-        ];
-        for ($i = 1; $i <= 7; $i++) {
-            $parameter = ":leadTime_{$i}_2";
-            $insertList["納品日$i"] = $parameter;
-            $parameterInfoList->addIntValue($parameter, $mergeData["leadTime_$i"] ?? '-1');
-        }
-        for ($i = 1; $i <= 7; $i++) {
-            $parameter = ":picking_{$i}_2";
-            $insertList["ﾋﾟｯｷﾝｸﾞ日$i"] = $parameter;
-            $parameterInfoList->addIntValue($parameter, $mergeData["picking_$i"] ?? '-1');
-        }
-        $insertList["祝祭日休業設定"] = ":publicHoliday_2";
-        $insertList["ﾕｰｻﾞID"] = ":userId_2";
-        $insertList["更新日付"] = ":updateDateTime_2";
-        $parameterInfoList->addIntValue(":publicHoliday_2", $mergeData['publicHoliday'] ?? Tmf870Define::PUBLIC_HOLIDAY_NORMAL);
-        $parameterInfoList->addStrValue(":userId_2", $mergeData['userId']);
-        $parameterInfoList->addStrValue(":updateDateTime_2", $mergeData['updateDateTime']);
-
-        //-- SQL構築
-        $sql .= ' WHEN NOT MATCHED THEN';
-        $sql .= ' INSERT (';
-        $sql .= implode(',', array_map(function ($key) {
-            return "[$key]";
-        }, array_keys($insertList)));
-        $sql .= ') VALUES (';
-        $sql .= implode(',', $insertList);
-        $sql .= ');'; //MERGE文はセミコロンで終了させる必要がある
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        $stmt->bindIntValue('publicHoliday_1', $mergeData['publicHoliday'] ?? Tmf870Define::PUBLIC_HOLIDAY_NORMAL);
+        $stmt->bindIntValue('publicHoliday_2', $mergeData['publicHoliday'] ?? Tmf870Define::PUBLIC_HOLIDAY_NORMAL);
+        $stmt->bindStrValue('userId_1', $mergeData['userId']);
+        $stmt->bindStrValue('userId_2', $mergeData['userId']);
+        $stmt->bindStrValue('updateDateTime_1', $mergeData['updateDateTime']);
+        $stmt->bindStrValue('updateDateTime_2', $mergeData['updateDateTime']);
+        for ($i = 1; $i <= 7; $i++) {
+            $stmt->bindIntValue("leadTime_{$i}_1", $mergeData["leadTime_$i"] ?? '-1');
+            $stmt->bindIntValue("leadTime_{$i}_2", $mergeData["leadTime_$i"] ?? '-1');
+            $stmt->bindIntValue("picking_{$i}_1", $mergeData["picking_$i"] ?? '-1');
+            $stmt->bindIntValue("picking_{$i}_2", $mergeData["picking_$i"] ?? '-1');
+        }
+        //SQL実行
         return $stmt->executeSql();
     }
 
@@ -2679,7 +2693,7 @@ SQL;
             }
         }
         if ($this->notEmpty($unionList)) {
-            $sql = str_replace('SELECT 0 AS 第何曜日,0 AS 曜日', implode(' UNION ', $unionList), $sql);
+            $sql = str_replace('SELECT 0 AS 第何曜日,0 AS 曜日', implode(' UNION ALL ', $unionList), $sql);
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -2754,7 +2768,7 @@ SQL;
             $parameterInfoList->addStrValue($shimeTimeParameter, $mergeData["shimeTime_$i"] ?? '');
             $unionList[] = "SELECT $weekdayParameter AS 発注曜日,$shimeTimeParameter AS 発注締時間";
         }
-        $sql = str_replace('SELECT 0 AS 発注曜日,0 AS 発注締時間', implode(' UNION ', $unionList), $sql);
+        $sql = str_replace('SELECT 0 AS 発注曜日,0 AS 発注締時間', implode(' UNION ALL ', $unionList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
