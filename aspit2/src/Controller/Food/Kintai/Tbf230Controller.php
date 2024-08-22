@@ -341,9 +341,6 @@ class Tbf230Controller extends BaseAspitKintaiController
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
         $request = $this->request->getData() + ["isLocal" => false, "identificationId" => ''];
 
-        //サーバー時間取得
-        $now = date_create()->format("Y/m/d H:i:s");
-
         // 打刻処理
         $errorInfo = ["errorType" => "0", "message" => ""];
         $resultMessage = "";
@@ -370,6 +367,14 @@ class Tbf230Controller extends BaseAspitKintaiController
                 }
             }
             if ($isBefore) {
+                //サーバー時間取得
+                $now = date_create()->format("Y/m/d H:i:s");
+                $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
+                //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
+                $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
+                $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
+                $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
+
                 // データチェック
                 if (!$dao->validateDakokuData($request)) {
                     // error
