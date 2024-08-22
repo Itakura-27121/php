@@ -55,12 +55,13 @@ use Cake\Http\Response;
  * @version  Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
  * @version  Rev 24.7.29  V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 打刻中断時にログ出力するよう修正 by 横尾
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
+ * @version  Rev 24.8.21  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.7.29';
+    const REVISION = '24.8.21';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -340,9 +341,6 @@ class Tbf230Controller extends BaseAspitKintaiController
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
         $request = $this->request->getData() + ["isLocal" => false, "identificationId" => ''];
 
-        //サーバー時間取得
-        $now = date_create()->format("Y/m/d H:i:s");
-
         // 打刻処理
         $errorInfo = ["errorType" => "0", "message" => ""];
         $resultMessage = "";
@@ -369,6 +367,14 @@ class Tbf230Controller extends BaseAspitKintaiController
                 }
             }
             if ($isBefore) {
+                //サーバー時間取得
+                $now = date_create()->format("Y/m/d H:i:s");
+                $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
+                //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
+                $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
+                $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
+                $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
+
                 // データチェック
                 if (!$dao->validateDakokuData($request)) {
                     // error
