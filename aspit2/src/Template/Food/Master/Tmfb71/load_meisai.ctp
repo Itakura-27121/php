@@ -1,7 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Item\PagingItem;
+use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -12,59 +11,133 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $resultData
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+//検索条件：配送
+$isHaisouSearch = '1';
 ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if (count($resultData) > 0): ?>
+    <div class="flexbox-flex-start">
+        <span class="text-notice">※下記一覧より複写先の対象をチェックして「次へ」ボタンを押してください。</span>
+    </div>
+    <?php //凡例 ?>
+    <div class="sample-container">
+        <div class="sample-basic"></div>
+        <div class="sample-text">：基本設定</div>
+        <div class="sample-chiku"></div>
+        <div class="sample-text">：地区</div>
+        <div class="sample-tenpo"></div>
+        <div class="sample-text">：店舗</div>
+    </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-        </div>
+        <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->toggle_checkbox_off('ページ内', 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
+                <td class="copy">複写対象</td>
+                <td class="code description">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
                 <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
+                <td class="weekday sunday">日</td>
+                <td class="weekday">月</td>
+                <td class="weekday">火</td>
+                <td class="weekday">水</td>
+                <td class="weekday">木</td>
+                <td class="weekday">金</td>
+                <td class="weekday saturday">土</td>
+                <?php if ($isHaisouSearch): ?>
+                    <td class="picking description">
+                        ﾋﾟｯｷﾝｸﾞ日
+                        <input type="hidden" class="id" value="description_picking">
+                    </td>
+                    <td class="holiday description">
+                        その他休日設定
+                        <input type="hidden" class="id" value="description_holiday">
+                    </td>
+                <?php endif; ?>
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+            <?php foreach ($resultData as $key => $row): ?>
+                <?php
+                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
+                $parentNotice = '';
+
+                switch ($row['参照区分']) {
+                    case '1': //基本設定
+                        $trClass = 'hacchu-basic';
+                        break;
+                    case '2': //地区
+                        $trClass = 'hacchu-chiku';
+                        $parentNotice = '※' . $row['上位名称'] . 'と同じになります。';
+                        break;
+                    case '3': //店舗
+                        $trClass = 'hacchu-tenpo';
+                        $parentNotice = '※' . $row['上位名称'] . 'の設定と同じになります。';
+                        break;
+                    default:
+                        $trClass = '';
+                        break;
+                }
+                ?>
+                <tr class="<?= h($trClass) ?>">
+                    <td class="copy">
+                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['選択フラグ']]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <?php if ($row['参照区分'] === '1'): ?>
+                        <td class="name" colspan="2">
+                            <?= h($row['名称']) ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="code">
+                            <?= h($row['コード']) ?>
+                        </td>
+                        <td class="name">
+                            <?= h($row['名称']) ?>
+                        </td>
+                    <?php endif; ?>
+                    <?php if ($isHaisouSearch): ?>
+                        <td class="date description">
+                            発注日
+                            <input type="hidden" class="id" value="description_juchuDate">
+                        </td>
+                        <?php if ($isShowMultiRows): ?>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= h($row["発注日$i"]) ?>
+                                </td>
+                            <?php endfor; ?>
+                            <td class="picking"><?= h($row['ピッキング日']) ?></td>
+                            <td class="holiday"><?= h($row['配送休日']) ?></td>
+                        <?php else: ?>
+                            <td class="parent-notice" colspan="9"><?= h($parentNotice) ?></td>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <td class="date description">
+                            発注締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
+                        <?php if ($isShowMultiRows): ?>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= h($row["締時間$i"]) ?>
+                                </td>
+                            <?php endfor; ?>
+                        <?php else: ?>
+                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                        <?php endif; ?>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -100,7 +173,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($resultData)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
