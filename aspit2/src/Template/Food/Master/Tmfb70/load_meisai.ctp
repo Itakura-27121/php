@@ -18,6 +18,11 @@ use App\View\AspitFoodView;
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //検索条件：配送
 $isHaisouSearch = $requestData['searchType'] === '1';
+//TODO: ↓仮で作成の為削除予定
+/** 通常発注 */
+const JUCHU_TYPE_NORMAL = '1';
+/** 即受け追加発注 */
+const JUCHU_TYPE_ADDITIONAL = '2';
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -30,6 +35,15 @@ $isHaisouSearch = $requestData['searchType'] === '1';
         <label class="sample-tenpo"></label>
         <span>：店舗</span>
     </div>
+    <?php if ($requestData['hacchuType'] === '2'): ?>
+        <div class="additional-hacchu-notice">
+            <div>即受け追加発注設定中</div>
+            <div>
+                ※即受け追加発注設定を行う場合は、一番右端の[即受け追加発注]の<br>
+                「設定修正」もしくは[個別設定」ボタンを押してください。
+            </div>
+        </div>
+    <?php endif; ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
         <div class="flexbox-space-between width-full">
@@ -95,11 +109,13 @@ $isHaisouSearch = $requestData['searchType'] === '1';
                 <tr class="<?= h($trClass) ?>">
                     <td class="normal-hacchu" rowspan="<?= h($rowspan) ?>">
                         <?php if ($row['個別設定有無']): ?>
-                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button">
+                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                 data-hacchu-type="<?= h(JUCHU_TYPE_NORMAL) ?>">
                                 設定修正
                             </div>
                         <?php else: ?>
-                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button">
+                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                 data-hacchu-type="<?= h(JUCHU_TYPE_NORMAL) ?>">
                                 個別修正
                             </div>
                         <?php endif; ?>

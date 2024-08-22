@@ -63,7 +63,7 @@ use App\View\AspitFoodView;
                     <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
                 </tr>
                 <tr>
-                    <td class="date">発注曜日</td>
+                    <td class="header">発注曜日</td>
                     <td class="weekday sunday">日</td>
                     <td class="weekday">月</td>
                     <td class="weekday">火</td>
@@ -75,14 +75,10 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="date">締時間</td>
-                    <td class="weekday"><?= h($parentData['締時間1']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間2']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間3']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間4']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間5']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間6']) ?></td>
-                    <td class="weekday"><?= h($parentData['締時間7']) ?></td>
+                    <td class="label">締時間</td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($parentData["締時間$i"]) ?></td>
+                    <?php endfor; ?>
                 </tr>
                 </tbody>
             </table>
@@ -129,7 +125,7 @@ use App\View\AspitFoodView;
             <table id="detailTable_loadLayerShimeTime" class="haisou-shime-time-table detail-table">
                 <thead>
                 <tr>
-                    <td class="date">発注曜日</td>
+                    <td class="header">発注曜日</td>
                     <td class="weekday sunday">日</td>
                     <td class="weekday">月</td>
                     <td class="weekday">火</td>
@@ -141,28 +137,12 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="date">締時間</td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime1', $shimeTimeList, ['val' => $rowData['締時間1'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime2', $shimeTimeList, ['val' => $rowData['締時間2'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime3', $shimeTimeList, ['val' => $rowData['締時間3'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime4', $shimeTimeList, ['val' => $rowData['締時間4'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime5', $shimeTimeList, ['val' => $rowData['締時間5'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime6', $shimeTimeList, ['val' => $rowData['締時間6'], 'class' => 'width-full']); ?>
-                    </td>
-                    <td class="weekday">
-                        <?= $this->AspitFood->select('shimeTime7', $shimeTimeList, ['val' => $rowData['締時間7'], 'class' => 'width-full']); ?>
-                    </td>
+                    <td class="label">締時間</td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $rowData["締時間$i"], 'class' => 'width-full']); ?>
+                        </td>
+                    <?php endfor; ?>
                 </tr>
                 </tbody>
             </table>

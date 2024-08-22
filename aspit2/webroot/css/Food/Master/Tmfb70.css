@@ -126,19 +126,105 @@
     background-color: #ff7781;
 }
 
+/*即受け追加受注設定中*/
+div.additional-hacchu-notice {
+    width: 720px;
+    margin: 12px 0;
+}
+
+div.additional-hacchu-notice div:nth-child(1) {
+    display: table-cell;
+    width: 220px;
+    padding: 6px 8px;
+    color: white;
+    background-color: red;
+    font-size: 15pt;
+    vertical-align: middle;
+    text-align: center;
+    font-weight: bold;
+}
+
+div.additional-hacchu-notice div:nth-child(2) {
+    display: table-cell;
+    padding: 0 8px;
+    color: red;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
 /*endregion*/
 
 /*region loadLayerHaisou用 */
 #layerContainer_loadLayerHaisou {
-    width: 1000px;
+    width: 1084px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerHaisou {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+/*メッセージ表示ブロック*/
+#messageContainer_loadLayerHaisou {
+    margin: 32px 0;
+}
+
+/* 配送締時間テーブル（上書き） */
+/* --テーブル影を非表示-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table {
+    box-shadow: none;
+}
+
+/* --右下TDを非表示-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:last-child td.dummy {
+    border-top: none;
+    border-bottom: none;
+    border-right: none;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:nth-last-child(2) td.dummy {
+    border-bottom: none;
+    border-right: none;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* --td単位で影追加-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table thead td:last-child,
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:not(:last-child) td:not(.dummy),
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:last-child td:not(.dummy) {
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* --幅調整-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr td.weekday {
+    width: 120px;
+}
+
+/* --1~2行間の境界線を消す-- */
+#parentDetailTable_loadLayerHaisou tbody tr:nth-child(1) td {
+    border-bottom: none;
+}
+
+#parentDetailTable_loadLayerHaisou tbody tr:nth-child(2) td {
+    border-top: none;
+}
+
+/*上位情報をコピーする*/
+#parentCopyContainer_loadLayerHaisou {
+    margin-top: 16px;
+}
+
+/* 締時間一括反映テーブル */
+#sourceDetailTable_loadLayerHaisou {
+    width: 200px;
+    margin-top: 16px;
+}
+
+#actionCopyAll_loadLayerHaisou {
+    margin: auto auto 0 12px;
+}
+
+/*　入力リセット　*/
+#actionReset_loadLayerHaisou {
+    margin: auto 4px 0 auto;
 }
 
 /*endregion*/
@@ -198,17 +284,20 @@ table.haisou-shime-time-table {
     margin-top: 16px;
 }
 
-table.haisou-shime-time-table tr td:nth-child(1) {
+table.haisou-shime-time-table tr td.header {
     text-align: left;
 }
 
-table.haisou-shime-time-table tbody tr td.holiday {
+table.haisou-shime-time-table tbody tr td.label {
+    text-align: left;
     color: white;
     background-color: #ea5c52;
     font-weight: bold;
 }
 
-table.haisou-shime-time-table tbody tr td.date {
+table.haisou-shime-time-table tbody tr td.weekday-label {
+    text-align: center;
+    width: 56px;
     color: white;
     background-color: #ea5c52;
     font-weight: bold;
@@ -217,6 +306,7 @@ table.haisou-shime-time-table tbody tr td.date {
 table.haisou-shime-time-table tbody tr td.weekday {
     text-align: center;
     width: 112px;
+    background-color: white;
 }
 
 /*上位情報をコピーする*/

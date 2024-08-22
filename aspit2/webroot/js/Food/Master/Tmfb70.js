@@ -154,6 +154,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //締時間設定レイヤ：個別設定削除
                 asOnClick_deleteShimeTime();
                 break;
+            case "actionUpdate_loadLayerHaisou":
+                //配送設定レイヤ：更新
+                asOnClick_updateHaisou();
+                break;
+            case "actionDelete_loadLayerHaisou":
+                //配送設定レイヤ：個別設定削除
+                asOnClick_deleteHaisou();
+                break;
             default:
                 //・class指定でイベント発火
                 switch (true) {
@@ -845,11 +853,6 @@ function as_getValidationResultHaisou(vData) {
  * updateHaisouボタン押下時処理。
  */
 function asOnClick_updateHaisou() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateHaisou() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
     //入力内容を検証する
     if (!afValidate_updateHaisou()) {
         return;
@@ -857,7 +860,9 @@ function asOnClick_updateHaisou() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+
+    //一番上にスクロールさせる
+    aspit.scrollTop();
 
     //更新実行
     as_updateHaisou(aspit.getFormData(meisaiForm, null, null));
@@ -1186,7 +1191,7 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
         {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isAdditional", "value": 0},
+        {"name": "hacchuType", "value": $(vObj).data("hacchuType")},
     ];
 
     //レイヤ表示
@@ -1307,7 +1312,7 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
         {"name": "createDateTime", "value": 0},
         {"name": "rowNumber", "value": 0},
         {"name": "isModify", "value": vIsModify ? 1 : 0},
-        {"name": "isAdditional", "value": 0},
+        {"name": "hacchuType", "value": $(vObj).data("hacchuType")},
     ];
 
     //レイヤ表示
