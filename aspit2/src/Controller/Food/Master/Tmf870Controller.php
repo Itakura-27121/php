@@ -452,21 +452,16 @@ class Tmf870Controller extends BaseAspitMasterController
             'rowNumber'      => 0,
         ];
         $dao = new Tmf870Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
-            //・ワークテーブル取得
-            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
-            $workData = [];
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //TODO: 更新処理を実行
-                //TODO: マスタ更新 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                //更新処理を実行
                 return $dao->updateShimeTime($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -511,15 +506,12 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・削除処理
         try {
-            //・ワークテーブル取得
-            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
-            $workData = [];
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            //・トランザクションテーブルの更新
             $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
-                //TODO: 削除処理を実行
-                //TODO: マスタ削除 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                //削除処理を実行
                 return $dao->deleteHaisou($requestData, $workData);
             }, $dao->getConnectionNo());
 
@@ -563,15 +555,12 @@ class Tmf870Controller extends BaseAspitMasterController
 
         //・削除処理
         try {
-            //・ワークテーブル取得
-            //TODO: $workData = $dao->selectWorkByRowNumber($requestData);
-            $workData = [];
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            //・トランザクションテーブルの更新
             $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
-                //TODO: 削除処理を実行
-                //TODO: マスタ削除 → プロシージャ呼び出し → エラーの場合ロールバックかつメッセージ返却
+                //削除処理を実行
                 return $dao->deleteShimeTime($requestData, $workData);
             }, $dao->getConnectionNo());
             if (!$this->notEmpty($resultMessage)) {
