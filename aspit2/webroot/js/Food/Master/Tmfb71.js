@@ -1,15 +1,14 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
+/*global URL_LOAD_CONFIRM: false */
+/*global gotoTmfb70Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「配送部門用配送・締時間設定(複写登録)」画面用JavaScriptファイル
@@ -31,6 +30,12 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+//処理モード
+let processMode;
+//検索条件：配送締時間区分値
+//TODO:↓ TMF870から受け取る想定のため一旦1とする
+let searchType = 1; //1:配送設定 2:締時間設定
+let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -61,18 +66,30 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmfb70();
                 break;
-            case "commandUpdateHaisou":
-                //更新（コマンドリスト）
-                asOnClick_updateHaisou();
+            case "commandInsertHaisouCopy":
+                //複写登録（コマンドリスト）
+                asOnClick_insertHaisouCopy();
                 break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
+            case "commandInsertShimeTimeCopy":
+                //複写登録（コマンドリスト）
+                asOnClick_insertShimeTimeCopy();
                 break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
+            case "commandLoadConfirm":
+                //次へ（コマンドリスト）
+                const xMergeData = [
+                    {"name": "searchType", "value": searchType},
+                    {"name": "juchuType", "value": hacchuType}
+                ];
+                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
+                break;
+            case "commandBack":
+                //戻る（コマンドリスト）
+                processMode = "back";
+                asOnClick_loadMeisai();
+                break;
+            case "commandCopyCancel":
+                //複写中止
+                asOnClick_gotoTmfb70();
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -94,39 +111,17 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
+                processMode = "search";
                 asOnClick_loadMeisai();
-                break;
-            case "loadMeisai_preview":
-                //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
-                break;
-            case "loadMeisai_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
-                break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
-                break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
-                break;
-            case "loadMeisai_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.copyFlag").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(meisaiForm).find("input.copyFlag").prop("checked", false);
                 break;
-
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -169,8 +164,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=customOnly]", asChangeCustomOnly);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -310,7 +304,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -365,6 +359,14 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * 表示条件・個別設定の変更時処理。
+ *
+ */
+function asChangeCustomOnly() {
+    $(searchForm.overwriteWithParent).prop("disabled", $(searchForm.customOnly).filter(":checked").val() === "1");
 }
 
 //endregion
@@ -557,8 +559,25 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
+    switch (processMode) {
+        case "back":
+            //コマンドボタンを非表示
+            $("#commandBack").addClass("display-none");
+            if (searchType === 1) {
+                $("#commandInsertHaisouCopy").addClass("display-none");
+            } else {
+                $("#commandInsertShimeTimeCopy").addClass("display-none");
+            }
+            //処理フェーズを表示
+            $("#registerStepsConfirm").removeClass("setting-step-current");
+            //検索開閉ボタンを表示
+            $("#actionToggleCriteria").removeClass("display-none");
+            break;
+        case "search":
+            //コマンドボタンを非表示
+            $("#commandLoadConfirm").addClass("display-none");
+            break;
+    }
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -591,7 +610,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            $("#commandUpdateHaisou").removeClass("display-none");
+            $("#commandLoadConfirm").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -631,96 +650,89 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
+//endregion
 
+//region loadConfirm用の関数（確認画面）
 /**
- * loadMeisai用のスクロール時処理
+ * loadConfirmボタン押下時処理。
  */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
+function asOnClick_loadConfirm(vData) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!afValidate_loadConfirm()) {
+        return;
     }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandLoadConfirm").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    //処理フェーズを非表示
+    $("#registerStepsInput").removeClass("setting-step-current");
+    asHideMainMessage();
     //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadConfirm"
+        , url: URL_LOAD_CONFIRM
         , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
+        , success: as_loadConfirm_success
+        , error: as_loadMeisai_error
+        , complete: as_loadMeisai_complete
     });
 }
 
 /**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
+ * asOnClick_loadConfirmの成功時処理。
  */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
+function as_loadConfirm_success() {
+    switch ($("#resultCode_loadMeisai").val() - 0) {
+        case CODE_SUCCESSFUL:
+            //明細Divを表示
+            $("#resultContainer").show();
+            //処理フェーズを表示
+            $("#registerStepsConfirm").addClass("setting-step-current");
+            //スマートフォン用の明細追加可否フラグを立てる
+            appendable_loadMeisai = true;
+            //コマンドボタンを表示
+            if (searchType === 1) {
+                $("#commandInsertHaisouCopy").removeClass("display-none");
+            } else {
+                $("#commandInsertShimeTimeCopy").removeClass("display-none");
+            }
+            $("#commandBack").removeClass("display-none");
+            //検索開閉ボタンを非表示
+            $("#actionToggleCriteria").addClass("display-none");
+            break;
+        case CODE_NO_RECORD:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        default: //CODE_DB_ERROR
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
 }
 
-//endregion
+/**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadConfirm() {
+    //複写対象の選択必須チェック
+    if ($("#detailTable_loadMeisai .copyFlag:checked").length === 0) {
+        alert("複写対象を1つ以上選択してください");
+        return false;
+    }
+    // チェックOK
+    return true;
+}
 
 //endregion
 
@@ -729,7 +741,7 @@ function as_loadMeisai_forAppend_error(code) {
 /**
  * updateHaisouボタン押下時処理。
  */
-function asOnClick_updateHaisou() {
+function asOnClick_insertHaisouCopy() {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_updateHaisou() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
@@ -806,7 +818,7 @@ function as_updateHaisou(vData) {
 /**
  * updateShimeTimeボタン押下時処理。
  */
-function asOnClick_updateShimeTime() {
+function asOnClick_insertShimeTimeCopy() {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_updateShimeTime() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
@@ -884,6 +896,9 @@ function as_updateShimeTime(vData) {
  * gotoTmfb70ボタン押下時処理。
  */
 function asOnClick_gotoTmfb70() {
+    if (!confirm("複写を中止しますが、よろしいですか？")) {
+        return;
+    }
     if (afConfirmForPageClosing()) {
         gotoTmfb70Form.submit();
     }

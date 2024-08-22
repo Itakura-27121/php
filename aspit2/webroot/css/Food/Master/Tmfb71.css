@@ -52,6 +52,12 @@
     width: calc(50% - 150px);
 }
 
+/*複写元設定*/
+#titleArea .criteria-none-tab {
+    padding: 0;
+    margin-top: 10px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
@@ -61,10 +67,11 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 1280px;
     /*table.detail-table 指定*/
 }
 
@@ -98,6 +105,99 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.copy {
+    width: 60px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.date {
+    width: 80px;
+    color: white;
+    background-color: #ea5c52 !important;
+    font-weight: bold;
+}
+
+#detailTable_loadMeisai thead tr td.weekday {
+    width: 72px;
+}
+
+#detailTable_loadMeisai thead tr td.picking {
+    width: 80px;
+}
+
+#detailTable_loadMeisai tbody tr td.parent-notice {
+    text-align: left;
+}
+
+#detailTable_loadMeisai thead tr td.holiday {
+    width: 144px;
+}
+
+/*endregion*/
+
+/*region 色 */
+table.detail-table tr td.sunday {
+    background-color: #ff3333;
+}
+
+table.detail-table tr td.saturday {
+    background-color: #3333ff;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-basic td,
+div.sample-basic {
+    background-color: #ffcc66;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-chiku td,
+div.sample-chiku {
+    background-color: #ff9999;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-tenpo td,
+div.sample-tenpo {
+    background-color: #ffe2ca;
+}
+
+.text-notice {
+    color: red;
+}
+
+/*endregion*/
+
+/*region 凡例用 */
+div.sample-container {
+    width: 400px;
+    margin: 10px 0 5px 0;
+}
+
+div.sample-basic, div.sample-chiku, div.sample-tenpo {
+    display: table-cell;
+    width: 40px;
+    height: 20px;
+    border: 1px #bbbbbb solid;
+}
+
+div.sample-text {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding: 0 25px 0 5px;
 }
 
 /*endregion*/
