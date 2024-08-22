@@ -1084,7 +1084,7 @@ SQL;
     //region マスタテーブルの取得関連のメソッド群
 
     /**
-     * 選択明細に紐づく名称レコード取得処理。
+     * 選択明細に紐づく更新対象レコード取得処理。
      *
      * @param array $workData 選択データ
      * @return array 対象レコード
@@ -1158,32 +1158,16 @@ SQL;
     }
 
     /**
-     * 通常受注配送の存在チェック処理。
+     * 通常受注の[M_配送基本2014]の存在チェック処理。
      *
      * @param array $workData 選択データ
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectExistNormalHaisou(array $workData): bool
     {
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //配送（企業）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //配送（営業所）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //配送（店舗）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //[M_配送基本2014]を取得
+        $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
         //存在チェック
         return $this->notEmpty($haisou);
     }
@@ -1301,7 +1285,7 @@ SQL;
                 $leadTimeWeekday = ($i - 1 - $leadTime % 7 + 7) % 7 + 1;
                 $data["締時間表示$i"] = "{$abbr}　{$shimeTimeList[$data["締時間$leadTimeWeekday"]]}";
             } else {
-                //非表示
+                //リードタイム='-1'のとき表示しない
                 $data["締時間表示$i"] = '';
             }
 
@@ -1309,7 +1293,7 @@ SQL;
             if ($leadTime !== '-1') {
                 $data["ピッキング日表示$i"] = mb_convert_kana($pickingList[$i][$data["ピッキング日$i"]], 'n');
             } else {
-                //非表示
+                //リードタイム='-1''のとき表示しない
                 $data["ピッキング日表示$i"] = '';
             }
         }
@@ -1377,21 +1361,20 @@ SQL;
         $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
 
         //締時間を取得（個別設定が無ければ、上位設定を取得する）
+        //・個別設定の締時間を取得
+        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
-                //・締時間（企業）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                //上位設定無し
                 break;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
                 //・締時間（営業所 > 企業）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 if (!$this->notEmpty($shimeTime)) {
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
                 }
                 break;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //・締時間（店舗 > 営業所 > 企業）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
                 if (!$this->notEmpty($shimeTime)) {
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                     if (!$this->notEmpty($shimeTime)) {
@@ -1411,33 +1394,13 @@ SQL;
             return $data;
         }
 
-        //配送、配送休日の取得（個別設定）
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・配送（企業）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                //・配送休日（企業）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・配送（営業所）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
-                //・配送休日（営業所）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・配送（店舗）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
-                //・配送休日（店舗）
-                $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //個別設定の配送を取得
+        $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         //取得結果で上書きする
         $data = array_merge($data, $haisou);
 
+        //個別設定の配送休日を取得
+        $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
         //配送休日のフラグを設定
         foreach ($data['配送休日リスト'] as &$row) {
             for ($i = 1; $i <= 7; $i++) {
@@ -1452,33 +1415,16 @@ SQL;
     }
 
     /**
-     * 通常受注締時間の存在チェック処理。
+     * 通常受注の[M_発注締時間]の存在チェック処理。
      *
      * @param array $workData 選択データ
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectExistNormalShimeTime(array $workData): bool
     {
-        //締時間の取得
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・締時間（企業）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・締時間（営業所）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・締時間（店舗）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //[M_発注締時間]を取得
+        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
         //存在チェック
         return $this->notEmpty($shimeTime);
     }
@@ -1558,12 +1504,18 @@ SQL;
      * @param array $workData    選択データ
      * @return array 対象レコード
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectSingleDataShimeTime(array $requestData, array $workData): array
     {
-        //個別設定の場合、初期値を返却
-        if (!$requestData['isModifyButton']) {
+        if ($requestData['isModifyButton']) {
+            //設定修正
+            //・参照テーブルの制御：[M_発注締時間] or [M_発注締時間_追加]
+            $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
+            //・締時間の取得
+            return $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
+        } else {
+            //個別設定
+            //・初期値を返却
             return [
                 '締時間1' => '',
                 '締時間2' => '',
@@ -1574,29 +1526,10 @@ SQL;
                 '締時間7' => '',
             ];
         }
-
-        //参照テーブルの制御：[M_発注締時間] or [M_発注締時間_追加]
-        $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
-
-        //締時間の取得
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・締時間（企業）
-                return $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・締時間（営業所）
-                return $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・締時間（店舗）
-                return $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
     }
 
     /**
-     * [M_配送基本2014]のレコード取得処理。
+     * [M_配送基本2014] or [M_配送基本2014_追加]のレコード取得処理。
      *
      * @param string $shiiresakiCode    仕入先CD
      * @param string $kigyoCode         企業CD
@@ -1607,7 +1540,7 @@ SQL;
      * @return array 対象レコード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHaisouData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, bool $isAdditional = false): array
+    private function selectHaisouData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, bool $isAdditional = false): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1655,7 +1588,7 @@ SQL;
     }
 
     /**
-     * [M_発注締時間]のレコード取得処理。
+     * [M_発注締時間] or [M_発注締時間_追加]のレコード取得処理。
      *
      * @param string $shiiresakiCode    仕入先CD
      * @param string $kigyoCode         企業CD
@@ -1666,7 +1599,7 @@ SQL;
      * @return array 対象レコード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShimeTimeData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, bool $isAdditional = false): array
+    private function selectShimeTimeData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, bool $isAdditional = false): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1719,7 +1652,7 @@ SQL;
      * @return array 対象レコード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHolidaysData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode): array
+    private function selectHolidaysData(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1763,6 +1696,7 @@ SQL;
             }, str_split($holidays, 2)
         ));
     }
+
     //endregion
 
     //region セレクトボックス用のリスト取得メソッド
@@ -1850,9 +1784,8 @@ SQL;
      * @param array $workData    選択データ
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationUpdateHaisou_Normal(array $requestData, array $workData): array
+    public function selectValidationUpdateHaisou_normal(array $requestData, array $workData): array
     {
         //・[M_配送基本2014]を取得（画面入力値）
         $haisou1 = [];
@@ -1861,35 +1794,12 @@ SQL;
             $haisou1["ピッキング日$i"] = $requestData["picking_$i"] ?? '-1';
         }
 
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・[M_発注締時間]（企業）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（企業）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・[M_発注締時間]（営業所）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（営業所）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（営業所）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・[M_発注締時間]（店舗）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（店舗）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（店舗）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //・[M_発注締時間]を取得
+        $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        //・[M_発注締時間_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
+        //・[M_配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
         //・リードタイムと締時間の相関チェック
         $message = $this->getMessageOfValidateHaisouShimeTime($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_HAISOU, false);
@@ -1916,9 +1826,8 @@ SQL;
      * @param array $workData    選択データ
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationUpdateHaisou_Additional(array $requestData, array $workData): array
+    public function selectValidationUpdateHaisou_additional(array $requestData, array $workData): array
     {
         //・[M_配送基本2014_追加]を取得（画面入力値）
         $haisou2 = [];
@@ -1927,35 +1836,12 @@ SQL;
             $haisou2["ピッキング日$i"] = $requestData["picking_$i"] ?? '-1';
         }
 
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・[M_発注締時間]（企業）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                //・[M_配送基本2014]（企業）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・[M_発注締時間]（営業所）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                //・[M_配送基本2014]（営業所）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（営業所）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・[M_発注締時間]（店舗）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                //・[M_配送基本2014]（店舗）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（店舗）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //・[M_発注締時間]を取得
+        $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        //・[M_発注締時間_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
+        //・[M_配送基本2014]を取得
+        $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
 
         //・リードタイムと締時間の相関チェック
         $message = $this->getMessageOfValidateHaisouShimeTime($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_HAISOU, true);
@@ -1988,9 +1874,8 @@ SQL;
      * @param array $workData    選択データ
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationUpdateShimeTime_Normal(array $requestData, array $workData): array
+    public function selectValidationUpdateShimeTime_normal(array $requestData, array $workData): array
     {
         //・[M_発注締時間]を取得（画面入力値）
         $shimeTime1 = [];
@@ -1998,35 +1883,12 @@ SQL;
             $shimeTime1["締時間$i"] = $requestData["shimeTime_$i"] ?? '';
         }
 
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・[M_配送基本2014]（企業）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（企業）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・[M_配送基本2014]（営業所）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（営業所）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（営業所）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・[M_配送基本2014]（店舗）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                //・[M_発注締時間_追加]（店舗）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（店舗）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //・[M_発注締時間_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
+        //・[M_配送基本2014]を取得
+        $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        //・[M_配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
         if (!$this->notEmpty($haisou1)) {
             //存在しない場合OK
@@ -2056,9 +1918,8 @@ SQL;
      * @param array $requestData 画面からのリクエストデータ
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationUpdateShimeTime_Additional(array $requestData, array $workData): array
+    public function selectValidationUpdateShimeTime_additional(array $requestData, array $workData): array
     {
         //・[M_発注締時間_追加]を取得（画面入力値）
         $shimeTime2 = [];
@@ -2066,35 +1927,12 @@ SQL;
             $shimeTime2["締時間$i"] = $requestData["shimeTime_$i"] ?? '';
         }
 
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・[M_発注締時間]（企業）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                //・[M_配送基本2014]（企業）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
-                //・[M_配送基本2014_追加]（企業）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・[M_発注締時間]（営業所）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                //・[M_配送基本2014]（営業所）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
-                //・[M_配送基本2014_追加]（営業所）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・[M_発注締時間]（店舗）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                //・[M_配送基本2014]（店舗）
-                $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD']);
-                //・[M_配送基本2014_追加]（店舗）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //・[M_発注締時間]を取得
+        $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        //・[M_配送基本2014]を取得
+        $haisou1 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        //・[M_配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
         if (!$this->notEmpty($haisou2)) {
             //存在しない場合OK
@@ -2233,33 +2071,13 @@ SQL;
      * @param array $workData 選択データ
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationDeleteHaisou_Normal(array $workData): array
+    public function selectValidationDeleteHaisou_normal(array $workData): array
     {
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・[M_発注締時間_追加]（企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（企業）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・[M_発注締時間_追加]（営業所）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（営業所）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・[M_発注締時間_追加]（店舗）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（店舗）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //・[M_発注締時間_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
+        //・[M_配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
         if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
             //即受け追加受注が存在する場合NG
@@ -2277,7 +2095,7 @@ SQL;
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationDeleteHaisou_Additional(array $workData): array
+    public function selectValidationDeleteHaisou_additional(array $workData): array
     {
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
@@ -2305,33 +2123,13 @@ SQL;
      * @param array $workData 選択データ
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationDeleteShimeTime_Normal(array $workData): array
+    public function selectValidationDeleteShimeTime_normal(array $workData): array
     {
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //・[M_発注締時間_追加]（企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（企業）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・[M_発注締時間_追加]（営業所）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（営業所）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・[M_発注締時間_追加]（店舗）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                //・[M_配送基本2014_追加]（店舗）
-                $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', $workData['店舗CD'], $workData['配送パターンCD'], true);
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
+        //・[M_発注締時間_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
+        //・[M_配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
         if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
             //即受け追加受注が存在する場合NG
@@ -2356,7 +2154,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    public function selectValidationDeleteShimeTime_Additional(array $workData): array
+    public function selectValidationDeleteShimeTime_additional(array $workData): array
     {
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
@@ -2991,11 +2789,12 @@ SQL;
         $list1 = [];
         $list2 = [];
         for ($i = 1; $i <= 7; $i++) {
+            $weekdayName = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
             if ($this->notEmpty($data["基本締時間$i"])) {
-                $list1[] = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
+                $list1[] = $weekdayName;
             }
             if ($this->notEmpty($data["臨時締時間$i"])) {
-                $list2[] = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
+                $list2[] = $weekdayName;
             }
         }
         //・臨時締時間 > 基本締時間 の優先順でメッセージを取得

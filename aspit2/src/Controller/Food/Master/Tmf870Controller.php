@@ -230,10 +230,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Normal($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_normal($requestData, $workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Additional($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
@@ -271,10 +271,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_Normal($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_normal($requestData, $workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_Additional($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
@@ -312,10 +312,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_Normal($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_Additional($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
@@ -353,10 +353,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_Normal($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_Additional($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
