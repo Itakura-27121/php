@@ -17,11 +17,9 @@ use App\View\AspitFoodView;
  * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 //表示情報：通常受注の場合True
 $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
-
 ?>
 
 <div id="layerContainer_loadLayerShimeTime">
@@ -87,7 +85,7 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     <tr>
                         <td class="label">締時間</td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <td class="weekday"><?= h($shimeTimeList[$parentData["締時間$i"]]) ?></td>
+                            <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     </tbody>
