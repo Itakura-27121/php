@@ -52,12 +52,13 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
  * @version  Rev 23.10.31  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 阿部
- * @version	 Rev 24.8.7   V2A9-856 iOS17・Android13対応 by 高柳
+ * @version  Rev 24.8.7   V2A9-856 iOS17・Android13対応 by 高柳
+ * @version  Rev 24.8.21  V2A9-856 iOS17・Android13対応 by 堺
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '24.8.7';
+    const REVISION = '24.8.21';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

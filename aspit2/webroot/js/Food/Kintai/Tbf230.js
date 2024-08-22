@@ -87,6 +87,7 @@
  * @version Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  * @version Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
+ * @version Rev 24.7.31  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  */
 
 //編集フラグ
@@ -3805,6 +3806,8 @@ function asIdentifyAlways() {
         var formData = new FormData();
         formData.append("kigyoCode", $("#hidKigyoCode").val());
         formData.append("shainCode", 0);
+        formData.append("tenpoCode", $("#hidTenpoCode").val());
+        formData.append("today", $("#hidToday").val());
         formData.append("face", blob);
         var options = {
             method: "POST",

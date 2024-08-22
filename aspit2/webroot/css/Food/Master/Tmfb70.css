@@ -1,0 +1,401 @@
+@charset "utf-8";
+/**
+ * 「配送部門用配送・締時間設定(基本)」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*コマンドボタン*/
+#commandGotoTmfb71 {
+    width: 95px; /*幅調整*/
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft,
+#requestAdditionFlexRight {
+    width: calc(50% - 150px);
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/* 凡例 */
+#tableRowSampleColor_loadMeisai {
+    padding: 9px 0;
+}
+
+#tableRowSampleColor_loadMeisai > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+#tableRowSampleColor_loadMeisai > label:before {
+    content: "\003000\003000\003000";
+}
+
+#tableRowSampleColor_loadMeisai > span:not(:last-child) {
+    margin-right: 30px;
+}
+
+#paginationArea_loadMeisai {
+    width: 1000px;
+}
+
+#loadMeisai_preview {
+    width: 70px;
+}
+
+#detailTable_loadMeisai {
+    width: 1280px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.normal-hacchu {
+    width: 72px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.date {
+    width: 80px;
+    color: white;
+    background-color: #ea5c52 !important;
+    font-weight: bold;
+}
+
+#detailTable_loadMeisai tbody tr td.weekday {
+    width: 72px;
+}
+
+#detailTable_loadMeisai tbody tr td.parent-notice {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.holiday {
+    width: 144px;
+}
+
+#detailTable_loadMeisai tbody tr td.additional-hacchu {
+    width: 104px;
+}
+
+#detailTable_loadMeisai tbody tr td div.modify-button {
+    color: white;
+    background-color: #ee2f2f;
+}
+
+#detailTable_loadMeisai tbody tr td div.entry-button {
+    color: white;
+    background-color: #ff7781;
+}
+
+/*即受け追加受注設定中*/
+div.additional-hacchu-notice {
+    width: 720px;
+    margin: 12px 0;
+}
+
+div.additional-hacchu-notice div:nth-child(1) {
+    display: table-cell;
+    width: 220px;
+    padding: 6px 8px;
+    color: white;
+    background-color: red;
+    font-size: 15pt;
+    vertical-align: middle;
+    text-align: center;
+    font-weight: bold;
+}
+
+div.additional-hacchu-notice div:nth-child(2) {
+    display: table-cell;
+    padding: 0 8px;
+    color: red;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*endregion*/
+
+/*region loadLayerHaisou用 */
+#layerContainer_loadLayerHaisou {
+    width: 1084px;
+    height: auto;
+    padding: 10px;
+}
+
+/*メッセージ表示ブロック*/
+#messageContainer_loadLayerHaisou {
+    margin: 32px 0;
+}
+
+/* 配送締時間テーブル（上書き） */
+/* --テーブル影を非表示-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table {
+    box-shadow: none;
+}
+
+/* --右下TDを非表示-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:last-child td.dummy {
+    border-top: none;
+    border-bottom: none;
+    border-right: none;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:nth-last-child(2) td.dummy {
+    border-bottom: none;
+    border-right: none;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* --td単位で影追加-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table thead td:last-child,
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:not(:last-child) td:not(.dummy),
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:last-child td:not(.dummy) {
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* --幅調整-- */
+#detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr td.weekday {
+    width: 120px;
+}
+
+/* --1~2行間の境界線を消す-- */
+#parentDetailTable_loadLayerHaisou tbody tr:nth-child(1) td {
+    border-bottom: none;
+}
+
+#parentDetailTable_loadLayerHaisou tbody tr:nth-child(2) td {
+    border-top: none;
+}
+
+/*上位情報をコピーする*/
+#parentCopyContainer_loadLayerHaisou {
+    margin-top: 16px;
+}
+
+/* 締時間一括反映テーブル */
+#sourceDetailTable_loadLayerHaisou {
+    width: 200px;
+    margin-top: 16px;
+}
+
+#actionCopyAll_loadLayerHaisou {
+    margin: auto auto 0 12px;
+}
+
+/*　入力リセット　*/
+#actionReset_loadLayerHaisou {
+    margin: auto 4px 0 auto;
+}
+
+/*endregion*/
+
+/*region loadLayerShimeTime用 */
+#layerContainer_loadLayerShimeTime {
+    width: 1020px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionInsert_loadLayerShimeTime {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
+/*メッセージ表示ブロック*/
+#messageContainer_loadLayerShimeTime {
+    margin: 32px 0;
+}
+
+/*上位情報をコピーする*/
+#parentCopyContainer_loadLayerShimeTime {
+    margin-top: 16px;
+}
+
+/* 締時間一括反映テーブル */
+#sourceDetailTable_loadLayerShimeTime {
+    width: 124px;
+    margin-top: 16px;
+}
+
+#actionCopyAll_loadLayerShimeTime {
+    margin: auto auto 0 12px;
+}
+
+/*　入力リセット　*/
+#actionReset_loadLayerShimeTime {
+    margin: auto 4px 0 auto;
+}
+
+/*endregion*/
+
+/*region loadLayer 共通部 */
+/* 更新対象情報テーブル */
+table.target-info-table {
+    margin: 0 10px auto auto;
+}
+
+table.target-info-table tr td:nth-child(1) {
+    width: 100px;
+}
+
+/* 配送締時間テーブル */
+table.haisou-shime-time-table {
+    margin-top: 16px;
+}
+
+table.haisou-shime-time-table tr td.header {
+    text-align: left;
+}
+
+table.haisou-shime-time-table tbody tr td.label {
+    text-align: left;
+    color: white;
+    background-color: #ea5c52;
+    font-weight: bold;
+}
+
+table.haisou-shime-time-table tbody tr td.weekday-label {
+    text-align: center;
+    width: 56px;
+    color: white;
+    background-color: #ea5c52;
+    font-weight: bold;
+}
+
+table.haisou-shime-time-table tbody tr td.weekday {
+    text-align: center;
+    width: 112px;
+    background-color: white;
+}
+
+/*上位情報をコピーする*/
+div.parent-copy-button {
+    display: block;
+    max-width: 300px;
+    background-color: #ee8888;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 6px;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.4);
+    font-size: 8pt;
+}
+
+div.parent-copy-button:hover {
+    color: black;
+    background-color: #ee4444;
+}
+
+div.parent-copy-button:active {
+    box-shadow: none;
+    transform: translateY(4px);
+}
+
+div.parent-copy-button span:nth-of-type(1) {
+    display: inline-block;
+    width: 100%;
+    padding-left: 2px;
+    color: black;
+    font-weight: bold;
+    text-align: left;
+    border-radius: 4px;
+    background-color: white;
+}
+
+div.parent-copy-button span:nth-of-type(2) {
+    color: white;
+}
+
+div.parent-copy-notice {
+    margin: auto auto auto 12px;
+    color: red;
+    font-weight: bold;
+}
+
+/* 一括反映ボタン */
+div.all-copy-button {
+    width: 120px;
+    height: 20px;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+/* 下部のボタン群 */
+div.layer-bottom-container div.text-button {
+    width: 100px;
+    height: 25px;
+    margin: 15px;
+}
+
+/*endregion*/
+
+/*region 色 */
+table.detail-table tr td.sunday {
+    background-color: #ff3333;
+}
+
+table.detail-table tr td.saturday {
+    background-color: #3333ff;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-basic td,
+.sample-basic {
+    background-color: #ffcc66;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-chiku td,
+.sample-chiku {
+    background-color: #ff9999;
+}
+
+#detailTable_loadMeisai tbody tr.hacchu-tenpo td,
+.sample-tenpo {
+    background-color: #ffe2ca;
+}
+
+/*endregion*/

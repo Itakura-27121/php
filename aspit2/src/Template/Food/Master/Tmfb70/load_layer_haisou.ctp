@@ -1,0 +1,231 @@
+<?php
+//インポート
+use App\View\AspitFoodView;
+
+/**
+ * 「配送部門用配送・締時間設定(基本)」の配送設定レイヤのCTPファイル。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var array         $targetInfoData
+ * @var array         $parentData
+ * @var array         $rowData
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
+ */
+//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+//表示情報：通常発注の場合True
+$isNormalJuchu = $requestData['hacchuType'] === '1';
+?>
+
+<div id="layerContainer_loadLayerHaisou">
+    <div class="flexbox-space-between">
+        <div class="title-main"><?= h($isNormalJuchu ? '配送設定' : '即受け追加発注設定') ?></div>
+        <div>
+            <div id="actionCloseLayer_loadLayerHaisou" class="layer-closer-1 layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
+    <div id="messageContainer_loadLayerHaisou" class="display-none">
+        <div class="flexbox-center">
+            <span id="messageText_loadLayerHaisou" class="notice-message"></span>
+        </div>
+    </div>
+    <?php if ($resultCode === CODE_SUCCESSFUL): ?>
+        <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerHaisou', 'type' => 'post']); ?>
+        <div id="detailArea_loadLayerHaisou">
+            <div class="flexbox-space-between">
+                <table class="target-info-table criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label">地区名</td>
+                        <td><?= h($targetInfoData['地区名']) ?></td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">店舗名</td>
+                        <td><?= h($targetInfoData['店舗名']) ?></td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">配送パターン名</td>
+                        <td><?= h($targetInfoData['配送パターン名']) ?></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <?= $this->Html->image('Food/tmf870/System.jpg', ['id' => 'img_haisouShimeTimeSystem']) . PHP_EOL; ?>
+            </div>
+            <table id="parentDetailTable_loadLayerHaisou" class="haisou-shime-time-table detail-table">
+                <thead>
+                <tr>
+                    <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
+                </tr>
+                <tr>
+                    <td class="header">納品曜日</td>
+                    <td class="weekday sunday">日</td>
+                    <td class="weekday">月</td>
+                    <td class="weekday">火</td>
+                    <td class="weekday">水</td>
+                    <td class="weekday">木</td>
+                    <td class="weekday">金</td>
+                    <td class="weekday saturday">土</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="label">リードタイム</td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <?php //曜日表示なしで表示 ?>
+                        <td class="weekday"><?= h($parentData["発注日$i"]) ?></td>
+                    <?php endfor; ?>
+                </tr>
+                <tr>
+                    <td class="label">発注曜日・締時間</td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($parentData["締時間$i"]) ?></td>
+                    <?php endfor; ?>
+                </tr>
+                <?php if ($isNormalJuchu): ?>
+                    <tr>
+                        <td class="label">特殊休日設定</td>
+                        <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日']}　が休日設定となります。" : '') ?></td>
+                    </tr>
+                    <tr>
+                        <td class="label">ピッキング日</td>
+                        <td><?= h($parentData['ピッキング日']) ?></td>
+                        <td class="dummy" colspan="6"></td>
+                    </tr>
+                    <tr>
+                        <td class="label">祝祭日休業設定</td>
+                        <td><?= h($parentData['祝祭日休業区分']) ?></td>
+                        <td class="dummy" colspan="6"></td>
+                    </tr>
+                <?php endif; ?>
+                </tbody>
+            </table>
+            <div id="parentCopyContainer_loadLayerHaisou" class="flexbox-space-between">
+                <?php if ($requestData['isModify']): ?>
+                    <div class="parent-copy-notice">
+                        ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
+                        上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
+                        以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
+                    </div>
+                <?php else: ?>
+                    <div id="actionCopyParent_loadLayerHaisou" class="parent-copy-button text-button">
+                        <span><?= h($parentData['上位名称']) ?></span>
+                        <span>の設定情報を下の個別設定に反映させます</span>
+                    </div>
+                    <div class="parent-copy-notice">
+                        ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
+                        上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
+                    </div>
+                <?php endif; ?>
+            </div>
+            <div class="flexbox-space-between">
+                <table id="sourceDetailTable_loadLayerHaisou" class="detail-table">
+                    <thead>
+                    <tr>
+                        <td>リードタイム</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>
+                            <?= $this->AspitFood->select('leadTimeSource', $leadTimeList[0], ['class' => 'width-full']); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div id="actionCopyAll_loadLayerHaisou" class="all-copy-button text-button">
+                    一括反映
+                </div>
+                <div id="actionReset_loadLayerHaisou" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            </div>
+            <table id="detailTable_loadLayerHaisou" class="haisou-shime-time-table detail-table">
+                <thead>
+                <tr>
+                    <td class="header" colspan="2">納品曜日</td>
+                    <td class="weekday sunday">日</td>
+                    <td class="weekday">月</td>
+                    <td class="weekday">火</td>
+                    <td class="weekday">水</td>
+                    <td class="weekday">木</td>
+                    <td class="weekday">金</td>
+                    <td class="weekday saturday">土</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="label" colspan="2">リードタイム発注曜日</td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday">
+                            <?= $this->AspitFood->select("leadTime_$i", $leadTimeList[$i],
+                                ['val' => $rowData["発注日$i"], 'data-weekday' => $i, 'class' => 'width-full']); ?>
+                        </td>
+                    <?php endfor; ?>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">締時間</td>
+                    <?php for ($i = 1; $i <= 7; $i++): ?>
+                        <td class="weekday"><?= h($rowData["締時間$i"]) ?></td>
+                    <?php endfor; ?>
+                </tr>
+                <?php if ($isNormalJuchu): ?>
+                    <?php foreach ($rowData['配送休日リスト'] as $key => $row): ?>
+                        <tr>
+                            <?php if ($row['第Ｎ曜日'] === '1'): ?>
+                                <td class="label" rowspan="<?= h(count($rowData['配送休日リスト'])) ?>">特殊休日設定</td>
+                            <?php endif; ?>
+                            <td class="weekday-label"><?= h($row['第Ｎ曜日名']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday">
+                                    <?= $this->AspitFood->checkbox("specialHoliday_{$row['第Ｎ曜日']}_$i", ['checked' => $row["配送休日$i"]]); ?>
+                                </td>
+                            <?php endfor; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    <tr>
+                        <td class="label" colspan="2">
+                            ピッキング日
+                        </td>
+                        <td><?= $this->AspitFood->select('picking', $pickingList, ['class' => 'width-full']); ?></td>
+                        <td class="dummy" colspan="6"></td>
+                    </tr>
+                    <tr>
+                        <td class="label description" colspan="2">
+                            祝祭日休業設定
+                            <input type="hidden" class="id" value="description_publicHoliday">
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->radio('publicHolidays', ['1' => '通常', '2' => '休日'], ['val' => $rowData['祝祭日休業区分']]); ?>
+                        </td>
+                        <td class="dummy" colspan="6"></td>
+                    </tr>
+                <?php endif; ?>
+                </tbody>
+            </table>
+            <div class="layer-bottom-container flexbox-flex-end">
+                <?php if ($requestData['isModify']): ?>
+                    <div id="actionCopy_loadLayerHaisou" class="text-button command-button">
+                        複写
+                    </div>
+                    <div id="actionDelete_loadLayerHaisou" class="text-button command-important command-button">
+                        個別設定削除
+                    </div>
+                <?php endif; ?>
+                <div id="actionUpdate_loadLayerHaisou" class="text-button command-important command-button">
+                    更新
+                </div>
+            </div>
+        </div>
+        <?= $this->AspitFood->formEnd(); ?>
+    <?php endif; ?>
+</div>
+<input type="hidden" id="resultCode_loadLayerHaisou" value="<?= h($resultCode) ?>"/>
