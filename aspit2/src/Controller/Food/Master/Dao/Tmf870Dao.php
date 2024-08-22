@@ -3053,21 +3053,6 @@ SQL;
      * [WM_配送締時間設定_仕入先]の取得処理。
      *
      * 不正データを取得するため、データ無しの場合を正常として扱う。
-     * 以下の項目を取得する（基本締時間 → [納品日] = '9999/99/99'、臨時締時間 → [納品日] <> '9999/99/99'）
-     * ・基本締時間1
-     * ・基本締時間2
-     * ・基本締時間3
-     * ・基本締時間4
-     * ・基本締時間5
-     * ・基本締時間6
-     * ・基本締時間7
-     * ・臨時締時間1
-     * ・臨時締時間2
-     * ・臨時締時間3
-     * ・臨時締時間4
-     * ・臨時締時間5
-     * ・臨時締時間6
-     * ・臨時締時間7
      *
      * @param string $createDateTime 作成日時
      * @return array 対象データ
@@ -3082,8 +3067,20 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- '' AS [基本締時間]
-,'' AS [臨時締時間]
+ MAX(CASE WHEN [納品曜日] = 1 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間1
+,MAX(CASE WHEN [納品曜日] = 2 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間2
+,MAX(CASE WHEN [納品曜日] = 3 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間3
+,MAX(CASE WHEN [納品曜日] = 4 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間4
+,MAX(CASE WHEN [納品曜日] = 5 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間5
+,MAX(CASE WHEN [納品曜日] = 6 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間6
+,MAX(CASE WHEN [納品曜日] = 7 AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間7
+,MAX(CASE WHEN [納品曜日] = 1 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間1
+,MAX(CASE WHEN [納品曜日] = 2 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間2
+,MAX(CASE WHEN [納品曜日] = 3 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間3
+,MAX(CASE WHEN [納品曜日] = 4 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間4
+,MAX(CASE WHEN [納品曜日] = 5 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間5
+,MAX(CASE WHEN [納品曜日] = 6 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間6
+,MAX(CASE WHEN [納品曜日] = 7 AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間7
  FROM [WM_配送締時間設定_仕入先] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -3091,21 +3088,6 @@ SELECT
  AND [発注締時間] BETWEEN '00:00' AND :switchTime
  GROUP BY [企業CD], [営業所CD], [店舗CD], [配送ﾊﾟﾀｰﾝCD]
 SQL;
-        //SELECT句を発注曜日ごとの締時間に置換
-        //・基本締時間1～7
-        $selectList = [];
-        for ($i = 1; $i <= 7; $i++) {
-            $selectList[] = "MAX(CASE WHEN [納品曜日] = $i AND [納品日] = '9999/99/99' THEN [発注締時間] END) AS 基本締時間$i";
-        }
-        $sql = str_replace("'' AS [基本締時間]", implode(',', $selectList), $sql);
-
-        //・臨時締時間1～7
-        $selectList = [];
-        for ($i = 1; $i <= 7; $i++) {
-            $selectList[] = "MAX(CASE WHEN [納品曜日] = $i AND [納品日] <> '9999/99/99' THEN [発注締時間] END) AS 臨時締時間$i";
-        }
-        $sql = str_replace("'' AS [臨時締時間]", implode(',', $selectList), $sql);
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -3113,7 +3095,6 @@ SQL;
         $stmt->bindStrValue('switchTime', $switchTime);
         //SQL実行
         try {
-            //不正データを返却
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             //不正データ無し
