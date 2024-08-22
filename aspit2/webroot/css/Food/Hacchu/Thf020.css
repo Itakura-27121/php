@@ -6,6 +6,7 @@
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
  * @version	 Rev 24.8.7   V2A9-856 iOS17・Android13対応 by 高柳
+ * @version  Rev 24.8.21  V2A9-856 iOS17・Android13対応 by 堺
  */
 
 
@@ -251,7 +252,7 @@ table.detail-table tr td.very-short-width-pc {
 }
 
 table.detail-table tr td.short-width-pc {
-    width: 80px;
+    width: 90px;
 }
 
 table.detail-table tr td.middle-short-width-pc {
