@@ -13,6 +13,8 @@
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
 /*global layerForm_loadLayerHaisou: false */
+/*global gotoTmfb71Form: false */
+/*global gotoTmfb80Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -33,6 +35,13 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ */
+
+/**
+ * 明細フォームの要素定義
+ *
+ * @typedef {Object} meisaiForm
+ * @property {Object} searchType
  */
 
 //DateObj
@@ -137,6 +146,26 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            case "actionUpdate_loadLayerShimeTime":
+                //締時間設定レイヤ：更新
+                asOnClick_updateShimeTime();
+                break;
+            case "actionDelete_loadLayerShimeTime":
+                //締時間設定レイヤ：個別設定削除
+                asOnClick_deleteShimeTime();
+                break;
+            default:
+                //・class指定でイベント発火
+                switch (true) {
+                    case this.classList.contains("entry-button"):
+                        //個別設定（明細部）
+                        asOnClick_entryButton(this);
+                        break;
+                    case this.classList.contains("modify-button"):
+                        //設定修正（明細部）
+                        asOnClick_modifyButton(this);
+                        break;
+                }
 
         }
         window.setTimeout(() => {
@@ -144,41 +173,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_getValidationResultShimeTime").click(function () {
-        asOnClick_getValidationResultShimeTime();
-    });
-    $("#dummy_getValidationResultHaisou").click(function () {
-        asOnClick_getValidationResultHaisou();
-    });
-    $("#dummy_loadLayerHaisou").click(function () {
-        asOnClick_loadLayerHaisou();
-    });
-    $(document).on("click", "#actionInsert_loadLayerHaisou", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_loadLayerShimeTime").click(function () {
-        asOnClick_loadLayerShimeTime();
-    });
-    $(document).on("click", "#actionInsert_loadLayerShimeTime", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_gotoTmrc00").click(function () {
-        asOnClick_gotoTmrc00();
-    });
-    $("#dummy_gotoTmfb71").click(function () {
-        asOnClick_gotoTmfb71();
-    });
-    $("#dummy_gotoTmfb80").click(function () {
-        asOnClick_gotoTmfb80();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -934,9 +928,9 @@ function asOnClick_updateShimeTime() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updateShimeTime()) {
-        return;
-    }
+    // if (!afValidate_updateShimeTime()) {
+    //     return;
+    // }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
@@ -982,7 +976,12 @@ function as_updateShimeTime(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            //TODO メッセージはレイヤ上
+            $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(json.resultMessage));
+            $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
+            $("#detailArea_loadLayerShimeTime").empty();
+
+            //asShowMainMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1112,7 +1111,12 @@ function as_deleteShimeTime(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            //TODO メッセージはレイヤ上
+            $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(json.resultMessage));
+            $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
+            $("#detailArea_loadLayerShimeTime").empty();
+
+            //asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1129,26 +1133,65 @@ function as_deleteShimeTime(vData) {
 
 //endregion
 
+//region レイヤ表示ボタン押下時処理用の関数
+
+/**
+ * 個別設定ボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ */
+function asOnClick_entryButton(vObj) {
+    if ($(meisaiForm.searchType).val() === "1") {
+        //配送
+        asOnClick_loadLayerHaisou(vObj, false);
+    } else {
+        //締時間
+        asOnClick_loadLayerShimeTime(vObj, false);
+    }
+}
+
+/**
+ * 設定修正ボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ */
+function asOnClick_modifyButton(vObj) {
+    if ($(meisaiForm.searchType).val() === "1") {
+        //配送
+        asOnClick_loadLayerHaisou(vObj, true);
+    } else {
+        //締時間
+        asOnClick_loadLayerShimeTime(vObj, true);
+    }
+}
+
+//endregion
+
 //region loadLayerHaisou用の関数（配送設定レイヤ）
 
 /**
  * loadLayerHaisouボタン押下時処理。
+ *
+ * @param {Object} vObj 対象オブジェクト
+ * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
  */
-function asOnClick_loadLayerHaisou() {
+function asOnClick_loadLayerHaisou(vObj, vIsModify) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    //TODO
+    const xData = $(vObj).data();
+    const xMergeData = [
+        {"name": "createDateTime", "value": 0},
+        {"name": "rowNumber", "value": 0},
+        {"name": "isModify", "value": vIsModify ? 1 : 0},
+        {"name": "isAdditional", "value": 0},
+    ];
 
     //レイヤ表示
-    as_loadLayerHaisou(aspit.getFormData(null, null, null));
+    as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
+
 }
 
 /**
@@ -1250,22 +1293,25 @@ function as_loadLayerHaisou(vData) {
 
 /**
  * loadLayerShimeTimeボタン押下時処理。
+ * @param {Object} vObj 対象オブジェクト
+ * @param {boolean} vIsModify true：設定修正ボタン、false：個別修正ボタン
  */
-function asOnClick_loadLayerShimeTime() {
+function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    //TODO
+    const xData = $(vObj).data();
+    const xMergeData = [
+        {"name": "createDateTime", "value": 0},
+        {"name": "rowNumber", "value": 0},
+        {"name": "isModify", "value": vIsModify ? 1 : 0},
+        {"name": "isAdditional", "value": 0},
+    ];
 
     //レイヤ表示
-    as_loadLayerShimeTime(aspit.getFormData(null, null, null));
+    as_loadLayerShimeTime(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
