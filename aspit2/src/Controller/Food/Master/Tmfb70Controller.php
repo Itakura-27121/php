@@ -518,12 +518,31 @@ class Tmfb70Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
         $dao = new Tmfb70Dao($this);
+        $leadTimeList = [];
+        $pickingList = [];
+        $targetInfoData = [];
+        $parentData = [];
+        $rowData = [];
         $settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            for ($i = 0; $i <= 7; $i++) {
+                //$i=0は、一括反映用
+                $leadTimeList[$i] = $this->getWeekdaysList($i);
+            }
+            //TODO: 画面表示に必要な情報の取得
+            $targetInfoData = $dao->selectTargetInfo($requestData);
+            $parentData = $dao->selectParentData($requestData);
+            $rowData = $dao->selectSingleRowMeisai($requestData);
+            $pickingList = $this->getWeekdaysList(0, 7);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -533,7 +552,7 @@ class Tmfb70Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'targetInfoData', 'parentData', 'rowData', 'leadTimeList', 'pickingList'));
     }
 
     /**
@@ -584,6 +603,7 @@ class Tmfb70Controller extends BaseAspitMasterController
      * 締時間リストの取得処理。
      *
      * TODO 一旦作成
+     * TODO Daoにも同じもの有り
      *
      * @param string $end      切替時刻
      * @param int    $interval 間隔（分）
@@ -592,25 +612,69 @@ class Tmfb70Controller extends BaseAspitMasterController
     private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
     {
         $timeArray = [];
-        $currentTime = strtotime($end) + $interval * 60;
-        $endTime = strtotime($end);
-        // 終了時間が開始時間より前の場合、1日を加算
-        if ($endTime <= $currentTime) {
-            $endTime = strtotime('+1 day', $endTime);
-        }
+        $endTime = date_create_immutable($end);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
         while ($currentTime <= $endTime) {
-            $date = date('H:i', $currentTime);
-            $hour = intval(substr($date, 0, 2));
-            if ($date <= $end) {
-                $altHour = $hour + 24;
-                $time = sprintf("%02d:%s (%s)", $altHour, substr($date, 3), $date);
-            } else {
-                $time = $date;
-            }
-            $timeArray[$date] = $time;
-            $currentTime += $interval * 60;
+            $time = $currentTime->format('H:i');
+            $hour = (int)$currentTime->format('H');
+            $time = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            $timeArray[$time] = $time;
+            $currentTime = $currentTime->modify("+$interval minutes");
         }
         return $timeArray;
+    }
+
+    /**
+     * リードタイムリスト・ピッキングリストの取得処理。
+     *
+     * TODO 一旦作成
+     * TODO Daoにも同じもの有り
+     *
+     * @param int $weekday 基準曜日（1：日～7：土）、0の場合「（曜日）」は付与しない。
+     * @param int $days    表示日数（7 or 14）
+     * @return array 締時間リスト
+     */
+    private function getWeekdaysList(int $weekday = 0, int $days = 14): array
+    {
+        $baseOptions = [
+            -1 => "",
+            0  => "当日",
+            1  => "前日",
+            2  => "２日前",
+            3  => "３日前",
+            4  => "４日前",
+            5  => "５日前",
+            6  => "６日前",
+            7  => "７日前",
+            8  => "８日前",
+            9  => "９日前",
+            10 => "１０日前",
+            11 => "１１日前",
+            12 => "１２日前",
+            13 => "１３日前",
+            14 => "１４日前"
+        ];
+        $result = [];
+        if ($weekday === 0) {
+            //内容はそのまま
+            $result = $baseOptions;
+        } else {
+            //基準曜日に対しての曜日を付与する
+            foreach ($baseOptions as $key => $value) {
+                if ($key < 0) {
+                    $result[$key] = $value;
+                } else {
+                    $result[$key] = $value . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($weekday - ($key % 7) + 6) % 7 + 1)) . '）';
+                }
+            }
+        }
+        foreach ($result as $key => $value) {
+            if ($key > $days) {
+                unset($result[$key]);
+            }
+        }
+        return $result;
     }
 
 
