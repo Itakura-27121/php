@@ -373,8 +373,6 @@ function asChangeCustomOnly() {
 
 //region loadMeisai用の関数（明細画面）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -521,30 +519,6 @@ function afValidateMeisai_loadMeisai() {
         if (!aspit.validateMaxLength($obj, "名称", 30)) {
             return false;
         }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
     }
 
     //チェックOK
@@ -581,8 +555,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -607,10 +579,12 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
+            if (processMode === "back") {
+                //処理フェーズを表示
+                $("#registerStepsInput").addClass("setting-step-current");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -695,8 +669,6 @@ function as_loadConfirm_success() {
             $("#resultContainer").show();
             //処理フェーズを表示
             $("#registerStepsConfirm").addClass("setting-step-current");
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             if (searchType === 1) {
                 $("#commandInsertHaisouCopy").removeClass("display-none");

@@ -41,7 +41,7 @@ $isHaisouSearch = '1';
 <!--コマンドリスト（右側）-->
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandBack" class="text-button command-button display-none">戻る</li>
-<?php if ($isHaisouSearch = '1'): ?>
+<?php if ($isHaisouSearch === '1'): ?>
     <li id="commandInsertHaisouCopy" class="text-button command-button command-important display-none">登録</li>
 <?php else: ?>
     <li id="commandInsertShimeTimeCopy" class="text-button command-button command-important display-none">登録</li>
@@ -84,7 +84,7 @@ $isHaisouSearch = '1';
             <tr>
                 <td class="code">コード</td>
                 <td class="name">名称</td>
-                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
+                <td class="date"><?= h($isHaisouSearch === '1' ? '納品曜日' : '発注曜日') ?></td>
                 <td class="weekday sunday">日</td>
                 <td class="weekday">月</td>
                 <td class="weekday">火</td>
@@ -92,7 +92,7 @@ $isHaisouSearch = '1';
                 <td class="weekday">木</td>
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
-                <?php if ($isHaisouSearch): ?>
+                <?php if ($isHaisouSearch === '1'): ?>
                     <td class="picking">ﾋﾟｯｷﾝｸﾞ日</td>
                     <td class="holiday">その他休日設定</td>
                 <?php endif; ?>
@@ -129,7 +129,7 @@ $isHaisouSearch = '1';
                         <?= h($copyFromList['名称']) ?>
                     </td>
                 <?php endif; ?>
-                <?php if ($isHaisouSearch): ?>
+                <?php if ($isHaisouSearch === '1'): ?>
                     <td class="date">発注日</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
