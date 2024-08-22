@@ -2591,7 +2591,7 @@ PARTS;
         }, array_keys($updateList), $updateList));
 
         //・INSERT句の構築
-        //登録項目リスト：['項目名' => 登録値,・・・]
+        //登録項目リスト（キー項目、納品日1～7、ピッキング日1～7、祝祭日休業設定、ﾕｰｻﾞID、更新日付）
         $insertList = [
             '仕入先CD'    => 'SUB.[仕入先CD]',
             '企業CD'      => 'SUB.[企業CD]',
