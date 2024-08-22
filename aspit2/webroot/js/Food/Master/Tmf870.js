@@ -1445,23 +1445,15 @@ function asOnClick_gotoTmrc00() {
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
-        gotoTmf871Form.searchType.value = meisaiForm.searchType.value;
         //参照フォームを切替
-        if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
-            gotoTmf871Form.shiiresakiCode.value = layerForm_loadLayerHaisou.shiiresakiCode.value;
-            gotoTmf871Form.kigyoCode.value = layerForm_loadLayerHaisou.kigyoCode.value;
-            gotoTmf871Form.eigyoshoCode.value = layerForm_loadLayerHaisou.eigyoshoCode.value;
-            gotoTmf871Form.tenpoCode.value = layerForm_loadLayerHaisou.tenpoCode.value;
-            gotoTmf871Form.haisouPatternCode.value = layerForm_loadLayerHaisou.haisouPatternCode.value;
-            gotoTmf871Form.juchuType.value = layerForm_loadLayerHaisou.juchuType.value;
-        } else {
-            gotoTmf871Form.shiiresakiCode.value = layerForm_loadLayerShimeTime.shiiresakiCode.value;
-            gotoTmf871Form.kigyoCode.value = layerForm_loadLayerShimeTime.kigyoCode.value;
-            gotoTmf871Form.eigyoshoCode.value = layerForm_loadLayerShimeTime.eigyoshoCode.value;
-            gotoTmf871Form.tenpoCode.value = layerForm_loadLayerShimeTime.tenpoCode.value;
-            gotoTmf871Form.haisouPatternCode.value = layerForm_loadLayerShimeTime.haisouPatternCode.value;
-            gotoTmf871Form.juchuType.value = layerForm_loadLayerShimeTime.juchuType.value;
-        }
+        const xForm = $(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? layerForm_loadLayerHaisou : layerForm_loadLayerShimeTime;
+        gotoTmf871Form.shiiresakiCode.value = xForm.shiiresakiCode.value;
+        gotoTmf871Form.kigyoCode.value = xForm.kigyoCode.value;
+        gotoTmf871Form.eigyoshoCode.value = xForm.eigyoshoCode.value;
+        gotoTmf871Form.tenpoCode.value = xForm.tenpoCode.value;
+        gotoTmf871Form.haisouPatternCode.value = xForm.haisouPatternCode.value;
+        gotoTmf871Form.juchuType.value = xForm.juchuType.value;
+        gotoTmf871Form.searchType.value = meisaiForm.searchType.value;
         //遷移
         gotoTmf871Form.submit();
     }
