@@ -1286,7 +1286,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             }
             break;
         case RESULT_TYPE_CONFIRM:
-            if (!confirm(aspit.lfToBr(vMessage))) {
+            if (!confirm(vMessage)) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
                 return;
@@ -1300,7 +1300,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             }
             break;
         case RESULT_TYPE_ERROR:
-            alert(aspit.lfToBr(vMessage));
+            alert(vMessage);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             break;
@@ -1366,7 +1366,7 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
         case CODE_UPDATE_FAILED:
         case CODE_DELETE_FAILED:
             //更新削除 or 削除失敗
-            alert(aspit.lfToBr(vResultMessage));
+            alert(vResultMessage);
             break;
         default:
             //想定外エラー
