@@ -347,6 +347,13 @@ use App\View\AspitFoodView;
 <input type="hidden" name="backUrl" value="<?= h(AspitPath::getBasePathOfPhp() . '/food/master/tmf870') ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmf871Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmf871', '_base' => false])]); ?>
+<input type="hidden" name="shiiresakiCode" value="">
+<input type="hidden" name="kigyoCode" value="">
+<input type="hidden" name="eigyoshoCode" value="">
+<input type="hidden" name="tenpoCode" value="">
+<input type="hidden" name="haisouPatternCode" value="">
+<input type="hidden" name="searchType" value="">
+<input type="hidden" name="juchuType" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmf880Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmf880', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>

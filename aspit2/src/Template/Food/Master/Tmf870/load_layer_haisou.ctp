@@ -257,8 +257,12 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
         <?php /* ▼ 明細画面からの引継ぎ情報（ load_layer_shime_time.ctp と同じであること） ▼ */ ?>
         <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
         <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
-        <input type="hidden" name="isModifyButton" value="<?= h($requestData['isModifyButton'] ? 1 : 0) ?>"/>
         <input type="hidden" name="juchuType" value="<?= h($requestData['juchuType']) ?>"/>
+        <input type="hidden" name="shiiresakiCode" value="<?= h($targetInfo['仕入先CD']) ?>"/>
+        <input type="hidden" name="kigyoCode" value="<?= h($targetInfo['企業CD']) ?>"/>
+        <input type="hidden" name="eigyoshoCode" value="<?= h($targetInfo['営業所CD']) ?>"/>
+        <input type="hidden" name="tenpoCode" value="<?= h($targetInfo['店舗CD']) ?>"/>
+        <input type="hidden" name="haisouPatternCode" value="<?= h($targetInfo['配送パターンCD']) ?>"/>
         <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

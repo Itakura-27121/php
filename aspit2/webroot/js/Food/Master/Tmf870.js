@@ -46,7 +46,11 @@
  * 配送設定レイヤフォームの要素定義
  *
  * @typedef {Object} layerForm_loadLayerHaisou
- * @property {Object} isModifyButton
+ * @property {Object} shiiresakiCode
+ * @property {Object} kigyoCode
+ * @property {Object} eigyoshoCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouPatternCode
  * @property {Object} juchuType
  */
 
@@ -54,6 +58,25 @@
  * 締時間設定レイヤフォームの要素定義
  *
  * @typedef {Object} layerForm_loadLayerShimeTime
+ * @property {Object} shiiresakiCode
+ * @property {Object} kigyoCode
+ * @property {Object} eigyoshoCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} juchuType
+ */
+
+/**
+ * Tmf871遷移用フォームの要素定義
+ *
+ * @typedef {Object} gotoTmf871Form
+ * @property {Object} shiiresakiCode
+ * @property {Object} kigyoCode
+ * @property {Object} eigyoshoCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} searchType
+ * @property {Object} juchuType
  */
 
 //定数
@@ -152,8 +175,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopy_loadLayerShimeTime":
                 //締時間設定レイヤ：複写
-                alert("TODO 未実装");
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerShimeTime":
                 //締時間設定レイヤ：更新
@@ -177,8 +199,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopy_loadLayerHaisou":
                 //配送設定レイヤ：複写
-                alert("TODO 未実装");
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerHaisou":
                 //配送設定レイヤ：更新
@@ -1424,7 +1445,24 @@ function asOnClick_gotoTmrc00() {
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
-        //TODO 引継ぎ値
+        gotoTmf871Form.searchType.value = meisaiForm.searchType.value;
+        //参照フォームを切替
+        if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+            gotoTmf871Form.shiiresakiCode.value = layerForm_loadLayerHaisou.shiiresakiCode.value;
+            gotoTmf871Form.kigyoCode.value = layerForm_loadLayerHaisou.kigyoCode.value;
+            gotoTmf871Form.eigyoshoCode.value = layerForm_loadLayerHaisou.eigyoshoCode.value;
+            gotoTmf871Form.tenpoCode.value = layerForm_loadLayerHaisou.tenpoCode.value;
+            gotoTmf871Form.haisouPatternCode.value = layerForm_loadLayerHaisou.haisouPatternCode.value;
+            gotoTmf871Form.juchuType.value = layerForm_loadLayerHaisou.juchuType.value;
+        } else {
+            gotoTmf871Form.shiiresakiCode.value = layerForm_loadLayerShimeTime.shiiresakiCode.value;
+            gotoTmf871Form.kigyoCode.value = layerForm_loadLayerShimeTime.kigyoCode.value;
+            gotoTmf871Form.eigyoshoCode.value = layerForm_loadLayerShimeTime.eigyoshoCode.value;
+            gotoTmf871Form.tenpoCode.value = layerForm_loadLayerShimeTime.tenpoCode.value;
+            gotoTmf871Form.haisouPatternCode.value = layerForm_loadLayerShimeTime.haisouPatternCode.value;
+            gotoTmf871Form.juchuType.value = layerForm_loadLayerShimeTime.juchuType.value;
+        }
+        //遷移
         gotoTmf871Form.submit();
     }
 }

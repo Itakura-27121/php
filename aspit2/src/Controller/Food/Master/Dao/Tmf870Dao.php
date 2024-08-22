@@ -1094,6 +1094,11 @@ SQL;
     {
         //取得項目（初期値）
         $data = [
+            '仕入先CD'   => $workData['仕入先CD'],
+            '企業CD'     => $workData['企業CD'],
+            '営業所CD'   => $workData['営業所CD'],
+            '店舗CD'     => $workData['店舗CD'],
+            '配送パターンCD' => $workData['配送パターンCD'],
             '企業名'     => '',
             '営業所名'   => '',
             '店舗名'     => '',
@@ -2149,24 +2154,24 @@ SQL;
                 if ($leadTime1 < $leadTime2 || $leadTime1 === $leadTime2 && $switchTime1 >= $switchTime2) {
                     //NG
                     if ($searchType === Tmf870Define::SEARCH_TYPE_HAISOU) {
-                        $abbr = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
+                        $weekdayName = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
                         $str = $isAdditional ? $leadTimeList[$leadTime2] : $leadTimeList[$leadTime1];
                     } else {
-                        $abbr = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$baseWeekday) . '曜日';
+                        $weekdayName = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$baseWeekday) . '曜日';
                         $str = $isAdditional ? $switchTime2 : $switchTime1;
                     }
                     $around = $isAdditional ? '後' : '前';
-                    return "同一納品日に対しては、通常受注が先に締まるように設定する必要があります。\n{$abbr}の設定を「{$str}」より{$around}に修正してください。";
+                    return "同一納品日に対しては、通常受注が先に締まるように設定する必要があります。\n{$weekdayName}の設定を「{$str}」より{$around}に修正してください。";
                 }
             } else {
                 //-1(休日)の場合、追加受注が休日でないときNG
                 if ($leadTime2 !== '-1') {
                     //NG
-                    $abbr = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
+                    $weekdayName = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
                     if ($isAdditional) {
-                        return "{$abbr}は通常受注が休日設定されています。\n即受け追加受注は設定できません。";
+                        return "{$weekdayName}は通常受注が休日設定されています。\n即受け追加受注は設定できません。";
                     } else {
-                        return "{$abbr}は即受け追加受注が設定されています。\n通常受注は休日に設定できません。";
+                        return "{$weekdayName}は即受け追加受注が設定されています。\n通常受注は休日に設定できません。";
                     }
                 }
             }
