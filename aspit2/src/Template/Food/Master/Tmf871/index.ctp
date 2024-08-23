@@ -27,7 +27,7 @@ use App\View\AspitFoodView;
  */
 
 //検索条件：配送
-$isHaisouSearch = '2';
+$isHaisouSearch = '1';
 //表示情報：通常受注
 $isJuchuType = '1';
 ?>
