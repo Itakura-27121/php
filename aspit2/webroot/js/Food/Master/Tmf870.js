@@ -124,8 +124,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandGotoTmf880":
                 //配送・締時間設定(臨時)（コマンドリスト）
-                alert("TODO 未実装");
-                //TODO asOnClick_gotoTmf880();
+                asOnClick_gotoTmf880();
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）

@@ -186,10 +186,14 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
-                            <?php //リードタイムが指す曜日の締時間を取得
-                            $leadTimeWeekday = $row["納品日$i"] > -1 ? (($i - 1 - $row["納品日$i"] % 7 + 7) % 7) + 1 : $i;
-                            ?>
-                            <td class="weekday"><?= h($shimeTimeList[$row["締時間$leadTimeWeekday"]]) ?></td>
+                            <td class="weekday">
+                                <?php if ($row["納品日$i"] > -1): ?>
+                                    <?php //リードタイムが指す曜日の締時間を取得
+                                    $leadTimeWeekday = ($i - 1 - $row["納品日$i"] % 7 + 7) % 7 + 1;
+                                    ?>
+                                    <?= h($shimeTimeList[$row["締時間$leadTimeWeekday"]]) ?>
+                                <?php endif; ?>
+                            </td>
                         <?php endfor; ?>
                     </tr>
                     <?php if ($row['ピッキング有無']): ?>
