@@ -37,6 +37,9 @@ let processMode;
 let searchType = 1; //1:配送設定 2:締時間設定
 let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
+let dfd_tenpo;
+let dfd_haisouPattern;
+
 
 //region 共通定義の上書き関数
 
@@ -155,6 +158,26 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //店舗セレクト用
+    const tenpoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての店舗",
+    }]);
+
+    //配送パターンセレクト用
+    const haisouPatternCriteriaFactory = () => {
+        const xKigyoCode = $("#kigyo").val();
+        const xFixOnly = (xKigyoCode === "0");
+        return {
+            fixOnly: xFixOnly,  // preDataValue のみ表示するために必要
+            kigyoCode: xKigyoCode,
+            preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
+        };
+    };
+    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -253,7 +276,12 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    jQuery.when(
+        dfd_tenpo().then(() => jQuery.when(dfd_haisouPattern()))
+    ).fail(() => {
+        asToggleSearchBlock(false);
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(aspit.closeLoadingWait);
 }
 
 /**
