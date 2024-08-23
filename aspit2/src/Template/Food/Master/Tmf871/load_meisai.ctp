@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -11,12 +12,17 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $resultData
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 //検索条件：配送
-$isHaisouSearch = '1';
+$isHaisouSearchData = '1';
+//TODO: ↑削除予定
+$isHaisouSearch = $isHaisouSearchData === Tmf870Define::SEARCH_TYPE_HAISOU;
 ?>
 
 <?php if (count($resultData) > 0): ?>
@@ -109,13 +115,13 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["納品日$i"]) ?>
+                                    <?= h($leadTimeList[$i][$row["納品日$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
+                            <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="8"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
-                        <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日']) ?></td>
                     <?php else: ?>
                         <td class="date description">
                             受注締時間
@@ -124,7 +130,7 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["締時間$i"]) ?>
+                                    <?= h($shimeTimeList[$row["締時間$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
                         <?php else: ?>
@@ -141,7 +147,7 @@ $isHaisouSearch = '1';
                             </td>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["ピッキング日$i"]) ?>
+                                    <?= h($pickingList[$i][$row["ピッキング日$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
                         </tr>

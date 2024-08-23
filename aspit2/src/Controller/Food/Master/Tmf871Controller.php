@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
@@ -16,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf871Dao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -160,11 +163,19 @@ class Tmf871Controller extends BaseAspitMasterController
         $resultData = [];
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'baseDate'       => $this->getBaseDate(),
+            'createDateTime'      => '',
+            'baseDate'            => $this->getBaseDate(),
+            'customOnly'          => ExistsFilter::ALL,
+            'overwriteWithParent' => EnableFilter::DISABLE,
+            'activeTenpoOnly'     => ExistsFilter::ALL,
+            'searchType'          => Tmf870Define::SEARCH_TYPE_HAISOU,
+            'juchuType'           => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf871Dao($this);
         $createDateTime = $requestData['createDateTime'];
+        $leadTimeList = [];
+        $pickingList = [];
+        $shimeTimeList = [];
 
         try {
             if ($createDateTime === '') {
@@ -180,6 +191,14 @@ class Tmf871Controller extends BaseAspitMasterController
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
             }
 
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
+            }
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
             $resultData = $dao->selectSearchMeisai($createDateTime);
@@ -194,7 +213,7 @@ class Tmf871Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'resultData'));
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**

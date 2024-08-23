@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -26,6 +27,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use DateTimeImmutable;
 
 
@@ -488,11 +490,11 @@ SQL;
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
         //UPDATE実行
-        if ($criteria['searchType'] === '1') {
+        if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             //配送設定の更新
             $this->updateWorkHaisou($createDateTime, $criteria);
             //TODO: 配送休日の更新
-            //$this->updateWorkHoliday($createDateTime, $criteria);
+            $this->updateWorkHolidays($createDateTime, $criteria);
         }
         //TODO: 締時間の更新
         $this->updateWorkShimeTime($createDateTime, $criteria);
@@ -1210,6 +1212,157 @@ PARTS;
     }
 
     /**
+     * ワークテーブルの配送休日更新処理。
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkHolidays(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE TMP SET
+ [配送休日] = NULL
+ FROM [WM_配送締時間基本設定_複写] AS TMP
+ LEFT JOIN [M_配送休日設定] AS 個別配送休日
+ ON 個別配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別配送休日.[企業CD] = TMP.[企業CD]
+ AND 個別配送休日.[営業所CD] = TMP.[営業所CD]
+ AND 個別配送休日.[店舗CD] = TMP.[店舗CD]
+ AND 個別配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送休日設定] AS 営業所配送休日
+ ON 営業所配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所配送休日.[企業CD] = TMP.[企業CD]
+ AND 営業所配送休日.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所配送休日.[営業所CD] <> 0
+ AND 営業所配送休日.[店舗CD] = 0
+ AND 営業所配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送休日設定] AS 企業配送休日
+ ON 企業配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業配送休日.[企業CD] = TMP.[企業CD]
+ AND 企業配送休日.[営業所CD] = 0
+ AND 企業配送休日.[店舗CD] = 0
+ AND 企業配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
+SQL;
+        //１．[M_配送休日設定]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
+        $subQuery = <<<SQL
+(SELECT
+ [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+,STRING_AGG(CONCAT([第何曜日],[曜日]), '') WITHIN GROUP (ORDER BY [第何曜日],[曜日]) AS [配送休日]
+ FROM [M_配送休日設定] WITH(NOLOCK)
+ GROUP BY [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+)
+SQL;
+        $sql = str_replace('[M_配送休日設定]', $subQuery, $sql);
+
+        //２．配送休日の取得条件を構築
+        //表示情報：通常受注の場合True
+        $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
+
+        if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+            //-- 表示条件：上位の設定情報を表示する
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+      WHERE 個別配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 個別配送.[企業CD] = TMP.[企業CD]
+      AND 個別配送.[営業所CD] = TMP.[営業所CD]
+      AND 個別配送.[店舗CD] = TMP.[店舗CD]
+      AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 個別配送休日.[配送休日]
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 営業所配送休日.[配送休日]
+      ELSE 企業配送休日.[配送休日]
+ END
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN TMP.[通常受注有無] = 1 AND TMP.[追加受注有無] = 0
+      THEN NULL
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+      WHERE 個別配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 個別配送.[企業CD] = TMP.[企業CD]
+      AND 個別配送.[営業所CD] = TMP.[営業所CD]
+      AND 個別配送.[店舗CD] = TMP.[店舗CD]
+      AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      OR EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      AND NOT EXISTS
+     (SELECT * FROM [M_配送基本2014_追加] AS 営業所配送_追加 WITH(NOLOCK)
+      WHERE 営業所配送_追加.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送_追加.[企業CD] = TMP.[企業CD]
+      AND 営業所配送_追加.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送_追加.[営業所CD] <> 0
+      AND 営業所配送_追加.[店舗CD] = 0
+      AND 営業所配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      OR NOT EXISTS
+     (SELECT * FROM [M_配送基本2014_追加] AS 企業配送_追加 WITH(NOLOCK)
+      WHERE 企業配送_追加.[仕入先CD] = TMP.[仕入先CD]
+      AND 企業配送_追加.[企業CD] = TMP.[企業CD]
+      AND 企業配送_追加.[営業所CD] = 0
+      AND 企業配送_追加.[店舗CD] = 0
+      AND 企業配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 個別配送休日.[配送休日]
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 営業所配送休日.[配送休日]
+      ELSE 企業配送休日.[配送休日]
+ END
+PARTS;
+            }
+        } else {
+            //-- 表示条件：上位の設定情報を表示しない
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = "CASE WHEN TMP.[通常受注有無] = 1 THEN 個別配送休日.[配送休日] ELSE NULL END";
+            } else {
+                //-- 即受け追加受注
+                $parts = "CASE WHEN TMP.[追加受注有無] = 1 THEN 個別配送休日.[配送休日] ELSE NULL END";
+            }
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare(str_replace('[配送休日] = NULL', "[配送休日] = $parts", $sql));
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
      * ワークテーブルの行番号更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
@@ -1361,21 +1514,10 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        $shimeTimeOptions = $this->getShimeTimeList();
-        foreach ($data as &$record) {
-            for ($j = 1; $j <= 7; $j++) {
-                $leadTimeList = $this->getWeekdaysList($j);
-                $pickingList = $this->getWeekdaysList($j, 7);
-                if (is_null($record["納品日$j"]) || $record["納品日$j"] > 14) {
-                    $record["納品日$j"] = '-1';
-                }
-                if (is_null($record["ピッキング日$j"]) || $record["ピッキング日$j"] > 14) {
-                    $record["ピッキング日$j"] = '-1';
-                }
-                $record["納品日$j"] = mb_convert_kana($leadTimeList[$record["納品日$j"]], 'n');
-                $record["ピッキング日$j"] = mb_convert_kana($pickingList[$record["ピッキング日$j"]], 'n');
-                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
-            }
+        //$dataの加工
+        foreach ($data as &$row) {
+            $row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
+            $row['上位設定参照'] = $row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO ? '' : "※{$row['上位名称']}の設定と同じになります。";
         }
 
         return $data;
@@ -1494,22 +1636,95 @@ SQL;
     }
 
     /**
-     * リードタイムリスト・ピッキングリストの取得処理。
+     * 締時間リストの取得処理。
      *
-     * TODO 一旦作成
-     * TODO これは多分使う
+     * $shortFormatがfalseの場合、日付を跨る時刻を「28:00 (04:00)」のように出力する
+     * $shortFormatがtrueの場合、「28:00」のようにして実時刻を付加しない
      *
-     * @param string $holiday 配送休日（2文字毎）
+     * @param bool $shortFormat 短いフォーマットにするかどうか
+     * @return array 締時間リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSwitchTime(bool $shortFormat = false): array
+    {
+        //発注日切替時間
+        $mControlDao = new MControlDao($this->info);
+        $switchTime = $mControlDao->selectData()['発注日切替時間'];
+        //間隔(分)
+        $interval = 30;
+
+        //・リストの作成（[発注日切替時間] + 30m, [発注日切替時間] + 60m,・・・, [発注日切替時間]）
+        $options = [];
+        $endTime = date_create_immutable($switchTime);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
+        while ($currentTime <= $endTime) {
+            $time = $currentTime->format('H:i');
+            $hour = (int)$currentTime->format('H');
+            if ($shortFormat) {
+                $formatTime = $time <= $switchTime ? sprintf("%02d:%s", $hour + 24, $currentTime->format('i')) : $time;
+            } else {
+                //日付を跨る場合は、「28:00 (04:00)」のようにする
+                $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            }
+            $options[$time] = $formatTime;
+            $currentTime = $currentTime->modify("+$interval minutes");
+        }
+        return $options;
+    }
+
+
+    /**
+     * リードタイム、ピッキング日のリスト取得処理。
+     *
+     * [-1 => '', 0 => '当日（月）', 0 => '前日（日）', 0 => '２日前（土）', 0 => '３日前（金）', …]のようなリストを返却する
+     *
+     * @param int $days        リストに含める日数（基本的に、リードタイム=14、ピッキング日=7）
+     * @param int $baseWeekday 基準曜日（1:日～7:土）。1～7以外の場合、曜日は付与しない。
+     * @return array リードタイムリスト、ピッキング日リスト
+     */
+    public function selectPreviousDaysList(int $days, int $baseWeekday = 0): array
+    {
+        $options = [];
+        $options[-1] = ''; //休日
+        for ($i = 0; $i <= $days; $i++) {
+            switch ($i) {
+                case 0:
+                    $text = '当日';
+                    break;
+                case 1:
+                    $text = '前日';
+                    break;
+                default:
+                    $text = mb_convert_kana("{$i}日前", 'n');
+                    break;
+            }
+            if ($baseWeekday >= 1 && $baseWeekday <= 7) {
+                //基準曜日に対しての曜日を付与する
+                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
+            }
+            $options[$i] = $text;
+        }
+        return $options;
+    }
+
+    /**
+     * 配送休日の曜日変換処理。
+     *
+     * @param string|null $holidays 配送休日（2文字毎）
      * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
      */
-    private function getHolidaysString(string $holiday): string
+    private function getHolidaysString(?string $holidays): string
     {
-        return $holiday !== '' && strlen($holiday) % 2 === 0
-            ? implode('、', array_map(
-                function ($pair) {
-                    return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
-                }, str_split($holiday, 2)
-            )) : '';
+        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
+            //配送休日に設定無し
+            return '';
+        }
+        return implode('、', array_map(
+            function ($pair) {
+                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
+            }, str_split($holidays, 2)
+        ));
     }
 
     /**
