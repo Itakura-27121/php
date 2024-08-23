@@ -496,6 +496,7 @@ SQL;
             //配送休日の更新
             $this->updateWorkHolidays($createDateTime, $criteria);
         }
+        //・締時間の更新
         $this->updateWorkShimeTime($createDateTime, $criteria);
         //・個別設定が無いワークを削除
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
@@ -509,9 +510,7 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime 作成日時
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
@@ -1295,10 +1294,7 @@ PARTS;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function updateWorkRowNumber(string $createDateTime)
@@ -1311,8 +1307,10 @@ UPDATE [WM_配送締時間基本設定_複写] SET
 (SELECT
  [WM_配送締時間基本設定_複写].[作成日時]
 ,[WM_配送締時間基本設定_複写].[AspitID]
-,[WM_配送締時間基本設定_複写].[コード]
-,[WM_配送締時間基本設定_複写].[参照区分]
+,[WM_配送締時間基本設定_複写].[仕入先CD]
+,[WM_配送締時間基本設定_複写].[企業CD]
+,[WM_配送締時間基本設定_複写].[営業所CD]
+,[WM_配送締時間基本設定_複写].[店舗CD]
 ,ROW_NUMBER() OVER ( ORDER BY
       [WM_配送締時間基本設定_複写].[企業CD]
       ,[WM_配送締時間基本設定_複写].[仕入先営業所CD]
@@ -1323,8 +1321,10 @@ UPDATE [WM_配送締時間基本設定_複写] SET
 ) AS TMP
  WHERE TMP.[作成日時] = [WM_配送締時間基本設定_複写].[作成日時]
  AND TMP.[AspitID] = [WM_配送締時間基本設定_複写].[AspitID]
- AND TMP.[コード] = [WM_配送締時間基本設定_複写].[コード]
- AND TMP.[参照区分] = [WM_配送締時間基本設定_複写].[参照区分]
+ AND TMP.[仕入先CD] = [WM_配送締時間基本設定_複写].[仕入先CD]
+ AND TMP.[企業CD] = [WM_配送締時間基本設定_複写].[企業CD]
+ AND TMP.[営業所CD] = [WM_配送締時間基本設定_複写].[営業所CD]
+ AND TMP.[店舗CD] = [WM_配送締時間基本設定_複写].[店舗CD]
 SQL;
 
         //プリペアドステートメント
