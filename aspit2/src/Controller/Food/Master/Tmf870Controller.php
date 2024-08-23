@@ -28,23 +28,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/master/tmf870/ と対応。
  *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
@@ -247,10 +230,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Normal($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_normal($requestData, $workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Additional($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
@@ -288,10 +271,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_Normal($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_normal($requestData, $workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_Additional($requestData, $workData);
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
@@ -329,10 +312,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_Normal($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_Additional($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
@@ -370,10 +353,10 @@ class Tmf870Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                 //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_Normal($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
             } else {
                 //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_Additional($workData);
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmf870Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
@@ -408,27 +391,31 @@ class Tmf870Controller extends BaseAspitMasterController
             $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新処理を実行
                 return $dao->updateHaisou($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if (!$this->notEmpty($resultMessage)) {
+            if ($rowCount > 0) {
                 //更新成功
                 $this->logger->debug('Tmf870Controller->updateHaisou：配送更新処理成功');
                 $resultCode = CODE_UPDATE_SUCCESSFUL;
                 $resultMessage = $this->getMessage($resultCode);
                 $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
-                //更新失敗（チェックNG）
                 $this->logger->debug('Tmf870Controller->updateHaisou：配送更新処理失敗');
                 $resultCode = CODE_UPDATE_FAILED;
+                $resultMessage = $this->getMessage($resultCode);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmf870Controller->updateHaisou：配送更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_UPDATE_FAILED) {
+                $this->logger->error('Tmf870Controller->updateHaisou：配送更新処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmf870Controller->updateHaisou：配送更新処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
@@ -459,27 +446,31 @@ class Tmf870Controller extends BaseAspitMasterController
             $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新処理を実行
                 return $dao->updateShimeTime($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if (!$this->notEmpty($resultMessage)) {
+            if ($rowCount > 0) {
                 //更新成功
                 $this->logger->debug('Tmf870Controller->updateShimeTime：締時間更新処理成功');
                 $resultCode = CODE_UPDATE_SUCCESSFUL;
                 $resultMessage = $this->getMessage($resultCode);
                 $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
-                //更新失敗（チェックNG）
                 $this->logger->debug('Tmf870Controller->updateShimeTime：締時間更新処理失敗');
                 $resultCode = CODE_UPDATE_FAILED;
+                $resultMessage = $this->getMessage($resultCode);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmf870Controller->updateShimeTime：締時間更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_UPDATE_FAILED) {
+                $this->logger->error('Tmf870Controller->updateShimeTime：締時間更新処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmf870Controller->updateShimeTime：締時間更新処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
@@ -510,25 +501,28 @@ class Tmf870Controller extends BaseAspitMasterController
             $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 //削除処理を実行
                 return $dao->deleteHaisou($requestData, $workData);
             }, $dao->getConnectionNo());
 
-            if (!$this->notEmpty($resultMessage)) {
+            if ($rowCount > 0) {
                 //削除成功
                 $this->logger->debug('Tmf870Controller->deleteHaisou：配送削除処理成功');
                 $resultCode = CODE_DELETE_SUCCESSFUL;
-                $resultMessage = $this->getMessage($resultCode);
             } else {
-                //削除失敗（チェックNG）
                 $this->logger->debug('Tmf870Controller->deleteHaisou：配送削除処理失敗');
-                $resultCode = CODE_UPDATE_FAILED;
+                $resultCode = CODE_DELETE_FAILED;
             }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf870Controller->deleteHaisou：配送削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_DELETE_FAILED) {
+                $this->logger->error('Tmf870Controller->deleteHaisou：配送削除処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmf870Controller->deleteHaisou：配送削除処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
@@ -559,24 +553,27 @@ class Tmf870Controller extends BaseAspitMasterController
             $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            $resultMessage = $this->transaction(function () use ($dao, $requestData, $workData) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 //削除処理を実行
                 return $dao->deleteShimeTime($requestData, $workData);
             }, $dao->getConnectionNo());
-            if (!$this->notEmpty($resultMessage)) {
+            if ($rowCount > 0) {
                 //削除成功
                 $this->logger->debug('Tmf870Controller->deleteHaisou：締時間削除処理成功');
                 $resultCode = CODE_DELETE_SUCCESSFUL;
-                $resultMessage = $this->getMessage($resultCode);
             } else {
-                //削除失敗（チェックNG）
                 $this->logger->debug('Tmf870Controller->deleteHaisou：締時間削除処理失敗');
-                $resultCode = CODE_UPDATE_FAILED;
+                $resultCode = CODE_DELETE_FAILED;
             }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf870Controller->deleteShimeTime：締時間削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_DELETE_FAILED) {
+                $this->logger->error('Tmf870Controller->deleteShimeTime：締時間削除処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmf870Controller->deleteShimeTime：締時間削除処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
