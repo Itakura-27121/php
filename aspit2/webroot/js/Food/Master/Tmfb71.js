@@ -37,6 +37,9 @@ let processMode;
 let searchType = 1; //1:配送設定 2:締時間設定
 let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
+let dfd_tenpo;
+let dfd_haisouPattern;
+
 
 //region 共通定義の上書き関数
 
@@ -155,6 +158,26 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //店舗セレクト用
+    const tenpoCriteriaFactory = () => {
+        return {};
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての店舗",
+    }]);
+
+    //配送パターンセレクト用
+    const haisouPatternCriteriaFactory = () => {
+        const xKigyoCode = $("#kigyo").val();
+        const xFixOnly = (xKigyoCode === "0");
+        return {
+            fixOnly: xFixOnly,  // preDataValue のみ表示するために必要
+            kigyoCode: xKigyoCode,
+            preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
+        };
+    };
+    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -253,7 +276,12 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    jQuery.when(
+        dfd_tenpo().then(() => jQuery.when(dfd_haisouPattern()))
+    ).fail(() => {
+        asToggleSearchBlock(false);
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(aspit.closeLoadingWait);
 }
 
 /**
@@ -373,8 +401,6 @@ function asChangeCustomOnly() {
 
 //region loadMeisai用の関数（明細画面）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -521,30 +547,6 @@ function afValidateMeisai_loadMeisai() {
         if (!aspit.validateMaxLength($obj, "名称", 30)) {
             return false;
         }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
     }
 
     //チェックOK
@@ -581,8 +583,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -607,10 +607,12 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
+            if (processMode === "back") {
+                //処理フェーズを表示
+                $("#registerStepsInput").addClass("setting-step-current");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -695,8 +697,6 @@ function as_loadConfirm_success() {
             $("#resultContainer").show();
             //処理フェーズを表示
             $("#registerStepsConfirm").addClass("setting-step-current");
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             if (searchType === 1) {
                 $("#commandInsertHaisouCopy").removeClass("display-none");

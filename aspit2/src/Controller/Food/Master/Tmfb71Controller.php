@@ -191,6 +191,57 @@ class Tmfb71Controller extends BaseAspitMasterController
     }
 
     /**
+     * 確認画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfb71/loadConfirm で呼ばれる。
+     */
+    public function loadConfirm()
+    {
+        $this->logger->operation('確認画面HTML読み込み処理');
+        $this->logger->debug('Tmfb71Controller->loadConfirm：確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $resultData = [];
+        $dao = new Tmfb71Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+        try {
+            //TODO: ↓一旦ダミーデータ取得
+            //・ワークデータ更新
+            $this->logger->debug('Tmfb71Controller->loadConfirm：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmfb71Controller->loadConfirm：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $resultData = $dao->selectSearchMeisai($createDateTime);
+
+            //TODO: 確認前チェック処理修正予定。
+            //if ($requestData['searchType'] === '1') {
+            //    //配送設定の場合
+            //    [$resultType, $resultMessage] = $dao->selectValidationInsertHaisou($requestData);
+            //} else {
+            //    //締時間設定の場合
+            //    [$resultType, $resultMessage] = $dao->selectValidationInsertShimeTime($requestData);
+            //}
+            //[$resultType, $resultMessage] = ["valid", ""];
+            //[$resultType, $resultMessage] = ["confirm", $this->getMessage(CODE_CONFIRM_UPDATE)];
+            //[$resultType, $resultMessage] = ["error", $this->getMessage(CODE_UPDATE_FAILED)];
+
+            if (count($resultData) === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfb71Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime'));
+    }
+
+    /**
      * 配送更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb71/updateHaisou で呼ばれる。

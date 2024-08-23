@@ -440,10 +440,11 @@ SQL;
         $kigyoName = '';
         $eigyoshoName = '';
         $isEigyosho = false;
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 15; $i++) {
             $record = [];
             $record['参照区分'] = $nextKubun;
             $record['上位名称'] = $isEigyosho ? $eigyoshoName : $kigyoName;
+            $record['上位区分'] = $isEigyosho;
             $kigyoCode = 1000 + $i;
             $eigyoshoCode = 100 + $i;
             $tenpoCode = 10 + $i;
@@ -490,7 +491,6 @@ SQL;
                 '配送休日'         => $this->getHolidaysString($holiday),
                 '個別設定有無'     => $exist,
                 '追加個別設定有無' => $exist ? rand(0, 1) : 0,
-                'ピッキング有無'   => rand(0, 4) < 4 ? 1 : 0,
                 '追加配送区分'     => $exist ? rand(0, 1) : 0,
                 '行番号'           => $i,
             ];
