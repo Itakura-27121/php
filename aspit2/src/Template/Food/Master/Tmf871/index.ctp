@@ -28,6 +28,8 @@ use App\View\AspitFoodView;
 
 //検索条件：配送
 $isHaisouSearch = '1';
+//表示情報：通常受注
+$isJuchuType = '1';
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -247,6 +249,8 @@ $isHaisouSearch = '1';
         </table>
     </div>
 </div>
+<input type="hidden" name="searchType" value="<?= h($isHaisouSearch); ?>"/>
+<input type="hidden" name="juchuType" value="<?= h($isJuchuType); ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

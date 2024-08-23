@@ -436,13 +436,9 @@ function asOnClick_loadMeisai() {
             xForm = searchForm;
             break;
     }
-    const xMergeData = [
-        {"name": "searchType", "value": searchType},
-        {"name": "juchuType", "value": juchuType},
-    ];
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(xForm, xMergeData, null));
+    as_loadMeisai(aspit.getFormData(xForm, null, null));
 }
 
 /**

@@ -164,7 +164,6 @@ class Tmf871Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime'      => '',
-            'baseDate'            => $this->getBaseDate(),
             'customOnly'          => ExistsFilter::ALL,
             'overwriteWithParent' => EnableFilter::DISABLE,
             'activeTenpoOnly'     => ExistsFilter::ALL,
@@ -181,6 +180,7 @@ class Tmf871Controller extends BaseAspitMasterController
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
+                $requestData['systemDate'] = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ登録');
