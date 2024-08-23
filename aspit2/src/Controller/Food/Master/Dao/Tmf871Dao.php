@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -26,6 +27,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use DateTimeImmutable;
 
 
@@ -488,17 +490,17 @@ SQL;
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
         //UPDATE実行
-        if ($criteria['searchType'] === '1') {
+        if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
             //配送設定の更新
             $this->updateWorkHaisou($createDateTime, $criteria);
-            //TODO: 配送休日の更新
-            //$this->updateWorkHoliday($createDateTime, $criteria);
+            //配送休日の更新
+            $this->updateWorkHolidays($createDateTime, $criteria);
         }
-        //TODO: 締時間の更新
+        //・締時間の更新
         $this->updateWorkShimeTime($createDateTime, $criteria);
+        //・個別設定が無いワークを削除
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
-            //TODO: 個別設定が無いワークを削除
-            //$this->deleteWorkNotExist($createDateTime, $criteria);
+            $rowCount -= $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
         }
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
@@ -508,9 +510,7 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime 作成日時
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
@@ -532,8 +532,6 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
@@ -541,6 +539,11 @@ SQL;
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
         $selectList = [];
         //企業設定
         $selectList[] = <<<SQL
@@ -553,7 +556,7 @@ SELECT DISTINCT
 ,0 AS [店舗CD]
 ,0 AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,1 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_KIGYO)} AS [参照区分]
 ,[M_企業選択].[企業CD] AS [コード]
 ,[M_企業].[企業略称] AS [名称]
 ,NULL AS [上位名称]
@@ -589,9 +592,9 @@ SELECT DISTINCT
 ,0 AS [店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,2 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_EIGYOSHO)} AS [参照区分]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [コード]
-,ISNULL([M_仕入先営業所].[営業所略称], 0) AS [名称]
+,ISNULL([M_仕入先営業所].[営業所略称], '') AS [名称]
 ,[M_企業].[企業略称] AS [上位名称]
 ,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
 ,0 AS [選択フラグ]
@@ -607,11 +610,6 @@ SELECT DISTINCT
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -628,7 +626,7 @@ SELECT
 ,[M_店舗].[店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
-,3 AS [参照区分]
+,{$def(Tmf870Define::ROW_TYPE_TENPO)} AS [参照区分]
 ,[M_店舗].[店舗CD] AS [コード]
 ,[M_店舗].[店舗名称] AS [名称]
 ,CASE WHEN [M_仕入先営業所設定].[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE [M_企業].[企業略称] END AS [上位名称]
@@ -646,11 +644,6 @@ SELECT
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
- LEFT JOIN [M_店舗詳細] WITH (NOLOCK)
- ON [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
- AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_企業修正] WITH (NOLOCK)
- ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -676,13 +669,26 @@ INSERT INTO [WM_配送締時間基本設定_複写]
 )
 SELECT '','',0,0,0,0,0,0,0,0,'','',0,0
 SQL;
+        //仕入先の絞り込み
         $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
 
+        //店舗サブクエリの絞り込み
+        $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM ($subQuery) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+
+
+        $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('workComCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('haisouPattern', $criteria['idHaisouPattern']);
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -708,16 +714,7 @@ SQL;
         //--------------------
         // 店舗名
         //--------------------
-        if (in_array('0', $criteria['tenpo'])) {
-            //全ての店舗を含む場合、閉店店舗を除外する
-            $sql .= <<<PARTS
- AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
-     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
-     ELSE '9999/99/99'
-     END >= CONVERT(VARCHAR, :baseDate, 111)
-PARTS;
-            $parameterInfoList->addStrValue('baseDate', $criteria['baseDate']);
-        } else {
+        if (!in_array('0', $criteria['tenpo'])) {
             $partsList = [];
             for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
                 $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
@@ -742,21 +739,71 @@ PARTS;
         }
         $count = 0;
         foreach ($selectList as $select) {
-            if ($criteria['juchuType'] === '1') {
+            if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
                 $select .= ' AND [M_取引設定].[追加配送区分] = 1';
             }
             //プリペアドステートメント
             $stmt = $this->prepare(str_replace("SELECT '','',0,0,0,0,0,0,0,0,'','',0,0", $select, $sql));
             $stmt->bindParameterInfoList($parameterInfoList);
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
             $count += $stmt->executeSql();
         }
         return $count;
     }
 
     /**
+     * 個別設定が存在しないワークテーブルを削除
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int DELETE件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_配送締時間基本設定_複写]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+            $sql .= ' AND [通常受注有無] = 0';
+        } else {
+            $sql .= ' AND [追加受注有無] = 0';
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
      * ワークテーブルの配送設定更新処理。
      *
-     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
+     *  [WM_配送締時間基本設定_複写]の以下の項目を更新
+     *  ・[納品日1]
+     *  ・[納品日2]
+     *  ・[納品日3]
+     *  ・[納品日4]
+     *  ・[納品日5]
+     *  ・[納品日6]
+     *  ・[納品日7]
+     *  ・[ピッキング日1]
+     *  ・[ピッキング日2]
+     *  ・[ピッキング日3]
+     *  ・[ピッキング日4]
+     *  ・[ピッキング日5]
+     *  ・[ピッキング日6]
+     *  ・[ピッキング日7]
+     *  ・[通常受注有無]
+     *  ・[追加受注有無]
+     *  ・[ピッキング有無]
+     *  ・[比較先ピッキング設定区分]
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -768,209 +815,192 @@ UPDATE TMP SET
  FROM [WM_配送締時間基本設定_複写] AS TMP
  INNER JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
  ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = TMP.[企業CD]
- AND [M_発注ｺﾝﾄﾛｰﾙ].[使用開始日] <= :baseDate
- LEFT JOIN [M_配送基本2014] AS 個別 WITH(NOLOCK)
- ON 個別.[仕入先CD] = TMP.[仕入先CD]
- AND 個別.[企業CD] = TMP.[企業CD]
- AND 個別.[営業所CD] = TMP.[営業所CD]
- AND 個別.[店舗CD] = TMP.[店舗CD]
- AND 個別.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送基本2014] AS 上位営業所 WITH(NOLOCK)
- ON 上位営業所.[仕入先CD] = TMP.[仕入先CD]
- AND 上位営業所.[企業CD] = TMP.[企業CD]
- AND 上位営業所.[営業所CD] = TMP.[仕入先営業所CD]
- AND 上位営業所.[営業所CD] <> 0
- AND 上位営業所.[店舗CD] = 0
- AND 上位営業所.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送基本2014] AS 上位企業 WITH(NOLOCK)
- ON 上位企業.[仕入先CD] = TMP.[仕入先CD]
- AND 上位企業.[企業CD] = TMP.[企業CD]
- AND 上位企業.[営業所CD] = 0
- AND 上位企業.[店舗CD] = 0
- AND 上位企業.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送基本2014_追加] AS 個別_追加 WITH(NOLOCK)
- ON 個別_追加.[仕入先CD] = TMP.[仕入先CD]
- AND 個別_追加.[企業CD] = TMP.[企業CD]
- AND 個別_追加.[営業所CD] = TMP.[営業所CD]
- AND 個別_追加.[店舗CD] = TMP.[店舗CD]
- AND 個別_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送基本2014_追加] AS 上位営業所_追加 WITH(NOLOCK)
- ON 上位営業所_追加.[仕入先CD] = TMP.[仕入先CD]
- AND 上位営業所_追加.[企業CD] = TMP.[企業CD]
- AND 上位営業所_追加.[営業所CD] = TMP.[仕入先営業所CD]
- AND 上位営業所_追加.[営業所CD] <> 0
- AND 上位営業所_追加.[店舗CD] = 0
- AND 上位営業所_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送基本2014_追加] AS 上位企業_追加 WITH(NOLOCK)
- ON 上位企業_追加.[仕入先CD] = TMP.[仕入先CD]
- AND 上位企業_追加.[企業CD] = TMP.[企業CD]
- AND 上位企業_追加.[営業所CD] = 0
- AND 上位企業_追加.[店舗CD] = 0
- AND 上位企業_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ AND [M_発注ｺﾝﾄﾛｰﾙ].[使用開始日] <= :systemDate
+  LEFT JOIN [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+ ON 個別配送.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別配送.[企業CD] = TMP.[企業CD]
+ AND 個別配送.[営業所CD] = TMP.[営業所CD]
+ AND 個別配送.[店舗CD] = TMP.[店舗CD]
+ AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+ ON 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所配送.[企業CD] = TMP.[企業CD]
+ AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所配送.[営業所CD] <> 0
+ AND 営業所配送.[店舗CD] = 0
+ AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014] AS 企業配送 WITH(NOLOCK)
+ ON 企業配送.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業配送.[企業CD] = TMP.[企業CD]
+ AND 企業配送.[営業所CD] = 0
+ AND 企業配送.[店舗CD] = 0
+ AND 企業配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014_追加] AS 個別配送_追加 WITH(NOLOCK)
+ ON 個別配送_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別配送_追加.[企業CD] = TMP.[企業CD]
+ AND 個別配送_追加.[営業所CD] = TMP.[営業所CD]
+ AND 個別配送_追加.[店舗CD] = TMP.[店舗CD]
+ AND 個別配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014_追加] AS 営業所配送_追加 WITH(NOLOCK)
+ ON 営業所配送_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所配送_追加.[企業CD] = TMP.[企業CD]
+ AND 営業所配送_追加.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所配送_追加.[営業所CD] <> 0
+ AND 営業所配送_追加.[店舗CD] = 0
+ AND 営業所配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送基本2014_追加] AS 企業配送_追加 WITH(NOLOCK)
+ ON 企業配送_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業配送_追加.[企業CD] = TMP.[企業CD]
+ AND 企業配送_追加.[営業所CD] = 0
+ AND 企業配送_追加.[店舗CD] = 0
+ AND 企業配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
  WHERE TMP.[作成日時] = :createDateTime
  AND TMP.[AspitID] = :aspitId
 SQL;
-        $leadTimes = [];
-        $pickings = [];
-        $existNormal = [];
-        $existAdditional = [];
-        $existPicking = [];
-        $comparePicking = [];
 
-        for ($i = 1; $i <= 7; $i++) {
-            //・通常受注有無
-            $existNormal[] = "個別.[納品日$i] IS NOT NULL";
-            //・追加受注有無
-            $existAdditional[] = "個別_追加.[納品日$i] IS NOT NULL";
-        }
+        //表示情報：通常受注の場合True
+        $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 
-        if ($criteria['juchuType'] === '1') {
-            //---------------------------
-            // 表示情報：通常受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・納品日1～7
-                $leadTimes[] = <<<PARTS
- [納品日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[納品日$i]
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[納品日$i]
-     ELSE 上位企業.[納品日$i]
- END
-PARTS;
-            }
-            for ($i = 1; $i <= 7; $i++) {
-                //・ピッキング日1～7
-                $pickings[] = <<<PARTS
- [ピッキング日$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i]
-     ELSE 上位企業.[ﾋﾟｯｷﾝｸﾞ日$i]
- END
-PARTS;
-            }
-            //・ピッキング有無
-            if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                for ($i = 1; $i <= 7; $i++) {
-                    //上位の設定情報を表示する
-                    $existPicking[] = <<<PARTS
- CASE WHEN 個別.[企業CD] IS NOT NULL THEN ISNULL(個別.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      WHEN 上位営業所.[企業CD] IS NOT NULL THEN ISNULL(上位営業所.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      ELSE ISNULL(上位企業.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
- END <> -1
-PARTS;
-
-                }
-            } else {
-                for ($i = 1; $i <= 7; $i++) {
-                    //上位の設定情報を表示しない
-                    $existPicking[] = "個別.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
-                }
-            }
-            //・比較先ピッキング設定区分
-            $comparePicking[] = <<<PARTS
- [比較先ピッキング設定区分] = CASE
- WHEN 個別_追加.[企業CD] IS NULL THEN 2
-      ELSE CASE WHEN (
-          個別_追加.[ﾋﾟｯｷﾝｸﾞ日1] <> - 1
-          OR 個別_追加.[ﾋﾟｯｷﾝｸﾞ日2] <> - 1
-          OR 個別_追加.[ﾋﾟｯｷﾝｸﾞ日3] <> - 1
-          OR 個別_追加.[ﾋﾟｯｷﾝｸﾞ日4] <> - 1
-          OR 個別_追加.[ﾋﾟｯｷﾝｸﾞ日5] <> - 1
-          OR 個別_追加.[ﾋﾟｯｷﾝｸﾞ日6] <> - 1
-          OR 個別_追加.[ﾋﾟｯｷﾝｸﾞ日7] <> - 1
-          ) THEN 1
-           ELSE 0
-          END
- END
-PARTS;
-        } else {
-            //---------------------------
-            // 表示情報：即受け追加受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・納品日1～7
-                $leadTimes[] = <<<PARTS
- [納品日$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.[納品日$i]
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[納品日$i]
- ELSE 上位企業_追加.[納品日$i]
- END
-PARTS;
-            }
-            for ($i = 1; $i <= 7; $i++) {
-                //・ピッキング日1～7
-                $pickings[] = <<<PARTS
- [ピッキング日$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別.[ﾋﾟｯｷﾝｸﾞ日$i]
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
- ELSE 上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
- END
-PARTS;
-            }
-            //・ピッキング有無
-            if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
-                for ($i = 1; $i <= 7; $i++) {
-                    //上位の設定情報を表示する
-                    $existPicking[] = <<<PARTS
- CASE WHEN 個別_追加.[企業CD] IS NOT NULL THEN ISNULL(個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN ISNULL(上位営業所_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
-      ELSE ISNULL(上位企業_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
- END <> -1
-PARTS;
-                }
-            } else {
-                for ($i = 1; $i <= 7; $i++) {
-                    //上位の設定情報を表示しない
-                    $existPicking[] = "個別_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
-                }
-            }
-
-            //・比較先ピッキング設定区分
-            $comparePicking[] = <<<PARTS
- [比較先ピッキング設定区分] = CASE
- WHEN 個別.[企業CD] IS NULL THEN 2
-      ELSE CASE WHEN (
-          個別.[ﾋﾟｯｷﾝｸﾞ日1] <> - 1
-          OR 個別.[ﾋﾟｯｷﾝｸﾞ日2] <> - 1
-          OR 個別.[ﾋﾟｯｷﾝｸﾞ日3] <> - 1
-          OR 個別.[ﾋﾟｯｷﾝｸﾞ日4] <> - 1
-          OR 個別.[ﾋﾟｯｷﾝｸﾞ日5] <> - 1
-          OR 個別.[ﾋﾟｯｷﾝｸﾞ日6] <> - 1
-          OR 個別.[ﾋﾟｯｷﾝｸﾞ日7] <> - 1
-          ) THEN 1
-           ELSE 0
-          END
- END
-PARTS;
-        }
-
+        //項目更新リスト（納品日1～7、ピッキング日1～7、通常受注有無、追加受注有無、ピッキング有無）
         $updateList = [];
-        $updateList = array_merge($updateList, $leadTimes);
-        $updateList = array_merge($updateList, $pickings);
-        $updateList = array_merge($updateList, $comparePicking);
-        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $existNormal) . ' THEN 1 ELSE 0 END';
-        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $existAdditional) . ' THEN 1 ELSE 0 END';
-        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $existPicking) . ' THEN 1 ELSE 0 END';
 
-        $sql = str_replace('[行番号] = NULL', implode(',', $updateList), $sql);
+        //・納品日1～7
+        for ($i = 1; $i <= 7; $i++) {
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0 THEN 個別配送.[納品日$i]
+      WHEN 営業所配送.[企業CD] > 0 THEN 営業所配送.[納品日$i]
+      ELSE 企業配送.[納品日$i]
+ END
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0
+        OR 個別配送_追加.[企業CD] > 0
+        OR 営業所配送.[企業CD] > 0 AND 営業所配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[納品日$i]
+      WHEN 営業所配送_追加.[企業CD] > 0 THEN 営業所配送_追加.[納品日$i]
+      ELSE 企業配送_追加.[納品日$i]
+ END
+PARTS;
+            }
+            $updateList[] = "[納品日$i] = $parts";
+        }
+
+        //・ピッキング日1～7
+        for ($i = 1; $i <= 7; $i++) {
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0 THEN 個別配送.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 営業所配送.[企業CD] > 0 THEN 営業所配送.[ﾋﾟｯｷﾝｸﾞ日$i]
+      ELSE 企業配送.[ﾋﾟｯｷﾝｸﾞ日$i]
+ END
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0
+        OR 個別配送_追加.[企業CD] > 0
+        OR 営業所配送.[企業CD] > 0 AND 営業所配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      WHEN 営業所配送_追加.[企業CD] > 0 THEN 営業所配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+      ELSE 企業配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i]
+ END
+PARTS;
+            }
+            $updateList[] = "[ピッキング日$i] = $parts";
+        }
+
+        //・通常受注有無
+        $list = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $list[] = "個別配送.[納品日$i] IS NOT NULL";
+        }
+        $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+        //・追加受注有無
+        $list = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $list[] = "個別配送_追加.[納品日$i] IS NOT NULL";
+        }
+        $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+        //・ピッキング有無
+        $list = [];
+        for ($i = 1; $i <= 7; $i++) {
+            if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+                //-- 表示条件：上位の設定情報を表示する
+                if ($isNormalJuchu) {
+                    //-- 通常受注
+                    $parts = <<<PARTS
+ CASE WHEN 個別配送.[企業CD] > 0 THEN ISNULL(個別配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 営業所配送.[企業CD] > 0 THEN ISNULL(営業所配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      ELSE ISNULL(企業配送.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+ END <> -1
+PARTS;
+                } else {
+                    //-- 即受け追加受注
+                    $parts = <<<PARTS
+ CASE WHEN 個別配送_追加.[企業CD] > 0 THEN ISNULL(個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      WHEN 営業所配送_追加.[企業CD] > 0 THEN ISNULL(営業所配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+      ELSE ISNULL(企業配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i], -1)
+ END <> -1
+PARTS;
+                }
+            } else {
+                //-- 表示条件：上位の設定情報を表示しない
+                if ($isNormalJuchu) {
+                    //-- 通常受注
+                    $parts = "個別配送.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                } else {
+                    //-- 即受け追加受注
+                    $parts = "個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> -1";
+                }
+            }
+            $list[] = $parts;
+        }
+        $updateList[] = '[ピッキング有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+        //・比較先ピッキング設定区分
+        $list = [];
+        if ($isNormalJuchu) {
+            $pickingTargetTable = '個別配送_追加';
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別配送_追加.[ﾋﾟｯｷﾝｸﾞ日$i] <> - 1";
+            }
+        } else {
+            $pickingTargetTable = '個別配送';
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別配送.[ﾋﾟｯｷﾝｸﾞ日$i] <> - 1";
+            }
+        }
+        $updateList[] = '[比較先ピッキング設定区分] = CASE WHEN ' . $pickingTargetTable . '.[企業CD] IS NULL THEN 2 ELSE CASE WHEN (' . implode(' OR ', $list) . ' ) THEN 1 ELSE 0 END END';
 
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+        $stmt->bindStrValue('systemDate', $criteria['systemDate']);
         //更新処理
         $stmt->executeSql();
     }
 
     /**
-     * ワークテーブルの配送設定更新処理。
+     * ワークテーブルの締時間設定更新処理。
      *
-     * @param string $createDateTime [WM_配送締時間基本設定].[作成日時]
+     *  [WM_配送締時間基本設定_複写]の以下の項目を更新
+     *  ・[締時間1]
+     *  ・[締時間2]
+     *  ・[締時間3]
+     *  ・[締時間4]
+     *  ・[締時間5]
+     *  ・[締時間6]
+     *  ・[締時間7]
+     *  ・[通常受注有無] （「検索条件：締時間」の場合）
+     *  ・[追加受注有無] （「検索条件：締時間」の場合）
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -979,232 +1009,284 @@ PARTS;
         //SQL構築
         $sql = <<<SQL
 UPDATE TMP SET
-    [行番号] = NULL
-FROM
-    [WM_配送締時間基本設定_複写] AS TMP
-    INNER JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH (NOLOCK)
-        ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = TMP.[企業CD]
-        AND [M_発注ｺﾝﾄﾛｰﾙ].[使用開始日] <= :baseDate
-    LEFT JOIN (
-        SELECT
-            [仕入先CD]
-            , [企業CD]
-            , [営業所CD]
-            , [店舗CD]
-            , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
-            , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
-            , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
-            , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
-            , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
-            , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
-            , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
-        FROM
-            [M_発注締時間] WITH (NOLOCK)
-        WHERE
-            [仕入先CD] = :workComCode_1
-            AND [当日納品区分] = 0
-            AND [発注日] = '9999/99/99'
-            AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1
-        GROUP BY
-            [仕入先CD]
-            , [企業CD]
-            , [営業所CD]
-            , [店舗CD]
-    ) AS 個別
-        ON 個別.[仕入先CD] = TMP.[仕入先CD]
-        AND 個別.[企業CD] = TMP.[企業CD]
-        AND 個別.[営業所CD] = TMP.[営業所CD]
-        AND 個別.[店舗CD] = TMP.[店舗CD]
-    LEFT JOIN (
-        SELECT
-            [企業CD]
-            , [仕入先CD]
-            , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
-            , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
-            , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
-            , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
-            , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
-            , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
-            , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
-            FROM [M_発注締時間] WITH (NOLOCK)
-        WHERE
-            [仕入先CD] = :workComCode_2
-            AND [当日納品区分] = 0
-            AND [発注日] = '9999/99/99'
-            AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2
-            AND [営業所CD] = 0
-            AND [店舗CD] = 0
-        GROUP BY
-            [企業CD]
-            , [仕入先CD]
-    ) AS 上位企業
-        ON 上位企業.[企業CD] = TMP.[企業CD]
-        AND 上位企業.[仕入先CD] = TMP.[仕入先CD]
-    LEFT JOIN (
-        SELECT
-            [企業CD]
-            , [営業所CD]
-            , [仕入先CD]
-            , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
-            , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
-            , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
-            , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
-            , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
-            , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
-            , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
-            FROM [M_発注締時間] WITH (NOLOCK)
-        WHERE
-            [仕入先CD] = :workComCode_3
-            AND [当日納品区分] = 0
-            AND [発注日] = '9999/99/99'
-            AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_3
-            AND [営業所CD] <> 0
-            AND [店舗CD] = 0
-        GROUP BY
-            [企業CD]
-            , [営業所CD]
-            , [仕入先CD]
-    ) AS 上位営業所
-        ON 上位営業所.[企業CD] = TMP.[企業CD]
-        AND 上位営業所.[営業所CD] = TMP.[仕入先営業所CD]
-        AND 上位営業所.[仕入先CD] = TMP.[仕入先CD]
-    LEFT JOIN (
-        SELECT
-            [仕入先CD]
-            , [企業CD]
-            , [営業所CD]
-            , [店舗CD]
-            , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
-            , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
-            , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
-            , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
-            , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
-            , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
-            , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
-        FROM
-            [M_発注締時間_追加] WITH (NOLOCK)
-        WHERE
-            [仕入先CD] = :workComCode_4
-            AND [当日納品区分] = 0
-            AND [発注日] = '9999/99/99'
-            AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_4
-        GROUP BY
-            [仕入先CD]
-            , [企業CD]
-            , [営業所CD]
-            , [店舗CD]
-    ) AS 個別_追加
-        ON 個別_追加.[仕入先CD] = TMP.[仕入先CD]
-        AND 個別_追加.[企業CD] = TMP.[企業CD]
-        AND 個別_追加.[営業所CD] = TMP.[営業所CD]
-        AND 個別_追加.[店舗CD] = TMP.[店舗CD]
-    LEFT JOIN (
-        SELECT
-            [企業CD]
-            , [仕入先CD]
-            , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
-            , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
-            , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
-            , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
-            , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
-            , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
-            , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
-            FROM [M_発注締時間_追加] WITH (NOLOCK)
-        WHERE
-            [仕入先CD] = :workComCode_5
-            AND [当日納品区分] = 0
-            AND [発注日] = '9999/99/99'
-            AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_5
-            AND [営業所CD] = 0
-            AND [店舗CD] = 0
-        GROUP BY
-            [企業CD]
-            , [仕入先CD]
-    ) AS 上位企業_追加
-        ON 上位企業_追加.[企業CD] = TMP.[企業CD]
-        AND 上位企業_追加.[仕入先CD] = TMP.[仕入先CD]
-    LEFT JOIN (
-        SELECT
-            [企業CD]
-            , [営業所CD]
-            , [仕入先CD]
-            , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
-            , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
-            , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
-            , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
-            , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
-            , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
-            , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
-            FROM [M_発注締時間_追加] WITH (NOLOCK)
-        WHERE
-            [仕入先CD] = :workComCode_6
-            AND [当日納品区分] = 0
-            AND [発注日] = '9999/99/99'
-            AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_6
-            AND [営業所CD] <> 0
-            AND [店舗CD] = 0
-        GROUP BY
-            [企業CD]
-            , [営業所CD]
-            , [仕入先CD]
-    ) AS 上位営業所_追加
-        ON 上位営業所_追加.[企業CD] = TMP.[企業CD]
-        AND 上位営業所_追加.[営業所CD] = TMP.[仕入先営業所CD]
-        AND 上位営業所_追加.[仕入先CD] = TMP.[仕入先CD]
-WHERE
-    TMP.[作成日時] = :createDateTime
-    AND TMP.[AspitID] = :aspitId
-
+ [行番号] = NULL
+FROM [WM_配送締時間基本設定_複写] AS TMP
+INNER JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH (NOLOCK)
+ ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = TMP.[企業CD]
+ AND [M_発注ｺﾝﾄﾛｰﾙ].[使用開始日] <= :systemDate
+LEFT JOIN [M_発注締時間] AS 個別締時間
+ ON 個別締時間.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別締時間.[企業CD] = TMP.[企業CD]
+ AND 個別締時間.[営業所CD] = TMP.[営業所CD]
+ AND 個別締時間.[店舗CD] = TMP.[店舗CD]
+ AND 個別締時間.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_発注締時間] AS 営業所締時間
+ ON 営業所締時間.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所締時間.[企業CD] = TMP.[企業CD]
+ AND 営業所締時間.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所締時間.[営業所CD] <> 0
+ AND 営業所締時間.[店舗CD] = 0
+ AND 営業所締時間.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_発注締時間] AS 企業締時間
+ ON 企業締時間.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業締時間.[企業CD] = TMP.[企業CD]
+ AND 企業締時間.[営業所CD] = 0
+ AND 企業締時間.[店舗CD] = 0
+ AND 企業締時間.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_発注締時間_追加] AS 個別締時間_追加
+ ON 個別締時間_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別締時間_追加.[企業CD] = TMP.[企業CD]
+ AND 個別締時間_追加.[営業所CD] = TMP.[営業所CD]
+ AND 個別締時間_追加.[店舗CD] = TMP.[店舗CD]
+ AND 個別締時間_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_発注締時間_追加] AS 営業所締時間_追加
+ ON 営業所締時間_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所締時間_追加.[企業CD] = TMP.[企業CD]
+ AND 営業所締時間_追加.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所締時間_追加.[営業所CD] <> 0
+ AND 営業所締時間_追加.[店舗CD] = 0
+ AND 営業所締時間_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_発注締時間_追加] AS 企業締時間_追加
+ ON 企業締時間_追加.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業締時間_追加.[企業CD] = TMP.[企業CD]
+ AND 企業締時間_追加.[営業所CD] = 0
+ AND 企業締時間_追加.[店舗CD] = 0
+ AND 企業締時間_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
 SQL;
+        //１．[M_発注締時間]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
+        $subQuery = <<<SQL
+(SELECT
+ [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+,MAX([発注締時間]) AS 締時間
+ FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [当日納品区分] = 0 AND [発注日] = '9999/99/99'
+ GROUP BY [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+)
+SQL;
+        $sql = str_replace('[M_発注締時間]', $subQuery, $sql);
 
-        $ShimeTimes = [];
+        //２．[M_発注締時間_追加]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
+        $subQuery = <<<SQL
+(SELECT
+ [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+,MAX([発注締時間]) AS 締時間
+ FROM [M_発注締時間_追加] WITH(NOLOCK)
+ WHERE [当日納品区分] = 0 AND [発注日] = '9999/99/99'
+ GROUP BY [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+)
+SQL;
+        $sql = str_replace('[M_発注締時間_追加]', $subQuery, $sql);
 
-        if ($criteria['juchuType'] === '1') {
-            //---------------------------
-            // 表示情報：通常受注
-            //---------------------------
+        //３．サブクエリのSELECT句を、発注曜日ごとの発注締時間に置換（共通項がある部分をstr_replace()を活用して記述）
+        $selectList = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $selectList[] = "MAX(CASE WHEN [発注曜日] = $i THEN [発注締時間] END) AS 締時間$i";
+        }
+        $sql = str_replace('MAX([発注締時間]) AS 締時間', implode(',', $selectList), $sql);
+
+        //４．UPDATEする項目を構築
+        //項目更新リスト（締時間1～7、通常受注有無、追加受注有無）
+        $updateList = [];
+
+        //・締時間1～7
+        for ($i = 1; $i <= 7; $i++) {
+            if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN 個別締時間.[企業CD] > 0 THEN 個別締時間.[締時間$i]
+      WHEN 営業所締時間.[企業CD] > 0 THEN 営業所締時間.[締時間$i]
+      ELSE 企業締時間.[締時間$i]
+ END
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN 個別締時間.[企業CD] > 0
+        OR 個別締時間_追加.[企業CD] > 0
+        OR 営業所締時間.[企業CD] > 0 AND 営業所締時間_追加.[企業CD] IS NULL THEN 個別締時間_追加.[締時間$i]
+      WHEN 営業所締時間_追加.[企業CD] > 0 THEN 営業所締時間_追加.[締時間$i]
+      ELSE 企業締時間_追加.[締時間$i]
+ END
+PARTS;
+            }
+            $updateList[] = "[締時間$i] = $parts";
+        }
+
+        if ($criteria['searchType'] === Tmf870Define::SEARCH_TYPE_SHIME_TIME) {
+            //「検索条件：締時間」の場合に更新する（「検索条件：配送」の場合は、配送設定更新処理で更新済み）
+
+            //・通常受注有無
+            $list = [];
             for ($i = 1; $i <= 7; $i++) {
-                //・締時間1～7
-                $ShimeTimes[] = <<<PARTS
- [締時間$i] = CASE
-     WHEN 個別.[企業CD] IS NOT NULL THEN 個別.締時間$i
-     WHEN 上位営業所.[企業CD] IS NOT NULL THEN 上位営業所.締時間$i
-     ELSE 上位企業.締時間$i
+                $list[] = "個別締時間.[締時間$i] IS NOT NULL";
+            }
+            $updateList[] = '[通常受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+            //・追加受注有無
+            $list = [];
+            for ($i = 1; $i <= 7; $i++) {
+                $list[] = "個別締時間_追加.[締時間$i] IS NOT NULL";
+            }
+            $updateList[] = '[追加受注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('systemDate', $criteria['systemDate']);
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * ワークテーブルの配送休日更新処理。
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkHolidays(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE TMP SET
+ [配送休日] = NULL
+ FROM [WM_配送締時間基本設定_複写] AS TMP
+ LEFT JOIN [M_配送休日設定] AS 個別配送休日
+ ON 個別配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 個別配送休日.[企業CD] = TMP.[企業CD]
+ AND 個別配送休日.[営業所CD] = TMP.[営業所CD]
+ AND 個別配送休日.[店舗CD] = TMP.[店舗CD]
+ AND 個別配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送休日設定] AS 営業所配送休日
+ ON 営業所配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 営業所配送休日.[企業CD] = TMP.[企業CD]
+ AND 営業所配送休日.[営業所CD] = TMP.[仕入先営業所CD]
+ AND 営業所配送休日.[営業所CD] <> 0
+ AND 営業所配送休日.[店舗CD] = 0
+ AND 営業所配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ LEFT JOIN [M_配送休日設定] AS 企業配送休日
+ ON 企業配送休日.[仕入先CD] = TMP.[仕入先CD]
+ AND 企業配送休日.[企業CD] = TMP.[企業CD]
+ AND 企業配送休日.[営業所CD] = 0
+ AND 企業配送休日.[店舗CD] = 0
+ AND 企業配送休日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
+SQL;
+        //１．[M_配送休日設定]をサブクエリに置換（共通項がある部分をstr_replace()を活用して記述）
+        $subQuery = <<<SQL
+(SELECT
+ [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+,STRING_AGG(CONCAT([第何曜日],[曜日]), '') WITHIN GROUP (ORDER BY [第何曜日],[曜日]) AS [配送休日]
+ FROM [M_配送休日設定] WITH(NOLOCK)
+ GROUP BY [仕入先CD],[企業CD],[営業所CD],[店舗CD],[配送ﾊﾟﾀｰﾝCD]
+)
+SQL;
+        $sql = str_replace('[M_配送休日設定]', $subQuery, $sql);
+
+        //２．配送休日の取得条件を構築
+        //表示情報：通常受注の場合True
+        $isNormalJuchu = $criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
+
+        if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
+            //-- 表示条件：上位の設定情報を表示する
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = <<<PARTS
+ CASE WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+      WHERE 個別配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 個別配送.[企業CD] = TMP.[企業CD]
+      AND 個別配送.[営業所CD] = TMP.[営業所CD]
+      AND 個別配送.[店舗CD] = TMP.[店舗CD]
+      AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 個別配送休日.[配送休日]
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 営業所配送休日.[配送休日]
+      ELSE 企業配送休日.[配送休日]
+ END
+PARTS;
+            } else {
+                //-- 即受け追加受注
+                $parts = <<<PARTS
+ CASE WHEN TMP.[通常受注有無] = 1 AND TMP.[追加受注有無] = 0
+      THEN NULL
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
+      WHERE 個別配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 個別配送.[企業CD] = TMP.[企業CD]
+      AND 個別配送.[営業所CD] = TMP.[営業所CD]
+      AND 個別配送.[店舗CD] = TMP.[店舗CD]
+      AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      OR EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      AND NOT EXISTS
+     (SELECT * FROM [M_配送基本2014_追加] AS 営業所配送_追加 WITH(NOLOCK)
+      WHERE 営業所配送_追加.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送_追加.[企業CD] = TMP.[企業CD]
+      AND 営業所配送_追加.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送_追加.[営業所CD] <> 0
+      AND 営業所配送_追加.[店舗CD] = 0
+      AND 営業所配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      OR NOT EXISTS
+     (SELECT * FROM [M_配送基本2014_追加] AS 企業配送_追加 WITH(NOLOCK)
+      WHERE 企業配送_追加.[仕入先CD] = TMP.[仕入先CD]
+      AND 企業配送_追加.[企業CD] = TMP.[企業CD]
+      AND 企業配送_追加.[営業所CD] = 0
+      AND 企業配送_追加.[店舗CD] = 0
+      AND 企業配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 個別配送休日.[配送休日]
+      WHEN EXISTS
+     (SELECT * FROM [M_配送基本2014] AS 営業所配送 WITH(NOLOCK)
+      WHERE 営業所配送.[仕入先CD] = TMP.[仕入先CD]
+      AND 営業所配送.[企業CD] = TMP.[企業CD]
+      AND 営業所配送.[営業所CD] = TMP.[仕入先営業所CD]
+      AND 営業所配送.[営業所CD] <> 0
+      AND 営業所配送.[店舗CD] = 0
+      AND 営業所配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+     )
+      THEN 営業所配送休日.[配送休日]
+      ELSE 企業配送休日.[配送休日]
  END
 PARTS;
             }
         } else {
-            //---------------------------
-            // 表示情報：即受け追加受注
-            //---------------------------
-            for ($i = 1; $i <= 7; $i++) {
-                //・締時間1～7
-                $ShimeTimes[] = <<<PARTS
- [締時間$i] = CASE
- WHEN 個別.[企業CD] IS NOT NULL
-   OR 個別_追加.[企業CD] IS NOT NULL
-   OR 上位営業所.[企業CD] IS NOT NULL AND 上位営業所_追加.[企業CD] IS NULL THEN 個別_追加.締時間$i
- WHEN 上位営業所_追加.[企業CD] IS NOT NULL THEN 上位営業所_追加.締時間$i
- ELSE 上位企業_追加.締時間$i
- END
-PARTS;
+            //-- 表示条件：上位の設定情報を表示しない
+            if ($isNormalJuchu) {
+                //-- 通常受注
+                $parts = "CASE WHEN TMP.[通常受注有無] = 1 THEN 個別配送休日.[配送休日] ELSE NULL END";
+            } else {
+                //-- 即受け追加受注
+                $parts = "CASE WHEN TMP.[追加受注有無] = 1 THEN 個別配送休日.[配送休日] ELSE NULL END";
             }
         }
 
-        $updateList = [];
-        $updateList = array_merge($updateList, $ShimeTimes);
-
-        $sql = str_replace('[行番号] = NULL', implode(',', $updateList), $sql);
-
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        $stmt = $this->prepare(str_replace('[配送休日] = NULL', "[配送休日] = $parts", $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('baseDate', $criteria['baseDate']);
-        for ($i = 1; $i <= 6; $i++) {
-            $stmt->bindStrValue('workComCode_' . $i, $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('haisouPattern_' . $i, $criteria['idHaisouPattern']);
-        }
         //更新処理
         $stmt->executeSql();
     }
@@ -1212,10 +1294,7 @@ PARTS;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function updateWorkRowNumber(string $createDateTime)
@@ -1228,8 +1307,10 @@ UPDATE [WM_配送締時間基本設定_複写] SET
 (SELECT
  [WM_配送締時間基本設定_複写].[作成日時]
 ,[WM_配送締時間基本設定_複写].[AspitID]
-,[WM_配送締時間基本設定_複写].[コード]
-,[WM_配送締時間基本設定_複写].[参照区分]
+,[WM_配送締時間基本設定_複写].[仕入先CD]
+,[WM_配送締時間基本設定_複写].[企業CD]
+,[WM_配送締時間基本設定_複写].[営業所CD]
+,[WM_配送締時間基本設定_複写].[店舗CD]
 ,ROW_NUMBER() OVER ( ORDER BY
       [WM_配送締時間基本設定_複写].[企業CD]
       ,[WM_配送締時間基本設定_複写].[仕入先営業所CD]
@@ -1240,8 +1321,10 @@ UPDATE [WM_配送締時間基本設定_複写] SET
 ) AS TMP
  WHERE TMP.[作成日時] = [WM_配送締時間基本設定_複写].[作成日時]
  AND TMP.[AspitID] = [WM_配送締時間基本設定_複写].[AspitID]
- AND TMP.[コード] = [WM_配送締時間基本設定_複写].[コード]
- AND TMP.[参照区分] = [WM_配送締時間基本設定_複写].[参照区分]
+ AND TMP.[仕入先CD] = [WM_配送締時間基本設定_複写].[仕入先CD]
+ AND TMP.[企業CD] = [WM_配送締時間基本設定_複写].[企業CD]
+ AND TMP.[営業所CD] = [WM_配送締時間基本設定_複写].[営業所CD]
+ AND TMP.[店舗CD] = [WM_配送締時間基本設定_複写].[店舗CD]
 SQL;
 
         //プリペアドステートメント
@@ -1361,21 +1444,10 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        $shimeTimeOptions = $this->getShimeTimeList();
-        foreach ($data as &$record) {
-            for ($j = 1; $j <= 7; $j++) {
-                $leadTimeList = $this->getWeekdaysList($j);
-                $pickingList = $this->getWeekdaysList($j, 7);
-                if (is_null($record["納品日$j"]) || $record["納品日$j"] > 14) {
-                    $record["納品日$j"] = '-1';
-                }
-                if (is_null($record["ピッキング日$j"]) || $record["ピッキング日$j"] > 14) {
-                    $record["ピッキング日$j"] = '-1';
-                }
-                $record["納品日$j"] = mb_convert_kana($leadTimeList[$record["納品日$j"]], 'n');
-                $record["ピッキング日$j"] = mb_convert_kana($pickingList[$record["ピッキング日$j"]], 'n');
-                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
-            }
+        //$dataの加工
+        foreach ($data as &$row) {
+            $row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
+            $row['上位設定参照'] = $row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO ? '' : "※{$row['上位名称']}の設定と同じになります。";
         }
 
         return $data;
@@ -1494,22 +1566,95 @@ SQL;
     }
 
     /**
-     * リードタイムリスト・ピッキングリストの取得処理。
+     * 締時間リストの取得処理。
      *
-     * TODO 一旦作成
-     * TODO これは多分使う
+     * $shortFormatがfalseの場合、日付を跨る時刻を「28:00 (04:00)」のように出力する
+     * $shortFormatがtrueの場合、「28:00」のようにして実時刻を付加しない
      *
-     * @param string $holiday 配送休日（2文字毎）
+     * @param bool $shortFormat 短いフォーマットにするかどうか
+     * @return array 締時間リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSwitchTime(bool $shortFormat = false): array
+    {
+        //発注日切替時間
+        $mControlDao = new MControlDao($this->info);
+        $switchTime = $mControlDao->selectData()['発注日切替時間'];
+        //間隔(分)
+        $interval = 30;
+
+        //・リストの作成（[発注日切替時間] + 30m, [発注日切替時間] + 60m,・・・, [発注日切替時間]）
+        $options = [];
+        $endTime = date_create_immutable($switchTime);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
+        while ($currentTime <= $endTime) {
+            $time = $currentTime->format('H:i');
+            $hour = (int)$currentTime->format('H');
+            if ($shortFormat) {
+                $formatTime = $time <= $switchTime ? sprintf("%02d:%s", $hour + 24, $currentTime->format('i')) : $time;
+            } else {
+                //日付を跨る場合は、「28:00 (04:00)」のようにする
+                $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+            }
+            $options[$time] = $formatTime;
+            $currentTime = $currentTime->modify("+$interval minutes");
+        }
+        return $options;
+    }
+
+
+    /**
+     * リードタイム、ピッキング日のリスト取得処理。
+     *
+     * [-1 => '', 0 => '当日（月）', 1 => '前日（日）', 2 => '２日前（土）', 3 => '３日前（金）', …]のようなリストを返却する
+     *
+     * @param int $days        リストに含める日数（基本的に、リードタイム=14、ピッキング日=7）
+     * @param int $baseWeekday 基準曜日（1:日～7:土）。1～7以外の場合、曜日は付与しない。
+     * @return array リードタイムリスト、ピッキング日リスト
+     */
+    public function selectPreviousDaysList(int $days, int $baseWeekday = 0): array
+    {
+        $options = [];
+        $options[-1] = ''; //休日
+        for ($i = 0; $i <= $days; $i++) {
+            switch ($i) {
+                case 0:
+                    $text = '当日';
+                    break;
+                case 1:
+                    $text = '前日';
+                    break;
+                default:
+                    $text = mb_convert_kana("{$i}日前", 'n');
+                    break;
+            }
+            if ($baseWeekday >= 1 && $baseWeekday <= 7) {
+                //基準曜日に対しての曜日を付与する
+                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
+            }
+            $options[$i] = $text;
+        }
+        return $options;
+    }
+
+    /**
+     * 配送休日の曜日変換処理。
+     *
+     * @param string|null $holidays 配送休日（2文字毎）
      * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
      */
-    private function getHolidaysString(string $holiday): string
+    private function getHolidaysString(?string $holidays): string
     {
-        return $holiday !== '' && strlen($holiday) % 2 === 0
-            ? implode('、', array_map(
-                function ($pair) {
-                    return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
-                }, str_split($holiday, 2)
-            )) : '';
+        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
+            //配送休日に設定無し
+            return '';
+        }
+        return implode('、', array_map(
+            function ($pair) {
+                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
+            }, str_split($holidays, 2)
+        ));
     }
 
     /**
