@@ -150,6 +150,25 @@
 
 /*endregion*/
 
+/*region 複写先確認画面 */
+.copy-message-container {
+    margin-bottom: 50px;
+}
+
+/*region 矢印 */
+.message-arrow {
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 20px solid #ea5c52;
+    margin-right: 10px;
+}
+
+/*endregion*/
+
+/*endregion*/
+
 /*region 色 */
 table.detail-table tr td.sunday {
     background-color: #ff3333;

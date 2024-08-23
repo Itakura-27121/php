@@ -48,7 +48,7 @@ $isHaisouSearch = '1';
                     <input type="hidden" class="id" value="description_code">
                 </td>
                 <td class="name">名称</td>
-                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
+                <td class="date"><?= h($isHaisouSearch === '1' ? '納品曜日' : '発注曜日') ?></td>
                 <td class="weekday sunday">日</td>
                 <td class="weekday">月</td>
                 <td class="weekday">火</td>
@@ -56,7 +56,7 @@ $isHaisouSearch = '1';
                 <td class="weekday">木</td>
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
-                <?php if ($isHaisouSearch): ?>
+                <?php if ($isHaisouSearch === '1'): ?>
                     <td class="picking description">
                         ﾋﾟｯｷﾝｸﾞ日
                         <input type="hidden" class="id" value="description_picking">
@@ -84,7 +84,8 @@ $isHaisouSearch = '1';
                         break;
                     case '3': //店舗
                         $trClass = 'hacchu-tenpo';
-                        $parentNotice = '※' . $row['上位名称'] . 'の設定と同じになります。';
+                        $textNotice = $row['上位区分'] ? 'の設定と同じになります' : 'と同じになります';
+                        $parentNotice = '※' . $row['上位名称'] . $textNotice;
                         break;
                     default:
                         $trClass = '';
@@ -107,7 +108,7 @@ $isHaisouSearch = '1';
                             <?= h($row['名称']) ?>
                         </td>
                     <?php endif; ?>
-                    <?php if ($isHaisouSearch): ?>
+                    <?php if ($isHaisouSearch === '1'): ?>
                         <td class="date description">
                             発注日
                             <input type="hidden" class="id" value="description_juchuDate">
