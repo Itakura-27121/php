@@ -27,7 +27,7 @@ use App\View\AspitFoodView;
  */
 
 //検索条件：配送
-$isHaisouSearch = '1';
+$isHaisouSearch = '2';
 //表示情報：通常受注
 $isJuchuType = '1';
 ?>
@@ -216,7 +216,7 @@ $isJuchuType = '1';
                     配送パターン名
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
                 </td>
             </tr>
             <tr>

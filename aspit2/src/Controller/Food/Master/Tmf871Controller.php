@@ -184,7 +184,11 @@ class Tmf871Controller extends BaseAspitMasterController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertWorkTable($createDateTime, $requestData + [
+                        'kigyoTenpo' => $this->getKigyoTenpo(),
+                        'tenpoKubun' => $this->getTenpoKubun(),
+                        'baseDate'   => $this->getBaseDate()
+                    ]);
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ更新');
