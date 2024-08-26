@@ -104,7 +104,7 @@ class Tmf871Controller extends BaseAspitMasterController
              * ■ 引継値の取得
              *--------------------------------------------------------------------------------*/
             $requestData = $this->request->getData();
-            //TODO: ↓仮の為、修正予定
+            //TODO: ↓TMF870から受け取る想定。削除予定。
             $requestData += [
                 'shiiresakiCode'    => '26',
                 'kigyoCode'         => '1119',
@@ -186,7 +186,6 @@ class Tmf871Controller extends BaseAspitMasterController
 
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf871', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf871', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmf871', 'insertHaisouCopy');
@@ -196,7 +195,6 @@ class Tmf871Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf871', 'loadConfirm');
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf871Controller->index：検索条件画面初期表示エラー', $e);
