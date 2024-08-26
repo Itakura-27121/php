@@ -51,6 +51,7 @@
  * @property {Object} eigyoshoCode
  * @property {Object} tenpoCode
  * @property {Object} haisouPatternCode
+ * @property {Object} targetName
  * @property {Object} juchuType
  */
 
@@ -63,6 +64,7 @@
  * @property {Object} eigyoshoCode
  * @property {Object} tenpoCode
  * @property {Object} haisouPatternCode
+ * @property {Object} targetName
  * @property {Object} juchuType
  */
 
@@ -75,6 +77,7 @@
  * @property {Object} eigyoshoCode
  * @property {Object} tenpoCode
  * @property {Object} haisouPatternCode
+ * @property {Object} targetName
  * @property {Object} searchType
  * @property {Object} juchuType
  */
@@ -1451,6 +1454,7 @@ function asOnClick_gotoTmf871() {
         gotoTmf871Form.eigyoshoCode.value = xForm.eigyoshoCode.value;
         gotoTmf871Form.tenpoCode.value = xForm.tenpoCode.value;
         gotoTmf871Form.haisouPatternCode.value = xForm.haisouPatternCode.value;
+        gotoTmf871Form.targetName.value = xForm.targetName.value;
         gotoTmf871Form.juchuType.value = xForm.juchuType.value;
         gotoTmf871Form.searchType.value = meisaiForm.searchType.value;
         //遷移
