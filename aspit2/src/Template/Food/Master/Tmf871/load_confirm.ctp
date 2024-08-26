@@ -12,6 +12,9 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $resultData
  * @var string        $createDateTime
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
@@ -108,14 +111,13 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["納品日$i"]) ?>
+                                    <?= h($leadTimeList[$i][$row["納品日$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
+                            <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="8"><?= h($parentNotice) ?></td>
                         <?php endif; ?>
-
-                        <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日']) ?></td>
                     <?php else: ?>
                         <td class="date description">
                             受注締時間
@@ -124,7 +126,7 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["締時間$i"]) ?>
+                                    <?= h($shimeTimeList[$row["締時間$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
                         <?php else: ?>
@@ -141,7 +143,7 @@ $isHaisouSearch = '1';
                             </td>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["ピッキング日$i"]) ?>
+                                    <?= h($pickingList[$i][$row["ピッキング日$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
                         </tr>
@@ -152,6 +154,40 @@ $isHaisouSearch = '1';
         </table>
     </div>
 
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php
+    /**
+     * confirmFormに含まれる名称かどうか判定
+     *
+     * @param string $name 名称
+     * @return bool meisaiFormに含まれる名称の場合true
+     */
+    $includeFormName = function (string $name) {
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'copyFlag_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    };
+    ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <?php if (!$includeFormName($name)): ?>
+            <?php if (is_array($value)): ?>
+                <?php foreach ($value as $item): ?>
+                    <input type="hidden" name="<?= h("{$name}[]") ?>" value="<?= h($item) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($resultData)]); ?>
     <?= $this->AspitFood->hidden('createDateTime', ['val' => $createDateTime]); ?>
     <?= $this->AspitFood->formEnd(); ?>

@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
@@ -16,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf871Dao;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -97,8 +100,27 @@ class Tmf871Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13085, 0);
 
             //・変数初期化処理
+            /*--------------------------------------------------------------------------------
+             * ■ 引継値の取得
+             *--------------------------------------------------------------------------------*/
+            $requestData = $this->request->getData();
+            //TODO: ↓TMF870から受け取る想定。削除予定。
+            $requestData += [
+                'shiiresakiCode'    => '26',
+                'kigyoCode'         => '1119',
+                'eigyoshoCode'      => '0',
+                'tenpoCode'         => '0',
+                'haisouPatternCode' => '0',
+                'targetName'        => '企業テスト',
+                'searchType'        => '2',
+                'juchuType'         => '1',
+            ];
+
+            //・変数初期化処理
             $dao = new Tmf871Dao($this);
-            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+            $copyFromList = [];
+            $leadTimeList = [];
+            $pickingList = [];
 
             //・必須マスタ存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -117,28 +139,63 @@ class Tmf871Controller extends BaseAspitMasterController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-            //・複写元データ取得
-            $copyFromList = $dao->selectTargetInfo();
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
+            }
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+            if ($requestData['eigyoshoCode']) {
+                $rowType = Tmf870Define::ROW_TYPE_EIGYOSHO;
+                $code = $requestData['eigyoshoCode'];
+            } else if ($requestData['tenpoCode']) {
+                $rowType = Tmf870Define::ROW_TYPE_TENPO;
+                $code = $requestData['tenpoCode'];
+            } else {
+                $rowType = Tmf870Define::ROW_TYPE_KIGYO;
+                $code = $requestData['kigyoCode'];
+            }
+
+            if ($requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
+                //・複写元受注データ取得
+                $copyFromJuchuList = $dao->selectTargetJuchuInfo($requestData);
+                //・複写元休日設定データ取得
+                $copyFromHolidayList = $dao->selectTargetHolidayInfo($requestData);
+
+                $copyFromList += [
+                    'juchu'      => $copyFromJuchuList,
+                    'holiday'    => $copyFromHolidayList,
+                    'rowType'    => $rowType,
+                    'code'       => $code,
+                    'targetName' => $requestData['targetName'],
+                ];
+
+            } else {
+                //・複写元締時間データ取得
+                $copyFromShimeTimeList = $dao->selectTargetShimeTimeInfo($requestData);
+
+                $copyFromList += [
+                    'shimeTime'  => $copyFromShimeTimeList,
+                    'rowType'    => $rowType,
+                    'code'       => $code,
+                    'targetName' => $requestData['targetName'],
+                ];
+            }
+
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf871', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf871', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmf871', 'insertHaisouCopy');
             $this->addJsUrlParameter('URL_INSERT_SHIME_TIME_COPY', 'tmf871', 'insertShimeTimeCopy');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_CONFIRM_HAISOU', 'tmf871', 'getValidationConfirmHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_CONFIRM_SHIME_TIME', 'tmf871', 'getValidationConfirmShimeTime');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf871', 'loadConfirm');
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit', 'copyFromList'));
+            $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf871Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -160,25 +217,45 @@ class Tmf871Controller extends BaseAspitMasterController
         $resultData = [];
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'baseDate'       => $this->getBaseDate(),
+            'createDateTime'      => '',
+            'customOnly'          => ExistsFilter::ALL,
+            'overwriteWithParent' => EnableFilter::DISABLE,
+            'activeTenpoOnly'     => ExistsFilter::ALL,
+            'searchType'          => Tmf870Define::SEARCH_TYPE_HAISOU,
+            'juchuType'           => Tmf870Define::JUCHU_TYPE_NORMAL,
         ];
         $dao = new Tmf871Dao($this);
         $createDateTime = $requestData['createDateTime'];
+        $leadTimeList = [];
+        $pickingList = [];
+        $shimeTimeList = [];
 
         try {
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
+                $requestData['systemDate'] = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
                 //・ワークデータを登録
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertWorkTable($createDateTime, $requestData + [
+                        'kigyoTenpo' => $this->getKigyoTenpo(),
+                        'tenpoKubun' => $this->getTenpoKubun(),
+                        'baseDate'   => $this->getBaseDate()
+                    ]);
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
             }
+
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
+            }
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
@@ -194,7 +271,7 @@ class Tmf871Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'resultData'));
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**
@@ -214,10 +291,22 @@ class Tmf871Controller extends BaseAspitMasterController
         $resultData = [];
         $dao = new Tmf871Dao($this);
         $createDateTime = $requestData['createDateTime'];
+        $leadTimeList = [];
+        $pickingList = [];
+        $shimeTimeList = [];
         try {
             //・ワークデータ更新
             $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
+            }
+
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf871Controller->loadMeisai：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
@@ -245,7 +334,49 @@ class Tmf871Controller extends BaseAspitMasterController
             $this->logger->error('Tmf871Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime'));
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime', 'leadTimeList', 'pickingList', 'shimeTimeList'));
+    }
+
+    /**
+     * 配送更新前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf871/getValidationConfirmHaisou で呼ばれる。
+     *
+     * TODO: チェック処理一旦作成。修正予定
+     */
+    public function getValidationConfirmHaisou()
+    {
+        $this->logger->operation('配送更新前チェック結果取得');
+        $this->logger->debug('Tmf871Controller->getValidationConfirmHaisou：配送更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'juchuType'      => Tmf870Define::JUCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmf871Dao($this);
+        $resultType = '';
+
+        try {
+            //・明細で選択したレコードを取得
+            //$workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                //[$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Normal($requestData, $workData);
+            } else {
+                //追加受注用のチェック処理
+                //[$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Additional($requestData, $workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf871Controller->getValidationConfirmHaisou：配送更新前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
     }
 
     /**

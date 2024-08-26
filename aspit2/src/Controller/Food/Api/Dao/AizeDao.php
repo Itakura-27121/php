@@ -19,6 +19,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 22.6.7' V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version  Rev 24.7.31  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  */
 class AizeDao extends BaseAspitFoodDao
 {

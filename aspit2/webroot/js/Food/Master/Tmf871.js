@@ -8,6 +8,8 @@
 /*global URL_INSERT_HAISOU_COPY: false */
 /*global URL_INSERT_SHIME_TIME_COPY: false */
 /*global URL_LOAD_CONFIRM: false */
+/*global URL_GET_VALIDATION_CONFIRM_HAISOU: false */
+/*global URL_GET_VALIDATION_CONFIRM_SHIME_TIME: false */
 /*global gotoTmf870Form: false */
 
 
@@ -38,10 +40,11 @@
 let isModified_meisaiForm;
 //処理モード
 let processMode;
-//検索条件：配送締時間区分値
-//TODO:↓ TMF870から受け取る想定のため一旦1とする
-let searchType = 1; //1:配送設定 2:締時間設定
-let juchuType = 1; //1:通常受注 2:即受け追加受注
+//定数
+//・検索条件
+const SEARCH_TYPE_HAISOU = "1";
+//・表示情報
+const JUCHU_TYPE_NORMAL = "1";
 //TODO:↑
 //セレクトボックス用のDeferredインタフェース
 let dfd_eigyosho;
@@ -77,21 +80,25 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmf870();
                 break;
-            case "commandInsertHaisouCopy":
+            case "commandInsert":
                 //複写登録（コマンドリスト）
-                asOnClick_insertHaisouCopy();
-                break;
-            case "commandInsertShimeTimeCopy":
-                //複写登録（コマンドリスト）
-                asOnClick_insertShimeTimeCopy();
+                if ($(confirmForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                    asOnClick_insertHaisouCopy();
+                } else {
+                    asOnClick_insertShimeTimeCopy();
+                }
                 break;
             case "commandLoadConfirm":
+                //TODO: チェック処理一旦作成。修正予定
                 //次へ（コマンドリスト）
-                const xMergeData = [
-                    {"name": "searchType", "value": searchType},
-                    {"name": "juchuType", "value": juchuType}
-                ];
-                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
+                // if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                //     //as_getValidationConfirmHaisou(aspit.getFormData(meisaiForm, null, null));
+                //     asOnClick_loadConfirm(aspit.getFormData(meisaiForm, null, null));
+                // } else {
+                //     //as_getValidationConfirmShimeTime(aspit.getFormData(meisaiForm, null, null));
+                //     asOnClick_loadConfirm(aspit.getFormData(meisaiForm, null, null));
+                // }
+                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, null, null));
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）
@@ -196,7 +203,7 @@ function afOnloadOnce() { // jshint ignore:line
             preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
         };
     };
-    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
+    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#haisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -436,13 +443,9 @@ function asOnClick_loadMeisai() {
             xForm = searchForm;
             break;
     }
-    const xMergeData = [
-        {"name": "searchType", "value": searchType},
-        {"name": "juchuType", "value": juchuType},
-    ];
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(xForm, xMergeData, null));
+    as_loadMeisai(aspit.getFormData(xForm, null, null));
 }
 
 /**
@@ -581,11 +584,7 @@ function as_loadMeisai(vData) {
         case "back":
             //コマンドボタンを非表示
             $("#commandBack").addClass("display-none");
-            if (searchType === 1) {
-                $("#commandInsertHaisouCopy").addClass("display-none");
-            } else {
-                $("#commandInsertShimeTimeCopy").addClass("display-none");
-            }
+            $("#commandInsert").addClass("display-none");
             //処理フェーズを表示
             $("#registerStepsConfirm").removeClass("setting-step-current");
             //検索開閉ボタンを表示
@@ -765,6 +764,117 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
+//region loadConfirm用の関数（確認画面）
+/**
+ * 確認画面チェック結果取得処理。(配送設定)
+ * TODO: チェック処理一旦作成。修正予定
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationConfirmHaisou(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationConfirmHaisou"
+        , url: URL_GET_VALIDATION_CONFIRM_HAISOU
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationConfirmHaisou");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => asOnClick_loadConfirm(vData);
+            })(aspit.getFormData(meisaiForm, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
+}
+
+/**
+ * 確認画面チェック結果取得処理。(締時間設定)
+ * TODO: チェック処理一旦作成。修正予定
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationConfirmShimeTime(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationConfirmShimeTime"
+        , url: URL_GET_VALIDATION_CONFIRM_SHIME_TIME
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             **/
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationConfirmShimeTime");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => asOnClick_loadConfirm(vData);
+            })(aspit.getFormData(meisaiForm, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
+}
+
+/**
+ * as_getValidationXXXの成功時処理。
+ * TODO: チェック処理一旦作成。修正予定
+ *
+ * @param {string} vType 結果タイプ
+ * @param {string} vMessage メッセージ
+ * @param {Function} vFunc 更新関数、削除関数
+ */
+function as_getValidation_success(vType, vMessage, vFunc) {
+    switch (vType) {
+        case RESULT_TYPE_VALID:
+            isModified_layerForm = false;
+
+            //更新実行 or 削除実行
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
+            break;
+        case RESULT_TYPE_CONFIRM:
+            if (!confirm(aspit.lfToBr(vMessage))) {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+                return;
+            }
+
+            isModified_layerForm = false;
+
+            //更新実行 or 削除実行
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
+            break;
+        case RESULT_TYPE_ERROR:
+            alert(aspit.lfToBr(vMessage));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+            break;
+        default:
+            //想定外エラー
+            as_getValidation_error();
+            break;
+    }
+}
+
+//endregion
+
 //region insertHaisouCopy用の関数（配送複写登録処理）
 
 /**
@@ -791,12 +901,7 @@ function asOnClick_insertHaisouCopy() {
 function as_insertHaisouCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (searchType === 1) {
-        //コマンドボタンを非表示
-        $("#commandInsertHaisouCopy").addClass("display-none");
-    } else {
-        $("#commandInsertShimeTimeCopy").addClass("display-none");
-    }
+    $("#commandInsert").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -853,12 +958,7 @@ function asOnClick_insertShimeTimeCopy() {
 function as_insertShimeTimeCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    if (searchType === 1) {
-        //コマンドボタンを非表示
-        $("#commandInsertHaisouCopy").addClass("display-none");
-    } else {
-        $("#commandInsertShimeTimeCopy").addClass("display-none");
-    }
+    $("#commandInsert").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -938,6 +1038,9 @@ function asOnClick_loadConfirm(vData) {
     });
 }
 
+/**
+ * asOnClick_loadConfirmの成功時処理。
+ */
 function as_loadConfirm_success() {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
@@ -948,11 +1051,7 @@ function as_loadConfirm_success() {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            if (searchType === 1) {
-                $("#commandInsertHaisouCopy").removeClass("display-none");
-            } else {
-                $("#commandInsertShimeTimeCopy").removeClass("display-none");
-            }
+            $("#commandInsert").removeClass("display-none");
             $("#commandBack").removeClass("display-none");
             //検索開閉ボタンを非表示
             $("#actionToggleCriteria").addClass("display-none");
