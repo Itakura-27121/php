@@ -477,7 +477,7 @@ function afValidate_loadMeisai() {
     //・店舗名：必須チェック
     if ($("#tenpo :selected").length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        $("#tenpo").focus();
+        aspit.setFocus($("#tenpo"));
         return false;
     }
     //チェックOK
@@ -827,7 +827,7 @@ function asOnClick_allCopyButton_loadLayerShimeTime() {
     //・締時間：必須チェック
     if ($shimeTimeSource.val() === "") {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
-        $shimeTimeSource.focus();
+        aspit.setFocus($shimeTimeSource);
         return;
     }
     //・締時間：一括反映
@@ -847,13 +847,13 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
     //・リードタイム：必須チェック
     if (+$leadTimeSource.val() === -1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
-        $leadTimeSource.focus();
+        aspit.setFocus($leadTimeSource);
         return;
     }
     //・ピッキング日：必須チェック
     if (+$pickingSource.val() === -1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
-        $pickingSource.focus();
+        aspit.setFocus($pickingSource);
         return;
     }
 
@@ -934,7 +934,7 @@ function afValidate_updateHaisou() {
     const $leadTimes = $("select[name^=leadTime_]");
     if ($leadTimes.toArray().every(select => +$(select).val() === -1)) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム受注曜日"));
-        $leadTimes[0].focus();
+        aspit.setFocus($leadTimes[0]);
         return false;
     }
     //・リードタイム：先付設定チェック
@@ -944,7 +944,7 @@ function afValidate_updateHaisou() {
      */
     const xShowLeadTimeError = ($obj) => {
         alert("リードタイム受注曜日を正しく設定してください");
-        $obj.focus();
+        aspit.setFocus($obj);
     };
     let xPrevValue = Infinity;
     let xFirstValidIndex;
@@ -973,8 +973,8 @@ function afValidate_updateHaisou() {
     for (let i = 1; i <= 7; i++) {
         const $leadTime = $(`#leadTime_${i}`);
         if (+$leadTime.val() > -1 && $(`#shimeTimeText_${i}`).text().trim() === "") {
-            alert("締時間が未設定です。\n「検索条件開く」を押し、「検索条件」を「締時間」に変更後、検索実行してから締時間の設定を行ってください。");
-            $leadTime.focus();
+            alert("締時間が未設定です。\n「検索条件を開く」を押し、「検索条件」を「締時間」に変更後、検索実行してから締時間の設定を行ってください。");
+            aspit.setFocus($leadTime);
             return false;
         }
     }
@@ -1078,7 +1078,7 @@ function afValidate_updateShimeTime() {
     const $shimeTimes = $("select[name^=shimeTime_]");
     if ($shimeTimes.toArray().every(select => $(select).val() === "")) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
-        $shimeTimes[0].focus();
+        aspit.setFocus($shimeTimes[0]);
         return false;
     }
     //チェックOK
@@ -1384,7 +1384,6 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
                 {"name": "pageLimit", "value": $(meisaiForm.limit).val()}, //明細部の表示件数で上書き
             ];
             as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
-
             break;
         case CODE_UPDATE_FAILED:
         case CODE_DELETE_FAILED:
