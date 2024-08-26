@@ -249,6 +249,12 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 </div>
 <input type="hidden" name="searchType" value="<?= h($requestData['searchType']); ?>"/>
 <input type="hidden" name="juchuType" value="<?= h($requestData['juchuType']); ?>"/>
+<input type="hidden" name="copyFromShiiresakiCode" value="<?= h($requestData['shiiresakiCode']); ?>"/>
+<input type="hidden" name="copyFromKigyoCode" value="<?= h($requestData['kigyoCode']); ?>"/>
+<input type="hidden" name="copyFromEigyoshoCode" value="<?= h($requestData['eigyoshoCode']); ?>"/>
+<input type="hidden" name="copyFromTenpoCode" value="<?= h($requestData['tenpoCode']); ?>"/>
+<input type="hidden" name="copyFromHaisouPatternCode" value="<?= h($requestData['haisouPatternCode']); ?>"/>
+<input type="hidden" name="copyFromTenpoKbn" value="<?= h($copyFromList['copyFromTenpoKbn']); ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

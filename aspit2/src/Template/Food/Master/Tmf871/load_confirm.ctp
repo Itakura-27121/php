@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -18,8 +19,8 @@ use App\View\AspitFoodView;
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
-//検索条件：配送
-$isHaisouSearch = '1';
+$isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
+$isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 ?>
 
 <?php if (count($resultData) > 0): ?>

@@ -112,7 +112,7 @@ class Tmf871Controller extends BaseAspitMasterController
                 'tenpoCode'         => '0',
                 'haisouPatternCode' => '0',
                 'targetName'        => '企業テスト',
-                'searchType'        => '2',
+                'searchType'        => '1',
                 'juchuType'         => '1',
             ];
 
@@ -150,12 +150,15 @@ class Tmf871Controller extends BaseAspitMasterController
             if ($requestData['eigyoshoCode']) {
                 $rowType = Tmf870Define::ROW_TYPE_EIGYOSHO;
                 $code = $requestData['eigyoshoCode'];
+                $tenpoKbn = Tmf870Define::ROW_TYPE_EIGYOSHO;
             } else if ($requestData['tenpoCode']) {
                 $rowType = Tmf870Define::ROW_TYPE_TENPO;
                 $code = $requestData['tenpoCode'];
+                $tenpoKbn = Tmf870Define::ROW_TYPE_TENPO;
             } else {
                 $rowType = Tmf870Define::ROW_TYPE_KIGYO;
                 $code = $requestData['kigyoCode'];
+                $tenpoKbn = Tmf870Define::ROW_TYPE_KIGYO;
             }
 
             if ($requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU) {
@@ -165,11 +168,12 @@ class Tmf871Controller extends BaseAspitMasterController
                 $copyFromHolidayList = $dao->selectTargetHolidayInfo($requestData);
 
                 $copyFromList += [
-                    'juchu'      => $copyFromJuchuList,
-                    'holiday'    => $copyFromHolidayList,
-                    'rowType'    => $rowType,
-                    'code'       => $code,
-                    'targetName' => $requestData['targetName'],
+                    'juchu'            => $copyFromJuchuList,
+                    'holiday'          => $copyFromHolidayList,
+                    'rowType'          => $rowType,
+                    'code'             => $code,
+                    'targetName'       => $requestData['targetName'],
+                    'copyFromTenpoKbn' => $tenpoKbn,
                 ];
 
             } else {
@@ -177,10 +181,11 @@ class Tmf871Controller extends BaseAspitMasterController
                 $copyFromShimeTimeList = $dao->selectTargetShimeTimeInfo($requestData);
 
                 $copyFromList += [
-                    'shimeTime'  => $copyFromShimeTimeList,
-                    'rowType'    => $rowType,
-                    'code'       => $code,
-                    'targetName' => $requestData['targetName'],
+                    'shimeTime'        => $copyFromShimeTimeList,
+                    'rowType'          => $rowType,
+                    'code'             => $code,
+                    'targetName'       => $requestData['targetName'],
+                    'copyFromTenpoKbn' => $tenpoKbn,
                 ];
             }
 
@@ -390,21 +395,14 @@ class Tmf871Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf871Dao($this);
         $requestData += [
             'createDateTime' => '',
         ];
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmf871Controller->insertHaisouCopy：[WM_配送締時間基本設定_複写]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
@@ -435,24 +433,15 @@ class Tmf871Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf871Dao($this);
         $requestData += [
             'createDateTime' => '',
         ];
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：[WM_配送締時間基本設定_複写]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $dao->insertShimeTimeRecordCopy($requestData, $updateDateTime);
