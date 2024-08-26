@@ -46,7 +46,11 @@
  * 配送設定レイヤフォームの要素定義
  *
  * @typedef {Object} layerForm_loadLayerHaisou
- * @property {Object} isModifyButton
+ * @property {Object} shiiresakiCode
+ * @property {Object} kigyoCode
+ * @property {Object} eigyoshoCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouPatternCode
  * @property {Object} juchuType
  */
 
@@ -54,6 +58,25 @@
  * 締時間設定レイヤフォームの要素定義
  *
  * @typedef {Object} layerForm_loadLayerShimeTime
+ * @property {Object} shiiresakiCode
+ * @property {Object} kigyoCode
+ * @property {Object} eigyoshoCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} juchuType
+ */
+
+/**
+ * Tmf871遷移用フォームの要素定義
+ *
+ * @typedef {Object} gotoTmf871Form
+ * @property {Object} shiiresakiCode
+ * @property {Object} kigyoCode
+ * @property {Object} eigyoshoCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} searchType
+ * @property {Object} juchuType
  */
 
 //定数
@@ -101,8 +124,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandGotoTmf880":
                 //配送・締時間設定(臨時)（コマンドリスト）
-                alert("TODO 未実装");
-                //TODO asOnClick_gotoTmf880();
+                asOnClick_gotoTmf880();
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -152,8 +174,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopy_loadLayerShimeTime":
                 //締時間設定レイヤ：複写
-                alert("TODO 未実装");
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerShimeTime":
                 //締時間設定レイヤ：更新
@@ -177,8 +198,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCopy_loadLayerHaisou":
                 //配送設定レイヤ：複写
-                alert("TODO 未実装");
-                //TODO asOnClick_gotoTmf871();
+                asOnClick_gotoTmf871();
                 break;
             case "actionUpdate_loadLayerHaisou":
                 //配送設定レイヤ：更新
@@ -1286,7 +1306,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             }
             break;
         case RESULT_TYPE_CONFIRM:
-            if (!confirm(aspit.lfToBr(vMessage))) {
+            if (!confirm(vMessage)) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
                 return;
@@ -1300,7 +1320,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             }
             break;
         case RESULT_TYPE_ERROR:
-            alert(aspit.lfToBr(vMessage));
+            alert(vMessage);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             break;
@@ -1366,7 +1386,7 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
         case CODE_UPDATE_FAILED:
         case CODE_DELETE_FAILED:
             //更新削除 or 削除失敗
-            alert(aspit.lfToBr(vResultMessage));
+            alert(vResultMessage);
             break;
         default:
             //想定外エラー
@@ -1424,7 +1444,16 @@ function asOnClick_gotoTmrc00() {
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
-        //TODO 引継ぎ値
+        //参照フォームを切替
+        const xForm = $(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? layerForm_loadLayerHaisou : layerForm_loadLayerShimeTime;
+        gotoTmf871Form.shiiresakiCode.value = xForm.shiiresakiCode.value;
+        gotoTmf871Form.kigyoCode.value = xForm.kigyoCode.value;
+        gotoTmf871Form.eigyoshoCode.value = xForm.eigyoshoCode.value;
+        gotoTmf871Form.tenpoCode.value = xForm.tenpoCode.value;
+        gotoTmf871Form.haisouPatternCode.value = xForm.haisouPatternCode.value;
+        gotoTmf871Form.juchuType.value = xForm.juchuType.value;
+        gotoTmf871Form.searchType.value = meisaiForm.searchType.value;
+        //遷移
         gotoTmf871Form.submit();
     }
 }

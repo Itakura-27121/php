@@ -73,7 +73,12 @@ MERGE INTO [L_画面アクセス回数] WITH(ROWLOCK, UPDLOCK) USING (
 SQL;
         //プリペアドステートメント（タイムアウト３秒）
         $stmt = $this->prepare($sql, 3);
-        $stmt->bindStrValue('url', $_SERVER['REQUEST_URI']);
+        $url = $_SERVER['REQUEST_URI'];
+        if (($pos = strpos($url, '?')) !== false) {
+            //「?」以降の文字列を削除
+            $url = substr($url, 0, $pos);
+        }
+        $stmt->bindStrValue('url', $url);
         $stmt->bindBoolValue('isAspit', ($aspitSession->logonUserType() === UserType::ASPIT || $aspitSession->adminUserType() === UserType::ASPIT));
         //MERGE実行
         $stmt->executeSql();
