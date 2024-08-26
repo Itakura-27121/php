@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
 /**
@@ -19,17 +20,18 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
  * @var array         $copyFromList
  * @var array         $requestData
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
 //検索条件：配送
-$isHaisouSearch = '1';
+$isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
 //表示情報：通常受注
-$isJuchuType = '1';
+$isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -40,11 +42,7 @@ $isJuchuType = '1';
 <!--コマンドリスト（右側）-->
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandBack" class="text-button command-button display-none">戻る</li>
-<?php if ($isHaisouSearch): ?>
-    <li id="commandInsertHaisouCopy" class="text-button command-button command-important display-none">登録</li>
-<?php else: ?>
-    <li id="commandInsertShimeTimeCopy" class="text-button command-button command-important display-none">登録</li>
-<?php endif; ?>
+<li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
 <li id="commandCopyCancel" class="text-button command-button">複写中止</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
@@ -100,14 +98,14 @@ $isJuchuType = '1';
             <?php
             $rowspan = $isHaisouSearch ? 3 : 1;
 
-            switch ($copyFromList['参照区分']) {
-                case '1': //企業
+            switch ($copyFromList['rowType']) {
+                case Tmf870Define::ROW_TYPE_KIGYO: //企業
                     $trClass = 'juchu-kigyo';
                     break;
-                case '2': //営業所
+                case Tmf870Define::ROW_TYPE_EIGYOSHO: //営業所
                     $trClass = 'juchu-eigyosho';
                     break;
-                case '3': //店舗
+                case Tmf870Define::ROW_TYPE_TENPO: //店舗
                     $trClass = 'juchu-tenpo';
                     break;
                 default:
@@ -116,31 +114,31 @@ $isJuchuType = '1';
             }
             ?>
             <tr class="<?= h($trClass) ?>">
-                <?php if ($copyFromList['参照区分'] === '1'): ?>
+                <?php if ($copyFromList['rowType'] === Tmf870Define::ROW_TYPE_KIGYO): ?>
                     <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
-                        <?= h($copyFromList['名称']) ?>
+                        <?= h($copyFromList['targetName']) ?>
                     </td>
                 <?php else: ?>
                     <td class="code" rowspan="<?= h($rowspan) ?>">
-                        <?= h($copyFromList['コード']) ?>
+                        <?= h($copyFromList['code']) ?>
                     </td>
                     <td class="name" rowspan="<?= h($rowspan) ?>">
-                        <?= h($copyFromList['名称']) ?>
+                        <?= h($copyFromList['targetName']) ?>
                     </td>
                 <?php endif; ?>
                 <?php if ($isHaisouSearch): ?>
                     <td class="date">受注日</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= h($copyFromList["受注日$i"]) ?>
+                            <?= h($leadTimeList[$i][$copyFromList['juchu']["納品日$i"]]) ?>
                         </td>
                     <?php endfor; ?>
-                    <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['配送休日']) ?></td>
+                    <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['holiday']['配送休日表示']) ?></td>
                 <?php else: ?>
                     <td class="date">受注締時間</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= h($copyFromList["締時間$i"]) ?>
+                            <?= h($shimeTimeList[$copyFromList['shimeTime']["締時間$i"]]) ?>
                         </td>
                     <?php endfor; ?>
                 <?php endif; ?>
@@ -150,7 +148,7 @@ $isJuchuType = '1';
                     <td class="date">ピッキング日</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= h($copyFromList["ピッキング日$i"]) ?>
+                            <?= h($pickingList[$i][$copyFromList['juchu']["ﾋﾟｯｷﾝｸﾞ日$i"]]) ?>
                         </td>
                     <?php endfor; ?>
                 </tr>
@@ -249,8 +247,8 @@ $isJuchuType = '1';
         </table>
     </div>
 </div>
-<input type="hidden" name="searchType" value="<?= h($isHaisouSearch); ?>"/>
-<input type="hidden" name="juchuType" value="<?= h($isJuchuType); ?>"/>
+<input type="hidden" name="searchType" value="<?= h($requestData['searchType']); ?>"/>
+<input type="hidden" name="juchuType" value="<?= h($requestData['juchuType']); ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

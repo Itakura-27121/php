@@ -1351,10 +1351,10 @@ UPDATE [WM_配送締時間基本設定_複写] SET
  [選択フラグ] = :copyFlag
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [仕入先CD] = :shiiresakiCD
- AND [企業CD] = :kigyoCD
- AND [営業所CD] = :eigyoshoCD
- AND [店舗CD] = :tenpoCD
+ AND [仕入先CD] = :shiiresakiCode
+ AND [企業CD] = :kigyoCode
+ AND [営業所CD] = :eigyoshoCode
+ AND [店舗CD] = :tenpoCode
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
@@ -1369,10 +1369,10 @@ SQL;
                 $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('shiiresakiCD', $requestData['shiiresaki_' . $key]);
-                $stmt->bindIntValue('kigyoCD', $requestData['kigyo_' . $key]);
-                $stmt->bindIntValue('eigyoshoCD', $requestData['eigyosho_' . $key]);
-                $stmt->bindIntValue('tenpoCD', $requestData['tenpo_' . $key]);
+                $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresaki_' . $key]);
+                $stmt->bindIntValue('kigyoCode', $requestData['kigyo_' . $key]);
+                $stmt->bindIntValue('eigyoshoCode', $requestData['eigyosho_' . $key]);
+                $stmt->bindIntValue('tenpoCode', $requestData['tenpo_' . $key]);
                 //更新処理
                 $stmt->executeSql();
             }
@@ -1518,22 +1518,12 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        $shimeTimeOptions = $this->getShimeTimeList();
-        foreach ($data as &$record) {
-            for ($j = 1; $j <= 7; $j++) {
-                $leadTimeList = $this->getWeekdaysList($j);
-                $pickingList = $this->getWeekdaysList($j, 7);
-                if (is_null($record["納品日$j"]) || $record["納品日$j"] > 14) {
-                    $record["納品日$j"] = '-1';
-                }
-                if (is_null($record["ピッキング日$j"]) || $record["ピッキング日$j"] > 14) {
-                    $record["ピッキング日$j"] = '-1';
-                }
-                $record["納品日$j"] = mb_convert_kana($leadTimeList[$record["納品日$j"]], 'n');
-                $record["ピッキング日$j"] = mb_convert_kana($pickingList[$record["ピッキング日$j"]], 'n');
-                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
-            }
+        //$dataの加工
+        foreach ($data as &$row) {
+            $row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
+            $row['上位設定参照'] = $row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO ? '' : "※{$row['上位名称']}の設定と同じになります。";
         }
+
         return $data;
     }
 
@@ -1709,56 +1699,160 @@ SQL;
     }
 
     /**
-     * 複写元（ダミーデータ）取得処理。
+     * 複写元配送情報取得処理。
      *
-     * TODO: 削除予定
-     *
-     * @return array 選択明細データ
+     * @param array $requestData 遷移元画面からのリクエストデータ
+     * @return array 複写元レコード
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectTargetInfo(): array
+    public function selectTargetJuchuInfo(array $requestData): array
     {
-        //TODO ↓ ダミーデータ
-        $kubunOptions = [
-            1 => '企業',
-            2 => '営業所',
-            3 => '店舗',
-        ];
-        $shimeTimeOptions = $this->getShimeTimeList();
-        $maxWeek = 5;
-        $maxWeekday = 7;
-        $nextKubun = rand(1, 3);
-        $record = [];
-        $tenpoCode = 10;
-        $record['参照区分'] = (string)$nextKubun;
-        $kigyoName = '企業' . $tenpoCode . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
-        $record['上位名称'] = $kigyoName;
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[ﾋﾟｯｷﾝｸﾞ日1]
+,[ﾋﾟｯｷﾝｸﾞ日2]
+,[ﾋﾟｯｷﾝｸﾞ日3]
+,[ﾋﾟｯｷﾝｸﾞ日4]
+,[ﾋﾟｯｷﾝｸﾞ日5]
+,[ﾋﾟｯｷﾝｸﾞ日6]
+,[ﾋﾟｯｷﾝｸﾞ日7]
+FROM [M_配送基本2014] AS TBL_配送基本 WITH(NOLOCK)
+WHERE TBL_配送基本.[仕入先CD] = :shiiresakiCode
+ AND TBL_配送基本.[企業CD] = :kigyoCode
+ AND TBL_配送基本.[営業所CD] = :eigyoshoCode
+ AND TBL_配送基本.[店舗CD] = :tenpoCode
+ AND TBL_配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
 
-        $holiday = array_reduce(
-            range(1, $maxWeek),
-            function ($carry, $week) use ($maxWeekday) {
-                return $carry . implode('', array_filter(
-                        array_map(function ($weekday) use ($week) {
-                            return rand(0, 50) < 1 ? $week . $weekday : '';
-                        }, range(1, $maxWeekday))));
-            }, ''
-        );
-        $exist = rand(0, 3) < 1 ? 1 : 0;
-        $record += [
-            'コード'           => $tenpoCode,
-            '名称'             => $kubunOptions[$record['参照区分']] . $tenpoCode . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐',
-            '配送休日'         => $this->getHolidaysString($holiday),
-            '追加個別設定有無' => $exist ? rand(0, 1) : 0,
-            '追加配送区分'     => $exist ? rand(0, 1) : 0,
-        ];
-        for ($j = 1; $j <= $maxWeekday; $j++) {
-            $leadTimeList = $this->getWeekdaysList($j);
-            $pickingList = $this->getWeekdaysList($j, 7);
-            $record["受注日$j"] = mb_convert_kana($leadTimeList[array_rand($leadTimeList)], 'n');
-            $record["ピッキング日$j"] = mb_convert_kana($pickingList[array_rand($pickingList)], 'n');
-            $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
+        if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_配送基本2014]', '[M_配送基本2014_追加]', $sql);
         }
-        return $record;
-        //TODO ↑ ダミーデータ
+
+        if ($requestData['eigyoshoCode']) {
+            $sql .= " AND TBL_配送基本.[営業所CD] <> 0";
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('eigyoshoCode', $requestData['eigyoshoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('haisouPatternCode', $requestData['haisouPatternCode']);
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //空リストで返却
+            return [];
+        }
+    }
+
+    /**
+     * 複写元締時間取得処理。
+     *
+     * @param array $requestData 遷移元画面からのリクエストデータ
+     * @return array 複写元レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetShimeTimeInfo(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+TBL_発注締時間.[仕入先CD]
+, TBL_発注締時間.[企業CD]
+, TBL_発注締時間.[営業所CD]
+, TBL_発注締時間.[店舗CD]
+, MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
+, MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
+, MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
+, MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
+, MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
+, MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
+, MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
+FROM [M_発注締時間] AS TBL_発注締時間 WITH(NOLOCK)
+WHERE TBL_発注締時間.[仕入先CD] = :shiiresakiCode
+ AND TBL_発注締時間.[企業CD] = :kigyoCode
+ AND TBL_発注締時間.[営業所CD] = :eigyoshoCode
+ AND TBL_発注締時間.[店舗CD] = :tenpoCode
+ AND TBL_発注締時間.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND TBL_発注締時間.[発注日] = '9999/99/99'
+ AND TBL_発注締時間.[当日納品区分] = 0
+GROUP BY
+    TBL_発注締時間.[仕入先CD],TBL_発注締時間.[企業CD],TBL_発注締時間.[営業所CD],TBL_発注締時間.[店舗CD]
+SQL;
+        if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_発注締時間]', '[M_発注締時間_追加]', $sql);
+        }
+
+        if ($requestData['eigyoshoCode']) {
+            $sql .= " AND TBL_発注締時間.[営業所CD] <> 0";
+        }
+
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('eigyoshoCode', $requestData['eigyoshoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('haisouPatternCode', $requestData['haisouPatternCode']);
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //空リストで返却
+            return [];
+        }
+    }
+
+    /**
+     * 複写元祝日取得処理。
+     *
+     * @param array $requestData 遷移元画面からのリクエストデータ
+     * @return array 複写元レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetHolidayInfo(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+STRING_AGG(CONCAT([第何曜日],[曜日]), '') WITHIN GROUP (ORDER BY [第何曜日],[曜日]) AS [配送休日]
+FROM [M_配送休日設定] AS TBL_配送基本 WITH(NOLOCK)
+WHERE TBL_配送基本.[仕入先CD] = :shiiresakiCode
+ AND TBL_配送基本.[企業CD] = :kigyoCode
+ AND TBL_配送基本.[営業所CD] = :eigyoshoCode
+ AND TBL_配送基本.[店舗CD] = :tenpoCode
+ AND TBL_配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('eigyoshoCode', $requestData['eigyoshoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('haisouPatternCode', $requestData['haisouPatternCode']);
+        //１行の全項目取得
+        try {
+            $holiday = $stmt->selectFirstRow();
+            //$holidayの加工
+            $holiday['配送休日表示'] = $this->getHolidaysString($holiday['配送休日']);
+            return $holiday;
+        } catch (AspitNoRecordException $e) {
+            //空リストで返却
+            return [];
+        }
     }
     //endregion
 
