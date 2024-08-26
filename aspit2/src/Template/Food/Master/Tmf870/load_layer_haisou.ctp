@@ -70,7 +70,7 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 <table id="parentDetailTable_loadLayerHaisou" class="haisou-shime-time-table detail-table">
                     <thead>
                     <tr>
-                        <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
+                        <td class="header" colspan="8"><?= h("■{$targetInfo['上位名称']}　設定") ?></td>
                     </tr>
                     <tr>
                         <td class="header">納品曜日</td>
@@ -119,12 +119,12 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     <?php if ($requestData['isModifyButton']): ?>
                         <div class="parent-copy-notice">
                             ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
-                            上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
+                            上位の<?= h($targetInfo['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
                             以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
                         </div>
                     <?php else: ?>
                         <div id="actionCopyParent_loadLayerHaisou" class="parent-copy-button text-button">
-                            <span><?= h($parentData['上位名称']) ?></span>
+                            <span><?= h($targetInfo['上位名称']) ?></span>
                             <span>の設定情報を下の個別設定に反映させます</span>
                         </div>
                         <div class="parent-copy-notice">
@@ -263,6 +263,7 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
         <input type="hidden" name="eigyoshoCode" value="<?= h($targetInfo['営業所CD']) ?>"/>
         <input type="hidden" name="tenpoCode" value="<?= h($targetInfo['店舗CD']) ?>"/>
         <input type="hidden" name="haisouPatternCode" value="<?= h($targetInfo['配送パターンCD']) ?>"/>
+        <input type="hidden" name="targetName" value="<?= h($targetInfo['名称']) ?>"/>
         <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

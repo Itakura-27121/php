@@ -348,6 +348,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="eigyoshoCode" value="">
 <input type="hidden" name="tenpoCode" value="">
 <input type="hidden" name="haisouPatternCode" value="">
+<input type="hidden" name="targetName" value="">
 <input type="hidden" name="searchType" value="">
 <input type="hidden" name="juchuType" value="">
 <?= $this->AspitFood->formEnd(); ?>
