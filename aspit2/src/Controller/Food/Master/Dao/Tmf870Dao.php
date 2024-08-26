@@ -1058,6 +1058,7 @@ SELECT
 ,[店舗CD]
 ,[仕入先営業所CD]
 ,[配送パターンCD]
+,[名称]
 ,[上位名称]
  FROM [WM_配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -1103,6 +1104,8 @@ SQL;
             '営業所名'   => '',
             '店舗名'     => '',
             '配送パターン名' => $workData['配送パターンCD'] === '0' ? '基本配送' : '',
+            '名称'       => $workData['名称'],
+            '上位名称'   => $workData['上位名称'],
         ];
 
         //取得項目の取得（存在しない場合は、初期値とする）
@@ -1188,7 +1191,6 @@ SQL;
     {
         //取得項目（初期値）
         $data = [
-            '上位名称'       => $workData['上位名称'],
             '納品日1'        => '-1',
             '納品日2'        => '-1',
             '納品日3'        => '-1',
@@ -1443,14 +1445,13 @@ SQL;
     {
         //取得項目（初期値）
         $data = [
-            '上位名称' => $workData['上位名称'],
-            '締時間1'  => '',
-            '締時間2'  => '',
-            '締時間3'  => '',
-            '締時間4'  => '',
-            '締時間5'  => '',
-            '締時間6'  => '',
-            '締時間7'  => '',
+            '締時間1' => '',
+            '締時間2' => '',
+            '締時間3' => '',
+            '締時間4' => '',
+            '締時間5' => '',
+            '締時間6' => '',
+            '締時間7' => '',
         ];
 
         //参照テーブルの制御：[M_発注締時間] or [M_発注締時間_追加]
@@ -1892,7 +1893,8 @@ SQL;
         }
 
         //・締時間と臨時配送設定の相関チェック
-        $message = $this->getMessageOfValidateSpecialDelivery($shimeTime1, $workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], false);
+        $specialHaisou = $this->selectSpecialHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        $message = $this->getMessageOfValidateSpecialHaisou($shimeTime1, $specialHaisou);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -1933,13 +1935,6 @@ SQL;
 
         //・配送設定の存在チェック
         $message = $this->getMessageOfValidateExistHaisou($shimeTime2, $haisou2);
-        if ($this->notEmpty($message)) {
-            //NG
-            return [Tmf870Define::RESULT_TYPE_ERROR, $message];
-        }
-
-        //・締時間と臨時配送設定の相関チェック
-        $message = $this->getMessageOfValidateSpecialDelivery($shimeTime1, $workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -2198,7 +2193,8 @@ SQL;
         }
 
         //・締時間と臨時配送設定の相関チェック
-        $message = $this->getMessageOfValidateSpecialDelivery($shimeTime1, $workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], false);
+        $specialHaisou = $this->selectSpecialHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
+        $message = $this->getMessageOfValidateSpecialHaisou($shimeTime1, $specialHaisou);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -2208,7 +2204,6 @@ SQL;
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK
                 return [Tmf870Define::RESULT_TYPE_VALID];
-                break;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
@@ -2261,18 +2256,10 @@ SQL;
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
         }
 
-        //・締時間と臨時配送設定の相関チェック
-        $message = $this->getMessageOfValidateSpecialDelivery($shimeTime2, $workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
-        if ($this->notEmpty($message)) {
-            //NG
-            return [Tmf870Define::RESULT_TYPE_ERROR, $message];
-        }
-
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK
                 return [Tmf870Define::RESULT_TYPE_VALID];
-                break;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
@@ -2286,40 +2273,22 @@ SQL;
     /**
      * 締時間と臨時配送設定の相関チェック結果の取得処理。
      *
-     * TODO: （仕様追加）
-     * TODO:「締時間設定レイヤ(個別設定)」
-     * TODO:   更新押下：上位の設定情報含めて、臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-     * TODO:「締時間設定レイヤ(設定修正)」
-     * TODO:   個別設定削除押下・更新押下：上位の設定情報含めて、基本配送設定・臨時配送設定(締時間空白)が受注曜日の締時間を参照できなくなる場合⇒チェックNG
-     *
-     * @param array  $shimeTime         上位設定を加味した[M_発注締時間]
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $kigyoCode         企業CD
-     * @param string $eigyoshoCode      営業所CD
-     * @param string $tenpoCode         店舗CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @param bool   $isAdditional      true：{テーブル名}_追加 を参照する
+     * @param array $shimeTime     上位設定を加味した[M_発注締時間]
+     * @param array $specialHaisou 締時間が未設定の臨時配送設定
      * @return string 結果メッセージ
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
-    private function getMessageOfValidateSpecialDelivery(array $shimeTime, string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, bool $isAdditional): string
+    private function getMessageOfValidateSpecialHaisou(array $shimeTime, array $specialHaisou): string
     {
-        //TODO ・参照テーブル不明
-        //TODO ・臨時配送設定にて締時間が設定されてないレコードの 納品日、発注日、発注曜日 を取得したい
-        //TODO $specialDelivery = selectHacchuDateByNonExistentShimeTime($shiiresakiCode, $kigyoCode, $eigyoshoCode, $tenpoCode, $haisouPatternCode);
-        //TODO: ダミーデータ
-        $specialDelivery = [
-            ['納品日' => '', '発注日' => '', '発注曜日' => '1'],
-            ['納品日' => '', '発注日' => '', '発注曜日' => '2'],
-            ['納品日' => '', '発注日' => '', '発注曜日' => '3'],
-        ];
+        if (!$this->notEmpty($specialHaisou)) {
+            //締時間が設定されていない臨時設定が無い場合OK
+            return '';
+        }
 
         for ($i = 1; $i <= 7; $i++) {
             //締時間が設定されてない曜日についてチェックする
             if (!$this->notEmpty($shimeTime["締時間$i"])) {
-                $itemList = array_filter($specialDelivery, function ($item) use ($i) {
-                    return $item['発注曜日'] === (string)$i;
+                $itemList = array_filter($specialHaisou, function ($item) use ($i) {
+                    return DateTimeUtility::getWeekdayNumber(date_create_immutable($item['発注日'])) === (string)$i;
                 });
                 if ($this->notEmpty($itemList)) {
                     //NG
@@ -2340,9 +2309,89 @@ SQL;
         return '';
     }
 
+    /**
+     * 締時間が未設定の臨時配送設定レコード取得処理。
+     *
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $kigyoCode         企業CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSpecialHaisouByNonExistentShimeTime(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 臨時配送.[納品日]
+,臨時配送.[発注日]
+ FROM
+(SELECT
+ [仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[休日区分]
+,[納品日]
+,[発注日]
+,RANK() OVER
+(PARTITION BY
+ [発注日]
+ ORDER BY
+ [店舗CD] DESC
+,[営業所CD] DESC
+,[企業CD] DESC
+,[配送ﾊﾟﾀｰﾝCD]
+,[休日区分] DESC
+) AS 優先度
+ FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [企業CD] IN (0, :kigyoCode)
+ AND [営業所CD] IN (0, :eigyoshoCode)
+ AND [店舗CD] IN (0, :tenpoCode)
+ AND [配送ﾊﾟﾀｰﾝCD] IN (99999, :haisouPatternCode)
+) AS 臨時配送
+ WHERE 臨時配送.[納品日] >= CONVERT(VARCHAR, GETDATE(), 111)
+ AND 臨時配送.[休日区分] = 1
+ AND 臨時配送.[優先度] = 1
+ AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間] AS 基本締時間 WITH(NOLOCK)
+ WHERE 基本締時間.[仕入先CD] = 臨時配送.[仕入先CD]
+ AND 基本締時間.[企業CD] = 臨時配送.[企業CD]
+ AND 基本締時間.[営業所CD] = 臨時配送.[営業所CD]
+ AND 基本締時間.[店舗CD] = 臨時配送.[店舗CD]
+ AND 基本締時間.[配送ﾊﾟﾀｰﾝCD] = 臨時配送.[配送ﾊﾟﾀｰﾝCD]
+ AND 基本締時間.[発注日] = 臨時配送.[発注日]
+ AND 基本締時間.[当日納品区分] = 0
+)
+ AND NOT EXISTS
+(SELECT *
+ FROM [M_店休日] WITH(NOLOCK)
+ WHERE [M_店休日].[企業CD] = 臨時配送.[企業CD]
+ AND [M_店休日].[店舗CD] = 臨時配送.[店舗CD]
+ AND [M_店休日].[年月日] = 臨時配送.[発注日]
+ AND [M_店休日].[企業CD] > 0
+ AND [M_店休日].[店舗CD] > 0
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region updateメソッドでの利用を想定したメソッド
 
     /**
      * 配送設定のレコード更新処理。

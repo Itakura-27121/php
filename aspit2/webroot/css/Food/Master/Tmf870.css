@@ -113,11 +113,13 @@ div.sample-text {
     width: 104px;
 }
 
+/* 設定修正ボタン */
 #detailTable_loadMeisai tbody tr td div.modify-button {
     color: white;
     background-color: #ee2f2f;
 }
 
+/* 個別設定ボタン */
 #detailTable_loadMeisai tbody tr td div.entry-button {
     color: white;
     background-color: #ff7781;
@@ -370,17 +372,17 @@ table.detail-table tr td.saturday {
 
 #detailTable_loadMeisai tbody tr.juchu-kigyo td,
 div.sample-kigyo {
-    background-color: #ffcc66;
+    background-color: #f68c02;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-eigyosho td,
 div.sample-eigyosho {
-    background-color: #ff9999;
+    background-color: #fbcb7c;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-tenpo td,
 div.sample-tenpo {
-    background-color: #ffe2ca;
+    background-color: #ffead6;
 }
 
 /*endregion*/
