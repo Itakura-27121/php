@@ -2295,7 +2295,7 @@ SQL;
                     //対象の発注日を全て表示する
                     $messageList = [];
                     foreach ($itemList as $item) {
-                        $messageList[] = "{$item['納品日']}に臨時配送設定が存在するため、{$item['発注日']}に締時間の設定が必要です。";
+                        $messageList[] = "{$item['納品日']}に配送設定が存在するため、{$item['発注日']}に締時間の設定が必要です。";
                     }
                     if ($this->notEmpty($messageList)) {
                         $weekdayName = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
