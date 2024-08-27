@@ -89,206 +89,210 @@ class Tbf050Controller extends BaseAspitKintaiController
      * 初期表示処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbf050/index で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function index()
     {
         $this->logger->debug('勤怠入力画面初期表示');
         $this->logger->debug('Tbf050Controller->index：検索画面：' . var_export($this->request->getData(), TRUE));
-        //業務基盤コントローラーの初期表示用処理を呼ぶ
-        //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-        parent::initializeForIndexPage(2002, 0);
+        try {
+            //業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(2002, 0);
 
-        //変数初期化処理
-        $minYear = date_create('now')->modify('-2 year')->format('Y');
-        $maxYear = date_create('now')->modify('+1 year')->format('Y');
-        $dao = new Tbf050Dao($this);
-        $selectboxTenpoDao = new SelectboxTenpoDao($this);
-        $requestData = $this->request->getData() + [
-                'moveFrom'     => '', //遷移元プログラムID
-                'criteriaJson' => '', //戻る遷移用の情報
-            ];
+            //変数初期化処理
+            $minYear = date_create('now')->modify('-2 year')->format('Y');
+            $maxYear = date_create('now')->modify('+1 year')->format('Y');
+            $dao = new Tbf050Dao($this);
+            $selectboxTenpoDao = new SelectboxTenpoDao($this);
+            $requestData = $this->request->getData() + [
+                    'moveFrom'     => '', //遷移元プログラムID
+                    'criteriaJson' => '', //戻る遷移用の情報
+                ];
 
-        //[M_勤怠基本]データ取得
-        $this->logger->debug('Tbf050Controller->index：[M_勤怠基本]データ取得');
-        $kintaiBase = $dao->selectExistKintaiMaster($this->getWorkComCode());
-        if (!$kintaiBase) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
-            return;
-        }
-
-        //[M_勤怠基本]から勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ取得
-        $KintaiShinseiAndKintaiAppUseFlag = $dao->selectKintaiShinseiAndKintaiAppUseFlag($this->getWorkComCode());
-
-        //[TMP_店舗別勤怠基本]データ作成(全店舗分)
-        $this->logger->debug('Tbf050Controller->index：[TMP_店舗別勤怠基本]データ作成(全店舗分)');
-        $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'kigyoCode' => $this->getWorkComCode()];
-        $temp = $selectboxTenpoDao->selectList($criteria);
-        $tenpoCodeArray = array();
-        $tenpoCodeArray[] = '0'; //0は企業設定
-        foreach ($temp as $key => $row) {
-            $tenpoCodeArray[] = $row['code'];
-        }
-        $dao->selectTmpKintaiMaster($this->getWorkComCode(), $tenpoCodeArray);
-
-        //[TMP_店舗別勤怠基本]データ取得
-        $this->logger->debug('Tbf050Controller->index：[TMP_店舗別勤怠基本]データ取得');
-        $tmpKintaiMaster = $dao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
-        $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
-        $bushoKanriUnit = $kintaiMaster_tenpo->getByColName('部署管理単位');
-        $dateChangeTime = $kintaiMaster_tenpo->getByColName('日付切替時刻');
-        $dateChangeKubun = $kintaiMaster_tenpo->getByColName('日付切替区分');
-        $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
-        $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
-
-        //日付切替時刻・区分から基準日を算出
-        if ($dateChangeTime === '00:00') {
-            $defaultDate = date_create('now')->format('Y/m/d');
-        } else {
-            if ($dateChangeKubun === '0') {
-                if (date_create('now')->format('H:i') < $dateChangeTime) {
-                    $defaultDate = date_create('now')->modify('-1 day')->format('Y/m/d');
-                } else {
-                    $defaultDate = date_create('now')->format('Y/m/d');
-                }
-            } else {
-                if (date_create('now')->format('H:i') < $dateChangeTime) {
-                    $defaultDate = date_create('now')->format('Y/m/d');
-                } else {
-                    $defaultDate = date_create('now')->modify('+1 day')->format('Y/m/d');
-                }
-            }
-        }
-
-        //各種日付の設定
-        $defaultGetsudo = $this->getGetsudo($defaultDate, $shimeDay, $getsudoFlg);
-        $defaultDatePrev = date_create($defaultDate)->modify('-1 day')->format('Y/m/d');
-        $defaultDate3MonthsLater = date_create($defaultDate)->modify('+3 month')->format('Y/m/d');
-        $searchFormData = [
-            'targetDateFrom'      => $defaultDate,
-            'targetDateTo'        => $defaultDate,
-            'targetYm'            => $defaultGetsudo,
-            'employeeCode'        => '',
-            'displayEmployeeName' => '',
-            'moveFrom'            => '',
-            'returnToTbr020'      => false,
-            'returnToTbf080'      => false,
-        ];
-
-        //[M_店舗]データ取得
-        $this->logger->debug('Tbf050Controller->index：[M_店舗]データ取得');
-        $isTenpoCheck = $dao->isDisplayTenpoCheck($this->getFCMode(), $this->isTenpo());
-
-        //必須マスタ存在チェック
-        $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-        if ($this->getFCMode() == FcMode::FC_SEE || $this->getFCMode() == FcMode::FC_SER) {
-            //企業リストの存在チェック
-            $selectboxKigyoDao = new SelectboxKigyoDao($this);
-            if (!$selectboxKigyoDao->selectExistList($criteria)) {
+            //[M_勤怠基本]データ取得
+            $this->logger->debug('Tbf050Controller->index：[M_勤怠基本]データ取得');
+            $kintaiBase = $dao->selectExistKintaiMaster($this->getWorkComCode());
+            if (!$kintaiBase) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
                 return;
             }
-        }
-        //店舗リストの存在チェック
-        $selectboxTenpoDao = new SelectboxTenpoDao($this);
-        if (!$selectboxTenpoDao->selectExistList($criteria)) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-            return;
-        }
-        //部署リストの存在チェック
-        $selectboxBushoDao = new SelectboxBushoDao($this);
-        if (!$selectboxBushoDao->selectExistList($criteria)) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
-            return;
-        }
 
-        switch ($requestData['moveFrom']) {
-            case 'pageMoveTBR020':
-                // 勤怠一覧表からの遷移－＞初期表示時に検索する
-                $searchFormData['returnToTbr020'] = true;
-                $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
-                $searchFormData['moveFrom'] = $requestData['moveFrom'];
-                break;
-            case 'pageMoveTBF080';
-                // 勤怠締からの遷移－＞検索条件のセットのみで、初期表示時に検索しない
-                $searchFormData['returnToTbf080'] = true;
-                $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
-                break;
-            default:
-                // データ引継なし
-                break;
-        }
+            //[M_勤怠基本]から勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ取得
+            $KintaiShinseiAndKintaiAppUseFlag = $dao->selectKintaiShinseiAndKintaiAppUseFlag($this->getWorkComCode());
 
-        //画面JavaScriptの変数初期化用配列への追加
-        $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tbf050', 'loadView02');
-        $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tbf050', 'loadView03');
-        $this->addJsUrlParameter('URL_LOAD_VIEW04', 'tbf050', 'loadView04');
-        $this->addJsUrlParameter('URL_UPDATE1', 'tbf050', 'update1');
-        $this->addJsUrlParameter('URL_UPDATE2', 'tbf050', 'update2');
-        $this->addJsUrlParameter('URL_UPDATE3', 'tbf050', 'update3');
-        $this->addJsUrlParameter('URL_UPDATE_FOR_PAGE_MOVE', 'tbf050', 'updateForPageMove');
-        $this->addJsUrlParameter('URL_INSERT_VIEW03', 'tbf050', 'insertView03');
-        $this->addJsUrlParameter('URL_INSERT_VIEW04', 'tbf050', 'insertView04');
-        $this->addJsUrlParameter('URL_GET_LATE_EARLY_HOUR', 'tbf050', 'getLateEarlyHour');
-        $this->addJsUrlParameter('URL_GET_OUEN_TRAFFIC_COST', 'tbf050', 'getOuenTrafficCost');
-        $this->addJsUrlParameter('URL_GET_KINTAI_ERROR_DATA', 'tbf050', 'getKintaiErrorData');
-        $this->addJsUrlParameter('URL_GET_OUEN_COUNT', 'tbf050', 'getOuenCount');
-        $this->addJsUrlParameter('URL_GET_SHIFT_DATA', 'tbf050', 'getShiftData');
-        $this->addJsUrlParameter('URL_INSERT_REPORT', 'tbr020', 'insertReport');
-        $this->addJsUrlParameter('URL_UPDATE_CHECK_REPORT', 'tbr020', 'updateCheckView02');
-        $this->addJsNumberParameter('MIN_YEAR', $minYear);
-        $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-        $this->addJsNumberParameter('SEARCHED_RECORD_LIMIT_OVER', self::SEARCHED_RECORD_LIMIT_OVER);
-        $this->addJsStringParameter('DEFAULT_DATE_3MONTHS_LATER', $defaultDate3MonthsLater);
-        $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array(Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount'), range(0, 10), true) ? Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount') : 3);
-        if (array_key_exists('moveFrom', $requestData)) {
-            $this->addJsStringParameter('MOVE_FROM', $requestData['moveFrom']);
-        }
-        if (array_key_exists('hidSearchCondition', $requestData)) {
-            $this->addJsStringParameter('TBR020_SEARCH_CONDITION', $requestData['hidSearchCondition']);
-        }
-        if (array_key_exists('hidTargetDate', $requestData)) {
-            $this->addJsStringParameter('TBR020_TARGET_DATE', $requestData['hidTargetDate']);
-        }
-        if (array_key_exists('headerKigyoCode', $requestData)) {
-            $this->addJsStringParameter('TBR020_HEADER_KIGYO_CODE', $requestData['headerKigyoCode']);
-        }
-        if (array_key_exists('headerTenpoPkey', $requestData)) {
-            $this->addJsStringParameter('TBR020_HEADER_TENPO_PKEY', $requestData['headerTenpoPkey']);
-        }
-        if (array_key_exists('headerBushoPkey', $requestData)) {
-            $this->addJsStringParameter('TBR020_HEADER_BUSHO_PKEY', $requestData['headerBushoPkey']);
-        }
-        if (array_key_exists('headerEmployeeCode', $requestData)) {
-            if ($this->notEmpty($requestData['headerEmployeeCode'])) {
-                $this->addJsStringParameter('TBR020_HEADER_EMPLOYEE_CODE', $dao->selectDisplayEmployeeCode($requestData['headerKigyoCode'], substr($requestData['headerEmployeeCode'], 0, 9)));
-            } else {
-                $this->addJsStringParameter('TBR020_HEADER_EMPLOYEE_CODE', $requestData['headerEmployeeCode']);
+            //[TMP_店舗別勤怠基本]データ作成(全店舗分)
+            $this->logger->debug('Tbf050Controller->index：[TMP_店舗別勤怠基本]データ作成(全店舗分)');
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'kigyoCode' => $this->getWorkComCode()];
+            $temp = $selectboxTenpoDao->selectList($criteria);
+            $tenpoCodeArray = array();
+            $tenpoCodeArray[] = '0'; //0は企業設定
+            foreach ($temp as $key => $row) {
+                $tenpoCodeArray[] = $row['code'];
             }
-        }
-        if (array_key_exists('hidMeisaiDakokuDisplay', $requestData)) {
-            $this->addJsStringParameter('TBR020_MEISAI_DAKOKU_DISPLAY', $requestData['hidMeisaiDakokuDisplay']);
-        }
-        if (array_key_exists('targetDateFrom', $requestData)) {
-            $this->addJsStringParameter('TBF080_TARGET_DATE_FROM', $requestData['targetDateFrom']);
-        }
-        if (array_key_exists('targetDateTo', $requestData)) {
-            $this->addJsStringParameter('TBF080_TARGET_DATE_TO', $requestData['targetDateTo']);
-        }
-        if (array_key_exists('kigyoCode', $requestData)) {
-            $this->addJsStringParameter('TBF080_KIGYO_CODE', $requestData['kigyoCode']);
-        }
-        if (array_key_exists('unknown', $requestData)) {
-            $this->addJsStringParameter('TBF080_UNKNOWN', $requestData['unknown']);
-        }
+            $dao->selectTmpKintaiMaster($this->getWorkComCode(), $tenpoCodeArray);
 
-        //画面固有View変数の初期化
-        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
+            //[TMP_店舗別勤怠基本]データ取得
+            $this->logger->debug('Tbf050Controller->index：[TMP_店舗別勤怠基本]データ取得');
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
+            $bushoKanriUnit = $kintaiMaster_tenpo->getByColName('部署管理単位');
+            $dateChangeTime = $kintaiMaster_tenpo->getByColName('日付切替時刻');
+            $dateChangeKubun = $kintaiMaster_tenpo->getByColName('日付切替区分');
+            $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
+            $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
+
+            //日付切替時刻・区分から基準日を算出
+            if ($dateChangeTime === '00:00') {
+                $defaultDate = date_create('now')->format('Y/m/d');
+            } else {
+                if ($dateChangeKubun === '0') {
+                    if (date_create('now')->format('H:i') < $dateChangeTime) {
+                        $defaultDate = date_create('now')->modify('-1 day')->format('Y/m/d');
+                    } else {
+                        $defaultDate = date_create('now')->format('Y/m/d');
+                    }
+                } else {
+                    if (date_create('now')->format('H:i') < $dateChangeTime) {
+                        $defaultDate = date_create('now')->format('Y/m/d');
+                    } else {
+                        $defaultDate = date_create('now')->modify('+1 day')->format('Y/m/d');
+                    }
+                }
+            }
+
+            //各種日付の設定
+            $defaultGetsudo = $this->getGetsudo($defaultDate, $shimeDay, $getsudoFlg);
+            $defaultDatePrev = date_create($defaultDate)->modify('-1 day')->format('Y/m/d');
+            $defaultDate3MonthsLater = date_create($defaultDate)->modify('+3 month')->format('Y/m/d');
+            $searchFormData = [
+                'targetDateFrom'      => $defaultDate,
+                'targetDateTo'        => $defaultDate,
+                'targetYm'            => $defaultGetsudo,
+                'employeeCode'        => '',
+                'displayEmployeeName' => '',
+                'moveFrom'            => '',
+                'returnToTbr020'      => false,
+                'returnToTbf080'      => false,
+            ];
+
+            //[M_店舗]データ取得
+            $this->logger->debug('Tbf050Controller->index：[M_店舗]データ取得');
+            $isTenpoCheck = $dao->isDisplayTenpoCheck($this->getFCMode(), $this->isTenpo());
+
+            //必須マスタ存在チェック
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            if ($this->getFCMode() == FcMode::FC_SEE || $this->getFCMode() == FcMode::FC_SER) {
+                //企業リストの存在チェック
+                $selectboxKigyoDao = new SelectboxKigyoDao($this);
+                if (!$selectboxKigyoDao->selectExistList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                    return;
+                }
+            }
+            //店舗リストの存在チェック
+            $selectboxTenpoDao = new SelectboxTenpoDao($this);
+            if (!$selectboxTenpoDao->selectExistList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
+            }
+            //部署リストの存在チェック
+            $selectboxBushoDao = new SelectboxBushoDao($this);
+            if (!$selectboxBushoDao->selectExistList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
+                return;
+            }
+
+            switch ($requestData['moveFrom']) {
+                case 'pageMoveTBR020':
+                    // 勤怠一覧表からの遷移－＞初期表示時に検索する
+                    $searchFormData['returnToTbr020'] = true;
+                    $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
+                    $searchFormData['moveFrom'] = $requestData['moveFrom'];
+                    break;
+                case 'pageMoveTBF080';
+                    // 勤怠締からの遷移－＞検索条件のセットのみで、初期表示時に検索しない
+                    $searchFormData['returnToTbf080'] = true;
+                    $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
+                    break;
+                default:
+                    // データ引継なし
+                    break;
+            }
+
+            //画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tbf050', 'loadView02');
+            $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tbf050', 'loadView03');
+            $this->addJsUrlParameter('URL_LOAD_VIEW04', 'tbf050', 'loadView04');
+            $this->addJsUrlParameter('URL_UPDATE1', 'tbf050', 'update1');
+            $this->addJsUrlParameter('URL_UPDATE2', 'tbf050', 'update2');
+            $this->addJsUrlParameter('URL_UPDATE3', 'tbf050', 'update3');
+            $this->addJsUrlParameter('URL_UPDATE_FOR_PAGE_MOVE', 'tbf050', 'updateForPageMove');
+            $this->addJsUrlParameter('URL_INSERT_VIEW03', 'tbf050', 'insertView03');
+            $this->addJsUrlParameter('URL_INSERT_VIEW04', 'tbf050', 'insertView04');
+            $this->addJsUrlParameter('URL_GET_LATE_EARLY_HOUR', 'tbf050', 'getLateEarlyHour');
+            $this->addJsUrlParameter('URL_GET_OUEN_TRAFFIC_COST', 'tbf050', 'getOuenTrafficCost');
+            $this->addJsUrlParameter('URL_GET_KINTAI_ERROR_DATA', 'tbf050', 'getKintaiErrorData');
+            $this->addJsUrlParameter('URL_GET_OUEN_COUNT', 'tbf050', 'getOuenCount');
+            $this->addJsUrlParameter('URL_GET_SHIFT_DATA', 'tbf050', 'getShiftData');
+            $this->addJsUrlParameter('URL_INSERT_REPORT', 'tbr020', 'insertReport');
+            $this->addJsUrlParameter('URL_UPDATE_CHECK_REPORT', 'tbr020', 'updateCheckView02');
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+            $this->addJsNumberParameter('SEARCHED_RECORD_LIMIT_OVER', self::SEARCHED_RECORD_LIMIT_OVER);
+            $this->addJsStringParameter('DEFAULT_DATE_3MONTHS_LATER', $defaultDate3MonthsLater);
+            $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array(Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount'), range(0, 10), true) ? Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount') : 3);
+            if (array_key_exists('moveFrom', $requestData)) {
+                $this->addJsStringParameter('MOVE_FROM', $requestData['moveFrom']);
+            }
+            if (array_key_exists('hidSearchCondition', $requestData)) {
+                $this->addJsStringParameter('TBR020_SEARCH_CONDITION', $requestData['hidSearchCondition']);
+            }
+            if (array_key_exists('hidTargetDate', $requestData)) {
+                $this->addJsStringParameter('TBR020_TARGET_DATE', $requestData['hidTargetDate']);
+            }
+            if (array_key_exists('headerKigyoCode', $requestData)) {
+                $this->addJsStringParameter('TBR020_HEADER_KIGYO_CODE', $requestData['headerKigyoCode']);
+            }
+            if (array_key_exists('headerTenpoPkey', $requestData)) {
+                $this->addJsStringParameter('TBR020_HEADER_TENPO_PKEY', $requestData['headerTenpoPkey']);
+            }
+            if (array_key_exists('headerBushoPkey', $requestData)) {
+                $this->addJsStringParameter('TBR020_HEADER_BUSHO_PKEY', $requestData['headerBushoPkey']);
+            }
+            if (array_key_exists('headerEmployeeCode', $requestData)) {
+                if ($this->notEmpty($requestData['headerEmployeeCode'])) {
+                    $this->addJsStringParameter('TBR020_HEADER_EMPLOYEE_CODE', $dao->selectDisplayEmployeeCode($requestData['headerKigyoCode'], substr($requestData['headerEmployeeCode'], 0, 9)));
+                } else {
+                    $this->addJsStringParameter('TBR020_HEADER_EMPLOYEE_CODE', $requestData['headerEmployeeCode']);
+                }
+            }
+            if (array_key_exists('hidMeisaiDakokuDisplay', $requestData)) {
+                $this->addJsStringParameter('TBR020_MEISAI_DAKOKU_DISPLAY', $requestData['hidMeisaiDakokuDisplay']);
+            }
+            if (array_key_exists('targetDateFrom', $requestData)) {
+                $this->addJsStringParameter('TBF080_TARGET_DATE_FROM', $requestData['targetDateFrom']);
+            }
+            if (array_key_exists('targetDateTo', $requestData)) {
+                $this->addJsStringParameter('TBF080_TARGET_DATE_TO', $requestData['targetDateTo']);
+            }
+            if (array_key_exists('kigyoCode', $requestData)) {
+                $this->addJsStringParameter('TBF080_KIGYO_CODE', $requestData['kigyoCode']);
+            }
+            if (array_key_exists('unknown', $requestData)) {
+                $this->addJsStringParameter('TBF080_UNKNOWN', $requestData['unknown']);
+            }
+
+            //画面固有View変数の初期化
+            $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
+        } catch (AspitException $e) {
+            $this->logger->error('Tbf050Controller->index：検索画面エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
+        }
     }
 
     /**
