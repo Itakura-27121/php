@@ -1042,7 +1042,6 @@ class Tbf050Controller extends BaseAspitKintaiController
             'shoriId'    => $result['shoriId'],
             'resultCode' => $result['resultCode'],
             'batchId'    => $result['batchId'],
-            'retryCount' => $requestData['retryCount'],
         ]);
     }
 
