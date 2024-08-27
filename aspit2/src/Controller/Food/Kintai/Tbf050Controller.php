@@ -1020,18 +1020,18 @@ class Tbf050Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf050Controller->update2：更新実行処理：' . var_export($this->request->getData(), TRUE));
 
         //変数初期化処理
-        $meisaiFormData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'kigyoCode' => '', 'nengappi' => '', 'retryCount' => 0];
         $kintaiDao = new KintaiDao($this);
 
         $criteria = new PersonalCostCriteria([
-            'createDateTime' => $meisaiFormData['createDateTime'],
-            'kigyoCode'      => $meisaiFormData['kigyoCode'],
-            'nengappi'       => $meisaiFormData['nengappi'],
+            'createDateTime' => $requestData['createDateTime'],
+            'kigyoCode'      => $requestData['kigyoCode'],
+            'nengappi'       => $requestData['nengappi'],
         ]);
 
-        if ($meisaiFormData['retryCount'] > 0) {
+        if ($requestData['retryCount'] > 0) {
             //実際のリトライの制御はJS側で行う
-            $this->logger->debug("バッチ起動リトライ{$meisaiFormData['retryCount']}回目");
+            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目");
         }
         $result = $this->kickExeKintai2Batch($kintaiDao, $criteria);
 
@@ -1042,7 +1042,7 @@ class Tbf050Controller extends BaseAspitKintaiController
             'shoriId'    => $result['shoriId'],
             'resultCode' => $result['resultCode'],
             'batchId'    => $result['batchId'],
-            'retryCount' => $meisaiFormData['retryCount'],
+            'retryCount' => $requestData['retryCount'],
         ]);
     }
 
