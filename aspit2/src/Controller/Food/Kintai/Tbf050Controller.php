@@ -55,11 +55,12 @@ use Exception;
  * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.20  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.8.20';
+    const REVISION = '24.8.26';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
@@ -1028,14 +1029,20 @@ class Tbf050Controller extends BaseAspitKintaiController
             'nengappi'       => $meisaiFormData['nengappi'],
         ]);
 
-        $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
+        if ($meisaiFormData['retryCount'] > 0) {
+            //実際のリトライの制御はJS側で行う
+            $this->logger->debug("バッチ起動リトライ{$meisaiFormData['retryCount']}回目");
+        }
+        $result = $this->kickExeKintai2Batch($kintaiDao, $criteria);
 
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
         $this->set([
-            'shoriId' => $result['shoriId'],
-            'batchId' => $result['batchId'],
+            'shoriId'    => $result['shoriId'],
+            'resultCode' => $result['resultCode'],
+            'batchId'    => $result['batchId'],
+            'retryCount' => $meisaiFormData['retryCount'],
         ]);
     }
 
