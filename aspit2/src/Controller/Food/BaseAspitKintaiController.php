@@ -122,10 +122,11 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
     {
         try {
             //[L_勤怠共通管理F]登録処理 + 処理ID取得
-            $resultStatus['shoriId'] = $dao->insertLKintaiCommonControl($criteria);
+            $shoriId = $dao->insertLKintaiCommonControl($criteria);
             //バッチ起動 「Kintai2Batch.exe [処理ID]」
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Kintai2Batch' . DS . 'Kintai2Batch.exe ' . $resultStatus['shoriId'];
-            $resultStatus += $this->requestBatchCommand($command);
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Kintai2Batch' . DS . 'Kintai2Batch.exe ' . $shoriId;
+            $resultStatus = $this->requestBatchCommand($command);
+            $resultStatus['shoriId'] = $shoriId;
         } catch (AspitException $e) {
             $resultStatus = [
                 'shoriId'       => '',

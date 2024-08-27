@@ -11,6 +11,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global SEARCHED_RECORD_LIMIT_OVER: false */
+/*global RETRY_MAX_COUNT: false */
 /*global URL_LOAD_VIEW02: false */
 /*global URL_LOAD_VIEW03: false */
 /*global URL_LOAD_VIEW04: false */
@@ -2803,8 +2804,7 @@ function asLoadCommonFunctionKintaiBatch(vData) {
                 ,
                 {"name": "batchId", "value": json.batchId}
             ];
-            const retryMaxCount = 3; //TODO:仮。Configの値を使用
-            if (json.resultCode === CODE_COMMAND_ERROR && vData["retryCount"] < retryMaxCount) {
+            if (json.resultCode === CODE_COMMAND_ERROR && vData["retryCount"] < RETRY_MAX_COUNT) {
                 //リトライ
                 vData["retryCount"] += 1;
                 asLoadCommonFunctionKintaiBatch(vData);
