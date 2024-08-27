@@ -29,6 +29,7 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf010Dao;
 use App\Controller\Food\Kintai\Dao\Tbf050Dao;
+use Cake\Core\Configure;
 use Exception;
 
 
@@ -244,6 +245,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
         $this->addJsNumberParameter('SEARCHED_RECORD_LIMIT_OVER', self::SEARCHED_RECORD_LIMIT_OVER);
         $this->addJsStringParameter('DEFAULT_DATE_3MONTHS_LATER', $defaultDate3MonthsLater);
+        $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array(Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount'), range(0, 10), true) ? Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount') : 3);
         if (array_key_exists('moveFrom', $requestData)) {
             $this->addJsStringParameter('MOVE_FROM', $requestData['moveFrom']);
         }

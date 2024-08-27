@@ -12,6 +12,7 @@ return [
      * @version  Rev 23.9.20  V2A9-397 ASPITシステム　次期システムへの移行（s-1177） サーバー移行(2012→2019)に伴う改修 by 川上
      * @version  Rev 23.11.14 V2A9-98 食の安心情報サービス　リニューアル（s-1162）「Aspit.path.batch.fdb」を追加 by 吉村
      * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
+     * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
      */
     'Aspit' => [
         /**
@@ -414,15 +415,26 @@ return [
             ],
 
             /**
-             *リトライ設定:
-             *
-             * 'maxCount' ： 最大リトライ回数（0～10の整数）
-             * 'waitSeconds' ： スリープ秒数（0～60の整数）
+             * リトライ設定:
              */
             'retry'                          => [
-                'TankaTimeConfigDao' => [
+                /**
+                 * TMP_日別店舗別単価時間設定の作成リトライ用。
+                 *
+                 * 'maxCount' ： 最大リトライ回数（0～10の整数）
+                 * 'waitSeconds' ： スリープ秒数（0～60の整数）
+                 */
+                'TankaTimeConfigDao'  => [
                     'maxCount'    => 3,
                     'waitSeconds' => 1,
+                ],
+                /**
+                 * 勤怠共通バッチ起動リトライ用。
+                 *
+                 * 'maxCount' ： 最大リトライ回数（0～10の整数）
+                 */
+                'kickExeKintai2Batch' => [
+                    'maxCount' => 3,
                 ],
             ],
         ]
