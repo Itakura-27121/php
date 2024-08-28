@@ -73,163 +73,167 @@ class Tbf010Controller extends BaseAspitKintaiController
      * 初期表示処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbf010/index で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function index()
     {
         $this->logger->operation('初期表示');
         $this->logger->debug('応援入力画面初期表示');
         $this->logger->debug('Tbf010Controller->index：検索画面');
-        //業務基盤コントローラーの初期表示用処理を呼ぶ
-        //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-        parent::initializeForIndexPage(2001, 0);
+        try {
+            //業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(2001, 0);
 
-        //変数初期化処理
-        $now = date_create('now')->format(DateTimeUtility::DATE);
-        $searchFormData = [
-            'minYear'            => date_create($now)->modify('-2 year')->format('Y'),
-            'maxYear'            => date_create($now)->modify('+1 year')->format('Y'),
-            'targetDate'         => $now,
-            'pageLimit'          => self::PAGE_LIMIT_DEFAULT,
-            'showErrorDataRadio' => FALSE,
-            'fcMode'             => $this->getFCMode(),
-            'kigyoCode'          => '',
-            'showErrorDataOnly'  => FALSE,
-        ];
-        $dao = new Tbf010Dao($this);
-        $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
+            //変数初期化処理
+            $now = date_create('now')->format(DateTimeUtility::DATE);
+            $searchFormData = [
+                'minYear'            => date_create($now)->modify('-2 year')->format('Y'),
+                'maxYear'            => date_create($now)->modify('+1 year')->format('Y'),
+                'targetDate'         => $now,
+                'pageLimit'          => self::PAGE_LIMIT_DEFAULT,
+                'showErrorDataRadio' => FALSE,
+                'fcMode'             => $this->getFCMode(),
+                'kigyoCode'          => '',
+                'showErrorDataOnly'  => FALSE,
+            ];
+            $dao = new Tbf010Dao($this);
+            $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
 
-        //必須マスタ存在チェック
-        $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-        if ($this->getFCMode() === FcMode::FC_SEE) {
-            //企業リストの存在チェック
-            if (!$dao->selectExistKigyoList($criteria)) {
+            //必須マスタ存在チェック
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            if ($this->getFCMode() === FcMode::FC_SEE) {
+                //企業リストの存在チェック
+                if (!$dao->selectExistKigyoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                    return;
+                }
+            }
+            //店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
-        }
-        //店舗リストの存在チェック
-        if (!$dao->selectExistTenpoList($criteria)) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-            return;
-        }
-        //部署リストの存在チェック
-        if (!$dao->selectExistBushoList($criteria)) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
-            return;
-        }
-        //[M_勤怠基本]の存在チェック
-        $existKintaiMaster = $dao->selectExistKintaiMaster($this->getWorkComCode());
-        if (!$existKintaiMaster) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
-            return;
-        }
-        try {
-            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
-            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
-        } catch (AspitException $e) {
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $e->getMessage());
-            return;
-        }
-        //全ての店舗で部署管理単位が企業単位で管理か否かを求める
-        $isOnlyKigyoBusho = $dao->selectIsOnlyKigyoBusho($criteria);
-        if (!$isOnlyKigyoBusho) {
-            //全ての店舗で部署管理単位が店舗単位の場合、「応援先部署不明エラーデータ」ラジオボタンを表示する
-            $searchFormData['showErrorDataRadio'] = TRUE;
-        }
+            //部署リストの存在チェック
+            if (!$dao->selectExistBushoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
+                return;
+            }
+            //[M_勤怠基本]の存在チェック
+            $existKintaiMaster = $dao->selectExistKintaiMaster($this->getWorkComCode());
+            if (!$existKintaiMaster) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
+                return;
+            }
+            try {
+                $tmpKintaiMaster = $dao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
+            } catch (AspitException $e) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $e->getMessage());
+                return;
+            }
+            //全ての店舗で部署管理単位が企業単位で管理か否かを求める
+            $isOnlyKigyoBusho = $dao->selectIsOnlyKigyoBusho($criteria);
+            if (!$isOnlyKigyoBusho) {
+                //全ての店舗で部署管理単位が店舗単位の場合、「応援先部署不明エラーデータ」ラジオボタンを表示する
+                $searchFormData['showErrorDataRadio'] = TRUE;
+            }
 
-        //WEB修正区分を取得する
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            //店舗ログオンの場合、[M_勤怠基本].[WEB修正区分]を取得する
-            $searchFormData['webModifyKubun'] = $kintaiMaster_tenpo->getByColName('WEB修正区分');
-        } else {
-            //それ以外の場合、常に0とする
-            $searchFormData['webModifyKubun'] = '0';
-        }
-
-        //日付の初期値を取得する（※日付切替区分対応）
-        $dateSwitchingTime = $kintaiMaster_tenpo->getByColName('日付切替時刻');
-        $dateSwitchingKubun = $kintaiMaster_tenpo->getByColName('日付切替区分');
-        if ($dateSwitchingTime !== '00:00') {
-            $time = date_create('now')->format('H:i');
-            if ($dateSwitchingKubun === '0') {
-                if ($time < $dateSwitchingTime) {
-                    $searchFormData['targetDate'] = date_create($searchFormData['targetDate'])->modify('-1 day')->format(DateTimeUtility::DATE);
-                }
+            //WEB修正区分を取得する
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                //店舗ログオンの場合、[M_勤怠基本].[WEB修正区分]を取得する
+                $searchFormData['webModifyKubun'] = $kintaiMaster_tenpo->getByColName('WEB修正区分');
             } else {
-                if ($time >= $dateSwitchingTime) {
-                    $searchFormData['targetDate'] = date_create($searchFormData['targetDate'])->modify('+1 day')->format(DateTimeUtility::DATE);
+                //それ以外の場合、常に0とする
+                $searchFormData['webModifyKubun'] = '0';
+            }
+
+            //日付の初期値を取得する（※日付切替区分対応）
+            $dateSwitchingTime = $kintaiMaster_tenpo->getByColName('日付切替時刻');
+            $dateSwitchingKubun = $kintaiMaster_tenpo->getByColName('日付切替区分');
+            if ($dateSwitchingTime !== '00:00') {
+                $time = date_create('now')->format('H:i');
+                if ($dateSwitchingKubun === '0') {
+                    if ($time < $dateSwitchingTime) {
+                        $searchFormData['targetDate'] = date_create($searchFormData['targetDate'])->modify('-1 day')->format(DateTimeUtility::DATE);
+                    }
+                } else {
+                    if ($time >= $dateSwitchingTime) {
+                        $searchFormData['targetDate'] = date_create($searchFormData['targetDate'])->modify('+1 day')->format(DateTimeUtility::DATE);
+                    }
                 }
             }
-        }
-        $searchFormData['targetDateFrom'] = $searchFormData['targetDate'];
-        $searchFormData['targetDateTo'] = $searchFormData['targetDate'];
+            $searchFormData['targetDateFrom'] = $searchFormData['targetDate'];
+            $searchFormData['targetDateTo'] = $searchFormData['targetDate'];
 
-        //月度を取得
-        $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
-        $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
-        $searchFormData['targetGetsudo'] = $this->getGetsudo($searchFormData['targetDate'], $shimeDay, $getsudoFlg);
+            //月度を取得
+            $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
+            $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
+            $searchFormData['targetGetsudo'] = $this->getGetsudo($searchFormData['targetDate'], $shimeDay, $getsudoFlg);
 
-        //画面遷移関連
-        $initializeSearchFlag = false; //初期表示時に検索するかどうか
-        $searchFormData['returnToTBF080'] = FALSE;
-        $requestData = $this->request->getData() + [
-                'isReturnToThis' => 0, //戻る遷移かどうか
-                'moveFrom'       => '', //遷移元プログラムID
-                'criteriaJson'   => '', //戻る遷移用の情報
-            ];
-        if (!$requestData['isReturnToThis']) {
-            switch ($requestData['moveFrom']) {
-                case 'pageMoveTBF080':
-                    //勤怠締により遷移
-                    $initializeSearchFlag = true;
-                    $searchFormData['returnToTBF080'] = TRUE;
-                    $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
-                    //勤怠締の検索条件を引き継ぐ
-                    $searchFormData['targetDateFrom'] = $requestData['targetDateFrom'];
-                    $searchFormData['targetDateTo'] = $requestData['targetDateTo'];
-                    $searchFormData['kigyoCode'] = $requestData['kigyoCode'];
-                    //締処理のエラー確認のための遷移なので、「エラーデータのみ表示」をチェックする
-                    $searchFormData['showErrorDataOnly'] = TRUE;
-                    //勤怠締への「戻る」遷移の為のURL
-                    $searchFormData['returnToTBF080Url'] = '/food/kintai/tbf080';
-                    if ($searchFormData['fcMode'] !== FcMode::NORMAL) {
-                        $searchFormData['returnToTBF080Url'] .= '?fcmode=' . $searchFormData['fcMode'];
-                    }
-                    if ($this->isPopupRequest()) {
-                        if ($searchFormData['fcMode'] === FcMode::NORMAL) {
-                            $searchFormData['returnToTBF080Url'] .= '?popup=1';
-                        } else {
-                            $searchFormData['returnToTBF080Url'] .= '&popup=1';
+            //画面遷移関連
+            $initializeSearchFlag = false; //初期表示時に検索するかどうか
+            $searchFormData['returnToTBF080'] = FALSE;
+            $requestData = $this->request->getData() + [
+                    'isReturnToThis' => 0, //戻る遷移かどうか
+                    'moveFrom'       => '', //遷移元プログラムID
+                    'criteriaJson'   => '', //戻る遷移用の情報
+                ];
+            if (!$requestData['isReturnToThis']) {
+                switch ($requestData['moveFrom']) {
+                    case 'pageMoveTBF080':
+                        //勤怠締により遷移
+                        $initializeSearchFlag = true;
+                        $searchFormData['returnToTBF080'] = TRUE;
+                        $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
+                        //勤怠締の検索条件を引き継ぐ
+                        $searchFormData['targetDateFrom'] = $requestData['targetDateFrom'];
+                        $searchFormData['targetDateTo'] = $requestData['targetDateTo'];
+                        $searchFormData['kigyoCode'] = $requestData['kigyoCode'];
+                        //締処理のエラー確認のための遷移なので、「エラーデータのみ表示」をチェックする
+                        $searchFormData['showErrorDataOnly'] = TRUE;
+                        //勤怠締への「戻る」遷移の為のURL
+                        $searchFormData['returnToTBF080Url'] = '/food/kintai/tbf080';
+                        if ($searchFormData['fcMode'] !== FcMode::NORMAL) {
+                            $searchFormData['returnToTBF080Url'] .= '?fcmode=' . $searchFormData['fcMode'];
                         }
-                    }
-                    break;
-                default:
-                    //データ引継なし
-                    break;
+                        if ($this->isPopupRequest()) {
+                            if ($searchFormData['fcMode'] === FcMode::NORMAL) {
+                                $searchFormData['returnToTBF080Url'] .= '?popup=1';
+                            } else {
+                                $searchFormData['returnToTBF080Url'] .= '&popup=1';
+                            }
+                        }
+                        break;
+                    default:
+                        //データ引継なし
+                        break;
+                }
             }
+
+            //画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tbf010', 'loadView02');
+            $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tbf010', 'loadView03');
+            $this->addJsUrlParameter('URL_GET_OUEN_JSON_DATA', 'tbf010', 'getOuenJsonData');
+            $this->addJsUrlParameter('URL_GET_OUEN_TRAFFIC_COST', 'tbf010', 'getOuenTrafficCost');
+            $this->addJsUrlParameter('URL_INSERT', 'tbf010', 'insert');
+            $this->addJsUrlParameter('URL_WAIT_KINTAI_COMMON_BATCH', 'tbf010', 'waitKintaiCommonBatch');
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
+            $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array($retryMaxCount, range(0, 10), true) ? $retryMaxCount : 3);
+            $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
+
+            //画面固有View変数の初期化
+            $this->set(compact('searchFormData'));
+        } catch (AspitException $e) {
+            $this->logger->error('Tbf010Controller->index：検索画面エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
-
-        //画面JavaScriptの変数初期化用配列への追加
-        $this->addJsUrlParameter('URL_LOAD_VIEW02', 'tbf010', 'loadView02');
-        $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tbf010', 'loadView03');
-        $this->addJsUrlParameter('URL_GET_OUEN_JSON_DATA', 'tbf010', 'getOuenJsonData');
-        $this->addJsUrlParameter('URL_GET_OUEN_TRAFFIC_COST', 'tbf010', 'getOuenTrafficCost');
-        $this->addJsUrlParameter('URL_INSERT', 'tbf010', 'insert');
-        $this->addJsUrlParameter('URL_WAIT_KINTAI_COMMON_BATCH', 'tbf010', 'waitKintaiCommonBatch');
-        $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
-        $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
-        $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array($retryMaxCount, range(0, 10), true) ? $retryMaxCount : 3);
-        $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
-
-        //画面固有View変数の初期化
-        $this->set(compact('searchFormData'));
     }
 
     /**
