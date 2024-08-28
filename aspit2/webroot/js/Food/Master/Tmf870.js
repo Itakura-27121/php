@@ -1294,6 +1294,10 @@ function as_deleteShimeTime(vData) {
 /**
  * as_getValidationXXXの成功時処理。
  *
+ * - 結果タイプが処理続行ならば、vFuncの更新または削除処理を実行する
+ * - 結果タイプが確認ならば、一度確認ダイアログを表示し、OKの場合にvFuncの更新または削除処理を実行する（キャンセル時は中断）
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ *
  * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
  * @param {Function} vFunc 更新関数、削除関数
@@ -1446,7 +1450,7 @@ function asOnClick_gotoTmrc00() {
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
-        //参照フォームを切替
+        //表示中のレイヤが配送設定か締時間設定で参照フォームを切り替える
         const xForm = $(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? layerForm_loadLayerHaisou : layerForm_loadLayerShimeTime;
         gotoTmf871Form.shiiresakiCode.value = xForm.shiiresakiCode.value;
         gotoTmf871Form.kigyoCode.value = xForm.kigyoCode.value;
