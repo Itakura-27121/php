@@ -23,7 +23,7 @@
     width: 750px;
 }
 
-/*コマンドボタン*/
+/*配送・締時間設定(臨時)コマンドボタン*/
 #commandGotoTmf880 {
     width: 95px; /*共通css上書き*/
 }
@@ -151,7 +151,6 @@ div.additional-juchu-notice div:nth-child(2) {
     font-weight: bold;
 }
 
-
 /*endregion*/
 
 /*region loadLayerHaisou用 */
@@ -172,14 +171,14 @@ div.additional-juchu-notice div:nth-child(2) {
     box-shadow: none;
 }
 
-/* --右下TDを非表示-- */
+/* --右下セル要素を非表示-- */
 #detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:last-child td.dummy {
     border-bottom: none;
     border-right: none;
     background-color: rgba(0, 0, 0, 0);
 }
 
-/* --td単位で影追加-- */
+/* --セル単位で影追加-- */
 #detailArea_loadLayerHaisou table.haisou-shime-time-table thead td:last-child,
 #detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:not(:last-child) td:not(.dummy),
 #detailArea_loadLayerHaisou table.haisou-shime-time-table tbody tr:last-child td:not(.dummy) {
@@ -191,7 +190,7 @@ div.additional-juchu-notice div:nth-child(2) {
     width: 120px;
 }
 
-/* --1~2行間の境界線を消す-- */
+/* --1～2行間の境界線を消す-- */
 #parentDetailTable_loadLayerHaisou tbody tr:nth-child(1) td {
     border-bottom: none;
 }

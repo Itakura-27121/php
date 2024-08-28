@@ -31,6 +31,7 @@ use DateTimeInterface;
  * @version  Rev 18.4.12  No.17_001 勤怠大改修PJ（s-682） beforeFilter()を追加して勤怠DBに接続するように修正 by 吉村
  * @version  Rev 18.5.16 No.17_001 勤怠大改修PJ（s-682） 勤怠テーブル更新用Dao呼び出し関数追加 by 力久
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 abstract class BaseAspitKintaiController extends BaseAspitFoodController
 {
@@ -78,6 +79,8 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
     /**
      * 勤怠共通 更新処理。
      *
+     * TODO:移植後に削除
+     *
      * @param KintaiDao            $dao
      * @param PersonalCostCriteria $criteria 検索条件
      * @return array   [shoriId]     :[L_勤怠共通管理F]のキー項目[処理ID]
@@ -102,6 +105,38 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
         return $resultStatus;
     }
 
+    /**
+     * 勤怠共通バッチを起動
+     *
+     * @param KintaiDao            $dao
+     * @param PersonalCostCriteria $criteria 検索条件
+     * @return array バッチ実行結果
+     *                                       [
+     *                                       'shoriId' => [L_勤怠共通管理F].[処理ID],
+     *                                       'resultCode' => 結果コード,
+     *                                       'resultMessage' => 結果メッセージ,
+     *                                       'batchId' => バッチ処理ID,
+     *                                       ]
+     */
+    public function kickExeKintai2Batch(KintaiDao $dao, PersonalCostCriteria $criteria): array
+    {
+        try {
+            //[L_勤怠共通管理F]登録処理 + 処理ID取得
+            $shoriId = $dao->insertLKintaiCommonControl($criteria);
+            //バッチ起動 「Kintai2Batch.exe [処理ID]」
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Kintai2Batch' . DS . 'Kintai2Batch.exe ' . $shoriId;
+            $resultStatus = $this->requestBatchCommand($command);
+            $resultStatus['shoriId'] = $shoriId;
+        } catch (AspitException $e) {
+            $resultStatus = [
+                'shoriId'       => '',
+                'resultCode'    => CODE_COMMAND_ERROR,
+                'resultMessage' => $this->getMessage(CODE_COMMAND_ERROR),
+                'batchId'       => '',
+            ];
+        }
+        return $resultStatus;
+    }
 
     /**
      * 確認と結果取得を同時

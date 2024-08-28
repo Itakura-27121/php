@@ -11,6 +11,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global SEARCHED_RECORD_LIMIT_OVER: false */
+/*global RETRY_MAX_COUNT: false */
 /*global URL_LOAD_VIEW02: false */
 /*global URL_LOAD_VIEW03: false */
 /*global URL_LOAD_VIEW04: false */
@@ -132,6 +133,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
  * @version Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  * @version Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 
 /**
@@ -2737,6 +2739,7 @@ function asUpdateData(vData) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             } else {
+                json.criteria["retryCount"] = 0;
                 asLoadCommonFunctionKintaiBatch(json.criteria);
             }
         }
@@ -2761,7 +2764,7 @@ function asUpdateData(vData) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function asLoadCommonFunctionKintaiBatch(vData) {
-    var xMergeData = [
+    const xMergeData = [
         {"name": "createDateTime", "value": vData["createDateTime"]}
         ,
         {"name": "aspitID", "value": vData["aspitID"]}
@@ -2785,35 +2788,42 @@ function asLoadCommonFunctionKintaiBatch(vData) {
         {"name": "sessionID", "value": ""}
         ,
         {"name": "exeStartKubun", "value": 1}
+        ,
+        {"name": "retryCount", "value": vData["retryCount"]}
     ];
 
-    var xData = aspit.getFormData(meisaiForm, xMergeData, null);
+    const xData = aspit.getFormData(meisaiForm, xMergeData, null);
     aspit.ajaxJSON({
         name: "asLoadCommonFunctionKintaiBatch"
         , url: URL_UPDATE2
         , data: xData
         , success: function (json) {
             // 正常系処理
-            var xMergeData = [
+            const xMergeData = [
                 {"name": "shoriId", "value": json.shoriId}
                 ,
                 {"name": "batchId", "value": json.batchId}
             ];
-
-            window.setTimeout(function () {
-                //2000ミリ秒後にチェック処理実行
-                var xData = aspit.getFormData(meisaiForm, xMergeData, null);
-                var xParameterMap = {
-                    name: "asLoadCommonFunctionKintaiBatch"
-                    , url: URL_UPDATE3
-                    , interval: 2000
-                    , data: xData
-                    , success: asLoadCommonFunctionKintaiBatch_Success
-                    , error: asLoadCommonFunctionKintaiBatch_Failed
-                };
-                //Batch終了確認関数
-                Aspit.prototype.waitProcessing(xParameterMap, 5000);
-            }, 2000);
+            if (json.resultCode === CODE_COMMAND_ERROR && vData["retryCount"] < RETRY_MAX_COUNT) {
+                //リトライ
+                vData["retryCount"] += 1;
+                asLoadCommonFunctionKintaiBatch(vData);
+            } else {
+                window.setTimeout(function () {
+                    //2000ミリ秒後にチェック処理実行
+                    const xData = aspit.getFormData(meisaiForm, xMergeData, null);
+                    const xParameterMap = {
+                        name: "asLoadCommonFunctionKintaiBatch"
+                        , url: URL_UPDATE3
+                        , interval: 2000
+                        , data: xData
+                        , success: asLoadCommonFunctionKintaiBatch_Success
+                        , error: asLoadCommonFunctionKintaiBatch_Failed
+                    };
+                    //Batch終了確認関数
+                    Aspit.prototype.waitProcessing(xParameterMap, 5000);
+                }, 2000);
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //メッセージ表示
