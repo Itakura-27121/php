@@ -162,17 +162,17 @@ table.detail-table tr td.saturday {
 
 #detailTable_loadMeisai tbody tr.juchu-kigyo td,
 div.sample-kigyo {
-    background-color: #ffcc66;
+    background-color: #f68c02;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-eigyosho td,
 div.sample-eigyosho {
-    background-color: #ff9999;
+    background-color: #fbcb7c;
 }
 
 #detailTable_loadMeisai tbody tr.juchu-tenpo td,
 div.sample-tenpo {
-    background-color: #ffe2ca;
+    background-color: #ffead6;
 }
 
 .text-red {
