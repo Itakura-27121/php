@@ -56,7 +56,6 @@ class Tmf871Controller extends BaseAspitMasterController
         $this->AspitAuth->disableSmartphone();
     }
 
-
     /**
      * 検索条件画面初期表示。
      *
