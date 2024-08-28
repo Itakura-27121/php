@@ -91,7 +91,13 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 ?>
                 <tr class="<?= h($trClass) ?>">
                     <td class="copy" rowspan="<?= h($rowspan) ?>">
-                        <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['選択フラグ']]); ?>
+                        <?php if ($row['企業CD'] === $requestData['copyFromKigyoCode']
+                            && $row['営業所CD'] === $requestData['copyFromEigyoshoCode']
+                            && $row['店舗CD'] === $requestData['copyFromTenpoCode']
+                            && $row['配送パターンCD'] === $requestData['copyFromHaisouPatternCode']): ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['選択フラグ']]); ?>
+                        <?php endif; ?>
                     </td>
                     <?php if ($row['参照区分'] === '1'): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
