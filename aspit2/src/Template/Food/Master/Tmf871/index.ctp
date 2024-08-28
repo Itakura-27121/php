@@ -366,8 +366,8 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmf870Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmf870', '_base' => false])]); ?>
+<input type="hidden" name="isCopied" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 
