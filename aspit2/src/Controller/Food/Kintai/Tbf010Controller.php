@@ -26,6 +26,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf010Dao;
+use Cake\Core\Configure;
 
 /**
  * 「応援入力」画面の業務画面コントローラー。
@@ -40,11 +41,12 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version  Rev 24.7.31  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 class Tbf010Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.7.31';
+    const REVISION = '24.8.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
@@ -96,6 +98,7 @@ class Tbf010Controller extends BaseAspitKintaiController
             'showErrorDataOnly'  => FALSE,
         ];
         $dao = new Tbf010Dao($this);
+        $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
 
         //必須マスタ存在チェック
         $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -222,6 +225,7 @@ class Tbf010Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_WAIT_KINTAI_COMMON_BATCH', 'tbf010', 'waitKintaiCommonBatch');
         $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
         $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
+        $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array($retryMaxCount, range(0, 10), true) ? $retryMaxCount : 3);
         $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
 
         //画面固有View変数の初期化
@@ -850,7 +854,7 @@ class Tbf010Controller extends BaseAspitKintaiController
 
         //変数初期化処理
         $dao = new Tbf010Dao($this);
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['retryCount' => 0];
         $requestData['userId'] = $this->getLogonUserId();
         $requestData['updateDateTime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
         $resultMessage = '';
@@ -1040,7 +1044,11 @@ class Tbf010Controller extends BaseAspitKintaiController
                     'nengappi'       => $requestData['targetDate'],
                     'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
                 ]);
-                $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
+                if ($requestData['retryCount'] > 0) {
+                    //実際のリトライの制御はJS側で行う
+                    $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目");
+                }
+                $result = $this->kickExeKintai2Batch($kintaiDao, $criteria);
             } catch (AspitException $e) {
                 $resultMessage = $e->getMessage();
                 $this->logger->error('Tbf010Controller->insert：dao->insertByWork失敗：' . strval($e));
@@ -1053,6 +1061,7 @@ class Tbf010Controller extends BaseAspitKintaiController
         $this->set([
             'shoriId'        => $result['shoriId'],
             'batchId'        => $result['batchId'],
+            'resultCode'     => $result['resultCode'],
             'resultMessage'  => $resultMessage,
             'requestData'    => $requestData,
             'kintaiShimeDay' => $kintaiShimeDay,
