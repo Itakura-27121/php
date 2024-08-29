@@ -20,6 +20,7 @@ use App\Controller\Food\BaseAspitApiController;
  *
  * @category Controller
  * @version  Rev 23.9.11  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 吉村
+ * @version  Rev 24.8.29  V2A9-1114 【保守対応】メーカー名検索について（help-12261） by 川村
  */
 class SfMakerSearchLayerController extends BaseAspitApiController
 {
@@ -65,18 +66,20 @@ class SfMakerSearchLayerController extends BaseAspitApiController
             $this->logger->debug('SfMakerSearchLayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
             if ($pagingData->total > 0) {
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = '';
+                $this->set(compact('requestData', 'pagingData', 'resultCode'));
             } else {
+                $this->viewBuilder()->setTemplate('error');
                 $resultCode = CODE_NO_RECORD;
                 $resultMessage = $this->getMessage($resultCode);
+                $this->set(compact('resultCode', 'resultMessage'));
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error(sprintf("SfMakerSearchLayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($requestData, TRUE)));
+            $this->viewBuilder()->setTemplate('error');
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
+            $this->set(compact('resultCode', 'resultMessage'));
         }
-
-        $this->set(compact('requestData', 'pagingData', 'resultCode', 'resultMessage'));
     }
 
 }
