@@ -329,7 +329,7 @@ class Tmf871Controller extends BaseAspitMasterController
             if ($resultType === Tmf870Define::RESULT_TYPE_VALID) {
                 //OK
                 //・ピッキング日の相関チェック
-                [$resultType, $resultMessage] = $dao->getMessageOfValidatePicking($copyFromData, $copyToList, $isAdditional);
+                [$resultType, $resultMessage] = $dao->validateExistPickingAndGetMessage($copyFromData, $copyToList, $isAdditional);
 
                 if ($resultType === Tmf870Define::RESULT_TYPE_VALID) {
                     //OK
@@ -337,10 +337,10 @@ class Tmf871Controller extends BaseAspitMasterController
                         //・チェック結果の取得
                         if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
                             //通常受注用のチェック処理
-                            [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Normal($copyFromData, $copyToData);
+                            [$resultType, $resultMessage] = $dao->selectValidationConfirmHaisou_Normal($copyFromData, $copyToData);
                         } else {
                             //追加受注用のチェック処理
-                            [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_Additional($copyFromData, $copyToData);
+                            [$resultType, $resultMessage] = $dao->selectValidationConfirmHaisou_Additional($copyFromData, $copyToData);
                         }
                         if ($resultType === Tmf870Define::RESULT_TYPE_ERROR) {
                             break;

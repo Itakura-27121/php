@@ -78,7 +78,7 @@ class Tmf871Dao extends BaseAspitFoodDao
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidationUpdateHaisou_normal(array $copyFromData, array $copyToData): array
+    public function selectValidationConfirmHaisou_Normal(array $copyFromData, array $copyToData): array
     {
         //・[M_発注締時間]を取得
         $shimeTime1 = $this->selectShimeTimeData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD']);
@@ -88,7 +88,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou2 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD'], true);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($shimeTime1, $shimeTime2, $copyFromData, $haisou2, false, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $copyFromData, $haisou2, false, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -106,7 +106,7 @@ class Tmf871Dao extends BaseAspitFoodDao
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidationUpdateHaisou_additional(array $copyFromData, array $copyToData): array
+    public function selectValidationConfirmHaisou_Additional(array $copyFromData, array $copyToData): array
     {
         //・[M_発注締時間]を取得
         $shimeTime1 = $this->selectShimeTimeData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD']);
@@ -116,7 +116,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou1 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD']);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($shimeTime1, $shimeTime2, $haisou1, $copyFromData, true, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $copyFromData, true, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -144,7 +144,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou2 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD'], true);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($copyFromData, $shimeTime2, $haisou1, $haisou2, false, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($copyFromData, $shimeTime2, $haisou1, $haisou2, false, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -171,7 +171,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou2 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD'], true);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($shimeTime1, $copyFromData, $haisou1, $haisou2, true, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $copyFromData, $haisou1, $haisou2, true, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -295,7 +295,10 @@ SQL;
     }
 
     /**
-     * 通常受注と追加受注の相関チェック結果の取得処理。
+     * 通常受注の先締めチェックと結果メッセージ取得処理
+     *
+     * - 通常受注設定が存在しておらず追加受注設定が存在する場合エラー
+     * - 通常受注設定より追加受注設定が先に締められる場合エラー
      *
      * @param array $shimeTime1   [M_発注締時間]
      * @param array $shimeTime2   [M_発注締時間_追加]
@@ -306,7 +309,7 @@ SQL;
      * @return string 結果メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getMessageOfValidateNormalAndAdditional(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, bool $isAdditional, array $copyToList): string
+    private function validateNormalClosesBeforeAdditionalAndGetMessage(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, bool $isAdditional, array $copyToList): string
     {
         if (!$isAdditional && (!$this->notEmpty($shimeTime2) || !$this->notEmpty($haisou2))) {
             //通常受注 → 追加受注が存在しない場合OK
@@ -354,7 +357,6 @@ SQL;
                             $errMsg = $errMsg . "・店舗コード「「{$copyToList['店舗CD']}」";
                         }
                     }
-                    //return "同一納品日に対しては、通常受注が先に締まるように設定する必要があります。\n{$weekdayName}の設定を「{$str}」より{$around}に修正してください。";
                     return "$errMsg\nに複写元の設定を適用すると\n即受け追加受注の締設定が通常受注より先になってしまいます。\n複写対象から除いてください。";
                 }
             }
@@ -367,12 +369,15 @@ SQL;
     /**
      * ピッキング日の相関チェック結果の取得処理。
      *
+     * - 通常受注設定のピッキング日が設定ありで追加受注設定のピッキング日が設定なしの場合エラー
+     * - 通常受注設定のピッキング日が設定なしで追加受注設定のピッキング日が設定ありの場合エラー
+     *
      * @param array $copyFromHaisou 複写元
      * @param array $copyToHaisou   複写先
      * @param bool  $isAdditional   false:通常受注、true:追加受注
      * @return array [結果タイプ, 結果メッセージ, 複写元ピッキング設定区分]
      */
-    public function getMessageOfValidatePicking(array $copyFromHaisou, array $copyToHaisou, bool $isAdditional): array
+    public function validateExistPickingAndGetMessage(array $copyFromHaisou, array $copyToHaisou, bool $isAdditional): array
     {
         $message = '';
         $errTarget = '';
@@ -1587,8 +1592,8 @@ SQL;
     public function selectSwitchTime(bool $shortFormat = false): array
     {
         //発注日切替時間
-        $mControlDao = new MControlDao($this->info);
-        $switchTime = $mControlDao->selectData()['発注日切替時間'];
+        $dao = new MControlDao($this->info);
+        $switchTime = $dao->selectData()['発注日切替時間'];
         //間隔(分)
         $interval = 30;
 
@@ -1601,10 +1606,10 @@ SQL;
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
             if ($shortFormat) {
-                $formatTime = $time <= $switchTime ? sprintf("%02d:%s", $hour + 24, $currentTime->format('i')) : $time;
+                $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
             } else {
                 //日付を跨る場合は、「28:00 (04:00)」のようにする
-                $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+                $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
             }
             $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
