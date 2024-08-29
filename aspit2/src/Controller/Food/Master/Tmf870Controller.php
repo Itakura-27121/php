@@ -121,7 +121,7 @@ class Tmf870Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE_SHIME_TIME', 'tmf870', 'deleteShimeTime');
             $this->addJsUrlParameter('URL_LOAD_LAYER_HAISOU', 'tmf870', 'loadLayerHaisou');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHIME_TIME', 'tmf870', 'loadLayerShimeTime');
-            $this->addJsBoolParameter('isCopied', $requestData['isCopied']);
+            $this->addJsBoolParameter('isCopied', (bool)$requestData['isCopied']);
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit'));
