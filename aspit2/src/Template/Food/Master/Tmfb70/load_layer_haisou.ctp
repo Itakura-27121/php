@@ -12,9 +12,11 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $targetInfoData
  * @var array         $parentData
+ * @var array         $singleData
  * @var array         $rowData
  * @var array         $leadTimeList
  * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -211,6 +213,11 @@ $isNormalJuchu = $requestData['hacchuType'] === '1';
                 <?php endif; ?>
                 </tbody>
             </table>
+            <?php /* ▼ 個別設定の隠し情報 ▼ */ ?>
+            <?php for ($i = 1; $i <= 7; $i++): ?>
+                <input type="hidden" id="shimeTime_<?= h($i) ?>" value="<?= h($shimeTimeList[$singleData["締時間$i"]]) ?>"/>
+            <?php endfor; ?>
+            <?php /* ▲ 個別設定の隠し情報 ▲ */ ?>
             <div class="layer-bottom-container flexbox-flex-end">
                 <?php if ($requestData['isModify']): ?>
                     <div id="actionCopy_loadLayerHaisou" class="text-button command-button">
