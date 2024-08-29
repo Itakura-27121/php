@@ -19,6 +19,8 @@
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
 
+/*global isCopied: false */
+
 /**
  * 「配送・締時間設定(基本)」画面用JavaScriptファイル
  *
@@ -360,6 +362,11 @@ function asInitialize(vResetFlg) {
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTmf880, #commandGotoTmrc00").removeClass("display-none");
+        //TMF871で複写完了時のメッセージ表示
+        if (isCopied) {
+            asToggleSearchBlock(false);
+            asShowMainMessage("test");
+        }
     }
     //セレクトボックス初期化処理
     jQuery.when(
