@@ -19,6 +19,8 @@
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
 
+/*global isCopied: false */
+
 /**
  * 「配送・締時間設定(基本)」画面用JavaScriptファイル
  *
@@ -360,6 +362,11 @@ function asInitialize(vResetFlg) {
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTmf880, #commandGotoTmrc00").removeClass("display-none");
+        if (isCopied) {
+            //TMF871で複写完了から戻ってきたときにメッセージ表示
+            asToggleSearchBlock(false);
+            asShowMainMessage(`${getAspitMessage(CODE_UPDATE_SUCCESSFUL)}\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。`);
+        }
     }
     //セレクトボックス初期化処理
     jQuery.when(
@@ -575,32 +582,32 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 /**
  * 個別設定ボタン押下時処理。
- * - 検索条件によって表示するレイヤを制御する
+ *
+ * - 検索条件が配送ならば、配送設定レイヤを表示する
+ * - 検索条件が締時間ならば、締時間設定レイヤを表示する
  *
  * @param {Object} vObj 対象オブジェクト
  */
 function asOnClick_entryButton(vObj) {
     if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
-        //検索条件：配送
         asOnClick_loadLayerHaisou(vObj, false);
     } else {
-        //検索条件：締時間
         asOnClick_loadLayerShimeTime(vObj, false);
     }
 }
 
 /**
  * 設定修正ボタン押下時処理。
- * - 検索条件によって表示するレイヤを制御する
+ *
+ * - 検索条件が配送ならば、配送設定レイヤを表示する
+ * - 検索条件が締時間ならば、締時間設定レイヤを表示する
  *
  * @param {Object} vObj 対象オブジェクト
  */
 function asOnClick_modifyButton(vObj) {
     if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
-        //検索条件：配送
         asOnClick_loadLayerHaisou(vObj, true);
     } else {
-        //検索条件：締時間
         asOnClick_loadLayerShimeTime(vObj, true);
     }
 }
@@ -938,6 +945,8 @@ function afValidate_updateHaisou() {
         return false;
     }
     //・リードタイム：先付設定チェック
+    //各リードタイムの値が前の有効なリードタイム(xPrevValue)よりも大きくなっている場合エラー
+    //最初(xFirstValidIndex)の有効なリードタイムが全体の範囲(7日間)を超えている場合エラー
     /**
      * 先付設定チェックのアラート表示
      * @param {Object} $obj 対象オブジェクト
@@ -1294,6 +1303,10 @@ function as_deleteShimeTime(vData) {
 /**
  * as_getValidationXXXの成功時処理。
  *
+ * - 結果タイプが処理続行ならば、vFuncの更新または削除処理を実行する
+ * - 結果タイプが確認ならば、一度確認ダイアログを表示し、OKの場合にvFuncの更新または削除処理を実行する（キャンセル時は中断）
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ *
  * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
  * @param {Function} vFunc 更新関数、削除関数
@@ -1342,8 +1355,8 @@ function as_getValidation_success(vType, vMessage, vFunc) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_getValidation_error(responseText, textStatus, jqXHR) {
-    //レイヤを閉じる
     isModified_layerForm = false;
+    //レイヤを閉じる
     aspit.closeLayer(1);
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1405,8 +1418,8 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_ajaxUpdateOrDelete_error(responseText, textStatus, jqXHR) {
-    //レイヤを閉じる
     isModified_layerForm = false;
+    //レイヤを閉じる
     aspit.closeLayer(1);
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1446,7 +1459,7 @@ function asOnClick_gotoTmrc00() {
  */
 function asOnClick_gotoTmf871() {
     if (afConfirmCloseLayer(1)) {
-        //参照フォームを切替
+        //表示中のレイヤが配送設定か締時間設定で参照フォームを切り替える
         const xForm = $(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? layerForm_loadLayerHaisou : layerForm_loadLayerShimeTime;
         gotoTmf871Form.shiiresakiCode.value = xForm.shiiresakiCode.value;
         gotoTmf871Form.kigyoCode.value = xForm.kigyoCode.value;

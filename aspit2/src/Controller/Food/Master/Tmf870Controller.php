@@ -73,6 +73,10 @@ class Tmf870Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13084, 0);
 
             //・変数初期化処理
+            $requestData = $this->request->getData();
+            $requestData += [
+                'isCopied' => 0,
+            ];
             $dao = new Tmf870Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
@@ -117,6 +121,7 @@ class Tmf870Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE_SHIME_TIME', 'tmf870', 'deleteShimeTime');
             $this->addJsUrlParameter('URL_LOAD_LAYER_HAISOU', 'tmf870', 'loadLayerHaisou');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHIME_TIME', 'tmf870', 'loadLayerShimeTime');
+            $this->addJsBoolParameter('isCopied', (bool)$requestData['isCopied']);
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit'));
@@ -207,6 +212,7 @@ class Tmf870Controller extends BaseAspitMasterController
      * 配送更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf870/getValidationUpdateHaisou で呼ばれる。
+     * updateHaisou()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateHaisou()
     {
@@ -248,6 +254,7 @@ class Tmf870Controller extends BaseAspitMasterController
      * 締時間更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf870/getValidationUpdateShimeTime で呼ばれる。
+     * updateShimeTime()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateShimeTime()
     {
@@ -289,6 +296,7 @@ class Tmf870Controller extends BaseAspitMasterController
      * 配送削除前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf870/getValidationDeleteHaisou で呼ばれる。
+     * deleteHaisou()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationDeleteHaisou()
     {
@@ -330,6 +338,7 @@ class Tmf870Controller extends BaseAspitMasterController
      * 締時間削除前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf870/getValidationDeleteShimeTime で呼ばれる。
+     * deleteShimeTime()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationDeleteShimeTime()
     {
