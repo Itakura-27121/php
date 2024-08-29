@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $requestData
  * @version  Rev 23.9.11  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 吉村
+ * @version  Rev 24.8.29  V2A9-1114 【保守対応】メーカー名検索について（help-12261） by 川村
  */
 $layerCloserClass = 'layer-closer-3';
 ?>
@@ -29,7 +30,7 @@ $layerCloserClass = 'layer-closer-3';
             <span id="searchSfMaker_messageText" class="notice-message"></span>
         </div>
     </div>
-    <?= $this->Form->create(null, ['id' => 'searchSfMaker_criteriaForm', 'url' => '/food/api/sf-maker-search-layer/load-layer-meisai', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(null, ['id' => 'searchSfMaker_criteriaForm', 'url' => '/food/api/sf-maker-search-layer/load-layer-meisai', 'type' => 'post']); ?>
     <table id="searchSfMaker_criteriaTable" class="search-layer-criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -61,7 +62,7 @@ $layerCloserClass = 'layer-closer-3';
             検索
         </div>
     </div>
-    <?= $this->Form->end(); ?>
+    <?= $this->AspitFood->formEnd(); ?>
 
     <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
     <div id="searchSfMaker_meisaiContainer">

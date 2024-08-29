@@ -23,7 +23,8 @@ use App\Common\Item\PagingItem;
  * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\maker.md
  *
  * @category DataAccessObject
- * @version  Rev 23.8.8 V2A9-98 食の安心情報サービスリニューアル（ｓ-1162）新規作成 by 徳永
+ * @version  Rev 23.8.8   V2A9-98 食の安心情報サービスリニューアル（ｓ-1162）新規作成 by 徳永
+ * @version  Rev 24.8.29  V2A9-1114 【保守対応】メーカー名検索について（help-12261） by 川村
  */
 class SelectboxMakerDao extends BaseSelectboxDao
 {
@@ -206,7 +207,7 @@ SQL;
         $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
         if ($criteria['name'] !== '') {
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
-            $stmt->bindStrValue('nameLike', $nameLike);
+            $stmt->bindStrValue('nameLike_1', $nameLike);
             $stmt->bindStrValue('nameLike_2', $nameLike);
         }
         $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
