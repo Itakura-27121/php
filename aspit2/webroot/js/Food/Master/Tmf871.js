@@ -739,6 +739,9 @@ function asSuccess_gotoTmf870() {
 /**
  * as_getValidationXXXの成功時処理。
  *
+ * - 結果タイプが処理続行ならば、vFuncの確認画面表示処理を実行する
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ *
  * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
  * @param {Function} vFunc 更新関数、削除関数

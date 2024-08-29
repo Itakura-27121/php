@@ -78,7 +78,7 @@ class Tmf871Dao extends BaseAspitFoodDao
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidationUpdateHaisou_normal(array $copyFromData, array $copyToData): array
+    public function selectValidationConfirmHaisou_Normal(array $copyFromData, array $copyToData): array
     {
         //・[M_発注締時間]を取得
         $shimeTime1 = $this->selectShimeTimeData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD']);
@@ -88,7 +88,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou2 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD'], true);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($shimeTime1, $shimeTime2, $copyFromData, $haisou2, false, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $copyFromData, $haisou2, false, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -106,7 +106,7 @@ class Tmf871Dao extends BaseAspitFoodDao
      * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidationUpdateHaisou_additional(array $copyFromData, array $copyToData): array
+    public function selectValidationConfirmHaisou_Additional(array $copyFromData, array $copyToData): array
     {
         //・[M_発注締時間]を取得
         $shimeTime1 = $this->selectShimeTimeData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD']);
@@ -116,7 +116,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou1 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD']);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($shimeTime1, $shimeTime2, $haisou1, $copyFromData, true, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $copyFromData, true, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -144,7 +144,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou2 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD'], true);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($copyFromData, $shimeTime2, $haisou1, $haisou2, false, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($copyFromData, $shimeTime2, $haisou1, $haisou2, false, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -171,7 +171,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         $haisou2 = $this->selectHaisouData($copyToData['仕入先CD'], $copyToData['企業CD'], $copyToData['営業所CD'], $copyToData['店舗CD'], $copyToData['配送パターンCD'], true);
 
         //・通常受注と追加受注の相関チェック
-        $message = $this->getMessageOfValidateNormalAndAdditional($shimeTime1, $copyFromData, $haisou1, $haisou2, true, $copyToData);
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $copyFromData, $haisou1, $haisou2, true, $copyToData);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
@@ -295,7 +295,10 @@ SQL;
     }
 
     /**
-     * 通常受注と追加受注の相関チェック結果の取得処理。
+     * 通常受注の先締めチェックと結果メッセージ取得処理
+     *
+     * - 通常受注設定が存在しておらず追加受注設定が存在する場合エラー
+     * - 通常受注設定より追加受注設定が先に締められる場合エラー
      *
      * @param array $shimeTime1   [M_発注締時間]
      * @param array $shimeTime2   [M_発注締時間_追加]
@@ -306,7 +309,7 @@ SQL;
      * @return string 結果メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getMessageOfValidateNormalAndAdditional(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, bool $isAdditional, array $copyToList): string
+    private function validateNormalClosesBeforeAdditionalAndGetMessage(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, bool $isAdditional, array $copyToList): string
     {
         if (!$isAdditional && (!$this->notEmpty($shimeTime2) || !$this->notEmpty($haisou2))) {
             //通常受注 → 追加受注が存在しない場合OK
@@ -354,7 +357,6 @@ SQL;
                             $errMsg = $errMsg . "・店舗コード「「{$copyToList['店舗CD']}」";
                         }
                     }
-                    //return "同一納品日に対しては、通常受注が先に締まるように設定する必要があります。\n{$weekdayName}の設定を「{$str}」より{$around}に修正してください。";
                     return "$errMsg\nに複写元の設定を適用すると\n即受け追加受注の締設定が通常受注より先になってしまいます。\n複写対象から除いてください。";
                 }
             }
@@ -367,12 +369,15 @@ SQL;
     /**
      * ピッキング日の相関チェック結果の取得処理。
      *
+     * - 通常受注設定のピッキング日が設定ありで追加受注設定のピッキング日が設定なしの場合エラー
+     * - 通常受注設定のピッキング日が設定なしで追加受注設定のピッキング日が設定ありの場合エラー
+     *
      * @param array $copyFromHaisou 複写元
      * @param array $copyToHaisou   複写先
      * @param bool  $isAdditional   false:通常受注、true:追加受注
      * @return array [結果タイプ, 結果メッセージ, 複写元ピッキング設定区分]
      */
-    public function getMessageOfValidatePicking(array $copyFromHaisou, array $copyToHaisou, bool $isAdditional): array
+    public function validateExistPickingAndGetMessage(array $copyFromHaisou, array $copyToHaisou, bool $isAdditional): array
     {
         $message = '';
         $errTarget = '';
@@ -484,6 +489,10 @@ SQL;
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
             $rowCount -= $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
         }
+        //通常受注を削除
+        if ($criteria['juchuType'] === Tmf870Define::SEARCH_TYPE_SHIME_TIME) {
+            $rowCount -= $this->deleteWorkTableByDeleteNormal($createDateTime, $criteria);
+        }
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -521,6 +530,95 @@ SQL;
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
+        //SQL構築（※SELECT部分を企業設定、営業所設定、店舗設定用のSELECT文でreplaceする）
+        $sql = <<<SQL
+INSERT INTO [WM_配送締時間基本設定_複写]
+([作成日時]
+,[AspitID]
+,[仕入先CD]
+,[企業CD]
+,[営業所CD]
+,[店舗CD]
+,[仕入先営業所CD]
+,[配送パターンCD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[追加配送区分]
+,[選択フラグ]
+)
+SELECT '','',0,0,0,0,0,0,0,0,'','',0,0
+SQL;
+        //仕入先の絞り込み
+        $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
+
+        //店舗サブクエリの絞り込み
+        $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM ($subQuery) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
+
+        //---------------------------------------------------------
+        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
+        // 残りの条件は後述
+        //---------------------------------------------------------
+
+        //--------------------
+        // 企業名
+        //--------------------
+        if ($criteria['kigyo'] !== '0') {
+            $sql .= ' AND [M_企業選択].[企業CD] = :kigyoCode';
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
+
+        //--------------------
+        // 営業所名
+        //--------------------
+        if ($criteria['eigyosho'] !== '0') {
+            $sql .= ' AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode';
+            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+        }
+
+        //--------------------
+        // 店舗名
+        //--------------------
+        if (!in_array('0', $criteria['tenpo'])) {
+            $partsList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterInfoList->addStrValue($tenpoParameter, $criteria['tenpo'][$idx]);
+                $partsList[] = $tenpoParameter;
+            }
+            $sql .= " AND RIGHT('00000000' + CONVERT(VARCHAR, [M_店舗].[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, [M_店舗].[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+        }
+
+        //--------------------
+        // 表示条件３行目（取引のある店舗データのみ表示／全て表示）
+        //--------------------
+        if ($criteria['activeTenpoOnly'] === ExistsFilter::EXISTS) {
+            $sql .= <<<PARTS
+ AND EXISTS
+(SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ WHERE [M_店舗仕入先選択].[企業CD] = [M_企業選択].[企業CD]
+ AND [M_店舗仕入先選択].[仕入先CD] = [M_企業選択].[仕入先CD]
+ AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+        }
+
+        //・SQL実行（企業設定、営業所設定、店舗設定の3回）
         //定数を展開する
         $def = function ($s) {
             return $s;
@@ -630,98 +728,10 @@ SELECT
  ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
  AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
 SQL;
-
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [WM_配送締時間基本設定_複写]
-([作成日時]
-,[AspitID]
-,[仕入先CD]
-,[企業CD]
-,[営業所CD]
-,[店舗CD]
-,[仕入先営業所CD]
-,[配送パターンCD]
-,[参照区分]
-,[コード]
-,[名称]
-,[上位名称]
-,[追加配送区分]
-,[選択フラグ]
-)
-SELECT '','',0,0,0,0,0,0,0,0,'','',0,0
-SQL;
-        //仕入先の絞り込み
-        $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
-
-        //店舗サブクエリの絞り込み
-        $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
-        $sql .= <<<PARTS
- AND EXISTS
-(SELECT * FROM ($subQuery) AS 店舗サブクエリ
- WHERE 店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
- AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
-)
-PARTS;
-
-
-        $aspitSession = $this->getAspitSession();
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
-        $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
-
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // 企業名
-        //--------------------
-        if ($criteria['kigyo'] !== '0') {
-            $sql .= ' AND [M_企業選択].[企業CD] = :kigyoCode';
-            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
-        }
-
-        //--------------------
-        // 営業所名
-        //--------------------
-        if ($criteria['eigyosho'] !== '0') {
-            $sql .= ' AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode';
-            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
-        }
-
-        //--------------------
-        // 店舗名
-        //--------------------
-        if (!in_array('0', $criteria['tenpo'])) {
-            $partsList = [];
-            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
-                $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $parameterInfoList->addStrValue($tenpoParameter, $criteria['tenpo'][$idx]);
-                $partsList[] = $tenpoParameter;
-            }
-            $sql .= " AND RIGHT('00000000' + CONVERT(VARCHAR, [M_店舗].[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, [M_店舗].[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
-        }
-
-        //--------------------
-        // 表示条件３行目（取引のある店舗データのみ表示／全て表示）
-        //--------------------
-        if ($criteria['activeTenpoOnly'] === ExistsFilter::EXISTS) {
-            $sql .= <<<PARTS
- AND EXISTS
-(SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
- WHERE [M_店舗仕入先選択].[企業CD] = [M_企業選択].[企業CD]
- AND [M_店舗仕入先選択].[仕入先CD] = [M_企業選択].[仕入先CD]
- AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
-)
-PARTS;
-        }
         $count = 0;
         foreach ($selectList as $select) {
             if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
+                $select = str_replace(" LEFT JOIN [M_取引設定]", " INNER JOIN [M_取引設定]", $select);
                 $select .= ' AND [M_取引設定].[追加配送区分] = 1';
             }
             //プリペアドステートメント
@@ -758,6 +768,66 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 同一階層の通常受注を削除
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int DELETE件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkTableByDeleteNormal(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE  [WM_配送締時間基本設定_複写]
+FROM    [WM_配送締時間基本設定_複写] WITH (NOLOCK)
+LEFT JOIN [M_配送基本2014] WITH (NOLOCK)
+ ON [M_配送基本2014].[仕入先CD] = [WM_配送締時間基本設定_複写].[仕入先CD]
+ AND [M_配送基本2014].[企業CD] = [WM_配送締時間基本設定_複写].[企業CD]
+ AND [M_配送基本2014].[店舗CD] = [WM_配送締時間基本設定_複写].[店舗CD]
+ AND [M_配送基本2014].[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1
+LEFT JOIN (
+ SELECT
+ [仕入先CD]
+ , [企業CD]
+ , [M_発注締時間].[営業所CD]
+ , [店舗CD]
+ , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
+ , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
+ , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
+ , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
+ , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
+ , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
+ , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
+ FROM [M_発注締時間] WITH (NOLOCK)
+ WHERE
+ [仕入先CD] = :workComCode
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2
+ GROUP BY [仕入先CD], [企業CD], [営業所CD], [店舗CD]
+) AS 締時間
+ ON [締時間].[仕入先CD] = [WM_配送締時間基本設定_複写].[仕入先CD]
+ AND [締時間].[企業CD] = [WM_配送締時間基本設定_複写].[企業CD]
+ AND [締時間].[営業所CD] = [WM_配送締時間基本設定_複写].[営業所CD]
+ AND [締時間].[店舗CD] = [WM_配送締時間基本設定_複写].[店舗CD]
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND ([M_配送基本2014].[企業CD] IS NULL
+OR [締時間].[企業CD] IS NULL)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('haisouPattern_1', $criteria['haisouPattern']);
+        $stmt->bindIntValue('haisouPattern_2', $criteria['haisouPattern']);
         //SQL実行
         return $stmt->executeSql();
     }
@@ -1522,8 +1592,8 @@ SQL;
     public function selectSwitchTime(bool $shortFormat = false): array
     {
         //発注日切替時間
-        $mControlDao = new MControlDao($this->info);
-        $switchTime = $mControlDao->selectData()['発注日切替時間'];
+        $dao = new MControlDao($this->info);
+        $switchTime = $dao->selectData()['発注日切替時間'];
         //間隔(分)
         $interval = 30;
 
@@ -1536,10 +1606,10 @@ SQL;
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
             if ($shortFormat) {
-                $formatTime = $time <= $switchTime ? sprintf("%02d:%s", $hour + 24, $currentTime->format('i')) : $time;
+                $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
             } else {
                 //日付を跨る場合は、「28:00 (04:00)」のようにする
-                $formatTime = $time <= $switchTime ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
+                $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
             }
             $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
