@@ -83,6 +83,13 @@ class Tmf871Controller extends BaseAspitMasterController
             $leadTimeList = [];
             $pickingList = [];
 
+            //・引継ぎ値存在チェック
+            if (!$this->notEmpty($requestData)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
+                return;
+            }
+
             //・必須マスタ存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             //-->企業リストの存在チェック
