@@ -9,6 +9,7 @@
 /*global URL_GET_OUEN_TRAFFIC_COST: false */
 /*global URL_WAIT_KINTAI_COMMON_BATCH: false */
 /*global URL_INSERT: false */
+/*global RETRY_MAX_COUNT: false */
 /*global INITIALIZE_SEARCH_FLAG: false */
 /*global returnToTBF080Form: false */
 
@@ -36,6 +37,7 @@
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
+ * @version Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 
 //DateObj
@@ -1189,7 +1191,7 @@ function asCreateInputNumberLayer(vIdx) {
     }
     //応援交通費
     var $ouenTrafficCost = $("input[name=displayOuenTrafficCost_" + vIdx + "]");
-    if (!aspit.bindInputNumber($ouenTrafficCost, $ouenTrafficCost, "応援交通費", 5, 0, false, function(){
+    if (!aspit.bindInputNumber($ouenTrafficCost, $ouenTrafficCost, "応援交通費", 5, 0, false, function () {
         $ouenTrafficCost.blur();
         isModified_insertForm = true;
     })) {
@@ -1204,7 +1206,7 @@ function asCreateInputNumberLayer(vIdx) {
         var $inputCount = $("input[name=count" + $i + "_" + vIdx + "]");
         var $countName = $("#countName" + $i);
         if ($countName.length) {
-            if (!aspit.bindInputNumber($inputCount, $inputCount, $countName.val(), 2, 0, false, function(){
+            if (!aspit.bindInputNumber($inputCount, $inputCount, $countName.val(), 2, 0, false, function () {
                 isModified_insertForm = true;
             })) {
                 alert("数値入力の紐づけ失敗");
@@ -1409,7 +1411,8 @@ function asOnClickInsertData() {
     }
 
     //登録実行
-    asInsertData(aspit.getFormData(insertForm, null, null));
+    const xMergeData = [{name: "retryCount", value: 0}];
+    asInsertData(aspit.getFormData(insertForm, xMergeData, null));
 }
 
 /**
@@ -1433,34 +1436,41 @@ function asInsertData(vData) {
                 asShowView03Message(json.resultMessage);
                 aspit.closeLoadingWait();
             } else {
-                var xMergeData = [
-                    {"name": "shoriId", "value": json.shoriId}
-                    ,
-                    {"name": "batchId", "value": json.batchId}
-                    ,
-                    {"name": "updateDateTime", "value": json.requestData["updateDateTime"]}
-                    ,
-                    {"name": "shoriMode", "value": json.requestData["shoriMode"]}
-                    ,
-                    {"name": "shainKubun", "value": json.requestData["shainKubun"]}
-                    ,
-                    {"name": "kintaiShimeDay", "value": json["kintaiShimeDay"]}
-                ];
-                window.setTimeout(function () {
-                    //2000ミリ秒後にチェック処理実行
-                    var xData = aspit.getFormData(null, xMergeData, null);
-                    var xParameterMap = {
-                        name: "asLoadCommonFunctionKintaiBatch"
-                        , url: URL_WAIT_KINTAI_COMMON_BATCH
-                        , interval: 2000
-                        , data: xData
-                        , success: asLoadCommonFunctionKintaiBatch_success
-                        , error: asLoadCommonFunctionKintaiBatch_error
-                        , complete: asLoadCommonFunctionKintaiBatch_complete
-                    };
-                    //Batch終了確認関数
-                    Aspit.prototype.waitProcessing(xParameterMap, 2000);
-                }, 2000);
+                const xRetryCount = vData.find(data => data.name === "retryCount");
+                if (json.resultCode === CODE_COMMAND_ERROR && xRetryCount.value < RETRY_MAX_COUNT) {
+                    //リトライ
+                    xRetryCount.value += 1;
+                    asInsertData(vData);
+                } else {
+                    const xMergeData = [
+                        {"name": "shoriId", "value": json.shoriId}
+                        ,
+                        {"name": "batchId", "value": json.batchId}
+                        ,
+                        {"name": "updateDateTime", "value": json.requestData["updateDateTime"]}
+                        ,
+                        {"name": "shoriMode", "value": json.requestData["shoriMode"]}
+                        ,
+                        {"name": "shainKubun", "value": json.requestData["shainKubun"]}
+                        ,
+                        {"name": "kintaiShimeDay", "value": json["kintaiShimeDay"]}
+                    ];
+                    window.setTimeout(function () {
+                        //2000ミリ秒後にチェック処理実行
+                        const xData = aspit.getFormData(null, xMergeData, null);
+                        const xParameterMap = {
+                            name: "asLoadCommonFunctionKintaiBatch"
+                            , url: URL_WAIT_KINTAI_COMMON_BATCH
+                            , interval: 2000
+                            , data: xData
+                            , success: asLoadCommonFunctionKintaiBatch_success
+                            , error: asLoadCommonFunctionKintaiBatch_error
+                            , complete: asLoadCommonFunctionKintaiBatch_complete
+                        };
+                        //Batch終了確認関数
+                        Aspit.prototype.waitProcessing(xParameterMap, 2000);
+                    }, 2000);
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
