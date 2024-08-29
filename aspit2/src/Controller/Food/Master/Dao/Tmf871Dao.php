@@ -484,6 +484,10 @@ SQL;
         if ($criteria['customOnly'] === ExistsFilter::EXISTS) {
             $rowCount -= $this->deleteWorkTableByNonExistent($createDateTime, $criteria);
         }
+        //通常受注を削除
+        if ($criteria['juchuType'] === Tmf870Define::SEARCH_TYPE_SHIME_TIME) {
+            $rowCount -= $this->deleteWorkTableByDeleteNormal($createDateTime, $criteria);
+        }
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -722,6 +726,7 @@ PARTS;
         $count = 0;
         foreach ($selectList as $select) {
             if ($criteria['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
+                $select = str_replace(" LEFT JOIN [M_取引設定]", " INNER JOIN [M_取引設定]", $select);
                 $select .= ' AND [M_取引設定].[追加配送区分] = 1';
             }
             //プリペアドステートメント
@@ -758,6 +763,66 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 同一階層の通常受注を削除
+     *
+     * @param string $createDateTime [WM_配送締時間基本設定_複写].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int DELETE件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkTableByDeleteNormal(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE  [WM_配送締時間基本設定_複写]
+FROM    [WM_配送締時間基本設定_複写] WITH (NOLOCK)
+LEFT JOIN [M_配送基本2014] WITH (NOLOCK)
+ ON [M_配送基本2014].[仕入先CD] = [WM_配送締時間基本設定_複写].[仕入先CD]
+ AND [M_配送基本2014].[企業CD] = [WM_配送締時間基本設定_複写].[企業CD]
+ AND [M_配送基本2014].[店舗CD] = [WM_配送締時間基本設定_複写].[店舗CD]
+ AND [M_配送基本2014].[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1
+LEFT JOIN (
+ SELECT
+ [仕入先CD]
+ , [企業CD]
+ , [M_発注締時間].[営業所CD]
+ , [店舗CD]
+ , MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
+ , MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
+ , MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
+ , MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
+ , MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
+ , MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
+ , MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
+ FROM [M_発注締時間] WITH (NOLOCK)
+ WHERE
+ [仕入先CD] = :workComCode
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2
+ GROUP BY [仕入先CD], [企業CD], [営業所CD], [店舗CD]
+) AS 締時間
+ ON [締時間].[仕入先CD] = [WM_配送締時間基本設定_複写].[仕入先CD]
+ AND [締時間].[企業CD] = [WM_配送締時間基本設定_複写].[企業CD]
+ AND [締時間].[営業所CD] = [WM_配送締時間基本設定_複写].[営業所CD]
+ AND [締時間].[店舗CD] = [WM_配送締時間基本設定_複写].[店舗CD]
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND ([M_配送基本2014].[企業CD] IS NULL
+OR [締時間].[企業CD] IS NULL)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('haisouPattern_1', $criteria['haisouPattern']);
+        $stmt->bindIntValue('haisouPattern_2', $criteria['haisouPattern']);
         //SQL実行
         return $stmt->executeSql();
     }
