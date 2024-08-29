@@ -73,6 +73,10 @@ class Tmf870Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13084, 0);
 
             //・変数初期化処理
+            $requestData = $this->request->getData();
+            $requestData += [
+                'isCopied' => 0,
+            ];
             $dao = new Tmf870Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
@@ -117,6 +121,7 @@ class Tmf870Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE_SHIME_TIME', 'tmf870', 'deleteShimeTime');
             $this->addJsUrlParameter('URL_LOAD_LAYER_HAISOU', 'tmf870', 'loadLayerHaisou');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHIME_TIME', 'tmf870', 'loadLayerShimeTime');
+            $this->addJsBoolParameter('isCopied', (bool)$requestData['isCopied']);
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit'));
