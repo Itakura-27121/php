@@ -401,7 +401,9 @@ class Tbf370Controller extends BaseAspitKintaiController
                     $shoriId = $result['shoriId'];
                     $batchId = $result['batchId'];
                     $resultCode = $result['resultCode'];
-                    $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
+                    if ($resultCode === CODE_SUCCESSFUL) {
+                        $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
+                    }
                 }
             }
         } catch (AspitException $e) {
