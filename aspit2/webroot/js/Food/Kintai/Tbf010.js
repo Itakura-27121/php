@@ -1412,15 +1412,17 @@ function asOnClickInsertData() {
 
     //登録実行
     const xMergeData = [{name: "retryCount", value: 0}];
-    asInsertData(aspit.getFormData(insertForm, xMergeData, null));
+    asInsertData(aspit.getFormData(insertForm, xMergeData, null), 0);
 }
 
 /**
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param vRetryCount リトライ回数
  */
-function asInsertData(vData) {
+function asInsertData(vData, vRetryCount) {
+    vData.push({"name": "retryCount", "value": vRetryCount});
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージをクリア
@@ -1436,11 +1438,10 @@ function asInsertData(vData) {
                 asShowView03Message(json.resultMessage);
                 aspit.closeLoadingWait();
             } else {
-                const xRetryCount = vData.find(data => data.name === "retryCount");
-                if (json.resultCode === CODE_COMMAND_ERROR && xRetryCount.value < RETRY_MAX_COUNT) {
+                if (json.resultCode === CODE_COMMAND_ERROR && vRetryCount < RETRY_MAX_COUNT) {
                     //リトライ
-                    xRetryCount.value += 1;
-                    asInsertData(vData);
+                    vRetryCount += 1;
+                    asInsertData(vData, vRetryCount);
                 } else {
                     const xMergeData = [
                         {"name": "shoriId", "value": json.shoriId}
