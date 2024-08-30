@@ -23,6 +23,7 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf370Dao;
 use App\Controller\Food\Kintai\Dao\Tbf370StandardDao;
+use Cake\Core\Configure;
 
 
 /**
@@ -35,12 +36,13 @@ use App\Controller\Food\Kintai\Dao\Tbf370StandardDao;
  * @version  Rev 23.11.15 V2A9-512 時間外計算機能の機能向上（s-1216）・help-9399 勤怠承認が反映しない件 の対応 by 吉村
  * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  * @version  Rev 24.6.17  V2A9-1012 休暇申請承認時の勤怠データ更新仕様改修（s-1311） by 白水
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 class Tbf370Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.6.17';
+    const REVISION = '24.8.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -89,6 +91,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 'targetYm'   => date_create_immutable()->format('Y/m'),
                 'fcMode'     => $this->getFCMode(),
             ];
+            $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
 
             //・勤怠基本マスタの存在チェック
             if (!$dao->selectExistKintaiMasterWithFcMode($this->getFCMode(), $this->getBaseDate(), $this->getWorkComCode())) {
@@ -133,6 +136,7 @@ class Tbf370Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_UPDATE_APPROVE', 'tbf370', 'updateApprove');
             $this->addJsUrlParameter('URL_WAIT_APPROVE', 'tbf370', 'waitApprove');
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'tbf370', 'updateReject');
+            $this->addJsNumberParameter('RETRY_MAX_COUNT', $retryMaxCount);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -343,7 +347,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf370Controller->updateApprove：承認処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => '', 'resultCode' => 0];
         $createDateTime = $requestData['createDateTime'];
         $rowNumber = $requestData['rowNumber'];
         $shoriId = '';
@@ -389,9 +393,14 @@ class Tbf370Controller extends BaseAspitKintaiController
                         'nengappi'       => $summary['年月日'],
                         'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
                     ]);
-                    $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
+                    if ($requestData['retryCount'] > 0) {
+                        //実際のリトライの制御はJS側で行う
+                        $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目");
+                    }
+                    $result = $this->kickExeKintai2Batch($kintaiDao, $criteria);
                     $shoriId = $result['shoriId'];
                     $batchId = $result['batchId'];
+                    $resultCode = $result['resultCode'];
                     $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
                 }
             }
