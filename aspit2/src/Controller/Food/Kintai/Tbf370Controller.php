@@ -347,7 +347,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf370Controller->updateApprove：承認処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => '', 'resultCode' => 0];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => '', 'retryCount' => 0];
         $createDateTime = $requestData['createDateTime'];
         $rowNumber = $requestData['rowNumber'];
         $shoriId = '';
