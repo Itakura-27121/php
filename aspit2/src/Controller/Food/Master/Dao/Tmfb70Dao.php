@@ -23,6 +23,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -55,6 +56,44 @@ class Tmfb70Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
+
+    /**
+     * ログオン店舗が配送センターかのチェック処理。
+     *
+     * @return bool true:配送、false:本部または店舗
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoHaisouList(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_店舗]
+WHERE [企業CD] = :kigyoCode
+  AND [店舗CD] = :tenpoCode
+  AND [店舗区分] = 2
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('tenpoCode', $aspitSession->workBrcCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 企業リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria): bool
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
 
     /**
      * 店舗リストの存在チェック処理。

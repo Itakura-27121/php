@@ -10,6 +10,7 @@
 /*global URL_DELETE_SHIME_TIME: false */
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
+/*global isLogonHaisou: false */
 /*global layerForm_loadLayerHaisou: false */
 /*global gotoTmfb71Form: false */
 /*global gotoTmfb80Form: false */
@@ -346,12 +347,21 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    jQuery.when(
-        dfd_bumon().then(dfd_tenpo).then(() => jQuery.when(dfd_haisouPattern()))
-    ).fail(() => {
-        asToggleSearchBlock(false);
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    }).always(aspit.closeLoadingWait);
+    if (isLogonHaisou) {
+        jQuery.when(
+            dfd_tenpo().then(() => jQuery.when(dfd_haisouPattern()))
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    } else {
+        jQuery.when(
+            dfd_bumon().then(dfd_tenpo).then(() => jQuery.when(dfd_haisouPattern()))
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    }
 }
 
 /**

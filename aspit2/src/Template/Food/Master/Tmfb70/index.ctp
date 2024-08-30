@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var bool          $isLogonHaisou
  * @var int           $pageLimit
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
@@ -83,14 +83,16 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label" id="idEigyoshoSearch">
-                配送部門名
-            </td>
-            <td>
-                <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
-            </td>
-        </tr>
+        <?php if (!$isLogonHaisou): ?>
+            <tr>
+                <td class="criteria-cell-label" id="idEigyoshoSearch">
+                    配送部門名
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label-search" id="idTenpoSearch">
                 店舗名<?= $this->AspitFood->loupeIcon(); ?>
