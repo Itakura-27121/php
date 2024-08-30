@@ -1440,8 +1440,7 @@ function asInsertData(vData, vRetryCount) {
             } else {
                 if (json.resultCode === CODE_COMMAND_ERROR && vRetryCount < RETRY_MAX_COUNT) {
                     //リトライ
-                    vRetryCount += 1;
-                    asInsertData(vData, vRetryCount);
+                    asInsertData(vData, vRetryCount + 1);
                 } else {
                     const xMergeData = [
                         {"name": "shoriId", "value": json.shoriId}

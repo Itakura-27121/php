@@ -673,8 +673,7 @@ function as_updateApprove(vData, vRetryCount) {
             } else {
                 if (json.resultCode === CODE_COMMAND_ERROR && vRetryCount < RETRY_MAX_COUNT) {
                     //リトライ
-                    vRetryCount += 1;
-                    as_updateApprove(vData, vRetryCount);
+                    as_updateApprove(vData, vRetryCount + 1);
                 } else {
                     asShowLayerMessage(json.resultMessage ? json.resultMessage : getAspitMessage(CODE_DB_ERROR));
                     if (json.resultCode === CODE_NO_RECORD) {
