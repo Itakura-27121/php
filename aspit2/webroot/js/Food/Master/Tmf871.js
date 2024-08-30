@@ -236,10 +236,6 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
-    //クッキー値の適用
-    $(searchForm.customOnly).val([aspit.loadCookie("customOnly", 9)]);
-    $(searchForm.overwriteWithParent).val([aspit.loadCookie("overwriteWithParent", 0)]);
-    $(searchForm.activeTenpoOnly).val([aspit.loadCookie("activeTenpoOnly", 9)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeCustomOnly();
@@ -348,11 +344,6 @@ function asOnClick_loadMeisai() {
             xForm = searchForm;
             break;
     }
-
-    //クッキー値保存
-    aspit.saveCookie("customOnly", $(searchForm.customOnly).filter(":checked").val());
-    aspit.saveCookie("overwriteWithParent", $(searchForm.overwriteWithParent).filter(":checked").val());
-    aspit.saveCookie("activeTenpoOnly", $(searchForm.activeTenpoOnly).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(xForm, null, null));
