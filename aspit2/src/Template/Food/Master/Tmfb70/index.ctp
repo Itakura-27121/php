@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use App\View\AspitFoodView;
 
 /**
@@ -107,7 +108,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -115,7 +116,8 @@ use App\View\AspitFoodView;
                 配送設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('haisouType', ['1' => '設定', '2' => '未設定', '3' => '全て'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('haisouType', Tmfb70Define::getHaisouSettingList(),
+                    ['val' => Tmfb70Define::HAISOU_SETTING_EXISTS]); ?>
             </td>
         </tr>
         <tr>
@@ -123,7 +125,8 @@ use App\View\AspitFoodView;
                 検索条件
             </td>
             <td>
-                <?= $this->AspitFood->radio('searchType', ['1' => '配送', '2' => '締時間'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('searchType', Tmfb70Define::getSearchTypeList(),
+                    ['val' => Tmfb70Define::SEARCH_TYPE_HAISOU]); ?>
             </td>
         </tr>
         <tr>
@@ -154,7 +157,8 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->radio('hacchuType', ['1' => '通常発注', '2' => '即受け追加発注'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('hacchuType', Tmfb70Define::getHacchuTypeList(),
+                    ['val' => Tmfb70Define::HACCHU_TYPE_NORMAL]); ?>
             </td>
         </tr>
     </table>

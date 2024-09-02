@@ -230,7 +230,7 @@ function afOnloadOnce() { // jshint ignore:line
             preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
         };
     };
-    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
+    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#haisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
 
     /*--------------------
      * DateObj取得

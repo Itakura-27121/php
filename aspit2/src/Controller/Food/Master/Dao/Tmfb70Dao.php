@@ -8,12 +8,8 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -22,9 +18,9 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use DateTimeImmutable;
 
 
@@ -171,6 +167,86 @@ SQL;
     }
     //endregion
 
+    //region セレクトボックス用のリスト取得メソッド
+
+    /**
+     * 締時間リスト取得処理。
+     *
+     * $shortFormatがfalseの場合、日付を跨る時刻を「28:00 (04:00)」のように出力する
+     * $shortFormatがtrueの場合、「28:00」のようにして実時刻を付加しない
+     *
+     * @param bool $shortFormat 短いフォーマットにするかどうか
+     * @return array 締時間リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSwitchTime(bool $shortFormat = false): array
+    {
+        //発注日切替時間
+        $dao = new MControlDao($this->info);
+        $switchTime = $dao->selectData()['発注日切替時間'];
+        //間隔(分)
+        $interval = 30;
+
+        //・リストの作成（[発注日切替時間] + 30m, [発注日切替時間] + 60m,・・・, [発注日切替時間]）
+        $options = [];
+        $endTime = date_create_immutable($switchTime);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
+        while ($currentTime <= $endTime) {
+            $time = $currentTime->format('H:i');
+            $hour = (int)$currentTime->format('H');
+            if ($time <= $switchTime) {
+                if ($shortFormat) {
+                    $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
+                } else {
+                    //日付を跨る場合は、「28:00 (04:00)」のようにする
+                    $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
+                }
+            } else {
+                $formatTime = $time;
+            }
+            $options[$time] = $formatTime;
+            $currentTime = $currentTime->modify("+$interval minutes");
+        }
+        return $options;
+    }
+
+    /**
+     * リードタイム、ピッキング日のリスト取得処理。
+     *
+     * [-1 => '', 0 => '当日（月）', 1 => '前日（日）', 2 => '２日前（土）', 3 => '３日前（金）', …]のようなリストを返却する
+     *
+     * @param int $days        リストに含める日数（基本的に、リードタイム=14、ピッキング日=7）
+     * @param int $baseWeekday 基準曜日（1:日～7:土）。1～7以外の場合、曜日は付与しない。
+     * @return array リードタイムリスト、ピッキング日リスト
+     */
+    public function selectPreviousDaysList(int $days, int $baseWeekday = 0): array
+    {
+        $options = [];
+        $options[-1] = ''; //休日
+        for ($i = 0; $i <= $days; $i++) {
+            switch ($i) {
+                case 0:
+                    $text = '当日';
+                    break;
+                case 1:
+                    $text = '前日';
+                    break;
+                default:
+                    $text = mb_convert_kana("{$i}日前", 'n');
+                    break;
+            }
+            if ($baseWeekday >= 1 && $baseWeekday <= 7) {
+                //基準曜日に対しての曜日を付与する
+                $text .= '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($baseWeekday - 1 - $i % 7 + 7) % 7 + 1)) . '）';
+            }
+            $options[$i] = $text;
+        }
+        return $options;
+    }
+
+    //endregion
+
     //region getメソッドでの利用を想定したサンプルメソッド
     /**
      * DBシステム日時の取得処理。
@@ -204,9 +280,7 @@ SQL;
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -215,8 +289,19 @@ SQL;
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
+
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+
+        //UPDATE実行
+        //・TODO:配送設定の更新
+        if ($criteria['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU) {
+            //$this->updateWorkHaisou($createDateTime, $criteria);
+        }
+
+        //・TODO:締時間の更新
+        //$this->updateWorkShimeTime($createDateTime, $criteria);
+
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -225,16 +310,14 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WM_配送部門用配送締時間基本設定]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -251,140 +334,209 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
-        //SQL構築
+        //SQL構築（※INSERT時(※3回)に、SELECT部分を基本設定、地区設定、店舗設定用のSELECT文でreplaceする）
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+INSERT INTO [WM_配送部門用配送締時間基本設定]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+,[企業CD]
+,[配送部門CD]
+,[地区CD]
+,[店舗CD]
+,[配送パターンCD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[上位地区CD]
 )
-SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+SELECT '','',0,0,0,0,0,0,0,'','',0
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+
+        $aspitSession = $this->getAspitSession();
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
 
-        //--------------------
-        // コード
-        //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
+        //・SQL実行（基本設定、地区設定、店舗設定の3回）
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
+        $selectList = [];
+        //基本設定
+        $selectList['basic'] = <<<SQL
+SELECT DISTINCT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[企業CD]
+,:haisouBumonCode_1 AS [配送部門CD]
+,0 AS [地区CD]
+,0 AS [店舗CD]
+,:haisouPattern AS [配送パターンCD]
+,{$def(Tmfb70Define::ROW_TYPE_BASIC)} AS [参照区分]
+,0 AS [コード]
+,'基本設定' AS [名称]
+,NULL AS [上位名称]
+,0 AS 上位地区CD
+ FROM [M_企業] WITH(NOLOCK)
+ WHERE [M_企業].[企業CD] = :kigyoCode
+SQL;
+        //地区設定
+        $selectList['chiku'] = <<<SQL
+SELECT DISTINCT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[M_店舗].[企業CD]
+,:haisouBumonCode_1 AS [配送部門CD]
+,[M_店舗].[地区CD] AS [地区CD]
+,0 AS [店舗CD]
+,:haisouPattern AS [配送パターンCD]
+,{$def(Tmfb70Define::ROW_TYPE_CHIKU)} AS [参照区分]
+,[M_店舗].[地区CD] AS [コード]
+,[M_地区].[地区名称] AS [名称]
+,'基本設定'AS [上位名称]
+,[M_店舗].[地区CD] AS 上位地区CD
+ FROM [M_地区] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_店舗].[地区CD] = [M_地区].[地区CD]
+  AND [M_店舗].[企業CD] = [M_地区].[企業CD]
+SQL;
+        //店舗設定
+        $selectList['tenpo'] = <<<SQL
+SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[M_店舗].[企業CD]
+,:haisouBumonCode_1 AS [配送部門CD]
+,0 AS [地区CD]
+,[M_店舗].[店舗CD]
+,:haisouPattern AS [配送パターンCD]
+,{$def(Tmfb70Define::ROW_TYPE_TENPO)} AS [参照区分]
+,[M_店舗].[店舗CD] AS [コード]
+,[M_店舗].[店舗名称] AS [名称]
+,[M_地区].[地区名称] AS [上位名称]
+,[M_店舗].[地区CD] AS 上位地区CD
+ FROM [M_地区] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[地区CD] = [M_地区].[地区CD]
+ AND [M_店舗].[企業CD] = [M_地区].[企業CD]
+SQL;
+        $count = 0;
+        foreach ($selectList as $key => $value) {
+            $parameterInfoList = new ParameterInfoList();
+            $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+            $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+            $parameterInfoList->addIntValue('haisouBumonCode_1', $criteria['haisouBumonCode']);
+            $parameterInfoList->addIntValue('haisouPattern', $criteria['haisouPattern']);
+            $parameterInfoList->addIntValue("kigyoCode", $aspitSession->workComCode());
+            if ($key !== 'basic') {
+                //地区・店舗の場合
+                $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+                $value .= <<<PARTS
+                INNER JOIN ($subQuery) AS 店舗サブクエリ
+                ON  店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
+                AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
+                PARTS;
+
+                //--------------------
+                // 配送設定（設定/未設定）
+                //--------------------
+                if ($criteria['haisouType'] === Tmfb70Define::HAISOU_SETTING_EXISTS) {
+                    $value .= <<<PARTS
+                    INNER JOIN [M_配送店舗設定] WITH(NOLOCK)
+                    ON [M_配送店舗設定].[企業CD] = [M_店舗].[企業CD]
+                    AND [M_配送店舗設定].[店舗CD] = [M_店舗].[店舗CD]
+                    PARTS;
+                } else if ($criteria['haisouType'] === Tmfb70Define::HAISOU_SETTING_NOT_EXISTS) {
+                    $value .= <<<PARTS
+                    LEFT JOIN [M_配送店舗設定] WITH(NOLOCK)
+                    ON [M_配送店舗設定].[企業CD] = [M_店舗].[企業CD]
+                    AND [M_配送店舗設定].[店舗CD] = [M_店舗].[店舗CD]
+                    PARTS;
                 }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
+
+                $value .= " WHERE [M_店舗].[企業CD] = :kigyoCode AND [M_店舗].[店舗CD] <> :tenpoCode";
+                $parameterInfoList->addIntValue("tenpoCode", $criteria['haisouBumonCode']);
+
+                if ($criteria['haisouType'] === Tmfb70Define::HAISOU_SETTING_EXISTS) {
+                    $value .= ' AND [M_配送店舗設定].[配送部門CD] = :haisouBumonCode_2';
+                    $parameterInfoList->addIntValue('haisouBumonCode_2', $criteria['haisouBumonCode']);
+                } else if ($criteria['haisouType'] === Tmfb70Define::HAISOU_SETTING_NOT_EXISTS) {
+                    $value .= ' AND [M_配送店舗設定].[企業CD] IS NULL';
                 }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
+
+                //--------------------
+                // 店舗名
+                //--------------------
+                if (!in_array('0', $criteria['tenpo'])) {
+                    $partsList = [];
+                    for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                        $tenpoParameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                        $parameterInfoList->addStrValue($tenpoParameter, $criteria['tenpo'][$idx]);
+                        $partsList[] = $tenpoParameter;
                     }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
+                    $value .= " AND RIGHT('00000000' + CONVERT(VARCHAR, [M_店舗].[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, [M_店舗].[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
                 }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
-                break;
-        }
 
-        //--------------------
-        // 名称
-        //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
-        }
+                if ($key === 'chiku') {
+                    //地区の場合
+                    $value .= ' GROUP BY [M_店舗].[企業CD],[M_店舗].[地区CD],[M_地区].[地区名称]';
+                }
+            }
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        return $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare(str_replace("SELECT '','',0,0,0,0,0,0,0,'','',0", $value, $sql));
+            $stmt->bindParameterInfoList($parameterInfoList);
+            if ($key !== 'basic') {
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+            }
+            $count += $stmt->executeSql();
+        }
+        return $count;
     }
 
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function updateWorkRowNumber(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
+UPDATE [WM_配送部門用配送締時間基本設定] SET
+ [行番号] = TMP.[行番号]
  FROM
 (SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
+ [WM_配送部門用配送締時間基本設定].[作成日時]
+,[WM_配送部門用配送締時間基本設定].[AspitID]
+,[WM_配送部門用配送締時間基本設定].[企業CD]
+,[WM_配送部門用配送締時間基本設定].[配送部門CD]
+,[WM_配送部門用配送締時間基本設定].[地区CD]
+,[WM_配送部門用配送締時間基本設定].[店舗CD]
+,ROW_NUMBER() OVER (ORDER BY [WM_配送部門用配送締時間基本設定].[上位地区CD],[WM_配送部門用配送締時間基本設定].[店舗CD]) AS 行番号
+ FROM [WM_配送部門用配送締時間基本設定]
+ WHERE [WM_配送部門用配送締時間基本設定].[作成日時] = :createDateTime
+ AND [WM_配送部門用配送締時間基本設定].[AspitID] = :aspitId
 ) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
+ WHERE TMP.[作成日時] = [WM_配送部門用配送締時間基本設定].[作成日時]
+ AND TMP.[AspitID] = [WM_配送部門用配送締時間基本設定].[AspitID]
+ AND TMP.[企業CD] = [WM_配送部門用配送締時間基本設定].[企業CD]
+ AND TMP.[配送部門CD] = [WM_配送部門用配送締時間基本設定].[配送部門CD]
+ AND TMP.[地区CD] = [WM_配送部門用配送締時間基本設定].[地区CD]
+ AND TMP.[店舗CD] = [WM_配送部門用配送締時間基本設定].[店舗CD]
 SQL;
 
         //プリペアドステートメント
@@ -458,7 +610,7 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -469,7 +621,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_配送部門用配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -491,17 +643,35 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+ [企業CD]
+,[配送部門CD]
+,[地区CD]
+,[店舗CD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[締時間1]
+,[締時間2]
+,[締時間3]
+,[締時間4]
+,[締時間5]
+,[締時間6]
+,[締時間7]
+,[ピッキング日]
+,[配送休日]
+,[通常発注有無]
+,[ピッキング有無]
+,[追加発注有無]
 ,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_配送部門用配送締時間基本設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -516,92 +686,13 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-
-        //TODO ↓ ダミーデータ
-        //TODO 項目名は変更される可能性がある。詳細設計書と合わせる。
-        $dummy = [];
-        $kubunOptions = [
-            1 => '基本設定',
-            2 => '地区',
-            3 => '店舗',
-        ];
-        $shimeTimeOptions = $this->getShimeTimeList();
-        $maxWeek = 5;
-        $maxWeekday = 7;
-        $nextKubun = '1';
-        $tenpoCount = 0;
-        $kigyoName = '';
-        $eigyoshoName = '';
-        $isEigyosho = false;
-        for ($i = $pagingData->rowNumberFrom(); $i < $pagingData->rowNumberTo(); $i++) {
-            $record = [];
-            $record['参照区分'] = $nextKubun;
-            $record['上位名称'] = $isEigyosho ? $eigyoshoName : $kigyoName;
-            $kigyoCode = 1000 + $i;
-            $eigyoshoCode = 100 + $i;
-            $tenpoCode = 10 + $i;
-            if ($nextKubun === '1') {
-                $code = $kigyoCode;
-                $tenpoCount = rand(1, 3);
-                $kigyoName = '基本設定';
-                $nextKubun = '3';
-                $isEigyosho = false;
-            } else {
-                $code = $tenpoCode;
-                $tenpoCount -= 1;
-                if ($tenpoCount < 0) {
-                    if (rand(0, 1)) {
-                        $code = $kigyoCode;
-                        $tenpoCount = rand(1, 3);
-                        $kigyoName = '基本設定';
-                        $record['参照区分'] = '1';
-                        $isEigyosho = false;
-                    } else {
-                        $code = $eigyoshoCode;
-                        $tenpoCount = rand(1, 3);
-                        $isEigyosho = true;
-                        $eigyoshoName = '地区' . $code . '_壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐';
-                        $record['参照区分'] = '2';
-                    }
-                    $record['上位名称'] = $kigyoName;
-                    $nextKubun = '3';
-                }
-            }
-            $holiday = array_reduce(
-                range(1, $maxWeek),
-                function ($carry, $week) use ($maxWeekday) {
-                    return $carry . implode('', array_filter(
-                            array_map(function ($weekday) use ($week) {
-                                return rand(0, 50) < 1 ? $week . $weekday : '';
-                            }, range(1, $maxWeekday))));
-                }, ''
-            );
-            $exist = rand(0, 3) < 1 ? 1 : 0;
-            $record += [
-                'コード'           => $code,
-                '名称'             => $kubunOptions[$record['参照区分']],
-                '配送休日'         => $this->getHolidaysString($holiday),
-                '個別設定有無'     => $exist,
-                '追加個別設定有無' => $exist ? rand(0, 1) : 0,
-                'ピッキング有無'   => rand(0, 4) < 4 ? 1 : 0,
-                '追加配送区分'     => $exist ? rand(0, 1) : 0,
-                '行番号'           => $i,
-            ];
-            for ($j = 1; $j <= $maxWeekday; $j++) {
-                $leadTimeList = $this->getWeekdaysList($j);
-                $pickingList = $this->getWeekdaysList($j, 7);
-                $record["発注日$j"] = mb_convert_kana($leadTimeList[array_rand($leadTimeList)], 'n');
-                $record["ピッキング日$j"] = mb_convert_kana($pickingList[array_rand($pickingList)], 'n');
-                $record["締時間$j"] = $shimeTimeOptions[array_rand($shimeTimeOptions)];
-            }
-            $dummy[] = $record;
+        //$dataの加工
+        foreach ($data as &$row) {
+            //$row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
+            $row['上位設定参照'] = $row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC ? '' : "※{$row['上位名称']}の設定と同じになります。";
         }
-        $pagingData->data = $dummy;
-        //TODO ↑ ダミーデータ
+
+        $pagingData->data = $data;
 
         return $pagingData;
     }
@@ -824,20 +915,20 @@ SQL;
     /**
      * リードタイムリスト・ピッキングリストの取得処理。
      *
-     * TODO 一旦作成
-     * TODO これは多分使う
-     *
-     * @param string $holiday 配送休日（2文字毎）
+     * @param string $holidays 配送休日（2文字毎）
      * @return string 配送休日の文字列（例：配送休日 = '112356' → 第1日曜日、第2火曜日、第5金曜日）
      */
-    private function getHolidaysString(string $holiday): string
+    private function getHolidaysString(string $holidays): string
     {
-        return $holiday !== '' && strlen($holiday) % 2 === 0
-            ? implode('、', array_map(
-                function ($pair) {
-                    return strlen($pair) === 2 ? '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日' : '';
-                }, str_split($holiday, 2)
-            )) : '';
+        if (!$this->notEmpty($holidays) || strlen($holidays) % 2 !== 0) {
+            //配送休日に設定無し
+            return '';
+        }
+        return implode('、', array_map(
+            function ($pair) {
+                return '第' . $pair[0] . DateTimeUtility::getWeekdayAbbrByWeekdayNumber($pair[1]) . '曜日';
+            }, str_split($holidays, 2)
+        ));
     }
     //endregion
 

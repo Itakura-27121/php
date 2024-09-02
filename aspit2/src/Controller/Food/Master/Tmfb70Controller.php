@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -15,6 +17,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfb70Dao;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -165,46 +168,66 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmfb70Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'      => '',
+            'page'                => 1,
+            'customOnly'          => ExistsFilter::ALL,
+            'overwriteWithParent' => EnableFilter::DISABLE,
+            'activeTenpoOnly'     => ExistsFilter::ALL,
+            'searchType'          => Tmfb70Define::SEARCH_TYPE_HAISOU,
+            'juchuType'           => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $leadTimeList = [];
+        $shimeTimeList = [];
 
         try {
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
+                if ($this->isTenpo()) {
+                    //配送部門ログオン時
+                    $haisouBumonCode = $this->getWorkBrcCode();
+                } else {
+                    //選択した配送部門CDを取得
+                    $haisouBumonCode = substr($requestData['haisouBumon'], 8);
+                }
 
                 //・ワークデータを登録
-                $this->logger->debug('Tmfb70Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $this->logger->debug('Tmfb70Controller->loadMeisai：[WM_配送部門用配送締時間基本設定]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData + [
+                        'fcmode'          => $this->getFCMode(),
+                        'tenpoKubun'      => $this->getTenpoKubun(),
+                        'baseDate'        => $this->getBaseDate(),
+                        'haisouBumonCode' => $haisouBumonCode
+                    ]);
 
-                //・初回は１ページ目を表示
+                //・初回は検索時の表示件数
                 $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfb70Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
+                //・ワークデータ更新なし
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
             }
+            //・更新後の明細再表示にページを維持する／指定ページへのページネーション
+            $pagingData->page = (int)$requestData['page'];
+
+            //リードタイムリスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+            }
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfb70Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送部門用配送締時間基本設定]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -217,8 +240,7 @@ class Tmfb70Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'leadTimeList', 'shimeTimeList'));
     }
 
     /**
