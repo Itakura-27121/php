@@ -7,6 +7,7 @@
 /*global URL_UPDATE_APPROVE: false */
 /*global URL_WAIT_APPROVE: false */
 /*global URL_UPDATE_REJECT: false */
+/*global RETRY_MAX_COUNT: false */
 /*global layerForm_loadLayerDetail: false */
 
 /**
@@ -14,6 +15,7 @@
  *
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 
 /**
@@ -642,15 +644,17 @@ function asOnClick_updateApprove() {
     }
 
     //承認処理実行
-    as_updateApprove(aspit.getFormData(layerForm_loadLayerDetail, null, null));
+    as_updateApprove(aspit.getFormData(layerForm_loadLayerDetail, null, null), 0);
 }
 
 /**
  * 承認処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param vRetryCount リトライ回数
  */
-function as_updateApprove(vData) {
+function as_updateApprove(vData, vRetryCount) {
+    vData.push({"name": "retryCount", "value": vRetryCount});
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
@@ -667,13 +671,18 @@ function as_updateApprove(vData) {
                     as_waitApprove(json);
                 }, 10000);
             } else {
-                asShowLayerMessage(json.resultMessage ? json.resultMessage : getAspitMessage(CODE_DB_ERROR));
-                if (json.resultCode === CODE_NO_RECORD) {
-                    //申請が取り消されている場合は詳細情報を非表示化する
-                    $("#mainArea_loadLayerDetail").addClass("display-none");
+                if (json.resultCode === CODE_COMMAND_ERROR && vRetryCount < RETRY_MAX_COUNT) {
+                    //リトライ
+                    as_updateApprove(vData, vRetryCount + 1);
+                } else {
+                    asShowLayerMessage(json.resultMessage ? json.resultMessage : getAspitMessage(CODE_DB_ERROR));
+                    if (json.resultCode === CODE_NO_RECORD) {
+                        //申請が取り消されている場合は詳細情報を非表示化する
+                        $("#mainArea_loadLayerDetail").addClass("display-none");
+                    }
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
                 }
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
             }
         }
         , error: function () { // Ajaxエラー時処理
