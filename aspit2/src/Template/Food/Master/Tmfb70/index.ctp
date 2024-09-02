@@ -86,7 +86,6 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label" id="idEigyoshoSearch">
                 配送部門名
-                <?php $this->addSearchLayerList('haisouBumon'); ?>
             </td>
             <td>
                 <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
@@ -106,7 +105,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
