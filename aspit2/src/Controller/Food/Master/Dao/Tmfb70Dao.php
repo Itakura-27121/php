@@ -332,8 +332,6 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
