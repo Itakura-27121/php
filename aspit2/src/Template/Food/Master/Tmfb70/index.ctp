@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use App\View\AspitFoodView;
 
 /**
@@ -21,7 +22,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var bool          $isLogonHaisou
  * @var int           $pageLimit
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
@@ -83,14 +84,16 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label" id="idEigyoshoSearch">
-                配送部門名
-            </td>
-            <td>
-                <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
-            </td>
-        </tr>
+        <?php if (!$isLogonHaisou): ?>
+            <tr>
+                <td class="criteria-cell-label" id="idEigyoshoSearch">
+                    配送部門名
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label-search" id="idTenpoSearch">
                 店舗名<?= $this->AspitFood->loupeIcon(); ?>
@@ -105,7 +108,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
         <tr>
@@ -113,7 +116,8 @@ use App\View\AspitFoodView;
                 配送設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('haisouType', ['1' => '設定', '2' => '未設定', '3' => '全て'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('haisouType', Tmfb70Define::getHaisouSettingList(),
+                    ['val' => Tmfb70Define::HAISOU_SETTING_EXISTS]); ?>
             </td>
         </tr>
         <tr>
@@ -121,7 +125,8 @@ use App\View\AspitFoodView;
                 検索条件
             </td>
             <td>
-                <?= $this->AspitFood->radio('searchType', ['1' => '配送', '2' => '締時間'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('searchType', Tmfb70Define::getSearchTypeList(),
+                    ['val' => Tmfb70Define::SEARCH_TYPE_HAISOU]); ?>
             </td>
         </tr>
         <tr>
@@ -152,7 +157,8 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->radio('hacchuType', ['1' => '通常発注', '2' => '即受け追加発注'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('hacchuType', Tmfb70Define::getHacchuTypeList(),
+                    ['val' => Tmfb70Define::HACCHU_TYPE_NORMAL]); ?>
             </td>
         </tr>
     </table>
