@@ -48,6 +48,7 @@ use Exception;
  * @version  Rev 20.4.16  No.31 【インテック様案件】ユーザスイッチング機能の開発支援(s-972) ユーザ切り替え処理switchUser()の実装 by 川村
  * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
+ * @version  Rev 23.9.2   V2A9-1013 商品情報検索 ユーザ判定仕様の変更（s-1313） by 村山
  */
 class AspitAuthComponent extends Component
 {
@@ -881,13 +882,14 @@ class AspitAuthComponent extends Component
      * @param AuthController $controller コントローラー
      * @param array          $userInfo   ユーザ情報
      * @param string         $ssoLogonId SSOログオンID
+     * @param string         $defaultUrl ssoDefaultUrl
      * @return bool 処理成否
      */
-    public function setLogonSession(AuthController $controller, array $userInfo, string $ssoLogonId = ''): bool
+    public function setLogonSession(AuthController $controller, array $userInfo, string $ssoLogonId = '', string $defaultUrl = ''): bool
     {
         try {
             //・ログオン処理
-            $this->setSessionValue($controller, $userInfo, $ssoLogonId);
+            $this->setSessionValue($controller, $userInfo, $ssoLogonId, $defaultUrl);
             return true;
         } catch (AspitException $e) {
             $controller->getLogger()->error('AspitAuthComponent->setLogonSession：ログオン処理失敗：' . $e);
@@ -910,9 +912,10 @@ class AspitAuthComponent extends Component
      * @param BaseAspitController $controller コントローラー
      * @param array               $userInfo   ユーザ情報
      * @param string              $ssoLogonId SSOログオンID
+     * @param string              $defaultUrl ssoDefaultUrl
      * @throws AspitException エラー発生時はそのまま呼び出し元へ帰す
      */
-    private function setSessionValue(BaseAspitController $controller, array $userInfo, string $ssoLogonId)
+    private function setSessionValue(BaseAspitController $controller, array $userInfo, string $ssoLogonId, string $defaultUrl)
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
@@ -926,6 +929,12 @@ class AspitAuthComponent extends Component
         //・ドメインクッキーへのAspitID登録
         $logger->debug('AspitAuthComponent->logon：$aspitID：' . $aspitID);
         $controller->Cookie->write(self::COOKIE_ASPIT_ID, $aspitID);
+
+        //・[Z_ログオン情報_ASP拡張]へ登録
+        if ($defaultUrl === 'sff000/') {
+            $requestData = $controller->request->getData();
+            $dao->insertZ_LogonInformation_ASPExpansion($aspitID, $requestData['ssoKokubuGroupType']);
+        }
 
         //・制限ログオンレコードの削除
         $restrictedLogonKeyList = Configure::read('Aspit.inner.restrictedLogonKey');
