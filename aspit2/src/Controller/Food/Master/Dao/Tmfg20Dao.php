@@ -1302,10 +1302,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         //--- 現情報
         $sql_Shokuzai .= '     , WK_食材.UP率_現';
         $sql_Shokuzai .= '     , WK_食材.UP額_現';
-        $sql_Shokuzai .= '     , CASE WHEN CASE WHEN WK_食材.開始日_新 Is Null';
-        $sql_Shokuzai .= '                      THEN WK_食材.基準日';
-        $sql_Shokuzai .= '                      ELSE CONVERT( VARCHAR , DATEADD ( d , - 1 , WK_食材.基準日 ), 111)';
-        $sql_Shokuzai .= "                  END < IsNull( WK_食材.新単価開始日 , '9999/99/99' )";
+        $sql_Shokuzai .= "     , CASE WHEN WK_食材.基準日 < IsNull( WK_食材.新単価開始日 , '9999/99/99' )";
         $sql_Shokuzai .= '            THEN dbo.fn_GetTenpoShiireTanka';
         $sql_Shokuzai .= '                       (WK_食材.本部旧売価';
         $sql_Shokuzai .= '                        , WK_食材.店舗旧売価';
@@ -1329,7 +1326,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '     , WK_食材.開始日_新';
         $sql_Shokuzai .= '     , WK_食材.UP率_新';
         $sql_Shokuzai .= '     , WK_食材.UP額_新';
-        $sql_Shokuzai .= "     , CASE WHEN IsNull(WK_食材.新単価開始日, '9999/99/99') > WK_食材.基準日";
+        $sql_Shokuzai .= "     , CASE WHEN WK_食材.基準日 < IsNull( WK_食材.新単価開始日 , '9999/99/99' ) AND WK_食材.開始日_新 < IsNull( WK_食材.新単価開始日 , '9999/99/99' )";
         $sql_Shokuzai .= '            THEN dbo.fn_GetTenpoShiireTanka';
         $sql_Shokuzai .= '                       (WK_食材.本部旧売価';
         $sql_Shokuzai .= '                        , WK_食材.店舗旧売価';
@@ -1393,7 +1390,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.開始日 AS 開始日_新';
         $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.UP額 AS UP額_新';
         $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.UP率 AS UP率_新';
-        $sql_Shokuzai .= '             , ISNULL( WK_店舗仕入単価設定_食材_新.開始日 , :sysShokuzaiDate_00 ) AS 基準日';
+        $sql_Shokuzai .= '             , :sysShokuzaiDate_00 AS 基準日';
         $params['sysShokuzaiDate_00'] = ['type' => 'string', 'value' => $criteria['baseDate']];
         $sql_Shokuzai .= '             , WK_マスタ.新単価開始日';
         $sql_Shokuzai .= '             , WK_マスタ.本部旧売価';

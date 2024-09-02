@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
 
                 <tr>
                     <td class="criteria-cell-label"></td>
-                    <td colspan="2" class="criteria-cell-label data-header">現設定</td>
+                    <td colspan="2" class="criteria-cell-label data-header">店舗価格情報</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
@@ -108,8 +108,8 @@ use App\View\AspitFoodView;
                     <td colspan="2" class="criteria-cell-label data-header">現設定</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label data-header-meisai">旧</td>
-                    <td class="criteria-cell-label data-header-meisai">新</td>
+                    <td class="criteria-cell-label data-header-meisai">店舗価格情報</td>
+                    <td class="criteria-cell-label data-header-meisai">新店舗価格情報</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">予約日</td>
@@ -160,8 +160,8 @@ use App\View\AspitFoodView;
                     <td colspan="2" class="criteria-cell-label data-header">新設定</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label data-header-meisai">旧</td>
-                    <td class="criteria-cell-label data-header-meisai">新</td>
+                    <td class="criteria-cell-label data-header-meisai">店舗価格情報</td>
+                    <td class="criteria-cell-label data-header-meisai">新店舗価格情報</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">予約日</td>

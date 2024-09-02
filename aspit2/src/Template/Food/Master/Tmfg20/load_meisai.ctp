@@ -32,10 +32,10 @@ use App\View\AspitFoodView;
                 <td rowspan="2" class="code">コード</td>
                 <td rowspan="2" class="name">名称【規格】</td>
                 <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
-                    <td colspan="3" class="shokuzaiMaster">マスタ情報</td>
+                    <td colspan="3" class="shokuzaiMaster">食材マスタ情報</td>
                 <?php endif; ?>
-                <td colspan="3" class="currentData">現情報</td>
-                <td colspan="4" class="newData">新情報</td>
+                <td colspan="3" class="currentData">店舗価格情報</td>
+                <td colspan="4" class="newData">新店舗価格情報</td>
             </tr>
             <tr>
                 <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
@@ -395,7 +395,7 @@ use App\View\AspitFoodView;
                         ?>
                     </td>
                     <?php if ($requestData['kensakuDisplay_shokuzai']): /* 検索表示指定で 食材 選択時　*/ ?>
-                        <?php /* マスタ情報　*/ ?>
+                        <?php /* 食材マスタ情報　*/ ?>
                         <?php if ($row['単位NO'] === '5'): ?>
                             <td class="masterTanka"><?= number_format_trim_zero($row['マスタ単価'], 3); ?></td>
                             <?php if ($row['新単価開始日'] === '9999/99/99'): ?>
@@ -411,11 +411,11 @@ use App\View\AspitFoodView;
                             <td class="masterTanka_new"></td>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <?php /* 現情報　*/ ?>
+                    <?php /* 店舗価格情報　*/ ?>
                     <td class="settingKubun"><?= h($row['現_設定区分']) ?></td>
                     <td class="priceSetting"><?= $row['現_設定区分'] === "UP率(%)" ? h($row['現_価格設定']) : number_format_trim_zero($row['現_価格設定'], 3) ?></td>
                     <td class="appliedTanka"><?= $row['単位NO'] <> '5' || $row['現_設定区分'] === '' ? '' : number_format_trim_zero($row['現_適用後単価'], 3); ?></td>
-                    <?php /* 新情報　*/ ?>
+                    <?php /* 新店舗価格情報　*/ ?>
                     <td class="applyStartDate_new"><?= h($row['新_開始日']) ?></td>
                     <td class="settingKubun_new"><?= h($row['新_設定区分']) ?></td>
                     <td class="priceSetting_new"><?= $row['新_設定区分'] === "UP率(%)" ? h($row['新_価格設定']) : number_format_trim_zero($row['新_価格設定'], 3) ?></td>
