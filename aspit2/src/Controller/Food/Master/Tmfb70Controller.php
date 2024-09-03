@@ -481,47 +481,61 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function loadLayerHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('配送設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmfb70Controller->loadLayerHaisou：配送設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'rowNumber'      => 0,
+            'isModifyButton' => 0,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
+        $targetInfo = [];
+        $parentData = [];
+        $singleData = [];
         $leadTimeList = [];
         $pickingList = [];
-        $targetInfoData = [];
-        $parentData = [];
-        $rowData = [];
-        $settingList = [];
+        $shimeTimeList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            for ($i = 0; $i <= 7; $i++) {
-                //$i=0は、一括反映用
-                $leadTimeList[$i] = $this->getWeekdaysList($i);
-            }
-            //TODO: 画面表示に必要な情報の取得
-            $targetInfoData = $dao->selectTargetInfo($requestData);
-            $parentData = $dao->selectParentData($requestData);
-            $rowData = $dao->selectSingleRowMeisai($requestData);
-            $pickingList = $this->getWeekdaysList(0, 7);
+            //明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL && !$dao->selectExistNormalHaisou($workData)) {
+                //表示情報：即受け追加受注かつ通常受注配送が存在しない場合
+                //・レイヤは表示しない
+                //・アラート表示「基本配送が設定されていないため、即受け追加受注の登録更新処理はできません。」
+                $resultCode = CODE_INSERT_NO_RECORD;
+            } else {
+                //リードタイムリスト（曜日ごと）
+                for ($i = 0; $i <= 7; $i++) {
+                    //$i=0は、一括反映用
+                    $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                }
+                //ピッキング日リスト
+                $pickingList = $dao->selectPreviousDaysList(9);
+                //締時間リスト
+                $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
-            $resultCode = CODE_SUCCESSFUL;
+                //レイヤ表示用のデータ群を取得する
+                //・名称取得
+                $targetInfo = $dao->selectTargetInfo($workData);
+                //・上位設定取得
+                $parentData = $dao->selectParentDataHaisou($requestData, $workData, $leadTimeList, $pickingList, $shimeTimeList);
+                //・個別設定取得
+                $singleData = $dao->selectSingleDataHaisou($requestData, $workData);
+
+                $resultCode = CODE_SUCCESSFUL;
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb70Controller->loadLayerHaisou：配送設定レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'targetInfoData', 'parentData', 'rowData', 'leadTimeList', 'pickingList'));
+        $this->set(compact('resultCode', 'requestData', 'targetInfo', 'parentData', 'singleData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**
