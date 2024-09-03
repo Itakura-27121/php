@@ -929,8 +929,8 @@ class AspitAuthComponent extends Component
         $controller->Cookie->write(self::COOKIE_ASPIT_ID, $aspitID);
 
         //・[Z_ログオン情報_ASP拡張]へ登録(KokubuGroupTypeのセッション情報保持)
-        $requestData = $controller->request->getData();
-        if ($requestData['ssoDefaultUrl'] === 'sff000/' && isset($requestData['ssoKokubuGroupType'])) {
+        $requestData = $controller->request->getData() + ['ssoDefaultUrl' => ''];
+        if ($requestData['ssoDefaultUrl'] === 'sff000/') {
             $dao->insertZ_LogonInformation_ASPExpansion($aspitID, 'KokubuGroupType', $requestData['ssoKokubuGroupType']);
         }
 
