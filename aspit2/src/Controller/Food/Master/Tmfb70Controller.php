@@ -186,6 +186,7 @@ class Tmfb70Controller extends BaseAspitMasterController
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
         $leadTimeList = [];
+        $pickingList = [];
         $shimeTimeList = [];
 
         try {
@@ -223,6 +224,8 @@ class Tmfb70Controller extends BaseAspitMasterController
             for ($i = 1; $i <= 7; $i++) {
                 $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
             }
+            //ピッキングリスト
+            $pickingList = $dao->selectPreviousDaysList(9);
             //締時間リスト
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
@@ -240,7 +243,7 @@ class Tmfb70Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'leadTimeList', 'shimeTimeList'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**
