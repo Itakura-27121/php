@@ -33,6 +33,7 @@ use Exception;
  * @version  Rev 19.9.25  No.18_015 軽減税率対応(s-57) selectExistMenuDefinition()に例外対応追加 by 吉村
  * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
  * @version  Rev 23.2.10  V2A9-478 ユーザー利用端末判定処理追加対応（s-1218） by 吉村
+ * @version  Rev 23.9.2   V2A9-1013 商品情報検索 ユーザ判定仕様の変更（s-1313） by 村山
  */
 class AspitAuthDao extends BaseAspitDao
 {
@@ -550,6 +551,31 @@ SQL;
     private function createAspitID(array $userInfo): string
     {
         return $this->createAspitIdByComCodeAndUserId($userInfo['企業CD'], $userInfo['ユーザID']);
+    }
+
+    /**
+     * [Z_ログオン情報_ASP拡張]の登録処理。
+     * KokubuGroupTypeの場合、0：国分ｸﾞﾙｰﾌﾟ 1：国分ｸﾞﾙｰﾌﾟ外 (sso.aspより取得)
+     * @param string  $aspitID  AspitID
+     * @param string  $key      [Z_ログオン情報_ASP拡張].[キー]
+     * @param string  $value    [Z_ログオン情報_ASP拡張].[値]
+     * @return int 登録件数
+     * @throws AspitException DBエラー発生時および、AspitID生成失敗時。
+     */
+    public function insertZ_LogonInformation_ASPExpansion(string $aspitID, string $key, string $value): int
+    {
+            //SQL構築
+            $sql = <<<SQL
+INSERT INTO [Z_ログオン情報_ASP拡張] ([AspitID], [キー], [値])
+VALUES (:AspitID, :sessionKey, :sessionValue)
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('AspitID', $aspitID);
+            $stmt->bindStrValue('sessionKey', $key);
+            $stmt->bindStrValue('sessionValue', $value);
+            //INSERT実行
+            return $stmt->executeSql();
     }
 
     /**

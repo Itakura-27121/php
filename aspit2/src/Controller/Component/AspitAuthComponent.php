@@ -48,6 +48,7 @@ use Exception;
  * @version  Rev 20.4.16  No.31 【インテック様案件】ユーザスイッチング機能の開発支援(s-972) ユーザ切り替え処理switchUser()の実装 by 川村
  * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
+ * @version  Rev 23.9.2   V2A9-1013 商品情報検索 ユーザ判定仕様の変更（s-1313） by 村山
  */
 class AspitAuthComponent extends Component
 {
@@ -926,6 +927,12 @@ class AspitAuthComponent extends Component
         //・ドメインクッキーへのAspitID登録
         $logger->debug('AspitAuthComponent->logon：$aspitID：' . $aspitID);
         $controller->Cookie->write(self::COOKIE_ASPIT_ID, $aspitID);
+
+        //・[Z_ログオン情報_ASP拡張]へ登録(KokubuGroupTypeのセッション情報保持)
+        $requestData = $controller->request->getData() + ['ssoDefaultUrl' => '', 'ssoKokubuGroupType' => ''];
+        if ($requestData['ssoDefaultUrl'] === 'sff000/') {
+            $dao->insertZ_LogonInformation_ASPExpansion($aspitID, 'KokubuGroupType', $requestData['ssoKokubuGroupType']);
+        }
 
         //・制限ログオンレコードの削除
         $restrictedLogonKeyList = Configure::read('Aspit.inner.restrictedLogonKey');
