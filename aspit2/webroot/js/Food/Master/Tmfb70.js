@@ -42,11 +42,24 @@
  * @property {Object} searchType
  */
 
+/**
+ * 配送設定レイヤフォームの要素定義
+ *
+ * @typedef {Object} layerForm_loadLayerHaisou
+ * @property {Object} kigyoCode
+ * @property {Object} chikuCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouBumonCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} targetName
+ * @property {Object} hacchuType
+ */
+
 //定数
 //・検索条件
 const SEARCH_TYPE_HAISOU = "1";
 //・表示情報
-const JUCHU_TYPE_NORMAL = "1";
+const HACCHU_TYPE_NORMAL = "1";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
 const RESULT_TYPE_CONFIRM = "1";
@@ -758,13 +771,11 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
         $(`#leadTime_${i}`).val(xLeadTime);
         asChangeLeadTime(xLeadTime, i);
     }
-    //TODO:ピッキング修正予定（項目が一つしかない為for文削除）
+
     //・ピッキング日
-    for (let i = 1; i <= 7; i++) {
-        $(`#picking_${i}`).val($(`#parentPicking_${i}`).val());
-    }
+    $(`#picking`).val($(`#parentPicking`).val());
     //通常受注の場合
-    if ($(layerForm_loadLayerHaisou.juchuType).val() === JUCHU_TYPE_NORMAL) {
+    if ($(layerForm_loadLayerHaisou.hacchuType).val() === HACCHU_TYPE_NORMAL) {
         //・特殊休日設定
         //一旦すべてチェックOFF
         $("input[name^=specialHoliday_]").prop("checked", false);
@@ -806,32 +817,17 @@ function asOnClick_allCopyButton_loadLayerShimeTime() {
  */
 function asOnClick_allCopyButton_loadLayerHaisou() {
     const $leadTimeSource = $("#leadTimeSource");
-    const $pickingSource = $("#pickingSource");
-    //TODO:ピッキング修正予定
     //・リードタイム：必須チェック
     if (+$leadTimeSource.val() === -1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
         aspit.setFocus($leadTimeSource);
         return;
     }
-    //・ピッキング日：必須チェック
-    if (+$pickingSource.val() === -1) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
-        aspit.setFocus($pickingSource);
-        return;
-    }
-
     //・リードタイム：一括反映
     for (let i = 1; i <= 7; i++) {
         $(`#leadTime_${i}`).val($leadTimeSource.val());
         asChangeLeadTime($leadTimeSource.val(), i);
     }
-    //・ピッキング日：一括反映
-    $("select[name^=picking_]").each(function () {
-        if ($(this).is(":visible")) {
-            $(this).val($pickingSource.val());
-        }
-    });
 
     isModified_layerForm = true;
 }
@@ -840,29 +836,18 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
  * リードタイム変更時処理。
  *
  * - 締時間の表示制御を行う。
- * - ピッキング日の表示制御を行う。締時間が設定されてない場合、非表示にする。
  *
  * @param {number} vLeadTime リードタイム選択値
  * @param {number} vWeekday 曜日(1:日～7:土）
  */
 function asChangeLeadTime(vLeadTime, vWeekday) {
-    //TODO:ピッキング日の表示制御修正予定
     const $shimeTime = $(`#shimeTimeText_${vWeekday}`);
-    const $picking = $(`#picking_${vWeekday}`);
     if (+vLeadTime === -1) {
         $shimeTime.text("");
-        $picking.val(-1);
-        $picking.addClass("display-none");
     } else {
         //リードタイム選択値が示す曜日の締時間を表示
         const xShimeTime = $(`#shimeTime_${((vWeekday - 1 - vLeadTime % 7 + 7) % 7) + 1}`).val().trim();
         $shimeTime.text(xShimeTime);
-        if (xShimeTime === "") {
-            $picking.val(-1);
-            $picking.addClass("display-none");
-        } else {
-            $picking.removeClass("display-none");
-        }
     }
 }
 
@@ -1209,7 +1194,7 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
         {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
         {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //1:設定修正, 0:個別設定
-        {"name": "juchuType", "value": $(vObj).data("juchuType")},
+        {"name": "hacchuType", "value": $(vObj).data("hacchuType")},
     ];
     //配送レイヤ表示
     as_loadLayerHaisou(aspit.getFormData(null, xMergeData, null));
@@ -1217,7 +1202,7 @@ function asOnClick_loadLayerHaisou(vObj, vIsModify) {
 }
 
 /**
- * レイヤ表示処理。
+ * 配送設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1236,11 +1221,19 @@ function as_loadLayerHaisou(vData) {
         , data: vData
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerHaisou").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+            switch (resultCode) {
+                case CODE_SUCCESSFUL:
+                    //レイヤを初期化して表示
+                    aspit.openLayer(xLayerLevel);
+                    //初期表示
+                    asInitialize_loadLayerHaisou();
+                    break;
+                case CODE_INSERT_NO_RECORD:
+                    alert("基本配送が設定されていないため、\n即受け追加受注の登録更新処理はできません。");
+                    break;
+                default:
+                    asShowMainMessage(getAspitMessage(resultCode));
+                    break;
             }
         }
         , error: () => {
