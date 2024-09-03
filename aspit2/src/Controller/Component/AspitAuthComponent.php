@@ -882,14 +882,13 @@ class AspitAuthComponent extends Component
      * @param AuthController $controller コントローラー
      * @param array          $userInfo   ユーザ情報
      * @param string         $ssoLogonId SSOログオンID
-     * @param string         $defaultUrl ssoDefaultUrl
      * @return bool 処理成否
      */
-    public function setLogonSession(AuthController $controller, array $userInfo, string $ssoLogonId = '', string $defaultUrl = ''): bool
+    public function setLogonSession(AuthController $controller, array $userInfo, string $ssoLogonId = ''): bool
     {
         try {
             //・ログオン処理
-            $this->setSessionValue($controller, $userInfo, $ssoLogonId, $defaultUrl);
+            $this->setSessionValue($controller, $userInfo, $ssoLogonId);
             return true;
         } catch (AspitException $e) {
             $controller->getLogger()->error('AspitAuthComponent->setLogonSession：ログオン処理失敗：' . $e);
@@ -912,10 +911,9 @@ class AspitAuthComponent extends Component
      * @param BaseAspitController $controller コントローラー
      * @param array               $userInfo   ユーザ情報
      * @param string              $ssoLogonId SSOログオンID
-     * @param string              $defaultUrl ssoDefaultUrl
      * @throws AspitException エラー発生時はそのまま呼び出し元へ帰す
      */
-    private function setSessionValue(BaseAspitController $controller, array $userInfo, string $ssoLogonId, string $defaultUrl)
+    private function setSessionValue(BaseAspitController $controller, array $userInfo, string $ssoLogonId)
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
@@ -930,10 +928,10 @@ class AspitAuthComponent extends Component
         $logger->debug('AspitAuthComponent->logon：$aspitID：' . $aspitID);
         $controller->Cookie->write(self::COOKIE_ASPIT_ID, $aspitID);
 
-        //・[Z_ログオン情報_ASP拡張]へ登録
-        if ($defaultUrl === 'sff000/') {
-            $requestData = $controller->request->getData();
-            $dao->insertZ_LogonInformation_ASPExpansion($aspitID, $requestData['ssoKokubuGroupType']);
+        //・[Z_ログオン情報_ASP拡張]へ登録(KokubuGroupTypeのセッション情報保持)
+        $requestData = $controller->request->getData();
+        if ($requestData['ssoDefaultUrl'] === 'sff000/' && isset($requestData['ssoKokubuGroupType'])) {
+            $dao->insertZ_LogonInformation_ASPExpansion($aspitID, 'KokubuGroupType', $requestData['ssoKokubuGroupType']);
         }
 
         //・制限ログオンレコードの削除

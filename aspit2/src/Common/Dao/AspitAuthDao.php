@@ -555,25 +555,25 @@ SQL;
 
     /**
      * [Z_ログオン情報_ASP拡張]の登録処理。
-     *
-     * @param string  $aspitID          AspitID
-     * @param string  $KokubuGroupType  0：国分ｸﾞﾙｰﾌﾟ 1：国分ｸﾞﾙｰﾌﾟ外
+     * KokubuGroupTypeの場合、0：国分ｸﾞﾙｰﾌﾟ 1：国分ｸﾞﾙｰﾌﾟ外 (sso.aspより取得)
+     * @param string  $aspitID  AspitID
+     * @param string  $key      [Z_ログオン情報_ASP拡張].[キー]
+     * @param string  $value    [Z_ログオン情報_ASP拡張].[値]
      * @return int 登録件数
      * @throws AspitException DBエラー発生時および、AspitID生成失敗時。
      */
-    public function insertZ_LogonInformation_ASPExpansion(string $aspitID, string $KokubuGroupType): int
+    public function insertZ_LogonInformation_ASPExpansion(string $aspitID, string $key, string $value): int
     {
             //SQL構築
             $sql = <<<SQL
-INSERT
-INTO [Z_ログオン情報_ASP拡張] ([AspitID], [キー], [値])
+INSERT INTO [Z_ログオン情報_ASP拡張] ([AspitID], [キー], [値])
 VALUES (:AspitID, :sessionKey, :sessionValue)
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('AspitID', $aspitID);
-            $stmt->bindStrValue('sessionKey', 'KokubuGroupType');
-            $stmt->bindStrValue('sessionValue', $KokubuGroupType);
+            $stmt->bindStrValue('sessionKey', $key);
+            $stmt->bindStrValue('sessionValue', $value);
             //INSERT実行
             return $stmt->executeSql();
     }

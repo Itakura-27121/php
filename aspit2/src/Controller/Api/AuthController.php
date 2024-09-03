@@ -40,12 +40,11 @@ use Exception;
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェック用のauthorizeTenpoPass()の追加。 by 吉村
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  * @version  Rev 24.2.8   V2A9-965 食の安心情報サービス　メーカー無償化に伴うASPIT利用開始時の規約表示機能（s-1292） by 森口
- * @version  Rev 23.9.2   V2A9-1013 商品情報検索 ユーザ判定仕様の変更（s-1313） by 村山
  */
 class AuthController extends BaseAspitController
 {
     /** Revision。 */
-    const REVISION = '23.9.2';
+    const REVISION = '24.2.8';
 
     /**
      * 初期処理
@@ -372,8 +371,7 @@ class AuthController extends BaseAspitController
                 return;
             }
         } else {
-            $defaultUrl = $this->request->getData('ssoDefaultUrl');
-            if (!$this->AspitAuth->setLogonSession($this, $userInfo, $this->request->getData('ssoUserID'), $defaultUrl)) {
+            if (!$this->AspitAuth->setLogonSession($this, $userInfo, $this->request->getData('ssoUserID'))) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('maintenance', []);
                 $this->set('resultMessage', $this->AspitAuth->getResultMessage($this->AspitAuth::ERROR));
