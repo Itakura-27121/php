@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use App\View\AspitFoodView;
 
 /**
@@ -13,11 +14,14 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //検索条件：配送
-$isHaisouSearch = $requestData['searchType'] === '1';
+$isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
 //TODO: ↓仮で作成の為削除予定
 /** 通常発注 */
 const JUCHU_TYPE_NORMAL = '1';
@@ -35,7 +39,7 @@ const JUCHU_TYPE_ADDITIONAL = '2';
         <label class="sample-tenpo"></label>
         <span>：店舗</span>
     </div>
-    <?php if ($requestData['hacchuType'] === '2'): ?>
+    <?php if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL): ?>
         <div class="additional-hacchu-notice">
             <div>即受け追加発注設定中</div>
             <div>
@@ -87,18 +91,17 @@ const JUCHU_TYPE_ADDITIONAL = '2';
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
+                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
                 $rowspan = $isHaisouSearch && $isShowMultiRows ? 2 : 1;
-                $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
 
                 switch ($row['参照区分']) {
-                    case '1': //基本設定
+                    case Tmfb70Define::ROW_TYPE_BASIC: //基本設定
                         $trClass = 'hacchu-basic';
                         break;
-                    case '2': //地区
+                    case Tmfb70Define::ROW_TYPE_CHIKU: //地区
                         $trClass = 'hacchu-chiku';
                         break;
-                    case '3': //店舗
+                    case Tmfb70Define::ROW_TYPE_TENPO: //店舗
                         $trClass = 'hacchu-tenpo';
                         break;
                     default:
@@ -108,19 +111,21 @@ const JUCHU_TYPE_ADDITIONAL = '2';
                 ?>
                 <tr class="<?= h($trClass) ?>">
                     <td class="normal-hacchu" rowspan="<?= h($rowspan) ?>">
-                        <?php if ($row['個別設定有無']): ?>
+                        <?php if ($row['通常発注有無']): ?>
                             <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                 data-hacchu-type="<?= h(JUCHU_TYPE_NORMAL) ?>">
+                                 data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_NORMAL) ?>"
+                                 data-row-number="<?= h($row['行番号']) ?>">
                                 設定修正
                             </div>
                         <?php else: ?>
                             <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                 data-hacchu-type="<?= h(JUCHU_TYPE_NORMAL) ?>">
-                                個別修正
+                                 data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_NORMAL) ?>"
+                                 data-row-number="<?= h($row['行番号']) ?>">
+                                個別設定
                             </div>
                         <?php endif; ?>
                     </td>
-                    <?php if ($row['参照区分'] === '1'): ?>
+                    <?php if ($row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
                             <?= h($row['名称']) ?>
                         </td>
@@ -138,44 +143,40 @@ const JUCHU_TYPE_ADDITIONAL = '2';
                             <input type="hidden" class="id" value="description_hacchuDate">
                         </td>
                         <?php if ($isShowMultiRows): ?>
-                            <td class="weekday"><?= h($row['発注日1']) ?></td>
-                            <td class="weekday"><?= h($row['発注日2']) ?></td>
-                            <td class="weekday"><?= h($row['発注日3']) ?></td>
-                            <td class="weekday"><?= h($row['発注日4']) ?></td>
-                            <td class="weekday"><?= h($row['発注日5']) ?></td>
-                            <td class="weekday"><?= h($row['発注日6']) ?></td>
-                            <td class="weekday"><?= h($row['発注日7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday"><?= h($leadTimeList[$i][$row["納品日$i"]]) ?></td>
+                            <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
-                        <td class="picking" rowspan="<?= h($rowspan) ?>"></td>
-                        <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日']) ?></td>
+                        <td class="picking" rowspan="<?= h($rowspan) ?>"><?= h($pickingList[$row["ピッキング日"]]) ?></td>
+                        <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
                     <?php else: ?>
                         <td class="date description">
                             発注締時間
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
                         <?php if ($isShowMultiRows): ?>
-                            <td class="weekday"><?= h($row['締時間1']) ?></td>
-                            <td class="weekday"><?= h($row['締時間2']) ?></td>
-                            <td class="weekday"><?= h($row['締時間3']) ?></td>
-                            <td class="weekday"><?= h($row['締時間4']) ?></td>
-                            <td class="weekday"><?= h($row['締時間5']) ?></td>
-                            <td class="weekday"><?= h($row['締時間6']) ?></td>
-                            <td class="weekday"><?= h($row['締時間7']) ?></td>
+                            <?php for ($i = 1; $i <= 7; $i++): ?>
+                                <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
+                            <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>
                     <td class="additional-hacchu" rowspan="<?= h($rowspan) ?>">
-                        <?php if ($row['追加配送区分']): ?>
-                            <?php if ($row['追加個別設定有無']): ?>
-                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button">
+                        <?php if ($row['通常発注有無']): ?>
+                            <?php if ($row['追加発注有無']): ?>
+                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                     data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_ADDITIONAL) ?>"
+                                     data-row-number="<?= h($row['行番号']) ?>">
                                     設定修正
                                 </div>
                             <?php else: ?>
-                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button">
-                                    個別修正
+                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                     data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_ADDITIONAL) ?>"
+                                     data-row-number="<?= h($row['行番号']) ?>">
+                                    個別設定
                                 </div>
                             <?php endif; ?>
                         <?php endif; ?>
@@ -187,13 +188,16 @@ const JUCHU_TYPE_ADDITIONAL = '2';
                             発注締時間
                             <input type="hidden" class="id" value="description_shimeTime">
                         </td>
-                        <td class="weekday"><?= h($row['締時間1']) ?></td>
-                        <td class="weekday"><?= h($row['締時間2']) ?></td>
-                        <td class="weekday"><?= h($row['締時間3']) ?></td>
-                        <td class="weekday"><?= h($row['締時間4']) ?></td>
-                        <td class="weekday"><?= h($row['締時間5']) ?></td>
-                        <td class="weekday"><?= h($row['締時間6']) ?></td>
-                        <td class="weekday"><?= h($row['締時間7']) ?></td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <td class="weekday">
+                                <?php if ($row["納品日$i"] > -1): ?>
+                                    <?php //リードタイムが指す曜日の締時間を取得
+                                    $leadTimeWeekday = ($i - 1 - $row["納品日$i"] % 7 + 7) % 7 + 1;
+                                    ?>
+                                    <?= h($shimeTimeList[$row["締時間$leadTimeWeekday"]]) ?>
+                                <?php endif; ?>
+                            </td>
+                        <?php endfor; ?>
                     </tr>
                 <?php endif; ?>
             <?php endforeach; ?>
