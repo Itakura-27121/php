@@ -31,12 +31,13 @@ use App\Controller\Food\Master\Item\Tmrc00Define;
  * @category Controller
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
  * @version  Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
+ * @version  Rev 24.9.4   V2A9-1115 配送確認カレンダーが検索できない件の対応 by 松本
  */
 class Tmrc00Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.4.5';
+    const REVISION = '24.9.4';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -77,7 +78,7 @@ class Tmrc00Controller extends BaseAspitMasterController
             //・変数初期化処理
             $requestData = $this->request->getQuery();
             $requestData += [
-                'hidBackUrl'     => '',
+                'hidBackUrl' => '',
             ];
             if ($requestData['hidBackUrl'] !== '') {
                 $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp';
@@ -319,15 +320,13 @@ class Tmrc00Controller extends BaseAspitMasterController
             $status = (int)LStatusCode::NG;
         } else {
             $status = (int)$batchStatus['processingRate'];
-            if (!$resultMessage) {
-                switch ($batchStatus['processingRate']) {
-                    case LStatusCode::NO_DATA:
-                        $resultMessage = $this->getMessage(CODE_NO_RECORD);
-                        break;
-                    case LStatusCode::NG:
-                        $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
-                        break;
-                }
+            switch ($batchStatus['processingRate']) {
+                case LStatusCode::NO_DATA:
+                    $resultMessage = $this->getMessage(CODE_NO_RECORD);
+                    break;
+                case LStatusCode::NG:
+                    $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
+                    break;
             }
         }
 
