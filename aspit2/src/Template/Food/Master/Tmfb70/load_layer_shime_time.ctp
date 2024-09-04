@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use App\View\AspitFoodView;
 
 /**
@@ -10,18 +11,19 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $targetInfoData
+ * @var array         $targetInfo
  * @var array         $parentData
- * @var array         $rowData
+ * @var array         $singleData
  * @var array         $shimeTimeList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+//表示情報：通常発注の場合True
+$isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
 ?>
 
 <div id="layerContainer_loadLayerShimeTime">
     <div class="flexbox-space-between">
-        <div class="title-main">発注締時間設定</div>
+        <div class="title-main"><?= h($isNormalHacchu ? '締時間設定' : '即受け追加発注締時間設定') ?></div>
         <div>
             <div id="actionCloseLayer_loadLayerShimeTime" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -43,63 +45,70 @@ use App\View\AspitFoodView;
                     <tbody>
                     <tr>
                         <td class="criteria-cell-label">地区名</td>
-                        <td><?= h($targetInfoData['地区名']) ?></td>
+                        <td><?= h($targetInfo['地区名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">店舗名</td>
-                        <td><?= h($targetInfoData['店舗名']) ?></td>
+                        <td><?= h($targetInfo['店舗名']) ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">配送パターン名</td>
-                        <td><?= h($targetInfoData['配送パターン名']) ?></td>
+                        <td><?= h($targetInfo['配送パターン名']) ?></td>
                     </tr>
                     </tbody>
                 </table>
                 <?= $this->Html->image('Food/tmf870/System.jpg', ['id' => 'img_haisouShimeTimeSystem']) . PHP_EOL; ?>
             </div>
-            <table id="parentDetailTable_loadLayerShimeTime" class="haisou-shime-time-table detail-table">
-                <thead>
-                <tr>
-                    <td class="header" colspan="8"><?= h("■{$parentData['上位名称']}　設定") ?></td>
-                </tr>
-                <tr>
-                    <td class="header">発注曜日</td>
-                    <td class="weekday sunday">日</td>
-                    <td class="weekday">月</td>
-                    <td class="weekday">火</td>
-                    <td class="weekday">水</td>
-                    <td class="weekday">木</td>
-                    <td class="weekday">金</td>
-                    <td class="weekday saturday">土</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td class="label">締時間</td>
-                    <?php for ($i = 1; $i <= 7; $i++): ?>
-                        <td class="weekday"><?= h($parentData["締時間$i"]) ?></td>
-                    <?php endfor; ?>
-                </tr>
-                </tbody>
-            </table>
-            <div id="parentCopyContainer_loadLayerShimeTime" class="flexbox-space-between">
-                <?php if ($requestData['isModify']): ?>
-                    <div class="parent-copy-notice">
-                        ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
-                        上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
-                        以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
-                    </div>
-                <?php else: ?>
-                    <div id="actionCopyParent_loadLayerShimeTime" class="parent-copy-button text-button">
-                        <span><?= h($parentData['上位名称']) ?></span>
-                        <span>の設定情報を下の個別設定に反映させます</span>
-                    </div>
-                    <div class="parent-copy-notice">
-                        ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
-                        上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
-                    </div>
-                <?php endif; ?>
-            </div>
+            <?php if (!empty($parentData)): ?>
+                <table id="parentDetailTable_loadLayerShimeTime" class="haisou-shime-time-table detail-table">
+                    <thead>
+                    <tr>
+                        <td class="header" colspan="8"><?= h("■{$targetInfo['上位名称']}　設定") ?></td>
+                    </tr>
+                    <tr>
+                        <td class="header">発注曜日</td>
+                        <td class="weekday sunday">日</td>
+                        <td class="weekday">月</td>
+                        <td class="weekday">火</td>
+                        <td class="weekday">水</td>
+                        <td class="weekday">木</td>
+                        <td class="weekday">金</td>
+                        <td class="weekday saturday">土</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td class="label">締時間</td>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
+                        <?php endfor; ?>
+                    </tr>
+                    </tbody>
+                </table>
+                <div id="parentCopyContainer_loadLayerShimeTime" class="flexbox-space-between">
+                    <?php if ($requestData['isModifyButton']): ?>
+                        <div class="parent-copy-notice">
+                            ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
+                            上位の<?= h($targetInfo['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
+                            以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
+                        </div>
+                    <?php else: ?>
+                        <div id="actionCopyParent_loadLayerShimeTime" class="parent-copy-button text-button">
+                            <span><?= h($targetInfo['上位名称']) ?></span>
+                            <span>の設定情報を下の個別設定に反映させます</span>
+                        </div>
+                        <div class="parent-copy-notice">
+                            ※個別の設定を行う場合は、以下表の設定項目を入力し、更新ボタンをクリックして下さい。<br>
+                            上表の設定を参考に入力を行う場合は、左のボタンをクリックし、設定を反映した後に変更入力を行ってください。
+                        </div>
+                        <?php /* ▼ 上位設定反映ボタン押下時に使う情報 ▼ */ ?>
+                        <?php for ($i = 1; $i <= 7; $i++): ?>
+                            <input type="hidden" id="parentShimeTime_<?= h($i) ?>" value="<?= h($parentData["締時間$i"]) ?>"/>
+                        <?php endfor; ?>
+                        <?php /* ▲ 上位設定反映ボタン押下時に使う情報 ▲ */ ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
             <div class="flexbox-space-between">
                 <table id="sourceDetailTable_loadLayerShimeTime" class="detail-table">
                     <thead>
@@ -140,14 +149,14 @@ use App\View\AspitFoodView;
                     <td class="label">締時間</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $rowData["締時間$i"], 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $singleData["締時間$i"], 'class' => 'width-full']); ?>
                         </td>
                     <?php endfor; ?>
                 </tr>
                 </tbody>
             </table>
             <div class="layer-bottom-container flexbox-flex-end">
-                <?php if ($requestData['isModify']): ?>
+                <?php if ($requestData['isModifyButton']): ?>
                     <div id="actionCopy_loadLayerShimeTime" class="text-button command-button">
                         複写
                     </div>
@@ -160,6 +169,17 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <?php /* ▼ 明細画面からの引継ぎ情報（ load_layer_haisou.ctp と同じであること） ▼ */ ?>
+        <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+        <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
+        <input type="hidden" name="hacchuType" value="<?= h($requestData['hacchuType']) ?>"/>
+        <input type="hidden" name="kigyoCode" value="<?= h($targetInfo['企業CD']) ?>"/>
+        <input type="hidden" name="chikuCode" value="<?= h($targetInfo['地区CD']) ?>"/>
+        <input type="hidden" name="tenpoCode" value="<?= h($targetInfo['店舗CD']) ?>"/>
+        <input type="hidden" name="haisouBumonCode" value="<?= h($targetInfo['配送部門CD']) ?>"/>
+        <input type="hidden" name="haisouPatternCode" value="<?= h($targetInfo['配送パターンCD']) ?>"/>
+        <input type="hidden" name="targetName" value="<?= h($targetInfo['名称']) ?>"/>
+        <?php /* ▲ 明細画面からの引継ぎ情報 ▲ */ ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

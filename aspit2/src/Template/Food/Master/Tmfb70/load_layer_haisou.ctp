@@ -111,15 +111,15 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                     </tbody>
                 </table>
                 <div id="parentCopyContainer_loadLayerHaisou" class="flexbox-space-between">
-                    <?php if ($requestData['isModify']): ?>
+                    <?php if ($requestData['isModifyButton']): ?>
                         <div class="parent-copy-notice">
                             ※個別設定を登録します。設定の入力を行い『更新』ボタンにて登録を行って下さい。<br>
-                            上位の<?= h($parentData['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
+                            上位の<?= h($targetInfo['上位名称']) ?>の設定に準拠する場合は、『個別設定削除』ボタンを押下して下さい。<br>
                             以下の設定情報を元に設定の複写を行う場合は、『複写』ボタンを押下して下さい。
                         </div>
                     <?php else: ?>
                         <div id="actionCopyParent_loadLayerHaisou" class="parent-copy-button text-button">
-                            <span><?= h($parentData['上位名称']) ?></span>
+                            <span><?= h($targetInfo['上位名称']) ?></span>
                             <span>の設定情報を下の個別設定に反映させます</span>
                         </div>
                         <div class="parent-copy-notice">
@@ -231,7 +231,7 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
             <?php endfor; ?>
             <?php /* ▲ 個別設定の隠し情報 ▲ */ ?>
             <div class="layer-bottom-container flexbox-flex-end">
-                <?php if ($requestData['isModify']): ?>
+                <?php if ($requestData['isModifyButton']): ?>
                     <div id="actionCopy_loadLayerHaisou" class="text-button command-button">
                         複写
                     </div>

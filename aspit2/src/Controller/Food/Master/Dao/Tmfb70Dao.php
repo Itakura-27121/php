@@ -17,6 +17,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -452,7 +453,7 @@ SQL;
             $parameterInfoList->addIntValue("kigyoCode", $aspitSession->workComCode());
             if ($key !== 'basic') {
                 //地区・店舗の場合
-                $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+                $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
                 $value .= <<<PARTS
                 INNER JOIN ($subQuery) AS 店舗サブクエリ
                 ON  店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
@@ -509,7 +510,7 @@ SQL;
             $stmt = $this->prepare(str_replace("SELECT '','',0,0,0,0,0,0,0,'','',0", $value, $sql));
             $stmt->bindParameterInfoList($parameterInfoList);
             if ($key !== 'basic') {
-                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
             }
             $count += $stmt->executeSql();
         }
@@ -1442,7 +1443,7 @@ SQL;
             }
         }
 
-        $data["ピッキング日表示"] = mb_convert_kana($pickingList[$data["ピッキング日"]], 'n');
+        $data["ピッキング日表示"] = mb_convert_kana($pickingList[(int)$data["ピッキング日"]], 'n');
 
         //配送休日を設定
         $data['配送休日'] = array_reduce($holidays, function ($carry, $item) {
@@ -1554,6 +1555,119 @@ SQL;
         }
 
         return $data;
+    }
+
+    /**
+     * 通常受注の[M_発注締時間配送]の存在チェック処理。
+     *
+     * @param array $workData 選択データ
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistNormalShimeTime(array $workData): bool
+    {
+        //[M_発注締時間配送]を取得
+        $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+        //存在チェック
+        return $this->notEmpty($shimeTime);
+    }
+
+    /**
+     * 上位設定の締時間のレコード取得処理。
+     *
+     * @param array $requestData   画面からのリクエストデータ
+     * @param array $workData      選択データ
+     * @param array $shimeTimeList 締時間リスト（[04:30～28:00]）
+     * @return array 対象レコード（空の場合、上位設定非表示）
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectParentDataShimeTime(array $requestData, array $workData, array $shimeTimeList): array
+    {
+        //取得項目（初期値）
+        $data = [
+            '締時間1' => '',
+            '締時間2' => '',
+            '締時間3' => '',
+            '締時間4' => '',
+            '締時間5' => '',
+            '締時間6' => '',
+            '締時間7' => '',
+        ];
+
+        //参照テーブルの制御：[M_発注締時間配送] or [M_発注締時間配送_追加]
+        $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+
+        //締時間の取得
+        switch ($workData['参照区分']) {
+            case Tmfb70Define::ROW_TYPE_BASIC:
+                //上位設定が存在しない場合は空で返却（基本設定の上位設定は存在しない）
+                return [];
+            case Tmfb70Define::ROW_TYPE_CHIKU:
+                //・締時間（基本設定）
+                $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                if (!$this->notEmpty($shimeTime)) {
+                    //上位設定が存在しないので空で返却
+                    return [];
+                }
+                break;
+            case Tmfb70Define::ROW_TYPE_TENPO:
+                //地区設定が無ければ、基本設定を取得する
+                //・締時間（地区）
+                $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                if (!$this->notEmpty($shimeTime)) {
+                    //・締時間（基本設定）
+                    $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                    if (!$this->notEmpty($shimeTime)) {
+                        //上位設定が存在しないので空で返却
+                        return [];
+                    }
+                }
+                break;
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
+        //取得結果で上書きする
+        $data = array_merge($data, $shimeTime);
+
+        //表示用項目を設定
+        for ($i = 1; $i <= 7; $i++) {
+            $data["締時間表示$i"] = $shimeTimeList[$data["締時間$i"]];
+        }
+
+        return $data;
+    }
+
+    /**
+     * 個別設定の締時間のレコード取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $workData    選択データ
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSingleDataShimeTime(array $requestData, array $workData): array
+    {
+        if ($requestData['isModifyButton']) {
+            //設定修正
+            //・参照テーブルの制御：[M_発注締時間配送] or [M_発注締時間配送_追加]
+            $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+            //・締時間の取得
+            return $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        } else {
+            //個別設定
+            //・初期値を返却
+            return [
+                '締時間1' => '',
+                '締時間2' => '',
+                '締時間3' => '',
+                '締時間4' => '',
+                '締時間5' => '',
+                '締時間6' => '',
+                '締時間7' => '',
+            ];
+        }
     }
 
     /**
