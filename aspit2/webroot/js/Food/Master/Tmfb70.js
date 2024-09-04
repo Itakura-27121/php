@@ -2,8 +2,8 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_GET_VALIDATION_RESULT_SHIME_TIME: false */
-/*global URL_GET_VALIDATION_RESULT_HAISOU: false */
+/*global URL_GET_VALIDATION_UPDATE_HAISOU: false */
+/*global URL_GET_VALIDATION_UPDATE_SHIME_TIME: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
 /*global URL_DELETE_HAISOU: false */
@@ -383,7 +383,7 @@ function asInitialize(vResetFlg) {
         }).always(aspit.closeLoadingWait);
     } else {
         jQuery.when(
-            dfd_bumon().then(dfd_tenpo).then(() => jQuery.when(dfd_haisouPattern()))
+            dfd_bumon().then(() => jQuery.when(dfd_tenpo(), dfd_haisouPattern()))
         ).fail(() => {
             asToggleSearchBlock(false);
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -654,92 +654,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region getValidationResultShimeTime用の関数（配送更新前チェック結果取得）
-
-/**
- * getValidationResultShimeTimeボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getValidationResultShimeTime() {
-    //取得実行
-    as_getValidationResultShimeTime(aspit.getFormData(null, null, null));
-}
-
-/**
- * 取得実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_getValidationResultShimeTime(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getValidationResultShimeTime"
-        , url: URL_GET_VALIDATION_RESULT_SHIME_TIME
-        , data: vData
-        , success: json => { // 正常系処理
-            alert("getValidationResultShimeTimeの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationResultShimeTime");
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region getValidationResultHaisou用の関数（締時間更新前チェック結果取得）
-
-/**
- * getValidationResultHaisouボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getValidationResultHaisou() {
-    //取得実行
-    as_getValidationResultHaisou(aspit.getFormData(null, null, null));
-}
-
-/**
- * 取得実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_getValidationResultHaisou(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getValidationResultHaisou"
-        , url: URL_GET_VALIDATION_RESULT_HAISOU
-        , data: vData
-        , success: json => { // 正常系処理
-            alert("getValidationResultHaisouの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationResultHaisou");
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
 //region レイヤ用の初期処理・押下処理・変更処理
 
 /**
@@ -953,22 +867,17 @@ function as_updateHaisou(vData) {
  * updateShimeTimeボタン押下時処理。
  */
 function asOnClick_updateShimeTime() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateShimeTime() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
     //入力内容を検証する
-    // if (!afValidate_updateShimeTime()) {
-    //     return;
-    // }
+    if (!afValidate_updateShimeTime()) {
+        return;
+    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_layerForm = false;
 
-    //更新実行
-    as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
+    //更新前チェック結果取得 -> 更新処理
+    as_getValidationUpdateShimeTime(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
 }
 
 /**
@@ -977,11 +886,46 @@ function asOnClick_updateShimeTime() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateShimeTime() {
-    if (!afValidateMeisai_loadMeisai()) {
+    //・締時間：必須チェック
+    const $shimeTimes = $("select[name^=shimeTime_]");
+    if ($shimeTimes.toArray().every(select => $(select).val() === "")) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
+        aspit.setFocus($shimeTimes[0]);
         return false;
     }
     //チェックOK
     return true;
+}
+
+/**
+ * 締時間設定レイヤ：更新前チェック結果取得処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationUpdateShimeTime(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationUpdateShimeTime"
+        , url: URL_GET_VALIDATION_UPDATE_SHIME_TIME
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             **/
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateShimeTime");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => as_updateShimeTime(vData);
+            })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
 }
 
 /**
@@ -990,13 +934,6 @@ function afValidate_updateShimeTime() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateShimeTime(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateShimeTime"
@@ -1005,25 +942,13 @@ function as_updateShimeTime(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            //TODO メッセージはレイヤ上
-            $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(json.resultMessage));
-            $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
-            $("#detailArea_loadLayerShimeTime").empty();
-
-            //asShowMainMessage(json.resultMessage);
+            as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_ajaxUpdateOrDelete_error
+        , complete: as_ajaxUpdateOrDelete_complete
     });
 }
 
@@ -1196,6 +1121,145 @@ function asOnClick_modifyButton(vObj) {
     } else {
         asOnClick_loadLayerShimeTime(vObj, true);
     }
+}
+
+//endregion
+
+//region レイヤ用のAjaxレスポンス処理
+/**
+ * as_getValidationXXXの成功時処理。
+ *
+ * - 結果タイプが処理続行ならば、vFuncの更新または削除処理を実行する
+ * - 結果タイプが確認ならば、一度確認ダイアログを表示し、OKの場合にvFuncの更新または削除処理を実行する（キャンセル時は中断）
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ *
+ * @param {string} vType 結果タイプ
+ * @param {string} vMessage メッセージ
+ * @param {Function} vFunc 更新関数、削除関数
+ */
+function as_getValidation_success(vType, vMessage, vFunc) {
+    switch (vType) {
+        case RESULT_TYPE_VALID:
+            isModified_layerForm = false;
+
+            //更新実行 or 削除実行
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
+            break;
+        case RESULT_TYPE_CONFIRM:
+            if (!confirm(vMessage)) {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+                return;
+            }
+
+            isModified_layerForm = false;
+
+            //更新実行 or 削除実行
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
+            break;
+        case RESULT_TYPE_ERROR:
+            alert(vMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+            break;
+        default:
+            //想定外エラー
+            as_getValidation_error();
+            break;
+    }
+}
+
+/**
+ * as_updateXXX, as_deleteXXXの成功時処理。
+ *
+ * @param {number} vResultCode 結果コード
+ * @param {string} vResultMessage 結果メッセージ
+ */
+function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
+    switch (+vResultCode) {
+        case CODE_UPDATE_SUCCESSFUL:
+        case CODE_DELETE_SUCCESSFUL:
+            if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                //・配送設定レイヤ
+                //メッセージ表示
+                $("#messageText_loadLayerHaisou").html(aspit.lfToBr(vResultMessage));
+                $("#messageContainer_loadLayerHaisou").removeClass("display-none");
+                //レイヤ本体を非表示
+                $("#detailArea_loadLayerHaisou").empty().hide();
+            } else {
+                //・締時間設定レイヤ
+                //メッセージ表示
+                $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(vResultMessage));
+                $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
+                //レイヤ本体を非表示
+                $("#detailArea_loadLayerShimeTime").empty().hide();
+            }
+
+            //明細を描画更新する
+            const xMergeData = [
+                {"name": "createDateTime", "value": ""}, //作成日時をリセットしてワークを再登録させる
+                {"name": "pageLimit", "value": $(meisaiForm.limit).val()}, //明細部の表示件数で上書き
+            ];
+            as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
+            break;
+        case CODE_UPDATE_FAILED:
+        case CODE_DELETE_FAILED:
+            //更新削除 or 削除失敗
+            alert(vResultMessage);
+            break;
+        default:
+            //想定外エラー
+            as_ajaxUpdateOrDelete_error();
+            break;
+    }
+}
+
+/**
+ * as_updateXXX, as_deleteXXXのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_ajaxUpdateOrDelete_error(responseText, textStatus, jqXHR) {
+    isModified_layerForm = false;
+    //レイヤを閉じる
+    aspit.closeLayer(1);
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+}
+
+/**
+ * as_loadMeisaiの完了時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_ajaxUpdateOrDelete_complete(responseText, textStatus, jqXHR) {
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
+/**
+ * as_getValidationXXXのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_getValidation_error(responseText, textStatus, jqXHR) {
+    isModified_layerForm = false;
+    //レイヤを閉じる
+    aspit.closeLayer(1);
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
