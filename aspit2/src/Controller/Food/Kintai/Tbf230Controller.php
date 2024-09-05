@@ -26,6 +26,7 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\JomonApiDao;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
+use Cake\Core\Configure;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -56,12 +57,13 @@ use Cake\Http\Response;
  * @version  Rev 24.7.29  V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 打刻中断時にログ出力するよう修正 by 横尾
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.21  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.8.21';
+    const REVISION = '24.8.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -140,6 +142,9 @@ class Tbf230Controller extends BaseAspitKintaiController
         //業務基盤コントローラーの初期表示用処理を呼ぶ
         //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
         parent::initializeForIndexPage(2006, 0);
+
+        //変数初期化処理
+        $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
 
         //Dao
         $dao = new Tbf230Dao($this);
@@ -304,6 +309,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('IS_ERROR_PAGE', "0");
         $this->addJsNumberParameter('MESSAGE_SHOW_SPAN', self::MESSAGE_SHOW_SPAN);
         $this->addJsNumberParameter('MESSAGE_HIDE_SPAN', self::MESSAGE_HIDE_SPAN);
+        $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array($retryMaxCount, range(0, 10), true) ? $retryMaxCount : 3);
+
 
         // アクセスログ
         $this->logger->accessSuccess('タイムレコーダー');
@@ -339,7 +346,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         //Dao
         $dao = new Tbf230Dao($this);
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
-        $request = $this->request->getData() + ["isLocal" => false, "identificationId" => ''];
+        $request = $this->request->getData() + ["isLocal" => false, "identificationId" => '', "retryCount" => 0];
 
         // 打刻処理
         $errorInfo = ["errorType" => "0", "message" => ""];
@@ -347,13 +354,14 @@ class Tbf230Controller extends BaseAspitKintaiController
         $isUpdateKintai = "0";
         $shoriId = "";
         $batchId = "";
+        $commandErrorExists = false;
         $isMultipleDakoku = false;
 
         $kintaiMasterData = [];
         try {
             $isBefore = false;
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"])) {
+            if ($request['retryCount'] > 0 || $request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"])) {
                 $isBefore = true;
             } else {
                 try {
@@ -442,10 +450,14 @@ class Tbf230Controller extends BaseAspitKintaiController
                             'roundTime'      => $request["hidRoundTime"],
                             'exeStartKubun'  => "2",
                         ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
-
-                        $result = $this->updateKintaiTableBatch($dao, $criteria);
+                        if ($request['retryCount'] > 0) {
+                            //実際のリトライの制御はJS側で行う
+                            $this->logger->debug("バッチ起動リトライ{$request['retryCount']}回目");
+                        }
+                        $result = $this->kickExeKintai2Batch($dao, $criteria);
                         $isUpdateKintai = "1";
                         $shoriId = $result['shoriId'];
+                        $resultCode = $result['resultCode'];
                         $batchId = $result['batchId'];
                     }
                 }
@@ -501,6 +513,10 @@ class Tbf230Controller extends BaseAspitKintaiController
                 $errorInfo["errorType"] = "9";
                 $errorInfo["message"] = $resultMessage;
                 break;
+            case CODE_COMMAND_ERROR:
+                // 勤怠共通バッチ起動失敗
+                $commandErrorExists = true;
+                break;
             default:
                 // その他エラー
                 if ($isMultipleDakoku) {
@@ -517,7 +533,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->response->type('json');
 
         //結果返却
-        $this->set(compact('request', 'errorInfo', 'isUpdateKintai', 'shoriId', 'batchId', 'now', 'kintaiMasterData'));
+        $this->set(compact('request', 'errorInfo', 'isUpdateKintai', 'shoriId', 'batchId', 'now', 'kintaiMasterData', 'commandErrorExists'));
     }
 
     /**

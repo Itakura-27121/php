@@ -57,6 +57,7 @@
 /*global COOKIE_VALUE: false */
 /*global MESSAGE_SHOW_SPAN: false */
 /*global MESSAGE_HIDE_SPAN: false */
+/*global RETRY_MAX_COUNT: false */
 
 
 /**
@@ -88,6 +89,7 @@
  * @version Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  * @version Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
  * @version Rev 24.8.21  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
+ * @version Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 
 //編集フラグ
@@ -1797,7 +1799,7 @@ function asExecuteDakoku() {
                 , success: function (jsonData) { // 正常系処理
                     if (jsonData.timeStamp <= faceLimitTimeStamp) {
                         //更新実行
-                        asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
+                        asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null), 0);
                     } else {
                         alert("認証から120秒以上が経過しました。再度認証し直してください。");
                         // 従業員情報・ボタン情報・打刻情報リセット
@@ -1810,7 +1812,7 @@ function asExecuteDakoku() {
             break;
         default:
             //更新実行
-            asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
+            asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null), 0);
             break;
     }
     // カウント詳細ボタンを非表示する
@@ -1821,9 +1823,13 @@ function asExecuteDakoku() {
  * 打刻情報更新実行処理
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param vRetryCount リトライ回数
  * @version Rev 2018.3.5 No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  */
-function asUpdateDakokuData(vData) {
+function asUpdateDakokuData(vData, vRetryCount) {
+    let xIsRetryable = false;
+    vData.push({"name": "retryCount", "value": vRetryCount});
+
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -1840,61 +1846,67 @@ function asUpdateDakokuData(vData) {
         , url: URL_UPDATE_DAKOKU_DATA
         , data: vData
         , success: function (jsonData) { // 正常系処理
-            if (jsonData["errorInfo"]["errorType"] === "1") {
-                //エラーメッセージが出るが、操作可能
-
-                //画面リセット
-                asLoadCommonFunctionKintaiBatch_Success();
-                var $notCriticalErrorMessage = $("#notCriticalErrorMessage");
-                if (jsonData["errorInfo"]["message"]) {
-                    $notCriticalErrorMessage.html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
-                    $notCriticalErrorMessage.show();
-                }
-
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            } else if (jsonData["errorInfo"]["errorType"] === "2") {
-                //エラーメッセージが出て、操作不可能
-
-                // その他エラーは画面操作不可
-                $("#unknownMessageLayer").removeClass("display-none");
-                $(".critical-message").html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-
-            } else if (jsonData["errorInfo"]["errorType"] === "3") {
-                //複数回打刻の場合、画面変化なし
-
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            } else if (jsonData["errorInfo"]["errorType"] === "9") {
-                //エラーメッセージは出ず、操作可能、画面は初期化
-
-                //画面リセット
-                asLoadCommonFunctionKintaiBatch_Success();
-
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            } else if (jsonData["isUpdateKintai"] === "1") {
-                //エラーなしかつ勤怠共通バッチを起動(退勤あり)
-
-                // 人件費の更新がある場合
-                asLoadCommonFunctionKintaiBatch(jsonData);
-
-                // 部署存在ﾌﾗｸﾞのリセット
-                isExistsBusho = false;
-
+            if (jsonData["commandErrorExists"] && vRetryCount < RETRY_MAX_COUNT) {
+                //リトライ
+                xIsRetryable = true;
+                asUpdateDakokuData(vData, vRetryCount + 1);
             } else {
-                //エラーなしかつ勤怠共通バッチを起動なし(退勤なし)
+                if (jsonData["errorInfo"]["errorType"] === "1") {
+                    //エラーメッセージが出るが、操作可能
 
-                //画面リセット
-                asLoadCommonFunctionKintaiBatch_Success();
+                    //画面リセット
+                    asLoadCommonFunctionKintaiBatch_Success();
+                    var $notCriticalErrorMessage = $("#notCriticalErrorMessage");
+                    if (jsonData["errorInfo"]["message"]) {
+                        $notCriticalErrorMessage.html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
+                        $notCriticalErrorMessage.show();
+                    }
 
-                //サーバー時間再セット
-                setServerTime(jsonData);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                } else if (jsonData["errorInfo"]["errorType"] === "2") {
+                    //エラーメッセージが出て、操作不可能
 
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+                    // その他エラーは画面操作不可
+                    $("#unknownMessageLayer").removeClass("display-none");
+                    $(".critical-message").html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+
+                } else if (jsonData["errorInfo"]["errorType"] === "3") {
+                    //複数回打刻の場合、画面変化なし
+
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                } else if (jsonData["errorInfo"]["errorType"] === "9") {
+                    //エラーメッセージは出ず、操作可能、画面は初期化
+
+                    //画面リセット
+                    asLoadCommonFunctionKintaiBatch_Success();
+
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                } else if (jsonData["isUpdateKintai"] === "1") {
+                    //エラーなしかつ勤怠共通バッチを起動(退勤あり)
+
+                    // 人件費の更新がある場合
+                    asLoadCommonFunctionKintaiBatch(jsonData);
+
+                    // 部署存在ﾌﾗｸﾞのリセット
+                    isExistsBusho = false;
+
+                } else {
+                    //エラーなしかつ勤怠共通バッチを起動なし(退勤なし)
+
+                    //画面リセット
+                    asLoadCommonFunctionKintaiBatch_Success();
+
+                    //サーバー時間再セット
+                    setServerTime(jsonData);
+
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
@@ -1902,18 +1914,20 @@ function asUpdateDakokuData(vData) {
             aspit.closeLoadingWait();
         }
         , complete: function () {
-            // 処理後は画面情報はリセットする
-            // 従業員情報リセット
-            asResetEmployeeInfo(true);
+            if (!xIsRetryable) {
+                // 処理後は画面情報はリセットする
+                // 従業員情報リセット
+                asResetEmployeeInfo(true);
 
-            // ボタン情報リセット
-            asResetButtonInfo();
+                // ボタン情報リセット
+                asResetButtonInfo();
 
-            // 打刻情報リセット
-            asResetHiddenDakokuInfo();
+                // 打刻情報リセット
+                asResetHiddenDakokuInfo();
 
-            // タイムレコーダーメッセージ読み込み
-            asGetTimeRecorderMessageList(aspit.getFormData($("#formTimeRecorder"), null, null));
+                // タイムレコーダーメッセージ読み込み
+                asGetTimeRecorderMessageList(aspit.getFormData($("#formTimeRecorder"), null, null));
+            }
         }
     });
 }
