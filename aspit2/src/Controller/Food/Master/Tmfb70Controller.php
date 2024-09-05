@@ -356,13 +356,13 @@ class Tmfb70Controller extends BaseAspitMasterController
             $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            $result = $this->transaction(function () use ($dao, $requestData, $workData) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新処理を実行
                 return $dao->updateHaisou($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($result) {
+            if ($rowCount > 0) {
                 //更新成功
                 $this->logger->debug('Tmfb70Controller->updateHaisou：配送更新処理成功');
                 $resultCode = CODE_UPDATE_SUCCESSFUL;
