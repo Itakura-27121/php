@@ -718,6 +718,133 @@ SQL;
         return [Tmfb70Define::RESULT_TYPE_VALID];
     }
 
+    /**
+     * 通常発注の締時間削除前チェック結果の取得処理。
+     *
+     * @param array $workData 選択データ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectValidationDeleteShimeTime_normal(array $workData): array
+    {
+        //・[M_発注締時間配送]を取得（上位設定を含む）
+        $shimeTime1 = [];
+        switch ($workData['参照区分']) {
+            case Tmfb70Define::ROW_TYPE_BASIC:
+                //基本設定に上位設定は存在しない
+                break;
+            case Tmfb70Define::ROW_TYPE_CHIKU:
+                //・締時間（基本設定）
+                $shimeTime1 = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD']);
+                break;
+            case Tmfb70Define::ROW_TYPE_TENPO:
+                //・締時間（地区 > 基本設定）
+                $shimeTime1 = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD']);
+                if (!$this->notEmpty($shimeTime1)) {
+                    $shimeTime1 = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD']);
+                }
+                break;
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
+        //・[M_発注締時間配送_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
+        //・[M_配送部門用配送基本2014]を取得
+        $haisou1 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+        //・[M_配送部門用配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
+
+        if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
+            //即受け追加発注が存在する場合NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, "即受追加発注設定があるので削除できません。"];
+        }
+
+        //・配送設定の存在チェック
+        $message = $this->validateExistHaisouAndGetMessage($shimeTime1, $haisou1);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //・締時間と臨時配送設定の相関チェック
+        $specialHaisou = $this->selectSpecialHaisouByNonExistentShimeTime($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+        $message = $this->validateExistSpecialHaisouAndGetMessage($shimeTime1, $specialHaisou);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        switch ($workData['参照区分']) {
+            case Tmfb70Define::ROW_TYPE_BASIC:
+                //OK
+                return [Tmfb70Define::RESULT_TYPE_VALID];
+            case Tmfb70Define::ROW_TYPE_CHIKU:
+            case Tmfb70Define::ROW_TYPE_TENPO:
+                //OK（確認）
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
+    }
+
+    /**
+     * 追加発注の締時間削除前チェック結果の取得処理。
+     *
+     * @param array $workData 選択データ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectValidationDeleteShimeTime_additional(array $workData): array
+    {
+        //・[M_発注締時間配送_追加]を取得（上位設定を含む）
+        $shimeTime2 = [];
+        switch ($workData['参照区分']) {
+            case Tmfb70Define::ROW_TYPE_BASIC:
+                //基本設定に上位設定は存在しない
+                break;
+            case Tmfb70Define::ROW_TYPE_CHIKU:
+                //・締時間（基本設定）
+                $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], true);
+                break;
+            case Tmfb70Define::ROW_TYPE_TENPO:
+                //・締時間（地区 > 基本設定）
+                $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], true);
+                if (!$this->notEmpty($shimeTime2)) {
+                    $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], true);
+                }
+                break;
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
+        //・M_配送部門用配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
+
+        //・配送設定の存在チェック
+        $message = $this->validateExistHaisouAndGetMessage($shimeTime2, $haisou2);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        switch ($workData['参照区分']) {
+            case Tmfb70Define::ROW_TYPE_BASIC:
+                //OK
+                return [Tmfb70Define::RESULT_TYPE_VALID];
+            case Tmfb70Define::ROW_TYPE_CHIKU:
+            case Tmfb70Define::ROW_TYPE_TENPO:
+                //OK（確認）
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
+    }
+
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
@@ -3230,6 +3357,37 @@ SQL;
         $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
         //SQL実行
         return $stmt->executeSql();
+    }
+
+    /**
+     * 締時間設定のレコード削除処理。
+     *
+     * - "通常発注"からレイヤを開いた場合は、[M_発注締時間配送]が削除対象になる
+     * - "即受け追加発注"からレイヤを開いた場合は、[M_発注締時間配送_追加]が削除対象になる
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $workData    更新対象のワーク情報
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function deleteShimeTime(array $requestData, array $workData): int
+    {
+        //更新テーブルの制御：[M_発注締時間配送] or [M_発注締時間配送_追加]
+        $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+
+        //削除処理
+        //・[M_発注締時間配送] or [M_発注締時間配送_追加]
+        $result = $this->deleteShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+
+        //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
+        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        if ($this->notEmpty($message)) {
+            //チェックNGの場合、ロールバックさせる
+            throw new AspitException($message, CODE_DELETE_FAILED);
+        }
+
+        return $result;
     }
 
     //endregion

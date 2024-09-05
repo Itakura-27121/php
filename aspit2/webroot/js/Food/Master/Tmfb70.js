@@ -4,6 +4,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_GET_VALIDATION_UPDATE_HAISOU: false */
 /*global URL_GET_VALIDATION_UPDATE_SHIME_TIME: false */
+/*global URL_GET_VALIDATION_DELETE_SHIME_TIME: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
 /*global URL_DELETE_HAISOU: false */
@@ -1097,23 +1098,46 @@ function as_deleteHaisou(vData) {
  * deleteShimeTimeボタン押下時処理。
  */
 function asOnClick_deleteShimeTime() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteShimeTime() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteShimeTime()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_layerForm = false;
 
-    //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteShimeTime(aspit.getFormData(searchForm, null, null));
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //削除前チェック結果取得 -> 削除処理
+    as_getValidationDeleteShimeTime(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
+}
+
+/**
+ * 締時間設定レイヤ：削除前チェック結果取得処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationDeleteShimeTime(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationDeleteShimeTime"
+        , url: URL_GET_VALIDATION_DELETE_SHIME_TIME
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteShimeTime");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => as_deleteShimeTime(vData);
+            })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
 }
 
 /**
@@ -1122,40 +1146,21 @@ function asOnClick_deleteShimeTime() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteShimeTime(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteShimeTime"
         , url: URL_DELETE_SHIME_TIME
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            //TODO メッセージはレイヤ上
-            $("#messageText_loadLayerShimeTime").html(aspit.lfToBr(json.resultMessage));
-            $("#messageContainer_loadLayerShimeTime").removeClass("display-none");
-            $("#detailArea_loadLayerShimeTime").empty();
-
-            //asShowMainMessage(json.resultMessage);
+            as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_ajaxUpdateOrDelete_error
+        , complete: as_ajaxUpdateOrDelete_complete
     });
 }
 
