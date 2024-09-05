@@ -92,7 +92,6 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tmfb70Controller->index：検索条件画面初期表示');
 
@@ -108,6 +107,8 @@ class Tmfb70Controller extends BaseAspitMasterController
             ];
             $dao = new Tmfb70Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
+            //本部または配送センターかのチェック
             $isLogonHaisou = $dao->selectExistKigyoHaisouList();
 
             //・必須マスタ存在チェック
@@ -139,6 +140,10 @@ class Tmfb70Controller extends BaseAspitMasterController
                 return;
             }
 
+            //配送パターンセレクトボックス用データ取得
+            $haisouPatternList = $dao->selectHaisouPatternList();
+            array_unshift($haisouPatternList, '基本設定');
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb70', 'loadMeisai');
             $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_HAISOU', 'tmfb70', 'getValidationUpdateHaisou');
@@ -155,7 +160,7 @@ class Tmfb70Controller extends BaseAspitMasterController
             $this->addJsBoolParameter('isCopied', (bool)$requestData['isCopied']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('isLogonHaisou', 'pageLimit'));
+            $this->set(compact('isLogonHaisou', 'pageLimit', 'haisouPatternList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfb70Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

@@ -82,6 +82,34 @@ SQL;
     }
 
     /**
+     * 配送パターンセレクトボックス用データの取得処理。
+     *
+     * @return array 配送パターンセレクトボックス用データ
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectHaisouPatternList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+ FROM
+ [M_配送ﾊﾟﾀｰﾝ]
+ WHERE
+ [企業CD] = :kigyoCode
+ ORDER BY
+ [配送ﾊﾟﾀｰﾝCD]
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+        //複数項目取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
      * 企業リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
