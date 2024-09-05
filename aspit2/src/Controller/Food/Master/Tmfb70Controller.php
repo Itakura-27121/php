@@ -141,8 +141,8 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb70', 'loadMeisai');
-            $this->addJsUrlParameter('URL_GET_VALIDATION_RESULT_SHIME_TIME', 'tmfb70', 'getValidationResultShimeTime');
-            $this->addJsUrlParameter('URL_GET_VALIDATION_RESULT_HAISOU', 'tmfb70', 'getValidationResultHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_SHIME_TIME', 'tmfb70', 'getValidationUpdateShimeTime');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_HAISOU', 'tmfb70', 'getValidationUpdateHaisou');
             $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmfb70', 'updateHaisou');
             $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmfb70', 'updateShimeTime');
             $this->addJsUrlParameter('URL_DELETE_HAISOU', 'tmfb70', 'deleteHaisou');
@@ -230,7 +230,7 @@ class Tmfb70Controller extends BaseAspitMasterController
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf870Controller->loadMeisai：[WM_配送部門用配送締時間基本設定]ワークデータのレコードを取得');
+            $this->logger->debug('Tmfb70Controller->loadMeisai：[WM_配送部門用配送締時間基本設定]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -249,55 +249,85 @@ class Tmfb70Controller extends BaseAspitMasterController
     /**
      * 配送更新前チェック結果取得。
      *
-     * URL:/ASPIT_BASE/food/master/tmfb70/getValidationResultShimeTime で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfb70/getValidationUpdateHaisou で呼ばれる。
      */
-    public function getValidationResultShimeTime()
+    public function getValidationUpdateHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('配送更新前チェック結果取得');
-        $this->logger->debug('Tmfb70Controller->getValidationResultShimeTime：配送更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfb70Controller->getValidationUpdateHaisou：配送更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
         $dao = new Tmfb70Dao($this);
+        $resultType = '';
 
         try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfb70Controller->getValidationResultShimeTime：配送更新前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_normal($requestData, $workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_additional($requestData, $workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb70Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'resultMessage'));
     }
 
     /**
      * 締時間更新前チェック結果取得。
      *
-     * URL:/ASPIT_BASE/food/master/tmfb70/getValidationResultHaisou で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfb70/getValidationUpdateShimeTime で呼ばれる。
+     * updateShimeTime()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
-    public function getValidationResultHaisou()
+    public function getValidationUpdateShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間更新前チェック結果取得');
-        $this->logger->debug('Tmfb70Controller->getValidationResultHaisou：締時間更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfb70Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+            'juchuType'      => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
         $dao = new Tmfb70Dao($this);
+        $resultType = '';
+
 
         try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfb70Controller->getValidationResultHaisou：締時間更新前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_normal($requestData, $workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_additional($requestData, $workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb70Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'resultMessage'));
     }
 
     /**
@@ -307,44 +337,48 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function updateHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('配送更新処理');
         $this->logger->debug('Tmfb70Controller->updateHaisou：配送更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmfb70Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfb70Controller->updateHaisou：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                //更新処理を実行
+                return $dao->updateHaisou($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
+                //更新成功
                 $this->logger->debug('Tmfb70Controller->updateHaisou：配送更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultCode = CODE_UPDATE_SUCCESSFUL;
+                $resultMessage = $this->getMessage($resultCode);
+                $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
-                $this->logger->debug('Tmfb70Controller->updateHaisou：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $this->logger->debug('Tmfb70Controller->updateHaisou：配送更新処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
+                $resultMessage = $this->getMessage($resultCode);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmfb70Controller->updateHaisou：配送更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_UPDATE_FAILED) {
+                $this->logger->error('Tmfb70Controller->updateHaisou：配送更新処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmfb70Controller->updateHaisou：配送更新処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
@@ -358,44 +392,48 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function updateShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間更新処理');
         $this->logger->debug('Tmfb70Controller->updateShimeTime：締時間更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmfb70Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfb70Controller->updateShimeTime：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                //更新処理を実行
+                return $dao->updateShimeTime($requestData, $workData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
+                //更新成功
                 $this->logger->debug('Tmfb70Controller->updateShimeTime：締時間更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultCode = CODE_UPDATE_SUCCESSFUL;
+                $resultMessage = $this->getMessage($resultCode);
+                $resultMessage .= "\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
             } else {
-                $this->logger->debug('Tmfb70Controller->updateShimeTime：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $this->logger->debug('Tmfb70Controller->updateShimeTime：締時間更新処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
+                $resultMessage = $this->getMessage($resultCode);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmfb70Controller->updateShimeTime：締時間更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_UPDATE_FAILED) {
+                $this->logger->error('Tmfb70Controller->updateShimeTime：締時間更新処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmfb70Controller->updateShimeTime：締時間更新処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却

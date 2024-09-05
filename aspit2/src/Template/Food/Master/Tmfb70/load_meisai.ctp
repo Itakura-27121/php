@@ -218,18 +218,18 @@ const JUCHU_TYPE_ADDITIONAL = '2';
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
         return false;
     };
     ?>
     <?php foreach ($requestData as $name => $value): ?>
         <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php if (is_array($value)): ?>
+                <?php foreach ($value as $item): ?>
+                    <input type="hidden" name="<?= h("{$name}[]") ?>" value="<?= h($item) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
