@@ -297,11 +297,11 @@ SQL;
         for ($i = 1; $i <= 7; $i++) {
             $haisou1["納品日$i"] = $requestData["leadTime_$i"] ?? '-1';
         }
-        $haisou1["ピッキング日"] = $requestData["picking"] ?? '-1';
+        $picking1 = $requestData["picking"] ?? '-1';
         //・[M_配送部門用配送基本2014_追加]を取得
         $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
         //・[M_配送ﾋﾟｯｷﾝｸﾞ日_追加]を取得
-        $haisou2['ピッキング日'] = $this->selectHaisouPickingData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
+        $picking2 = $this->selectHaisouPickingData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
 
         //・通常発注と追加発注の相関チェック
         $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmfb70Define::SEARCH_TYPE_HAISOU, false);
@@ -311,7 +311,7 @@ SQL;
         }
 
         //・ピッキング日の相関チェック
-        $message = $this->validateExistPickingAndGetMessage($haisou1, $haisou2, false);
+        $message = $this->validateExistPickingAndGetMessage($haisou1, $haisou2, $picking1, $picking2, false);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
@@ -338,13 +338,13 @@ SQL;
         //・[M_配送部門用配送基本2014]を取得
         $haisou1 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
         //・[M_配送ﾋﾟｯｷﾝｸﾞ日]を取得
-        $haisou1['ピッキング日'] = $this->selectHaisouPickingData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+        $picking1 = $this->selectHaisouPickingData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
         //・[M_配送部門用配送基本2014_追加]を取得（★画面入力値から取得★）
         $haisou2 = [];
         for ($i = 1; $i <= 7; $i++) {
             $haisou2["納品日$i"] = $requestData["leadTime_$i"] ?? '-1';
         }
-        $haisou2["ピッキング日"] = $requestData["picking"] ?? '-1';
+        $picking2 = $requestData["picking"] ?? '-1';
 
         //・通常発注と追加発注の相関チェック
         $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmfb70Define::SEARCH_TYPE_HAISOU, true);
@@ -354,7 +354,7 @@ SQL;
         }
 
         //・ピッキング日の相関チェック
-        $message = $this->validateExistPickingAndGetMessage($haisou1, $haisou2, true);
+        $message = $this->validateExistPickingAndGetMessage($haisou1, $haisou2, $picking1, $picking2, true);
         if ($this->notEmpty($message)) {
             //NG
             return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
@@ -599,12 +599,14 @@ SQL;
      * - 通常発注設定のピッキング日が設定ありで追加発注設定のピッキング日が設定なしの場合エラー
      * - 通常発注設定のピッキング日が設定なしで追加発注設定のピッキング日が設定ありの場合エラー
      *
-     * @param array $haisou1      [M_配送部門用配送基本2014]
-     * @param array $haisou2      [M_配送部門用配送基本2014_追加]
-     * @param bool  $isAdditional false:通常発注の更新、true:追加発注の更新
+     * @param array  $haisou1      [M_配送部門用配送基本2014]
+     * @param array  $haisou2      [M_配送部門用配送基本2014_追加]
+     * @param string $picking1     [M_配送ﾋﾟｯｷﾝｸﾞ日]
+     * @param string $picking2     [M_配送ﾋﾟｯｷﾝｸﾞ日_追加]
+     * @param bool   $isAdditional false:通常発注の更新、true:追加発注の更新
      * @return string 結果メッセージ
      */
-    private function validateExistPickingAndGetMessage(array $haisou1, array $haisou2, bool $isAdditional): string
+    private function validateExistPickingAndGetMessage(array $haisou1, array $haisou2, string $picking1, string $picking2, bool $isAdditional): string
     {
         //対の配送設定が存在しない場合、チェックOKとする
         if (!$isAdditional && !$this->notEmpty($haisou2) || $isAdditional && !$this->notEmpty($haisou1)) {
@@ -612,8 +614,8 @@ SQL;
         }
 
         //ピッキング日が設定ありかどうか判定する。
-        $exist1 = $haisou1['ピッキング日'] !== '-1';
-        $exist2 = $haisou2['ピッキング日'] !== '-1';
+        $exist1 = $picking1 !== '-1';
+        $exist2 = $picking2 !== '-1';
 
         //更新する発注によってメッセージ変更、片方が設定ありの場合NG
         if ($isAdditional) {
@@ -716,6 +718,52 @@ SQL;
 
         //OK
         return [Tmfb70Define::RESULT_TYPE_VALID];
+    }
+
+    /**
+     * 通常発注の配送削除前チェック結果の取得処理。
+     *
+     * @param array $workData 選択データ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationDeleteHaisou_normal(array $workData): array
+    {
+        //・[M_発注締時間配送_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
+        //・[M_配送部門用配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
+
+        if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
+            //即受け追加発注が存在する場合NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, "即受追加発注設定があるので削除できません。"];
+        }
+
+        //OK（確認）
+        return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+    }
+
+    /**
+     * 追加発注の配送削除前チェック結果の取得処理。
+     *
+     * @param array $workData 選択データ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectValidationDeleteHaisou_additional(array $workData): array
+    {
+        switch ($workData['参照区分']) {
+            case Tmfb70Define::ROW_TYPE_BASIC:
+                //OK（確認）
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+            case Tmfb70Define::ROW_TYPE_CHIKU:
+            case Tmfb70Define::ROW_TYPE_TENPO:
+                //OK（確認）
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "即受け追加発注設定を削除すると発注入力済みのものが締められない可能性があります。\n削除してよろしいですか？"];
+            default:
+                //あり得ない
+                throw new AspitUnexpectedException();
+        }
     }
 
     /**
@@ -2922,7 +2970,7 @@ MERGE INTO [M_配送部門用配送基本2014] AS 配送基本 USING
 ,:userId AS ユーザID
 ,:updateDateTime AS 更新日付
 ) AS SUB
- ON SUB.[企業CD] = 配送基本.[企業CD]
+  ON SUB.[企業CD] = 配送基本.[企業CD]
  AND SUB.[地区CD] = 配送基本.[地区CD]
  AND SUB.[店舗CD] = 配送基本.[店舗CD]
  AND SUB.[配送部門CD] = 配送基本.[配送部門CD]
@@ -2991,8 +3039,13 @@ SQL;
         for ($i = 1; $i <= 7; $i++) {
             $stmt->bindIntValue("leadTime_$i", $mergeData["leadTime_$i"] ?? '-1');
         }
-        //SQL実行
-        return $stmt->executeSql();
+        try {
+            //SQL実行
+            $stmt->executeSql();
+            return 1;
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
     }
 
     /**
@@ -3251,6 +3304,82 @@ SQL;
     //region deleteメソッドでの利用を想定したメソッド
 
     /**
+     * 配送設定のレコード削除処理。
+     *
+     * - "通常発注"からレイヤを開いた場合は、[M_配送部門用配送基本2014]が削除対象になる
+     * - "即受け追加発注"からレイヤを開いた場合は、[M_配送部門用配送基本2014_追加]が削除対象になる
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @param array $workData    更新対象のワーク情報
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function deleteHaisou(array $requestData, array $workData): int
+    {
+        //更新テーブルの制御：[M_配送部門用配送基本2014] or [M_配送部門用配送基本2014_追加]
+        $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+
+        //削除処理
+        //・[M_配送部門用配送基本2014] or [M_配送部門用配送基本2014_追加]
+        $result = $this->deleteHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        //・[M_配送ﾋﾟｯｷﾝｸﾞ日] or [M_配送ﾋﾟｯｷﾝｸﾞ日_追加]
+        $this->deletePickingData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+
+        //・[M_配送部門用配送休日設定]
+        if (!$isAdditional) {
+            $this->deleteSpecialHolidayData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+        }
+
+        //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
+        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        if ($this->notEmpty($message)) {
+            //チェックNGの場合、ロールバックさせる
+            throw new AspitException($message, CODE_DELETE_FAILED);
+        }
+
+        return $result;
+    }
+
+    /**
+     * [M_配送部門用配送基本2014] or [M_配送部門用配送基本2014_追加]の削除処理。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $chikuCode         地区CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param bool   $isAdditional      true：{テーブル名}_追加 を参照する
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteHaisouData(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, bool $isAdditional): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_配送部門用配送基本2014]
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
+        if ($isAdditional) {
+            $sql = str_replace('[M_配送部門用配送基本2014]', '[M_配送部門用配送基本2014_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('chikuCode', $chikuCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
      * [M_配送ﾋﾟｯｷﾝｸﾞ日] or [M_配送ﾋﾟｯｷﾝｸﾞ日_追加]の削除処理。
      *
      * @param string $kigyoCode         企業CD
@@ -3288,7 +3417,7 @@ SQL;
     }
 
     /**
-     * [M_配送休日設定]の削除処理。
+     * [M_配送部門用配送休日設定]の削除処理。
      *
      * @param string $kigyoCode         企業CD
      * @param string $chikuCode         地区CD

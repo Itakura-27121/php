@@ -4,6 +4,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_GET_VALIDATION_UPDATE_HAISOU: false */
 /*global URL_GET_VALIDATION_UPDATE_SHIME_TIME: false */
+/*global URL_GET_VALIDATION_DELETE_HAISOU: false */
 /*global URL_GET_VALIDATION_DELETE_SHIME_TIME: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
@@ -535,51 +536,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 }
 
 /**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -909,7 +865,7 @@ function as_getValidationUpdateHaisou(vData) {
 }
 
 /**
- * 更新実行処理。
+ * 配送設定レイヤ：更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1002,7 +958,7 @@ function as_getValidationUpdateShimeTime(vData) {
 }
 
 /**
- * 更新実行処理。
+ * 締時間設定レイヤ：更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1033,60 +989,69 @@ function as_updateShimeTime(vData) {
  * deleteHaisouボタン押下時処理。
  */
 function asOnClick_deleteHaisou() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteHaisou() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteHaisou()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_layerForm = false;
 
-    //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteHaisou(aspit.getFormData(searchForm, null, null));
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //削除前チェック結果取得 -> 削除処理
+    as_getValidationDeleteHaisou(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
 }
 
 /**
- * 削除実行処理。
+ * 配送設定レイヤ：削除前チェック結果取得処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationDeleteHaisou(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationDeleteHaisou"
+        , url: URL_GET_VALIDATION_DELETE_HAISOU
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteHaisou");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => as_deleteHaisou(vData);
+            })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
+}
+
+/**
+ * 配送設定レイヤ：削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteHaisou(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteHaisou"
         , url: URL_DELETE_HAISOU
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_ajaxUpdateOrDelete_error
+        , complete: as_ajaxUpdateOrDelete_complete
     });
 }
 
