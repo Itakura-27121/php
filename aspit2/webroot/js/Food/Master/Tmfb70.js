@@ -708,7 +708,7 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
 
     //・ピッキング日
     $(`#picking`).val($(`#parentPicking`).val());
-    //通常受注の場合
+    //通常発注の場合
     if ($(layerForm_loadLayerHaisou.hacchuType).val() === HACCHU_TYPE_NORMAL) {
         //・特殊休日設定
         //一旦すべてチェックOFF
@@ -804,8 +804,8 @@ function asOnClick_updateHaisou() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //更新実行
-    as_updateHaisou(aspit.getFormData(meisaiForm, null, null));
+    //更新前チェック結果取得 -> 更新処理
+    as_getValidationUpdateHaisou(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
 }
 
 /**
@@ -814,11 +814,97 @@ function asOnClick_updateHaisou() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateHaisou() {
-    if (!afValidateMeisai_loadMeisai()) {
+    //・リードタイム：必須チェック
+    const $leadTimes = $("select[name^=leadTime_]");
+    if ($leadTimes.toArray().every(select => +$(select).val() === -1)) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム発注曜日"));
+        aspit.setFocus($leadTimes[0]);
         return false;
+    }
+    //・リードタイム：先付設定チェック
+    //各リードタイムの値が前の有効なリードタイム(xPrevValue)よりも大きくなっている場合エラー
+    //最初(xFirstValidIndex)の有効なリードタイムが全体の範囲(7日間)を超えている場合エラー
+    /**
+     * 先付設定チェックのアラート表示
+     * @param {Object} $obj 対象オブジェクト
+     */
+    const xShowLeadTimeError = ($obj) => {
+        alert("リードタイム発注曜日を正しく設定してください");
+        aspit.setFocus($obj);
+    };
+    let xPrevValue = Infinity;
+    let xFirstValidIndex;
+    for (let i = 1; i <= 7; i++) {
+        const $leadTime = $(`#leadTime_${i}`);
+        const xLeadTime = +$leadTime.val();
+        if (xLeadTime > -1) {
+            if (xLeadTime - xPrevValue > i - 1) {
+                xShowLeadTimeError($leadTime);
+                //チェックNG
+                return false;
+            }
+            if (xPrevValue === Infinity) {
+                xFirstValidIndex = i;
+            }
+            xPrevValue = xLeadTime - (i - 1);
+        }
+    }
+    const $leadTime = $(`#leadTime_${xFirstValidIndex}`);
+    if (+$leadTime.val() - xPrevValue > 7 + (xFirstValidIndex - 1)) {
+        xShowLeadTimeError($leadTime);
+        //チェックNG
+        return false;
+    }
+    //・締時間：必須チェック
+    for (let i = 1; i <= 7; i++) {
+        const $leadTime = $(`#leadTime_${i}`);
+        if (+$leadTime.val() > -1 && $(`#shimeTimeText_${i}`).text().trim() === "") {
+            alert("締時間が未設定です。\n「検索条件を開く」を押し、「検索条件」を「締時間」に変更後、検索実行してから締時間の設定を行ってください。");
+            aspit.setFocus($leadTime);
+            return false;
+        }
+    }
+    //通常発注の場合
+    if ($(layerForm_loadLayerHaisou.hacchuType).val() === HACCHU_TYPE_NORMAL) {
+        //・特殊休日設定：選択チェック
+        if ($("input[name^=specialHoliday_]").toArray().every(checkbox => $(checkbox).prop("checked"))) {
+            alert("特殊休日設定を全てチェックすることは出来ません。");
+            return false;
+        }
     }
     //チェックOK
     return true;
+}
+
+/**
+ * 配送設定レイヤ：更新前チェック結果取得処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationUpdateHaisou(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationUpdateHaisou"
+        , url: URL_GET_VALIDATION_UPDATE_HAISOU
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateHaisou");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => as_updateHaisou(vData);
+            })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
 }
 
 /**
@@ -827,13 +913,6 @@ function afValidate_updateHaisou() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateHaisou(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateHaisou").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateHaisou"
@@ -842,20 +921,13 @@ function as_updateHaisou(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_ajaxUpdateOrDelete_error
+        , complete: as_ajaxUpdateOrDelete_complete
     });
 }
 
@@ -1316,7 +1388,7 @@ function as_loadLayerHaisou(vData) {
                     asInitialize_loadLayerHaisou();
                     break;
                 case CODE_INSERT_NO_RECORD:
-                    alert("基本配送が設定されていないため、\n即受け追加受注の登録更新処理はできません。");
+                    alert("基本配送が設定されていないため、\n即受け追加発注の登録更新処理はできません。");
                     break;
                 default:
                     asShowMainMessage(getAspitMessage(resultCode));
@@ -1387,7 +1459,7 @@ function as_loadLayerShimeTime(vData) {
                     asInitialize_loadLayerShimeTime();
                     break;
                 case CODE_INSERT_NO_RECORD:
-                    alert("基本配送が設定されていないため、\n即受け追加受注の登録更新処理はできません。");
+                    alert("基本配送が設定されていないため、\n即受け追加発注の登録更新処理はできません。");
                     break;
                 default:
                     asShowMainMessage(getAspitMessage(resultCode));
