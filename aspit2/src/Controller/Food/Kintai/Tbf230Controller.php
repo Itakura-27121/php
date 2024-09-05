@@ -353,6 +353,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $resultMessage = "";
         $isUpdateKintai = "0";
         $shoriId = "";
+        $resultCode = "0";
         $batchId = "";
         $commandErrorExists = false;
         $isMultipleDakoku = false;
@@ -361,7 +362,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         try {
             $isBefore = false;
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($request['retryCount'] > 0 || $request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"])) {
+            if ($request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"])) {
                 $isBefore = true;
             } else {
                 try {
@@ -439,34 +440,43 @@ class Tbf230Controller extends BaseAspitKintaiController
                         // ワーク作成
                         $dao->calcPersonalCostFromTimeRecorder();
 
-                        // 人件費計算処理呼び出し
-                        $criteria = new PersonalCostCriteria([
-                            'createDateTime' => $request["hidDakokuTime"],
-                            'kigyoCode'      => $request["hidKigyoCode"],
-                            'shainCode'      => $request["hidEmployeeCode"],
-                            'nengappi'       => $request["targetDate"],
-                            'dakokuKubun'    => $request["hidDakokuKubun"],
-                            'dakokuTime'     => $request["hidDakokuTime"],
-                            'roundTime'      => $request["hidRoundTime"],
-                            'exeStartKubun'  => "2",
-                        ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
-                        if ($request['retryCount'] > 0) {
-                            //実際のリトライの制御はJS側で行う
-                            $this->logger->debug("バッチ起動リトライ{$request['retryCount']}回目");
-                        }
-                        $result = $this->kickExeKintai2Batch($dao, $criteria);
+                        // 人件費計算処理呼び出し有り
                         $isUpdateKintai = "1";
-                        $shoriId = $result['shoriId'];
-                        $resultCode = $result['resultCode'];
-                        $batchId = $result['batchId'];
                     }
                 }
             } else {
-                //打刻確定処理を中断
-                $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
-                $isMultipleDakoku = true;
-                $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku中断：企業CD=' . $request["hidKigyoCode"] . " and 社員CD=" . $request["hidEmployeeCode"] .
-                    " and 年月日='" . $request["hidToday"] . "' and 入力店舗CD=" . $request["hidTenpoCode"] . " and 打刻区分=" . $request["hidDakokuKubun"]);
+                if ($request['retryCount'] > 0) {
+                    //リトライ時は、初回で実績やワークの作成までは正常に済んでいるはずなので、人件費計算処理呼び出しのみ行う
+                    $isUpdateKintai = "1";
+                } else {
+                    //打刻確定処理を中断
+                    $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
+                    $isMultipleDakoku = true;
+                    $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku中断：企業CD=' . $request["hidKigyoCode"] . " and 社員CD=" . $request["hidEmployeeCode"] .
+                        " and 年月日='" . $request["hidToday"] . "' and 入力店舗CD=" . $request["hidTenpoCode"] . " and 打刻区分=" . $request["hidDakokuKubun"]);
+                }
+            }
+
+            if ($isUpdateKintai) {
+                //人件費計算処理呼び出し
+                $criteria = new PersonalCostCriteria([
+                    'createDateTime' => $request["hidDakokuTime"],
+                    'kigyoCode'      => $request["hidKigyoCode"],
+                    'shainCode'      => $request["hidEmployeeCode"],
+                    'nengappi'       => $request["targetDate"],
+                    'dakokuKubun'    => $request["hidDakokuKubun"],
+                    'dakokuTime'     => $request["hidDakokuTime"],
+                    'roundTime'      => $request["hidRoundTime"],
+                    'exeStartKubun'  => "2",
+                ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
+                if ($request['retryCount'] > 0) {
+                    //実際のリトライの制御はJS側で行う
+                    $this->logger->debug("バッチ起動リトライ{$request['retryCount']}回目");
+                }
+                $result = $this->kickExeKintai2Batch($dao, $criteria);
+                $shoriId = $result['shoriId'];
+                $resultCode = $result['resultCode'];
+                $batchId = $result['batchId'];
             }
 
         } catch (AspitNoDakokuException $e) {
