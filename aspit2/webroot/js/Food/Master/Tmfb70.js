@@ -39,6 +39,7 @@
  * 明細フォームの要素定義
  *
  * @typedef {Object} meisaiForm
+ * @property {Object} createDateTime
  * @property {Object} searchType
  */
 
@@ -46,6 +47,19 @@
  * 配送設定レイヤフォームの要素定義
  *
  * @typedef {Object} layerForm_loadLayerHaisou
+ * @property {Object} kigyoCode
+ * @property {Object} chikuCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouBumonCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} targetName
+ * @property {Object} hacchuType
+ */
+
+/**
+ * 締時間設定レイヤフォームの要素定義
+ *
+ * @typedef {Object} layerForm_loadLayerShimeTime
  * @property {Object} kigyoCode
  * @property {Object} chikuCode
  * @property {Object} tenpoCode
@@ -69,7 +83,7 @@ let dfd_tenpo;
 let dfd_haisouPattern;
 //DateObj
 //編集フラグ
-let isModified_meisaiForm;
+let isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -398,6 +412,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_layerForm && vLayerLevel === 1) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, `${$(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? "配送" : "締時間"}設定レイヤ`))) {
+            return false;
+        }
+        isModified_layerForm = false;
+    }
     return true;
 }
 
@@ -945,7 +965,7 @@ function asOnClick_updateShimeTime() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //更新実行
     as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
@@ -1027,7 +1047,7 @@ function asOnClick_deleteHaisou() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
@@ -1092,7 +1112,7 @@ function asOnClick_deleteShimeTime() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
@@ -1164,6 +1184,9 @@ function asOnClick_entryButton(vObj) {
 
 /**
  * 設定修正ボタン押下時処理。
+ *
+ * - 検索条件が配送ならば、配送設定レイヤを表示する
+ * - 検索条件が締時間ならば、締時間設定レイヤを表示する
  *
  * @param {Object} vObj 対象オブジェクト
  */
@@ -1266,14 +1289,14 @@ function asOnClick_loadLayerShimeTime(vObj, vIsModify) {
         {"name": "createDateTime", "value": $(meisaiForm.createDateTime).val()},
         {"name": "rowNumber", "value": $(vObj).data("rowNumber")},
         {"name": "isModifyButton", "value": vIsModify ? 1 : 0}, //1:設定修正, 0:個別設定
-        {"name": "juchuType", "value": $(vObj).data("juchuType")},
+        {"name": "hacchuType", "value": $(vObj).data("hacchuType")},
     ];
     //締時間設定レイヤ表示
     as_loadLayerShimeTime(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
- * レイヤ表示処理。
+ * 締時間設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1292,11 +1315,19 @@ function as_loadLayerShimeTime(vData) {
         , data: vData
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerShimeTime").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+            switch (resultCode) {
+                case CODE_SUCCESSFUL:
+                    //レイヤを初期化して表示
+                    aspit.openLayer(xLayerLevel);
+                    //初期表示
+                    asInitialize_loadLayerShimeTime();
+                    break;
+                case CODE_INSERT_NO_RECORD:
+                    alert("基本配送が設定されていないため、\n即受け追加受注の登録更新処理はできません。");
+                    break;
+                default:
+                    asShowMainMessage(getAspitMessage(resultCode));
+                    break;
             }
         }
         , error: () => {
