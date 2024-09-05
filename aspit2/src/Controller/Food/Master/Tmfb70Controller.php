@@ -141,8 +141,10 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb70', 'loadMeisai');
-            $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_SHIME_TIME', 'tmfb70', 'getValidationUpdateShimeTime');
             $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_HAISOU', 'tmfb70', 'getValidationUpdateHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_SHIME_TIME', 'tmfb70', 'getValidationUpdateShimeTime');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_DELETE_HAISOU', 'tmfb70', 'getValidationDeleteHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_DELETE_SHIME_TIME', 'Tmfb70', 'getValidationDeleteShimeTime');
             $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmfb70', 'updateHaisou');
             $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmfb70', 'updateShimeTime');
             $this->addJsUrlParameter('URL_DELETE_HAISOU', 'tmfb70', 'deleteHaisou');
@@ -441,35 +443,135 @@ class Tmfb70Controller extends BaseAspitMasterController
     }
 
     /**
-     * 削除処理。
+     * 配送削除前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/Tmfb70/getValidationDeleteHaisou で呼ばれる。
+     * deleteHaisou()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
+     */
+    public function getValidationDeleteHaisou()
+    {
+        $this->logger->operation('配送削除前チェック結果取得');
+        $this->logger->debug('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb70Dao($this);
+        $resultType = '';
+
+        try {
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
+     * 締時間削除前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/Tmfb70/getValidationDeleteShimeTime で呼ばれる。
+     * deleteShimeTime()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
+     */
+    public function getValidationDeleteShimeTime()
+    {
+        $this->logger->operation('締時間削除前チェック結果取得');
+        $this->logger->debug('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb70Dao($this);
+        $resultType = '';
+
+        try {
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
+     * 配送削除処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb70/deleteHaisou で呼ばれる。
      */
     public function deleteHaisou()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tmfb70Controller->deleteHaisou：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('配送削除処理');
+        $this->logger->debug('Tmfb70Controller->deleteHaisou：配送削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmfb70Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
+                //削除処理を実行
+                return $dao->deleteHaisou($requestData, $workData);
             }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+
+            if ($rowCount > 0) {
+                //削除成功
+                $this->logger->debug('Tmfb70Controller->deleteHaisou：配送削除処理成功');
+                $resultCode = CODE_DELETE_SUCCESSFUL;
+            } else {
+                $this->logger->debug('Tmfb70Controller->deleteHaisou：配送削除処理失敗');
+                $resultCode = CODE_DELETE_FAILED;
+            }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmfb70Controller->deleteHaisou：削除処理', $e);
+            if ($resultCode === CODE_DELETE_FAILED) {
+                $this->logger->error('Tmfb70Controller->deleteHaisou：配送削除処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmfb70Controller->deleteHaisou：配送削除処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
@@ -477,35 +579,50 @@ class Tmfb70Controller extends BaseAspitMasterController
     }
 
     /**
-     * 削除処理。
+     * 締時間削除処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb70/deleteShimeTime で呼ばれる。
      */
     public function deleteShimeTime()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
-        $this->logger->debug('Tmfb70Controller->deleteShimeTime：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfb70Controller->deleteShimeTime：締時間削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+        ];
         $dao = new Tmfb70Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $workData) {
+                //削除処理を実行
+                return $dao->deleteShimeTime($requestData, $workData);
             }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            if ($rowCount > 0) {
+                //削除成功
+                $this->logger->debug('Tmfb70Controller->deleteShimeTime：締時間削除処理成功');
+                $resultCode = CODE_DELETE_SUCCESSFUL;
+            } else {
+                $this->logger->debug('Tmfb70Controller->deleteShimeTime：締時間削除処理失敗');
+                $resultCode = CODE_DELETE_FAILED;
+            }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmfb70Controller->deleteShimeTime：削除処理', $e);
+            if ($resultCode === CODE_DELETE_FAILED) {
+                $this->logger->error('Tmfb70Controller->deleteShimeTime：締時間削除処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmfb70Controller->deleteShimeTime：締時間削除処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
