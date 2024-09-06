@@ -83,7 +83,6 @@ const RESULT_TYPE_CONFIRM = "1";
 const RESULT_TYPE_ERROR = "9";
 //セレクトボックス用のDeferredインタフェース
 let dfd_tenpo;
-let dfd_haisouPattern;
 //DateObj
 //編集フラグ
 let isModified_layerForm;
@@ -458,27 +457,28 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    const $tenpoSelected = $("#tenpo :selected");
     //・店舗名：必須チェック
-    if ($("#tenpo :selected").length === 0) {
+    if ($tenpoSelected.length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
         aspit.setFocus($("#tenpo"));
         return false;
     }
 
     //配送部門名と店舗名の同一チェック
-    if ($("#tenpo :selected").length === 1) {
-        const errMessage = "配送部門と同一の店舗は選択できません。";
-        const selectedTenpoCode = $("#tenpo :selected").val().slice(-4);
+    if ($tenpoSelected.length === 1) {
+        const xErrMessage = "配送部門と同一の店舗は選択できません。";
+        const xSelectedTenpoCode = $tenpoSelected.val().slice(-4);
         if (isLogonHaisou) {
             //作業ユーザが配送部門の場合
-            if (selectedTenpoCode - 0 === logonTenpoCode) {
-                alert(errMessage);
+            if (xSelectedTenpoCode - 0 === logonTenpoCode) {
+                alert(xErrMessage);
                 return false;
             }
         } else {
             //作業ユーザが本部の場合
             if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
-                alert(errMessage);
+                alert(xErrMessage);
                 return false;
             }
         }
