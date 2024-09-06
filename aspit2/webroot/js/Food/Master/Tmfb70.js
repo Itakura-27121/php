@@ -460,20 +460,20 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    const $tenpoSelected = $("#tenpo :selected");
+    const $tenpoSelected = $("#tenpo");
     //・店舗名：必須チェック
-    if ($tenpoSelected.length === 0) {
+    if ($tenpoSelected.val() === null) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        aspit.setFocus($("#tenpo"));
+        aspit.setFocus($tenpoSelected);
         return false;
     }
 
     //配送部門名と店舗名の同一チェック
-    if ($tenpoSelected.length === 1) {
+    if ($tenpoSelected.val().length === 1) {
         const xErrMessage = "配送部門と同一の店舗は選択できません。";
         if (isLogonHaisou) {
             //作業ユーザが配送部門の場合
-            const xSelectedTenpoCode = $tenpoSelected.val().slice(-4);
+            const xSelectedTenpoCode = $("#tenpo :selected").val().slice(-4);
             if (xSelectedTenpoCode - 0 === logonTenpoCode) {
                 alert(xErrMessage);
                 return false;
