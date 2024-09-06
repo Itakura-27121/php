@@ -24,10 +24,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var bool          $isLogonHaisou
  * @var int           $pageLimit
+ * @var array         $haisouPatternList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -73,7 +72,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -108,7 +106,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']); ?>
             </td>
         </tr>
         <tr>
@@ -265,7 +263,7 @@ use App\View\AspitFoodView;
         ・通常発注：リードタイム前日 締時間20:00<br>
         ・即受け追加発注：リードタイム当日 締時間10:00<br>
         上記の場合、前日の夜20:00締後から当日の朝10:00までの間に<br>
-        発注したデータについては、発注した時点で即受注データとなります。<br>
+        発注したデータについては、発注した時点で即発注データとなります。<br>
     </div>
 </div>
 <div class="layer-description" id="description_hacchuDate">
@@ -278,7 +276,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        納品曜日に対する受注日（○日前）を表示します。
+        納品曜日に対する発注日（○日前）を表示します。
     </div>
 </div>
 <div class="layer-description" id="description_shimeTime">
@@ -291,7 +289,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        受注日の締時間を表示します。
+        発注日の締時間を表示します。
     </div>
 </div>
 <div class="layer-description" id="description_pickingDate">
@@ -331,12 +329,21 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backProgramId" value="tmfb70">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb71Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb71', '_base' => false])]); ?>
+<input type="hidden" name="kigyoCode" value="">
+<input type="hidden" name="chikuCode" value="">
+<input type="hidden" name="tenpoCode" value="">
+<input type="hidden" name="haisouBumonCode" value="">
+<input type="hidden" name="haisouPatternCode" value="">
+<input type="hidden" name="targetName" value="">
+<input type="hidden" name="searchType" value="">
+<input type="hidden" name="hacchuType" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb80Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb80', '_base' => false])]); ?>
+<input type="hidden" name="backProgramId" value="tmfb70">
 <?= $this->AspitFood->formEnd(); ?>
 
 

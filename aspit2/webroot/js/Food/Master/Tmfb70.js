@@ -12,15 +12,14 @@
 /*global URL_DELETE_SHIME_TIME: false */
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
-/*global isLogonHaisou: false */
 /*global layerForm_loadLayerHaisou: false */
 /*global gotoTmfb71Form: false */
 /*global gotoTmfb80Form: false */
 /*global gotoTmrc00Form: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
+/*global isLogonHaisou: false */
+/*global logonTenpoCode: false */
+/*global isCopied: false */
 
 /**
  * 「配送部門用配送・締時間設定(基本)」画面用JavaScriptファイル
@@ -34,7 +33,6 @@
  * @typedef {Object} searchForm
  * @property {Object} customOnly
  * @property {Object} overwriteWithParent
- * @property {Object} activeTenpoOnly
  */
 
 /**
@@ -71,6 +69,20 @@
  * @property {Object} hacchuType
  */
 
+/**
+ * Tmfb71遷移用フォームの要素定義
+ *
+ * @typedef {Object} gotoTmfb71Form
+ * @property {Object} kigyoCode
+ * @property {Object} chikuCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouBumonCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} targetName
+ * @property {Object} searchType
+ * @property {Object} hacchuType
+ */
+
 //定数
 //・検索条件
 const SEARCH_TYPE_HAISOU = "1";
@@ -82,7 +94,6 @@ const RESULT_TYPE_CONFIRM = "1";
 const RESULT_TYPE_ERROR = "9";
 //セレクトボックス用のDeferredインタフェース
 let dfd_tenpo;
-let dfd_haisouPattern;
 //DateObj
 //編集フラグ
 let isModified_layerForm;
@@ -108,8 +119,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandGotoTmrc00":
                 //配送確認カレンダ（コマンドリスト）
@@ -233,7 +242,6 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //配送部門
-    //TODO:仮で作成。修正予定
     const bumonCriteriaFactory = function () {
         return {
             "tenpoKubun": 4,
@@ -249,34 +257,12 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての店舗",
     }]);
 
-    //配送パターンセレクト用
-    const haisouPatternCriteriaFactory = () => {
-        const xKigyoCode = $("#kigyo").val();
-        const xFixOnly = (xKigyoCode === "0");
-        return {
-            fixOnly: xFixOnly,  // preDataValue のみ表示するために必要
-            kigyoCode: xKigyoCode,
-            preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
-        };
-    };
-    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#haisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
-
-    /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
     /*--------------------
      *
      * 検索レイヤ表示用
      */
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -344,48 +330,26 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTmfb71,#commandGotoTmrc00").removeClass("display-none");
+        $("#commandGotoTmfb80,#commandGotoTmrc00").removeClass("display-none");
+        if (isCopied) {
+            //TMFB71で複写完了から戻ってきたときにメッセージ表示
+            asToggleSearchBlock(false);
+            asShowMainMessage(`${getAspitMessage(CODE_UPDATE_SUCCESSFUL)}\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。`);
+        }
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
     if (isLogonHaisou) {
+        //作業ユーザが配送部門の場合
         jQuery.when(
-            dfd_tenpo().then(() => jQuery.when(dfd_haisouPattern()))
+            dfd_tenpo()
         ).fail(() => {
             asToggleSearchBlock(false);
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }).always(aspit.closeLoadingWait);
     } else {
+        //作業ユーザが本部の場合
         jQuery.when(
-            dfd_bumon().then(() => jQuery.when(dfd_tenpo(), dfd_haisouPattern()))
+            dfd_bumon().then(() => jQuery.when(dfd_tenpo()))
         ).fail(() => {
             asToggleSearchBlock(false);
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -439,6 +403,14 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
+ * 表示条件１行目の変更時処理
+ * - "個別設定の登録データのみ表示"選択時、表示条件２行目を非活性にする。
+ */
+function asChangeCustomOnly() {
+    $("input[name=overwriteWithParent]").prop("disabled", ($(searchForm.customOnly).filter(":checked").val() === "1"));
+}
+
+/**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
@@ -454,14 +426,6 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
-}
-
-/**
- * 表示条件１行目の変更時処理
- * - "個別設定の登録データのみ表示"選択時、表示条件２行目を非活性にする。
- */
-function asChangeCustomOnly() {
-    $("input[name=overwriteWithParent]").prop("disabled", ($(searchForm.customOnly).filter(":checked").val() === "1"));
 }
 
 //endregion
@@ -485,7 +449,6 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
     aspit.saveCookie("customOnly", $(searchForm.customOnly).filter(":checked").val());
     aspit.saveCookie("overwriteWithParent", $(searchForm.overwriteWithParent).filter(":checked").val());
-    aspit.saveCookie("activeTenpoOnly", $(searchForm.activeTenpoOnly).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -497,28 +460,31 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    const $tenpoSelected = $("#tenpo");
     //・店舗名：必須チェック
-    if ($("#tenpo :selected").length === 0) {
+    if ($tenpoSelected.val() === null) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        aspit.setFocus($("#tenpo"));
+        aspit.setFocus($tenpoSelected);
         return false;
     }
 
-    //TODO:配送部門名と店舗名の同一チェック
-    if ($("#tenpo :selected").length === 1) {
-        // const errMessage = "配送部門と同一の店舗は選択できません。";
-        // if () {
-        //     //作業ユーザが店舗の場合
-        //     if ($("#tenpo :selected").val() ===) {
-        //         alert(errMessage);
-        //         return false;
-        //     }
-        // } else {
-        //     if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
-        //         alert(errMessage);
-        //         return false;
-        //     }
-        // }
+    //配送部門名と店舗名の同一チェック
+    if ($tenpoSelected.val().length === 1) {
+        const xErrMessage = "配送部門と同一の店舗は選択できません。";
+        if (isLogonHaisou) {
+            //作業ユーザが配送部門の場合
+            const xSelectedTenpoCode = $("#tenpo :selected").val().slice(-4);
+            if (xSelectedTenpoCode - 0 === logonTenpoCode) {
+                alert(xErrMessage);
+                return false;
+            }
+        } else {
+            //作業ユーザが本部の場合
+            if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
+                alert(xErrMessage);
+                return false;
+            }
+        }
     }
     //チェックOK
     return true;
@@ -1463,21 +1429,21 @@ function asOnClick_gotoTmrc00() {
 //endregion
 
 //region gotoTmfb71用の関数（Tmfb71への画面遷移）
+
 /**
  * 「複写」ボタン押下時処理。
  */
 function asOnClick_gotoTmfb71() {
     if (afConfirmCloseLayer(1)) {
         //表示中のレイヤが配送設定か締時間設定で参照フォームを切り替える
-        //TODO: kigyoCode等修正予定
         const xForm = $(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? layerForm_loadLayerHaisou : layerForm_loadLayerShimeTime;
-        gotoTmfb71Form.shiiresakiCode.value = xForm.shiiresakiCode.value;
         gotoTmfb71Form.kigyoCode.value = xForm.kigyoCode.value;
-        gotoTmfb71Form.eigyoshoCode.value = xForm.eigyoshoCode.value;
+        gotoTmfb71Form.chikuCode.value = xForm.chikuCode.value;
         gotoTmfb71Form.tenpoCode.value = xForm.tenpoCode.value;
+        gotoTmfb71Form.haisouBumonCode.value = xForm.haisouBumonCode.value;
         gotoTmfb71Form.haisouPatternCode.value = xForm.haisouPatternCode.value;
         gotoTmfb71Form.targetName.value = xForm.targetName.value;
-        gotoTmfb71Form.juchuType.value = xForm.juchuType.value;
+        gotoTmfb71Form.hacchuType.value = xForm.hacchuType.value;
         gotoTmfb71Form.searchType.value = meisaiForm.searchType.value;
         //遷移
         gotoTmfb71Form.submit();

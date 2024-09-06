@@ -107,6 +107,12 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                             <td><?= h(Tmfb70Define::getPublicHolidayList()[$parentData['祝祭日休業設定']]) ?></td>
                             <td class="dummy" colspan="6"></td>
                         </tr>
+                    <?php else: ?>
+                        <tr>
+                            <td class="label">ピッキング日</td>
+                            <td><?= h($parentData['ピッキング日表示']) ?></td>
+                            <td class="dummy" colspan="6"></td>
+                        </tr>
                     <?php endif; ?>
                     </tbody>
                 </table>
@@ -220,6 +226,14 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                             <?= $this->AspitFood->radio('publicHoliday', Tmfb70Define::getPublicHolidayList(),
                                 ['val' => $singleData['祝祭日休業設定']]); ?>
                         </td>
+                        <td class="dummy" colspan="6"></td>
+                    </tr>
+                <?php else: ?>
+                    <tr>
+                        <td class="label" colspan="2">
+                            ピッキング日
+                        </td>
+                        <td><?= $this->AspitFood->select('picking', $pickingList, ['val' => $singleData["ピッキング日"], 'class' => 'width-full']); ?></td>
                         <td class="dummy" colspan="6"></td>
                     </tr>
                 <?php endif; ?>

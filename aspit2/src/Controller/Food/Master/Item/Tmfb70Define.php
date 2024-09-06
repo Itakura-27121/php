@@ -9,7 +9,7 @@ namespace App\Controller\Food\Master\Item;
 //インポート
 
 /**
- * 「配送・締時間設定(基本)」画面の定義情報管理用アイテムクラス。
+ * 「配送部門用配送・締時間設定(基本)」画面の定義情報管理用アイテムクラス。
  *
  * インスタンス化はしない。
  *
@@ -44,7 +44,7 @@ class Tmfb70Define
         return [
             self::HAISOU_SETTING_EXISTS     => '設定',
             self::HAISOU_SETTING_NOT_EXISTS => '未設定',
-            self::HAISOU_SETTING_ALL => '全て',
+            self::HAISOU_SETTING_ALL        => '全て',
         ];
     }
 
