@@ -1393,35 +1393,6 @@ PARTS;
     }
 
     /**
-     * 個別設定が存在しないワークテーブルを削除
-     *
-     * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int DELETE件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM [WM_配送部門用配送締時間基本設定]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-        if ($criteria['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-            $sql .= ' AND [通常発注有無] = 0';
-        } else {
-            $sql .= ' AND [追加発注有無] = 0';
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        return $stmt->executeSql();
-    }
-
-    /**
      * ワークテーブルの配送休日更新処理。
      *
      * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
@@ -1565,6 +1536,35 @@ PARTS;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
         $stmt->executeSql();
+    }
+
+    /**
+     * 個別設定が存在しないワークテーブルを削除
+     *
+     * @param string $createDateTime [WM_配送部門用配送締時間基本設定].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int DELETE件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkTableByNonExistent(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_配送部門用配送締時間基本設定]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        if ($criteria['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+            $sql .= ' AND [通常発注有無] = 0';
+        } else {
+            $sql .= ' AND [追加発注有無] = 0';
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->executeSql();
     }
 
     /**
@@ -1738,69 +1738,10 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+    
+    //endregion
 
-    /**
-     * 選択明細に紐づく更新対象レコード取得処理。
-     *
-     * @param array $workData 選択データ
-     * @return array 対象レコード
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectTargetInfo(array $workData): array
-    {
-        //取得項目（初期値）
-        $data = [
-            '企業CD'         => $workData['企業CD'],
-            '地区CD'         => $workData['上位地区CD'],
-            '店舗CD'         => $workData['店舗CD'],
-            '配送部門CD'     => $workData['配送部門CD'],
-            '配送パターンCD' => $workData['配送パターンCD'],
-            '地区名'         => '',
-            '店舗名'         => '',
-            '配送パターン名' => $workData['配送パターンCD'] === '0' ? '基本配送' : '',
-            '名称'           => $workData['名称'],
-            '上位名称'       => $workData['上位名称'] === '基本設定' ? '基本' : $workData['上位名称'],
-        ];
-
-        //取得項目の取得（存在しない場合は、初期値とする）
-        //・地区名
-        try {
-            $sql = "SELECT [地区名称] FROM [M_地区] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [地区CD] = :chikuCode AND [地区CD] > 0";
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
-            $stmt->bindIntValue('chikuCode', $workData['上位地区CD']);
-            //単一項目取得
-            $data['地区名'] = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-        }
-
-        //・店舗名
-        try {
-            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [店舗CD] > 0";
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
-            $stmt->bindIntValue('tenpoCode', $workData['店舗CD']);
-            //単一項目取得
-            $data['店舗名'] = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-        }
-
-        //・配送パターン名
-        try {
-            $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode AND [配送ﾊﾟﾀｰﾝCD] > 0";
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
-            $stmt->bindIntValue('haisouPatternCode', $workData['配送パターンCD']);
-            //単一項目取得
-            $data['配送パターン名'] = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-        }
-
-        return $data;
-    }
+    //region マスタテーブルの取得関連のメソッド群
 
     /**
      * 上位設定の配送のレコード取得処理。
@@ -2033,6 +1974,7 @@ SQL;
         return $data;
     }
 
+
     /**
      * 通常発注の[M_発注締時間配送]の存在チェック処理。
      *
@@ -2165,9 +2107,68 @@ SQL;
         ));
     }
 
-    //endregion
+    /**
+     * 選択明細に紐づく更新対象レコード取得処理。
+     *
+     * @param array $workData 選択データ
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetInfo(array $workData): array
+    {
+        //取得項目（初期値）
+        $data = [
+            '企業CD'         => $workData['企業CD'],
+            '地区CD'         => $workData['上位地区CD'],
+            '店舗CD'         => $workData['店舗CD'],
+            '配送部門CD'     => $workData['配送部門CD'],
+            '配送パターンCD' => $workData['配送パターンCD'],
+            '地区名'         => '',
+            '店舗名'         => '',
+            '配送パターン名' => $workData['配送パターンCD'] === '0' ? '基本配送' : '',
+            '名称'           => $workData['名称'],
+            '上位名称'       => $workData['上位名称'] === '基本設定' ? '基本' : $workData['上位名称'],
+        ];
 
-    //region マスタテーブルの取得関連のメソッド群
+        //取得項目の取得（存在しない場合は、初期値とする）
+        //・地区名
+        try {
+            $sql = "SELECT [地区名称] FROM [M_地区] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [地区CD] = :chikuCode AND [地区CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('chikuCode', $workData['上位地区CD']);
+            //単一項目取得
+            $data['地区名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        //・店舗名
+        try {
+            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [店舗CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('tenpoCode', $workData['店舗CD']);
+            //単一項目取得
+            $data['店舗名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        //・配送パターン名
+        try {
+            $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode AND [配送ﾊﾟﾀｰﾝCD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $workData['企業CD']);
+            $stmt->bindIntValue('haisouPatternCode', $workData['配送パターンCD']);
+            //単一項目取得
+            $data['配送パターン名'] = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+        }
+
+        return $data;
+    }
 
     /**
      * 通常発注の[M_配送部門用配送基本2014]の存在チェック処理。
