@@ -230,6 +230,7 @@ class Tmfb70Controller extends BaseAspitMasterController
      * 配送更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmfb70/getValidationUpdateHaisou で呼ばれる。
+     * updateHaisou()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateHaisou()
     {
