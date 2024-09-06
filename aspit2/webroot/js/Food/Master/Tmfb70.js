@@ -12,12 +12,14 @@
 /*global URL_DELETE_SHIME_TIME: false */
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
-/*global isLogonHaisou: false */
-/*global logonTenpoCode: false */
 /*global layerForm_loadLayerHaisou: false */
 /*global gotoTmfb71Form: false */
 /*global gotoTmfb80Form: false */
 /*global gotoTmrc00Form: false */
+
+/*global isLogonHaisou: false */
+/*global logonTenpoCode: false */
+/*global isCopied: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -35,7 +37,6 @@
  * @typedef {Object} searchForm
  * @property {Object} customOnly
  * @property {Object} overwriteWithParent
- * @property {Object} activeTenpoOnly
  */
 
 /**
@@ -108,8 +109,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandGotoTmrc00":
                 //配送確認カレンダ（コマンドリスト）
@@ -249,21 +248,11 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
 
     /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
      *
      * 検索レイヤ表示用
      */
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -332,6 +321,11 @@ function asInitialize(vResetFlg) {
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTmfb71,#commandGotoTmrc00").removeClass("display-none");
+        if (isCopied) {
+            //TMFB71で複写完了から戻ってきたときにメッセージ表示
+            asToggleSearchBlock(false);
+            asShowMainMessage(`${getAspitMessage(CODE_UPDATE_SUCCESSFUL)}\n\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。`);
+        }
     }
     //セレクトボックス初期化処理
     if (isLogonHaisou) {
@@ -399,6 +393,14 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
+ * 表示条件１行目の変更時処理
+ * - "個別設定の登録データのみ表示"選択時、表示条件２行目を非活性にする。
+ */
+function asChangeCustomOnly() {
+    $("input[name=overwriteWithParent]").prop("disabled", ($(searchForm.customOnly).filter(":checked").val() === "1"));
+}
+
+/**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
@@ -414,14 +416,6 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
-}
-
-/**
- * 表示条件１行目の変更時処理
- * - "個別設定の登録データのみ表示"選択時、表示条件２行目を非活性にする。
- */
-function asChangeCustomOnly() {
-    $("input[name=overwriteWithParent]").prop("disabled", ($(searchForm.customOnly).filter(":checked").val() === "1"));
 }
 
 //endregion
@@ -445,7 +439,6 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
     aspit.saveCookie("customOnly", $(searchForm.customOnly).filter(":checked").val());
     aspit.saveCookie("overwriteWithParent", $(searchForm.overwriteWithParent).filter(":checked").val());
-    aspit.saveCookie("activeTenpoOnly", $(searchForm.activeTenpoOnly).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -468,9 +461,9 @@ function afValidate_loadMeisai() {
     //配送部門名と店舗名の同一チェック
     if ($tenpoSelected.length === 1) {
         const xErrMessage = "配送部門と同一の店舗は選択できません。";
-        const xSelectedTenpoCode = $tenpoSelected.val().slice(-4);
         if (isLogonHaisou) {
             //作業ユーザが配送部門の場合
+            const xSelectedTenpoCode = $tenpoSelected.val().slice(-4);
             if (xSelectedTenpoCode - 0 === logonTenpoCode) {
                 alert(xErrMessage);
                 return false;

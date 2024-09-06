@@ -339,6 +339,90 @@ class Tmfb70Controller extends BaseAspitMasterController
     }
 
     /**
+     * 配送削除前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/Tmfb70/getValidationDeleteHaisou で呼ばれる。
+     * deleteHaisou()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
+     */
+    public function getValidationDeleteHaisou()
+    {
+        $this->logger->operation('配送削除前チェック結果取得');
+        $this->logger->debug('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb70Dao($this);
+        $resultType = '';
+
+        try {
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
+     * 締時間削除前チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/Tmfb70/getValidationDeleteShimeTime で呼ばれる。
+     * deleteShimeTime()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
+     */
+    public function getValidationDeleteShimeTime()
+    {
+        $this->logger->operation('締時間削除前チェック結果取得');
+        $this->logger->debug('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'rowNumber'      => 0,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb70Dao($this);
+        $resultType = '';
+
+        try {
+            //・明細で選択したレコードを取得
+            $workData = $dao->selectWorkByRowNumber($requestData);
+
+            //・チェック結果の取得
+            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                //通常受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
+            } else {
+                //追加受注用のチェック処理
+                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
      * 配送更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb70/updateHaisou で呼ばれる。
@@ -446,90 +530,6 @@ class Tmfb70Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 配送削除前チェック結果取得。
-     *
-     * URL:/ASPIT_BASE/food/master/Tmfb70/getValidationDeleteHaisou で呼ばれる。
-     * deleteHaisou()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
-     */
-    public function getValidationDeleteHaisou()
-    {
-        $this->logger->operation('配送削除前チェック結果取得');
-        $this->logger->debug('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'rowNumber'      => 0,
-            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
-        ];
-        $dao = new Tmfb70Dao($this);
-        $resultType = '';
-
-        try {
-            //・明細で選択したレコードを取得
-            $workData = $dao->selectWorkByRowNumber($requestData);
-
-            //・チェック結果の取得
-            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-                //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
-            } else {
-                //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
-            $resultMessage = $this->getMessage($e->getCode());
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
-    }
-
-    /**
-     * 締時間削除前チェック結果取得。
-     *
-     * URL:/ASPIT_BASE/food/master/Tmfb70/getValidationDeleteShimeTime で呼ばれる。
-     * deleteShimeTime()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
-     */
-    public function getValidationDeleteShimeTime()
-    {
-        $this->logger->operation('締時間削除前チェック結果取得');
-        $this->logger->debug('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'rowNumber'      => 0,
-            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
-        ];
-        $dao = new Tmfb70Dao($this);
-        $resultType = '';
-
-        try {
-            //・明細で選択したレコードを取得
-            $workData = $dao->selectWorkByRowNumber($requestData);
-
-            //・チェック結果の取得
-            if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-                //通常受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
-            } else {
-                //追加受注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
-            $resultMessage = $this->getMessage($e->getCode());
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
     }
 
     /**
@@ -756,85 +756,6 @@ class Tmfb70Controller extends BaseAspitMasterController
     }
 
     /**
-     * 締時間リストの取得処理。
-     *
-     * TODO 一旦作成
-     * TODO Daoにも同じもの有り
-     *
-     * @param string $end      切替時刻
-     * @param int    $interval 間隔（分）
-     * @return array 締時間リスト
-     */
-    private function getShimeTimeList(string $end = '04:00', int $interval = 30): array
-    {
-        $timeArray = [];
-        $endTime = date_create_immutable($end);
-        $currentTime = $endTime->modify("+$interval minutes");
-        $endTime = $endTime->modify('+1 day');
-        while ($currentTime <= $endTime) {
-            $time = $currentTime->format('H:i');
-            $hour = (int)$currentTime->format('H');
-            $time = $time <= $end ? sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time) : $time;
-            $timeArray[$time] = $time;
-            $currentTime = $currentTime->modify("+$interval minutes");
-        }
-        return $timeArray;
-    }
-
-    /**
-     * リードタイムリスト・ピッキングリストの取得処理。
-     *
-     * TODO 一旦作成
-     * TODO Daoにも同じもの有り
-     *
-     * @param int $weekday 基準曜日（1：日～7：土）、0の場合「（曜日）」は付与しない。
-     * @param int $days    表示日数（7 or 14）
-     * @return array 締時間リスト
-     */
-    private function getWeekdaysList(int $weekday = 0, int $days = 14): array
-    {
-        $baseOptions = [
-            -1 => "",
-            0  => "当日",
-            1  => "前日",
-            2  => "２日前",
-            3  => "３日前",
-            4  => "４日前",
-            5  => "５日前",
-            6  => "６日前",
-            7  => "７日前",
-            8  => "８日前",
-            9  => "９日前",
-            10 => "１０日前",
-            11 => "１１日前",
-            12 => "１２日前",
-            13 => "１３日前",
-            14 => "１４日前"
-        ];
-        $result = [];
-        if ($weekday === 0) {
-            //内容はそのまま
-            $result = $baseOptions;
-        } else {
-            //基準曜日に対しての曜日を付与する
-            foreach ($baseOptions as $key => $value) {
-                if ($key < 0) {
-                    $result[$key] = $value;
-                } else {
-                    $result[$key] = $value . '（' . DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)(($weekday - ($key % 7) + 6) % 7 + 1)) . '）';
-                }
-            }
-        }
-        foreach ($result as $key => $value) {
-            if ($key > $days) {
-                unset($result[$key]);
-            }
-        }
-        return $result;
-    }
-
-
-    /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
      * @param Event $event The beforeRender event.
@@ -842,14 +763,6 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
@@ -863,14 +776,10 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -881,7 +790,6 @@ class Tmfb70Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -895,14 +803,6 @@ class Tmfb70Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
