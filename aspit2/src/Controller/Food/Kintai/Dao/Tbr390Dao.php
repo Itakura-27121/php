@@ -698,7 +698,7 @@ SQL;
         //有休取得状況
         if ($requestData['filterUnused']) {
             $monthCount = mb_convert_kana($requestData['filterUnused'], 'N');
-            $filterUnusedText = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
+            $filterUnusedText = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員のみを表示する";
             $criteriaList[] = ['name' => '有休取得状況', 'value' => $filterUnusedText];
         }
 

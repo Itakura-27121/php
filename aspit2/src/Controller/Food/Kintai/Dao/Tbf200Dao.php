@@ -1277,7 +1277,7 @@ SQL;
             $searchCondName = '有休取得状況';
             if ($criteria['filterUnused']) {
                 $monthCount = mb_convert_kana($criteria['monthCount'], 'N');
-                $searchCondValue = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員を表示する";
+                $searchCondValue = "次回付与日まで残り{$monthCount}か月以内かつ有休取得日数が５日に満たない従業員のみを表示する";
             } else {
                 $searchCondValue = '指定無し';
             }
