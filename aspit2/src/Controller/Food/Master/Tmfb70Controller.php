@@ -158,6 +158,7 @@ class Tmfb70Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHIME_TIME', 'tmfb70', 'loadLayerShimeTime');
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
             $this->addJsBoolParameter('isCopied', (bool)$requestData['isCopied']);
+            $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
 
             //・画面固有View変数の初期化
             $this->set(compact('isLogonHaisou', 'pageLimit', 'haisouPatternList'));

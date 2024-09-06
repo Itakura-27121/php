@@ -13,6 +13,7 @@
 /*global URL_LOAD_LAYER_HAISOU: false */
 /*global URL_LOAD_LAYER_SHIME_TIME: false */
 /*global isLogonHaisou: false */
+/*global logonTenpoCode: false */
 /*global layerForm_loadLayerHaisou: false */
 /*global gotoTmfb71Form: false */
 /*global gotoTmfb80Form: false */
@@ -335,6 +336,7 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     if (isLogonHaisou) {
+        //作業ユーザが配送部門の場合
         jQuery.when(
             dfd_tenpo()
         ).fail(() => {
@@ -342,6 +344,7 @@ function asInitialize(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }).always(aspit.closeLoadingWait);
     } else {
+        //作業ユーザが本部の場合
         jQuery.when(
             dfd_bumon().then(() => jQuery.when(dfd_tenpo()))
         ).fail(() => {
@@ -462,21 +465,23 @@ function afValidate_loadMeisai() {
         return false;
     }
 
-    //TODO:配送部門名と店舗名の同一チェック
+    //配送部門名と店舗名の同一チェック
     if ($("#tenpo :selected").length === 1) {
-        // const errMessage = "配送部門と同一の店舗は選択できません。";
-        // if () {
-        //     //作業ユーザが店舗の場合
-        //     if ($("#tenpo :selected").val() ===) {
-        //         alert(errMessage);
-        //         return false;
-        //     }
-        // } else {
-        //     if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
-        //         alert(errMessage);
-        //         return false;
-        //     }
-        // }
+        const errMessage = "配送部門と同一の店舗は選択できません。";
+        const selectedTenpoCode = $("#tenpo :selected").val().slice(-4);
+        if (isLogonHaisou) {
+            //作業ユーザが配送部門の場合
+            if (selectedTenpoCode - 0 === logonTenpoCode) {
+                alert(errMessage);
+                return false;
+            }
+        } else {
+            //作業ユーザが本部の場合
+            if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
+                alert(errMessage);
+                return false;
+            }
+        }
     }
     //チェックOK
     return true;
