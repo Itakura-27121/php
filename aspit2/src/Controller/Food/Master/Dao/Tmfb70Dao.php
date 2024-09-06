@@ -1922,6 +1922,7 @@ SQL;
             '企業CD'         => $workData['企業CD'],
             '地区CD'         => $workData['上位地区CD'],
             '店舗CD'         => $workData['店舗CD'],
+            '配送部門CD'     => $workData['配送部門CD'],
             '配送パターンCD' => $workData['配送パターンCD'],
             '地区名'         => '',
             '店舗名'         => '',

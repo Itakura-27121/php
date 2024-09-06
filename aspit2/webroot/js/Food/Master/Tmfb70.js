@@ -73,6 +73,20 @@
  * @property {Object} hacchuType
  */
 
+/**
+ * Tmfb71遷移用フォームの要素定義
+ *
+ * @typedef {Object} gotoTmfb71Form
+ * @property {Object} kigyoCode
+ * @property {Object} chikuCode
+ * @property {Object} tenpoCode
+ * @property {Object} haisouBumonCode
+ * @property {Object} haisouPatternCode
+ * @property {Object} targetName
+ * @property {Object} searchType
+ * @property {Object} hacchuType
+ */
+
 //定数
 //・検索条件
 const SEARCH_TYPE_HAISOU = "1";
@@ -320,7 +334,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTmfb71,#commandGotoTmrc00").removeClass("display-none");
+        $("#commandGotoTmfb80,#commandGotoTmrc00").removeClass("display-none");
         if (isCopied) {
             //TMFB71で複写完了から戻ってきたときにメッセージ表示
             asToggleSearchBlock(false);
@@ -1425,15 +1439,14 @@ function asOnClick_gotoTmrc00() {
 function asOnClick_gotoTmfb71() {
     if (afConfirmCloseLayer(1)) {
         //表示中のレイヤが配送設定か締時間設定で参照フォームを切り替える
-        //TODO: kigyoCode等修正予定
         const xForm = $(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU ? layerForm_loadLayerHaisou : layerForm_loadLayerShimeTime;
-        gotoTmfb71Form.shiiresakiCode.value = xForm.shiiresakiCode.value;
         gotoTmfb71Form.kigyoCode.value = xForm.kigyoCode.value;
-        gotoTmfb71Form.eigyoshoCode.value = xForm.eigyoshoCode.value;
+        gotoTmfb71Form.chikuCode.value = xForm.chikuCode.value;
         gotoTmfb71Form.tenpoCode.value = xForm.tenpoCode.value;
+        gotoTmfb71Form.haisouBumonCode.value = xForm.haisouBumonCode.value;
         gotoTmfb71Form.haisouPatternCode.value = xForm.haisouPatternCode.value;
         gotoTmfb71Form.targetName.value = xForm.targetName.value;
-        gotoTmfb71Form.juchuType.value = xForm.juchuType.value;
+        gotoTmfb71Form.hacchuType.value = xForm.hacchuType.value;
         gotoTmfb71Form.searchType.value = meisaiForm.searchType.value;
         //遷移
         gotoTmfb71Form.submit();

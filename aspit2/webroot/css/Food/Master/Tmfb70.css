@@ -30,6 +30,11 @@
     width: 95px; /*幅調整*/
 }
 
+/*配送・締時間設定(臨時)コマンドボタン*/
+#commandGotoTmfb80 {
+    width: 95px; /*共通css上書き*/
+}
+
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/

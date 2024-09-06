@@ -332,6 +332,14 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb71Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb71', '_base' => false])]); ?>
+<input type="hidden" name="kigyoCode" value="">
+<input type="hidden" name="chikuCode" value="">
+<input type="hidden" name="tenpoCode" value="">
+<input type="hidden" name="haisouBumonCode" value="">
+<input type="hidden" name="haisouPatternCode" value="">
+<input type="hidden" name="targetName" value="">
+<input type="hidden" name="searchType" value="">
+<input type="hidden" name="hacchuType" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb80Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb80', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
