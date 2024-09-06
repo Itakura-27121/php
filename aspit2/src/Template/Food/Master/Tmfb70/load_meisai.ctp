@@ -19,14 +19,8 @@ use App\View\AspitFoodView;
  * @var array         $shimeTimeList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //検索条件：配送
 $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
-//TODO: ↓仮で作成の為削除予定
-/** 通常発注 */
-const JUCHU_TYPE_NORMAL = '1';
-/** 即受け追加発注 */
-const JUCHU_TYPE_ADDITIONAL = '2';
 ?>
 
 <?php if ($pagingData->total > 0): ?>

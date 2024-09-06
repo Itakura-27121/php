@@ -21,10 +21,6 @@
 /*global logonTenpoCode: false */
 /*global isCopied: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
-
 /**
  * 「配送部門用配送・締時間設定(基本)」画面用JavaScriptファイル
  *
@@ -1433,6 +1429,7 @@ function asOnClick_gotoTmrc00() {
 //endregion
 
 //region gotoTmfb71用の関数（Tmfb71への画面遷移）
+
 /**
  * 「複写」ボタン押下時処理。
  */

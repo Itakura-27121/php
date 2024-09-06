@@ -330,6 +330,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backProgramId" value="tmfb70">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb71Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb71', '_base' => false])]); ?>
 <input type="hidden" name="kigyoCode" value="">
@@ -342,6 +343,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="hacchuType" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb80Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb80', '_base' => false])]); ?>
+<input type="hidden" name="backProgramId" value="tmfb70">
 <?= $this->AspitFood->formEnd(); ?>
 
 
