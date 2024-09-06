@@ -263,7 +263,7 @@ use App\View\AspitFoodView;
         ・通常発注：リードタイム前日 締時間20:00<br>
         ・即受け追加発注：リードタイム当日 締時間10:00<br>
         上記の場合、前日の夜20:00締後から当日の朝10:00までの間に<br>
-        発注したデータについては、発注した時点で即受注データとなります。<br>
+        発注したデータについては、発注した時点で即発注データとなります。<br>
     </div>
 </div>
 <div class="layer-description" id="description_hacchuDate">
@@ -276,7 +276,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        納品曜日に対する受注日（○日前）を表示します。
+        納品曜日に対する発注日（○日前）を表示します。
     </div>
 </div>
 <div class="layer-description" id="description_shimeTime">
@@ -289,7 +289,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        受注日の締時間を表示します。
+        発注日の締時間を表示します。
     </div>
 </div>
 <div class="layer-description" id="description_pickingDate">

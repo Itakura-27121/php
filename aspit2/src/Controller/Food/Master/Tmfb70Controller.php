@@ -160,7 +160,7 @@ class Tmfb70Controller extends BaseAspitMasterController
             'overwriteWithParent' => EnableFilter::DISABLE,
             'activeTenpoOnly'     => ExistsFilter::ALL,
             'searchType'          => Tmfb70Define::SEARCH_TYPE_HAISOU,
-            'juchuType'           => Tmfb70Define::HACCHU_TYPE_NORMAL,
+            'hacchuType'          => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
         $pagingData = new PagingItem();
@@ -252,10 +252,10 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-                //通常受注用のチェック処理
+                //通常発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_normal($requestData, $workData);
             } else {
-                //追加受注用のチェック処理
+                //追加発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
@@ -283,7 +283,7 @@ class Tmfb70Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
             'rowNumber'      => 0,
-            'juchuType'      => Tmfb70Define::HACCHU_TYPE_NORMAL,
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
         $resultType = '';
@@ -295,10 +295,10 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-                //通常受注用のチェック処理
+                //通常発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_normal($requestData, $workData);
             } else {
-                //追加受注用のチェック処理
+                //追加発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
@@ -337,10 +337,10 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-                //通常受注用のチェック処理
+                //通常発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
             } else {
-                //追加受注用のチェック処理
+                //追加発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
             }
         } catch (AspitException $e) {
@@ -379,10 +379,10 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
-                //通常受注用のチェック処理
+                //通常発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
             } else {
-                //追加受注用のチェック処理
+                //追加発注用のチェック処理
                 [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
             }
         } catch (AspitException $e) {

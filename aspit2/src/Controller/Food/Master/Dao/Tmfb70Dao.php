@@ -1155,14 +1155,14 @@ UPDATE TMP SET
  AND TMP.[AspitID] = :aspitId
 SQL;
         //表示情報：通常発注の場合True
-        $isNormalJuchu = $criteria['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
+        $isNormalHacchu = $criteria['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
 
         //項目更新リスト（納品日1～7、ピッキング日1～7、通常発注有無、追加発注有無、ピッキング有無）
         $updateList = [];
 
         //・納品日1～7
         for ($i = 1; $i <= 7; $i++) {
-            if ($isNormalJuchu) {
+            if ($isNormalHacchu) {
                 //-- 通常発注
                 $parts = <<<PARTS
  CASE WHEN 個別配送.[企業CD] > 0 THEN 個別配送.[納品日$i]
@@ -1187,7 +1187,7 @@ PARTS;
         if ($criteria['overwriteWithParent'] === EnableFilter::ENABLE) {
             //-- 表示条件：上位の設定情報を表示する
             //・ピッキング日
-            if ($isNormalJuchu) {
+            if ($isNormalHacchu) {
                 //-- 通常発注
                 $parts = <<<PARTS
  CASE WHEN 個別配送.[企業CD] > 0 THEN 配送ピッキング日.[ﾋﾟｯｷﾝｸﾞ日]
@@ -1208,7 +1208,7 @@ PARTS;
             }
         } else {
             //-- 表示条件：上位の設定情報を表示しない
-            if ($isNormalJuchu) {
+            if ($isNormalHacchu) {
                 //-- 通常発注
                 $parts = "配送ピッキング日.[ﾋﾟｯｷﾝｸﾞ日]";
             } else {
