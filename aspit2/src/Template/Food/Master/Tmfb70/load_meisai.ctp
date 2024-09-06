@@ -21,6 +21,10 @@ use App\View\AspitFoodView;
  */
 //検索条件：配送
 $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
+//店舗名：店舗選択数
+$tenpoSelectCount = count($requestData['tenpo']);
+//店舗名：「全ての店舗」が選択されているか
+$isExistTenpoAll = in_array("0", $requestData['tenpo'])
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -87,13 +91,22 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                 <?php
                 $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
                 $rowspan = $isHaisouSearch && $isShowMultiRows ? 2 : 1;
+                $isSettingBtn = false;
 
                 switch ($row['参照区分']) {
                     case Tmfb70Define::ROW_TYPE_BASIC: //基本設定
                         $trClass = 'hacchu-basic';
+                        if ($tenpoSelectCount > 0 && !$isExistTenpoAll) {
+                            //通常発注,即受け追加発注のボタン表示制御
+                            $isSettingBtn = true;
+                        }
                         break;
                     case Tmfb70Define::ROW_TYPE_CHIKU: //地区
                         $trClass = 'hacchu-chiku';
+                        if ($tenpoSelectCount > 0 && !$isExistTenpoAll) {
+                            //通常発注,即受け追加発注のボタン表示制御
+                            $isSettingBtn = true;
+                        }
                         break;
                     case Tmfb70Define::ROW_TYPE_TENPO: //店舗
                         $trClass = 'hacchu-tenpo';
@@ -105,18 +118,20 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                 ?>
                 <tr class="<?= h($trClass) ?>">
                     <td class="normal-hacchu" rowspan="<?= h($rowspan) ?>">
-                        <?php if ($row['通常発注有無']): ?>
-                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                 data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_NORMAL) ?>"
-                                 data-row-number="<?= h($row['行番号']) ?>">
-                                設定修正
-                            </div>
-                        <?php else: ?>
-                            <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                 data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_NORMAL) ?>"
-                                 data-row-number="<?= h($row['行番号']) ?>">
-                                個別設定
-                            </div>
+                        <?php if (!$isSettingBtn): ?>
+                            <?php if ($row['通常発注有無']): ?>
+                                <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                     data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_NORMAL) ?>"
+                                     data-row-number="<?= h($row['行番号']) ?>">
+                                    設定修正
+                                </div>
+                            <?php else: ?>
+                                <div id="actionNormalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                     data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_NORMAL) ?>"
+                                     data-row-number="<?= h($row['行番号']) ?>">
+                                    個別設定
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC): ?>
@@ -159,19 +174,21 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                         <?php endif; ?>
                     <?php endif; ?>
                     <td class="additional-hacchu" rowspan="<?= h($rowspan) ?>">
-                        <?php if ($row['通常発注有無']): ?>
-                            <?php if ($row['追加発注有無']): ?>
-                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
-                                     data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_ADDITIONAL) ?>"
-                                     data-row-number="<?= h($row['行番号']) ?>">
-                                    設定修正
-                                </div>
-                            <?php else: ?>
-                                <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
-                                     data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_ADDITIONAL) ?>"
-                                     data-row-number="<?= h($row['行番号']) ?>">
-                                    個別設定
-                                </div>
+                        <?php if (!$isSettingBtn): ?>
+                            <?php if ($row['通常発注有無']): ?>
+                                <?php if ($row['追加発注有無']): ?>
+                                    <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="modify-button normal-button text-button"
+                                         data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_ADDITIONAL) ?>"
+                                         data-row-number="<?= h($row['行番号']) ?>">
+                                        設定修正
+                                    </div>
+                                <?php else: ?>
+                                    <div id="actionAdditionalHacchu_<?= h($row['行番号']) ?>" class="entry-button normal-button text-button"
+                                         data-hacchu-type="<?= h(Tmfb70Define::HACCHU_TYPE_ADDITIONAL) ?>"
+                                         data-row-number="<?= h($row['行番号']) ?>">
+                                        個別設定
+                                    </div>
+                                <?php endif; ?>
                             <?php endif; ?>
                         <?php endif; ?>
                     </td>
