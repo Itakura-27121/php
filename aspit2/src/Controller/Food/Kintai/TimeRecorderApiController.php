@@ -24,6 +24,7 @@ use App\Common\Utility\StringUtility;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use App\Controller\Food\Kintai\Dao\TimeRecorderApiDao;
+use Cake\Core\Configure;
 use Cake\Event\Event;
 
 /**
@@ -47,11 +48,12 @@ use Cake\Event\Event;
  * @version  Rev 24.7.29  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）・help-11995 【少し急ぎ】退勤打刻反映チェック by 吉村
  * @version  Rev 24.7.29  V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 打刻中断時にログ出力するよう修正 by 横尾
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
+ * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.7.29';
+    const REVISION = '24.8.26';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -135,6 +137,10 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             // ユーザーログオン
             $result = $dao->getUserLogonAspitConfigResultXml();
         }
+
+        //最大リトライ回数を設定
+        $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
+        $result['RetryMaxCount'] = in_array($retryMaxCount, range(0, 10), true) ? $retryMaxCount : 3;
 
         //XMLで返却する
         $this->_responseXml($result, 'AspitConfig', $resultCode);
@@ -432,7 +438,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
     {
         $this->logger->debug('TimeRecorderApiController->getBTimeRecorder2018ResultXml：B_ﾀｲﾑﾚｺｰﾀﾞｰ2018操作結果取得');
 
-        $request = $this->request->getData();
+        $request = $this->request->getData() + ['retryCount' => 0];
         $result = [];
         $resultCode = "0";
 
@@ -447,9 +453,11 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 ];
             } else {
                 // 打刻処理
+                $dakokuResult = $this->_updateDakokuData($request);
                 $result = [
-                    'UserID'       => $request["UserId"],
-                    'ErrorMessage' => $this->_updateDakokuData($request),
+                    'UserID'             => $request["UserId"],
+                    'ErrorMessage'       => $dakokuResult['resultMessage'],
+                    'CommandErrorExists' => $dakokuResult['commandErrorExists']
                 ];
             }
 
@@ -700,11 +708,14 @@ class TimeRecorderApiController extends BaseAspitKintaiController
      * 修正を加える場合はTbf230Controllerも確認すること
      *
      * @param array $request
-     * @return string
+     * @return array [
+     *                'resultMessage' => エラーメッセージ
+     *                'commandErrorExists' => 勤怠共通バッチ起動失敗時：true, それ以外：false
+     *                ]
      * @throws AspitDatabaseException
      * @throws AspitException
      */
-    private function _updateDakokuData(array $request): string
+    private function _updateDakokuData(array $request): array
     {
         $this->logger->operation('打刻処理');
         $this->logger->debug('TimeRecorderApiController->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
@@ -717,7 +728,10 @@ class TimeRecorderApiController extends BaseAspitKintaiController
 
         // 打刻処理
         $isMultipleDakoku = false;
+        $isUpdateKintai = "0";
+        $resultCode = "0";
         $resultMessage = "";
+        $commandErrorExists = false;
         try {
             $isBefore = false;
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
@@ -809,32 +823,44 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                         $tbf230Dao->setRestrictedLogonKey($this->_restrictedLogonKey);
                         $tbf230Dao->calcPersonalCostFromTimeRecorder();
 
-                        // 人件費計算処理呼び出し
-                        $criteria = new PersonalCostCriteria([
-                            'createDateTime'    => $requestData["hidDakokuTime"],
-                            'kigyoCode'         => $requestData["hidKigyoCode"],
-                            'shainCode'         => $requestData["hidEmployeeCode"],
-                            'nengappi'          => $requestData["hidToday"],
-                            'dakokuKubun'       => $requestData["hidDakokuKubun"],
-                            'dakokuTime'        => $requestData["hidDakokuTime"],
-                            'roundTime'         => $requestData["hidRoundTime"],
-                            'identification_id' => $request["IdentificationId"],
-                            'exeStartKubun'     => "2",
-                        ]);
-
-                        // ローカルでは勤怠共通の計算処理を起動した時点でOKとする
-                        $result = $this->updateKintaiTableBatch($tbf230Dao, $criteria);
-                        if (!array_key_exists("shoriId", $result)) {
-                            $resultMessage = "勤怠共通計算処理の起動に失敗しました。";
-                        }
+                        // 人件費計算処理呼び出し有り
+                        $isUpdateKintai = "1";
                     }
                 }
             } else {
-                //打刻確定処理を中断
-                $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
-                $isMultipleDakoku = true;
-                $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku中断：企業CD=' . $requestData["hidKigyoCode"] . " and 社員CD=" . $requestData["hidEmployeeCode"] .
-                    " and 年月日='" . $requestData["targetDate"] . "' and 入力店舗CD=" . $requestData["hidTenpoCode"] . " and 打刻区分=" . $requestData["hidDakokuKubun"]);
+                if ($request['retryCount'] > 0) {
+                    //リトライ時は、初回で実績やワークの作成までは正常に済んでいるはずなので、人件費計算処理呼び出しのみ行う
+                    $isUpdateKintai = "1";
+                    // DaoでAspitIDを利用するため制限ログオンキーをセットする（ローカルﾀｲﾑﾚｺｰﾀﾞｰ限定）
+                    $tbf230Dao->setRestrictedLogonKey($this->_restrictedLogonKey);
+                } else {
+                    //打刻確定処理を中断
+                    $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
+                    $isMultipleDakoku = true;
+                    $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku中断：企業CD=' . $requestData["hidKigyoCode"] . " and 社員CD=" . $requestData["hidEmployeeCode"] .
+                        " and 年月日='" . $requestData["targetDate"] . "' and 入力店舗CD=" . $requestData["hidTenpoCode"] . " and 打刻区分=" . $requestData["hidDakokuKubun"]);
+                }
+            }
+
+            if ($isUpdateKintai) {
+                // 人件費計算処理呼び出し
+                $criteria = new PersonalCostCriteria([
+                    'createDateTime'    => $requestData["hidDakokuTime"],
+                    'kigyoCode'         => $requestData["hidKigyoCode"],
+                    'shainCode'         => $requestData["hidEmployeeCode"],
+                    'nengappi'          => $requestData["hidToday"],
+                    'dakokuKubun'       => $requestData["hidDakokuKubun"],
+                    'dakokuTime'        => $requestData["hidDakokuTime"],
+                    'roundTime'         => $requestData["hidRoundTime"],
+                    'identification_id' => $request["IdentificationId"],
+                    'exeStartKubun'     => "2",
+                ]);
+                if ($request['retryCount'] > 0) {
+                    //実際のリトライの制御はローカルタイムレコーダー側で行う
+                    $this->logger->debug("バッチ起動リトライ{$request['retryCount']}回目");
+                }
+                // ローカルでは勤怠共通の計算処理を起動した時点でOKとする
+                $resultCode = $this->kickExeKintai2Batch($tbf230Dao, $criteria)['resultCode'];
             }
 
         } catch (AspitNoDakokuException $e) {
@@ -872,11 +898,15 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             case CODE_SQL_TIMEOUT:
                 // マージ不可・データなし
                 break;
+            case CODE_COMMAND_ERROR:
+                // 勤怠共通バッチ起動失敗
+                $commandErrorExists = true;
+                break;
             default:
                 // その他エラー
         }
 
-        return $resultMessage;
+        return compact('resultMessage', 'commandErrorExists');
     }
 
     /**
