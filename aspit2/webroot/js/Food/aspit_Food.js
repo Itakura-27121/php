@@ -19,6 +19,18 @@
 /*global CLIENT_DEVICE_NUMBER: false */
 /*global isDebug: false */
 /*global Decimal: false */
+/*global useChatbot: false */
+/*global useFullstar: false */
+/*global CHATBOT_ID: false */
+/*global CHATBOT_LG_ID: false */
+/*global FULLSTAR_ID: false */
+/*global FULLSTAR_USER_UUID: false */
+/*global FULLSTAR_COMPANY_NAME: false */
+/*global FULLSTAR_USER_NAME: false */
+/*global FULLSTAR_USER_EMAIL: false */
+/*global FULLSTAR_PLAN_NAME: false */
+/*global ul_widget: false */
+/*global fs: false */
 // noinspection JSPotentiallyInvalidConstructorUsage
 
 /**
@@ -79,6 +91,18 @@
  * @typedef {Object} _
  * @property {function} mixin
  * @property {object} str
+ */
+
+/**
+ * fullstarの警告対策
+ * @typedef {Object} fs
+ * @property {function} clear
+ * @property {function} show
+ * @property {function} tracking
+ * @property {function} survey
+ * @property {function} guide
+ * @property {function} checklist
+ * @property {function} tooltip
  */
 
 //----- デバイス定数
@@ -472,6 +496,41 @@ if (typeof (window.Aspit) === "undefined") {
         $idScrollBlock.on("click", function () {
             window.scrollTo(0, 0);
         });
+
+        if (useChatbot) {
+            //チャットボットの初期化を行う
+            (function (c, n, s) {
+                if (c[n] === void 0) {
+                    c["ULObject"] = n;
+                    c[n] = c[n] || function () {
+                        (c[n].q = c[n].q || []).push(arguments);
+                    };
+                    c[n].l = 1 * new Date();
+                    const e = document.createElement("script");
+                    e.async = 1;
+                    e.src = s + "/chatbot.js";
+                    const t = document.getElementsByTagName("script")[0];
+                    t.parentNode.insertBefore(e, t);
+                }
+            })(window, "ul_widget", "https://support-widget.userlocal.jp");
+            ul_widget("init", {"id": CHATBOT_ID, "lg_id": CHATBOT_LG_ID});
+        }
+        if (useFullstar) {
+            //fullstarの初期化を行う
+            fs.clear();
+            fs.show(FULLSTAR_ID, FULLSTAR_USER_UUID, {
+                company_name: FULLSTAR_COMPANY_NAME,
+                user_name: FULLSTAR_USER_NAME,
+                user_email: FULLSTAR_USER_EMAIL,
+                plan_name: FULLSTAR_PLAN_NAME,
+                tags: ""
+            });
+            fs.tracking();
+            fs.survey();
+            fs.guide();
+            fs.checklist();
+            fs.tooltip();
+        }
     };
     //endregion
 
