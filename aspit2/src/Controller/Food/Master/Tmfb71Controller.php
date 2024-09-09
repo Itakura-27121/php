@@ -204,8 +204,8 @@ class Tmfb71Controller extends BaseAspitMasterController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb71', 'loadMeisai');
-            $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmfb71', 'updateHaisou');
-            $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmfb71', 'updateShimeTime');
+            $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmfb71', 'insertHaisouCopy');
+            $this->addJsUrlParameter('URL_INSERT_SHIME_TIME_COPY', 'tmfb71', 'insertShimeTimeCopy');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
@@ -353,48 +353,35 @@ class Tmfb71Controller extends BaseAspitMasterController
     }
 
     /**
-     * 配送更新処理。
+     * 配送複写登録処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmfb71/updateHaisou で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfb71/insertHaisouCopy で呼ばれる。
      */
-    public function updateHaisou()
+    public function insertHaisouCopy()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('配送更新処理');
-        $this->logger->debug('Tmfb71Controller->updateHaisou：配送更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfb71Controller->insertHaisouCopy：配送更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+        ];
         $dao = new Tmfb71Dao($this);
-        $createDateTime = $requestData['createDateTime'];
+        $resultMessage = "";
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfb71Controller->updateHaisou：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                $dao->insertHaisouRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfb71Controller->updateHaisou：配送更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfb71Controller->updateHaisou：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmfb71Controller->insertHaisouCopy：配送複写登録処理成功');
+            $resultCode = CODE_INSERT_SUCCESSFUL;
         } catch (AspitException $e) {
-            $this->logger->error('Tmfb71Controller->updateHaisou：配送更新処理エラー', $e);
+            $this->logger->error('Tmfb71Controller->insertHaisouCopy：配送更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -406,13 +393,13 @@ class Tmfb71Controller extends BaseAspitMasterController
     /**
      * 締時間更新処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmfb71/updateShimeTime で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfb71/insertShimeTimeCopy で呼ばれる。
      */
-    public function updateShimeTime()
+    public function insertShimeTimeCopy()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間更新処理');
-        $this->logger->debug('Tmfb71Controller->updateShimeTime：締時間更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：締時間更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -424,7 +411,7 @@ class Tmfb71Controller extends BaseAspitMasterController
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmfb71Controller->updateShimeTime：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
@@ -436,16 +423,16 @@ class Tmfb71Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Tmfb71Controller->updateShimeTime：締時間更新処理成功');
+                $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：締時間更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Tmfb71Controller->updateShimeTime：更新対象データ無し');
+                $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmfb71Controller->updateShimeTime：締時間更新処理エラー', $e);
+            $this->logger->error('Tmfb71Controller->insertShimeTimeCopy：締時間更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }

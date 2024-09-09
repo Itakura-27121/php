@@ -1713,7 +1713,341 @@ SQL;
     }
     //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+    //region insertメソッドでの利用を想定したメソッド
+
+    /**
+     * 複写登録処理。(配送設定)
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertHaisouRecordCopy(array $requestData, string $updateDateTime)
+    {
+        //ワークテーブルから複写対象を取得
+        $requestData['targetCopy'] = $this->selectCopyTarget($requestData['createDateTime']);
+        $hacchuType = $requestData['hacchuType'];
+
+        foreach ($requestData['targetCopy'] as $targetRow) {
+            /*--------------------------
+             * ・ 基本配送データ登録処理
+             *--------------------------*/
+            //事前削除
+            $this->deleteHaisouMasterCopy($targetRow, $hacchuType);
+            //INSERT実行
+            $this->insertHaisouMasterTableCopy($targetRow, $updateDateTime, $requestData);
+
+            /*--------------------------
+             * ・ ピッキング日データ登録処理
+             *--------------------------*/
+            //事前削除
+            $this->deletePickingMasterCopy($targetRow, $hacchuType);
+            //INSERT実行
+            $this->insertPickingMasterTableCopy($targetRow, $updateDateTime, $requestData);
+
+            if ($hacchuType === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                /*-----------------------------
+                 * ・ 配送休日設定データ登録処理
+                 *-----------------------------*/
+                //事前削除
+                $this->deleteHolidayMasterCopy($targetRow);
+                //INSERT実行
+                $this->insertHolidayTableCopy($targetRow, $updateDateTime, $requestData);
+            }
+        }
+    }
+
+    /**
+     * [M_配送部門用配送基本2014]の削除処理。
+     *
+     * @param array  $targetRow  複写先情報
+     * @param string $hacchuType 発注区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteHaisouMasterCopy(array $targetRow, string $hacchuType)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_配送部門用配送基本2014]
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
+        if ($hacchuType === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_配送部門用配送基本2014]', '[M_配送部門用配送基本2014_追加]', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('chikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('tenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('haisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('haisouPatternCode', $targetRow['配送パターンCD']);
+        //削除処理
+        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_配送部門用配送基本2014]の登録処理。
+     *
+     * @param array  $targetRow      複写先情報
+     * @param string $updateDateTime 更新日付
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertHaisouMasterTableCopy(array $targetRow, string $updateDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_配送部門用配送基本2014]
+([企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[祝祭日休業設定]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :copyToKigyoCode AS 企業CD
+,:copyToChikuCode AS 地区CD
+,:copyToTenpoCode AS 店舗CD
+,:copyToHaisouBumonCode AS 配送部門CD
+,:copyToHaisouPatternCode AS 配送ﾊﾟﾀｰﾝCD
+,TMP.[納品日1]
+,TMP.[納品日2]
+,TMP.[納品日3]
+,TMP.[納品日4]
+,TMP.[納品日5]
+,TMP.[納品日6]
+,TMP.[納品日7]
+,TMP.[祝祭日休業設定]
+,:userId AS ﾕｰｻﾞID
+,:updateDateTime AS 更新日付
+FROM [M_配送部門用配送基本2014] AS TMP
+ WHERE [企業CD] = :copyFromKigyoCode
+ AND [地区CD] = :copyFromChikuCode
+ AND [店舗CD] = :copyFromTenpoCode
+ AND [配送部門CD] = :copyFromHaisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :copyFromHaisouPatternCode
+SQL;
+        if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_配送部門用配送基本2014]', '[M_配送部門用配送基本2014_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToChikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromChikuCode', $requestData['copyFromChikuCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouBumonCode', $requestData['copyFromHaisouBumonCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_配送ﾋﾟｯｷﾝｸﾞ日]の削除処理。
+     *
+     * @param array  $targetRow  複写先情報
+     * @param string $hacchuType 発注区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deletePickingMasterCopy(array $targetRow, string $hacchuType)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_配送ﾋﾟｯｷﾝｸﾞ日]
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
+        if ($hacchuType === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_配送ﾋﾟｯｷﾝｸﾞ日]', '[M_配送ﾋﾟｯｷﾝｸﾞ日_追加]', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('chikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('tenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('haisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('haisouPatternCode', $targetRow['配送パターンCD']);
+        //削除処理
+        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_配送ﾋﾟｯｷﾝｸﾞ日]の登録処理。
+     *
+     * @param array  $targetRow      複写先情報
+     * @param string $updateDateTime 更新日付
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertPickingMasterTableCopy(array $targetRow, string $updateDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_配送ﾋﾟｯｷﾝｸﾞ日]
+([企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[ﾋﾟｯｷﾝｸﾞ日]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :copyToKigyoCode AS 企業CD
+,:copyToChikuCode AS 地区CD
+,:copyToTenpoCode AS 店舗CD
+,:copyToHaisouBumonCode AS 配送部門CD
+,:copyToHaisouPatternCode AS 配送ﾊﾟﾀｰﾝCD
+,TMP.[ﾋﾟｯｷﾝｸﾞ日]
+,:userId AS ﾕｰｻﾞID
+,:updateDateTime AS 更新日付
+FROM [M_配送ﾋﾟｯｷﾝｸﾞ日] AS TMP
+ WHERE [企業CD] = :copyFromKigyoCode
+ AND [地区CD] = :copyFromChikuCode
+ AND [店舗CD] = :copyFromTenpoCode
+ AND [配送部門CD] = :copyFromHaisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :copyFromHaisouPatternCode
+SQL;
+        if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_配送ﾋﾟｯｷﾝｸﾞ日]', '[M_配送ﾋﾟｯｷﾝｸﾞ日_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToChikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromChikuCode', $requestData['copyFromChikuCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouBumonCode', $requestData['copyFromHaisouBumonCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_配送部門用配送休日設定]の削除処理。
+     *
+     * @param array $targetRow 複写先情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteHolidayMasterCopy(array $targetRow)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_配送部門用配送休日設定]
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('chikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('tenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('haisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('haisouPatternCode', $targetRow['配送パターンCD']);
+        //削除処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_配送部門用配送休日設定]の登録処理。
+     *
+     * @param array  $targetRow      複写先情報
+     * @param string $updateDateTime 更新日付
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertHolidayTableCopy(array $targetRow, string $updateDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_配送部門用配送休日設定]
+([企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[第何曜日]
+,[曜日]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :copyToKigyoCode AS 企業CD
+,:copyToChikuCode AS 地区CD
+,:copyToTenpoCode AS 店舗CD
+,:copyToHaisouBumonCode AS 配送部門CD
+,:copyToHaisouPatternCode AS 配送ﾊﾟﾀｰﾝCD
+,TMP.[第何曜日]
+,TMP.[曜日]
+,:userId AS ﾕｰｻﾞID
+,:updateDateTime AS 更新日付
+FROM [M_配送部門用配送休日設定] AS TMP
+ WHERE [企業CD] = :copyFromKigyoCode
+ AND [地区CD] = :copyFromChikuCode
+ AND [店舗CD] = :copyFromTenpoCode
+ AND [配送部門CD] = :copyFromHaisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :copyFromHaisouPatternCode
+SQL;
+        if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_配送ﾋﾟｯｷﾝｸﾞ日]', '[M_配送ﾋﾟｯｷﾝｸﾞ日_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToChikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromChikuCode', $requestData['copyFromChikuCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouBumonCode', $requestData['copyFromHaisouBumonCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        $stmt->executeSql();
+    }
+
     /**
      * [Z_プロトタイプ用]のレコード登録処理。
      *
