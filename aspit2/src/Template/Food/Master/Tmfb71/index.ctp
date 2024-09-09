@@ -202,7 +202,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                     配送パターン名
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('idHaisouPattern', $haisouPatternList, ['class' => 'width-full']); ?>
+                    <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']); ?>
                 </td>
             </tr>
             <tr>
@@ -236,6 +236,12 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
         </table>
     </div>
 </div>
+<input type="hidden" name="searchType" value="<?= h($requestData['searchType']); ?>"/>
+<input type="hidden" name="hacchuType" value="<?= h($requestData['hacchuType']); ?>"/>
+<input type="hidden" name="copyFromHaisouBumonCode" value="<?= h($requestData['haisouBumonCode']); ?>"/>
+<input type="hidden" name="copyFromChikuCode" value="<?= h($requestData['chikuCode']); ?>"/>
+<input type="hidden" name="copyFromTenpoCode" value="<?= h($requestData['tenpoCode']); ?>"/>
+<input type="hidden" name="copyFromHaisouPatternCode" value="<?= h($requestData['haisouPatternCode']); ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

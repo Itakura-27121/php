@@ -8,6 +8,7 @@
 /*global gotoTmfb70Form: false */
 
 /*global isLogonHaisou: false */
+/*global logonTenpoCode: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -41,7 +42,6 @@ let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
 let dfd_tenpo;
 let dfd_haisouBumon;
-let dfd_haisouPattern;
 
 
 //region 共通定義の上書き関数
@@ -56,7 +56,6 @@ let dfd_haisouPattern;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -65,8 +64,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandGotoTmfb70":
                 //画面遷移（コマンドリスト）
@@ -84,7 +81,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //次へ（コマンドリスト）
                 const xMergeData = [
                     {"name": "searchType", "value": searchType},
-                    {"name": "juchuType", "value": hacchuType}
+                    {"name": "hacchuType", "value": hacchuType}
                 ];
                 asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
                 break;
@@ -136,29 +133,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_gotoTmfb70").click(function () {
-        asOnClick_gotoTmfb70();
-    });
-
-
-    /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-    /*
-    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
-    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
-    /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
     //配送部門
@@ -177,23 +151,11 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての店舗",
     }]);
 
-    //配送パターンセレクト用
-    const haisouPatternCriteriaFactory = () => {
-        const xKigyoCode = $("#kigyo").val();
-        const xFixOnly = (xKigyoCode === "0");
-        return {
-            fixOnly: xFixOnly,  // preDataValue のみ表示するために必要
-            kigyoCode: xKigyoCode,
-            preDataValue: xFixOnly ? [{value: "0", text: "基本配送"}] : [],
-        };
-    };
-    dfd_haisouPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#idHaisouPattern", "code", "name", haisouPatternCriteriaFactory, "", false);
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -202,15 +164,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
-    });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
-        this.prevValue = this.value;
-    });
-
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -387,7 +340,6 @@ function asChangeCustomOnly() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -395,15 +347,16 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    let xForm;
+    switch (processMode) {
+        case "back":  //戻る
+            xForm = confirmForm;
+            break;
+        case "search":  //検索
+            xForm = searchForm;
+            break;
+    }
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -415,101 +368,34 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+    const $tenpoSelected = $("#tenpo");
+    //・店舗名：必須チェック
+    if ($tenpoSelected.val() === null) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
+        aspit.setFocus($tenpoSelected);
+        return false;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
+
+    //配送部門名と店舗名の同一チェック
+    if ($tenpoSelected.val().length === 1) {
+        const xErrMessage = "配送部門と同一の店舗は選択できません。";
+        if (isLogonHaisou) {
+            //作業ユーザが配送部門の場合
+            const xSelectedTenpoCode = $("#tenpo :selected").val().slice(-4);
+            if (xSelectedTenpoCode - 0 === logonTenpoCode) {
+                alert(xErrMessage);
+                return false;
+            }
+        } else {
+            //作業ユーザが本部の場合
+            if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
+                alert(xErrMessage);
+                return false;
+            }
         }
     }
     //チェックOK
     return true;
-}
-
-/**
- * loadMeisai用のページネーション開始処理。
- *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
- */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
-    //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
 
 /**

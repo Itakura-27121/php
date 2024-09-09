@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -207,6 +209,7 @@ class Tmfb71Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
+            $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
 
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList', 'haisouPatternList', 'isLogonHaisou'));
@@ -232,29 +235,58 @@ class Tmfb71Controller extends BaseAspitMasterController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'      => '',
+            'customOnly'          => ExistsFilter::ALL,
+            'overwriteWithParent' => EnableFilter::DISABLE,
+            'activeTenpoOnly'     => ExistsFilter::ALL,
+            'searchType'          => Tmfb70Define::SEARCH_TYPE_HAISOU,
+            'hacchuType'          => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb71Dao($this);
         $createDateTime = $requestData['createDateTime'];
         $resultData = [];
+        $leadTimeList = [];
+        $pickingList = [];
+        $shimeTimeList = [];
 
         try {
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
+                $requestData['systemDate'] = date_create_immutable('today')->format(DateTimeUtility::DATE);
+                if ($this->isTenpo()) {
+                    //配送部門ログオン時
+                    $haisouBumonCode = $this->getWorkBrcCode();
+                } else {
+                    //選択した配送部門CDを取得
+                    $haisouBumonCode = substr($requestData['haisouBumon'], 8);
+                }
 
                 //・ワークデータを登録
-                $this->logger->debug('Tmfb71Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $this->logger->debug('Tmfb71Controller->loadMeisai：[WM_配送部門用配送締時間基本設定_複写]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData + [
+                        'fcmode'          => $this->getFCMode(),
+                        'tenpoKubun'      => $this->getTenpoKubun(),
+                        'baseDate'        => $this->getBaseDate(),
+                        'haisouBumonCode' => $haisouBumonCode
+                    ]);
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tmfb71Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Tmfb71Controller->loadMeisai：[WM_配送部門用配送締時間基本設定_複写]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
             }
 
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+            }
+            //ピッキングリスト
+            $pickingList = $dao->selectPreviousDaysList(7);
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfb71Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tmfb71Controller->loadMeisai：[WM_配送部門用配送締時間基本設定_複写]ワークデータのレコードを取得');
             $resultData = $dao->selectSearchMeisai($createDateTime);
             if (count($resultData) === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -267,7 +299,7 @@ class Tmfb71Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'resultData'));
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**
