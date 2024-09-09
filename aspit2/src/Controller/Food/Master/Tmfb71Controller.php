@@ -121,6 +121,7 @@ class Tmfb71Controller extends BaseAspitMasterController
                 'baseDate'   => $this->getBaseDate()
             ];
 
+            //本部または配送センターかのチェック用データ取得
             $isLogonHaisou = $dao->selectExistKigyoHaisouList();
 
             //作業ユーザが本部または配送センターかのチェック

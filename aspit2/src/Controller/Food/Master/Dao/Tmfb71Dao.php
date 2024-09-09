@@ -205,6 +205,58 @@ SQL;
     }
 
     /**
+     * 複写元締時間取得処理。
+     *
+     * @param array $requestData 遷移元画面からのリクエストデータ
+     * @return array 複写元レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetShimeTimeInfo(array $requestData): array
+    {
+        //SQL構築
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+TBL_発注締時間.[企業CD]
+,MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
+,MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
+,MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
+,MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
+,MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
+,MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
+,MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
+FROM [M_発注締時間配送] AS TBL_発注締時間 WITH(NOLOCK)
+WHERE TBL_発注締時間.[企業CD] = :kigyoCode
+ AND TBL_発注締時間.[地区CD] = :chikuCode
+ AND TBL_発注締時間.[店舗CD] = :tenpoCode
+ AND TBL_発注締時間.[配送部門CD] = :haisouBumonCode
+ AND TBL_発注締時間.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND TBL_発注締時間.[発注日] = '9999/99/99'
+ AND TBL_発注締時間.[当日納品区分] = 0
+GROUP BY [企業CD]
+SQL;
+
+        if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_発注締時間配送]', '[M_発注締時間配送_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('chikuCode', $requestData['chikuCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('haisouBumonCode', $requestData['haisouBumonCode']);
+        $stmt->bindIntValue('haisouPatternCode', $requestData['haisouPatternCode']);
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //空リストで返却
+            return [];
+        }
+    }
+
+    /**
      * 配送パターンセレクトボックス用データの取得処理。
      *
      * @return array 配送パターンセレクトボックス用データ
@@ -745,11 +797,15 @@ SQL;
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            if ($shortFormat) {
-                $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
+            if ($time <= $switchTime) {
+                if ($shortFormat) {
+                    $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
+                } else {
+                    //日付を跨る場合は、「28:00 (04:00)」のようにする
+                    $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
+                }
             } else {
-                //日付を跨る場合は、「28:00 (04:00)」のようにする
-                $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
+                $formatTime = $time;
             }
             $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
