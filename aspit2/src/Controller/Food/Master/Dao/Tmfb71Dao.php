@@ -390,7 +390,7 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
 
     /**
      * ワークテーブル登録処理。
@@ -1255,9 +1255,7 @@ SQL;
     /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_配送部門用配送締時間基本設定_複写].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1265,47 +1263,34 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
+UPDATE [WM_配送部門用配送締時間基本設定_複写] SET
+ [選択フラグ] = :copyFlag
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+ AND [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
                 //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
+                    'copyFlag_' . $key => '0',
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindBoolValue('copyFlag', ($requestData['copyFlag_' . $key] !== '0'));
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('kigyoCode', $requestData['kigyo_' . $key]);
+                $stmt->bindIntValue('chikuCode', $requestData['chiku_' . $key]);
+                $stmt->bindIntValue('tenpoCode', $requestData['tenpo_' . $key]);
+                $stmt->bindIntValue('haisouBumonCode', $requestData['haisouBumon_' . $key]);
+                //更新処理
+                $stmt->executeSql();
             }
         }
     }
@@ -1351,10 +1336,86 @@ SELECT
 ,[ピッキング有無]
 ,[追加発注有無]
 ,[行番号]
+,[選択フラグ]
  FROM [WM_配送部門用配送締時間基本設定_複写] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  ORDER BY [行番号]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        //$dataの加工
+        foreach ($data as &$row) {
+            $row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
+            switch ($row['参照区分']) {
+                case Tmfb70Define::ROW_TYPE_BASIC:
+                    $row['上位設定参照'] = '';
+                    break;
+                case Tmfb70Define::ROW_TYPE_CHIKU:
+                    $row['上位設定参照'] = '※基本設定と同じになります。';
+                    break;
+                case Tmfb70Define::ROW_TYPE_TENPO:
+                    $row['上位設定参照'] = "※{$row['上位名称']}の設定と同じになります。";
+                    break;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * 複写対象を取得
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 複写先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCopyTarget(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送パターンCD]
+,[参照区分]
+,[コード]
+,[名称]
+,[上位名称]
+,[納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[締時間1]
+,[締時間2]
+,[締時間3]
+,[締時間4]
+,[締時間5]
+,[締時間6]
+,[締時間7]
+,[ピッキング日]
+,[配送休日]
+,[通常発注有無]
+,[ピッキング有無]
+,[追加発注有無]
+,[行番号]
+,[選択フラグ]
+ FROM [WM_配送部門用配送締時間基本設定_複写] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID = :aspitId
+   AND 選択フラグ = 1
+ ORDER BY [行番号]
+
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

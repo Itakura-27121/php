@@ -146,6 +146,11 @@ $isHacchuType = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
                         <?php endif; ?>
                     <?php endif; ?>
                 </tr>
+                <?= $this->AspitFood->hidden('kigyo_' . $key, ['val' => $row["企業CD"]]); ?>
+                <?= $this->AspitFood->hidden('chiku_' . $key, ['val' => $row["地区CD"]]); ?>
+                <?= $this->AspitFood->hidden('tenpo_' . $key, ['val' => $row["店舗CD"]]); ?>
+                <?= $this->AspitFood->hidden('haisouBumon_' . $key, ['val' => $row["配送部門CD"]]); ?>
+                <input type="hidden" name="key" value="<?= h($key) ?>"/>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -164,7 +169,7 @@ $isHacchuType = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'copyFlag_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
@@ -175,7 +180,13 @@ $isHacchuType = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
     ?>
     <?php foreach ($requestData as $name => $value): ?>
         <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php if (is_array($value)): ?>
+                <?php foreach ($value as $item): ?>
+                    <input type="hidden" name="<?= h("{$name}[]") ?>" value="<?= h($item) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>

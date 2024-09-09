@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global confirmForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_HAISOU: false */
 /*global URL_UPDATE_SHIME_TIME: false */
@@ -23,11 +24,22 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
+ */
+
+/**
+ * 明細フォームの要素定義
+ *
+ * @typedef {Object} meisaiForm
+ * @property {Object} createDateTime
+ * @property {Object} searchType
+ */
+
+/**
+ * 確認フォームの要素定義
+ *
+ * @typedef {Object} confirmForm
+ * @property {Object} createDateTime
+ * @property {Object} searchType
  */
 
 //DateObj
@@ -38,10 +50,12 @@ let processMode;
 //検索条件：配送締時間区分値
 //TODO:↓ TMF870から受け取る想定のため一旦1とする
 let searchType = 1; //1:配送設定 2:締時間設定
-let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
 let dfd_tenpo;
 let dfd_haisouBumon;
+//定数
+//・検索条件
+const SEARCH_TYPE_HAISOU = "1";
 
 
 //region 共通定義の上書き関数
@@ -79,11 +93,17 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadConfirm":
                 //次へ（コマンドリスト）
-                const xMergeData = [
-                    {"name": "searchType", "value": searchType},
-                    {"name": "hacchuType", "value": hacchuType}
-                ];
-                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, xMergeData, null));
+                // 必須チェック
+                if (!afCheck_loadConfirm()) {
+                    break;
+                }
+                //TODO: 確認画面遷移前チェック処理実装予定
+                // if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                //     as_getValidationConfirmHaisou(aspit.getFormData(meisaiForm, null, null));
+                // } else {
+                //     as_getValidationConfirmShimeTime(aspit.getFormData(meisaiForm, null, null));
+                // }
+                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, null, null));
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）
@@ -359,7 +379,7 @@ function asOnClick_loadMeisai() {
     }
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadMeisai(aspit.getFormData(xForm, null, null));
 }
 
 /**
@@ -431,11 +451,7 @@ function as_loadMeisai(vData) {
         case "back":
             //コマンドボタンを非表示
             $("#commandBack").addClass("display-none");
-            if (searchType === 1) {
-                $("#commandInsertHaisouCopy").addClass("display-none");
-            } else {
-                $("#commandInsertShimeTimeCopy").addClass("display-none");
-            }
+            $("#commandInsert").addClass("display-none");
             //処理フェーズを表示
             $("#registerStepsConfirm").removeClass("setting-step-current");
             //検索開閉ボタンを表示
@@ -521,6 +537,22 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 //endregion
 
 //region loadConfirm用の関数（確認画面）
+
+/**
+ * 入力検索条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afCheck_loadConfirm() {
+    //複写対象の選択必須チェック
+    if ($("#detailTable_loadMeisai .copyFlag:checked").length === 0) {
+        alert("複写対象を1つ以上選択してください");
+        return false;
+    }
+    // チェックOK
+    return true;
+}
+
 /**
  * loadConfirmボタン押下時処理。
  */
