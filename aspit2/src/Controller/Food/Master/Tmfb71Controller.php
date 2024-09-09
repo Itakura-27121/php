@@ -14,6 +14,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfb71Dao;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -95,25 +96,107 @@ class Tmfb71Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13087, 0);
 
             //・変数初期化処理
-            $dao = new Tmfb71Dao($this);
+            /*--------------------------------------------------------------------------------
+             * ■ 引継値の取得
+             *--------------------------------------------------------------------------------*/
+            $requestData = $this->request->getData();
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //・変数初期化処理
+            $dao = new Tmfb71Dao($this);
+            $copyFromList = [];
+            $leadTimeList = [];
+            $pickingList = [];
+
+            //・引継ぎ値存在チェック
+            if (!$this->notEmpty($requestData)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
+                return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-            //・複写元データ取得
-            $copyFromList = $dao->selectTargetInfo();
+            //・必須マスタ存在チェック
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate()
+            ];
+
+            $isLogonHaisou = $dao->selectExistKigyoHaisouList();
+
+            //作業ユーザが本部または配送センターかのチェック
+            if ($this->isTenpo() && !$isLogonHaisou) {
+                //店舗の場合
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '本部または配送センター以外は利用できません');
+                return;
+            }
+
+            //-->店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
+            }
+            $criteria['tenpoKubun'] = TenpoKubun::HAISOU;
+            //-->配送部門リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '配送部門'));
+                return;
+            }
+
+            //配送パターンセレクトボックス用データ取得
+            $haisouPatternList = $dao->selectHaisouPatternList();
+            array_unshift($haisouPatternList, '基本設定');
+
+            //リードタイムリスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+            }
+            //ピッキングリスト
+            $pickingList = $dao->selectPreviousDaysList(7);
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+            if ($requestData['chikuCode']) {
+                $rowType = Tmfb70Define::ROW_TYPE_CHIKU;
+                $code = $requestData['chikuCode'];
+            } else if ($requestData['tenpoCode']) {
+                $rowType = Tmfb70Define::ROW_TYPE_TENPO;
+                $code = $requestData['tenpoCode'];
+            } else {
+                $rowType = Tmfb70Define::ROW_TYPE_BASIC;
+                $code = $requestData['kigyoCode'];
+            }
+
+            if ($requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU) {
+                //・複写元発注データ取得
+                $copyFromHacchuList = $dao->selectTargetHacchuInfo($requestData);
+                //・複写元ピッキング日取得
+                $copyFromPickingData = $dao->selectTargetPickingInfo($requestData);
+                //・複写元休日設定データ取得
+                $copyFromHolidayList = $dao->selectTargetHolidayInfo($requestData);
+
+                $copyFromList += [
+                    'hacchu'     => $copyFromHacchuList,
+                    'picking'    => $copyFromPickingData,
+                    'holiday'    => $copyFromHolidayList,
+                    'rowType'    => $rowType,
+                    'code'       => $code,
+                    'targetName' => $requestData['targetName'],
+                ];
+
+            } else {
+                //・複写元締時間データ取得
+                $copyFromShimeTimeList = $dao->selectTargetShimeTimeInfo($requestData);
+
+                $copyFromList += [
+                    'shimeTime'  => $copyFromShimeTimeList,
+                    'rowType'    => $rowType,
+                    'code'       => $code,
+                    'targetName' => $requestData['targetName'],
+                ];
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -121,15 +204,11 @@ class Tmfb71Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_HAISOU', 'tmfb71', 'updateHaisou');
             $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmfb71', 'updateShimeTime');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
+            $this->addJsBoolParameter('isLogonHaisou', (bool)$requestData['isLogonHaisou']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'copyFromList'));
+            $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList', 'haisouPatternList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfb71Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

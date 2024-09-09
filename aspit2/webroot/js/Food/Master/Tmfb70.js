@@ -81,6 +81,7 @@
  * @property {Object} targetName
  * @property {Object} searchType
  * @property {Object} hacchuType
+ * @property {Object} isLogonHaisou
  */
 
 //定数
@@ -93,6 +94,7 @@ const RESULT_TYPE_VALID = "0";
 const RESULT_TYPE_CONFIRM = "1";
 const RESULT_TYPE_ERROR = "9";
 //セレクトボックス用のDeferredインタフェース
+let dfd_haisouBumon;
 let dfd_tenpo;
 //DateObj
 //編集フラグ
@@ -247,7 +249,7 @@ function afOnloadOnce() { // jshint ignore:line
             "tenpoKubun": 4,
         };
     };
-    dfd_bumon = aspit.createSelectboxDeferred("tenpo", "#haisouBumon", "pkey", "name", bumonCriteriaFactory, "0", false);
+    dfd_haisouBumon = aspit.createSelectboxDeferred("tenpo", "#haisouBumon", "pkey", "name", bumonCriteriaFactory, "0", false);
     //店舗セレクト用
     const tenpoCriteriaFactory = () => {
         return {};
@@ -349,7 +351,7 @@ function asInitialize(vResetFlg) {
     } else {
         //作業ユーザが本部の場合
         jQuery.when(
-            dfd_bumon().then(() => jQuery.when(dfd_tenpo()))
+            dfd_haisouBumon().then(() => jQuery.when(dfd_tenpo()))
         ).fail(() => {
             asToggleSearchBlock(false);
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1445,6 +1447,7 @@ function asOnClick_gotoTmfb71() {
         gotoTmfb71Form.targetName.value = xForm.targetName.value;
         gotoTmfb71Form.hacchuType.value = xForm.hacchuType.value;
         gotoTmfb71Form.searchType.value = meisaiForm.searchType.value;
+        gotoTmfb71Form.isLogonHaisou.value = isLogonHaisou;
         //遷移
         gotoTmfb71Form.submit();
     }

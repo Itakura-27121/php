@@ -7,6 +7,8 @@
 /*global URL_LOAD_CONFIRM: false */
 /*global gotoTmfb70Form: false */
 
+/*global isLogonHaisou: false */
+
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -38,6 +40,7 @@ let searchType = 1; //1:配送設定 2:締時間設定
 let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
 let dfd_tenpo;
+let dfd_haisouBumon;
 let dfd_haisouPattern;
 
 
@@ -158,6 +161,13 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //配送部門
+    const bumonCriteriaFactory = function () {
+        return {
+            "tenpoKubun": 4,
+        };
+    };
+    dfd_haisouBumon = aspit.createSelectboxDeferred("tenpo", "#haisouBumon", "pkey", "name", bumonCriteriaFactory, "0", false);
     //店舗セレクト用
     const tenpoCriteriaFactory = () => {
         return {};
@@ -205,18 +215,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
-
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(() => {
-            asScroll_loadMeisai();
-
-        });
-    }
 
     return true;
 }
@@ -276,12 +274,22 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    jQuery.when(
-        dfd_tenpo().then(() => jQuery.when(dfd_haisouPattern()))
-    ).fail(() => {
-        asToggleSearchBlock(false);
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    }).always(aspit.closeLoadingWait);
+    if (isLogonHaisou) {
+        //作業ユーザが配送部門の場合
+        jQuery.when(
+            dfd_tenpo()
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    } else {
+        jQuery.when(
+            dfd_haisouBumon().then(() => jQuery.when(dfd_tenpo(), dfd_haisouPattern()))
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    }
 }
 
 /**

@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use App\View\AspitFoodView;
 
 /**
@@ -22,15 +23,18 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
  * @var array         $copyFromList
+ * @var array         $requestData
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
+ * @var array         $haisouPatternList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 //検索条件：配送
-$isHaisouSearch = '1';
+$isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -41,11 +45,7 @@ $isHaisouSearch = '1';
 <!--コマンドリスト（右側）-->
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandBack" class="text-button command-button display-none">戻る</li>
-<?php if ($isHaisouSearch === '1'): ?>
-    <li id="commandInsertHaisouCopy" class="text-button command-button command-important display-none">登録</li>
-<?php else: ?>
-    <li id="commandInsertShimeTimeCopy" class="text-button command-button command-important display-none">登録</li>
-<?php endif; ?>
+<li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
 <li id="commandCopyCancel" class="text-button command-button">複写中止</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
@@ -84,7 +84,7 @@ $isHaisouSearch = '1';
             <tr>
                 <td class="code">コード</td>
                 <td class="name">名称</td>
-                <td class="date"><?= h($isHaisouSearch === '1' ? '納品曜日' : '発注曜日') ?></td>
+                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
                 <td class="weekday sunday">日</td>
                 <td class="weekday">月</td>
                 <td class="weekday">火</td>
@@ -92,7 +92,7 @@ $isHaisouSearch = '1';
                 <td class="weekday">木</td>
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
-                <?php if ($isHaisouSearch === '1'): ?>
+                <?php if ($isHaisouSearch): ?>
                     <td class="picking">ﾋﾟｯｷﾝｸﾞ日</td>
                     <td class="holiday">その他休日設定</td>
                 <?php endif; ?>
@@ -100,8 +100,8 @@ $isHaisouSearch = '1';
             </thead>
             <tbody>
             <?php
-
-            switch ($copyFromList['参照区分']) {
+            $rowspan = $isHaisouSearch ? 2 : 1;
+            switch ($copyFromList['rowType']) {
                 case '1': //基本設定
                     $trClass = 'hacchu-basic';
                     break;
@@ -117,32 +117,32 @@ $isHaisouSearch = '1';
             }
             ?>
             <tr class="<?= h($trClass) ?>">
-                <?php if ($copyFromList['参照区分'] === '1'): ?>
+                <?php if ($copyFromList['rowType'] === Tmfb70Define::ROW_TYPE_BASIC): ?>
                     <td class="name" colspan="2">
-                        <?= h($copyFromList['名称']) ?>
+                        <?= h($copyFromList['targetName']) ?>
                     </td>
                 <?php else: ?>
                     <td class="code">
-                        <?= h($copyFromList['コード']) ?>
+                        <?= h($copyFromList['code']) ?>
                     </td>
                     <td class="name">
-                        <?= h($copyFromList['名称']) ?>
+                        <?= h($copyFromList['targetName']) ?>
                     </td>
                 <?php endif; ?>
-                <?php if ($isHaisouSearch === '1'): ?>
+                <?php if ($isHaisouSearch): ?>
                     <td class="date">発注日</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= h($copyFromList["発注日$i"]) ?>
+                            <?= h($leadTimeList[$i][$copyFromList['hacchu']["納品日$i"]]) ?>
                         </td>
                     <?php endfor; ?>
-                    <td class="picking"><?= h($copyFromList['ピッキング日']) ?></td>
-                    <td class="holiday"><?= h($copyFromList['配送休日']) ?></td>
+                    <td class="picking"><?= h($pickingList[$copyFromList['picking']]) ?></td>
+                    <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['holiday']['配送休日表示']) ?></td>
                 <?php else: ?>
                     <td class="date">発注締時間</td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
-                            <?= h($copyFromList["締時間$i"]) ?>
+                            <?= h($shimeTimeList[$copyFromList['shimeTime']["締時間$i"]]) ?>
                         </td>
                     <?php endfor; ?>
                 <?php endif; ?>
@@ -176,15 +176,17 @@ $isHaisouSearch = '1';
     </div>
     <div class="criteria-group-content">
         <table id="criteriaTable" class="criteria-table">
-            <tr>
-                <td class="criteria-cell-label" id="idHaisouBumonSearch">
-                    配送部門名
-                    <?php $this->addSearchLayerList('haisouBumon'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
-                </td>
-            </tr>
+            <?php if (!$requestData['isLogonHaisou']): ?>
+                <tr>
+                    <td class="criteria-cell-label" id="idHaisouBumonSearch">
+                        配送部門名
+                        <?php $this->addSearchLayerList('haisouBumon'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idTenpoSearch">
                     店舗名<?= $this->AspitFood->loupeIcon(); ?>
@@ -199,7 +201,7 @@ $isHaisouSearch = '1';
                     配送パターン名
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('idHaisouPattern', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->select('idHaisouPattern', $haisouPatternList, ['class' => 'width-full']); ?>
                 </td>
             </tr>
             <tr>
