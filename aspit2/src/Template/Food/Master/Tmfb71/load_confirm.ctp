@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\EnableFilter;
+use App\Controller\Food\Master\Item\Tmfb70Define;
 use App\View\AspitFoodView;
 
 /**
@@ -13,11 +14,14 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $resultData
  * @var string        $createDateTime
+ * @var array         $leadTimeList
+ * @var array         $pickingList
+ * @var array         $shimeTimeList
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
-//検索条件：配送
-$isHaisouSearch = '1';
+$isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
+$isHacchuType = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
 ?>
 
 <?php if (count($resultData) > 0): ?>
@@ -50,7 +54,7 @@ $isHaisouSearch = '1';
                     <input type="hidden" class="id" value="description_code">
                 </td>
                 <td class="name">名称</td>
-                <td class="date"><?= h($isHaisouSearch === '1' ? '納品曜日' : '発注曜日') ?></td>
+                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
                 <td class="weekday sunday">日</td>
                 <td class="weekday">月</td>
                 <td class="weekday">火</td>
@@ -58,7 +62,7 @@ $isHaisouSearch = '1';
                 <td class="weekday">木</td>
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
-                <?php if ($isHaisouSearch === '1'): ?>
+                <?php if ($isHaisouSearch): ?>
                     <td class="picking description">
                         ﾋﾟｯｷﾝｸﾞ日
                         <input type="hidden" class="id" value="description_picking">
@@ -73,8 +77,7 @@ $isHaisouSearch = '1';
             <tbody>
             <?php foreach ($resultData as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['個別設定有無'];
-                $parentNotice = '';
+                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
 
                 switch ($row['参照区分']) {
                     case '1': //基本設定
@@ -82,13 +85,9 @@ $isHaisouSearch = '1';
                         break;
                     case '2': //地区
                         $trClass = 'hacchu-chiku';
-                        $parentNotice = '※' . $row['上位名称'] . 'と同じになります。';
                         break;
                     case '3': //店舗
                         $trClass = 'hacchu-tenpo';
-                        $textNotice = $row['上位区分'] ? 'の設定と同じになります' : 'と同じになります';
-                        $parentNotice = '※' . $row['上位名称'] . $textNotice;
-
                         break;
                     default:
                         $trClass = '';
@@ -96,7 +95,7 @@ $isHaisouSearch = '1';
                 }
                 ?>
                 <tr class="<?= h($trClass) ?>">
-                    <?php if ($row['参照区分'] === '1'): ?>
+                    <?php if ($row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC): ?>
                         <td class="name" colspan="2">
                             <?= h($row['名称']) ?>
                         </td>
@@ -108,7 +107,7 @@ $isHaisouSearch = '1';
                             <?= h($row['名称']) ?>
                         </td>
                     <?php endif; ?>
-                    <?php if ($isHaisouSearch === '1'): ?>
+                    <?php if ($isHaisouSearch): ?>
                         <td class="date description">
                             発注日
                             <input type="hidden" class="id" value="description_juchuDate">
@@ -116,13 +115,13 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["発注日$i"]) ?>
+                                    <?= h($leadTimeList[$i][$row["納品日$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
-                            <td class="picking"><?= h($row['ピッキング日']) ?></td>
-                            <td class="holiday"><?= h($row['配送休日']) ?></td>
+                            <td class="picking"><?= h($pickingList[$row["ピッキング日"]]) ?></td>
+                            <td class="holiday"><?= h($row['配送休日表示']) ?></td>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="9"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="9"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
                     <?php else: ?>
                         <td class="date description">
@@ -132,11 +131,11 @@ $isHaisouSearch = '1';
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
                                 <td class="weekday">
-                                    <?= h($row["締時間$i"]) ?>
+                                    <?= h($shimeTimeList[$row["締時間$i"]]) ?>
                                 </td>
                             <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>
                 </tr>
@@ -145,6 +144,40 @@ $isHaisouSearch = '1';
         </table>
     </div>
 
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php
+    /**
+     * confirmFormに含まれる名称かどうか判定
+     *
+     * @param string $name 名称
+     * @return bool meisaiFormに含まれる名称の場合true
+     */
+    $includeFormName = function (string $name) {
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'copyFlag_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    };
+    ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <?php if (!$includeFormName($name)): ?>
+            <?php if (is_array($value)): ?>
+                <?php foreach ($value as $item): ?>
+                    <input type="hidden" name="<?= h("{$name}[]") ?>" value="<?= h($item) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($resultData)]); ?>
     <?= $this->AspitFood->hidden('createDateTime', ['val' => $createDateTime]); ?>
     <?= $this->AspitFood->formEnd(); ?>
