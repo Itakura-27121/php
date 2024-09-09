@@ -238,6 +238,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
 </div>
 <input type="hidden" name="searchType" value="<?= h($requestData['searchType']); ?>"/>
 <input type="hidden" name="hacchuType" value="<?= h($requestData['hacchuType']); ?>"/>
+<input type="hidden" name="copyFromKigyoCode" value="<?= h($requestData['kigyoCode']); ?>"/>
 <input type="hidden" name="copyFromHaisouBumonCode" value="<?= h($requestData['haisouBumonCode']); ?>"/>
 <input type="hidden" name="copyFromChikuCode" value="<?= h($requestData['chikuCode']); ?>"/>
 <input type="hidden" name="copyFromTenpoCode" value="<?= h($requestData['tenpoCode']); ?>"/>
@@ -352,8 +353,8 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb70Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb70', '_base' => false])]); ?>
+<input type="hidden" name="isCopied" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 
