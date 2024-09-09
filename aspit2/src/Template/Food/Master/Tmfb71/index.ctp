@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @var array         $pickingList
  * @var array         $shimeTimeList
  * @var array         $haisouPatternList
+ * @var bool          $isLogonHaisou
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -176,7 +177,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
     </div>
     <div class="criteria-group-content">
         <table id="criteriaTable" class="criteria-table">
-            <?php if (!$requestData['isLogonHaisou']): ?>
+            <?php if (!$isLogonHaisou): ?>
                 <tr>
                     <td class="criteria-cell-label" id="idHaisouBumonSearch">
                         配送部門名

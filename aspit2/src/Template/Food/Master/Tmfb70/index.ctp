@@ -341,7 +341,6 @@ use App\View\AspitFoodView;
 <input type="hidden" name="targetName" value="">
 <input type="hidden" name="searchType" value="">
 <input type="hidden" name="hacchuType" value="">
-<input type="hidden" name="isLogonHaisou" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfb80Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfb80', '_base' => false])]); ?>
 <input type="hidden" name="backProgramId" value="tmfb70">

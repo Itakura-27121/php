@@ -205,10 +205,10 @@ class Tmfb71Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_SHIME_TIME', 'tmfb71', 'updateShimeTime');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
-            $this->addJsBoolParameter('isLogonHaisou', (bool)$requestData['isLogonHaisou']);
+            $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList', 'haisouPatternList'));
+            $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList', 'haisouPatternList', 'isLogonHaisou'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfb71Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
