@@ -7,6 +7,8 @@
 /*global URL_LOAD_CONFIRM: false */
 /*global gotoTmfb70Form: false */
 
+/*global isLogonHaisou: false */
+
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -38,6 +40,7 @@ let searchType = 1; //1:配送設定 2:締時間設定
 let hacchuType = 1; //1:通常発注 2:即受け追加発注
 //セレクトボックス用のDeferredインタフェース
 let dfd_tenpo;
+let dfd_haisouBumon;
 let dfd_haisouPattern;
 
 
@@ -158,6 +161,13 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //配送部門
+    const bumonCriteriaFactory = function () {
+        return {
+            "tenpoKubun": 4,
+        };
+    };
+    dfd_haisouBumon = aspit.createSelectboxDeferred("tenpo", "#haisouBumon", "pkey", "name", bumonCriteriaFactory, "0", false);
     //店舗セレクト用
     const tenpoCriteriaFactory = () => {
         return {};
@@ -206,18 +216,6 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(() => {
-            asScroll_loadMeisai();
-
-        });
-    }
-
     return true;
 }
 
@@ -247,41 +245,23 @@ function asInitialize(vResetFlg) {
         $("#commandGotoTmfb70,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    jQuery.when(
-        dfd_tenpo().then(() => jQuery.when(dfd_haisouPattern()))
-    ).fail(() => {
-        asToggleSearchBlock(false);
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    }).always(aspit.closeLoadingWait);
+    if (isLogonHaisou) {
+        //作業ユーザが配送部門の場合
+        jQuery.when(
+            dfd_tenpo()
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    } else {
+        //作業ユーザが本部の場合
+        jQuery.when(
+            dfd_haisouBumon().then(() => jQuery.when(dfd_tenpo()))
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    }
 }
 
 /**

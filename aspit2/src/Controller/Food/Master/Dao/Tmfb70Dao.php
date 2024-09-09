@@ -1738,7 +1738,7 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-    
+
     //endregion
 
     //region マスタテーブルの取得関連のメソッド群
@@ -2119,7 +2119,7 @@ SQL;
         //取得項目（初期値）
         $data = [
             '企業CD'         => $workData['企業CD'],
-            '地区CD'         => $workData['上位地区CD'],
+            '地区CD'         => $workData['地区CD'],
             '店舗CD'         => $workData['店舗CD'],
             '配送部門CD'     => $workData['配送部門CD'],
             '配送パターンCD' => $workData['配送パターンCD'],
