@@ -338,8 +338,8 @@ class Tmfb71Controller extends BaseAspitMasterController
 
             if ($resultType === Tmfb70Define::RESULT_TYPE_VALID) {
                 //OK
-                //TODO・ピッキング日の相関チェック
-                //[$resultType, $resultMessage] = $dao->validateExistPickingAndGetMessage($copyFromData, $copyToList, $isAdditional);
+                //・ピッキング日の相関チェック
+                [$resultType, $resultMessage] = $dao->validateExistPickingAndGetMessage($requestData, $copyToList, $isAdditional);
 
                 if ($resultType === Tmfb70Define::RESULT_TYPE_VALID) {
                     //OK

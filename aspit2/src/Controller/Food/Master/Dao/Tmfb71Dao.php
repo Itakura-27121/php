@@ -600,6 +600,52 @@ SQL;
     }
 
     /**
+     * [M_配送ﾋﾟｯｷﾝｸﾞ日] or [M_配送ﾋﾟｯｷﾝｸﾞ日_追加]のレコード取得処理。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $chikuCode         地区CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param bool   $isAdditional      true：{テーブル名}_追加 を参照する
+     * @return string 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPickingData(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, bool $isAdditional = false): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ﾋﾟｯｷﾝｸﾞ日]
+ FROM [M_配送ﾋﾟｯｷﾝｸﾞ日] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+SQL;
+        if ($isAdditional) {
+            $sql = str_replace('[M_配送ﾋﾟｯｷﾝｸﾞ日]', '[M_配送ﾋﾟｯｷﾝｸﾞ日_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('chikuCode', $chikuCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //空で返却
+            return '-1';
+        }
+    }
+
+    /**
      * 締時間の設定有無チェック結果の取得処理。
      *
      * @param array $copyFromHaisou 複写元
@@ -631,7 +677,6 @@ SQL;
 
     /**
      * ピッキング日の相関チェック結果の取得処理。
-     * TODO: ワークテーブルにカラム（比較先ピッキング設定区分）追加後、修正予定。
      *
      * - 通常発注設定のピッキング日が設定ありで追加発注設定のピッキング日が設定なしの場合エラー
      * - 通常発注設定のピッキング日が設定なしで追加発注設定のピッキング日が設定ありの場合エラー
@@ -639,7 +684,8 @@ SQL;
      * @param array $copyFromHaisou 複写元
      * @param array $copyToHaisou   複写先
      * @param bool  $isAdditional   false:通常発注、true:追加発注
-     * @return array [結果タイプ, 結果メッセージ, 複写元ピッキング設定区分]
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException
      */
     public function validateExistPickingAndGetMessage(array $copyFromHaisou, array $copyToHaisou, bool $isAdditional): array
     {
@@ -647,20 +693,22 @@ SQL;
         $errTarget = '';
         $resultType = Tmfb70Define::RESULT_TYPE_VALID;
 
-        //ピッキング日1～7のうち、いずれかが設定ありかどうか判定する。
-        $exist1 = (bool)array_filter($copyFromHaisou, function ($value, $key) {
-            return strpos($key, 'ピッキング日') === 0 && $value !== '-1';
-        }, ARRAY_FILTER_USE_BOTH);
+        //複写元ピッキング日取得
+        $copyFromPicking = $this->selectPickingData($copyFromHaisou['copyFromKigyoCode'], $copyFromHaisou['copyFromChikuCode'],
+            $copyFromHaisou['copyFromTenpoCode'], $copyFromHaisou['copyFromHaisouBumonCode'], $copyFromHaisou['copyFromHaisouPatternCode'], $isAdditional);
+
+        //ピッキング日が設定ありかどうか判定する。
+        $exist = $copyFromPicking !== '-1';
 
         foreach ($copyToHaisou as $copyToData) {
-            switch ($copyToData['ピッキング日']) {
+            switch ($copyToData['比較先ピッキング設定区分']) {
                 case "0": //設定無し
-                    if ($exist1) {
+                    if ($exist) {
                         $errTarget = $errTarget . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
                     }
                     break;
                 case "1": //設定有り
-                    if (!$exist1) {
+                    if (!$exist) {
                         $errTarget = $errTarget . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
                     }
                     break;
@@ -679,7 +727,7 @@ SQL;
                 //通常
                 $message = "以下の対象先は\n即受け追加発注設定で";
             }
-            if ($exist1) {
+            if ($exist) {
                 //複写元にピッキング日が設定あり場合
                 $message = $message . "ピッキング日が設定されていないため\n複写登録できません。";
             } else {
@@ -961,86 +1009,101 @@ SQL;
         $sql = <<<SQL
 UPDATE TMP SET
  [行番号] = NULL
- FROM [WM_配送部門用配送締時間基本設定_複写] AS TMP
- LEFT JOIN [M_配送部門用配送基本2014] AS 個別配送 WITH(NOLOCK)
+FROM [WM_配送部門用配送締時間基本設定_複写] AS TMP
+LEFT JOIN [M_配送部門用配送基本2014] AS 個別配送 WITH(NOLOCK)
  ON 個別配送.[企業CD] = TMP.[企業CD]
  AND 個別配送.[地区CD] = TMP.[地区CD]
  AND 個別配送.[店舗CD] = TMP.[店舗CD]
  AND 個別配送.[配送部門CD] = TMP.[配送部門CD]
  AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送部門用配送基本2014] AS 地区配送 WITH(NOLOCK)
+LEFT JOIN [M_配送部門用配送基本2014] AS 地区配送 WITH(NOLOCK)
  ON 地区配送.[企業CD] = TMP.[企業CD]
  AND 地区配送.[地区CD] = TMP.[地区CD]
  AND 地区配送.[地区CD] <> 0
  AND 地区配送.[店舗CD] = 0
  AND 地区配送.[配送部門CD] = TMP.[配送部門CD]
  AND 地区配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送部門用配送基本2014] AS 基本配送 WITH(NOLOCK)
+LEFT JOIN [M_配送部門用配送基本2014] AS 基本配送 WITH(NOLOCK)
  ON 基本配送.[企業CD] = TMP.[企業CD]
  AND 基本配送.[地区CD] = 0
  AND 基本配送.[店舗CD] = 0
  AND 基本配送.[配送部門CD] = TMP.[配送部門CD]
  AND 基本配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 配送ピッキング日 WITH(NOLOCK)
+LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 配送ピッキング日 WITH(NOLOCK)
  ON 配送ピッキング日.[企業CD] = TMP.[企業CD]
  AND 配送ピッキング日.[地区CD] = TMP.[地区CD]
  AND 配送ピッキング日.[店舗CD] = TMP.[店舗CD]
  AND 配送ピッキング日.[配送部門CD] = TMP.[配送部門CD]
  AND 配送ピッキング日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 地区ピッキング日 WITH(NOLOCK)
+LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 地区ピッキング日 WITH(NOLOCK)
  ON 地区ピッキング日.[企業CD] = TMP.[企業CD]
  AND 地区ピッキング日.[地区CD] <> 0
  AND 地区ピッキング日.[店舗CD] = 0
  AND 地区ピッキング日.[配送部門CD] = TMP.[配送部門CD]
  AND 地区ピッキング日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 基本ピッキング日 WITH(NOLOCK)
+LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 基本ピッキング日 WITH(NOLOCK)
  ON 基本ピッキング日.[企業CD] = TMP.[企業CD]
  AND 基本ピッキング日.[地区CD] = 0
  AND 基本ピッキング日.[店舗CD] = 0
  AND 基本ピッキング日.[配送部門CD] = TMP.[配送部門CD]
  AND 基本ピッキング日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送部門用配送基本2014_追加] AS 個別配送_追加 WITH(NOLOCK)
+LEFT JOIN [M_配送部門用配送基本2014_追加] AS 個別配送_追加 WITH(NOLOCK)
  ON 個別配送_追加.[企業CD] = TMP.[企業CD]
  AND 個別配送_追加.[地区CD] = TMP.[地区CD]
  AND 個別配送_追加.[店舗CD] = TMP.[店舗CD]
  AND 個別配送_追加.[配送部門CD] = TMP.[配送部門CD]
  AND 個別配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送部門用配送基本2014_追加] AS 地区配送_追加 WITH(NOLOCK)
+LEFT JOIN [M_配送部門用配送基本2014_追加] AS 地区配送_追加 WITH(NOLOCK)
  ON 地区配送_追加.[企業CD] = TMP.[企業CD]
  AND 地区配送_追加.[地区CD] = TMP.[地区CD]
  AND 地区配送_追加.[地区CD] <> 0
  AND 地区配送_追加.[店舗CD] = 0
  AND 地区配送_追加.[配送部門CD] = TMP.[配送部門CD]
  AND 地区配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送部門用配送基本2014_追加] AS 基本配送_追加 WITH(NOLOCK)
+LEFT JOIN [M_配送部門用配送基本2014_追加] AS 基本配送_追加 WITH(NOLOCK)
  ON 基本配送_追加.[企業CD] = TMP.[企業CD]
  AND 基本配送_追加.[地区CD] = 0
  AND 基本配送_追加.[店舗CD] = 0
  AND 基本配送_追加.[配送部門CD] = TMP.[配送部門CD]
  AND 基本配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 配送ピッキング日_追加 WITH(NOLOCK)
+LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 配送ピッキング日_追加 WITH(NOLOCK)
  ON 配送ピッキング日_追加.[企業CD] = TMP.[企業CD]
  AND 配送ピッキング日_追加.[地区CD] = TMP.[地区CD]
  AND 配送ピッキング日_追加.[店舗CD] = TMP.[店舗CD]
  AND 配送ピッキング日_追加.[配送部門CD] = TMP.[配送部門CD]
  AND 配送ピッキング日_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 地区ピッキング日_追加 WITH(NOLOCK)
+LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 地区ピッキング日_追加 WITH(NOLOCK)
  ON 地区ピッキング日_追加.[企業CD] = TMP.[企業CD]
  AND 地区ピッキング日_追加.[地区CD] <> 0
  AND 地区ピッキング日_追加.[店舗CD] = 0
  AND 地区ピッキング日_追加.[配送部門CD] = TMP.[配送部門CD]
  AND 地区ピッキング日_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 基本ピッキング日_追加 WITH(NOLOCK)
+LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 基本ピッキング日_追加 WITH(NOLOCK)
  ON 基本ピッキング日_追加.[企業CD] = TMP.[企業CD]
  AND 基本ピッキング日_追加.[地区CD] = 0
  AND 基本ピッキング日_追加.[店舗CD] = 0
  AND 基本ピッキング日_追加.[配送部門CD] = TMP.[配送部門CD]
  AND 基本ピッキング日_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
- WHERE TMP.[作成日時] = :createDateTime
- AND TMP.[AspitID] = :aspitId
 SQL;
         //表示情報：通常発注の場合True
         $isNormalHacchu = $criteria['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
+
+        if ($isNormalHacchu) {
+            $sql .= "LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 配送ピッキング日_比較 WITH(NOLOCK)";
+        } else {
+            $sql .= "LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 配送ピッキング日_比較 WITH(NOLOCK)";
+        }
+
+        $sql .= <<<PARTS
+ ON  TMP.[店舗CD] = 配送ピッキング日_比較.[店舗CD]
+ AND TMP.[地区CD] = 配送ピッキング日_比較.[地区CD]
+ AND TMP.[企業CD] = 配送ピッキング日_比較.[企業CD]
+ AND TMP.[配送部門CD] = 配送ピッキング日_比較.[配送部門CD]
+ AND TMP.[配送ﾊﾟﾀｰﾝCD] = 配送ピッキング日_比較.[配送ﾊﾟﾀｰﾝCD]
+PARTS;
+
+        $sql .= " WHERE TMP.[作成日時] = :createDateTime AND TMP.[AspitID] = :aspitId";
+
 
         //項目更新リスト（納品日1～7、ピッキング日1～7、通常発注有無、追加発注有無、ピッキング有無）
         $updateList = [];
@@ -1117,6 +1180,15 @@ PARTS;
             $list[] = "個別配送_追加.[納品日$i] IS NOT NULL";
         }
         $updateList[] = '[追加発注有無] = CASE WHEN ' . implode(' OR ', $list) . ' THEN 1 ELSE 0 END';
+
+        //・比較先ピッキング設定区分
+        if ($isNormalHacchu) {
+            $pickingTargetTable = '個別配送_追加';
+        } else {
+            $pickingTargetTable = '個別配送';
+        }
+        $updateList[] = '[比較先ピッキング設定区分] = CASE WHEN ' . $pickingTargetTable . '.[企業CD] IS NULL THEN 2
+        ELSE CASE WHEN ISNULL(配送ピッキング日_比較.[ﾋﾟｯｷﾝｸﾞ日],-1) = -1 THEN 0 ELSE 1 END END';
 
         //プリペアドステートメント
         $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
@@ -1715,6 +1787,7 @@ SELECT
 ,[追加発注有無]
 ,[行番号]
 ,[選択フラグ]
+,[比較先ピッキング設定区分]
  FROM [WM_配送部門用配送締時間基本設定_複写] WITH(NOLOCK)
  WHERE 作成日時 = :createDateTime
    AND AspitID = :aspitId
