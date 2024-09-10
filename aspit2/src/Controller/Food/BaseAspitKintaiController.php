@@ -32,6 +32,7 @@ use DateTimeInterface;
  * @version  Rev 18.5.16 No.17_001 勤怠大改修PJ（s-682） 勤怠テーブル更新用Dao呼び出し関数追加 by 力久
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+ * @version  Rev 24.9.10  V2A9-934 勤怠入力 タイムアウトエラー時の整合性向上の改修（s-1283） by 松本
  */
 abstract class BaseAspitKintaiController extends BaseAspitFoodController
 {
@@ -209,7 +210,7 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
                 try {
                     $this->transaction(function () use ($dao, $kigyoCode, $tenpoCodeList, $dateFrom, $dateTo) {
                         $dao->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
-                    });
+                    }, $dao->getConnectionNo());
                     break;
                 } catch (AspitException $e) {
                     if ($e->isSystemRetryPossible() && $retryCount < $retryMaxCount) {
