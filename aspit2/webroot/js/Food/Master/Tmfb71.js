@@ -3,9 +3,11 @@
 /*global meisaiForm: false */
 /*global confirmForm: false */
 /*global URL_LOAD_MEISAI: false */
+/*global URL_GET_VALIDATION_CONFIRM_HAISOU: false */
+/*global URL_GET_VALIDATION_CONFIRM_SHIME_TIME: false */
+/*global URL_LOAD_CONFIRM: false */
 /*global URL_INSERT_HAISOU_COPY: false */
 /*global URL_INSERT_SHIME_TIME_COPY: false */
-/*global URL_LOAD_CONFIRM: false */
 /*global gotoTmfb70Form: false */
 
 /*global isLogonHaisou: false */
@@ -61,6 +63,9 @@ let dfd_haisouBumon;
 //定数
 //・検索条件
 const SEARCH_TYPE_HAISOU = "1";
+//・結果タイプ
+const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_ERROR = "9";
 
 
 //region 共通定義の上書き関数
@@ -102,13 +107,11 @@ function afOnloadOnce() { // jshint ignore:line
                 if (!afCheck_loadConfirm()) {
                     break;
                 }
-                //TODO: 確認画面遷移前チェック処理実装予定
-                // if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
-                //     as_getValidationConfirmHaisou(aspit.getFormData(meisaiForm, null, null));
-                // } else {
-                //     as_getValidationConfirmShimeTime(aspit.getFormData(meisaiForm, null, null));
-                // }
-                asOnClick_loadConfirm(aspit.getFormData(meisaiForm, null, null));
+                if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                    as_getValidationConfirmHaisou(aspit.getFormData(meisaiForm, null, null));
+                } else {
+                    as_getValidationConfirmShimeTime(aspit.getFormData(meisaiForm, null, null));
+                }
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）
@@ -538,6 +541,68 @@ function afCheck_loadConfirm() {
 }
 
 /**
+ * 確認画面チェック結果取得処理。(配送設定)
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationConfirmHaisou(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationConfirmHaisou"
+        , url: URL_GET_VALIDATION_CONFIRM_HAISOU
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationConfirmHaisou");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => asOnClick_loadConfirm(vData);
+            })(aspit.getFormData(meisaiForm, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
+}
+
+/**
+ * 確認画面チェック結果取得処理。(締時間設定)
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationConfirmShimeTime(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationConfirmShimeTime"
+        , url: URL_GET_VALIDATION_CONFIRM_SHIME_TIME
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             **/
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationConfirmShimeTime");
+
+            //結果を基にアラート表示
+            const xFunc = (vData => {
+                return () => asOnClick_loadConfirm(vData);
+            })(aspit.getFormData(meisaiForm, null, null));
+            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+        }
+        , error: as_getValidation_error
+    });
+}
+
+/**
  * loadConfirmボタン押下時処理。
  */
 function asOnClick_loadConfirm(vData) {
@@ -545,15 +610,10 @@ function asOnClick_loadConfirm(vData) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!afValidate_loadConfirm()) {
-        return;
-    }
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandLoadConfirm").addClass("display-none");
-    //TODO: 削除予定
-    $("#commandInsert").removeClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     //処理フェーズを非表示
@@ -597,21 +657,6 @@ function as_loadConfirm_success() {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-}
-
-/**
- * 入力値を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadConfirm() {
-    //複写対象の選択必須チェック
-    if ($("#detailTable_loadMeisai .copyFlag:checked").length === 0) {
-        alert("複写対象を1つ以上選択してください");
-        return false;
-    }
-    // チェックOK
-    return true;
 }
 
 //endregion
@@ -733,6 +778,53 @@ function as_insertShimeTimeCopy(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region 確認画面遷移前チェックのAjaxレスポンス処理
+/**
+ * as_getValidationXXXの成功時処理。
+ *
+ * - 結果タイプが処理続行ならば、vFuncの確認画面表示処理を実行する
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ *
+ * @param {string} vType 結果タイプ
+ * @param {string} vMessage メッセージ
+ * @param {Function} vFunc 更新関数、削除関数
+ */
+function as_getValidation_success(vType, vMessage, vFunc) {
+    switch (vType) {
+        case RESULT_TYPE_VALID:
+            //確認画面表示処理実行
+            if (aspit.isFunction(vFunc)) {
+                vFunc();
+            }
+            break;
+        case RESULT_TYPE_ERROR:
+            asShowMainMessage(vMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+            break;
+        default:
+            //想定外エラー
+            as_getValidation_error();
+            break;
+    }
+}
+
+/**
+ * as_getValidationXXXのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_getValidation_error(responseText, textStatus, jqXHR) {
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion

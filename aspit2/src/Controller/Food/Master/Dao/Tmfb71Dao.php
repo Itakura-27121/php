@@ -26,7 +26,6 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Master\Item\Tmfb70Define;
-use DateTimeImmutable;
 
 
 /**
@@ -361,33 +360,339 @@ SQL;
     }
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
+    //region getメソッドでの利用を想定したメソッド
+
     /**
-     * DBシステム日時の取得処理。
+     * 通常発注の確認画面遷移時チェック結果の取得処理。（配送）
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
+     * @param array $copyFromData 複写元データ
+     * @param array $copyToData   複写先データ
+     * @return array [結果タイプ, 結果メッセージ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDatabaseTime(): DateTimeImmutable
+    public function selectValidationConfirmHaisou_Normal(array $copyFromData, array $copyToData): array
+    {
+        //・[M_発注締時間配送]を取得
+        $shimeTime1 = $this->selectShimeTimeData($copyToData['企業CD'], $copyToData['地区CD'], $copyToData['店舗CD'], $copyToData['配送部門CD'], $copyToData['配送パターンCD']);
+        //・[M_発注締時間配送_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($copyToData['企業CD'], $copyToData['地区CD'], $copyToData['店舗CD'], $copyToData['配送部門CD'], $copyToData['配送パターンCD'], true);
+        //・[M_配送部門用配送基本2014_追加]を取得
+        $haisou2 = $this->selectHaisouData($copyToData['企業CD'], $copyToData['地区CD'], $copyToData['店舗CD'], $copyToData['配送部門CD'], $copyToData['配送パターンCD'], true);
+
+        //・通常発注と追加発注の相関チェック
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $copyFromData, $haisou2, false, $copyToData);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmfb70Define::RESULT_TYPE_VALID];
+    }
+
+    /**
+     * 追加発注の確認画面遷移時チェック結果の取得処理。（配送）
+     *
+     * @param array $copyFromData 複写元データ
+     * @param array $copyToData   複写先データ
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationConfirmHaisou_Additional(array $copyFromData, array $copyToData): array
+    {
+        //・[M_発注締時間配送]を取得
+        $shimeTime1 = $this->selectShimeTimeData($copyToData['企業CD'], $copyToData['地区CD'], $copyToData['店舗CD'], $copyToData['配送部門CD'], $copyToData['配送パターンCD']);
+        //・[M_発注締時間配送_追加]を取得
+        $shimeTime2 = $this->selectShimeTimeData($copyToData['企業CD'], $copyToData['地区CD'], $copyToData['店舗CD'], $copyToData['配送部門CD'], $copyToData['配送パターンCD'], true);
+        //・[M_配送部門用配送基本2014]を取得
+        $haisou1 = $this->selectHaisouData($copyToData['企業CD'], $copyToData['地区CD'], $copyToData['店舗CD'], $copyToData['配送部門CD'], $copyToData['配送パターンCD']);
+
+        //・通常発注と追加発注の相関チェック
+        $message = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $copyFromData, true, $copyToData);
+        if ($this->notEmpty($message)) {
+            //NG
+            return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmfb70Define::RESULT_TYPE_VALID];
+    }
+
+    /**
+     * 通常発注の先締めチェックと結果メッセージ取得処理
+     *
+     * - 通常発注設定が存在しておらず追加発注設定が存在する場合エラー
+     * - 通常発注設定より追加発注設定が先に締められる場合エラー
+     * - 通常発注設定と追加発注設定のどちらか片方が休日の場合エラー
+     *
+     * @param array $shimeTime1   [M_発注締時間配送]
+     * @param array $shimeTime2   [M_発注締時間配送_追加]
+     * @param array $haisou1      [M_配送部門用配送基本2014]
+     * @param array $haisou2      [M_配送部門用配送基本2014_追加]
+     * @param bool  $isAdditional false:通常発注の更新、true:追加発注の更新
+     * @param array $copyToList   複写先情報
+     * @return string 結果メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function validateNormalClosesBeforeAdditionalAndGetMessage(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, bool $isAdditional, array $copyToList): string
+    {
+        if (!$isAdditional && (!$this->notEmpty($shimeTime2) || !$this->notEmpty($haisou2))) {
+            //通常発注 → 追加発注が存在しない場合OK
+            return '';
+        }
+
+        if ($isAdditional && (!$this->notEmpty($shimeTime1) || !$this->notEmpty($haisou1))) {
+            //追加発注 → 通常発注が存在しない場合NG
+            $errMsg = "配送部門コード「{$copyToList['配送部門CD']}」";
+            if ($copyToList['地区CD'] === '0' && $copyToList['店舗CD'] === '0') {
+                $errMsg = "の基本設定";
+            } else {
+                if ($copyToList['地区CD']) {
+                    $errMsg = $errMsg . "・地区コード「{$copyToList['地区CD']}」";
+                } else {
+                    $errMsg = $errMsg . "・店舗コード「「{$copyToList['店舗CD']}」";
+                }
+            }
+            return "$errMsg\nには通常発注の設定がありません。\n複写対象から除いてください。";
+        }
+
+        $shimeTimeList = ['' => ''] + $this->selectSwitchTime(true);
+
+        for ($i = 1; $i <= 7; $i++) {
+            //リードタイムを取得
+            $leadTime1 = $haisou1["納品日$i"] ?? '-1';
+            $leadTime2 = $haisou2["納品日$i"] ?? '-1';
+            //締時間を取得（[M_配送部門用配送基本2014]のリードタイムが示す曜日を基準とする）
+            $baseWeekday = $leadTime1 !== '-1' ? ($i - 1 - $leadTime1 % 7 + 7) % 7 + 1 : $i;
+            $switchTime1 = $shimeTimeList[$shimeTime1["締時間$baseWeekday"]];
+            $switchTime2 = $shimeTimeList[$shimeTime2["締時間$baseWeekday"]];
+
+            if ($leadTime1 !== '-1') {
+                //指定有りの場合、以下のいずれか満たすときNG
+                // 1.通常発注リードタイム < 追加発注リードタイム
+                // 2.通常発注リードタイム = 追加発注リードタイム かつ 通常発注締時間 >= 追加発注締時間
+                if ($leadTime1 < $leadTime2 || $leadTime1 === $leadTime2 && $switchTime1 >= $switchTime2) {
+                    //NG
+                    $errMsg = "配送部門コード「{$copyToList['配送部門CD']}」";
+                    if ($copyToList['地区CD'] === '0' && $copyToList['店舗CD'] === '0') {
+                        $errMsg = "の基本設定";
+                    } else {
+                        if ($copyToList['地区CD']) {
+                            $errMsg = $errMsg . "・地区コード「{$copyToList['地区CD']}」";
+                        } else {
+                            $errMsg = $errMsg . "・店舗コード「{$copyToList['店舗CD']}」";
+                        }
+                    }
+                    return "$errMsg\nに複写元の設定を適用すると\n即受け追加発注の締設定が通常発注より先になってしまいます。\n複写対象から除いてください。";
+                }
+            }
+        }
+
+        //OK
+        return '';
+    }
+
+    /**
+     * [M_配送部門用配送基本2014] or [M_配送部門用配送基本2014_追加]のレコード取得処理。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $chikuCode         地区CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param bool   $isAdditional      true：{テーブル名}_追加 を参照する
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHaisouData(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, bool $isAdditional = false): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
+ [納品日1]
+,[納品日2]
+,[納品日3]
+,[納品日4]
+,[納品日5]
+,[納品日6]
+,[納品日7]
+,[祝祭日休業設定]
+ FROM [M_配送部門用配送基本2014] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
 SQL;
+        if ($isAdditional) {
+            $sql = str_replace('[M_配送部門用配送基本2014]', '[M_配送部門用配送基本2014_追加]', $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('chikuCode', $chikuCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
 
+        //１行の全項目取得
         try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
+            //空リストで返却
+            return [];
         }
     }
+
+    /**
+     * [M_発注締時間配送] or [M_発注締時間配送_追加]のレコード取得処理。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $chikuCode         地区CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param bool   $isAdditional      true：{テーブル名}_追加 を参照する
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectShimeTimeData(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, bool $isAdditional = false): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ MAX(CASE WHEN [発注曜日] = 1 THEN [発注締時間] END) AS 締時間1
+,MAX(CASE WHEN [発注曜日] = 2 THEN [発注締時間] END) AS 締時間2
+,MAX(CASE WHEN [発注曜日] = 3 THEN [発注締時間] END) AS 締時間3
+,MAX(CASE WHEN [発注曜日] = 4 THEN [発注締時間] END) AS 締時間4
+,MAX(CASE WHEN [発注曜日] = 5 THEN [発注締時間] END) AS 締時間5
+,MAX(CASE WHEN [発注曜日] = 6 THEN [発注締時間] END) AS 締時間6
+,MAX(CASE WHEN [発注曜日] = 7 THEN [発注締時間] END) AS 締時間7
+ FROM [M_発注締時間配送] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+ GROUP BY [企業CD],[地区CD],[店舗CD],[配送部門CD],[配送ﾊﾟﾀｰﾝCD]
+SQL;
+        if ($isAdditional) {
+            $sql = str_replace('[M_発注締時間配送]', '[M_発注締時間配送_追加]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('chikuCode', $chikuCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //空リストで返却
+            return [];
+        }
+    }
+
+    /**
+     * 締時間の設定有無チェック結果の取得処理。
+     *
+     * @param array $copyFromHaisou 複写元
+     * @param array $copyToHaisou   複写先
+     * @return array [結果タイプ, 結果メッセージ]
+     */
+    public function getMessageOfValidateShimeTime(array $copyFromHaisou, array $copyToHaisou): array
+    {
+        $message = '';
+        $resultType = Tmfb70Define::RESULT_TYPE_VALID;
+
+        foreach ($copyToHaisou as $copyToData) {
+            for ($i = 1; $i <= 7; $i++) {
+                if ($copyFromHaisou["納品日$i"] !== -1 && $copyToData["締時間$i"] === "") {
+                    //NG
+                    $resultType = Tmfb70Define::RESULT_TYPE_ERROR;
+                    $message = $message . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
+                    break;
+                }
+            }
+        }
+
+        if ($resultType === Tmfb70Define::RESULT_TYPE_ERROR) {
+            $message = "以下の対象先は締時間が設定されていないため\n複写登録できません。" . $message;
+        }
+
+        return [$resultType, $message];
+    }
+
+    /**
+     * ピッキング日の相関チェック結果の取得処理。
+     * TODO: ワークテーブルにカラム（比較先ピッキング設定区分）追加後、修正予定。
+     *
+     * - 通常発注設定のピッキング日が設定ありで追加発注設定のピッキング日が設定なしの場合エラー
+     * - 通常発注設定のピッキング日が設定なしで追加発注設定のピッキング日が設定ありの場合エラー
+     *
+     * @param array $copyFromHaisou 複写元
+     * @param array $copyToHaisou   複写先
+     * @param bool  $isAdditional   false:通常発注、true:追加発注
+     * @return array [結果タイプ, 結果メッセージ, 複写元ピッキング設定区分]
+     */
+    public function validateExistPickingAndGetMessage(array $copyFromHaisou, array $copyToHaisou, bool $isAdditional): array
+    {
+        $message = '';
+        $errTarget = '';
+        $resultType = Tmfb70Define::RESULT_TYPE_VALID;
+
+        //ピッキング日1～7のうち、いずれかが設定ありかどうか判定する。
+        $exist1 = (bool)array_filter($copyFromHaisou, function ($value, $key) {
+            return strpos($key, 'ピッキング日') === 0 && $value !== '-1';
+        }, ARRAY_FILTER_USE_BOTH);
+
+        foreach ($copyToHaisou as $copyToData) {
+            switch ($copyToData['ピッキング日']) {
+                case "0": //設定無し
+                    if ($exist1) {
+                        $errTarget = $errTarget . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
+                    }
+                    break;
+                case "1": //設定有り
+                    if (!$exist1) {
+                        $errTarget = $errTarget . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if ($this->notEmpty($errTarget)) {
+            //NG
+            $resultType = Tmfb70Define::RESULT_TYPE_ERROR;
+            if ($isAdditional) {
+                //追加
+                $message = "以下の対象先は\n通常発注設定で";
+            } else {
+                //通常
+                $message = "以下の対象先は\n即受け追加発注設定で";
+            }
+            if ($exist1) {
+                //複写元にピッキング日が設定あり場合
+                $message = $message . "ピッキング日が設定されていないため\n複写登録できません。";
+            } else {
+                //複写元にピッキング日が設定なし場合
+                $message = $message . "ピッキング日が設定されているため\n複写登録できません。";
+            }
+            $message = $message . $errTarget;
+        }
+
+
+        return [$resultType, $message];
+    }
+
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群

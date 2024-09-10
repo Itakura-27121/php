@@ -180,17 +180,17 @@ table.detail-table tr td.saturday {
 
 #detailTable_loadMeisai tbody tr.hacchu-basic td,
 div.sample-basic {
-    background-color: #ffcc66;
+    background-color: #f68c02;
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-chiku td,
 div.sample-chiku {
-    background-color: #ff9999;
+    background-color: #fbcb7c;
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-tenpo td,
 div.sample-tenpo {
-    background-color: #ffe2ca;
+    background-color: #ffead6;
 }
 
 .text-notice {
