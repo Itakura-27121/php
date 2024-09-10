@@ -525,12 +525,8 @@ class Tmfg20Dao extends BaseAspitFoodDao
             $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
         }
 
-        try {
-            $pagingData = $stmt->selectPageData($pagingData);
+        $pagingData = $stmt->selectPageData($pagingData);
 
-        } catch (AspitDatabaseException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
         if ($pagingData->total === 0) {
             return $pagingData;
         } elseif ($pagingData->total > 1000) {
