@@ -107,7 +107,6 @@ class Tmfb71Controller extends BaseAspitMasterController
             $dao = new Tmfb71Dao($this);
             $copyFromList = [];
             $leadTimeList = [];
-            $pickingList = [];
 
             //・引継ぎ値存在チェック
             if (!$this->notEmpty($requestData)) {
@@ -391,46 +390,33 @@ class Tmfb71Controller extends BaseAspitMasterController
     }
 
     /**
-     * 締時間更新処理。
+     * 締時間複写登録処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb71/insertShimeTimeCopy で呼ばれる。
      */
     public function insertShimeTimeCopy()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('締時間更新処理');
         $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：締時間更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+        ];
         $dao = new Tmfb71Dao($this);
-        $createDateTime = $requestData['createDateTime'];
+        $resultMessage = "";
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                $dao->insertShimeTimeRecordCopy($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：締時間更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmfb71Controller->insertShimeTimeCopy：締時間複写登録処理成功');
+            $resultCode = CODE_INSERT_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Tmfb71Controller->insertShimeTimeCopy：締時間更新処理エラー', $e);
             $resultCode = $e->getCode();

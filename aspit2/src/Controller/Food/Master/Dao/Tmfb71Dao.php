@@ -2049,54 +2049,127 @@ SQL;
     }
 
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * 複写登録処理。(締時間設定)
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function insertShimeTimeRecordCopy(array $requestData, string $updateDateTime)
+    {
+        //ワークテーブルから複写対象を取得
+        $requestData['targetCopy'] = $this->selectCopyTarget($requestData['createDateTime']);
+
+        foreach ($requestData['targetCopy'] as $targetRow) {
+            //事前削除
+            $this->deleteShimeTimeMasterCopy($targetRow, $requestData['hacchuType']);
+            //INSERT実行
+            $this->insertShimeTimeMasterTableCopy($targetRow, $updateDateTime, $requestData);
+        }
+    }
+
+    /**
+     * [M_発注締時間配送]の削除処理。
+     *
+     * @param array  $targetRow  複写先情報
+     * @param string $hacchuType 発注区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteShimeTimeMasterCopy(array $targetRow, string $hacchuType)
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+DELETE FROM [M_発注締時間配送]
+ WHERE [企業CD] = :kigyoCode
+ AND [地区CD] = :chikuCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送部門CD] = :haisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND [発注日] = '9999/99/99'
+ AND [当日納品区分] = 0
+SQL;
+        if ($hacchuType === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_発注締時間配送]', '[M_発注締時間配送_追加]', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('chikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('tenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('haisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('haisouPatternCode', $targetRow['配送パターンCD']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_発注締時間配送]の登録処理。
+     *
+     * @param array  $targetRow      複写先情報
+     * @param string $updateDateTime 更新日付
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertShimeTimeMasterTableCopy(array $targetRow, string $updateDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_発注締時間配送]
+([企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[発注曜日]
+,[発注日]
+,[当日納品区分]
+,[発注締時間]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
+SELECT
+:copyToKigyoCode AS 企業CD
+,:copyToChikuCode AS 地区CD
+,:copyToTenpoCode AS 店舗CD
+,:copyToHaisouBumonCode AS 配送部門CD
+,:copyToHaisouPatternCode AS 配送ﾊﾟﾀｰﾝCD
+,TMP.[発注曜日]
+,'9999/99/99' AS 発注日
+,0 AS 当日納品区分
+,TMP.[発注締時間]
+,:userId AS ﾕｰｻﾞID
+,:updateDateTime AS 更新日付
+FROM [M_発注締時間配送] AS TMP
+WHERE [企業CD] = :copyFromKigyoCode
+ AND [地区CD] = :copyFromChikuCode
+ AND [店舗CD] = :copyFromTenpoCode
+ AND [配送部門CD] = :copyFromHaisouBumonCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :copyFromHaisouPatternCode
+ AND [発注日] = '9999/99/99'
+ AND [当日納品区分] = 0
 SQL;
+        if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL) {
+            $sql = str_replace('[M_発注締時間配送]', '[M_発注締時間配送_追加]', $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToChikuCode', $targetRow['地区CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouBumonCode', $targetRow['配送部門CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromChikuCode', $requestData['copyFromChikuCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouBumonCode', $requestData['copyFromHaisouBumonCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
+
     //endregion
 
     //region previewメソッドでの利用を想定したサンプルメソッド
