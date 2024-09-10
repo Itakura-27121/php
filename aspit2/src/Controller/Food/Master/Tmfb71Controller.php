@@ -368,6 +368,60 @@ class Tmfb71Controller extends BaseAspitMasterController
     }
 
     /**
+     * 締時間チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/Tmfb71/getValidationConfirmShimeTime で呼ばれる。
+     */
+    public function getValidationConfirmShimeTime()
+    {
+        $this->logger->operation('締時間更新前チェック結果取得');
+        $this->logger->debug('Tmfb71Controller->getValidationConfirmShimeTime：締時間更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb71Dao($this);
+        $resultType = '';
+        $resultMessage = '';
+        $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Tmfb71Controller->getValidationConfirmShimeTime：[WM_配送部門用配送締時間基本設定_複写]ワークデータ更新');
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
+            //・明細で選択した複写先レコードを取得
+            $copyToList = $dao->selectCopyTarget($requestData['createDateTime']);
+
+            //複写元を取得
+            $copyFromData = $dao->selectShimeTimeData($requestData['copyFromKigyoCode'], $requestData['copyFromChikuCode'],
+                $requestData['copyFromTenpoCode'], $requestData['copyFromHaisouBumonCode'], $requestData['copyFromHaisouPatternCode'], $isAdditional);
+
+            foreach ($copyToList as $copyToData) {
+                //・チェック結果の取得
+                if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                    //通常発注用のチェック処理
+                    [$resultType, $resultMessage] = $dao->selectValidationConfirmShimeTime_normal($copyFromData, $copyToData);
+                } else {
+                    //追加発注用のチェック処理
+                    [$resultType, $resultMessage] = $dao->selectValidationConfirmShimeTime_additional($copyFromData, $copyToData);
+                }
+                if ($resultType === Tmfb70Define::RESULT_TYPE_ERROR) {
+                    break;
+                }
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb71Controller->getValidationConfirmShimeTime：締時間更新前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
      * 確認画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb71/loadConfirm で呼ばれる。
