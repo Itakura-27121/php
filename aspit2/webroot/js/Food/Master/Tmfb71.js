@@ -424,27 +424,6 @@ function afValidate_loadMeisai() {
 }
 
 /**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -704,34 +683,18 @@ function as_insertHaisouCopy(vData) {
  */
 function asOnClick_insertShimeTimeCopy() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateShimeTime() の実行順は設計に合わせて変更してもよい
+
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateShimeTime()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
+
     isModified_meisaiForm = false;
 
-    //更新実行
-    as_updateShimeTime(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateShimeTime() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
+    //複写登録実行
+    as_insertShimeTimeCopy(aspit.getFormData(confirmForm, null, null));
 }
 
 /**
@@ -739,7 +702,7 @@ function afValidate_updateShimeTime() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateShimeTime(vData) {
+function as_insertShimeTimeCopy(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
@@ -749,7 +712,7 @@ function as_updateShimeTime(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateShimeTime"
+        name: "as_insertShimeTimeCopy"
         , url: URL_INSERT_SHIME_TIME_COPY
         , data: vData
         , success: json => { // 正常系処理
@@ -757,7 +720,7 @@ function as_updateShimeTime(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            as_ajaxInsert_success(json.resultCode, json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
