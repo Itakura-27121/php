@@ -203,10 +203,11 @@ class Tmfb71Controller extends BaseAspitMasterController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb71', 'loadMeisai');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_CONFIRM_HAISOU', 'tmfb71', 'getValidationConfirmHaisou');
+            $this->addJsUrlParameter('URL_GET_VALIDATION_CONFIRM_SHIME_TIME', 'tmfb71', 'getValidationConfirmShimeTime');
+            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmfb71', 'insertHaisouCopy');
             $this->addJsUrlParameter('URL_INSERT_SHIME_TIME_COPY', 'tmfb71', 'insertShimeTimeCopy');
-            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
-            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmfb71', 'loadConfirm');
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
             $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
 
@@ -302,6 +303,125 @@ class Tmfb71Controller extends BaseAspitMasterController
     }
 
     /**
+     * 配送チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfb71/getValidationConfirmHaisou で呼ばれる。
+     */
+    public function getValidationConfirmHaisou()
+    {
+        $this->logger->operation('配送更新前チェック結果取得');
+        $this->logger->debug('tmfb71Controller->getValidationConfirmHaisou：配送更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb71Dao($this);
+        $resultType = '';
+        $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('tmfb71Controller->getValidationConfirmHaisou：[WM_配送部門用配送締時間基本設定_複写]ワークデータ更新');
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
+            //・明細で選択した複写先レコードを取得
+            $copyToList = $dao->selectCopyTarget($requestData['createDateTime']);
+
+            //・複写元を取得
+            $copyFromData = $dao->selectHaisouData($requestData['copyFromKigyoCode'], $requestData['copyFromChikuCode'],
+                $requestData['copyFromTenpoCode'], $requestData['copyFromHaisouBumonCode'], $requestData['copyFromHaisouPatternCode'], $isAdditional);
+
+            //納品日に対する締時間が設定しているかチェック(上位情報含む)
+            [$resultType, $resultMessage] = $dao->getMessageOfValidateShimeTime($copyFromData, $copyToList);
+
+            if ($resultType === Tmfb70Define::RESULT_TYPE_VALID) {
+                //OK
+                //・ピッキング日の相関チェック
+                [$resultType, $resultMessage] = $dao->validateExistPickingAndGetMessage($requestData, $copyToList, $isAdditional);
+
+                if ($resultType === Tmfb70Define::RESULT_TYPE_VALID) {
+                    //OK
+                    foreach ($copyToList as $copyToData) {
+                        //・チェック結果の取得
+                        if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                            //通常発注用のチェック処理
+                            [$resultType, $resultMessage] = $dao->selectValidationConfirmHaisou_Normal($copyFromData, $copyToData);
+                        } else {
+                            //追加発注用のチェック処理
+                            [$resultType, $resultMessage] = $dao->selectValidationConfirmHaisou_Additional($copyFromData, $copyToData);
+                        }
+                        if ($resultType === Tmfb70Define::RESULT_TYPE_ERROR) {
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('tmfb71Controller->getValidationConfirmHaisou：配送更新前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
+     * 締時間チェック結果取得。
+     *
+     * URL:/ASPIT_BASE/food/master/Tmfb71/getValidationConfirmShimeTime で呼ばれる。
+     */
+    public function getValidationConfirmShimeTime()
+    {
+        $this->logger->operation('締時間更新前チェック結果取得');
+        $this->logger->debug('Tmfb71Controller->getValidationConfirmShimeTime：締時間更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
+        ];
+        $dao = new Tmfb71Dao($this);
+        $resultType = '';
+        $resultMessage = '';
+        $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
+
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Tmfb71Controller->getValidationConfirmShimeTime：[WM_配送部門用配送締時間基本設定_複写]ワークデータ更新');
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
+            //・明細で選択した複写先レコードを取得
+            $copyToList = $dao->selectCopyTarget($requestData['createDateTime']);
+
+            //複写元を取得
+            $copyFromData = $dao->selectShimeTimeData($requestData['copyFromKigyoCode'], $requestData['copyFromChikuCode'],
+                $requestData['copyFromTenpoCode'], $requestData['copyFromHaisouBumonCode'], $requestData['copyFromHaisouPatternCode'], $isAdditional);
+
+            foreach ($copyToList as $copyToData) {
+                //・チェック結果の取得
+                if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                    //通常発注用のチェック処理
+                    [$resultType, $resultMessage] = $dao->selectValidationConfirmShimeTime_normal($copyFromData, $copyToData);
+                } else {
+                    //追加発注用のチェック処理
+                    [$resultType, $resultMessage] = $dao->selectValidationConfirmShimeTime_additional($copyFromData, $copyToData);
+                }
+                if ($resultType === Tmfb70Define::RESULT_TYPE_ERROR) {
+                    break;
+                }
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb71Controller->getValidationConfirmShimeTime：締時間更新前チェック結果取得エラー', $e);
+            $resultMessage = $this->getMessage($e->getCode());
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
      * 確認画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb71/loadConfirm で呼ばれる。
@@ -320,9 +440,6 @@ class Tmfb71Controller extends BaseAspitMasterController
         $pickingList = [];
         $shimeTimeList = [];
         try {
-            //TODO:・ワークデータ更新(チェック処理時に移動予定。)
-            $this->logger->debug('Tmfb71Controller->getValidationConfirmHaisou：[WM_配送部門用配送締時間基本設定_複写]ワークデータ更新');
-            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
             //リードタイムリスト、ピッキング日リスト（曜日ごと）
             for ($i = 1; $i <= 7; $i++) {
                 $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
