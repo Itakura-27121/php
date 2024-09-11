@@ -32,8 +32,7 @@ use App\View\AspitFoodView;
  * @var bool          $isLogonHaisou
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+
 //検索条件：配送
 $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
 ?>
@@ -303,7 +302,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
         設定済みの特殊休日設定を表示します。
     </div>
 </div>
-<div class="layer-description" id="description_juchuDate">
+<div class="layer-description" id="description_hacchuDate">
     <div class="flexbox-space-between">
         <div class="title-main">「発注日」の説明</div>
         <div>
@@ -313,7 +312,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
         </div>
     </div>
     <div class="description-text">
-        納品曜日に対する受注日（○日前）を表示します。
+        納品曜日に対する発注日（○日前）を表示します。
     </div>
 </div>
 <div class="layer-description" id="description_shimeTime">
@@ -326,7 +325,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
         </div>
     </div>
     <div class="description-text">
-        受注日の締時間を表示します。
+        発注日の締時間を表示します。
     </div>
 </div>
 <div class="layer-description" id="description_picking">
