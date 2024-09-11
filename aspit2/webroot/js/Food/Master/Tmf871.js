@@ -3,11 +3,11 @@
 /*global meisaiForm: false */
 /*global confirmForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_INSERT_HAISOU_COPY: false */
-/*global URL_INSERT_SHIME_TIME_COPY: false */
-/*global URL_LOAD_CONFIRM: false */
 /*global URL_GET_VALIDATION_CONFIRM_HAISOU: false */
 /*global URL_GET_VALIDATION_CONFIRM_SHIME_TIME: false */
+/*global URL_LOAD_CONFIRM: false */
+/*global URL_INSERT_HAISOU_COPY: false */
+/*global URL_INSERT_SHIME_TIME_COPY: false */
 /*global gotoTmf870Form: false */
 
 /**

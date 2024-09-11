@@ -160,12 +160,11 @@ class Tmf871Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf871', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf871', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmf871', 'insertHaisouCopy');
-            $this->addJsUrlParameter('URL_INSERT_SHIME_TIME_COPY', 'tmf871', 'insertShimeTimeCopy');
             $this->addJsUrlParameter('URL_GET_VALIDATION_CONFIRM_HAISOU', 'tmf871', 'getValidationConfirmHaisou');
             $this->addJsUrlParameter('URL_GET_VALIDATION_CONFIRM_SHIME_TIME', 'tmf871', 'getValidationConfirmShimeTime');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'tmf871', 'loadConfirm');
+            $this->addJsUrlParameter('URL_INSERT_HAISOU_COPY', 'tmf871', 'insertHaisouCopy');
+            $this->addJsUrlParameter('URL_INSERT_SHIME_TIME_COPY', 'tmf871', 'insertShimeTimeCopy');
 
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'copyFromList', 'leadTimeList', 'pickingList', 'shimeTimeList'));
@@ -245,51 +244,6 @@ class Tmf871Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'resultData', 'leadTimeList', 'pickingList', 'shimeTimeList'));
-    }
-
-    /**
-     * 確認画面HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf871/loadConfirm で呼ばれる。
-     */
-    public function loadConfirm()
-    {
-        $this->logger->operation('確認画面HTML読み込み処理');
-        $this->logger->debug('Tmf871Controller->loadConfirm：確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $resultData = [];
-        $dao = new Tmf871Dao($this);
-        $createDateTime = $requestData['createDateTime'];
-        $leadTimeList = [];
-        $pickingList = [];
-        $shimeTimeList = [];
-        try {
-            //リードタイムリスト、ピッキング日リスト（曜日ごと）
-            for ($i = 1; $i <= 7; $i++) {
-                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
-                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
-            }
-
-            //締時間リスト
-            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf871Controller->loadConfirm：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
-            //複写先の情報取得
-            $resultData = $dao->selectCopyTarget($createDateTime);
-
-            if (count($resultData) === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf871Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**
@@ -409,6 +363,51 @@ class Tmf871Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultType', 'resultMessage'));
+    }
+
+    /**
+     * 確認画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf871/loadConfirm で呼ばれる。
+     */
+    public function loadConfirm()
+    {
+        $this->logger->operation('確認画面HTML読み込み処理');
+        $this->logger->debug('Tmf871Controller->loadConfirm：確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $resultData = [];
+        $dao = new Tmf871Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+        $leadTimeList = [];
+        $pickingList = [];
+        $shimeTimeList = [];
+        try {
+            //リードタイムリスト、ピッキング日リスト（曜日ごと）
+            for ($i = 1; $i <= 7; $i++) {
+                $leadTimeList[$i] = $dao->selectPreviousDaysList(14, $i);
+                $pickingList[$i] = $dao->selectPreviousDaysList(7, $i);
+            }
+
+            //締時間リスト
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmf871Controller->loadConfirm：[WM_配送締時間基本設定_複写]ワークデータのレコードを取得');
+            //複写先の情報取得
+            $resultData = $dao->selectCopyTarget($createDateTime);
+
+            if (count($resultData) === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmf871Controller->loadConfirm：HTML読み込みデータ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime', 'leadTimeList', 'pickingList', 'shimeTimeList'));
     }
 
     /**

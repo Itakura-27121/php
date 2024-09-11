@@ -30,8 +30,6 @@ use App\View\AspitFoodView;
 
 //検索条件：配送
 $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
-//表示情報：通常受注
-$isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>

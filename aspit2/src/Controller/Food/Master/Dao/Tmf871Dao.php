@@ -40,7 +40,7 @@ class Tmf871Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 企業リストの存在チェック処理。
@@ -69,7 +69,8 @@ class Tmf871Dao extends BaseAspitFoodDao
     }
     //endregion
 
-    //region getメソッドでの利用を想定したメソッド
+    //region getメソッドでの利用を想定したメソッド群
+
     /**
      * 通常受注の確認画面遷移時チェック結果の取得処理。（配送）
      *
@@ -591,6 +592,7 @@ SQL;
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
+
     /**
      * ワークテーブル登録処理。
      *
@@ -1734,11 +1736,15 @@ SQL;
         while ($currentTime <= $endTime) {
             $time = $currentTime->format('H:i');
             $hour = (int)$currentTime->format('H');
-            if ($shortFormat) {
-                $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
+            if ($time <= $switchTime) {
+                if ($shortFormat) {
+                    $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
+                } else {
+                    //日付を跨る場合は、「28:00 (04:00)」のようにする
+                    $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
+                }
             } else {
-                //日付を跨る場合は、「28:00 (04:00)」のようにする
-                $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
+                $formatTime = $time;
             }
             $options[$time] = $formatTime;
             $currentTime = $currentTime->modify("+$interval minutes");
@@ -1953,9 +1959,11 @@ SQL;
             return [];
         }
     }
+
     //endregion
 
-    //region insertメソッドでの利用を想定したメソッド
+    //region insertメソッドでの利用を想定したメソッド群
+
     /**
      * 複写登録処理。(配送設定)
      *
@@ -1980,6 +1988,26 @@ SQL;
                 //INSERT実行
                 $this->insertHolidayTableCopy($targetRow, $updateDateTime, $requestData);
             }
+        }
+    }
+
+    /**
+     * 複写登録処理。(締時間設定)
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertShimeTimeRecordCopy(array $requestData, string $updateDateTime)
+    {
+        //ワークテーブルから複写対象を取得
+        $requestData['targetCopy'] = $this->selectCopyTarget($requestData['createDateTime']);
+
+        foreach ($requestData['targetCopy'] as $targetRow) {
+            //事前削除
+            $this->deleteShimeTimeMasterCopy($targetRow, $requestData['juchuType']);
+            //INSERT実行
+            $this->insertShimeTimeMasterTableCopy($targetRow, $updateDateTime, $requestData);
         }
     }
 
@@ -2088,7 +2116,7 @@ INSERT INTO [M_配送基本2014]
 ,[更新日付]
 )
 SELECT
- :shiiresakiCode_1 AS 仕入先CD
+ :copyToShiiresakiCode AS 仕入先CD
 ,:copyToKigyoCode AS 企業CD
 ,:copyToEigyoshoCode AS 営業所CD
 ,:copyToTenpoCode AS 店舗CD
@@ -2111,7 +2139,7 @@ SELECT
 ,:userId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
 FROM [M_配送基本2014] AS TMP
-WHERE [仕入先CD] = :shiiresakiCode_2
+WHERE [仕入先CD] = :copyFromShiiresakiCode
  AND [企業CD] = :copyFromKigyoCode
  AND [営業所CD] = :copyFromEigyoshoCode
  AND [店舗CD] = :copyFromTenpoCode
@@ -2125,23 +2153,20 @@ SQL;
             $sql .= " AND [営業所CD] <> 0";
         }
 
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('shiiresakiCode_1', $targetRow['仕入先CD']);
-        $parameterInfoList->addIntValue('copyToKigyoCode', $targetRow['企業CD']);
-        $parameterInfoList->addIntValue('copyToEigyoshoCode', $targetRow['営業所CD']);
-        $parameterInfoList->addIntValue('copyToTenpoCode', $targetRow['店舗CD']);
-        $parameterInfoList->addIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
-        $parameterInfoList->addIntValue('shiiresakiCode_2', $requestData['copyFromShiiresakiCode']);
-        $parameterInfoList->addIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
-        $parameterInfoList->addIntValue('copyFromEigyoshoCode', $requestData['copyFromEigyoshoCode']);
-        $parameterInfoList->addIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
-        $parameterInfoList->addIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
-        $parameterInfoList->addStrValue('userId', $this->getAspitSession()->logonUserId());
-        $parameterInfoList->addStrValue('updateDateTime', $updateDateTime);
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
+        $stmt->bindIntValue('copyToShiiresakiCode', $targetRow['仕入先CD']);
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToEigyoshoCode', $targetRow['営業所CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromShiiresakiCode', $requestData['copyFromShiiresakiCode']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromEigyoshoCode', $requestData['copyFromEigyoshoCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         $stmt->executeSql();
     }
@@ -2170,7 +2195,7 @@ INSERT INTO [M_配送休日設定]
 ,[更新日付]
 )
 SELECT
- :shiiresakiCode_1 AS 仕入先CD
+ :copyToShiiresakiCode AS 仕入先CD
 ,:copyToKigyoCode AS 企業CD
 ,:copyToEigyoshoCode AS 営業所CD
 ,:copyToTenpoCode AS 店舗CD
@@ -2180,7 +2205,7 @@ SELECT
 ,:userId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
 FROM [M_配送休日設定] AS TMP
-WHERE [仕入先CD] = :shiiresakiCode_2
+WHERE [仕入先CD] = :copyFromShiiresakiCode
  AND [企業CD] = :copyFromKigyoCode
  AND [営業所CD] = :copyFromEigyoshoCode
  AND [店舗CD] = :copyFromTenpoCode
@@ -2190,44 +2215,22 @@ SQL;
             $sql .= " AND [営業所CD] <> 0";
         }
 
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('shiiresakiCode_1', $targetRow['仕入先CD']);
-        $parameterInfoList->addIntValue('copyToKigyoCode', $targetRow['企業CD']);
-        $parameterInfoList->addIntValue('copyToEigyoshoCode', $targetRow['営業所CD']);
-        $parameterInfoList->addIntValue('copyToTenpoCode', $targetRow['店舗CD']);
-        $parameterInfoList->addIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
-        $parameterInfoList->addIntValue('shiiresakiCode_2', $requestData['copyFromShiiresakiCode']);
-        $parameterInfoList->addIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
-        $parameterInfoList->addIntValue('copyFromEigyoshoCode', $requestData['copyFromEigyoshoCode']);
-        $parameterInfoList->addIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
-        $parameterInfoList->addIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
-        $parameterInfoList->addStrValue('userId', $this->getAspitSession()->logonUserId());
-        $parameterInfoList->addStrValue('updateDateTime', $updateDateTime);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
+        $stmt->bindIntValue('copyToShiiresakiCode', $targetRow['仕入先CD']);
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToEigyoshoCode', $targetRow['営業所CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromShiiresakiCode', $requestData['copyFromShiiresakiCode']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromEigyoshoCode', $requestData['copyFromEigyoshoCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         $stmt->executeSql();
-    }
-
-    /**
-     * 複写登録処理。(締時間設定)
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime 更新日付
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertShimeTimeRecordCopy(array $requestData, string $updateDateTime)
-    {
-        //ワークテーブルから複写対象を取得
-        $requestData['targetCopy'] = $this->selectCopyTarget($requestData['createDateTime']);
-
-        foreach ($requestData['targetCopy'] as $targetRow) {
-            //事前削除
-            $this->deleteShimeTimeMasterCopy($targetRow, $requestData['juchuType']);
-            //INSERT実行
-            $this->insertShimeTimeMasterTableCopy($targetRow, $updateDateTime, $requestData);
-        }
     }
 
     /**
@@ -2294,7 +2297,7 @@ INSERT INTO [M_発注締時間]
 ,[更新日付]
 )
 SELECT
- :shiiresakiCode_1 AS 仕入先CD
+ :copyToShiiresakiCode AS 仕入先CD
 ,:copyToKigyoCode AS 企業CD
 ,:copyToEigyoshoCode AS 営業所CD
 ,:copyToTenpoCode AS 店舗CD
@@ -2306,7 +2309,7 @@ SELECT
 ,:userId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
 FROM [M_発注締時間] AS TMP
-WHERE [仕入先CD] = :shiiresakiCode_2
+WHERE [仕入先CD] = :copyFromShiiresakiCode
  AND [企業CD] = :copyFromKigyoCode
  AND [営業所CD] = :copyFromEigyoshoCode
  AND [店舗CD] = :copyFromTenpoCode
@@ -2322,23 +2325,20 @@ SQL;
             $sql .= " AND [営業所CD] <> 0";
         }
 
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('shiiresakiCode_1', $targetRow['仕入先CD']);
-        $parameterInfoList->addIntValue('copyToKigyoCode', $targetRow['企業CD']);
-        $parameterInfoList->addIntValue('copyToEigyoshoCode', $targetRow['営業所CD']);
-        $parameterInfoList->addIntValue('copyToTenpoCode', $targetRow['店舗CD']);
-        $parameterInfoList->addIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
-        $parameterInfoList->addIntValue('shiiresakiCode_2', $requestData['copyFromShiiresakiCode']);
-        $parameterInfoList->addIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
-        $parameterInfoList->addIntValue('copyFromEigyoshoCode', $requestData['copyFromEigyoshoCode']);
-        $parameterInfoList->addIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
-        $parameterInfoList->addIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
-        $parameterInfoList->addStrValue('userId', $this->getAspitSession()->logonUserId());
-        $parameterInfoList->addStrValue('updateDateTime', $updateDateTime);
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
+        $stmt->bindIntValue('copyToShiiresakiCode', $targetRow['仕入先CD']);
+        $stmt->bindIntValue('copyToKigyoCode', $targetRow['企業CD']);
+        $stmt->bindIntValue('copyToEigyoshoCode', $targetRow['営業所CD']);
+        $stmt->bindIntValue('copyToTenpoCode', $targetRow['店舗CD']);
+        $stmt->bindIntValue('copyToHaisouPatternCode', $targetRow['配送パターンCD']);
+        $stmt->bindIntValue('copyFromShiiresakiCode', $requestData['copyFromShiiresakiCode']);
+        $stmt->bindIntValue('copyFromKigyoCode', $requestData['copyFromKigyoCode']);
+        $stmt->bindIntValue('copyFromEigyoshoCode', $requestData['copyFromEigyoshoCode']);
+        $stmt->bindIntValue('copyFromTenpoCode', $requestData['copyFromTenpoCode']);
+        $stmt->bindIntValue('copyFromHaisouPatternCode', $requestData['copyFromHaisouPatternCode']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         $stmt->executeSql();
     }

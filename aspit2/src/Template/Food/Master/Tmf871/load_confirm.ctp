@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\EnableFilter;
 use App\Controller\Food\Master\Item\Tmf870Define;
 use App\View\AspitFoodView;
 
@@ -20,7 +21,6 @@ use App\View\AspitFoodView;
  */
 
 $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
-$isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 ?>
 
 <?php if (count($resultData) > 0): ?>
@@ -72,9 +72,8 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
             <tbody>
             <?php foreach ($resultData as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $row['通常受注有無'];
+                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常受注有無'];
                 $rowspan = $isHaisouSearch && $row['ピッキング有無'] ? 2 : 1;
-                $parentNotice = $row['参照区分'] !== '1' ? '※' . $row['上位名称'] . 'の設定と同じになります。' : '';
 
                 switch ($row['参照区分']) {
                     case '1': //企業
@@ -92,7 +91,7 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 }
                 ?>
                 <tr class="<?= h($trClass) ?>">
-                    <?php if ($row['参照区分'] === '1'): ?>
+                    <?php if ($row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
                             <?= h($row['名称']) ?>
                         </td>
@@ -117,7 +116,7 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                             <?php endfor; ?>
                             <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="8"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="9"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
                     <?php else: ?>
                         <td class="date description">
@@ -131,7 +130,7 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                                 </td>
                             <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($parentNotice) ?></td>
+                            <td class="parent-notice" colspan="9"><?= h($row['上位設定参照']) ?></td>
                         <?php endif; ?>
                     <?php endif; ?>
                 </tr>
