@@ -845,7 +845,7 @@ SQL;
         return '';
     }
 
-    //endregion群
+    //endregion
 
     //region ワークテーブルの操作関連のメソッド群
 
