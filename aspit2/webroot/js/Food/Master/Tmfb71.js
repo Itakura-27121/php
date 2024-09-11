@@ -62,6 +62,7 @@ let dfd_haisouBumon;
 const SEARCH_TYPE_HAISOU = "1";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_ERROR_ALERT = "8";
 const RESULT_TYPE_ERROR = "9";
 
 
@@ -729,7 +730,7 @@ function as_insertShimeTimeCopy(vData) {
  * as_getValidationXXXの成功時処理。
  *
  * - 結果タイプが処理続行ならば、vFuncの確認画面表示処理を実行する
- * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログまたは画面に表示し、処理中断
  *
  * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
@@ -742,6 +743,11 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             if (aspit.isFunction(vFunc)) {
                 vFunc();
             }
+            break;
+        case RESULT_TYPE_ERROR_ALERT:
+            alert(vMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         case RESULT_TYPE_ERROR:
             asShowMainMessage(vMessage);
