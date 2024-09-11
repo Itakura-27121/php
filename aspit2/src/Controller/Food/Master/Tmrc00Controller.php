@@ -76,13 +76,24 @@ class Tmrc00Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13006, 0);
 
             //・変数初期化処理
-            $requestData = $this->request->getQuery();
-            $requestData += [
-                'hidBackUrl' => '',
+            $requestDataPhp = $this->request->getData();
+            $requestDataPhp += [
+                'backProgramId' => '',
             ];
-            if ($requestData['hidBackUrl'] !== '') {
-                $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp';
+            if ($requestDataPhp['backProgramId'] !== '') {
+                //遷移元URL取得（PHP）
+                $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfPhp() . '/food/master/' . $requestDataPhp['backProgramId'];
+            } else {
+                $requestData = $this->request->getQuery();
+                $requestData += [
+                    'hidBackUrl' => '',
+                ];
+                if ($requestData['hidBackUrl'] !== '') {
+                    //遷移元URL取得（ASP）
+                    $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp';
+                }
             }
+
             $dao = new Tmrc00Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
