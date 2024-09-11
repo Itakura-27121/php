@@ -37,16 +37,25 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
+        <?php if ($requestData['baseDate'] < $settingList['新_開始日']): ?>
+            <div id="insertLayer_note">
+                ※登録済みの新店舗単価 適用開始日が未来の日付で、まだ適用されていないため、新たな単価の設定はできません。
+            </div>
+        <?php endif; ?>
         <table class="criteria-table width-auto updateModeTable">
             <tr>
                 <td class="criteria-cell-label">更新モード</td>
                 <td>
                     <div class="updateMode">
                         <?php if ($settingList['hasOldSetting']): ?>
-                            <?= $this->AspitFood->radio('updateMode',
-                                [0 => '新価格登録', 1 => 'データ修正'],
-                                ['val' => 0, 'class' => 'update-mode-radio']
-                            ); ?>
+                            <?php if ($requestData['baseDate'] < $settingList['新_開始日']): ?>
+                                データ修正
+                            <?php else: ?>
+                                <?= $this->AspitFood->radio('updateMode',
+                                    [0 => '新価格登録', 1 => 'データ修正'],
+                                    ['val' => 0, 'class' => 'update-mode-radio']
+                                ); ?>
+                            <?php endif; ?>
                         <?php else: ?>
                             新価格登録
                         <?php endif; ?>
@@ -114,47 +123,48 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">予約日</td>
                     <td></td>
-                    <td class="reserveDate_now_input display-none">
+                    <td class="reserveDate_now_input <?= $requestData['baseDate'] < $settingList['新_開始日'] ? '' : 'display-none' ?>">
                         <?= $this->AspitFood->nengappi('reserveDate_now', $settingList['minYear'], $settingList['maxYear'], $settingList['新_開始日'], ['unlimitedYear' => true]); ?>
                     </td>
-                    <td class="reserveDate_now_label">
+                    <td class="reserveDate_now_label <?= $requestData['baseDate'] < $settingList['新_開始日'] ? 'display-none' : '' ?>">
                         <?= $settingList['新_開始日'] ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">設定区分</td>
-                    <td class="settingKubun_now_old_input display-none">
+                    <td class="settingKubun_now_old_input <?= $requestData['baseDate'] < $settingList['新_開始日'] ? '' : 'display-none' ?>">
                         <?= $this->AspitFood->select('settingKubun_now_old', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => $settingList['旧_設定区分セレクト']]); ?>
                     </td>
-                    <td class="settingKubun_now_old_label">
+                    <td class="settingKubun_now_old_label <?= $requestData['baseDate'] < $settingList['新_開始日'] ? 'display-none' : '' ?>">
                         <?= $settingList['旧_設定区分'] ?>
                     </td>
-                    <td class="settingKubun_now_new_input display-none">
+                    <td class="settingKubun_now_new_input <?= $requestData['baseDate'] < $settingList['新_開始日'] ? '' : 'display-none' ?>">
                         <?= $this->AspitFood->select('settingKubun_now_new', ['0' => 'UP率(%)', '1' => 'UP額', '2' => '金額'], ['class' => 'width-full settingKubunSelect', 'val' => $settingList['新_設定区分セレクト']]); ?>
                     </td>
-                    <td class="settingKubun_now_new_label">
+                    <td class="settingKubun_now_new_label <?= $requestData['baseDate'] < $settingList['新_開始日'] ? 'display-none' : '' ?>">
                         <?= $settingList['新_設定区分'] ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">価格設定</td>
-                    <td class="priceSetting_now_old_input display-none">
+                    <td class="priceSetting_now_old_input <?= $requestData['baseDate'] < $settingList['新_開始日'] ? '' : 'display-none' ?>">
                         <?= $this->AspitFood->text('priceSetting_now_old', 10, ['id' => 'priceSetting_now_old', 'class' => 'numeric-10', 'val' => number_format_trim_zero($settingList['旧_価格設定'], 3)]); ?>
                         <span id="priceSetting_now_old_suffix"></span>
                     </td>
-                    <td class="priceSetting_now_old_label">
+                    <td class="priceSetting_now_old_label <?= $requestData['baseDate'] < $settingList['新_開始日'] ? 'display-none' : '' ?>">
                         <?= number_format_trim_zero($settingList['旧_価格設定'], 3) ?>
                     </td>
-                    <td class="priceSetting_now_new_input display-none">
+                    <td class="priceSetting_now_new_input <?= $requestData['baseDate'] < $settingList['新_開始日'] ? '' : 'display-none' ?>">
                         <?= $this->AspitFood->text('priceSetting_now_new', 10, ['id' => 'priceSetting_now_new', 'class' => 'numeric-10', 'val' => number_format_trim_zero($settingList['新_価格設定'], 3)]); ?>
                         <span id="priceSetting_now_new_suffix"></span>
                     </td>
-                    <td class="priceSetting_now_new_label">
+                    <td class="priceSetting_now_new_label <?= $requestData['baseDate'] < $settingList['新_開始日'] ? 'display-none' : '' ?>">
                         <?= number_format_trim_zero($settingList['新_価格設定'], 3) ?>
                     </td>
                 </tr>
                 </tbody>
-                <tbody class="tableItem3 <?= $settingList['hasOldSetting'] ? '' : 'display-none' ?>">
+                <tbody
+                    class="tableItem3 <?= $settingList['hasOldSetting'] && ($requestData['baseDate'] >= $settingList['新_開始日']) ? '' : 'display-none' ?>">
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
                     <td colspan="2" class="criteria-cell-label data-header">新設定</td>
@@ -213,6 +223,7 @@ use App\View\AspitFoodView;
                     </div>
                 <?php endif; ?>
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
+                     data-base-date="<?= $requestData['baseDate'] ?>"
                      data-update-mode="0"
                      data-has-old-setting="<?= h($settingList['hasOldSetting']) ?>"
                      data-has-new-setting="<?= h($settingList['hasNewSetting']) ?>"

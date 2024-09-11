@@ -1264,7 +1264,10 @@ function asOnClick_insertRecord(obj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const updateMode = $(".update-mode-radio:checked").val();
+    const baseDate = new Date($obj.data("baseDate"));
+    const reserveDate = new Date(aspit.getDateByPrefix("reserveDate_now"));
+
+    const updateMode = baseDate < reserveDate ? "1" : $(".update-mode-radio:checked").val();
     const hasOldSetting = $obj.data("hasOldSetting");
     const hasNewSetting = $obj.data("hasNewSetting");
     const taniCode = $obj.data("taniCode");
