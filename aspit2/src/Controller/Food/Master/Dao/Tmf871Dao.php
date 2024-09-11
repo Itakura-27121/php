@@ -2311,6 +2311,8 @@ WHERE [仕入先CD] = :shiiresakiCode_2
  AND [営業所CD] = :copyFromEigyoshoCode
  AND [店舗CD] = :copyFromTenpoCode
  AND [配送ﾊﾟﾀｰﾝCD] = :copyFromHaisouPatternCode
+ AND [発注日] = '9999/99/99'
+ AND [当日納品区分] = 0
 SQL;
         if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL) {
             $sql = str_replace('[M_発注締時間]', '[M_発注締時間_追加]', $sql);
