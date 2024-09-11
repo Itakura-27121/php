@@ -20,7 +20,6 @@ use App\View\AspitFoodView;
  */
 
 $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISOU;
-$isHacchuType = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
 ?>
 
 <?php if (count($resultData) > 0): ?>
@@ -117,7 +116,7 @@ $isHacchuType = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL;
                     <?php if ($isHaisouSearch): ?>
                         <td class="date description">
                             発注日
-                            <input type="hidden" class="id" value="description_juchuDate">
+                            <input type="hidden" class="id" value="description_hacchuDate">
                         </td>
                         <?php if ($isShowMultiRows): ?>
                             <?php for ($i = 1; $i <= 7; $i++): ?>

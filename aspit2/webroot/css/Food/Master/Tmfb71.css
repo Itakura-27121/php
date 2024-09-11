@@ -5,8 +5,6 @@
  * @version  Rev 24.8.21  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -25,23 +23,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
-}
-
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -56,6 +37,7 @@
 #titleArea .criteria-none-tab {
     padding: 0;
     margin-top: 10px;
+    margin-bottom: 5px;
 }
 
 /*endregion*/
@@ -105,10 +87,6 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
-}
-
-#detailTable_loadMeisai tbody td {
-    text-align: center;
 }
 
 #detailTable_loadMeisai tbody tr td.copy {
