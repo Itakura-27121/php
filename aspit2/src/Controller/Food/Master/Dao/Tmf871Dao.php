@@ -415,7 +415,7 @@ SQL;
 
         if ($this->notEmpty($errTarget)) {
             //NG
-            $resultType = Tmf870Define::RESULT_TYPE_ERROR;
+            $resultType = Tmf870Define::RESULT_TYPE_ERROR_ALERT;
             if ($isAdditional) {
                 //追加
                 $message = "以下の対象先は\n通常受注設定で";
@@ -453,14 +453,14 @@ SQL;
             for ($i = 1; $i <= 7; $i++) {
                 if ($copyFromHaisou["納品日$i"] !== -1 && $copyToData["締時間$i"] === "") {
                     //NG
-                    $resultType = Tmf870Define::RESULT_TYPE_ERROR;
+                    $resultType = Tmf870Define::RESULT_TYPE_ERROR_ALERT;
                     $message = $message . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
                     break;
                 }
             }
         }
 
-        if ($resultType === Tmf870Define::RESULT_TYPE_ERROR) {
+        if ($resultType === Tmf870Define::RESULT_TYPE_ERROR_ALERT) {
             $message = "以下の対象先は締時間が設定されていないため\n複写登録できません。" . $message;
         }
 

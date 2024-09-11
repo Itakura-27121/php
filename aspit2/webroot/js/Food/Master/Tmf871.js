@@ -51,6 +51,7 @@ let dfd_haisouPattern;
 const SEARCH_TYPE_HAISOU = "1";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_ERROR_ALERT = "8";
 const RESULT_TYPE_ERROR = "9";
 
 //region 共通定義の上書き関数
@@ -790,8 +791,13 @@ function as_getValidation_success(vType, vMessage, vFunc) {
                 vFunc();
             }
             break;
-        case RESULT_TYPE_ERROR:
+        case RESULT_TYPE_ERROR_ALERT:
             alert(vMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+            break;
+        case RESULT_TYPE_ERROR:
+            asShowMainMessage(vMessage);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             break;
