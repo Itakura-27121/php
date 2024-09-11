@@ -635,7 +635,14 @@ function as_insertHaisouCopy(vData) {
         name: "as_insertHaisouCopy"
         , url: URL_INSERT_HAISOU_COPY
         , data: vData
-        , success: asSuccess_gotoTmf870
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultCode
+             * @property {string} resultMessage
+             */
+            as_ajaxInsert_success(json.resultCode, json.resultMessage);
+        }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -686,7 +693,14 @@ function as_insertShimeTimeCopy(vData) {
         name: "as_insertShimeTimeCopy"
         , url: URL_INSERT_SHIME_TIME_COPY
         , data: vData
-        , success: asSuccess_gotoTmf870
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultCode
+             * @property {string} resultMessage
+             */
+            as_ajaxInsert_success(json.resultCode, json.resultMessage);
+        }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -698,6 +712,37 @@ function as_insertShimeTimeCopy(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region 複写登録時のAjaxレスポンス処理
+
+/**
+ * 複写登録成功時処理。
+ *
+ * @param {number} vResultCode 結果コード
+ * @param {string} vResultMessage 結果メッセージ
+ */
+function as_ajaxInsert_success(vResultCode, vResultMessage) {
+    const $commandBack = $("#commandBack");
+    switch (+vResultCode) {
+        case CODE_INSERT_SUCCESSFUL:
+            asSuccess_gotoTmf870();
+            break;
+        case CODE_INSERT_FAILED:
+            //複写登録失敗時
+            //コマンドボタンを非表示
+            $commandBack.addClass("display-none");
+            asShowMainMessage(json.resultMessage);
+            break;
+        default:
+            //想定外エラー
+            //コマンドボタンを非表示
+            $commandBack.addClass("display-none");
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
 }
 
 //endregion

@@ -427,6 +427,7 @@ class Tmf871Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
         ];
+        $resultMessage = "";
 
         //・更新処理
         try {
@@ -437,8 +438,7 @@ class Tmf871Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL) . "\n登録内容を確認するには\n上の「配送確認カレンダ」を押してください。";
+            $resultCode = CODE_INSERT_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Tmf871Controller->insertHaisouCopy：配送複写登録更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -465,6 +465,7 @@ class Tmf871Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
         ];
+        $resultMessage = "";
 
         //・更新処理
         try {
@@ -475,8 +476,7 @@ class Tmf871Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultCode = CODE_INSERT_SUCCESSFUL;
         } catch (AspitException $e) {
             $this->logger->error('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理エラー', $e);
             $resultCode = $e->getCode();
