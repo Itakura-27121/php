@@ -13,9 +13,6 @@
 /*global isLogonHaisou: false */
 /*global logonTenpoCode: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「配送部門用配送・締時間設定(複写登録)」画面用JavaScriptファイル
  *
@@ -65,6 +62,7 @@ let dfd_haisouBumon;
 const SEARCH_TYPE_HAISOU = "1";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_ERROR_ALERT = "8";
 const RESULT_TYPE_ERROR = "9";
 
 
@@ -128,11 +126,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -219,7 +213,6 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -253,14 +246,8 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "配送部門用配送・締時間設定(複写登録)"))) {
-            return false;
-        }
-    }
     return true;
 }
-
 
 /**
  * レイヤを非表示にする前に呼び出される処理。
@@ -286,50 +273,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
-}
-
-/**
- * コード・指定方法の変更時処理。
- */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-    }
 }
 
 /**
@@ -361,7 +305,6 @@ function asChangeCustomOnly() {
 //endregion
 
 //region loadMeisai用の関数（明細画面）
-
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -787,7 +730,7 @@ function as_insertShimeTimeCopy(vData) {
  * as_getValidationXXXの成功時処理。
  *
  * - 結果タイプが処理続行ならば、vFuncの確認画面表示処理を実行する
- * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
+ * - 結果タイプがエラーならば、エラーメッセージをダイアログまたは画面に表示し、処理中断
  *
  * @param {string} vType 結果タイプ
  * @param {string} vMessage メッセージ
@@ -800,6 +743,11 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             if (aspit.isFunction(vFunc)) {
                 vFunc();
             }
+            break;
+        case RESULT_TYPE_ERROR_ALERT:
+            alert(vMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         case RESULT_TYPE_ERROR:
             asShowMainMessage(vMessage);
