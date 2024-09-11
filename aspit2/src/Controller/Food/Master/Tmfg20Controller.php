@@ -242,6 +242,9 @@ class Tmfg20Controller extends BaseAspitMasterController
         $this->logger->operation('店舗価格登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfg20Controller->loadLayerInsert：店舗価格登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
         $requestData = $this->request->getData();
+        $requestData += [
+            'baseDate' => $this->getBaseDate(),
+        ];
 
         //・変数初期化処理
         $dao = new Tmfg20Dao($this);
