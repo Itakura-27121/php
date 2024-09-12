@@ -11,7 +11,7 @@ use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
@@ -79,15 +79,8 @@ class Tmf880Controller extends BaseAspitMasterController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
+        //対応不可端末
+        $this->AspitAuth->disableSmartphone();
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
@@ -101,40 +94,42 @@ class Tmf880Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tmf880Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '配送・締時間設定(臨時)';
+            parent::initializeForIndexPage(13088, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $requestData = $this->request->getData() + [
+                    'backProgramId' => '',
+                ];
+            if ($requestData['backProgramId'] !== '') {
+                $requestData['backUrl'] = AspitPath::getBaseUrlOfPhp() . '/food/master/' . $requestData['backProgramId'];
+            }
             $dao = new Tmf880Dao($this);
-            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+            $today = date_create_immutable('today');
+            $searchFormData = [
+                'minYear'    => $today->modify('-2 year')->format('Y'),
+                'maxYear'    => $today->modify('+2 year')->format('Y'),
+                'targetDate' => $today->format(DateTimeUtility::DATE),
+            ];
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //TODO: 企業リストの存在チェック
+            //TODO: 店舗リストの存在チェック
+            //TODO: 営業所リストの存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //-->店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf880', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_CALENDER', 'tmf880', 'loadCalender');
             $this->addJsUrlParameter('URL_LOAD_SELECTION', 'tmf880', 'loadSelection');
@@ -148,15 +143,11 @@ class Tmf880Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmf880', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmf880', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmf880', 'loadLayerMultiple');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('searchFormData', 'requestData'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf880Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -184,47 +175,25 @@ class Tmf880Controller extends BaseAspitMasterController
             'protoName'      => '',
         ];
         $dao = new Tmf880Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $meisaiCount = 0;
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            //TODO ！！ワーク登録なし！！
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmf880Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmf880Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
+            //TODO 対象期間をもとに35日分のレコードを取得
+            //TODO $pagingData は使わない
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf880Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
+            $this->logger->debug('Tmf880Controller->loadMeisai：〇〇データのレコードを取得');
+            $meisaiCount = 1;
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf880Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmf880Controller->loadMeisai：明細画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'meisaiCount'));
     }
 
     /**
@@ -247,47 +216,18 @@ class Tmf880Controller extends BaseAspitMasterController
             'protoName'      => '',
         ];
         $dao = new Tmf880Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Tmf880Controller->loadCalender：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmf880Controller->loadCalender：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf880Controller->loadCalender：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
+            //TODO 対象期間をもとに35日分のレコードを取得
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf880Controller->loadCalender：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmf880Controller->loadCalender：カレンダー画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData'));
     }
 
     /**
@@ -310,39 +250,14 @@ class Tmf880Controller extends BaseAspitMasterController
             'protoName'      => '',
         ];
         $dao = new Tmf880Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            //TODO 設定対象行：営業所、企業、店舗 の取得
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmf880Controller->loadSelection：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmf880Controller->loadSelection：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf880Controller->loadSelection：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
+            //TODO 設定済み行：
+            //TODO 対象期間をもとに35日分のレコードを取得
+            //TODO M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadSelection：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -350,7 +265,7 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData'));
     }
 
     /**
