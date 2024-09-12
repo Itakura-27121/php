@@ -3,11 +3,11 @@
 /*global meisaiForm: false */
 /*global confirmForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_INSERT_HAISOU_COPY: false */
-/*global URL_INSERT_SHIME_TIME_COPY: false */
-/*global URL_LOAD_CONFIRM: false */
 /*global URL_GET_VALIDATION_CONFIRM_HAISOU: false */
 /*global URL_GET_VALIDATION_CONFIRM_SHIME_TIME: false */
+/*global URL_LOAD_CONFIRM: false */
+/*global URL_INSERT_HAISOU_COPY: false */
+/*global URL_INSERT_SHIME_TIME_COPY: false */
 /*global gotoTmf870Form: false */
 
 /**
@@ -51,6 +51,7 @@ let dfd_haisouPattern;
 const SEARCH_TYPE_HAISOU = "1";
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_ERROR_ALERT = "8";
 const RESULT_TYPE_ERROR = "9";
 
 //region 共通定義の上書き関数
@@ -635,7 +636,14 @@ function as_insertHaisouCopy(vData) {
         name: "as_insertHaisouCopy"
         , url: URL_INSERT_HAISOU_COPY
         , data: vData
-        , success: asSuccess_gotoTmf870
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultCode
+             * @property {string} resultMessage
+             */
+            as_ajaxInsert_success(json.resultCode, json.resultMessage);
+        }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -686,7 +694,14 @@ function as_insertShimeTimeCopy(vData) {
         name: "as_insertShimeTimeCopy"
         , url: URL_INSERT_SHIME_TIME_COPY
         , data: vData
-        , success: asSuccess_gotoTmf870
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultCode
+             * @property {string} resultMessage
+             */
+            as_ajaxInsert_success(json.resultCode, json.resultMessage);
+        }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -698,6 +713,37 @@ function as_insertShimeTimeCopy(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region 複写登録時のAjaxレスポンス処理
+
+/**
+ * 複写登録成功時処理。
+ *
+ * @param {number} vResultCode 結果コード
+ * @param {string} vResultMessage 結果メッセージ
+ */
+function as_ajaxInsert_success(vResultCode, vResultMessage) {
+    const $commandBack = $("#commandBack");
+    switch (+vResultCode) {
+        case CODE_INSERT_SUCCESSFUL:
+            asSuccess_gotoTmf870();
+            break;
+        case CODE_INSERT_FAILED:
+            //複写登録失敗時
+            //コマンドボタンを非表示
+            $commandBack.addClass("display-none");
+            asShowMainMessage(json.resultMessage);
+            break;
+        default:
+            //想定外エラー
+            //コマンドボタンを非表示
+            $commandBack.addClass("display-none");
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
 }
 
 //endregion
@@ -745,8 +791,13 @@ function as_getValidation_success(vType, vMessage, vFunc) {
                 vFunc();
             }
             break;
-        case RESULT_TYPE_ERROR:
+        case RESULT_TYPE_ERROR_ALERT:
             alert(vMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+            break;
+        case RESULT_TYPE_ERROR:
+            asShowMainMessage(vMessage);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             break;

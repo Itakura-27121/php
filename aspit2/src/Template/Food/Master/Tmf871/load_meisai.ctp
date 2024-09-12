@@ -20,7 +20,6 @@ use App\View\AspitFoodView;
  */
 
 $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISOU;
-$isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
 ?>
 
 <?php if (count($resultData) > 0): ?>
@@ -98,7 +97,7 @@ $isJuchuType = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                             <?= $this->AspitFood->checkbox('copyFlag_' . $key, ['class' => 'copyFlag', 'checked' => $row['選択フラグ']]); ?>
                         <?php endif; ?>
                     </td>
-                    <?php if ($row['参照区分'] === '1'): ?>
+                    <?php if ($row['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO): ?>
                         <td class="name" rowspan="<?= h($rowspan) ?>" colspan="2">
                             <?= h($row['名称']) ?>
                         </td>

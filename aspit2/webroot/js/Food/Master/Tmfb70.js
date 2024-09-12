@@ -93,6 +93,7 @@ const RESULT_TYPE_VALID = "0";
 const RESULT_TYPE_CONFIRM = "1";
 const RESULT_TYPE_ERROR = "9";
 //セレクトボックス用のDeferredインタフェース
+let dfd_bumon;
 let dfd_tenpo;
 //DateObj
 //編集フラグ

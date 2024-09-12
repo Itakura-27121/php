@@ -108,6 +108,8 @@ class Tmf870Define
     const RESULT_TYPE_VALID = '0';
     /** 確認 */
     const RESULT_TYPE_CONFIRM = '1';
+    /** エラー（ダイアログで表示する場合） */
+    const RESULT_TYPE_ERROR_ALERT = '8';
     /** エラー */
     const RESULT_TYPE_ERROR = '9';
 
