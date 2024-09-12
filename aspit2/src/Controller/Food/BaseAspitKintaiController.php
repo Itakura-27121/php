@@ -218,7 +218,7 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
                         sleep($retryWaitSeconds);
                         $this->logger->debug("TankaTimeConfigDao->createTmpTankaTimeConfig()のリトライ{$retryCount}回目");
                     } else {
-                        $this->logger->debug('TMP_日別店舗別単価時間設定の作成に失敗しました。');
+                        $this->logger->error('TMP_日別店舗別単価時間設定の作成に失敗しました。');
                         throw $e;
                     }
                 }
