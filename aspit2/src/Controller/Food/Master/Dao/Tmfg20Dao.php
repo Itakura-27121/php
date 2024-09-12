@@ -187,7 +187,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
@@ -204,7 +204,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
@@ -221,7 +221,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -238,7 +238,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -255,7 +255,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -272,7 +272,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -293,11 +293,11 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -318,11 +318,11 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -343,11 +343,11 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -368,11 +368,11 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -393,11 +393,11 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -418,11 +418,11 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -447,15 +447,15 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -480,15 +480,15 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3421,7 +3421,7 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
@@ -3438,7 +3438,7 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
@@ -3455,7 +3455,7 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -3472,7 +3472,7 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -3489,7 +3489,7 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3506,7 +3506,7 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3527,11 +3527,11 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -3552,11 +3552,11 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
@@ -3577,11 +3577,11 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3602,11 +3602,11 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3627,11 +3627,11 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3652,11 +3652,11 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3681,15 +3681,15 @@ SQL;
 
                 $meisai_select .= $sql_FC;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
@@ -3714,15 +3714,15 @@ SQL;
 
                 $meisai_select .= $sql_Tenpo;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shiiresaki;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Daibunrui;
 
-                $meisai_select .= ' UNION ';
+                $meisai_select .= ' UNION ALL ';
 
                 $meisai_select .= $sql_Shokuzai;
 
