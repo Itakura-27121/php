@@ -497,7 +497,34 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 break;
         }
         //SQL構築
-        $sql = "SELECT * FROM";
+        $sql = ' SELECT ';
+        $sql .= '     単位NO';
+        $sql .= '     ,企業CD';
+        if ($requestData['priceSettingTani'] < 3) {
+            $sql .= '     ,FCｵｰﾅｰ企業CD';
+        } else {
+            $sql .= '     ,店舗CD';
+        }
+        $sql .= '     ,仕入先CD';
+        $sql .= '     ,大分類CD';
+        $sql .= '     ,企業食材CD';
+        $sql .= '     ,名称';
+        $sql .= '     ,規格';
+        $sql .= '     ,マスタ単価';
+        $sql .= '     ,新単価開始日';
+        $sql .= '     ,新マスタ単価';
+        $sql .= '     ,取扱開始日';
+        $sql .= '     ,現_UP率';
+        $sql .= '     ,現_UP額';
+        $sql .= '     ,現_適用後単価';
+        $sql .= '     ,新_開始日';
+        $sql .= '     ,新_UP率';
+        $sql .= '     ,新_UP額';
+        $sql .= '     ,新_適用後単価';
+        $sql .= '     ,FC_店舗名';
+        $sql .= '     ,仕入先略称';
+        $sql .= '     ,大分類名称';
+        $sql .= ' FROM';
         $sql .= " ( __MEISAI_SELECT__ ) WK_Meisai";
         $sql .= "  ORDER BY '__並べ替え条件__'";
 
@@ -507,7 +534,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
 
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        $stmt = $this->prepare($sql, 120);
 
         foreach ($params as $key => $value) {
             if ($value['type'] === 'int') {
@@ -534,7 +561,34 @@ class Tmfg20Dao extends BaseAspitFoodDao
         }
 
         //表示用データ
-        $sql = "SELECT * FROM";
+        $sql = ' SELECT ';
+        $sql .= '     単位NO';
+        $sql .= '     ,企業CD';
+        if ($requestData['priceSettingTani'] < 3) {
+            $sql .= '     ,FCｵｰﾅｰ企業CD';
+        } else {
+            $sql .= '     ,店舗CD';
+        }
+        $sql .= '     ,仕入先CD';
+        $sql .= '     ,大分類CD';
+        $sql .= '     ,企業食材CD';
+        $sql .= '     ,名称';
+        $sql .= '     ,規格';
+        $sql .= '     ,マスタ単価';
+        $sql .= '     ,新単価開始日';
+        $sql .= '     ,新マスタ単価';
+        $sql .= '     ,取扱開始日';
+        $sql .= '     ,現_UP率';
+        $sql .= '     ,現_UP額';
+        $sql .= '     ,現_適用後単価';
+        $sql .= '     ,新_開始日';
+        $sql .= '     ,新_UP率';
+        $sql .= '     ,新_UP額';
+        $sql .= '     ,新_適用後単価';
+        $sql .= '     ,FC_店舗名';
+        $sql .= '     ,仕入先略称';
+        $sql .= '     ,大分類名称';
+        $sql .= ' FROM';
         $sql .= " ( __MEISAI_SELECT__ ) WK_Meisai";
         $sql .= " WHERE '__TENPO_FC__'";
         $sql .= " OR '__SHIIRESAKI__'";
@@ -589,7 +643,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
             $sql = str_replace("ORDER BY '__並べ替え条件__'", $orderBy, $sql);
 
             //プリペアドステートメント
-            $stmt = $this->prepare($sql);
+            $stmt = $this->prepare($sql, 120);
 
             foreach ($params as $key => $value) {
                 if ($value['type'] === 'int') {
