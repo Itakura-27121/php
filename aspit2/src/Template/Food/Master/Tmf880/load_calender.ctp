@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -16,92 +16,84 @@ use App\View\AspitFoodView;
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+//TODO ダミー daoに記載？
+$today = date_create_immutable('last sunday');
+$calendarData = [];
+for ($i = 0; $i < 35; $i++) {
+    // 日付をフォーマットして配列に追加
+    $data['date'] = $today->format(DateTimeUtility::DATE);
+    $data['isExistHaisou'] = rand(0, 1);
+    $data['isExistShimeTime'] = rand(0, 1);
+    $data['isExistHoliday'] = rand(0, 1);
+    $calendarData[] = $data;
+    // 次の日に進める
+    $today = $today->modify('+1 day');
+}
+$isLayer = false;
+//TODO ↑ダミー daoに記載？
 ?>
 
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadCalender" class="flexbox-flex-start">
-        <div id="loadCalender_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadCalender_', 'ページ内'); ?>
-        </div>
-    </div>
-    <div id="detailArea_loadCalender">
-        <table id="detailTable_loadCalender" class="detail-table">
-            <thead>
-            <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
+    <div class="calender-grid-layout">
+        <div class="calender-header sunday">日</div>
+        <div class="calender-header normal">月</div>
+        <div class="calender-header normal">火</div>
+        <div class="calender-header normal">水</div>
+        <div class="calender-header normal">木</div>
+        <div class="calender-header normal">金</div>
+        <div class="calender-header saturday">土</div>
+        <?php foreach ($calendarData as $key => $row): ?>
+            <?php
+            //TODO ↓ダミー daoに記載？
+            $dateTime = date_create_immutable($row['date']);
+            if ($key === 0 || $dateTime->format('j') === '1') {
+                $dateLabel = $dateTime->format('n/j');
+            } else {
+                $dateLabel = $dateTime->format('j');
             }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
+            if ($row['date'] === '2024/09/16' || $row['date'] === '2024/09/23') {
+                $class = 'sunday';
+            } else {
+                switch (DateTimeUtility::getWeekdayNumber($dateTime)) {
+                    case '1':  //日曜日
+                        $class = 'sunday';
+                        break;
+                    case '7':  //土曜日
+                        $class = 'saturday';
+                        break;
+                    default: //月～金曜日
+                        $class = 'normal';
+                        break;
+                }
+            }
+            //TODO ↑ダミー daoに記載？
+            ?>
+            <div class="calender-cell <?= h($class) ?>">
+                <div class="flexbox-space-between">
+                    <span class="date-label"><?= h($dateLabel) ?></span>
+                    <label>
+                        <?= $this->AspitFood->checkbox('checkCalender', ['checked' => $row['checked']]); ?>
+                    </label>
+                </div>
+                <?php if ($row['isExistHaisou']): ?>
+                    <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>
+                <?php else: ?>
+                    <div></div>
+                <?php endif; ?>
+                <?php if ($row['isExistShimeTime']): ?>
+                    <div class="exist-shime-time"><?= h(!$isLayer ? '締時間設定あり' : '') ?></div>
+                <?php else: ?>
+                    <div></div>
+                <?php endif; ?>
+                <?php if ($row['isExistHoliday']): ?>
+                    <div class="exist-holiday"><?= h(!$isLayer ? '休日設定あり' : '') ?></div>
+                <?php else: ?>
+                    <div></div>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
 <?php endif; ?>
-<input type="hidden" id="resultCode_loadCalender" value="<?= h($resultCode) ?>"/>
-
+<?php /* TODO 呼び出し元：loadType（1:明細、2:一括設定レイヤ）  */ ?>
+<input type="hidden" id="resultCode_loadCalender_<?= h($requestData['loadType']) ?>" value="<?= h($resultCode) ?>"/>
