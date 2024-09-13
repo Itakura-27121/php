@@ -127,7 +127,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?php /* TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す */ ?>
+    <?php //TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す ?>
     <input type="hidden" name="loadTypeFrom" value="1"/>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>

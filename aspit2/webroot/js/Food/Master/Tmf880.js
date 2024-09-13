@@ -473,7 +473,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //明細Divを表示
             $("#resultContainer").show();
             //カレンダー画面・設定対象選択画面 表示
-            asInitialize_loadSubHtml(meisaiForm);
+            asStartPaginationCalender_loadMeisai();
             return;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -671,7 +671,7 @@ function as_loadLayerMultiple(vData) {
                 }
 
                 //カレンダー画面・設定対象選択画面 表示
-                asInitialize_loadSubHtml(layerForm_loadLayerMultiple);
+                asStartPaginationCalender_loadLayerMultiple();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
                 //処理待ち画像非表示化
@@ -692,42 +692,15 @@ function as_loadLayerMultiple(vData) {
 //region loadCalender・loadSelection用の関数（カレンダー画面・設定対象選択画面）
 
 /**
- * サブCTPファイルの初期表示処理。
- *
- * TODO 明細または一括設定レイヤから呼び出される
- * TODO 呼び出し元により色々分岐させる
- *
- * @param vForm 送信データフォーム
- */
-function asInitialize_loadSubHtml(vForm) {
-    const xType = vForm.loadTypeFrom.value;
-    const xData = aspit.getFormData(vForm, null, null);
-
-    jQuery.when(
-        dfd_loadCalender(xType, xData),
-        dfd_loadSelection(xType, xData)
-    ).then(() => {
-        //正常表示
-    }).fail(() => {
-        //Ajaxエラー
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    }).always(() => {
-        //検索条件入力部非表示化
-        asToggleSearchBlock(false);
-        //処理待ち画像非表示化
-        aspit.closeLoadingWait();
-    });
-}
-
-/**
  * カレンダーのページネーション開始処理。（明細用）
  *
  * @param {numeric} vAdd 加算する週
  */
-function asStartPaginationCalender_loadMeisai(vAdd) {
+function asStartPaginationCalender_loadMeisai(vAdd = 0) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
+    //TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す
     const xType = meisaiForm.loadTypeFrom.value;
     const xMergeData = [
         {name: "addWeek", value: vAdd},
@@ -738,9 +711,11 @@ function asStartPaginationCalender_loadMeisai(vAdd) {
         dfd_loadCalender(xType, xData),
         dfd_loadSelection(xType, xData)
     ).then(() => {
-
+        //正常表示
     }).fail(() => {
         //Ajaxエラー
+        //明細Divを非表示・メッセージを表示
+        $("#resultContainer").empty().hide();
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     }).always(() => {
         //検索条件入力部非表示化
@@ -753,9 +728,9 @@ function asStartPaginationCalender_loadMeisai(vAdd) {
 /**
  * カレンダーのページネーション開始処理。（一括設定レイヤ用）
  *
- * @param {numeric} vAdd 加算する週
+ * @param {number} vAdd 加算する週
  */
-function asStartPaginationCalender_loadLayerMultiple(vAdd) {
+function asStartPaginationCalender_loadLayerMultiple(vAdd = 0) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -765,16 +740,21 @@ function asStartPaginationCalender_loadLayerMultiple(vAdd) {
     ];
     const xData = aspit.getFormData(layerForm_loadLayerMultiple, xMergeData, null);
 
-    jQuery.when(
-        dfd_loadCalender(xType, xData)
-    ).then(() => {
-
+    let xPromise;
+    if (vAdd === 0) {
+        //初期表示時
+        xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
+    } else {
+        xPromise = jQuery.when(dfd_loadCalender(xType, xData));
+    }
+    xPromise.then(() => {
+        //正常表示
     }).fail(() => {
         //Ajaxエラー
+        //TODO レイヤ本体を非表示・メッセージを表示
+        $("#detailArea_loadLayerMultiple").empty().hide();
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     }).always(() => {
-        //検索条件入力部非表示化
-        asToggleSearchBlock(false);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     });
@@ -818,7 +798,9 @@ function dfd_loadCalender(vType, vData) {
                 xDeferred.reject();
             }
         }
-        , error: xDeferred.reject
+        , error: () => {
+            xDeferred.reject();
+        }
     });
     return xDeferred.promise();
 }
@@ -866,7 +848,9 @@ function dfd_loadSelection(vType, vData) {
                 xDeferred.reject();
             }
         }
-        , error: xDeferred.reject
+        , error: () => {
+            xDeferred.reject();
+        }
     });
     return xDeferred.promise();
 }
