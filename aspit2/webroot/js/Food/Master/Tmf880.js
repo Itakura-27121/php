@@ -544,8 +544,8 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    // TODO 設定済み行１つのチェックのときだけ個別設定レイヤを開く
-    return true;
+    //TODO checkSettingのクラス名は仮
+    return Array.from($("input[name='checkSetting']")).filter(cb => cb.checked).length === 1;
 }
 
 /**
@@ -856,6 +856,11 @@ function dfd_loadSelection(vType, vData) {
         , data: vData
         , success: () => {
             if ($(`#${xSelector}`).find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+                if (+vType === 1) {
+                    //TODO 明細のときは見出し作成
+                    //固定見出しを再作成
+                    FixedMidashi.create();
+                }
                 xDeferred.resolve();
             } else {
                 xDeferred.reject();

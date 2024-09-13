@@ -106,9 +106,7 @@ for ($i = 0; $i < 3; $i++) {
         <?php foreach ($selectionData as $key1 => $row1): ?>
             <tr>
                 <td class="check select-eigyosho">
-                    <label>
-                        <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
-                    </label>
+                    <?= $this->AspitFood->checkbox('checkTarget', ['checked' => false]); ?>
                 </td>
                 <td class="name select-eigyosho" colspan="6">
                     <?= h($row1['name']) ?>
@@ -121,14 +119,14 @@ for ($i = 0; $i < 3; $i++) {
                     <?php endif; ?>
                     <?php if (array_key_exists('type', $row2)): ?>
                         <td class="check <?= h($row2['trClass']) ?>">
-                            <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkTarget', ['checked' => false]); ?>
                         </td>
                         <td class="name <?= h($row2['trClass']) ?>" colspan="5">
                             <?= h($row2['name']) ?>
                         </td>
                     <?php else: ?>
                         <td class="check">
-                            <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkSetting', ['checked' => false]); ?>
                         </td>
                         <td class="kubun"><span class="<?= h($row2['kubunClass']) ?>"><?= h($row2['kubun']) ?></span></td>
                         <td class="target-date"><?= h($row2['targetDate']) ?></td>
