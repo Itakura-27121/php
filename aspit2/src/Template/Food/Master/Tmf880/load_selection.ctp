@@ -19,8 +19,11 @@ use App\View\AspitFoodView;
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 
 //TODO ダミーデータ
-$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
 $today = date_create_immutable('today');
+
+//TODO 1:明細、2:一括設定レイヤ　定数にする？
+$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
+
 $selectionData = [];
 for ($i = 0; $i < 3; $i++) {
     $data = [];

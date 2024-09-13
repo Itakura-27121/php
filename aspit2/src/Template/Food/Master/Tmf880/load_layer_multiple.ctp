@@ -218,9 +218,6 @@ for ($i = 0; $i < 6; $i++) {
                 </div>
             </div>
         </div>
-        <?php //TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す ?>
-        <input type="hidden" name="loadTypeFrom" value="2"/>
-
         <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

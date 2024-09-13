@@ -104,10 +104,12 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCheckCalender_loadMeisai":
                 //カレンダー：全選択
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionUncheckCalender_loadMeisai":
                 //カレンダー：全選択解除
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionPagingPrev6_loadMeisai":
@@ -128,18 +130,22 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionCheckSelection_loadMeisai":
                 //設定対象選択：全選択
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionUncheckSelection_loadMeisai":
                 //設定対象選択：全選択解除
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionFilter_loadMeisai":
                 //明細画面：選択日で設定を絞り込み
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionReset_loadMeisai":
                 //明細画面：検索実行直後の明細表示
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionLoadLayer_loadMeisai":
@@ -148,30 +154,37 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionDelete_loadMeisai":
                 //明細画面：設定削除
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionUpdate_loadLayerSingle":
                 //個別設定レイヤ：更新
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionDelete_loadLayerSingle":
                 //個別設定レイヤ：設定削除
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionCheckSelection_loadLayerMultiple":
                 //設定対象選択：全選択
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionUncheckSelection_loadLayerMultiple":
                 //設定対象選択：全選択解除
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionCheckCalender_loadLayerMultiple":
                 //カレンダー：全選択
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionUncheckCalender_loadLayerMultiple":
                 //カレンダー：全選択解除
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionPagingPrev6_loadLayerMultiple":
@@ -192,14 +205,17 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionConfirm_loadLayerMultiple":
                 //一括設定レイヤ：更新確認
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionBack_loadLayerMultiple":
                 //一括設定レイヤ：戻る
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
             case "actionUpdate_loadLayerMultiple":
                 //一括設定レイヤ：更新
+                //TODO 未実装
                 aspit.log("未実装");
                 break;
         }
@@ -573,36 +589,8 @@ function as_loadLayerSingle(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
-
-                //TODO 仮の表示制御
-                const $trHoliday = $(".tr-holiday");
-                const $trLeadTime = $(".tr-lead-time");
-                const $trShimeTime = $(".tr-shime-time");
-                const $note = $(".message-update-haisou");
-                const $span = $(".message-update-target span");
-                switch (layerForm_loadLayerSingle.kubun.value) {
-                    case "1":
-                        $trHoliday.removeClass("display-none");
-                        $trLeadTime.addClass("display-none");
-                        $trShimeTime.addClass("display-none");
-                        $note.addClass("display-none");
-                        $span.text("休日");
-                        break;
-                    case "2":
-                        $trHoliday.addClass("display-none");
-                        $trLeadTime.removeClass("display-none");
-                        $trShimeTime.removeClass("display-none");
-                        $note.removeClass("display-none");
-                        $span.text("配送");
-                        break;
-                    case "3":
-                        $trHoliday.addClass("display-none");
-                        $trLeadTime.addClass("display-none");
-                        $trShimeTime.removeClass("display-none");
-                        $note.addClass("display-none");
-                        $span.text("締時間");
-                        break;
-                }
+                //レイヤ表示初期処理
+                asInitialize_loadLayer();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -641,37 +629,8 @@ function as_loadLayerMultiple(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
-
-                //TODO 仮の表示制御
-                const $trHoliday = $(".tr-holiday");
-                const $trLeadTime = $(".tr-lead-time");
-                const $trShimeTime = $(".tr-shime-time");
-                const $note = $(".message-update-haisou");
-                const $span = $(".message-update-target span");
-                switch (layerForm_loadLayerMultiple.kubun.value) {
-                    case "1":
-                        $trHoliday.removeClass("display-none");
-                        $trLeadTime.addClass("display-none");
-                        $trShimeTime.addClass("display-none");
-                        $note.addClass("display-none");
-                        $span.text("休日");
-                        break;
-                    case "2":
-                        $trHoliday.addClass("display-none");
-                        $trLeadTime.removeClass("display-none");
-                        $trShimeTime.removeClass("display-none");
-                        $note.removeClass("display-none");
-                        $span.text("配送");
-                        break;
-                    case "3":
-                        $trHoliday.addClass("display-none");
-                        $trLeadTime.addClass("display-none");
-                        $trShimeTime.removeClass("display-none");
-                        $note.addClass("display-none");
-                        $span.text("締時間");
-                        break;
-                }
-
+                //レイヤ表示初期処理
+                asInitialize_loadLayer();
                 //カレンダー画面・設定対象選択画面 表示
                 asStartPaginationCalender_loadLayerMultiple();
             } else {
@@ -689,6 +648,50 @@ function as_loadLayerMultiple(vData) {
     });
 }
 
+/**
+ * レイヤ表示初期処理。
+ *
+ * TODO 要精査
+ */
+function asInitialize_loadLayer() {
+    asControl_loadLayer();
+}
+
+/**
+ * 設定テーブルの表示制御処理
+ */
+function asControl_loadLayer() {
+    //TODO 仮の表示制御
+    const $trHoliday = $(".tr-holiday");
+    const $trLeadTime = $(".tr-lead-time");
+    const $trShimeTime = $(".tr-shime-time");
+    const $note = $(".message-update-haisou");
+    const $span = $(".message-update-target span");
+    switch (layerForm_loadLayerMultiple.kubun.value) {
+        case "1":
+            $trHoliday.removeClass("display-none");
+            $trLeadTime.addClass("display-none");
+            $trShimeTime.addClass("display-none");
+            $note.addClass("display-none");
+            $span.text("休日");
+            break;
+        case "2":
+            $trHoliday.addClass("display-none");
+            $trLeadTime.removeClass("display-none");
+            $trShimeTime.removeClass("display-none");
+            $note.removeClass("display-none");
+            $span.text("配送");
+            break;
+        case "3":
+            $trHoliday.addClass("display-none");
+            $trLeadTime.addClass("display-none");
+            $trShimeTime.removeClass("display-none");
+            $note.addClass("display-none");
+            $span.text("締時間");
+            break;
+    }
+}
+
 //endregion
 
 //region loadCalender・loadSelection用の関数（カレンダー画面・設定対象選択画面）
@@ -702,8 +705,10 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = meisaiForm.loadTypeFrom.value;
+    //TODO 1:明細、2:一括設定レイヤ　定数にする？
+    const xType = 1;
     const xMergeData = [
+        {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAddWeek},
     ];
     const xData = aspit.getFormData(meisaiForm, xMergeData, null);
@@ -735,8 +740,10 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = layerForm_loadLayerMultiple.loadTypeFrom.value;
+    //TODO 1:明細、2:一括設定レイヤ　定数にする？
+    const xType = 2;
     const xMergeData = [
+        {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAddWeek},
     ];
     const xData = aspit.getFormData(layerForm_loadLayerMultiple, xMergeData, null);
@@ -1128,7 +1135,7 @@ function asOnClick_updateSingle() {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateSingle(aspit.getFormData(meisaiForm, null, null));
+    as_updateSingle(aspit.getFormData(layerForm_loadLayerSingle, null, null));
 }
 
 /**
@@ -1205,8 +1212,7 @@ function asOnClick_deleteSingle() {
     isModified_meisaiForm = false;
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteSingle(aspit.getFormData(searchForm, null, null));
+    as_deleteSingle(aspit.getFormData(layerForm_loadLayerSingle, null, null));
 }
 
 /**
@@ -1270,7 +1276,7 @@ function asOnClick_updateMultiple() {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateMultiple(aspit.getFormData(meisaiForm, null, null));
+    as_updateMultiple(aspit.getFormData(layerForm_loadLayerMultiple, null, null));
 }
 
 /**

@@ -20,6 +20,10 @@ use App\View\AspitFoodView;
 //TODO ダミー daoに記載？
 $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
 $tmpDate = $targetDate->modify('last sunday');
+
+//TODO 1:明細、2:一括設定レイヤ　定数にする？
+$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
+
 $calendarData = [];
 for ($i = 0; $i < 35; $i++) {
     // 日付をフォーマットして配列に追加
@@ -31,7 +35,6 @@ for ($i = 0; $i < 35; $i++) {
     // 次の日に進める
     $tmpDate = $tmpDate->modify('+1 day');
 }
-$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
 //TODO ↑ダミー daoに記載？
 ?>
 
