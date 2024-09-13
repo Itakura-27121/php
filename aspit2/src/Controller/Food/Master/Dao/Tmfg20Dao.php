@@ -671,7 +671,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
     {
         $params = [];
 
-        $sql_FC = ' SELECT TOP 1001';
+        $sql_FC = ' SELECT DISTINCT TOP 1001';
         $sql_FC .= '     1 AS 単位NO';
         $sql_FC .= '     ,WK_マスタ.企業CD';
         $sql_FC .= '     ,WK_マスタ.FCｵｰﾅｰ企業CD';
@@ -772,18 +772,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 break;
         }
 
-        //***** GROUP BY *****
-        $sql_FC .= ' GROUP BY';
-        $sql_FC .= '     WK_マスタ.企業CD';
-        $sql_FC .= '     ,WK_マスタ.FCｵｰﾅｰ企業CD';
-        $sql_FC .= '     ,WK_マスタ.企業略称';
-        $sql_FC .= '     ,現情報.UP率';
-        $sql_FC .= '     ,現情報.UP額';
-        $sql_FC .= '     ,新情報.開始日';
-        $sql_FC .= '     ,新情報.UP率';
-        $sql_FC .= '     ,新情報.UP額';
-        $sql_FC .= '     ,WK_マスタ.企業略称';
-
         return ['sql' => $sql_FC, 'params' => $params];
     }
 
@@ -798,7 +786,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
     {
         $params = [];
 
-        $sql_Tenpo = ' SELECT TOP 1001';
+        $sql_Tenpo = ' SELECT DISTINCT TOP 1001';
         $sql_Tenpo .= '        2 AS 単位NO';
         $sql_Tenpo .= '      , M_店舗.企業CD';
         $sql_Tenpo .= '      , M_店舗.店舗CD';
@@ -876,18 +864,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 break;
         }
 
-        //***** GROUP BY *****
-        $sql_Tenpo .= ' GROUP BY';
-        $sql_Tenpo .= '        M_店舗.企業CD';
-        $sql_Tenpo .= '      , M_店舗.店舗CD';
-        $sql_Tenpo .= '      , M_店舗.店舗名称';
-        $sql_Tenpo .= '      , 現情報.UP率';
-        $sql_Tenpo .= '      , 現情報.UP額';
-        $sql_Tenpo .= '      , 新情報.開始日';
-        $sql_Tenpo .= '      , 新情報.UP率';
-        $sql_Tenpo .= '      , 新情報.UP額';
-        $sql_Tenpo .= '      , M_店舗.店舗名称';
-
 
         return ['sql' => $sql_Tenpo, 'params' => $params];
     }
@@ -903,7 +879,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
     {
         $params = [];
 
-        $sql_Shiiresaki = ' SELECT TOP 1001';
+        $sql_Shiiresaki = ' SELECT DISTINCT TOP 1001';
         $sql_Shiiresaki .= '     3 AS 単位NO';
         $sql_Shiiresaki .= '     ,M_店舗.企業CD';
         //--- FC/店舗
@@ -1049,30 +1025,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 break;
         }
 
-        //***** GROUP BY *****
-        $sql_Shiiresaki .= ' GROUP BY';
-        $sql_Shiiresaki .= '     M_店舗.企業CD';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shiiresaki .= ' ,M_店舗.FCｵｰﾅｰ企業CD';
-        } else {
-            $sql_Shiiresaki .= ' ,M_店舗.店舗CD';
-        }
-        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先CD';
-        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称';
-        $sql_Shiiresaki .= '     ,現情報.UP率';
-        $sql_Shiiresaki .= '     ,現情報.UP額';
-        $sql_Shiiresaki .= '     ,新情報.開始日';
-        $sql_Shiiresaki .= '     ,新情報.UP率';
-        $sql_Shiiresaki .= '     ,新情報.UP額';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shiiresaki .= ' ,M_企業.企業略称';
-        } else {
-            $sql_Shiiresaki .= ' ,M_店舗.店舗名称';
-        }
-        $sql_Shiiresaki .= '     ,M_企業仕入先.仕入先略称';
-
         return ['sql' => $sql_Shiiresaki, 'params' => $params];
     }
 
@@ -1087,7 +1039,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
     {
         $params = [];
 
-        $sql_Daibunrui = 'SELECT TOP 1001';
+        $sql_Daibunrui = 'SELECT DISTINCT TOP 1001';
         $sql_Daibunrui .= '    4 AS 単位NO';
         $sql_Daibunrui .= '    ,M_店舗.企業CD';
         //--- FC/店舗
@@ -1269,38 +1221,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Daibunrui .= '    AND 現情報.企業CD Is Not Null';
                 break;
         }
-
-        //***** GROUP BY *****
-        $sql_Daibunrui .= ' GROUP BY';
-        $sql_Daibunrui .= '    M_店舗.企業CD';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Daibunrui .= '    ,M_店舗.FCｵｰﾅｰ企業CD';
-        } else {
-            $sql_Daibunrui .= '    ,M_店舗.店舗CD';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Daibunrui .= '    ,M_企業仕入先.仕入先CD';
-        }
-        $sql_Daibunrui .= '    ,M_大分類.大分類CD';
-        $sql_Daibunrui .= '    ,M_大分類.大分類名称';
-        $sql_Daibunrui .= '    ,現情報.UP率';
-        $sql_Daibunrui .= '    ,現情報.UP額';
-        $sql_Daibunrui .= '    ,新情報.開始日';
-        $sql_Daibunrui .= '    ,新情報.UP率';
-        $sql_Daibunrui .= '    ,新情報.UP額';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Daibunrui .= ',M_企業.企業略称';
-        } else {
-            $sql_Daibunrui .= ',M_店舗.店舗名称';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Daibunrui .= ',M_企業仕入先.仕入先略称';
-        }
-        $sql_Daibunrui .= '    ,M_大分類.大分類名称';
 
         return ['sql' => $sql_Daibunrui, 'params' => $params];
     }
