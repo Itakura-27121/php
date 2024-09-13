@@ -16,19 +16,20 @@ use App\View\AspitFoodView;
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+$fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 
 //TODO ダミーデータ
-$isLayer = false;
+$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
 $today = date_create_immutable('today');
 $selectionData = [];
-for ($i = 0; $i < 6; $i++) {
+for ($i = 0; $i < 3; $i++) {
     $data = [];
     $data['type'] = 1;
     $data['code'] = $i;
     $data['name'] = ($i === 0) ? '全営業所' : "{$i}：営業所名＿$i";
     $data['dataList'] = [];
     if (!$isLayer) {
-        for ($j = 0; $j < rand(0, 5); $j++) {
+        for ($j = 0; $j < rand(0, 3); $j++) {
             $tmp = [];
             $tmp['kubun'] = '休日';
             $tmp['kubunClass'] = 'exist-holiday';
@@ -39,7 +40,7 @@ for ($i = 0; $i < 6; $i++) {
             $data['dataList'][] = $tmp;
         }
     }
-    for ($j = 0; $j < rand(1, 5); $j++) {
+    for ($j = 0; $j < rand(1, 3); $j++) {
         $tmp = [];
         $tmp['type'] = 2;
         $tmp['trClass'] = 'select-kigyo';
@@ -86,7 +87,8 @@ for ($i = 0; $i < 6; $i++) {
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-    <table class="selection-table detail-table">
+    <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
+    <table class="selection-table detail-table" _fixedhead="<?= $fixedHead; ?>">
         <?php if (!$isLayer): ?>
             <thead>
             <tr>
@@ -119,18 +121,14 @@ for ($i = 0; $i < 6; $i++) {
                     <?php endif; ?>
                     <?php if (array_key_exists('type', $row2)): ?>
                         <td class="check <?= h($row2['trClass']) ?>">
-                            <label>
-                                <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
-                            </label>
+                            <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
                         </td>
                         <td class="name <?= h($row2['trClass']) ?>" colspan="5">
                             <?= h($row2['name']) ?>
                         </td>
                     <?php else: ?>
                         <td class="check">
-                            <label>
-                                <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
-                            </label>
+                            <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
                         </td>
                         <td class="kubun"><span class="<?= h($row2['kubunClass']) ?>"><?= h($row2['kubun']) ?></span></td>
                         <td class="target-date"><?= h($row2['targetDate']) ?></td>
@@ -144,5 +142,4 @@ for ($i = 0; $i < 6; $i++) {
         </tbody>
     </table>
 <?php endif; ?>
-<?php /* TODO 呼び出し元：loadType（1:明細、2:一括設定レイヤ）  */ ?>
-<input type="hidden" id="resultCode_loadSelection_<?= h($requestData['loadType']) ?>" value="<?= h($resultCode) ?>"/>
+<input type="hidden" class="result-code" value="<?= h($resultCode) ?>"/>

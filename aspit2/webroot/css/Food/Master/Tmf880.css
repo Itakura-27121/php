@@ -56,17 +56,18 @@
 
 /*設定対象選択領域*/
 #selectionArea_loadMeisai {
-    width: 680px;
 }
 
 #selectionContainer_loadMeisai {
-    overflow-y: auto; /* スクロールバーを表示 */
-    height: 424px; /* コンテナの高さ */
+    width: 680px;
 }
 
 /*設定対象選択下部のボタン領域*/
 #selectionBottomContainer_loadMeisai {
-    padding: 16px 0 32px 0;
+    position: sticky;
+    bottom: 0;
+    padding: 16px 0;
+    background: rgba(255, 255, 255, 0.5);
 }
 
 #selectionBottomContainer_loadMeisai div.text-button {
@@ -258,24 +259,24 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /* 日付・チェックボックス */
-.calender-grid-layout div:has(input[type="checkbox"]) {
+.calender-grid-layout div:has(input[type=checkbox]) {
     position: relative;
 }
 
-.calender-grid-layout div input[type="checkbox"] {
+.calender-grid-layout div input[type=checkbox] {
     position: absolute;
     top: 0;
     right: 0;
 }
 
-.calender-grid-layout div .date-label {
+/* セル内グリッドレイアウト：１～４行目 */
+.calender-grid-layout .calender-cell div.date-check span {
     position: absolute;
     margin: 2px;
     font-weight: bold;
 }
 
-/* セル内グリッドレイアウト：２～３行目 */
-.calender-grid-layout .calender-cell div:not(:nth-child(1)) {
+.calender-grid-layout .calender-cell div:not(.date-check) {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -285,24 +286,8 @@ div.sample-calender-grid-layout div.sample-color {
 
 /*region loadSelection用（設定対象選択画面） */
 
-/*設定対象選択テーブル*/
-.selection-table thead {
-    position: sticky; /* thead を top:-1 で固定 */
-    top: -1px;
-}
-
-/*※ヘッダ固定にしてスクロールするとボーダーラインがスクロールされないので疑似ボーダーラインを描画*/
-.selection-table thead:before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 97%;
-    border-top: 1px solid #cccccc;
-    border-bottom: 1px solid #cccccc;
-    background: #cccccc;
-    z-index: -1;
+.selection-table tr td {
+    white-space: nowrap;
 }
 
 /*ダミー（営業所のrowspan部分）*/
@@ -425,7 +410,7 @@ div.sample-calender-public-holiday + div > span {
 }
 
 /*カレンダー -> セル -> チェック時*/
-.calender-grid-layout .calender-cell div:nth-child(1):has(input[type=checkbox]:checked),
+.calender-grid-layout .calender-cell div:has(input[type=checkbox]:checked),
 div.sample-calender-check {
     background-color: #ffff00;
 }

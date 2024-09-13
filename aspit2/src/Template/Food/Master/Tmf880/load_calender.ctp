@@ -30,7 +30,7 @@ for ($i = 0; $i < 35; $i++) {
     // 次の日に進める
     $today = $today->modify('+1 day');
 }
-$isLayer = false;
+$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
 //TODO ↑ダミー daoに記載？
 ?>
 
@@ -50,7 +50,7 @@ $isLayer = false;
             }
             ?>
             <div class="calender-header <?= h($class) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
-                <?= $this->AspitFood->checkbox("checkWeekday$i", ['id' => '']); ?>
+                <?= $this->AspitFood->checkbox("checkWeekday$i"); ?>
             </div>
         <?php endfor; ?>
         <?php foreach ($calendarData as $key => $row): ?>
@@ -80,9 +80,9 @@ $isLayer = false;
             //TODO ↑ダミー daoに記載？
             ?>
             <div class="calender-cell <?= h($class) ?>">
-                <div>
-                    <div class="date-label"><?= h($dateLabel) ?></div>
-                    <?= $this->AspitFood->checkbox('checkCalender_' . date_create_immutable($row['date'])->format('yyyyMMdd')); ?>
+                <div class="date-check">
+                    <span><?= h($dateLabel) ?></span>
+                    <?= $this->AspitFood->checkbox('checkCalender_' . date_create_immutable($row['date'])->format('Ymd')); ?>
                 </div>
                 <?php if ($row['isExistHaisou']): ?>
                     <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>
@@ -103,5 +103,4 @@ $isLayer = false;
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
-<?php /* TODO 呼び出し元：loadType（1:明細、2:一括設定レイヤ）  */ ?>
-<input type="hidden" id="resultCode_loadCalender_<?= h($requestData['loadType']) ?>" value="<?= h($resultCode) ?>"/>
+<input type="hidden" class="result-code" value="<?= h($resultCode) ?>"/>

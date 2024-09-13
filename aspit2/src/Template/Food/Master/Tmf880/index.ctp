@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\View\AspitFoodView;
 
 /**
@@ -21,6 +22,9 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
+
+//テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
