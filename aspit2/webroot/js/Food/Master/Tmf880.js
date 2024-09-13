@@ -1,8 +1,11 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global layerForm_loadLayerSingle: false */
+/*global layerForm_loadLayerMultiple: false */
 /*global gotoTmrc00Form: false */
 /*global backToPrePageForm: false */
+
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_CALENDER: false */
 /*global URL_LOAD_SELECTION: false */
@@ -18,12 +21,9 @@
 /*global URL_LOAD_LAYER_MULTIPLE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
-/*global layerForm_loadLayerSingle: false */
-/*global layerForm_loadLayerMultiple: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「配送・締時間設定(臨時)」画面用JavaScriptファイル
@@ -528,7 +528,7 @@ function asOnClick_loadLayer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //レイヤ表示
+    //個別設定レイヤ or 一括設定レイヤ の表示判定
     if (af_isLoadLayerSingle()) {
         as_loadLayerSingle(aspit.getFormData(meisaiForm, null, null));
     } else {
@@ -554,14 +554,9 @@ function af_isLoadLayerSingle() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerSingle(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -627,14 +622,9 @@ function as_loadLayerSingle(vData) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerMultiple(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -702,6 +692,34 @@ function as_loadLayerMultiple(vData) {
 //region loadCalender・loadSelection用の関数（カレンダー画面・設定対象選択画面）
 
 /**
+ * サブCTPファイルの初期表示処理。
+ *
+ * TODO 明細または一括設定レイヤから呼び出される
+ * TODO 呼び出し元により色々分岐させる
+ *
+ * @param vForm 送信データフォーム
+ */
+function asInitialize_loadSubHtml(vForm) {
+    const xType = vForm.loadTypeFrom.value;
+    const xData = aspit.getFormData(vForm, null, null);
+
+    jQuery.when(
+        dfd_loadCalender(xType, xData),
+        dfd_loadSelection(xType, xData)
+    ).then(() => {
+        //正常表示
+    }).fail(() => {
+        //Ajaxエラー
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(() => {
+        //検索条件入力部非表示化
+        asToggleSearchBlock(false);
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    });
+}
+
+/**
  * カレンダーのページネーション開始処理。（明細用）
  *
  * @param {numeric} vAdd 加算する週
@@ -710,10 +728,8 @@ function asStartPaginationCalender_loadMeisai(vAdd) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = 1; //TODO 明細を表す定数の予定
-
+    const xType = meisaiForm.loadTypeFrom.value;
     const xMergeData = [
-        {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAdd},
     ];
     const xData = aspit.getFormData(meisaiForm, xMergeData, null);
@@ -743,8 +759,7 @@ function asStartPaginationCalender_loadLayerMultiple(vAdd) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = 2; //TODO 明細を表す定数の予定
-
+    const xType = layerForm_loadLayerMultiple.loadTypeFrom.value;
     const xMergeData = [
         {name: "addWeek", value: vAdd},
     ];
@@ -754,34 +769,6 @@ function asStartPaginationCalender_loadLayerMultiple(vAdd) {
         dfd_loadCalender(xType, xData)
     ).then(() => {
 
-    }).fail(() => {
-        //Ajaxエラー
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    }).always(() => {
-        //検索条件入力部非表示化
-        asToggleSearchBlock(false);
-        //処理待ち画像非表示化
-        aspit.closeLoadingWait();
-    });
-}
-
-/**
- * サブCTPファイルの初期表示処理。
- *
- * TODO 明細または一括設定レイヤから呼び出される
- * TODO 呼び出し元により色々分岐させる
- *
- * @param vForm 送信データフォーム
- */
-function asInitialize_loadSubHtml(vForm) {
-    const xType = vForm.loadTypeFrom.value;
-    const xData = aspit.getFormData(vForm, null, null);
-
-    jQuery.when(
-        dfd_loadCalender(xType, xData),
-        dfd_loadSelection(xType, xData)
-    ).then(() => {
-        //正常表示
     }).fail(() => {
         //Ajaxエラー
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
