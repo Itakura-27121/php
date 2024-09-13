@@ -36,13 +36,23 @@ $isLayer = false;
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <div class="calender-grid-layout">
-        <div class="calender-header sunday">日</div>
-        <div class="calender-header normal">月</div>
-        <div class="calender-header normal">火</div>
-        <div class="calender-header normal">水</div>
-        <div class="calender-header normal">木</div>
-        <div class="calender-header normal">金</div>
-        <div class="calender-header saturday">土</div>
+        <?php for ($i = 1; $i <= 7; $i++): ?>
+            <?php switch ($i) {
+                case 1:
+                    $class = 'sunday';
+                    break;
+                case 7:
+                    $class = 'saturday';
+                    break;
+                default:
+                    $class = 'normal';
+                    break;
+            }
+            ?>
+            <div class="calender-header <?= h($class) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
+                <?= $this->AspitFood->checkbox("checkWeekday$i", ['id' => '']); ?>
+            </div>
+        <?php endfor; ?>
         <?php foreach ($calendarData as $key => $row): ?>
             <?php
             //TODO ↓ダミー daoに記載？
@@ -70,11 +80,9 @@ $isLayer = false;
             //TODO ↑ダミー daoに記載？
             ?>
             <div class="calender-cell <?= h($class) ?>">
-                <div class="flexbox-space-between">
-                    <span class="date-label"><?= h($dateLabel) ?></span>
-                    <label>
-                        <?= $this->AspitFood->checkbox('checkCalender', ['checked' => $row['checked']]); ?>
-                    </label>
+                <div>
+                    <div class="date-label"><?= h($dateLabel) ?></div>
+                    <?= $this->AspitFood->checkbox('checkCalender_' . date_create_immutable($row['date'])->format('yyyyMMdd')); ?>
                 </div>
                 <?php if ($row['isExistHaisou']): ?>
                     <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>

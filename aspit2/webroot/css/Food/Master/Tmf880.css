@@ -116,7 +116,7 @@
 
 #selectionContainer_loadLayerMultiple {
     overflow-y: auto; /* スクロールバーを表示 */
-    height: 420px; /* コンテナの高さ */
+    height: 433px; /* コンテナの高さ */
 }
 
 table.layer-selection-table tr td:nth-child(1) {
@@ -230,13 +230,17 @@ div.sample-calender-grid-layout div.sample-color {
 /*カレンダー：グリッドレイアウト*/
 .calender-grid-layout {
     display: grid;
-    grid-template-rows: 28px repeat(5, 72px);
+    grid-template-rows: 28px repeat(5, 1fr);
     grid-template-columns: repeat(7, 1fr);
 }
 
 /*ヘッダ・セル*/
 .calender-grid-layout > div {
     border: 1px solid #cccccc;
+}
+
+.calender-grid-layout > div:hover {
+    opacity: 0.75;
 }
 
 /*ヘッダ*/
@@ -250,20 +254,27 @@ div.sample-calender-grid-layout div.sample-color {
 /*セル内グリッドレイアウト*/
 .calender-grid-layout .calender-cell {
     display: grid;
-    grid-template-rows: auto repeat(3, 1fr);
+    grid-template-rows: repeat(4, minmax(18px, 1fr));
 }
 
-/*日付*/
-.calender-grid-layout .calender-cell .date-label {
+/* 日付・チェックボックス */
+.calender-grid-layout div:has(input[type="checkbox"]) {
+    position: relative;
+}
+
+.calender-grid-layout div input[type="checkbox"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.calender-grid-layout div .date-label {
+    position: absolute;
+    margin: 2px;
     font-weight: bold;
 }
 
-/*チェックボックス*/
-.calender-grid-layout .calender-cell div:nth-child(1) {
-    padding: 2px 0 0 4px;
-}
-
-/*配送設定あり・締時間設定あり・休日設定あり*/
+/* セル内グリッドレイアウト：２～３行目 */
 .calender-grid-layout .calender-cell div:not(:nth-child(1)) {
     display: flex;
     justify-content: center;
