@@ -786,7 +786,6 @@ class Tmfb70Controller extends BaseAspitMasterController
         if ($this->baseDate === NULL) {
             $dao = new MKigyoDao($this);
             try {
-                //・決算日・月度フラグから起点日取得
                 $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
             } catch (AspitException $e) {
                 $this->baseDate = '';
