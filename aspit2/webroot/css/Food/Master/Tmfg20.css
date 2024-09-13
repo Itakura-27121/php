@@ -51,7 +51,7 @@
 /*region loadMeisai用 */
 
 #paginationArea_loadMeisai {
-    width: 1200px;
+    width: 1400px;
 }
 
 #meisai_note {
@@ -61,7 +61,7 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1200px;
+    width: 1400px;
     /*table.detail-table 指定*/
 }
 
