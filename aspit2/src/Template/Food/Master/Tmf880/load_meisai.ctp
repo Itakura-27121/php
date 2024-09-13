@@ -129,6 +129,8 @@ use App\View\AspitFoodView;
 
     <?php //TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す ?>
     <input type="hidden" name="loadTypeFrom" value="1"/>
+
+    <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadMeisai', 'val' => $requestData['targetDate']]) ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

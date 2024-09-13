@@ -105,7 +105,7 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
                     <td class="criteria-cell-label">締時間</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime', ['00:00' => '24:00(00:00)']); ?>
+                        <?= $this->AspitFood->select('shimeTime', ['00:00' => '24:00(00:00)']); ?>
                     </td>
                 </tr>
                 </tbody>

@@ -18,17 +18,18 @@ use App\View\AspitFoodView;
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 //TODO ダミー daoに記載？
-$today = date_create_immutable('last sunday');
+$targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
+$tmpDate = $targetDate->modify('last sunday');
 $calendarData = [];
 for ($i = 0; $i < 35; $i++) {
     // 日付をフォーマットして配列に追加
-    $data['date'] = $today->format(DateTimeUtility::DATE);
+    $data['date'] = $tmpDate->format(DateTimeUtility::DATE);
     $data['isExistHaisou'] = rand(0, 1);
     $data['isExistShimeTime'] = rand(0, 1);
     $data['isExistHoliday'] = rand(0, 1);
     $calendarData[] = $data;
     // 次の日に進める
-    $today = $today->modify('+1 day');
+    $tmpDate = $tmpDate->modify('+1 day');
 }
 $isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
 //TODO ↑ダミー daoに記載？
@@ -102,5 +103,6 @@ $isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
             </div>
         <?php endforeach; ?>
     </div>
+    <input type="hidden" class="modified-target-date" value="<?= h($targetDate->format(DateTimeUtility::DATE)) ?>"/>
 <?php endif; ?>
 <input type="hidden" class="result-code" value="<?= h($resultCode) ?>"/>

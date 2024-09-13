@@ -528,10 +528,12 @@ function asOnClick_loadLayer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //個別設定レイヤ or 一括設定レイヤ の表示判定
+    //個別設定レイヤ表示判定
     if (af_isLoadLayerSingle()) {
+        //個別設定レイヤ
         as_loadLayerSingle(aspit.getFormData(meisaiForm, null, null));
     } else {
+        //一括設定レイヤ
         as_loadLayerMultiple(aspit.getFormData(meisaiForm, null, null));
     }
 }
@@ -545,7 +547,7 @@ function asOnClick_loadLayer() {
  */
 function af_isLoadLayerSingle() {
     //TODO checkSettingのクラス名は仮
-    return Array.from($("input[name='checkSetting']")).filter(cb => cb.checked).length === 1;
+    return Array.from($("input[name=checkSetting]")).filter(elem => elem.checked).length === 1;
 }
 
 /**
@@ -694,16 +696,15 @@ function as_loadLayerMultiple(vData) {
 /**
  * カレンダーのページネーション開始処理。（明細用）
  *
- * @param {numeric} vAdd 加算する週
+ * @param {numeric} vAddWeek 加算する週
  */
-function asStartPaginationCalender_loadMeisai(vAdd = 0) {
+function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    //TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す
     const xType = meisaiForm.loadTypeFrom.value;
     const xMergeData = [
-        {name: "addWeek", value: vAdd},
+        {name: "addWeek", value: vAddWeek},
     ];
     const xData = aspit.getFormData(meisaiForm, xMergeData, null);
 
@@ -728,20 +729,20 @@ function asStartPaginationCalender_loadMeisai(vAdd = 0) {
 /**
  * カレンダーのページネーション開始処理。（一括設定レイヤ用）
  *
- * @param {number} vAdd 加算する週
+ * @param {number} vAddWeek 加算する週
  */
-function asStartPaginationCalender_loadLayerMultiple(vAdd = 0) {
+function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
     const xType = layerForm_loadLayerMultiple.loadTypeFrom.value;
     const xMergeData = [
-        {name: "addWeek", value: vAdd},
+        {name: "addWeek", value: vAddWeek},
     ];
     const xData = aspit.getFormData(layerForm_loadLayerMultiple, xMergeData, null);
 
     let xPromise;
-    if (vAdd === 0) {
+    if (vAddWeek === 0) {
         //初期表示時
         xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
     } else {
@@ -771,28 +772,40 @@ function asStartPaginationCalender_loadLayerMultiple(vAdd = 0) {
  */
 function dfd_loadCalender(vType, vData) {
     const xDeferred = $.Deferred();
-
+    let $modifiedTargetDate;
     let xSelector;
     switch (+vType) {
         case 1:
-            xSelector = "calenderContainer_loadMeisai";
+            $modifiedTargetDate = $("#modifiedTargetDate_loadMeisai");
+            xSelector = "#calenderContainer_loadMeisai";
             break;
         case 2:
-            xSelector = "calenderContainer_loadLayerMultiple";
+            $modifiedTargetDate = $("#modifiedTargetDate_loadLayerMultiple");
+            xSelector = "#calenderContainer_loadLayerMultiple";
             break;
         default:
             //想定外エラー
             return xDeferred.reject().promise();
     }
 
+    const $container = $(xSelector);
+    const xCheckedList = Array.from($container.find("input[name^=checkCalender_]:checked")).map(elem => elem.name);
     //Ajax呼び出し
     aspit.load({
-        selector: `#${xSelector}`
+        selector: xSelector
         , name: "dfd_loadCalender"
         , url: URL_LOAD_CALENDER
         , data: vData
         , success: () => {
-            if ($(`#${xSelector}`).find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+            if ($container.find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+                //対象期間の更新
+                $modifiedTargetDate.val($container.find(".modified-target-date").val());
+                //チェック状態の保持
+                $container.find("input[name^=checkCalender_]").each(function () {
+                    if (xCheckedList.includes(this.name)) {
+                        this.checked = true;
+                    }
+                });
                 xDeferred.resolve();
             } else {
                 xDeferred.reject();
@@ -816,14 +829,15 @@ function dfd_loadCalender(vType, vData) {
  */
 function dfd_loadSelection(vType, vData) {
     const xDeferred = $.Deferred();
-
     let xSelector;
+    let xIsFixedMidashi = false;
     switch (+vType) {
         case 1:
-            xSelector = "selectionContainer_loadMeisai";
+            xSelector = "#selectionContainer_loadMeisai";
+            xIsFixedMidashi = true;
             break;
         case 2:
-            xSelector = "selectionContainer_loadLayerMultiple";
+            xSelector = "#selectionContainer_loadLayerMultiple";
             break;
         default:
             //想定外エラー
@@ -832,14 +846,13 @@ function dfd_loadSelection(vType, vData) {
 
     //Ajax呼び出し
     aspit.load({
-        selector: `#${xSelector}`
+        selector: xSelector
         , name: "dfd_loadSelection"
         , url: URL_LOAD_SELECTION
         , data: vData
         , success: () => {
-            if ($(`#${xSelector}`).find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
-                if (+vType === 1) {
-                    //TODO 明細のときは見出し作成
+            if ($(xSelector).find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+                if (xIsFixedMidashi) {
                     //固定見出しを再作成
                     FixedMidashi.create();
                 }

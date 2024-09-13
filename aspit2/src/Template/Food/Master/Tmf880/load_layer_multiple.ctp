@@ -9,7 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $requestData
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -110,7 +110,7 @@ for ($i = 0; $i < 6; $i++) {
                     <td class="criteria-cell-label">締時間</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime', ['00:00' => '24:00(00:00)']); ?>
+                        <?= $this->AspitFood->select('shimeTime', ['00:00' => '24:00(00:00)']); ?>
                     </td>
                 </tr>
                 </tbody>
@@ -220,6 +220,8 @@ for ($i = 0; $i < 6; $i++) {
         </div>
         <?php //TODO 1:明細、2:一括設定レイヤ　定数をload_calender, load_selection に渡す ?>
         <input type="hidden" name="loadTypeFrom" value="2"/>
+
+        <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
