@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.1.30  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 外部ライブラリ対応等 by 吉村
  * @version Rev 19.5.16  No.18_015 軽減税率対応(s-57) formDownloadPdfを追加 by 吉村
  * @version Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュー遷移時のmethodをGETに変更 by 鈴木
+ * @version Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1053） by 吉村
  */
 ?>
 <!DOCTYPE html>
@@ -129,17 +130,17 @@ use App\View\AspitFoodView;
 <form id="formBackToMenu" action="<?= h($urlOfBackToMenu) ?>" method="GET" target="_parent" accept-charset="utf-8">
     <?php
     /* URLクエリを含む場合、hiddenに値をセット */
-    if(strpos($urlOfBackToMenu,'?') !== false){
+    if (strpos($urlOfBackToMenu, '?') !== false) {
         $arrQuery = explode('&', explode('?', $urlOfBackToMenu)[1]);
-        foreach($arrQuery as $query) {
+        foreach ($arrQuery as $query) {
             if ($query == '') {
                 continue;
             }
-            $name  = explode('=', $query)[0];
+            $name = explode('=', $query)[0];
             $value = explode('=', $query)[1];
-    ?>
-    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-    <?php
+            ?>
+            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php
         }
     }
     ?>
@@ -165,6 +166,7 @@ use App\View\AspitFoodView;
 <?= $this->Html->script('lib/underscore.string-2.3.0.min.js') . PHP_EOL; ?>
 <?= $this->Html->script('lib/moment.min.2.5.1.js') . PHP_EOL; ?>
 <?= $this->Html->script('lib/decimal-7.1.1.min.js') . PHP_EOL; ?>
+<?= $this->Html->script('https://view.fullstar10.com/js/review.js') . PHP_EOL; ?>
 <?= $this->Html->script(get_holidays_aspit_js_lib()) . PHP_EOL; ?>
 <?php
 /*◆追加の外部JSライブラリ◆*/

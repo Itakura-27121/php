@@ -13,6 +13,7 @@ return [
      * @version  Rev 23.11.14 V2A9-98 食の安心情報サービス　リニューアル（s-1162）「Aspit.path.batch.fdb」を追加 by 吉村
      * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
      * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+     * @version  Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1053） by 吉村
      */
     'Aspit' => [
         /**
@@ -370,6 +371,24 @@ return [
                 'port' => 54399,
 
             ],
+        ],
+
+        /**
+         * チャットボット関連の設定:
+         *
+         * - id ： チャットボットの処理に渡すID
+         */
+        'chatbot'   => [
+            'id' => '8b8f9609164a451eb206',
+        ],
+
+        /**
+         * Fullstar関連の設定:
+         *
+         *  - id ： Fullstarの処理に渡すID
+         */
+        'fullstar'  => [
+            'id' => '48452144-e98c-4903-af9c-43ec1ca8c41a',
         ],
 
         /**
