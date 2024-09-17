@@ -14,7 +14,7 @@ namespace App\Controller\Food\Master\Item;
  * インスタンス化はしない。
  *
  * @category Item
- * @version  Rev 24.7.4   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
+ * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 class Tmf880Define
 {
@@ -25,7 +25,7 @@ class Tmf880Define
     {
     }
 
-    //region TODO 設定操作
+    //region 設定操作
 
     /** 休日 */
     const OPERATION_HOLIDAY = '1';
@@ -61,6 +61,7 @@ class Tmf880Define
         ];
     }
 
+    //region TODO なにかしら追加予定
     //endregion
 
     //region 参照区分
