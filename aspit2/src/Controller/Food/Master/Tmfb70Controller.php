@@ -85,7 +85,7 @@ class Tmfb70Controller extends BaseAspitMasterController
             //・企業マスタ存在チェック
             if (!$daoKigyo->selectExistData($this->getWorkComCode())) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '企業マスタが登録されていません。');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
                 return;
             }
 
