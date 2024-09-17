@@ -10,6 +10,7 @@ namespace App\Controller\Food;
 
 //インポート
 use App\Common\Dao\Food\LPageAccessCountDao;
+use App\Common\Dao\Food\MntServiceUseByProgramDao;
 use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Dao\Food\ZBatchServiceDao;
 use App\Common\Enum\ConnectionNo;
@@ -58,6 +59,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 22.10.13 V2A9-81 請求システム開発支援（s-1115） requestPdfMulti()を追加 by 吉村
  * @version  Rev 23.11.17 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） isChoai()を追加 by 吉村
  * @version  Rev 24.8.19  V2A9-956 ASPITシステム 画面毎の利用頻度収集機能追加の件（s-1288） by 吉村
+ * @version  Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1053） by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -278,6 +280,19 @@ abstract class BaseAspitFoodController extends BaseAspitController
         $this->addJsBoolParameter('isTenpo', $this->isTenpo());
         $this->addJsBoolParameter('isDebug', Configure::read('debug'));
         $this->addJsBoolParameter('isChoai', $this->isChoai());
+
+        //・チャットボット・fullstar用の情報を取得
+        $dao = new MntServiceUseByProgramDao($this);
+        $this->addJsBoolParameter('useChatbot', $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::chatbot));
+        $this->addJsBoolParameter('useFullstar', $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::fullstar));
+        $this->addJsStringParameter('CHATBOT_ID', Configure::read('Aspit.chatbot.id'));
+        $this->addJsStringParameter('CHATBOT_LG_ID', Configure::read('Aspit.chatbot.lg_id', ''));
+        $this->addJsStringParameter('FULLSTAR_ID', Configure::read('Aspit.fullstar.id'));
+        $this->addJsStringParameter('FULLSTAR_USER_UUID', Configure::read('Aspit.fullstar.user_uuid', 'ユーザーのUUID'));
+        $this->addJsStringParameter('FULLSTAR_COMPANY_NAME', Configure::read('Aspit.fullstar.company_name', 'ユーザーの会社名'));
+        $this->addJsStringParameter('FULLSTAR_USER_NAME', Configure::read('Aspit.fullstar.user_name', 'ユーザーの氏名'));
+        $this->addJsStringParameter('FULLSTAR_USER_EMAIL', Configure::read('Aspit.fullstar.user_email', 'ユーザーのEmail'));
+        $this->addJsStringParameter('FULLSTAR_PLAN_NAME', Configure::read('Aspit.fullstar.plan_name', 'ユーザーのプラン名'));
 
         //・AspitFoodViewとaspit_foodレイアウトを指定
         $this->viewBuilder()->setClassName('AspitFood');

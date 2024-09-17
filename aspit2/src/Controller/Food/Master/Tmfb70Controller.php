@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
@@ -78,7 +79,15 @@ class Tmfb70Controller extends BaseAspitMasterController
                 'isCopied' => 0,
             ];
             $dao = new Tmfb70Dao($this);
+            $daoKigyo = new MKigyoDao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
+            //・企業マスタ存在チェック
+            if (!$daoKigyo->selectExistData($this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
 
             //本部または配送センターかのチェック
             $isLogonHaisou = $dao->selectExistKigyoHaisouList();
@@ -775,7 +784,12 @@ class Tmfb70Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            $dao = new MKigyoDao($this);
+            try {
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            } catch (AspitException $e) {
+                $this->baseDate = '';
+            }
         }
         return $this->baseDate;
     }
