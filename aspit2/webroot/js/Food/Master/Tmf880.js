@@ -317,9 +317,6 @@ function afOnloadOnce() { // jshint ignore:line
 
     /*--------------------
      * カレンダーイベント割り当て
-     *
-     * TODO 未実装
-     *  セル（曜日、日付）押下でもチェックONOFF可能
      */
     //カレンダー：曜日チェックボックス
     $(document).on("change", "input[name^=checkHeader_]", function () {
@@ -500,6 +497,8 @@ function asOnClick_loadMeisai() {
 
 /**
  * 入力検索条件を検証する。
+ *
+ * TODO 未実装
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
