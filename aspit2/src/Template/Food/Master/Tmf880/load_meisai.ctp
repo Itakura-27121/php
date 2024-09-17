@@ -56,10 +56,10 @@ use App\View\AspitFoodView;
         <div id="calenderContainer_loadMeisai"></div>
 
         <div id="calenderBottomContainer_loadMeisai" class="flexbox-center">
-            <div id="actionFilter_loadMeisai" class="request-action-button text-button">
+            <div id="actionEnableFilter_loadMeisai" class="request-action-button text-button">
                 選択日で設定を絞り込み
             </div>
-            <div id="actionReset_loadMeisai" class="request-action-button text-button">
+            <div id="actionDisableFilter_loadMeisai" class="request-action-button text-button">
                 検索実行直後の明細表示
             </div>
         </div>

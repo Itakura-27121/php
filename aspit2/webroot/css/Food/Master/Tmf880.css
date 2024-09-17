@@ -134,11 +134,11 @@ table.layer-selection-table tr td:nth-child(1) {
 /*region 個別設定レイヤ・一括設定レイヤ - 共通 */
 
 /*登録内容設定テーブル*/
-table.layer-setting-table {
+table.layer-operation-table {
     margin: 10px 0;
 }
 
-table.layer-setting-table tr td:nth-child(1) {
+table.layer-operation-table tr td:nth-child(1) {
     width: 120px;
 }
 
@@ -238,6 +238,7 @@ div.sample-calender-grid-layout div.sample-color {
 /*ヘッダ・セル*/
 .calender-grid-layout > div {
     border: 1px solid #cccccc;
+    cursor: pointer;
 }
 
 .calender-grid-layout > div:hover {
@@ -290,6 +291,10 @@ div.sample-calender-grid-layout div.sample-color {
     white-space: nowrap;
 }
 
+.selection-table tbody tr td {
+    cursor: pointer;
+}
+
 /*ダミー（営業所のrowspan部分）*/
 .selection-table tbody tr td.dummy {
     width: 20px;
@@ -302,14 +307,14 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*設定区分*/
-.selection-table tbody tr td.kubun {
+.selection-table tbody tr td.operation {
     text-align: center;
     width: 80px;
     font-weight: bold;
 }
 
 /*日別(納品日)*/
-.selection-table tbody tr td.target-date {
+.selection-table tbody tr td.nouhin-date {
     text-align: center;
     width: 90px;
 }
@@ -332,23 +337,23 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*ボーダーラインを削除*/
-.selection-table tbody tr td.select-eigyosho.dummy {
+.selection-table tbody tr td.selection-eigyosho.dummy {
     border-top: none;
 }
 
-.selection-table tbody tr td.select-eigyosho.check {
+.selection-table tbody tr td.selection-eigyosho.check {
     border-bottom: none;
 }
 
-.selection-table tbody tr td.select-eigyosho.check,
-.selection-table tbody tr td.select-kigyo.check,
-.selection-table tbody tr td.select-tenpo.check {
+.selection-table tbody tr td.selection-eigyosho.check,
+.selection-table tbody tr td.selection-kigyo.check,
+.selection-table tbody tr td.selection-tenpo.check {
     border-right: none;
 }
 
-.selection-table tbody tr td.select-eigyosho.name,
-.selection-table tbody tr td.select-kigyo.name,
-.selection-table tbody tr td.select-tenpo.name {
+.selection-table tbody tr td.selection-eigyosho.name,
+.selection-table tbody tr td.selection-kigyo.name,
+.selection-table tbody tr td.selection-tenpo.name {
     border-left: none;
 }
 
@@ -357,19 +362,19 @@ div.sample-calender-grid-layout div.sample-color {
 /*region 文字色・背景色 */
 
 /*設定対象行 -> 営業所*/
-td.select-eigyosho,
+td.selection-eigyosho,
 div.sample-selection-eigyosho {
     background-color: #ee8888 !important;
 }
 
 /*設定対象行 -> 企業*/
-td.select-kigyo,
+td.selection-kigyo,
 div.sample-selection-kigyo {
     background-color: #fbcb7c !important;
 }
 
 /*設定対象行 -> 店舗*/
-td.select-tenpo,
+td.selection-tenpo,
 div.sample-selection-tenpo {
     background-color: #ffead6 !important;
 }
