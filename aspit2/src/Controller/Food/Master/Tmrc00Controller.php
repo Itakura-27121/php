@@ -32,12 +32,13 @@ use App\Controller\Food\Master\Item\Tmrc00Define;
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
  * @version  Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version  Rev 24.9.4   V2A9-1115 配送確認カレンダーが検索できない件の対応 by 松本
+ * @version  Rev 24.9.17   V2A9-516 配送締め時間設定の簡素化について（s-1231） by 伊藤
  */
 class Tmrc00Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.9.4';
+    const REVISION = '24.9.17';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -76,13 +77,24 @@ class Tmrc00Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13006, 0);
 
             //・変数初期化処理
-            $requestData = $this->request->getQuery();
-            $requestData += [
-                'hidBackUrl' => '',
+            $requestDataPhp = $this->request->getData();
+            $requestDataPhp += [
+                'backProgramId' => '',
             ];
-            if ($requestData['hidBackUrl'] !== '') {
-                $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp';
+            if ($requestDataPhp['backProgramId'] !== '') {
+                //遷移元URL取得（PHP）
+                $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfPhp() . '/food/master/' . $requestDataPhp['backProgramId'];
+            } else {
+                $requestData = $this->request->getQuery();
+                $requestData += [
+                    'hidBackUrl' => '',
+                ];
+                if ($requestData['hidBackUrl'] !== '') {
+                    //遷移元URL取得（ASP）
+                    $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp';
+                }
             }
+
             $dao = new Tmrc00Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
