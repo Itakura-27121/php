@@ -20,6 +20,7 @@ use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmf880Define;
 
 
 /**
@@ -108,7 +109,7 @@ class Tmf880Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT
  [年月日]
-,1 AS 祝祭日真偽
+,0 AS 祝祭日真偽
 ,1 AS 配送設定有無
 ,1 AS 締時間設定有無
 ,1 AS 休日設定有無
@@ -117,6 +118,8 @@ WHERE [年月日] >= :targetDateFrom
 AND [年月日] <= :targetDateTo
 ORDER BY [年月日]
 SQL;
+        //TODO 抽出条件
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('targetDateFrom', $criteria['targetDateFrom']);
@@ -127,6 +130,108 @@ SQL;
     //endregion
 
     //region loadSelectionでの利用を想定したメソッド
+    /**
+     * 設定対象選択情報の取得処理。
+     *
+     * TODO: 未実装 要検討
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSelection(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ '0' AS [仕入先CD]
+,'0' AS [営業所CD]
+,'0' AS [企業CD]
+,'0' AS [店舗CD]
+,'' AS [営業所名]
+,'' AS [企業名]
+,'' AS [店舗名]
+,0 AS [企業店舗件数]
+,0 AS [設定件数]
+FROM [M_企業選択] WITH(NOLOCK)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $data = $stmt->selectArrayData();
+
+        //TODO 要検討
+        // $data = [営業所CD, サブリスト[], 件数(サブリスト)]
+        // サブリスト += 企業 + $this->selectRowDataInSelection($criteria)
+        // サブリスト += 店舗 + $this->selectRowDataInSelection($criteria)
+        // サブリスト += 企業 + $this->selectRowDataInSelection($criteria)
+        // サブリスト += 店舗 + $this->selectRowDataInSelection($criteria)
+
+        foreach ($data as &$row) {
+            if ($row['設定件数'] > 0) {
+                //TODO キー（仕入先、営業所、企業、店舗）毎に取得
+                //TODO targetDateFrom ～ To の範囲
+                $row['サブリスト'] = $this->selectRowDataInSelection($criteria);
+            }
+        }
+
+        return $stmt->selectArrayData();
+    }
+
+
+    /**
+     * 休日・追加配送・締時間の取得処理。
+     *
+     * TODO: 未実装
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectRowDataInSelection(array $criteria): array
+    {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM
+(SELECT
+ {$def(Tmf880Define::OPERATION_HOLIDAY)} AS [設定区分]
+,'' AS [対象日付]
+,'0' AS [配送パターンCD]
+,'' AS [配送パターン名]
+,'' AS [納品日]
+,'' AS [発注日]
+,'' AS [締時間]
+FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+UNION ALL
+SELECT
+ {$def(Tmf880Define::OPERATION_HAISOU)} AS [設定区分]
+,'' AS [対象日付]
+,'0' AS [配送パターンCD]
+,'' AS [配送パターン名]
+,'' AS [納品日]
+,'' AS [発注日]
+,'' AS [締時間]
+FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+UNION ALL
+SELECT
+ {$def(Tmf880Define::OPERATION_SHIME_TIME)} AS [設定区分]
+,'' AS [対象日付]
+,'0' AS [配送パターンCD]
+,'' AS [配送パターン名]
+,'' AS [納品日]
+,'' AS [発注日]
+,'' AS [締時間]
+FROM [M_発注締時間] WITH(NOLOCK)
+) AS TMP
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        return $stmt->selectArrayData();
+    }
+
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
