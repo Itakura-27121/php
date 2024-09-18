@@ -79,9 +79,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", (event) => {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        switch (this.id) {
+        switch (event.currentTarget.id) {
             case "commandGotoTmrc00":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmrc00();
@@ -318,30 +318,27 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * カレンダーイベント割り当て
      */
-    //カレンダー：曜日チェックボックス
-    $(document).on("change", "input[name^=checkHeader_]", function () {
-        $(this).parents(".calender-grid-layout").find("input[name^=checkCell_]").each(((check, weekday) => {
+    //カレンダー：曜日セル（チェックボックス）
+    $(document).on("click", "div.calender-grid-layout div.calender-header", (event) => {
+        const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
+        if (event.target.type !== "checkbox") {
+            //セル（チェックボックス外）押下時は、チェックを切り替える
+            $checkbox.prop("checked", !$checkbox.prop("checked"));
+        }
+        $checkbox.parents("div.calender-grid-layout").find("input[name^=checkCell_]").each(((vCheck, vWeekday) => {
             return (index, elem) => {
-                if (index % 7 === weekday - 1) {
-                    elem.checked = check;
+                if (index % 7 === vWeekday - 1) {
+                    elem.checked = vCheck;
                 }
             };
-        })(this.checked, $(this).data("weekday")));
-    });
-    //カレンダー：曜日セル
-    $(document).on("click", "div.calender-grid-layout div.calender-header", (event) => {
-        // td要素内のcheckbox要素を取得
-        const $checkbox = $(event.target).find("input[type=checkbox]");
-        if (event.target.type !== "checkbox") {
-            $checkbox.prop("checked", !$checkbox.prop("checked"));
-            $checkbox.change();
-        }
+        })($checkbox.prop("checked"), $checkbox.data("weekday")));
     });
     //カレンダー：日付セル
     $(document).on("click", "div.calender-grid-layout div.calender-cell", (event) => {
         // td要素内のcheckbox要素を取得
-        const $checkbox = $(event.target).closest(".calender-cell").find("input[type=checkbox]");
+        const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
+            //セル（チェックボックス外）押下時は、チェックを切り替える
             $checkbox.prop("checked", !$checkbox.prop("checked"));
         }
     });
@@ -941,12 +938,14 @@ function dfd_loadCalender(vLoadType, vData) {
         , data: vData
         , success: () => {
             if ($container.find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
-                //対象期間の更新
+                //・対象期間の更新
                 $modifiedTargetDate.val($container.find(".modified-target-date").val());
-                //チェック状態の保持
-                $container.find("input[name^=checkCell_]").each(function () {
-                    if (xCheckedList.includes(this.name)) {
-                        this.checked = true;
+                //・曜日チェックボックス：チェックOFFにする
+                $container.find("input[name^=checkHeader_]").prop("checked", false);
+                //・日付チェックボックス：チェック状態を保持する
+                $container.find("input[name^=checkCell_]").each((index, elem) => {
+                    if (xCheckedList.includes(elem.name)) {
+                        elem.checked = true;
                     }
                 });
                 xDeferred.resolve();
@@ -1030,22 +1029,15 @@ function asOnClick_allCheckCalender(vLoadType, vFlg) {
         default:
             return;
     }
-
     if (typeof vFlg !== "boolean") {
         vFlg = false;
     }
-
-    $container.find("input[type=checkbox]").each((check => {
-        return function () {
-            this.checked = check;
-        };
-    })(vFlg));
+    //チェックON・OFF
+    $container.find("input[type=checkbox]").prop("checked", vFlg);
 }
 
 /**
  * 設定対象選択テーブルの全選択・全選択解除
- *
- * TODO 未実装
  *
  * @param vLoadType 読込タイプ
  * @param {boolean} vFlg チェックON・OFF
@@ -1054,22 +1046,19 @@ function asOnClick_allCheckSelection(vLoadType, vFlg) {
     let $container;
     switch (vLoadType) {
         case LOAD_TYPE_MEISAI:
-            $container = $("#calenderContainer_loadMeisai");
+            $container = $("#selectionContainer_loadMeisai");
             break;
         case LOAD_TYPE_LAYER:
-            $container = $("#calenderContainer_loadLayerMultiple");
+            $container = $("#selectionContainer_loadLayerMultiple");
             break;
         default:
             return;
     }
-
     if (typeof vFlg !== "boolean") {
         vFlg = false;
     }
-
-    //TODO 未実装
-    // $container.find("input[name^=checkSelection_]").each(((check) => {
-    // $container.find("input[name^=checkRow_]").each(((check) => {
+    //チェックON・OFF
+    $container.find("input[type=checkbox]").prop("checked", vFlg);
 }
 
 //endregion

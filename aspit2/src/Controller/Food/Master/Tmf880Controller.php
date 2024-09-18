@@ -211,15 +211,24 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+        $requestData = $this->request->getData() + [
+                'modifiedTargetDate' => '',
+                'addWeek'            => 0,
+            ];
         $dao = new Tmf880Dao($this);
+        $calenderData = [];
+
+        //対象期間の算出
+        $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
+        $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
+        $requestData += [
+            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify('5 weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+        ];
 
         try {
             //TODO 対象期間をもとに35日分のレコードを取得
+            //$calenderData = $dao->selectCalender($requestData);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadCalender：カレンダー画面HTML読み込み処理エラー', $e);
@@ -227,8 +236,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData'));
+        $this->set(compact('resultCode', 'calenderData', 'requestData'));
     }
 
     /**
@@ -251,6 +259,13 @@ class Tmf880Controller extends BaseAspitMasterController
             'protoName'      => '',
         ];
         $dao = new Tmf880Dao($this);
+
+        //対象期間の算出
+        $targetDate = date_create_immutable($requestData['modifiedTargetDate']);
+        $requestData += [
+            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify('5 weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+        ];
 
         try {
             //TODO 設定対象行：営業所、企業、店舗 の取得
@@ -572,12 +587,25 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
-        $settingList = [];
+        $singleData = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            switch ($requestData['operation']) {
+                case Tmf880Define::OPERATION_HOLIDAY:
+                    //$singleData = $dao->selectSingleData();
+                    break;
+                case Tmf880Define::OPERATION_HAISOU:
+                    //$singleData = $dao->selectSingleData();
+                    break;
+                case Tmf880Define::OPERATION_SHIME_TIME:
+                    //$singleData = $dao->selectSingleData();
+                    break;
+                default:
+                    break;
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -587,7 +615,7 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'singleData'));
     }
 
     /**
@@ -597,28 +625,11 @@ class Tmf880Controller extends BaseAspitMasterController
      */
     public function loadLayerMultiple()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('一括設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmf880Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmf880Dao($this);
-        $settingList = [];
-
-        try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf880Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
+        $resultCode = CODE_SUCCESSFUL;
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode'));
     }
 
 
