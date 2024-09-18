@@ -375,7 +375,6 @@ class Tmf880Controller extends BaseAspitMasterController
 
         try {
             //TODO: 返却データの取得
-            //$databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
             $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteMeisai：明細削除前チェック結果取得エラー', $e);
@@ -405,7 +404,6 @@ class Tmf880Controller extends BaseAspitMasterController
 
         try {
             //TODO: 返却データの取得
-            //$databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
             $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateSingle：個別更新前チェック結果取得エラー', $e);
