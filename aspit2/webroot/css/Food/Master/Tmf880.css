@@ -150,8 +150,8 @@ div.layer-bottom-container div.text-button {
 }
 
 /*固定メッセージ*/
-.message-update-target,
-.message-update-haisou {
+.message-operation,
+.message-operation-haisou {
     color: red;
 }
 

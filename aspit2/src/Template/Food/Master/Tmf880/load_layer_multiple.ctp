@@ -75,7 +75,7 @@ for ($i = 0; $i < 6; $i++) {
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayer', 'type' => 'post']); ?>
         <div id="detailArea_loadLayer">
-            <div class="message-update-target"><span></span>の臨時設定を行います。</div>
+            <div class="message-operation"><span></span>の臨時設定を行います。</div>
             <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
@@ -94,20 +94,20 @@ for ($i = 0; $i < 6; $i++) {
                         <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']) ?>
                     </td>
                 </tr>
-                <tr class="tr-holiday display-none">
+                <tr class="operation-holiday display-none">
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
                         選択日から
                         <?= $this->AspitFood->select('holiday', $holidayList); ?>
                     </td>
                 </tr>
-                <tr class="tr-lead-time display-none">
+                <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
                         <?= $this->AspitFood->select('leadTime', $leadTimeList); ?>
                     </td>
                 </tr>
-                <tr class="tr-shime-time display-none">
+                <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
                         <?= $this->AspitFood->select('shimeTime', $shimeTimeList); ?>
@@ -115,7 +115,7 @@ for ($i = 0; $i < 6; $i++) {
                 </tr>
                 </tbody>
             </table>
-            <div class="message-update-haisou">
+            <div class="message-operation-haisou">
                 <p>※基本の締時間を使用する場合は、空白で設定してください。</p>
                 <p>※締の対象納品日の最大日数は、4週間(28日)となっております。</p>
             </div>
