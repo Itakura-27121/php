@@ -325,27 +325,39 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //カレンダー：曜日セル（チェックボックス）
     $(document).on("click", "div.calender-grid-layout div.calender-header", (event) => {
+        //div上を押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
             //セル（チェックボックス外）押下時は、チェックを切り替える
             $checkbox.prop("checked", !$checkbox.prop("checked"));
         }
-        $checkbox.parents("div.calender-grid-layout").find("input[name^=checkCell_]").each(((vCheck, vWeekday) => {
+        //チェック曜日に該当する日付チェックをトグルする
+        const $cells = $checkbox.parents("div.calender-grid-layout").find("input[name='checkCell[]']");
+        $cells.each(((vCheck, vWeekday) => {
             return (index, elem) => {
                 if (index % 7 === vWeekday - 1) {
                     elem.checked = vCheck;
                 }
             };
-        })($checkbox.prop("checked"), $checkbox.data("weekday")));
+        })($checkbox.prop("checked"), $checkbox.val()));
+        //日付チェックボックス変更時処理
+        $($cells[0]).change();
     });
     //カレンダー：日付セル
     $(document).on("click", "div.calender-grid-layout div.calender-cell", (event) => {
-        // td要素内のcheckbox要素を取得
+        //div上を押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
             //セル（チェックボックス外）押下時は、チェックを切り替える
             $checkbox.prop("checked", !$checkbox.prop("checked"));
+            //日付チェックボックス変更時処理
+            $checkbox.change();
         }
+    });
+    $(document).on("change", "div.calender-grid-layout div.calender-cell input[type=checkbox]", (event) => {
+        //活性制御
+        asControlEnableFilter_loadMeisai();
+        asControlLoadLayer_loadMeisai();
     });
 
     /*--------------------
@@ -356,13 +368,20 @@ function afOnloadOnce() { // jshint ignore:line
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
         //TODO 配下の設定済み行をチェックして非活性
-        alert("設定対象行 未実装");
+    });
+    $(document).on("change", "table.selection-table tbody tr:has(td.name) input[type=checkbox]", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
     });
     //設定対象選択テーブル：設定済み行
     $(document).on("click", "table.selection-table tbody tr:not(:has(td.name))", (event) => {
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
-        alert("設定済み行 未実装");
+    });
+    $(document).on("change", "table.selection-table tbody tr:not(:has(td.name)) input[type=checkbox]", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
     });
 
     return true;
@@ -600,8 +619,38 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 function asOnClick_filter_loadMeisai(vFilter) {
     //TODO カレンダーのチェック日付をもとに対象日付（隠し項目）を絞り込み（display-none）
     //TODO 対象日付：target-date
-    const xDateList = Array.from($("#calenderContainer_loadMeisai").find("input[name^=checkCell_]:checked")).map(elem => $(elem).data("date"));
+    const xDateList = Array.from($("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked")).map(elem => $(elem).val());
     $("#selectionContainer_loadMeisai").find(".selection-table").find(".target-date");
+}
+
+/**
+ * 「選択日で設定を絞り込み」活性制御処理
+ *
+ * TODO 未実装
+ *
+ */
+function asControlEnableFilter_loadMeisai() {
+
+}
+
+/**
+ * 「休日・追加配送・締時間設定」活性制御処理
+ *
+ * TODO 未実装
+ *
+ */
+function asControlLoadLayer_loadMeisai() {
+
+}
+
+/**
+ * 「設定削除」活性制御処理
+ *
+ * TODO 未実装
+ *
+ */
+function asControlDelete_loadMeisai() {
+
 }
 
 //endregion
@@ -945,7 +994,7 @@ function dfd_loadCalender(vLoadType, vData) {
     }
 
     const $container = $(xSelector);
-    const xCheckedList = Array.from($container.find("input[name^=checkCell_]:checked")).map(elem => elem.name);
+    const xCheckedList = Array.from($container.find("input[name='checkCell[]']:checked")).map(elem => elem.value);
     //Ajax呼び出し
     aspit.load({
         selector: xSelector
@@ -957,9 +1006,9 @@ function dfd_loadCalender(vLoadType, vData) {
                 //・対象期間の更新
                 $modifiedTargetDate.val($container.find(".modified-target-date").val());
                 //・曜日チェックボックス：チェックOFFにする
-                $container.find("input[name^=checkHeader_]").prop("checked", false);
+                $container.find("input[name='checkHeader[]']").prop("checked", false);
                 //・日付チェックボックス：チェック状態を保持する
-                $container.find("input[name^=checkCell_]").filter((index, elem) => xCheckedList.includes(elem.name)).prop("checked", true);
+                $container.find("input[name='checkCell[]']").filter((index, elem) => xCheckedList.includes(elem.value)).prop("checked", true);
                 xDeferred.resolve();
             } else {
                 xDeferred.reject();
