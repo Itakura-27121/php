@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Item\Tmf880Define;
 use App\View\AspitFoodView;
 
@@ -11,14 +10,12 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $singleData
+ * @var array         $holidayList
+ * @var array         $leadTimeList
+ * @var array         $shimeTimeList
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-
-//TODO ダミー
-$kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
-
 ?>
 
 <div id="layerContainer_loadLayerSingle">
@@ -46,12 +43,11 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
                 <tr>
                     <td class="criteria-cell-label">設定操作</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き、締時間のときラベルになる */ ?>
-                        <?php if ($kubun === Tmf880Define::OPERATION_SHIME_TIME): ?>
-                            締時間
-                            <input type="hidden" name="operation" value="<?= h(Tmf880Define::OPERATION_SHIME_TIME) ?>"/>
+                        <?php if ($singleData['設定操作'] === Tmf880Define::OPERATION_SHIME_TIME): ?>
+                            <?= h(Tmf880Define::getOperationList123()[$singleData['設定操作']]) ?>
+                            <input type="hidden" name="operation" value="<?= h($singleData['設定操作']) ?>"/>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('operation', Tmf880Define::getOperationList12(), ['val' => Tmf880Define::OPERATION_HOLIDAY]); ?>
+                            <?= $this->AspitFood->radio('operation', Tmf880Define::getOperationList12(), ['val' => $singleData['設定操作']]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -63,22 +59,19 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
                 <tr>
                     <td class="criteria-cell-label">処理対象</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        2001：営業所＿２００１
+                        <?= h($singleData['処理対象']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">対象日付</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= h(date_create_immutable('today')->format(DateTimeUtility::DATE)) ?>
+                        <?= h($singleData['対象日付']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        基本配送
+                        <?= h($singleData['配送パターン名']) ?>
                     </td>
                 </tr>
                 </tbody>
@@ -91,22 +84,19 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
                         選択日から
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('holiday', ['1' => '1日間']); ?>
+                        <?= $this->AspitFood->select('holiday', $holidayList, ['val' => $singleData['休日期間']]); ?>
                     </td>
                 </tr>
                 <tr class="tr-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime', ['14' => '14日前']); ?>
+                        <?= $this->AspitFood->select('leadTime', $leadTimeList, ['val' => $singleData['リードタイム']]); ?>
                     </td>
                 </tr>
                 <tr class="tr-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('shimeTime', ['00:00' => '24:00(00:00)']); ?>
+                        <?= $this->AspitFood->select('shimeTime', $shimeTimeList, ['val' => $singleData['締時間']]); ?>
                     </td>
                 </tr>
                 </tbody>
@@ -124,6 +114,7 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
                 </div>
             </div>
         </div>
+        <?= $this->AspitFood->hidden('rowKey', ['val' => $singleData['rowKey']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

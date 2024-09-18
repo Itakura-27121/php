@@ -61,6 +61,30 @@ class Tmf880Define
         ];
     }
 
+    //region 表示区分
+
+    /** 営業所のみ表示 */
+    const SELECTION_FILTER_EIGYOSHO = '1';
+    /** 営業所、企業表示 */
+    const SELECTION_FILTER_EIGYOSHO_KIGYO = '2';
+    /** 全て */
+    const SELECTION_FILTER_ALL = '9';
+
+    /**
+     * 「値 => テキスト」の表示情報一覧の返却。
+     *
+     * @return array 「値 => テキスト」の一覧。
+     */
+    public static function getSelectionFilterList(): array
+    {
+        return [
+            self::SELECTION_FILTER_ALL            => '全て',
+            self::SELECTION_FILTER_EIGYOSHO_KIGYO => '営業所、企業表示',
+            self::SELECTION_FILTER_EIGYOSHO       => '営業所のみ表示',
+        ];
+    }
+    //endregion
+
     //region TODO なにかしら追加予定
     //endregion
 

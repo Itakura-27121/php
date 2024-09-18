@@ -23,7 +23,7 @@ $isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 
 //TODO ダミー daoに記載？
 $tmpDate = date_create_immutable($requestData['targetDateFrom']);
 $calenderData = [];
-for ($i = 0; $i < 35; $i++) {
+for ($i = 0; $i < 42; $i++) {
     // 日付をフォーマットして配列に追加
     $data['年月日'] = $tmpDate->format(DateTimeUtility::DATE);
     if ($i === 0 || $tmpDate->format('j') === '1') {

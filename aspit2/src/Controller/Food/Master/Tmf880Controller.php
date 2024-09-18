@@ -62,8 +62,8 @@ class Tmf880Controller extends BaseAspitMasterController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '24.9.9';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
+    /** カレンダーに表示する週数 */
+    const CALENDER_WEEKS = 6;
     //endregion
 
     /** @var string FCMode。 */
@@ -181,7 +181,7 @@ class Tmf880Controller extends BaseAspitMasterController
         try {
             //TODO ！！ワーク登録なし！！
 
-            //TODO 対象期間をもとに35日分のレコードを取得
+            //TODO 対象期間をもとに42日分のレコードを取得
             //TODO $pagingData は使わない
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmf880Controller->loadMeisai：〇〇データのレコードを取得');
@@ -195,6 +195,78 @@ class Tmf880Controller extends BaseAspitMasterController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'meisaiCount'));
+    }
+
+    /**
+     * 個別設定レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf880/loadLayerSingle で呼ばれる。
+     */
+    public function loadLayerSingle()
+    {
+        $this->logger->operation('個別設定レイヤHTML読み込み処理');
+        $this->logger->debug('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmf880Dao($this);
+        $singleData = [];
+        $holidayList = [];
+        $leadTimeList = [];
+        $shimeTimeList = [];
+
+        try {
+            //画面表示に必要な情報の取得
+            $singleData = $dao->selectSingleData($requestData);
+
+            //セレクトボックス用リスト取得
+            $holidayList = $dao->selectHolidayPeriodList();
+            $leadTimeList = $dao->selectPreviousDaysList();
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'singleData', 'holidayList', 'leadTimeList', 'shimeTimeList'));
+    }
+
+    /**
+     * 一括設定レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf880/loadLayerMultiple で呼ばれる。
+     */
+    public function loadLayerMultiple()
+    {
+        $this->logger->operation('一括設定レイヤHTML読み込み処理');
+        $this->logger->debug('Tmf880Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmf880Dao($this);
+        $haisouPatternList = [];
+        $holidayList = [];
+        $leadTimeList = [];
+        $shimeTimeList = [];
+
+        try {
+            //セレクトボックス用リスト取得
+            $haisouPatternList = $dao->selectDeliveryPatternList($requestData);
+            $holidayList = $dao->selectHolidayPeriodList();
+            $leadTimeList = $dao->selectPreviousDaysList();
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'haisouPatternList', 'holidayList', 'leadTimeList', 'shimeTimeList', 'requestData'));
     }
 
     /**
@@ -223,11 +295,11 @@ class Tmf880Controller extends BaseAspitMasterController
         $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify('5 weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify(self::CALENDER_WEEKS . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
 
         try {
-            //TODO 対象期間をもとに35日分のレコードを取得
+            //TODO 対象期間をもとに42日分のレコードを取得
             //$calenderData = $dao->selectCalender($requestData);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -264,14 +336,14 @@ class Tmf880Controller extends BaseAspitMasterController
         $targetDate = date_create_immutable($requestData['modifiedTargetDate']);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify('5 weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify(self::CALENDER_WEEKS . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
 
         try {
             //TODO 設定対象行：営業所、企業、店舗 の取得
 
             //TODO 設定済み行：
-            //TODO 対象期間をもとに35日分のレコードを取得
+            //TODO 対象期間をもとに42日分のレコードを取得
             //TODO M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -297,12 +369,13 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
         $resultType = '';
 
         try {
             //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //$databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
             $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteMeisai：明細削除前チェック結果取得エラー', $e);
@@ -310,7 +383,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'databaseTime'));
+        $this->set(compact('resultType'));
     }
 
     /**
@@ -326,12 +399,13 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
         $resultType = '';
 
         try {
             //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //$databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
             $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateSingle：個別更新前チェック結果取得エラー', $e);
@@ -339,7 +413,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'databaseTime'));
+        $this->set(compact('resultType'));
     }
 
     /**
@@ -355,12 +429,12 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
         $resultType = '';
 
         try {
             //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
             $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteSingle：個別削除前チェック結果取得エラー', $e);
@@ -368,7 +442,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'databaseTime'));
+        $this->set(compact('resultType'));
     }
 
     /**
@@ -384,12 +458,12 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
         $resultType = '';
 
         try {
             //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
             $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateMultiple：一括更新前チェック結果取得エラー', $e);
@@ -397,7 +471,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'databaseTime'));
+        $this->set(compact('resultType'));
     }
 
     /**
@@ -413,6 +487,7 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
 
         //・削除処理
@@ -421,7 +496,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao) {
-                return $dao->delete();
+                //return $dao->delete();
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -500,6 +575,7 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
 
         //・削除処理
@@ -508,7 +584,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao) {
-                return $dao->delete();
+                // return $dao->delete();
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -572,64 +648,6 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 個別設定レイヤHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf880/loadLayerSingle で呼ばれる。
-     */
-    public function loadLayerSingle()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('個別設定レイヤHTML読み込み処理');
-        $this->logger->debug('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
-        $dao = new Tmf880Dao($this);
-        $singleData = [];
-
-        try {
-            //TODO: 画面表示に必要な情報の取得
-            switch ($requestData['operation']) {
-                case Tmf880Define::OPERATION_HOLIDAY:
-                    //$singleData = $dao->selectSingleData();
-                    break;
-                case Tmf880Define::OPERATION_HAISOU:
-                    //$singleData = $dao->selectSingleData();
-                    break;
-                case Tmf880Define::OPERATION_SHIME_TIME:
-                    //$singleData = $dao->selectSingleData();
-                    break;
-                default:
-                    break;
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'singleData'));
-    }
-
-    /**
-     * 一括設定レイヤHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf880/loadLayerMultiple で呼ばれる。
-     */
-    public function loadLayerMultiple()
-    {
-        $this->logger->operation('一括設定レイヤHTML読み込み処理');
-        $this->logger->debug('Tmf880Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-        $resultCode = CODE_SUCCESSFUL;
-        //・画面固有View変数の初期化
-        $this->set(compact('resultCode'));
     }
 
 

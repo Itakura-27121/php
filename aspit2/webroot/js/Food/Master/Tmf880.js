@@ -309,7 +309,7 @@ function afOnloadOnce() { // jshint ignore:line
     //レイヤ部：設定操作
     $(document).on("change", "input[name=operation]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=filterType]", asControlSelectionTable_loadLayer);
+    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayer);
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input", () => {
         isModified_layerForm = true;
@@ -629,7 +629,7 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    return Array.from($("input[name=checkRow]")).filter(elem => elem.checked).length === 1;
+    return $("input[name='checkRow[]']:checked").length === 1;
 }
 
 /**
@@ -749,32 +749,42 @@ function asHideMainMessage_loadLayer() {
 function asControlOperationTable_loadLayer() {
     //TODO 仮の表示制御 クラス名とか見直すかも
     const $layer = $("#layerLevel1Container");
+    const $subTitle = $layer.find(".message-update-target span");
+    const $haisouMessage = $layer.find(".message-update-haisou");
     const $trHoliday = $layer.find(".tr-holiday");
     const $trLeadTime = $layer.find(".tr-lead-time");
     const $trShimeTime = $layer.find(".tr-shime-time");
-    const $note = $layer.find(".message-update-haisou");
-    const $span = $layer.find(".message-update-target span");
-    switch ($layer.find("input[name=operation]:checked").val()) {
-        case "1":
+
+    const $operation = $layer.find("input[name=operation]");
+    let xValue;
+    if ($operation.attr("type") === "hidden") {
+        //個別設定レイヤの締時間の場合
+        xValue = $operation.val();
+    } else {
+        xValue = $operation.filter(":checked").val();
+    }
+
+    switch (xValue) {
+        case "1": //TODO 定数におきかえ
+            $subTitle.text("休日");
             $trHoliday.removeClass("display-none");
             $trLeadTime.addClass("display-none");
             $trShimeTime.addClass("display-none");
-            $note.addClass("display-none");
-            $span.text("休日");
+            $haisouMessage.addClass("display-none");
             break;
         case "2":
+            $subTitle.text("配送");
             $trHoliday.addClass("display-none");
             $trLeadTime.removeClass("display-none");
             $trShimeTime.removeClass("display-none");
-            $note.removeClass("display-none");
-            $span.text("配送");
+            $haisouMessage.removeClass("display-none");
             break;
         case "3":
+            $subTitle.text("締時間");
             $trHoliday.addClass("display-none");
             $trLeadTime.addClass("display-none");
             $trShimeTime.removeClass("display-none");
-            $note.addClass("display-none");
-            $span.text("締時間");
+            $haisouMessage.addClass("display-none");
             break;
     }
 }
