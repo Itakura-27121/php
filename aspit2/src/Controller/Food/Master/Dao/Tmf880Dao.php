@@ -204,7 +204,7 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         switch ($keyData['operation']) {
             case Tmf880Define::OPERATION_HOLIDAY:
-                $data['リードタイム'] = '-1';
+                $data['リードタイム'] = '0';
                 $data['休日期間'] = $this->selectSingleData_holiday($keyData);
                 $data['締時間'] = '';
                 break;
@@ -214,7 +214,7 @@ class Tmf880Dao extends BaseAspitFoodDao
                 $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
-                $data['リードタイム'] = '-1';
+                $data['リードタイム'] = '0';
                 $data['休日期間'] = '1';
                 $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
                 break;
