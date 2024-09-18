@@ -54,7 +54,7 @@ for ($i = 0; $i < 35; $i++) {
             }
             ?>
             <div class="calender-header <?= h($class) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
-                <?= $this->AspitFood->checkbox("checkWeekday$i"); ?>
+                <?= $this->AspitFood->checkbox("checkHeader_$i", ['data-weekday' => $i]); ?>
             </div>
         <?php endfor; ?>
         <?php foreach ($calendarData as $key => $row): ?>
@@ -86,7 +86,8 @@ for ($i = 0; $i < 35; $i++) {
             <div class="calender-cell <?= h($class) ?>">
                 <div class="date-check">
                     <span><?= h($dateLabel) ?></span>
-                    <?= $this->AspitFood->checkbox('checkCalender_' . date_create_immutable($row['date'])->format('Ymd')); ?>
+                    <?= $this->AspitFood->checkbox('checkCell_' . date_create_immutable($row['date'])->format('Ymd'),
+                        ['data-date' => date_create_immutable($row['date'])->format(DateTimeUtility::DATE)]); ?>
                 </div>
                 <?php if ($row['isExistHaisou']): ?>
                     <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>

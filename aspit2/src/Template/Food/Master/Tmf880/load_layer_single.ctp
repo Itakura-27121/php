@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmf880Define;
 use App\View\AspitFoodView;
 
 /**
@@ -24,40 +25,40 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
     <div class="flexbox-space-between">
         <div class="title-main">休日・追加配送・締時間設定</div>
         <div>
-            <div id="actionCloseLayer_loadLayerSingle" class="layer-closer-1 layer-close-button text-button">
+            <div class="layer-closer-1 layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerSingle" class="display-none">
+    <div id="messageContainer_loadLayer" class="display-none">
         <div class="flexbox-center">
-            <span id="messageText_loadLayerSingle" class="notice-message"></span>
+            <span id="messageText_loadLayer" class="notice-message"></span>
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerSingle', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerSingle">
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayer', 'type' => 'post']); ?>
+        <div id="detailArea_loadLayer">
             <div class="message-update-target"><span></span>の臨時設定を行います。</div>
-            <table class="layer-setting-table criteria-table">
+            <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">設定操作</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き、締時間のときラベルになる */ ?>
-                        <?php if ($kubun === '3'): ?>
+                        <?php if ($kubun === Tmf880Define::OPERATION_SHIME_TIME): ?>
                             締時間
-                            <input type="hidden" name="kubun" value="<?= h($kubun) ?>"/>
+                            <input type="hidden" name="operation" value="<?= h(Tmf880Define::OPERATION_SHIME_TIME) ?>"/>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('kubun', ['1' => '休日', '2' => '追加配送'], ['val' => '1']); ?>
+                            <?= $this->AspitFood->radio('operation', Tmf880Define::getOperationList12(), ['val' => Tmf880Define::OPERATION_HOLIDAY]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
 
-            <table class="layer-setting-table criteria-table">
+            <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">処理対象</td>
@@ -84,7 +85,7 @@ $kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
             </table>
 
             <?php /* TODO クラス名精査：tr-holiday, tr-lead-time, tr-shime-time */ ?>
-            <table class="layer-setting-table criteria-table">
+            <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr class="tr-holiday display-none">
                     <td class="criteria-cell-label">休日期間</td>

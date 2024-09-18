@@ -16,6 +16,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf880Dao;
+use App\Controller\Food\Master\Item\Tmf880Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -282,17 +283,19 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmf880Dao($this);
+        $resultType = '';
 
         try {
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteMeisai：明細削除前チェック結果取得エラー', $e);
             $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'databaseTime'));
     }
 
     /**
@@ -309,17 +312,19 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmf880Dao($this);
+        $resultType = '';
 
         try {
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateSingle：個別更新前チェック結果取得エラー', $e);
             $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'databaseTime'));
     }
 
     /**
@@ -336,17 +341,19 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmf880Dao($this);
+        $resultType = '';
 
         try {
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteSingle：個別削除前チェック結果取得エラー', $e);
             $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'databaseTime'));
     }
 
     /**
@@ -363,17 +370,19 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmf880Dao($this);
+        $resultType = '';
 
         try {
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            $resultType = Tmf880Define::RESULT_TYPE_VALID;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateMultiple：一括更新前チェック結果取得エラー', $e);
             $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'databaseTime'));
     }
 
     /**

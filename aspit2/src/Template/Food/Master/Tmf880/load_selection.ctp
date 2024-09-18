@@ -36,8 +36,9 @@ for ($i = 0; $i < 3; $i++) {
             $tmp = [];
             $tmp['kubun'] = '休日';
             $tmp['kubunClass'] = 'exist-holiday';
-            $tmp['targetDate'] = $today->modify('+' . ($i + 1) . ' day')->format(DateTimeUtility::DATE);
+            $tmp['nouhinDate'] = $today->modify('+' . ($i + 1) . ' day')->format(DateTimeUtility::DATE);
             $tmp['juchuDate'] = '';
+            $tmp['targetDate'] = $tmp['nouhinDate'];
             $tmp['shimeTime'] = '';
             $tmp['haisouPattern'] = '基本配送';
             $data['dataList'][] = $tmp;
@@ -46,7 +47,7 @@ for ($i = 0; $i < 3; $i++) {
     for ($j = 0; $j < rand(1, 3); $j++) {
         $tmp = [];
         $tmp['type'] = 2;
-        $tmp['trClass'] = 'select-kigyo';
+        $tmp['trClass'] = 'selection-kigyo';
         $tmp['code'] = $i . $j;
         $tmp['name'] = $i . $j . "：企業名＿" . $i . $j;
         $data['dataList'][] = $tmp;
@@ -55,8 +56,9 @@ for ($i = 0; $i < 3; $i++) {
                 $tmp = [];
                 $tmp['kubun'] = '配送';
                 $tmp['kubunClass'] = 'exist-haisou';
-                $tmp['targetDate'] = $today->modify('+' . ($i + 1) . ' day')->format(DateTimeUtility::DATE);
+                $tmp['nouhinDate'] = $today->modify('+' . ($i + 1) . ' day')->format(DateTimeUtility::DATE);
                 $tmp['juchuDate'] = $today->modify('+' . ($k + 1) . ' day')->format(DateTimeUtility::DATE);
+                $tmp['targetDate'] = $tmp['nouhinDate'];
                 $tmp['shimeTime'] = '16:00';
                 $tmp['haisouPattern'] = '基本配送';
                 $data['dataList'][] = $tmp;
@@ -65,7 +67,7 @@ for ($i = 0; $i < 3; $i++) {
         for ($k = 0; $k < rand(1, 3); $k++) {
             $tmp = [];
             $tmp['type'] = 3;
-            $tmp['trClass'] = 'select-tenpo';
+            $tmp['trClass'] = 'selection-tenpo';
             $tmp['code'] = $i . $j . $k;
             $tmp['name'] = $i . $j . $k . "：店舗名＿" . $i . $j . $k;
             $data['dataList'][] = $tmp;
@@ -74,8 +76,9 @@ for ($i = 0; $i < 3; $i++) {
                     $tmp = [];
                     $tmp['kubun'] = '締時間';
                     $tmp['kubunClass'] = 'exist-shime-time';
-                    $tmp['targetDate'] = '';
+                    $tmp['nouhinDate'] = '';
                     $tmp['juchuDate'] = $today->modify('+' . ($k + 1) . ' day')->format(DateTimeUtility::DATE);
+                    $tmp['targetDate'] = $tmp['juchuDate'];
                     $tmp['shimeTime'] = '28:00(04:00)';
                     $tmp['haisouPattern'] = '基本配送';
                     $data['dataList'][] = $tmp;
@@ -96,8 +99,8 @@ for ($i = 0; $i < 3; $i++) {
             <thead>
             <tr>
                 <td class="check" colspan="2">選択</td>
-                <td class="kubun">設定区分</td>
-                <td class="target-date">日別(納品日)</td>
+                <td class="operation">設定区分</td>
+                <td class="nouhin-date">日別(納品日)</td>
                 <td class="juchu-date">受注日</td>
                 <td class="shime-time">締時間</td>
                 <td class="haisou-pattern">配送パターン名</td>
@@ -108,31 +111,33 @@ for ($i = 0; $i < 3; $i++) {
         <?php /* TODO ダミーデータをべた書き */ ?>
         <?php foreach ($selectionData as $key1 => $row1): ?>
             <tr>
-                <td class="check select-eigyosho">
-                    <?= $this->AspitFood->checkbox('checkTarget', ['checked' => false]); ?>
+                <td class="check selection-eigyosho">
+                    <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
                 </td>
-                <td class="name select-eigyosho" colspan="6">
+                <td class="name selection-eigyosho" colspan="6">
                     <?= h($row1['name']) ?>
                 </td>
             </tr>
             <?php foreach ($row1['dataList'] as $key2 => $row2): ?>
                 <tr>
                     <?php if ($key2 === 0): ?>
-                        <td class="dummy select-eigyosho" rowspan="<?= h($row1['dataCount']) ?>"></td>
+                        <td class="dummy selection-eigyosho" rowspan="<?= h($row1['dataCount']) ?>"></td>
                     <?php endif; ?>
                     <?php if (array_key_exists('type', $row2)): ?>
                         <td class="check <?= h($row2['trClass']) ?>">
-                            <?= $this->AspitFood->checkbox('checkTarget', ['checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
                         </td>
                         <td class="name <?= h($row2['trClass']) ?>" colspan="5">
                             <?= h($row2['name']) ?>
                         </td>
                     <?php else: ?>
                         <td class="check">
-                            <?= $this->AspitFood->checkbox('checkSetting', ['checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkRow', ['checked' => false]); ?>
+                            <input type="hidden" class="target-date"
+                                   value="<?= h(date_create_immutable($row2['targetDate'])->format(DateTimeUtility::DATE)) ?>"/>
                         </td>
-                        <td class="kubun"><span class="<?= h($row2['kubunClass']) ?>"><?= h($row2['kubun']) ?></span></td>
-                        <td class="target-date"><?= h($row2['targetDate']) ?></td>
+                        <td class="operation"><span class="<?= h($row2['kubunClass']) ?>"><?= h($row2['kubun']) ?></span></td>
+                        <td class="nouhin-date"><?= h($row2['nouhinDate']) ?></td>
                         <td class="juchu-date"><?= h($row2['juchuDate']) ?></td>
                         <td class="shime-time"><?= h($row2['shimeTime']) ?></td>
                         <td class="haisou-pattern"><?= h($row2['haisouPattern']) ?></td>
