@@ -953,11 +953,7 @@ function dfd_loadCalender(vLoadType, vData) {
                 //・曜日チェックボックス：チェックOFFにする
                 $container.find("input[name^=checkHeader_]").prop("checked", false);
                 //・日付チェックボックス：チェック状態を保持する
-                $container.find("input[name^=checkCell_]").each((index, elem) => {
-                    if (xCheckedList.includes(elem.name)) {
-                        elem.checked = true;
-                    }
-                });
+                $container.find("input[name^=checkCell_]").filter((index, elem) => xCheckedList.includes(elem.name)).prop("checked", true);
                 xDeferred.resolve();
             } else {
                 xDeferred.reject();
