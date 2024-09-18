@@ -211,15 +211,24 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+        $requestData = $this->request->getData() + [
+                'modifiedTargetDate' => '',
+                'addWeek'            => 0,
+            ];
         $dao = new Tmf880Dao($this);
+        $calenderData = [];
+
+        //対象期間の算出
+        $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
+        $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
+        $requestData += [
+            'targetDateFrom'     => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
+            'targetDateTo'       => $targetDate->modify('5 weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+        ];
 
         try {
             //TODO 対象期間をもとに35日分のレコードを取得
+            //$calenderData = $dao->selectCalender($requestData);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadCalender：カレンダー画面HTML読み込み処理エラー', $e);
@@ -227,8 +236,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData'));
+        $this->set(compact('resultCode', 'calenderData', 'requestData'));
     }
 
     /**
@@ -577,7 +585,6 @@ class Tmf880Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -608,7 +615,6 @@ class Tmf880Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {

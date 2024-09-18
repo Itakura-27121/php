@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmf880Define;
 use App\View\AspitFoodView;
 
 /**
@@ -11,27 +11,31 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $calenderData
  * @var array         $requestData
- * @var PagingItem    $pagingData
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
-//TODO ダミー daoに記載？
-$targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
-$tmpDate = $targetDate->modify('last sunday');
-
 //TODO 1:明細、2:一括設定レイヤ　定数にする？
-$isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
+$isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 0;
 
-$calendarData = [];
+//TODO ダミー daoに記載？
+$tmpDate = date_create_immutable($requestData['targetDateFrom']);
+$calenderData = [];
 for ($i = 0; $i < 35; $i++) {
     // 日付をフォーマットして配列に追加
-    $data['date'] = $tmpDate->format(DateTimeUtility::DATE);
-    $data['isExistHaisou'] = rand(0, 1);
-    $data['isExistShimeTime'] = rand(0, 1);
-    $data['isExistHoliday'] = rand(0, 1);
-    $calendarData[] = $data;
+    $data['年月日'] = $tmpDate->format(DateTimeUtility::DATE);
+    if ($i === 0 || $tmpDate->format('j') === '1') {
+        $data['年月日表示'] = $tmpDate->format('n/j');
+    } else {
+        $data['年月日表示'] = $tmpDate->format('j');
+    }
+    $data['祝祭日真偽'] = 0;
+    $data['配送設定有無'] = rand(0, 1);
+    $data['締時間設定有無'] = rand(0, 1);
+    $data['休日設定有無'] = rand(0, 1);
+    $calenderData[] = $data;
     // 次の日に進める
     $tmpDate = $tmpDate->modify('+1 day');
 }
@@ -57,19 +61,13 @@ for ($i = 0; $i < 35; $i++) {
                 <?= $this->AspitFood->checkbox("checkHeader_$i", ['data-weekday' => $i]); ?>
             </div>
         <?php endfor; ?>
-        <?php foreach ($calendarData as $key => $row): ?>
+        <?php foreach ($calenderData as $key => $row): ?>
             <?php
             //TODO ↓ダミー daoに記載？
-            $dateTime = date_create_immutable($row['date']);
-            if ($key === 0 || $dateTime->format('j') === '1') {
-                $dateLabel = $dateTime->format('n/j');
-            } else {
-                $dateLabel = $dateTime->format('j');
-            }
-            if ($row['date'] === '2024/09/16' || $row['date'] === '2024/09/23') {
+            if ($row['祝祭日真偽']) {
                 $class = 'sunday';
             } else {
-                switch (DateTimeUtility::getWeekdayNumber($dateTime)) {
+                switch (DateTimeUtility::getWeekdayNumber(date_create_immutable($row['年月日']))) {
                     case '1':  //日曜日
                         $class = 'sunday';
                         break;
@@ -85,21 +83,21 @@ for ($i = 0; $i < 35; $i++) {
             ?>
             <div class="calender-cell <?= h($class) ?>">
                 <div class="date-check">
-                    <span><?= h($dateLabel) ?></span>
-                    <?= $this->AspitFood->checkbox('checkCell_' . date_create_immutable($row['date'])->format('Ymd'),
-                        ['data-date' => date_create_immutable($row['date'])->format(DateTimeUtility::DATE)]); ?>
+                    <span><?= h($row['年月日表示']) ?></span>
+                    <?= $this->AspitFood->checkbox('checkCell_' . date_create_immutable($row['年月日'])->format('Ymd'),
+                        ['data-date' => $row['年月日']]); ?>
                 </div>
-                <?php if ($row['isExistHaisou']): ?>
+                <?php if ($row['配送設定有無']): ?>
                     <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
-                <?php if ($row['isExistShimeTime']): ?>
+                <?php if ($row['締時間設定有無']): ?>
                     <div class="exist-shime-time"><?= h(!$isLayer ? '締時間設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
-                <?php if ($row['isExistHoliday']): ?>
+                <?php if ($row['休日設定有無']): ?>
                     <div class="exist-holiday"><?= h(!$isLayer ? '休日設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
@@ -107,6 +105,6 @@ for ($i = 0; $i < 35; $i++) {
             </div>
         <?php endforeach; ?>
     </div>
-    <input type="hidden" class="modified-target-date" value="<?= h($targetDate->format(DateTimeUtility::DATE)) ?>"/>
+    <input type="hidden" class="modified-target-date" value="<?= h($requestData['modifiedTargetDate']) ?>"/>
 <?php endif; ?>
 <input type="hidden" class="result-code" value="<?= h($resultCode) ?>"/>
