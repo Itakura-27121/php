@@ -59,6 +59,7 @@
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.19  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
+ * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 
 /**
@@ -976,40 +977,6 @@ function afOnloadOnce() { // jshint ignore:line
             });
         }
     }
-
-    /*--------------------
-     * 外部サービスの利用
-     */
-    //fullstar
-    fs.clear();
-    fs.show("48452144-e98c-4903-af9c-43ec1ca8c41a", "ユーザーのUUID", {
-        company_name: "ユーザーの会社名",
-        user_name: "ユーザーの氏名",
-        user_email: "ユーザーのEmail",
-        plan_name: "ユーザーのプラン名",
-        tags: ""
-    });
-    fs.tracking();
-    fs.survey();
-    fs.guide();
-    fs.checklist();
-    fs.tooltip();
-    //チャットBOT
-    (function (c, n, s) {
-        if (c[n] === void 0) {
-            c["ULObject"] = n;
-            c[n] = c[n] || function () {
-                (c[n].q = c[n].q || []).push(arguments);
-            };
-            c[n].l = 1 * new Date();
-            var e = document.createElement("script");
-            e.async = 1;
-            e.src = s + "/chatbot.js";
-            var t = document.getElementsByTagName("script")[0];
-            t.parentNode.insertBefore(e, t);
-        }
-    })(window, "ul_widget", "https://support-widget.userlocal.jp");
-    ul_widget("init", {"id": "8b8f9609164a451eb206", "lg_id": ""});
 
     return true;
 }

@@ -51,6 +51,7 @@ use App\View\AspitFoodView;
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
+ * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 
 //タイトルの変更
@@ -1315,6 +1316,3 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 
 <?php /* 消費税計算用JSの追加 */ ?>
 <?php $this->addModuleJsList('Juchu', 'Calculator'); ?>
-
-<!-- 外部サービスの利用 -->
-<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>
