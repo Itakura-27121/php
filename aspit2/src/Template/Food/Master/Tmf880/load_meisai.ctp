@@ -122,7 +122,13 @@ use App\View\AspitFoodView;
     ?>
     <?php foreach ($requestData as $name => $value): ?>
         <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php if (is_array($value)): ?>
+                <?php foreach ($value as $item): ?>
+                    <input type="hidden" name="<?= h("{$name}[]") ?>" value="<?= h($item) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>

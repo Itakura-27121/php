@@ -217,6 +217,13 @@ for ($i = 0; $i < 6; $i++) {
                 </div>
             </div>
         </div>
+        <?php foreach ($requestData['eigyosho'] as $code): ?>
+            <?= $this->AspitFood->hidden('eigyosho[]', ['val' => $code]) ?>
+        <?php endforeach; ?>
+        <?= $this->AspitFood->hidden('kigyo', ['val' => $requestData['kigyo']]) ?>
+        <?php foreach ($requestData['tenpo'] as $code): ?>
+            <?= $this->AspitFood->hidden('tenpo[]', ['val' => $code]) ?>
+        <?php endforeach; ?>
         <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

@@ -113,9 +113,10 @@ class Tmf880Controller extends BaseAspitMasterController
             $dao = new Tmf880Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
-                'minYear'    => $today->modify('-2 year')->format('Y'),
-                'maxYear'    => $today->modify('+2 year')->format('Y'),
-                'targetDate' => $today->format(DateTimeUtility::DATE),
+                'calenderWeeks' => self::CALENDER_WEEKS,
+                'minYear'       => $today->modify('-2 year')->format('Y'),
+                'maxYear'       => $today->modify('+2 year')->format('Y'),
+                'targetDate'    => $today->format(DateTimeUtility::DATE),
             ];
 
             //・必須マスタ存在チェック
@@ -318,19 +319,17 @@ class Tmf880Controller extends BaseAspitMasterController
      */
     public function loadSelection()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('設定対象選択画面HTML読み込み処理');
         $this->logger->debug('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
         ];
         $dao = new Tmf880Dao($this);
+        $selectionData = [];
 
         //対象期間の算出
         $targetDate = date_create_immutable($requestData['modifiedTargetDate']);
@@ -340,20 +339,20 @@ class Tmf880Controller extends BaseAspitMasterController
         ];
 
         try {
-            //TODO 設定対象行：営業所、企業、店舗 の取得
-
-            //TODO 設定済み行：
-            //TODO 対象期間をもとに42日分のレコードを取得
-            //TODO M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間
+            //設定対象選択情報の取得
+            $selectionData = $dao->selectSelection($requestData + [
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate()
+                ]);
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf880Controller->loadSelection：ワーク操作処理エラー', $e);
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData'));
+        $this->set(compact('resultCode', 'selectionData', 'requestData'));
     }
 
     /**

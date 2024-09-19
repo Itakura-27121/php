@@ -83,7 +83,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </td>
             <td>
                 <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate']); ?>
-                を含む6週間
+                を含む<?= h($searchFormData['calenderWeeks']) ?>週間
             </td>
         </tr>
         <tr>
