@@ -44,7 +44,7 @@ class Tjf050Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.4.5';
+    const REVISION = '24.9.19';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */
