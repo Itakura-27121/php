@@ -438,7 +438,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
     {
         $this->logger->debug('TimeRecorderApiController->getBTimeRecorder2018ResultXml：B_ﾀｲﾑﾚｺｰﾀﾞｰ2018操作結果取得');
 
-        $request = $this->request->getData() + ['retryCount' => 0];
+        $request = $this->request->getData() + ['RetryCount' => 0];
         $result = [];
         $resultCode = "0";
 
@@ -828,7 +828,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     }
                 }
             } else {
-                if ($request['retryCount'] > 0) {
+                if ($request['RetryCount'] > 0) {
                     //リトライ時は、初回で実績やワークの作成までは正常に済んでいるはずなので、人件費計算処理呼び出しのみ行う
                     $isUpdateKintai = "1";
                     // DaoでAspitIDを利用するため制限ログオンキーをセットする（ローカルﾀｲﾑﾚｺｰﾀﾞｰ限定）
@@ -855,9 +855,9 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     'identification_id' => $request["IdentificationId"],
                     'exeStartKubun'     => "2",
                 ]);
-                if ($request['retryCount'] > 0) {
+                if ($request['RetryCount'] > 0) {
                     //実際のリトライの制御はローカルタイムレコーダー側で行う
-                    $this->logger->debug("バッチ起動リトライ{$request['retryCount']}回目");
+                    $this->logger->debug("バッチ起動リトライ{$request['RetryCount']}回目");
                 }
                 // ローカルでは勤怠共通の計算処理を起動した時点でOKとする
                 $resultCode = $this->kickExeKintai2Batch($tbf230Dao, $criteria)['resultCode'];
