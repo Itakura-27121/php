@@ -2,8 +2,8 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\View\AspitFoodView;
 use App\Common\Enum\UserType;
+use App\View\AspitFoodView;
 
 /**
  * 「商品データ照会」の検索条件画面のCTPファイル。
@@ -29,6 +29,7 @@ use App\Common\Enum\UserType;
  * @var array         $searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 ?>
 
@@ -42,10 +43,10 @@ use App\Common\Enum\UserType;
 <!--コマンドリスト（右側）-->
 <?php if (!$this->isTablet()): ?>
     <li id="commandOpenWindowFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
-<?php endif;?>
+<?php endif; ?>
 <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE): ?>
     <li id="commandOpenWindowFmf051" class="text-button command-button display-none">商品情報<br>登録依頼</li>
-<?php endif;?>
+<?php endif; ?>
 <li id="commandLoadDownloadLayer" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandLoadUploadLayer" class="text-button command-button display-none">アップ<br>ロード</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">ダウンロード／<br>アップロード<br>履歴</li>
@@ -137,7 +138,7 @@ use App\Common\Enum\UserType;
                             ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
-            <?php endif;?>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label id="shokuzaiCodeLabel">
@@ -186,7 +187,7 @@ use App\Common\Enum\UserType;
                     <td>
                         <?= $this->AspitFood->radio('referenceTarget', $settingList['referenceTargetList'], ['val' => $searchFormData['referenceTarget']]); ?>
                     </td>
-                <?php endif;?>
+                <?php endif; ?>
                 <td id="handlingBaseDate" class="criteria-cell-label">
                     <span class="description">
                         取扱食材基準日
@@ -213,28 +214,28 @@ use App\Common\Enum\UserType;
                             ['val' => $searchFormData['relationShohinKbn']]); ?>
                     </td>
                 </tr>
-            <?php endif;?>
+            <?php endif; ?>
             <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO): ?>
                 <tr>
                     <td colspan="4" class="criteria-cell-label text-center">仕入実績</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">
-                        仕入実績期間
-                    </td>
-                    <td colspan="3">
-                        <?= $this->AspitFood->nengappi('dateShiireBaseDateFrom', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
-                            '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                        <div id="noSelectShiireDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
-                        ～
-                        <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
-                            '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                        <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
-                        <div id="shiireAchievementsKbn">
-                            <?= $this->AspitFood->radio('shiireAchievementsKbn',
-                                [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
-                        </div>
-                    </td>
+                <td class="criteria-cell-label">
+                    仕入実績期間
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->nengappi('dateShiireBaseDateFrom', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
+                        '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                    <div id="noSelectShiireDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
+                    ～
+                    <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
+                        '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                    <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
+                    <div id="shiireAchievementsKbn">
+                        <?= $this->AspitFood->radio('shiireAchievementsKbn',
+                            [0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
+                    </div>
+                </td>
                 <?php if ($workUserType === UserType::HONBU): ?>
                     <tr>
                         <td id="gyotaiLabel" class="criteria-cell-label-search">
@@ -398,11 +399,11 @@ use App\Common\Enum\UserType;
             </td>
         </tr>
         <tr>
-            <td  class="criteria-cell-label">
+            <td class="criteria-cell-label">
                 主原料の遺伝子組換
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->select('geneticRecombination', [0 => '全て'] + $settingList['geneticRecombinationList'] + [-1  => '未入力'],
+                <?= $this->AspitFood->select('geneticRecombination', [0 => '全て'] + $settingList['geneticRecombinationList'] + [-1 => '未入力'],
                     ['class' => 'selectList', 'multiple' => false]) ?>
             </td>
         </tr>
@@ -451,7 +452,7 @@ use App\Common\Enum\UserType;
                         の指定必須項目
                     </div>
                 <?php endif; ?>
-                <div class="<?=h(($workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER) ? 'divRequiredItemRadio' : '') ?>">
+                <div class="<?= h(($workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER) ? 'divRequiredItemRadio' : '') ?>">
                     <?= $this->AspitFood->radio('requiredItemCondition',
                         $settingList['requiredItemConditionList'], ['val' => $searchFormData['requiredItemCondition']]); ?>
                 </div>
@@ -507,15 +508,15 @@ use App\Common\Enum\UserType;
             <td colspan="3" class="allergenContents">
                 <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
                 <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
-                    <?php $count = 0;?>
-                    <?php foreach ($settingList['allergenList'] as $name):?>
-                        <?php if ($count % 5 === 0):?><br><?php endif;?>
-                        <label class="nameLabel">
-                            <?= $this->AspitFood->checkbox('allergenName[]', ['class' => 'allergenCheckBox', 'value' => $name]); ?>
-                            <?= h($name);?>
-                        </label>
+                <?php $count = 0; ?>
+                <?php foreach ($settingList['allergenList'] as $name): ?>
+                    <?php if ($count % 5 === 0): ?><br><?php endif; ?>
+                    <label class="nameLabel">
+                        <?= $this->AspitFood->checkbox('allergenName[]', ['class' => 'allergenCheckBox', 'value' => $name]); ?>
+                        <?= h($name); ?>
+                    </label>
                     <?php $count++; ?>
-                    <?php endforeach; ?>
+                <?php endforeach; ?>
                 <?= $this->AspitFood->hidden('hidAllergenChecked'); ?>
             </td>
         </tr>
@@ -543,19 +544,19 @@ use App\Common\Enum\UserType;
             <td colspan="3" class="nutritionContents">
                 <div id="selectAll_nutrition" class="text-button input-button normal-color-button">全選択</div>
                 <div id="removeAll_nutrition" class="text-button input-button normal-color-button">全選択解除</div>
-                    <?php $count = 0;?>
-                    <?php foreach ($settingList['nutritionList'] as $key => $nutritionName):?>
-                        <?php if ($count % 5 === 0):?><br><?php endif;?>
-                        <label class="nameLabel">
-                            <?= $this->AspitFood->checkbox('nutritionId[]', ['class' => 'nutritionCheckBox','value' => $key]); ?>
-                            <?= h($nutritionName);?>
-                        </label>
-                        <?php $count++; ?>
-                    <?php endforeach; ?>
+                <?php $count = 0; ?>
+                <?php foreach ($settingList['nutritionList'] as $key => $nutritionName): ?>
+                    <?php if ($count % 5 === 0): ?><br><?php endif; ?>
+                    <label class="nameLabel">
+                        <?= $this->AspitFood->checkbox('nutritionId[]', ['class' => 'nutritionCheckBox', 'value' => $key]); ?>
+                        <?= h($nutritionName); ?>
+                    </label>
+                    <?php $count++; ?>
+                <?php endforeach; ?>
                 <?= $this->AspitFood->hidden('hidNutritionChecked'); ?>
             </td>
         </tr>
-  </table>
+    </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
@@ -584,112 +585,112 @@ use App\Common\Enum\UserType;
  */
 ?>
 <?= $this->element('description_protoCode') ?>
-    <div class="layer-description" id="description_referenceTarget">
-        <div class="flexbox-space-between">
-            <div class="title-main">「参照対象」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
-                </div>
+<div class="layer-description" id="description_referenceTarget">
+    <div class="flexbox-space-between">
+        <div class="title-main">「参照対象」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
             </div>
         </div>
-        <div class="description-text">
-            ■全商品情報<br>
-            食の安心の商品情報を対象に検索を行います。品質情報の登録が有るものが検索の対象となります。<br><br>
-            ■企業食材マスタ登録分<br>
-            企業食材マスタを対象に検索を行います。<br>
+    </div>
+    <div class="description-text">
+        ■全商品情報<br>
+        食の安心の商品情報を対象に検索を行います。品質情報の登録が有るものが検索の対象となります。<br><br>
+        ■企業食材マスタ登録分<br>
+        企業食材マスタを対象に検索を行います。<br>
+        品質情報の登録が無いものも検索の対象となります。<br>
+        そのため、《商品関連有無》で「無」を選択すると、商品情報の検索条件が反映されません。
+        <?php if ($workUserType === UserType::SHIIRE): ?>
+            <br><br>
+            ■自社登録食材マスタ登録分<br>
+            自社管理食材マスタを対象に検索を行います。<br>
             品質情報の登録が無いものも検索の対象となります。<br>
             そのため、《商品関連有無》で「無」を選択すると、商品情報の検索条件が反映されません。
-            <?php if ($workUserType === UserType::SHIIRE): ?>
-                <br><br>
-                ■自社登録食材マスタ登録分<br>
-                自社管理食材マスタを対象に検索を行います。<br>
-                品質情報の登録が無いものも検索の対象となります。<br>
-                そのため、《商品関連有無》で「無」を選択すると、商品情報の検索条件が反映されません。
-            <?php endif; ?>
-        </div>
+        <?php endif; ?>
     </div>
-    <div class="layer-description" id="description_handlingDate">
-        <div class="flexbox-space-between">
-            <div class="title-main">「取扱食材基準日」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
-                </div>
+</div>
+<div class="layer-description" id="description_handlingDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「取扱食材基準日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
             </div>
         </div>
-        <div class="description-text">
-            取扱食材基準日とは、設定した基準日時点に企業食材マスタで取扱可能となっている食材を対象とし、検索します。<br>
-            「指定無し」ボタンで日付を空欄にすることで、取扱終了日を設定した食材も表示対象となります。
-        </div>
     </div>
-    <div class="layer-description" id="description_relationShohinKbn">
-        <div class="flexbox-space-between">
-            <div class="title-main">「商品関連有無」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
-                </div>
+    <div class="description-text">
+        取扱食材基準日とは、設定した基準日時点に企業食材マスタで取扱可能となっている食材を対象とし、検索します。<br>
+        「指定無し」ボタンで日付を空欄にすることで、取扱終了日を設定した食材も表示対象となります。
+    </div>
+</div>
+<div class="layer-description" id="description_relationShohinKbn">
+    <div class="flexbox-space-between">
+        <div class="title-main">「商品関連有無」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
             </div>
         </div>
-        <div class="description-text">
-            食の安心の商品情報とアスピット上の食材マスタとの紐付けの有無です。<br><br>
-            ■有<br>
-            食材マスタと関連付けされている商品情報を検索対象とします。<br><br>
-            ■無<br>
-            食材マスタと関連付けされていない商品情報を検索対象とします。
-        </div>
     </div>
-    <div class="layer-description" id="description_lastUpdateDate">
-        <div class="flexbox-space-between">
-            <div class="title-main">「最終更新日付」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
-                </div>
+    <div class="description-text">
+        食の安心の商品情報とアスピット上の食材マスタとの紐付けの有無です。<br><br>
+        ■有<br>
+        食材マスタと関連付けされている商品情報を検索対象とします。<br><br>
+        ■無<br>
+        食材マスタと関連付けされていない商品情報を検索対象とします。
+    </div>
+</div>
+<div class="layer-description" id="description_lastUpdateDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「最終更新日付」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
             </div>
         </div>
-        <div class="description-text">
-            登録されている商品情報が最終更新された日付のことを指します。<br>
-            指定された日付での範囲指定が可能となります。<br>
-            開始日もしくは終了日のみの指定も可能です。
-        </div>
     </div>
-    <div class="layer-description" id="description_lastConfirmDate">
-        <div class="flexbox-space-between">
-            <div class="title-main">「最終確認日付」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
-                </div>
+    <div class="description-text">
+        登録されている商品情報が最終更新された日付のことを指します。<br>
+        指定された日付での範囲指定が可能となります。<br>
+        開始日もしくは終了日のみの指定も可能です。
+    </div>
+</div>
+<div class="layer-description" id="description_lastConfirmDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「最終確認日付」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
             </div>
         </div>
-        <div class="description-text">
-            登録されている商品情報が、登録元の企業やメーカーによって最後に確認された日付のことを指します。<br>
-            指定された日付での範囲指定が可能となります。<br>
-            開始日もしくは終了日のみの指定も可能です。
-        </div>
     </div>
-    <div class="layer-description" id="description_registeredBy">
-        <div class="flexbox-space-between">
-            <div class="title-main">「商品登録元」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
-                </div>
+    <div class="description-text">
+        登録されている商品情報が、登録元の企業やメーカーによって最後に確認された日付のことを指します。<br>
+        指定された日付での範囲指定が可能となります。<br>
+        開始日もしくは終了日のみの指定も可能です。
+    </div>
+</div>
+<div class="layer-description" id="description_registeredBy">
+    <div class="flexbox-space-between">
+        <div class="title-main">「商品登録元」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
             </div>
         </div>
-        <div class="description-text">
-            ■自社<br>
-            自社で登録した商品情報を検索対象とします。
-            <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO): ?>
-                <br><br>■仕入先<br>
-                仕入先が登録した商品情報を検索対象とします。
-            <?php endif; ?>
-            <br><br>■メーカー<br>
-            メーカーが登録した商品情報を検索対象とします。
-        </div>
     </div>
+    <div class="description-text">
+        ■自社<br>
+        自社で登録した商品情報を検索対象とします。
+        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO): ?>
+            <br><br>■仕入先<br>
+            仕入先が登録した商品情報を検索対象とします。
+        <?php endif; ?>
+        <br><br>■メーカー<br>
+        メーカーが登録した商品情報を検索対象とします。
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
@@ -736,6 +737,3 @@ use App\Common\Enum\UserType;
 <?= $this->Form->end(); ?>
 <?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
 <?= $this->Form->end(); ?>
-
-<!-- 外部サービスの利用 -->
-<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>
