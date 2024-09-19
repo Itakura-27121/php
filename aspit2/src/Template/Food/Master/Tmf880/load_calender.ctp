@@ -23,7 +23,7 @@ $isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 
 //TODO ダミー daoに記載？
 $tmpDate = date_create_immutable($requestData['targetDateFrom']);
 $calenderData = [];
-for ($i = 0; $i < 35; $i++) {
+for ($i = 0; $i < 42; $i++) {
     // 日付をフォーマットして配列に追加
     $data['年月日'] = $tmpDate->format(DateTimeUtility::DATE);
     if ($i === 0 || $tmpDate->format('j') === '1') {
@@ -58,7 +58,7 @@ for ($i = 0; $i < 35; $i++) {
             }
             ?>
             <div class="calender-header <?= h($class) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
-                <?= $this->AspitFood->checkbox("checkHeader_$i", ['data-weekday' => $i]); ?>
+                <?= $this->AspitFood->checkbox('checkHeader[]', ['value' => $i]); ?>
             </div>
         <?php endfor; ?>
         <?php foreach ($calenderData as $key => $row): ?>
@@ -84,8 +84,7 @@ for ($i = 0; $i < 35; $i++) {
             <div class="calender-cell <?= h($class) ?>">
                 <div class="date-check">
                     <span><?= h($row['年月日表示']) ?></span>
-                    <?= $this->AspitFood->checkbox('checkCell_' . date_create_immutable($row['年月日'])->format('Ymd'),
-                        ['data-date' => $row['年月日']]); ?>
+                    <?= $this->AspitFood->checkbox('checkCell[]', ['value' => $row['年月日']]); ?>
                 </div>
                 <?php if ($row['配送設定有無']): ?>
                     <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>

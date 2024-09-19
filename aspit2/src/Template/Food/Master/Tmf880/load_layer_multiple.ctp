@@ -10,6 +10,10 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $haisouPatternList
+ * @var array         $holidayList
+ * @var array         $leadTimeList
+ * @var array         $shimeTimeList
  * @var array         $requestData
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
@@ -71,7 +75,7 @@ for ($i = 0; $i < 6; $i++) {
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayer', 'type' => 'post']); ?>
         <div id="detailArea_loadLayer">
-            <div class="message-update-target"><span></span>の臨時設定を行います。</div>
+            <div class="message-operation"><span></span>の臨時設定を行います。</div>
             <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
@@ -87,35 +91,31 @@ for ($i = 0; $i < 6; $i++) {
                 <tr>
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('haisouPattern', ['0' => '基本配送'], ['id' => '', 'class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']) ?>
                     </td>
                 </tr>
-                <tr class="tr-holiday display-none">
+                <tr class="operation-holiday display-none">
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
                         選択日から
-                        <?= $this->AspitFood->select('holiday', ['1' => '1日間']); ?>
+                        <?= $this->AspitFood->select('holiday', $holidayList); ?>
                     </td>
                 </tr>
-                <tr class="tr-lead-time display-none">
+                <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime', ['14' => '14日前']); ?>
+                        <?= $this->AspitFood->select('leadTime', $leadTimeList); ?>
                     </td>
                 </tr>
-                <tr class="tr-shime-time display-none">
+                <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('shimeTime', ['00:00' => '24:00(00:00)']); ?>
+                        <?= $this->AspitFood->select('shimeTime', $shimeTimeList); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="message-update-haisou">
+            <div class="message-operation-haisou">
                 <p>※基本の締時間を使用する場合は、空白で設定してください。</p>
                 <p>※締の対象納品日の最大日数は、4週間(28日)となっております。</p>
             </div>
@@ -141,8 +141,7 @@ for ($i = 0; $i < 6; $i++) {
                         <tr>
                             <td class="criteria-cell-label">表示区分</td>
                             <td>
-                                <?php /* TODO ダミーデータをべた書き */ ?>
-                                <?= $this->AspitFood->radio('filterType', ['9' => '全て', '2' => '営業所、企業表示', '1' => '営業所のみ表示'], ['val' => '9']); ?>
+                                <?= $this->AspitFood->radio('selectionFilter', Tmf880Define::getSelectionFilterList(), ['val' => Tmf880Define::SELECTION_FILTER_ALL]); ?>
                             </td>
                         </tr>
                         </tbody>

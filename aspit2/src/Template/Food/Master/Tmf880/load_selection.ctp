@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmf880Define;
 use App\View\AspitFoodView;
 
 /**
@@ -27,9 +28,14 @@ $isLayer = $requestData['loadTypeFrom'] === '2' ? 1 : 0;
 $selectionData = [];
 for ($i = 0; $i < 3; $i++) {
     $data = [];
-    $data['type'] = 1;
+    $data['type'] = Tmf880Define::ROW_TYPE_EIGYOSHO;
     $data['code'] = $i;
     $data['name'] = ($i === 0) ? '全営業所' : "{$i}：営業所名＿$i";
+    $selectionKey = str_pad('0', 8, '0', STR_PAD_LEFT)
+        . str_pad((string)$i, 4, '0', STR_PAD_LEFT)
+        . str_pad('0', 8, '0', STR_PAD_LEFT)
+        . str_pad('0', 4, '0', STR_PAD_LEFT);
+    $data['key'] = $selectionKey;
     $data['dataList'] = [];
     if (!$isLayer) {
         for ($j = 0; $j < rand(0, 3); $j++) {
@@ -41,15 +47,24 @@ for ($i = 0; $i < 3; $i++) {
             $tmp['targetDate'] = $tmp['nouhinDate'];
             $tmp['shimeTime'] = '';
             $tmp['haisouPattern'] = '基本配送';
+            $tmp['key'] = Tmf880Define::OPERATION_HOLIDAY
+                . $selectionKey
+                . str_pad('0', 5, '0', STR_PAD_LEFT)
+                . date_create_immutable($tmp['targetDate'])->format('Ymd');
             $data['dataList'][] = $tmp;
         }
     }
     for ($j = 0; $j < rand(1, 3); $j++) {
         $tmp = [];
-        $tmp['type'] = 2;
+        $tmp['type'] = Tmf880Define::ROW_TYPE_KIGYO;
         $tmp['trClass'] = 'selection-kigyo';
         $tmp['code'] = $i . $j;
         $tmp['name'] = $i . $j . "：企業名＿" . $i . $j;
+        $selectionKey = str_pad('0', 8, '0', STR_PAD_LEFT)
+            . str_pad((string)$i, 4, '0', STR_PAD_LEFT)
+            . str_pad((string)$j, 8, '0', STR_PAD_LEFT)
+            . str_pad('0', 4, '0', STR_PAD_LEFT);
+        $tmp['key'] = $selectionKey;
         $data['dataList'][] = $tmp;
         if (!$isLayer) {
             for ($k = 0; $k < rand(1, 3); $k++) {
@@ -61,15 +76,24 @@ for ($i = 0; $i < 3; $i++) {
                 $tmp['targetDate'] = $tmp['nouhinDate'];
                 $tmp['shimeTime'] = '16:00';
                 $tmp['haisouPattern'] = '基本配送';
+                $tmp['key'] = Tmf880Define::OPERATION_HAISOU
+                    . $selectionKey
+                    . str_pad('0', 5, '0', STR_PAD_LEFT)
+                    . date_create_immutable($tmp['targetDate'])->format('Ymd');
                 $data['dataList'][] = $tmp;
             }
         }
         for ($k = 0; $k < rand(1, 3); $k++) {
             $tmp = [];
-            $tmp['type'] = 3;
+            $tmp['type'] = Tmf880Define::ROW_TYPE_TENPO;
             $tmp['trClass'] = 'selection-tenpo';
             $tmp['code'] = $i . $j . $k;
             $tmp['name'] = $i . $j . $k . "：店舗名＿" . $i . $j . $k;
+            $selectionKey = str_pad('0', 8, '0', STR_PAD_LEFT)
+                . str_pad((string)$i, 4, '0', STR_PAD_LEFT)
+                . str_pad((string)$j, 8, '0', STR_PAD_LEFT)
+                . str_pad((string)$k, 4, '0', STR_PAD_LEFT);
+            $tmp['key'] = $selectionKey;
             $data['dataList'][] = $tmp;
             if (!$isLayer) {
                 for ($k = 0; $k < rand(0, 3); $k++) {
@@ -81,6 +105,10 @@ for ($i = 0; $i < 3; $i++) {
                     $tmp['targetDate'] = $tmp['juchuDate'];
                     $tmp['shimeTime'] = '28:00(04:00)';
                     $tmp['haisouPattern'] = '基本配送';
+                    $tmp['key'] = Tmf880Define::OPERATION_SHIME_TIME
+                        . $selectionKey
+                        . str_pad('0', 5, '0', STR_PAD_LEFT)
+                        . date_create_immutable($tmp['targetDate'])->format('Ymd');
                     $data['dataList'][] = $tmp;
                 }
             }
@@ -112,7 +140,7 @@ for ($i = 0; $i < 3; $i++) {
         <?php foreach ($selectionData as $key1 => $row1): ?>
             <tr>
                 <td class="check selection-eigyosho">
-                    <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                    <?= $this->AspitFood->checkbox('checkSelection[]', ['value' => $row1['key'], 'checked' => false]); ?>
                 </td>
                 <td class="name selection-eigyosho" colspan="6">
                     <?= h($row1['name']) ?>
@@ -125,14 +153,14 @@ for ($i = 0; $i < 3; $i++) {
                     <?php endif; ?>
                     <?php if (array_key_exists('type', $row2)): ?>
                         <td class="check <?= h($row2['trClass']) ?>">
-                            <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkSelection[]', ['value' => $row2['key'], 'checked' => false]); ?>
                         </td>
                         <td class="name <?= h($row2['trClass']) ?>" colspan="5">
                             <?= h($row2['name']) ?>
                         </td>
                     <?php else: ?>
                         <td class="check">
-                            <?= $this->AspitFood->checkbox('checkRow', ['checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $row2['key'], 'checked' => false]); ?>
                             <input type="hidden" class="target-date"
                                    value="<?= h(date_create_immutable($row2['targetDate'])->format(DateTimeUtility::DATE)) ?>"/>
                         </td>

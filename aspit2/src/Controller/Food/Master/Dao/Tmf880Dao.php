@@ -8,6 +8,7 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -15,8 +16,10 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
@@ -89,6 +92,221 @@ class Tmf880Dao extends BaseAspitFoodDao
     {
         $dao = new SelectboxEigyoshoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    //endregion
+
+    //region loadLayerSingleでの利用を想定したメソッド
+
+    /**
+     * 選択明細に紐づく更新対象レコード取得処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    public function selectSingleData(array $criteria): array
+    {
+        //キー配列取得
+        $rowKey = $criteria['checkRow'][0];
+        $keyData = $this->getSplitKeyByRowKey($rowKey);
+        $data['rowKey'] = $rowKey;
+
+        //取得項目の取得
+        //・営業所名
+        if ($keyData['eigyoshoCode'] === '0') {
+            $eigyoshoName = '全営業所';
+        } else {
+            try {
+                $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('shiiresakiCode', $keyData['shiiresakiCode']);
+                $stmt->bindIntValue('eigyoshoCode', $keyData['eigyoshoCode']);
+                //単一項目取得
+                $eigyoshoName = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                $eigyoshoName = '';
+            }
+        }
+
+        //・企業名
+        try {
+            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [企業CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
+            //単一項目取得
+            $kigyoName = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            $kigyoName = '';
+        }
+
+        //・店舗名
+        try {
+            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [店舗CD] > 0";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $keyData['tenpoCode']);
+            //単一項目取得
+            $tenpoName = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            $tenpoName = '';
+        }
+
+        //・配送パターン名
+        switch ($keyData['haisouPatternCode']) {
+            case '0':
+                $haisouPatternName = '基本配送';
+                break;
+            case '99999':
+                $haisouPatternName = '全配送';
+                break;
+            default:
+                try {
+                    $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [仕入先CD] = :shiiresakiCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode";
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
+                    $stmt->bindIntValue('shiiresakiCode', $keyData['shiiresakiCode']);
+                    $stmt->bindIntValue('haisouPatternCode', $keyData['haisouPatternCode']);
+                    //単一項目取得
+                    $haisouPatternName = $stmt->selectFirstData();
+                } catch (AspitNoRecordException $e) {
+                    $haisouPatternName = '';
+                }
+                break;
+        }
+        $data['配送パターン名'] = $haisouPatternName;
+
+        //・処理対象
+        //営業所 + 企業 + 店舗 TODO 表示内容見直し
+        if ($keyData['eigyoshoCode'] === '0') {
+            $targetName = $eigyoshoName;
+        } else {
+            $targetName = $keyData['eigyoshoCode'] . "：$eigyoshoName";
+        }
+        if ($kigyoName > '') {
+            $targetName .= '　' . $keyData['kigyoCode'] . "：$kigyoName";
+        }
+        if ($tenpoName > '') {
+            $targetName .= '　' . $keyData['tenpoCode'] . "：$tenpoName";
+        }
+        $data['処理対象'] = $targetName;
+
+        //・設定操作
+        $data['設定操作'] = $keyData['operation'];
+
+        //・対象日付
+        $data['対象日付'] = $keyData['targetDate'];
+
+        switch ($keyData['operation']) {
+            case Tmf880Define::OPERATION_HOLIDAY:
+                $data['リードタイム'] = '0';
+                $data['休日期間'] = $this->selectSingleData_holiday($keyData);
+                $data['締時間'] = '';
+                break;
+            case Tmf880Define::OPERATION_HAISOU:
+                $data['リードタイム'] = $this->selectSingleData_leadTime($keyData);
+                $data['休日期間'] = '1';
+                $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
+                break;
+            case Tmf880Define::OPERATION_SHIME_TIME:
+                $data['リードタイム'] = '0';
+                $data['休日期間'] = '1';
+                $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
+                break;
+            default:
+                //想定外エラー
+                throw new AspitUnexpectedException();
+        }
+
+        //画面表示用データを返却
+        return $data;
+    }
+
+    /**
+     * 休日期間取得処理。
+     *
+     *  TODO 未実装
+     *
+     * @param array $keyData キー配列
+     * @return string 休日期間
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSingleData_holiday(array $keyData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT '31' AS 休日期間
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        // $stmt->bindIntValue('prototypeCode', $requestData['code']);
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //初期値
+            return '1';
+        }
+    }
+
+    /**
+     * リードタイム取得処理。
+     *
+     *  TODO 未実装
+     *
+     * @param array $keyData キー配列
+     * @return string リードタイム
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSingleData_leadTime(array $keyData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT '14' AS リードタイム
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        // $stmt->bindIntValue('prototypeCode', $requestData['code']);
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //初期値
+            return '-1';
+        }
+    }
+
+    /**
+     * 締時間取得処理。
+     *
+     * TODO 未実装
+     *
+     * @param array $keyData キー配列
+     * @return string 締時間
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSingleData_shimeTime(array $keyData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT '00:00' AS 締時間
+SQL;
+        //TODO 配送のとき、M_仕入先ｶﾚﾝﾀﾞに紐づく締時間を取得
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        // $stmt->bindIntValue('prototypeCode', $requestData['code']);
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //初期値
+            return '';
+        }
     }
 
     //endregion
@@ -230,6 +448,217 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         return $stmt->selectArrayData();
+    }
+
+    //endregion
+
+    //region キー情報の結合処理・分割処理
+
+    /**
+     * 設定対象キーをキー配列に変換する処理。
+     *
+     * - 0:仕入先CD
+     * - 1:営業所CD
+     * - 2:企業CD
+     * - 3:店舗CD
+     *
+     * @param string $key 設定対象キー
+     * @return array キー配列
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    private function getSplitKeyBySelectionKey(string $key): array
+    {
+        //仕入先CD + 営業所CD + 企業CD + 店舗CD
+        $lengths = [8, 4, 8, 4];
+        $result = $this->split($key, $lengths);
+        return [
+            'shiiresakiCode' => (string)intval($result[0]),
+            'eigyoshoCode'   => (string)intval($result[1]),
+            'kigyoCode'      => (string)intval($result[2]),
+            'tenpoCode'      => (string)intval($result[3]),
+        ];
+    }
+
+    /**
+     * 設定済みキーをキー配列に変換する処理。
+     *
+     * - 0:設定区分
+     * - 1:仕入先CD
+     * - 2:営業所CD
+     * - 3:企業CD
+     * - 4:店舗CD
+     * - 5:配送パターンCD
+     * - 6:対象日付(Ymd)
+     *
+     * @param string $key 設定済みキー
+     * @return array キー配列
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    private function getSplitKeyByRowKey(string $key): array
+    {
+        //設定区分 + 仕入先CD + 営業所CD + 企業CD + 店舗CD + 配送パターンCD + 対象日付(Ymd)
+        $lengths = [1, 8, 4, 8, 4, 5, 8];
+        $result = $this->split($key, $lengths);
+        return [
+            'operation'         => $result[0],
+            'shiiresakiCode'    => (string)intval($result[1]),
+            'eigyoshoCode'      => (string)intval($result[2]),
+            'kigyoCode'         => (string)intval($result[3]),
+            'tenpoCode'         => (string)intval($result[4]),
+            'haisouPatternCode' => (string)intval($result[5]),
+            'targetDate'        => date_create_immutable($result[6])->format(DateTimeUtility::DATE),
+        ];
+    }
+
+    /**
+     * 指定文字列を指定長さで分割する処理
+     *
+     * @param string $string  分割する文字列
+     * @param array  $lengths 各文字列の長さの配列
+     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     */
+    private function split(string $string, array $lengths): array
+    {
+        if (array_sum($lengths) > strlen($string)) {
+            throw new AspitUnexpectedException();
+        }
+        $result = [];
+        $start = 0;
+        foreach ($lengths as $length) {
+            $result[] = substr($string, $start, $length);
+            $start += $length;
+        }
+        return $result;
+    }
+
+    /**
+     * 指定文字列配列を指定長さで結合する処理
+     *
+     * @param array $parts   結合する文字列配列
+     * @param array $lengths 各文字列の長さの配列
+     */
+    private function combineAndPad(array $parts, array $lengths): string
+    {
+        // $parts と $lengths を連想配列で対応付ける
+        $lengthMap = array_combine($parts, $lengths);
+        return implode('', array_map(function ($substring) use ($lengthMap) {
+            return str_pad($substring, $lengthMap[$substring], '0', STR_PAD_LEFT);
+        }, $parts));
+    }
+
+    //endregion
+
+    //region セレクトボックス用のリスト取得メソッド
+
+    /**
+     * 配送パターンリスト取得処理。
+     *
+     * TODO 未実装
+     *
+     * @param array $requestData 検索条件（画面からのリクエストデータ）
+     * @return array 配送パターンリスト
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectDeliveryPatternList(array $requestData): array
+    {
+        //TODO 基本配送、全配送が必要
+        //TODO 共通Daoを使っているが個別実装が必要かも？
+
+        //仕入先配送パターン
+//        $dao = new SelectboxShiiresakiDeliveryPatternDao($this->info);
+//        $criteria = [
+//            'kigyoCode'      => $requestData['shiiresakiCode'],
+//            'shiiresakiCode' => $this->getAspitSession()->workComCode(),
+//        ];
+//        return $dao->selectList($criteria);
+        //TODO ↓ダミー
+        return [
+            '0'     => '基本配送',
+            '99999' => '全配送',
+        ];
+    }
+
+    /**
+     * 休日期間リスト取得処理。
+     *
+     * @return array 休日期間リスト
+     */
+    public function selectHolidayPeriodList(): array
+    {
+        $options = [];
+        for ($i = 1; $i <= 31; $i++) {
+            $options[$i] = mb_convert_kana("{$i}日間", 'n');;
+        }
+        return $options;
+    }
+
+    /**
+     * リードタイムリスト取得処理。
+     *
+     * [0 => '当日', 1 => '前日', 2 => '２日前', 3 => '３日前', …]のようなリストを返却する
+     *
+     * @return array リードタイムリスト
+     */
+    public function selectPreviousDaysList(): array
+    {
+        $options = [];
+        for ($i = 0; $i <= 14; $i++) {
+            switch ($i) {
+                case 0:
+                    $text = '当日';
+                    break;
+                case 1:
+                    $text = '前日';
+                    break;
+                default:
+                    $text = mb_convert_kana("{$i}日前", 'n');
+                    break;
+            }
+            $options[$i] = $text;
+        }
+        return $options;
+    }
+
+    /**
+     * 締時間リスト取得処理。
+     *
+     * $shortFormatがfalseの場合、日付を跨る時刻を「28:00 (04:00)」のように出力する
+     * $shortFormatがtrueの場合、「28:00」のようにして実時刻を付加しない
+     *
+     * @param bool $shortFormat 短いフォーマットにするかどうか
+     * @return array 締時間リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSwitchTime(bool $shortFormat = false): array
+    {
+        //発注日切替時間
+        $dao = new MControlDao($this->info);
+        $switchTime = $dao->selectData()['発注日切替時間'];
+        //間隔(分)
+        $interval = 30;
+
+        //・リストの作成（[発注日切替時間] + 30m, [発注日切替時間] + 60m,・・・, [発注日切替時間]）
+        $options = [];
+        $endTime = date_create_immutable($switchTime);
+        $currentTime = $endTime->modify("+$interval minutes");
+        $endTime = $endTime->modify('+1 day');
+        while ($currentTime <= $endTime) {
+            $time = $currentTime->format('H:i');
+            $hour = (int)$currentTime->format('H');
+            if ($time <= $switchTime) {
+                if ($shortFormat) {
+                    $formatTime = sprintf("%02d:%s", $hour + 24, $currentTime->format('i'));
+                } else {
+                    //日付を跨る場合は、「28:00 (04:00)」のようにする
+                    $formatTime = sprintf("%02d:%s (%s)", $hour + 24, $currentTime->format('i'), $time);
+                }
+            } else {
+                $formatTime = $time;
+            }
+            $options[$time] = $formatTime;
+            $currentTime = $currentTime->modify("+$interval minutes");
+        }
+        return $options;
     }
 
     //endregion

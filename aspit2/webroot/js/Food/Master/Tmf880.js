@@ -49,6 +49,11 @@ const RESULT_TYPE_ERROR = "9";
 //・読込タイプ
 const LOAD_TYPE_MEISAI = "1";
 const LOAD_TYPE_LAYER = "2";
+//・設定操作
+const OPERATION_HOLIDAY = "1";
+const OPERATION_HAISOU = "2";
+const OPERATION_SHIME_TIME = "3";
+
 
 //DateObj
 let targetDateObj;
@@ -309,7 +314,7 @@ function afOnloadOnce() { // jshint ignore:line
     //レイヤ部：設定操作
     $(document).on("change", "input[name=operation]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=filterType]", asControlSelectionTable_loadLayer);
+    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayer);
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input", () => {
         isModified_layerForm = true;
@@ -320,27 +325,39 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //カレンダー：曜日セル（チェックボックス）
     $(document).on("click", "div.calender-grid-layout div.calender-header", (event) => {
+        //div上を押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
             //セル（チェックボックス外）押下時は、チェックを切り替える
             $checkbox.prop("checked", !$checkbox.prop("checked"));
         }
-        $checkbox.parents("div.calender-grid-layout").find("input[name^=checkCell_]").each(((vCheck, vWeekday) => {
+        //チェック曜日に該当する日付チェックをトグルする
+        const $cells = $checkbox.parents("div.calender-grid-layout").find("input[name='checkCell[]']");
+        $cells.each(((vCheck, vWeekday) => {
             return (index, elem) => {
                 if (index % 7 === vWeekday - 1) {
                     elem.checked = vCheck;
                 }
             };
-        })($checkbox.prop("checked"), $checkbox.data("weekday")));
+        })($checkbox.prop("checked"), $checkbox.val()));
+        //日付チェックボックス変更時処理
+        $($cells[0]).change();
     });
     //カレンダー：日付セル
     $(document).on("click", "div.calender-grid-layout div.calender-cell", (event) => {
-        // td要素内のcheckbox要素を取得
+        //div上を押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
             //セル（チェックボックス外）押下時は、チェックを切り替える
             $checkbox.prop("checked", !$checkbox.prop("checked"));
+            //日付チェックボックス変更時処理
+            $checkbox.change();
         }
+    });
+    $(document).on("change", "div.calender-grid-layout div.calender-cell input[type=checkbox]", (event) => {
+        //活性制御
+        asControlEnableFilter_loadMeisai();
+        asControlLoadLayer_loadMeisai();
     });
 
     /*--------------------
@@ -351,13 +368,20 @@ function afOnloadOnce() { // jshint ignore:line
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
         //TODO 配下の設定済み行をチェックして非活性
-        alert("設定対象行 未実装");
+    });
+    $(document).on("change", "table.selection-table tbody tr:has(td.name) input[type=checkbox]", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
     });
     //設定対象選択テーブル：設定済み行
     $(document).on("click", "table.selection-table tbody tr:not(:has(td.name))", (event) => {
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
-        alert("設定済み行 未実装");
+    });
+    $(document).on("change", "table.selection-table tbody tr:not(:has(td.name)) input[type=checkbox]", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
     });
 
     return true;
@@ -595,8 +619,38 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 function asOnClick_filter_loadMeisai(vFilter) {
     //TODO カレンダーのチェック日付をもとに対象日付（隠し項目）を絞り込み（display-none）
     //TODO 対象日付：target-date
-    const xDateList = Array.from($("#calenderContainer_loadMeisai").find("input[name^=checkCell_]:checked")).map(elem => $(elem).data("date"));
+    const xDateList = Array.from($("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked")).map(elem => $(elem).val());
     $("#selectionContainer_loadMeisai").find(".selection-table").find(".target-date");
+}
+
+/**
+ * 「選択日で設定を絞り込み」活性制御処理
+ *
+ * TODO 未実装
+ *
+ */
+function asControlEnableFilter_loadMeisai() {
+
+}
+
+/**
+ * 「休日・追加配送・締時間設定」活性制御処理
+ *
+ * TODO 未実装
+ *
+ */
+function asControlLoadLayer_loadMeisai() {
+
+}
+
+/**
+ * 「設定削除」活性制御処理
+ *
+ * TODO 未実装
+ *
+ */
+function asControlDelete_loadMeisai() {
+
 }
 
 //endregion
@@ -629,7 +683,7 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    return Array.from($("input[name=checkRow]")).filter(elem => elem.checked).length === 1;
+    return $("input[name='checkRow[]']:checked").length === 1;
 }
 
 /**
@@ -744,37 +798,48 @@ function asHideMainMessage_loadLayer() {
 }
 
 /**
- * 設定テーブルの表示制御処理
+ * 設定操作テーブルの表示制御処理
  */
 function asControlOperationTable_loadLayer() {
-    //TODO 仮の表示制御 クラス名とか見直すかも
     const $layer = $("#layerLevel1Container");
-    const $trHoliday = $layer.find(".tr-holiday");
-    const $trLeadTime = $layer.find(".tr-lead-time");
-    const $trShimeTime = $layer.find(".tr-shime-time");
-    const $note = $layer.find(".message-update-haisou");
-    const $span = $layer.find(".message-update-target span");
-    switch ($layer.find("input[name=operation]:checked").val()) {
-        case "1":
-            $trHoliday.removeClass("display-none");
-            $trLeadTime.addClass("display-none");
-            $trShimeTime.addClass("display-none");
-            $note.addClass("display-none");
+    const $span = $layer.find(".message-operation > span");
+    const $text = $layer.find(".message-operation-haisou");
+    const $holiday = $layer.find(".operation-holiday");
+    const $leadTime = $layer.find(".operation-lead-time");
+    const $shimeTime = $layer.find(".operation-shime-time");
+
+    //個別設定レイヤの締時間の場合はhidden、それ以外radio
+    const $operation = $layer.find("input[name=operation]");
+    let xValue;
+    if ($operation.attr("type") === "hidden") {
+        xValue = $operation.val();
+    } else {
+        xValue = $operation.filter(":checked").val();
+    }
+
+    switch (xValue) {
+        case OPERATION_HOLIDAY:
             $span.text("休日");
+            $text.addClass("display-none");
+            $holiday.removeClass("display-none");
+            $leadTime.addClass("display-none");
+            $shimeTime.addClass("display-none");
             break;
-        case "2":
-            $trHoliday.addClass("display-none");
-            $trLeadTime.removeClass("display-none");
-            $trShimeTime.removeClass("display-none");
-            $note.removeClass("display-none");
+        case OPERATION_HAISOU:
             $span.text("配送");
+            $text.removeClass("display-none");
+            $holiday.addClass("display-none");
+            $leadTime.removeClass("display-none");
+            $shimeTime.removeClass("display-none");
             break;
-        case "3":
-            $trHoliday.addClass("display-none");
-            $trLeadTime.addClass("display-none");
-            $trShimeTime.removeClass("display-none");
-            $note.addClass("display-none");
+        case OPERATION_SHIME_TIME:
             $span.text("締時間");
+            $text.addClass("display-none");
+            $holiday.addClass("display-none");
+            $leadTime.addClass("display-none");
+            $shimeTime.removeClass("display-none");
+            break;
+        default:
             break;
     }
 }
@@ -929,7 +994,7 @@ function dfd_loadCalender(vLoadType, vData) {
     }
 
     const $container = $(xSelector);
-    const xCheckedList = Array.from($container.find("input[name^=checkCell_]:checked")).map(elem => elem.name);
+    const xCheckedList = Array.from($container.find("input[name='checkCell[]']:checked")).map(elem => elem.value);
     //Ajax呼び出し
     aspit.load({
         selector: xSelector
@@ -941,13 +1006,9 @@ function dfd_loadCalender(vLoadType, vData) {
                 //・対象期間の更新
                 $modifiedTargetDate.val($container.find(".modified-target-date").val());
                 //・曜日チェックボックス：チェックOFFにする
-                $container.find("input[name^=checkHeader_]").prop("checked", false);
+                $container.find("input[name='checkHeader[]']").prop("checked", false);
                 //・日付チェックボックス：チェック状態を保持する
-                $container.find("input[name^=checkCell_]").each((index, elem) => {
-                    if (xCheckedList.includes(elem.name)) {
-                        elem.checked = true;
-                    }
-                });
+                $container.find("input[name='checkCell[]']").filter((index, elem) => xCheckedList.includes(elem.value)).prop("checked", true);
                 xDeferred.resolve();
             } else {
                 xDeferred.reject();

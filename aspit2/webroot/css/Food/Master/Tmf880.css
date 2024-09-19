@@ -117,7 +117,7 @@
 
 #selectionContainer_loadLayerMultiple {
     overflow-y: auto; /* スクロールバーを表示 */
-    height: 433px; /* コンテナの高さ */
+    height: 509px; /* コンテナの高さ */
 }
 
 table.layer-selection-table tr td:nth-child(1) {
@@ -150,8 +150,8 @@ div.layer-bottom-container div.text-button {
 }
 
 /*固定メッセージ*/
-.message-update-target,
-.message-update-haisou {
+.message-operation,
+.message-operation-haisou {
     color: red;
 }
 
