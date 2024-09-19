@@ -27,6 +27,7 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 ?>
 
@@ -179,6 +180,3 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf251Form', 'type' => 'post', 'target' => 'windowFmf251', 'url' => $this->Url->build(['controller' => 'Fmf251', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
-
-<!-- 外部サービスの利用 -->
-<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>
