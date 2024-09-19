@@ -30,12 +30,13 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.5.20';
+    const REVISION = '24.9.19';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
@@ -115,19 +116,19 @@ class Fmf100Controller extends BaseAspitSafetyController
                     //常時表示項目を取得
                     if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
                         $alwaysListData[] = [
-                            "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
-                            "項目連番"     => $value['項目連番'],
-                            "表示順"       => $value['表示順'],
-                            "表示用項目名" => $value['表示用項目名']
+                            "ﾏｽﾀ識別CD" => $value['ﾏｽﾀ識別CD'],
+                            "項目連番"    => $value['項目連番'],
+                            "表示順"     => $value['表示順'],
+                            "表示用項目名"  => $value['表示用項目名']
                         ];
                     }
                     //登録済み項目を取得
                     if ($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") {
                         $setListData[] = [
                             "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
-                            "項目連番"       => $value['項目連番'],
-                            "表示順"         => $value['表示順'],
-                            "表示用項目名"   => $value['表示用項目名'],
+                            "項目連番"         => $value['項目連番'],
+                            "表示順"          => $value['表示順'],
+                            "表示用項目名"       => $value['表示用項目名'],
                             "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']
                         ];
                     }
@@ -237,20 +238,20 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //常時表示項目を取得
                 if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
                     $alwaysListData[] = [
-                        "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"     => $value['項目連番'],
-                        "表示順"       => $value['表示順'],
-                        "項目名"       => $value['項目名'],
-                        "表示用項目名" => $value['表示用項目名']
+                        "ﾏｽﾀ識別CD" => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"    => $value['項目連番'],
+                        "表示順"     => $value['表示順'],
+                        "項目名"     => $value['項目名'],
+                        "表示用項目名"  => $value['表示用項目名']
                     ];
                 }
                 //登録済み項目を取得
                 if ($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") {
                     $setListData[] = [
                         "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"       => $value['項目連番'],
-                        "表示順"         => $value['表示順'],
-                        "表示用項目名"   => $value['表示用項目名'],
+                        "項目連番"         => $value['項目連番'],
+                        "表示順"          => $value['表示順'],
+                        "表示用項目名"       => $value['表示用項目名'],
                         "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']
                     ];
                 }
@@ -299,7 +300,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 $rows = $dao->selectCategoryData();
                 foreach ($rows as $value) {
                     $categoryData[$value["ﾏｽﾀ識別CD"]][] = [
-                        "ｶﾃｺﾞﾘｰCD"   => $value["ｶﾃｺﾞﾘｰCD"],
+                        "ｶﾃｺﾞﾘｰCD" => $value["ｶﾃｺﾞﾘｰCD"],
                         "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
                     ];
                 }
@@ -833,23 +834,23 @@ class Fmf100Controller extends BaseAspitSafetyController
                     ((($requestData['actionType'] === "modify" || $requestData['actionType'] === "duplicate") && $value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "1"))) {
                     $setListData[] = [
                         "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"       => $value['項目連番'],
-                        "表示用項目名"   => $value['表示用項目名'] ?: $value['項目名'],
+                        "項目連番"         => $value['項目連番'],
+                        "表示用項目名"       => $value['表示用項目名'] ?: $value['項目名'],
                         "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
-                        "表示順_設定"    => $value['表示順_設定'],
-                        "必須区分"       => $value['必須区分'],
-                        "常時表示ﾌﾗｸﾞ" => $value['常時表示ﾌﾗｸﾞ']
+                        "表示順_設定"       => $value['表示順_設定'],
+                        "必須区分"         => $value['必須区分'],
+                        "常時表示ﾌﾗｸﾞ"     => $value['常時表示ﾌﾗｸﾞ']
                     ];
                     $isSetData = "1";
                 }
                 //常時表示項目を取得
                 if (($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "0") || ($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "9")) {
                     $alwaysListData[] = [
-                        "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"     => $value['項目連番'],
+                        "ﾏｽﾀ識別CD"   => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"      => $value['項目連番'],
                         "項目名"       => $value['項目名'],
-                        "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
-                        "表示順_設定"  => $value['表示順_設定'],
+                        "表示用項目名"    => $value['表示用項目名'] ?: $value['項目名'],
+                        "表示順_設定"    => $value['表示順_設定'],
                         "ｾｯﾄ済みﾌﾗｸﾞ" => $isSetData
                     ];
                 }
@@ -900,7 +901,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             $rows = $dao->selectCategoryData();
             foreach ($rows as $value) {
                 $categoryData[$value["ﾏｽﾀ識別CD"]][] = [
-                    "ｶﾃｺﾞﾘｰCD"   => $value["ｶﾃｺﾞﾘｰCD"],
+                    "ｶﾃｺﾞﾘｰCD" => $value["ｶﾃｺﾞﾘｰCD"],
                     "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
                 ];
             }
@@ -955,11 +956,11 @@ class Fmf100Controller extends BaseAspitSafetyController
             }
             //初期値の設定
             $patternData += [
-                'ﾌｧｲﾙ形式'                => '0',
-                '出力形式'                => '0',
-                '圧縮形式'                => '1',
-                '項目名出力ﾌﾗｸﾞ'          => '1',
-                '画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'     => '0',
+                'ﾌｧｲﾙ形式'            => '0',
+                '出力形式'              => '0',
+                '圧縮形式'              => '1',
+                '項目名出力ﾌﾗｸﾞ'         => '1',
+                '画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'    => '0',
                 'ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分' => '1',
             ];
 
