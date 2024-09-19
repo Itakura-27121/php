@@ -24,12 +24,13 @@ use App\Controller\Food\Safety\Dao\Fmf200Dao;
  * @category Controller
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 class Fmf200Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.5.20';
+    const REVISION = '24.9.19';
     //endregion
 
     /** @var string FCMode。 */
@@ -87,7 +88,7 @@ class Fmf200Controller extends BaseAspitSafetyController
             // 未確認商品通知期間の設定単位
             $notificationPeriodList = [0 => '選択無し'];
             for ($i = 1; $i <= 12; $i++) {
-                $notificationPeriodList += [$i => $i. 'か月'];
+                $notificationPeriodList += [$i => $i . 'か月'];
             }
             $notificationPeriodList += [
                 24 => '24か月',
@@ -123,34 +124,34 @@ class Fmf200Controller extends BaseAspitSafetyController
             'businessUseShohinQuality' => '0',
             'householdShohinBasic'     => '0',
             'householdShohinQuality'   => '0',
-            'liquorBasic'               => '0',
-            'requiredItem'              => '0',
-            'noCategory'                => '0',
-            'PTISItem'                   => '0',
-            'approvalFunctionUseFlag'   => '0',
-            'notificationMailAddress'   => '',
-            'lastTimeCheckDateTime'   => '',
+            'liquorBasic'              => '0',
+            'requiredItem'             => '0',
+            'noCategory'               => '0',
+            'PTISItem'                 => '0',
+            'approvalFunctionUseFlag'  => '0',
+            'notificationMailAddress'  => '',
+            'lastTimeCheckDateTime'    => '',
 
-            'emailNotificationAllShohinInfo'                    => '0',
-            'addToRegistrationRequestAllShohinInfo'             => '0',
+            'emailNotificationAllShohinInfo'                   => '0',
+            'addToRegistrationRequestAllShohinInfo'            => '0',
             'unconfirmedShohinNotificationPeriodAllShohinInfo' => '0',
             'shohinChangeNotificationAllShohinInfo'            => '0',
             'unregisteredShohinNotificationAllShohinInfo'      => '0',
 
-            'emailNotificationMakerRegistrationShohinInfo'                    => '0',
-            'addToRegistrationRequestMakerRegistrationShohinInfo'             => '0',
+            'emailNotificationMakerRegistrationShohinInfo'                   => '0',
+            'addToRegistrationRequestMakerRegistrationShohinInfo'            => '0',
             'unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo' => '0',
             'shohinChangeNotificationMakerRegistrationShohinInfo'            => '0',
             'unregisteredShohinNotificationMakerRegistrationShohinInfo'      => '0',
 
-            'emailNotificationSupplierRegisteredShohinInfo'                    => '0',
-            'addToRegistrationRequestSupplierRegisteredShohinInfo'             => '0',
+            'emailNotificationSupplierRegisteredShohinInfo'                   => '0',
+            'addToRegistrationRequestSupplierRegisteredShohinInfo'            => '0',
             'unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo' => '0',
             'shohinChangeNotificationSupplierRegisteredShohinInfo'            => '0',
             'unregisteredShohinNotificationSupplierRegisteredShohinInfo'      => '0',
 
-            'emailNotificationCompanyRegisteredShohinInfo'                    => '0',
-            'addToRegistrationRequestCompanyRegisteredShohinInfo'             => '0',
+            'emailNotificationCompanyRegisteredShohinInfo'                   => '0',
+            'addToRegistrationRequestCompanyRegisteredShohinInfo'            => '0',
             'unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo' => '0',
             'shohinChangeNotificationCompanyRegisteredShohinInfo'            => '0',
             'unregisteredShohinNotificationCompanyRegisteredShohinInfo'      => '0',
@@ -176,7 +177,7 @@ class Fmf200Controller extends BaseAspitSafetyController
                 }
                 if ($requestData['individualSettingCompanyRegisteredShohinInfo'] === EnableFilter::ENABLE) {
                     $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'CompanyRegisteredShohinInfo',
-                        $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '2':'1');
+                        $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '2' : '1');
                 }
             }, $dao->getConnectionNo());
 
