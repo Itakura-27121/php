@@ -20,11 +20,9 @@
 ##概要
 １．画面側Javascriptからバッチを起動するための非同期通信開始
 ２．画面側コントローラーで使用する引数を用意(daoとPersonalCostCriteria)
-３．共通側コントローラーのバッチ起動を行う関数(updateKintaiTableBatch)に対して、
-　　　２で用意した引数を使用
+３．共通側コントローラーのバッチ起動を行う関数(kickExeKintai2Batch)に対して、 ２で用意した引数を使用
 ４．バッチ起動を行う関数から配列[shoriId][batchId]を取得
-５．１で使用した非同期通信のSuccess処理に[shoriId][batchId]を引数に
-　　バッチの終了を確認する関数(Aspit.prototype.waitProcessing)を使用
+５．１で使用した非同期通信のSuccess処理に[shoriId][batchId]を引数に バッチの終了を確認する関数(Aspit.prototype.waitProcessing)を使用
 ６．バッチの終了を確認する関数から勤怠共通の結果値を取得
 
 ##JavaScript
@@ -84,8 +82,8 @@
         , data: xData
         , success: function (json) {
             // 正常系処理
-            //バッチ終了確認処理            
-    
+            //バッチ終了確認処理
+
         }
         , error: function () { // Ajaxエラー時処理
             //失敗
@@ -122,10 +120,10 @@
         //Batch終了確認関数
         Aspit.prototype.waitProcessing (xParameterMap);
     }, 2000);
-            
+
 ###４．バッチ終了確認後の処理
 バッチの処理終了を確認した後に行う処理を作成
-※３．の「asLoadCommonFunctionKintaiBatch_Success」 と「asLoadCommonFunctionKintaiBatch_Failed」           
+※３．の「asLoadCommonFunctionKintaiBatch_Success」 と「asLoadCommonFunctionKintaiBatch_Failed」
 に作成する
 
 例；
@@ -135,7 +133,7 @@
         aspit.closeLoadingWait();
         alert("成功");
     }
-    
+
     function asLoadCommonFunctionKintaiBatch_Failed(jsonOfWait) {
         aspit.closeLoadingWait();
         alert("失敗");
@@ -185,14 +183,17 @@
 １．１．と１．２．で作成した、インスタンスを使用して、関数を呼び出します。
 戻り値は配列で返ってきます。
 
-     * @return array   [shoriId]     :[L_勤怠共通管理F]のキー項目[処理ID]
-     *                  [batchId]     :[Z_バッチ起動サービス管理]のキー項目[処理ID]
-正常終了時は、配列から[shoriId]、[batchId]を取得できます。
-異常終了時は、空の配列を取得します。
+     * @return array    [shoriId]      :[L_勤怠共通管理F]のキー項目[処理ID]
+     *                  [resultCode]   :結果コード
+     *                  [resultMessage]:結果メッセージ
+     *                  [batchId]      :[Z_バッチ起動サービス管理]のキー項目[処理ID]
+
+正常終了時は、配列から[shoriId]、[batchId]を取得できます。[resultCode]はCODE_SUCCESSFULです。
+異常終了時は、[shoriId]、[batchId]は空です。[resultCode]はCODE_COMMAND_ERRORです。
 
 例：
 
-    $result = $this->updateKintaiTableBatch($dao, $criteria);
+    $result = $this->kickExeKintai2Batch($dao, $criteria);
 
 ###１.４．バッチ起動後処理
 取得した[shoriId]、[batchId]を非同期通信の結果として返します。
@@ -224,7 +225,7 @@ javaScriptから取得
 
     $shoriId = $this->request->getData('shoriId');
     $batchId = $this->request->getData('batchId');
-    
+
 ###２．３．勤怠共通関数バッチ終了確認
 ２．１．と２．２．で作成した、インスタンスを使用して、関数を呼び出します。
 戻り値は配列で返ってきます。
@@ -235,6 +236,7 @@ javaScriptから取得
      *                  [finishFlag]     :バッチ終了フラグ True:終了 False:処理中
      *                  [kintaiResult]   :勤怠共通処理結果(KintaiCommonResultCode)
      *                  [errorShainCode] :エラー社員CD(社員単位のエラー時に使用)
+
 バッチ処理が終了したかは[finishFlag]で判断
 バッチ処理が終了していない場合、[resultCode]をそのまま返し処理終了
 バッチ処理が終了していた場合、[kintaiResult]で結果を判断
