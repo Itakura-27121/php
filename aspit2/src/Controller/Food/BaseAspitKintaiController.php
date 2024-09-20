@@ -77,35 +77,6 @@ abstract class BaseAspitKintaiController extends BaseAspitFoodController
     }
 
     /**
-     * 勤怠共通 更新処理。
-     *
-     * TODO:移植後に削除
-     *
-     * @param KintaiDao            $dao
-     * @param PersonalCostCriteria $criteria 検索条件
-     * @return array   [shoriId]     :[L_勤怠共通管理F]のキー項目[処理ID]
-     *                                       [batchId]     :[Z_バッチ起動サービス管理]のキー項目[処理ID]
-     */
-    public function updateKintaiTableBatch(KintaiDao $dao, PersonalCostCriteria $criteria): array
-    {
-
-        try {
-            //[L_勤怠共通管理F]登録処理 + 処理ID取得
-            $resultStatus['shoriId'] = $dao->insertLKintaiCommonControl($criteria);
-
-            //バッチ起動 「Kintai2Batch.exe [処理ID]」
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Kintai2Batch' . DS . 'Kintai2Batch.exe ' . $resultStatus['shoriId'];
-            $batchStatus = $this->requestBatchCommand($command);
-
-            $resultStatus['batchId'] = $batchStatus['batchId'];
-        } catch (AspitException $e) {
-            return [];
-        }
-
-        return $resultStatus;
-    }
-
-    /**
      * 勤怠共通バッチを起動
      *
      * @param KintaiDao            $dao
