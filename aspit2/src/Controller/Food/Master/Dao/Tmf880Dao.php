@@ -16,7 +16,6 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -104,18 +103,17 @@ class Tmf880Dao extends BaseAspitFoodDao
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return array 対象レコード
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectSingleData(array $criteria): array
     {
         //キー配列取得
         $rowKey = $criteria['checkRow'][0];
         $keyData = $this->getSplitKeyByRowKey($rowKey);
+        //更新・削除処理時のキー情報として引き継ぐ
         $data['rowKey'] = $rowKey;
 
         //取得項目の取得
         //・営業所名
-        $eigyoshoName = '全営業所';
         if ($keyData['eigyoshoCode'] > 0) {
             try {
                 $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
@@ -126,8 +124,11 @@ class Tmf880Dao extends BaseAspitFoodDao
                 //単一項目取得
                 $eigyoshoName = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
-                //初期値を採用
+                //通常あり得ない
+                $eigyoshoName = '';
             }
+        } else {
+            $eigyoshoName = '全営業所';
         }
 
         //・企業名
@@ -226,7 +227,7 @@ class Tmf880Dao extends BaseAspitFoodDao
                 break;
             default:
                 //想定外エラー
-                throw new AspitUnexpectedException();
+                throw new AspitDatabaseUnexpectedException();
         }
 
         //画面表示用データを返却
@@ -361,7 +362,6 @@ SQL;
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectSelection(array $criteria): array
     {
@@ -551,7 +551,6 @@ SQL;
      * @param string $kigyoCode      企業CD
      * @param string $tenpoCode      店舗CD
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectRowDataInSelection(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode): array
     {
@@ -606,7 +605,7 @@ SQL;
                 $row = [];
                 $haisouPatternCode = '0';
                 $targetDate = date_create_immutable('today')->modify('+' . $i . ' day');
-                $row['key'] = $this->getCombineKeyBySelectionKey($operation, $shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate->format('Ymd'));
+                $row['key'] = $this->getCombineKeyByRowKey($operation, $shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate->format('Ymd'));
                 $row['対象日付'] = $targetDate->format(DateTimeUtility::DATE);
                 $row['設定区分'] = $operation;
                 $row['設定区分表示'] = Tmf880Define::getOperationList123()[$operation];
@@ -619,18 +618,18 @@ SQL;
                         $row['締時間'] = '';
                         break;
                     case Tmf880Define::OPERATION_HAISOU:
-                        $row['納品日'] = $targetDate->format(DateTimeUtility::DATE);;
+                        $row['納品日'] = $targetDate->format(DateTimeUtility::DATE);
                         $row['発注日'] = date_create_immutable('today')->format(DateTimeUtility::DATE);
                         $row['締時間'] = '28:00(04:00)';
                         break;
                     case Tmf880Define::OPERATION_SHIME_TIME:
                         $row['納品日'] = '';
-                        $row['発注日'] = $targetDate->format(DateTimeUtility::DATE);;
+                        $row['発注日'] = $targetDate->format(DateTimeUtility::DATE);
                         $row['締時間'] = '28:00(04:00)';
                         break;
                     default:
                         //想定外エラー
-                        throw new AspitUnexpectedException();
+                        throw new AspitDatabaseUnexpectedException();
                 }
                 $data[] = $row;
             }
@@ -653,7 +652,7 @@ SQL;
      *
      * @param string $key 設定対象キー
      * @return array キー配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function getSplitKeyBySelectionKey(string $key): array
     {
@@ -681,7 +680,7 @@ SQL;
      *
      * @param string $key 設定済みキー
      * @return array キー配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function getSplitKeyByRowKey(string $key): array
     {
@@ -712,7 +711,6 @@ SQL;
      * @param string $key2 企業CD
      * @param string $key3 店舗CD
      * @return string キー文字列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     private function getCombineKeyBySelectionKey(string $key0, string $key1, string $key2, string $key3): string
     {
@@ -741,7 +739,6 @@ SQL;
      * @param string $key5 配送パターンCD
      * @param string $key6 対象日付(Ymd)
      * @return string キー文字列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     private function getCombineKeyByRowKey(string $key0, string $key1, string $key2, string $key3, string $key4, string $key5, string $key6): string
     {
@@ -756,12 +753,13 @@ SQL;
      *
      * @param string $string  分割する文字列
      * @param array  $lengths 各文字列の長さの配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function split(string $string, array $lengths): array
     {
-        if (array_sum($lengths) > strlen($string)) {
-            throw new AspitUnexpectedException();
+        if (array_sum($lengths) !== strlen($string)) {
+            //想定外エラー：キーを結合したときの長さと異なる
+            throw new AspitDatabaseUnexpectedException();
         }
         $result = [];
         $start = 0;
@@ -777,18 +775,14 @@ SQL;
      *
      * @param array $parts   結合する文字列配列
      * @param array $lengths 各文字列の長さの配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     private function combine(array $parts, array $lengths): string
     {
-        if (count($parts) !== count($lengths)) {
-            throw new AspitUnexpectedException();
+        $result = '';
+        foreach ($lengths as $index => $length) {
+            $result .= str_pad($parts[$index], $length, '0', STR_PAD_LEFT);
         }
-        // $parts と $lengths を連想配列で対応付ける
-        $lengthMap = array_combine($parts, $lengths);
-        return implode('', array_map(function ($substring) use ($lengthMap) {
-            return str_pad($substring, $lengthMap[$substring], '0', STR_PAD_LEFT);
-        }, $parts));
+        return $result;
     }
 
     //endregion
@@ -802,7 +796,7 @@ SQL;
      *
      * @param array $requestData 検索条件（画面からのリクエストデータ）
      * @return array 配送パターンリスト
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDeliveryPatternList(array $requestData): array
     {
@@ -832,7 +826,7 @@ SQL;
     {
         $options = [];
         for ($i = 1; $i <= 31; $i++) {
-            $options[$i] = mb_convert_kana("{$i}日間", 'n');;
+            $options[$i] = mb_convert_kana("{$i}日間", 'n');
         }
         return $options;
     }

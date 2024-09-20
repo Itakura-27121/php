@@ -226,7 +226,7 @@ class Tmf880Controller extends BaseAspitMasterController
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
@@ -261,7 +261,7 @@ class Tmf880Controller extends BaseAspitMasterController
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
@@ -346,7 +346,7 @@ class Tmf880Controller extends BaseAspitMasterController
                     'baseDate'   => $this->getBaseDate()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
