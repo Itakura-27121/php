@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @var array         $notificationPeriodList
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 ?>
 
@@ -413,6 +414,3 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('hidWorkUserType', ['value' => $this->getAspitSession()->workUserType()]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<!-- 外部サービスの利用 -->
-<script type="application/javascript" src="https://view.fullstar10.com/js/review.js"></script>

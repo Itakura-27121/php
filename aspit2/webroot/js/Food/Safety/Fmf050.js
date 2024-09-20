@@ -27,6 +27,7 @@
  *
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 
 /**
@@ -293,14 +294,14 @@ function afOnloadOnce() { // jshint ignore:line
     dateHandlingBaseDate.maxYear = MAX_YEAR_HANDLING_DATE;
 
     // if (WORK_USER_TYPE === USER_TYPE_HONBU || WORK_USER_TYPE === USER_TYPE_TENPO) {
-        // 仕入実績期間（開始日）
-        dateShiireBaseDateFrom = aspit.getDateObj("dateShiireBaseDateFrom", "仕入実績期間（開始日）");
-        dateShiireBaseDateFrom.minYear = SHIIRE_MIN_YEAR;
-        dateShiireBaseDateFrom.maxYear = SHIIRE_MAX_YEAR;
-        // 仕入実績期間（終了日）
-        dateShiireBaseDateTo = aspit.getDateObj("dateShiireBaseDateTo", "仕入実績期間（終了日）");
-        dateShiireBaseDateTo.minYear = SHIIRE_MIN_YEAR;
-        dateShiireBaseDateTo.maxYear = SHIIRE_MAX_YEAR;
+    // 仕入実績期間（開始日）
+    dateShiireBaseDateFrom = aspit.getDateObj("dateShiireBaseDateFrom", "仕入実績期間（開始日）");
+    dateShiireBaseDateFrom.minYear = SHIIRE_MIN_YEAR;
+    dateShiireBaseDateFrom.maxYear = SHIIRE_MAX_YEAR;
+    // 仕入実績期間（終了日）
+    dateShiireBaseDateTo = aspit.getDateObj("dateShiireBaseDateTo", "仕入実績期間（終了日）");
+    dateShiireBaseDateTo.minYear = SHIIRE_MIN_YEAR;
+    dateShiireBaseDateTo.maxYear = SHIIRE_MAX_YEAR;
     // }
     // 最終更新日付（開始日）
     lastUpdateDateFrom = aspit.getDateObj("lastUpdateDateFrom", "最終更新日付（開始日）");
@@ -413,7 +414,7 @@ function afOnloadOnce() { // jshint ignore:line
             gyotaiList = $gyotai.val();
         }
         let gyotaiPKey;
-        if ($("#gyotai option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+        if ($("#gyotai option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU) {
             //カンマ区切りの文字列に変換
             gyotaiPKey = gyotaiList.join(",");
         } else {
@@ -425,7 +426,7 @@ function afOnloadOnce() { // jshint ignore:line
             chikuList = $chiku.val();
         }
         let chikuPKey;
-        if ($("#chiku option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+        if ($("#chiku option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU) {
             //カンマ区切りの文字列に変換
             chikuPKey = chikuList.join(",");
         } else {
@@ -617,13 +618,13 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //「アレルゲンコンタミを含む」チェックボックスの表示制御
-    $(document).on("change", "#allergenSelect",asControlAllergenContamination);
+    $(document).on("change", "#allergenSelect", asControlAllergenContamination);
 
     //仕入実績期間のラジオボタンによる表示制御
-    $(document).on("change","[name=shiireAchievementsKbn]:checked",asControlShiireLabel);
+    $(document).on("change", "[name=shiireAchievementsKbn]:checked", asControlShiireLabel);
 
     //必須項目絞込のラジオボタンによる表示制御
-    $(document).on("change","[name=requiredItemCondition]:checked",asControlRequiredItemSelect);
+    $(document).on("change", "[name=requiredItemCondition]:checked", asControlRequiredItemSelect);
 
     //メーカーポップアップセレクトの実装
     $(document).on("click", "#makerSearch", () => {
@@ -675,7 +676,7 @@ function afOnloadOnce() { // jshint ignore:line
      * ダウンロードレイヤ内イベント割り当て
      */
     //パターンセレクトの表示制御
-    $(document).on("change","[name=downloadPatternCondition]:checked",function () {
+    $(document).on("change", "[name=downloadPatternCondition]:checked", function () {
         asControlDownloadPattern();
     });
 
@@ -715,28 +716,6 @@ function afOnloadOnce() { // jshint ignore:line
             windowFmf100.close();
         }
     });
-
-    /*--------------------
-     * 外部サービスの利用
-     */
-    //fullstar
-    fs.clear();fs.show("bbf7c7db-d235-4818-ac7e-4fc712a34a54", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
-    //チャットBOT
-    (function (c, n, s) {
-        if (c[n] === void 0) {
-            c["ULObject"] = n;
-            c[n] = c[n] || function () {
-                (c[n].q = c[n].q || []).push(arguments);
-            };
-            c[n].l = 1 * new Date();
-            var e = document.createElement("script");
-            e.async = 1;
-            e.src = s + "/chatbot.js";
-            var t = document.getElementsByTagName("script")[0];
-            t.parentNode.insertBefore(e, t);
-        }
-    })(window, "ul_widget", "https://support-widget.userlocal.jp");
-    ul_widget("init", {"id": "7383342945f0bdcb48ab", "lg_id": ""});
 
     return true;
 }
@@ -1035,7 +1014,7 @@ function asControlAllergenContamination() {
 function asSetKigyoSelectBox() {
     let xOption = "<option value=\"*\">自社</option>";
     $("#kigyo-requiredItem").append(xOption);
-    $("#kigyo option").each(function() {
+    $("#kigyo option").each(function () {
         xOption = "<option value=\"" + $(this).val() + "\">" + $(this).text() + "</option>";
         $("#kigyo-requiredItem").append(xOption);
     });
@@ -1481,7 +1460,7 @@ function asPrepareRegistration() {
     //栄養成分のチェックボックスの確認
     const nutritionChecked = $(".nutritionCheckBox:checked").not(":disabled").length;
     if ($("#nutritionSelect :selected").val() !== "9" && 0 < nutritionChecked) {
-            $("#hidNutritionChecked").val("1");
+        $("#hidNutritionChecked").val("1");
     } else {
         $("#hidNutritionChecked").val("0");
     }
@@ -1562,7 +1541,7 @@ function asDownloadFile(vObj) {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const $kensakuFlg =  $("#kensakuFlg").val("1");
+    const $kensakuFlg = $("#kensakuFlg").val("1");
 
     const xMergeData = [
         {"name": "createDateTime", "value": $("[name=createDateTime]").val()},
@@ -1842,7 +1821,7 @@ function asOnClick_updateRecords() {
 function afValidate_updateRecords() {
 
     let checkedFlg = false;
-    $(".confirmCheckBox").each(function(i, element) {
+    $(".confirmCheckBox").each(function (i, element) {
         if ($(element).prop("checked") === true) {
             checkedFlg = true;
         }

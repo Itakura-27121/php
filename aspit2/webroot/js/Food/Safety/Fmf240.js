@@ -21,6 +21,7 @@
  *
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 
 /**
@@ -362,28 +363,6 @@ function afOnloadOnce() { // jshint ignore:line
             windowFmf020.close();
         }
     });
-
-    /*--------------------
-     * 外部サービスの利用
-     */
-    //fullstar
-    fs.clear();fs.show("bbf7c7db-d235-4818-ac7e-4fc712a34a54", "ユーザーのUUID", { company_name: "ユーザーの会社名", user_name: "ユーザーの氏名", user_email: "ユーザーのEmail", plan_name: "ユーザーのプラン名", tags: "" });fs.tracking();fs.survey();fs.guide();fs.checklist();fs.tooltip();
-    //チャットBOT
-    (function (c, n, s) {
-        if (c[n] === void 0) {
-            c["ULObject"] = n;
-            c[n] = c[n] || function () {
-                (c[n].q = c[n].q || []).push(arguments);
-            };
-            c[n].l = 1 * new Date();
-            var e = document.createElement("script");
-            e.async = 1;
-            e.src = s + "/chatbot.js";
-            var t = document.getElementsByTagName("script")[0];
-            t.parentNode.insertBefore(e, t);
-        }
-    })(window, "ul_widget", "https://support-widget.userlocal.jp");
-    ul_widget("init", {"id": "7383342945f0bdcb48ab", "lg_id": ""});
 
     return true;
 }
