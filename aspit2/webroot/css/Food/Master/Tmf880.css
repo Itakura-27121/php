@@ -426,7 +426,7 @@ div.sample-calender-haisou {
     background-color: #00affe;
 }
 
-.selection-table span.exist-haisou,
+.selection-table span.operation-haisou,
 div.sample-calender-haisou + div > span {
     color: #00affe;
 }
@@ -437,7 +437,7 @@ div.sample-calender-shime-time {
     background-color: #00c800;
 }
 
-.selection-table span.exist-shime-time,
+.selection-table span.operation-shime-time,
 div.sample-calender-shime-time + div > span {
     color: #00c800;
 }
@@ -448,7 +448,7 @@ div.sample-calender-holiday {
     background-color: #ff0000;
 }
 
-.selection-table span.exist-holiday,
+.selection-table span.operation-holiday,
 div.sample-calender-holiday + div > span {
     color: #ff0000;
 }

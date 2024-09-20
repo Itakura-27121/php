@@ -16,7 +16,6 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -104,20 +103,18 @@ class Tmf880Dao extends BaseAspitFoodDao
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return array 対象レコード
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
      */
     public function selectSingleData(array $criteria): array
     {
         //キー配列取得
         $rowKey = $criteria['checkRow'][0];
         $keyData = $this->getSplitKeyByRowKey($rowKey);
+        //更新・削除処理時のキー情報として引き継ぐ
         $data['rowKey'] = $rowKey;
 
         //取得項目の取得
         //・営業所名
-        if ($keyData['eigyoshoCode'] === '0') {
-            $eigyoshoName = '全営業所';
-        } else {
+        if ($keyData['eigyoshoCode'] > 0) {
             try {
                 $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
                 //プリペアドステートメント
@@ -127,41 +124,50 @@ class Tmf880Dao extends BaseAspitFoodDao
                 //単一項目取得
                 $eigyoshoName = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
+                //通常あり得ない
                 $eigyoshoName = '';
             }
+        } else {
+            $eigyoshoName = '全営業所';
         }
 
         //・企業名
-        try {
-            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [企業CD] > 0";
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
-            //単一項目取得
-            $kigyoName = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            $kigyoName = '';
+        $kigyoName = '';
+        if ($keyData['kigyoCode'] > 0) {
+            try {
+                $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode";
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
+                //単一項目取得
+                $kigyoName = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //初期値を採用
+            }
         }
 
         //・店舗名
-        try {
-            $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [店舗CD] > 0";
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
-            $stmt->bindIntValue('tenpoCode', $keyData['tenpoCode']);
-            //単一項目取得
-            $tenpoName = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            $tenpoName = '';
+        $tenpoName = '';
+        if ($keyData['tenpoCode'] > 0) {
+            try {
+                $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode";
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
+                $stmt->bindIntValue('tenpoCode', $keyData['tenpoCode']);
+                //単一項目取得
+                $tenpoName = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                //初期値を採用
+            }
         }
 
         //・配送パターン名
         switch ($keyData['haisouPatternCode']) {
-            case '0':
+            case 0:
                 $haisouPatternName = '基本配送';
                 break;
-            case '99999':
+            case 99999:
                 $haisouPatternName = '全配送';
                 break;
             default:
@@ -182,17 +188,18 @@ class Tmf880Dao extends BaseAspitFoodDao
         $data['配送パターン名'] = $haisouPatternName;
 
         //・処理対象
-        //営業所 + 企業 + 店舗 TODO 表示内容見直し
-        if ($keyData['eigyoshoCode'] === '0') {
-            $targetName = $eigyoshoName;
+        //営業所 + 企業 + 店舗
+        if ($keyData['eigyoshoCode'] > 0) {
+            $targetName = "{$keyData['eigyoshoCode']}：$eigyoshoName";
         } else {
-            $targetName = $keyData['eigyoshoCode'] . "：$eigyoshoName";
+            //全営業所の場合、コード表示なし
+            $targetName = $eigyoshoName;
         }
-        if ($kigyoName > '') {
-            $targetName .= '　' . $keyData['kigyoCode'] . "：$kigyoName";
+        if ($keyData['kigyoCode'] > 0) {
+            $targetName .= "　{$keyData['kigyoCode']}：$kigyoName";
         }
-        if ($tenpoName > '') {
-            $targetName .= '　' . $keyData['tenpoCode'] . "：$tenpoName";
+        if ($keyData['tenpoCode'] > 0) {
+            $targetName .= "　{$keyData['tenpoCode']}：$tenpoName";
         }
         $data['処理対象'] = $targetName;
 
@@ -204,23 +211,23 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         switch ($keyData['operation']) {
             case Tmf880Define::OPERATION_HOLIDAY:
-                $data['リードタイム'] = '0';
                 $data['休日期間'] = $this->selectSingleData_holiday($keyData);
+                $data['リードタイム'] = 0;
                 $data['締時間'] = '';
                 break;
             case Tmf880Define::OPERATION_HAISOU:
+                $data['休日期間'] = 1;
                 $data['リードタイム'] = $this->selectSingleData_leadTime($keyData);
-                $data['休日期間'] = '1';
                 $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
-                $data['リードタイム'] = '0';
-                $data['休日期間'] = '1';
+                $data['休日期間'] = 1;
+                $data['リードタイム'] = 0;
                 $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
                 break;
             default:
                 //想定外エラー
-                throw new AspitUnexpectedException();
+                throw new AspitDatabaseUnexpectedException();
         }
 
         //画面表示用データを返却
@@ -351,59 +358,201 @@ SQL;
     /**
      * 設定対象選択情報の取得処理。
      *
-     * TODO: 未実装 要検討
+     * TODO: 未実装
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectSelection(array $criteria): array
     {
+        //TODO 設定件数=対象期間のうち、M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間の件数を取得する
         //SQL構築
         $sql = <<<SQL
-SELECT
- '0' AS [仕入先CD]
-,'0' AS [営業所CD]
-,'0' AS [企業CD]
-,'0' AS [店舗CD]
-,'' AS [営業所名]
-,'' AS [企業名]
-,'' AS [店舗名]
-,0 AS [企業店舗件数]
-,0 AS [設定件数]
-FROM [M_企業選択] WITH(NOLOCK)
+SELECT DISTINCT
+ TMP.[仕入先CD]
+,TMP.[営業所CD]
+,TMP.[企業CD]
+,TMP.[店舗CD]
+,CASE WHEN TMP.[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE '全営業所' END AS [営業所名]
+,[M_企業].[企業略称] AS [企業名]
+,[M_店舗].[店舗名称] AS [店舗名]
+,1 AS [設定件数]
+FROM
+(SELECT
+ [M_企業選択].[仕入先CD]
+,0 AS [営業所CD]
+,[M_店舗].[企業CD]
+,[M_店舗].[店舗CD]
+ FROM [M_企業選択] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+UNION ALL
+ SELECT
+ [仕入先CD]
+,[営業所CD]
+,[企業CD]
+,[店舗CD]
+ FROM [M_仕入先営業所設定] WITH(NOLOCK)
+) AS TMP
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = TMP.[企業CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = TMP.[企業CD]
+ AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+ LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+ ON [M_仕入先営業所].[仕入先CD] = TMP.[仕入先CD]
+ AND [M_仕入先営業所].[営業所CD] = TMP.[営業所CD]
+ WHERE TMP.[仕入先CD] = :workComCode
+ AND EXISTS
+(SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ WHERE [M_店舗仕入先選択].[仕入先CD] = TMP.[仕入先CD]
+ AND [M_店舗仕入先選択].[企業CD] = TMP.[企業CD]
+ AND [M_店舗仕入先選択].[店舗CD] = TMP.[店舗CD]
+)
+ AND EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = TMP.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = TMP.[店舗CD]
+)
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $data = $stmt->selectArrayData();
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
 
-        //TODO 要検討
-        // $data = [営業所CD, サブリスト[], 件数(サブリスト)]
-        // サブリスト += 企業 + $this->selectRowDataInSelection($criteria)
-        // サブリスト += 店舗 + $this->selectRowDataInSelection($criteria)
-        // サブリスト += 企業 + $this->selectRowDataInSelection($criteria)
-        // サブリスト += 店舗 + $this->selectRowDataInSelection($criteria)
+        //店舗サブクエリの絞り込み
+        $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
+        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD', $subQuery, $sql);
 
-        foreach ($data as &$row) {
-            if ($row['設定件数'] > 0) {
-                //TODO キー（仕入先、営業所、企業、店舗）毎に取得
-                //TODO targetDateFrom ～ To の範囲
-                $row['サブリスト'] = $this->selectRowDataInSelection($criteria);
+        //---------------------------------------------------------
+        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
+        // 残りの条件は後述
+        //---------------------------------------------------------
+
+        //--------------------
+        // 営業所名
+        //--------------------
+        if (!in_array(0, $criteria['eigyosho'])) {
+            $partsList = [];
+            for ($idx = 0; $idx < count($criteria['eigyosho']); $idx++) {
+                $parameter = ':eigyoshoCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
+                $partsList[] = $parameter;
             }
+            $sql .= " AND TMP.[営業所CD] IN (" . implode(',', $partsList) . ')';
         }
 
-        return $stmt->selectArrayData();
-    }
+        //--------------------
+        // 企業名
+        //--------------------
+        if ($criteria['kigyo'] > 0) {
+            $sql .= ' AND TMP.[企業CD] = :kigyoCode';
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
 
+        //--------------------
+        // 店舗名
+        //--------------------
+        if (!in_array(0, $criteria['tenpo'])) {
+            $partsList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $parameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterInfoList->addStrValue($parameter, $criteria['tenpo'][$idx]);
+                $partsList[] = $parameter;
+            }
+            $sql .= " AND RIGHT('00000000' + CONVERT(VARCHAR, TMP.[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, TMP.[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+        }
+
+        //--------------------
+        // 順序
+        //--------------------
+        $sql .= ' ORDER BY TMP.[営業所CD], TMP.[企業CD], TMP.[店舗CD] ';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        //グループ行出力の為、構造を組み替える。以下のような構造
+        //[
+        //  ['key'     => 設定対象キー(企業CD=0,店舗CD=0),
+        //   'text'    => 営業所名,
+        //   'count'   => kigyoList + tenpoList + rowList,
+        //   'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
+        //   'kigyoList' => [
+        //     'key'     => 設定対象キー(店舗CD=0),
+        //     'text'    => 企業名,
+        //     'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
+        //     'tenpoList' => [
+        //       'key'     => 設定対象キー,
+        //       'text'    => 店舗名,
+        //       'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
+        //     ]
+        //  ]
+        //];
+        $isGetRowData = $criteria['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI;
+        return array_reduce($data, function ($carry, $item) use ($isGetRowData) {
+            $key0 = $item['仕入先CD'];
+            $key1 = $item['営業所CD'];
+            $key2 = $item['企業CD'];
+            $key3 = $item['店舗CD'];
+            if (!array_key_exists($key1, $carry)) {
+                $carry[$key1] = [
+                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, '0', '0'),
+                    'text'      => $item['営業所CD'] > 0 ? "{$item['営業所CD']}：{$item['営業所名']}" : $item['営業所名'],
+                    'count'     => 0,
+                    'rowList'   => [],
+                    'kigyoList' => [],
+                ];
+                if ($isGetRowData) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0');
+                    $carry[$key1]['rowList'] = $rowData;
+                    $carry[$key1]['count'] += count($rowData);
+                }
+            }
+            if (!array_key_exists($key2, $carry[$key1]['kigyoList'])) {
+                $carry[$key1]['kigyoList'][$key2] = [
+                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, '0'),
+                    'text'      => "{$item['企業CD']}：{$item['企業名']}",
+                    'rowList'   => [],
+                    'tenpoList' => [],
+                ];
+                $carry[$key1]['count'] += 1;
+                if ($isGetRowData && $item['設定件数']) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0');
+                    $carry[$key1]['kigyoList'][$key2]['rowList'] = $rowData;
+                    $carry[$key1]['count'] += count($rowData);
+                }
+            }
+            if (!array_key_exists($key3, $carry[$key1]['kigyoList'][$key2]['tenpoList'])) {
+                $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3] = [
+                    'key'     => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, $key3),
+                    'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
+                    'rowList' => [],
+                ];
+                $carry[$key1]['count'] += 1;
+                if ($isGetRowData && $item['設定件数']) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $key3);
+                    $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3]['rowList'] = $rowData;
+                    $carry[$key1]['count'] += count($rowData);
+                }
+            }
+            return $carry;
+        }, []);
+    }
 
     /**
      * 休日・追加配送・締時間の取得処理。
      *
      * TODO: 未実装
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param string $shiiresakiCode 仕入先CD
+     * @param string $eigyoshoCode   営業所CD
+     * @param string $kigyoCode      企業CD
+     * @param string $tenpoCode      店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectRowDataInSelection(array $criteria): array
+    public function selectRowDataInSelection(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode): array
     {
         //定数を展開する
         $def = function ($s) {
@@ -447,7 +596,46 @@ FROM [M_発注締時間] WITH(NOLOCK)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        return $stmt->selectArrayData();
+        //return $stmt->selectArrayData();
+        //TODO ↓ダミー
+        $data = [];
+        for ($o = 1; $o <= 3; $o++) {
+            $operation = (string)$o;
+            for ($i = 0; $i < rand(0, 1); $i++) {
+                $row = [];
+                $haisouPatternCode = '0';
+                $targetDate = date_create_immutable('today')->modify('+' . $i . ' day');
+                $row['key'] = $this->getCombineKeyByRowKey($operation, $shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate->format('Ymd'));
+                $row['対象日付'] = $targetDate->format(DateTimeUtility::DATE);
+                $row['設定区分'] = $operation;
+                $row['設定区分表示'] = Tmf880Define::getOperationList123()[$operation];
+                $row['配送パターンCD'] = $haisouPatternCode;
+                $row['配送パターン名'] = '基本配送';
+                switch ($operation) {
+                    case Tmf880Define::OPERATION_HOLIDAY:
+                        $row['納品日'] = '';
+                        $row['発注日'] = '';
+                        $row['締時間'] = '';
+                        break;
+                    case Tmf880Define::OPERATION_HAISOU:
+                        $row['納品日'] = $targetDate->format(DateTimeUtility::DATE);
+                        $row['発注日'] = date_create_immutable('today')->format(DateTimeUtility::DATE);
+                        $row['締時間'] = '28:00(04:00)';
+                        break;
+                    case Tmf880Define::OPERATION_SHIME_TIME:
+                        $row['納品日'] = '';
+                        $row['発注日'] = $targetDate->format(DateTimeUtility::DATE);
+                        $row['締時間'] = '28:00(04:00)';
+                        break;
+                    default:
+                        //想定外エラー
+                        throw new AspitDatabaseUnexpectedException();
+                }
+                $data[] = $row;
+            }
+        }
+        //TODO ↑ダミー
+        return $data;
     }
 
     //endregion
@@ -464,7 +652,7 @@ SQL;
      *
      * @param string $key 設定対象キー
      * @return array キー配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function getSplitKeyBySelectionKey(string $key): array
     {
@@ -492,7 +680,7 @@ SQL;
      *
      * @param string $key 設定済みキー
      * @return array キー配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function getSplitKeyByRowKey(string $key): array
     {
@@ -511,16 +699,67 @@ SQL;
     }
 
     /**
+     * キー配列を設定対象キーに変換する処理。
+     *
+     * - 0:仕入先CD
+     * - 1:営業所CD
+     * - 2:企業CD
+     * - 3:店舗CD
+     *
+     * @param string $key0 仕入先CD
+     * @param string $key1 営業所CD
+     * @param string $key2 企業CD
+     * @param string $key3 店舗CD
+     * @return string キー文字列
+     */
+    private function getCombineKeyBySelectionKey(string $key0, string $key1, string $key2, string $key3): string
+    {
+        //仕入先CD + 営業所CD + 企業CD + 店舗CD
+        $parts = [$key0, $key1, $key2, $key3];
+        $lengths = [8, 4, 8, 4];
+        return $this->combine($parts, $lengths);
+    }
+
+    /**
+     * キー配列を設定済みキーに変換する処理。
+     *
+     * - 0:設定区分
+     * - 1:仕入先CD
+     * - 2:営業所CD
+     * - 3:企業CD
+     * - 4:店舗CD
+     * - 5:配送パターンCD
+     * - 6:対象日付(Ymd)
+     *
+     * @param string $key0 設定区分
+     * @param string $key1 仕入先CD
+     * @param string $key2 営業所CD
+     * @param string $key3 企業CD
+     * @param string $key4 店舗CD
+     * @param string $key5 配送パターンCD
+     * @param string $key6 対象日付(Ymd)
+     * @return string キー文字列
+     */
+    private function getCombineKeyByRowKey(string $key0, string $key1, string $key2, string $key3, string $key4, string $key5, string $key6): string
+    {
+        //設定区分 + 仕入先CD + 営業所CD + 企業CD + 店舗CD + 配送パターンCD + 対象日付(Ymd)
+        $parts = [$key0, $key1, $key2, $key3, $key4, $key5, $key6];
+        $lengths = [1, 8, 4, 8, 4, 5, 8];
+        return $this->combine($parts, $lengths);
+    }
+
+    /**
      * 指定文字列を指定長さで分割する処理
      *
      * @param string $string  分割する文字列
      * @param array  $lengths 各文字列の長さの配列
-     * @throws AspitUnexpectedException 想定外のパラメータを検知
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function split(string $string, array $lengths): array
     {
-        if (array_sum($lengths) > strlen($string)) {
-            throw new AspitUnexpectedException();
+        if (array_sum($lengths) !== strlen($string)) {
+            //想定外エラー：キーを結合したときの長さと異なる
+            throw new AspitDatabaseUnexpectedException();
         }
         $result = [];
         $start = 0;
@@ -537,13 +776,13 @@ SQL;
      * @param array $parts   結合する文字列配列
      * @param array $lengths 各文字列の長さの配列
      */
-    private function combineAndPad(array $parts, array $lengths): string
+    private function combine(array $parts, array $lengths): string
     {
-        // $parts と $lengths を連想配列で対応付ける
-        $lengthMap = array_combine($parts, $lengths);
-        return implode('', array_map(function ($substring) use ($lengthMap) {
-            return str_pad($substring, $lengthMap[$substring], '0', STR_PAD_LEFT);
-        }, $parts));
+        $result = '';
+        foreach ($lengths as $index => $length) {
+            $result .= str_pad($parts[$index], $length, '0', STR_PAD_LEFT);
+        }
+        return $result;
     }
 
     //endregion
@@ -557,7 +796,7 @@ SQL;
      *
      * @param array $requestData 検索条件（画面からのリクエストデータ）
      * @return array 配送パターンリスト
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDeliveryPatternList(array $requestData): array
     {
@@ -587,7 +826,7 @@ SQL;
     {
         $options = [];
         for ($i = 1; $i <= 31; $i++) {
-            $options[$i] = mb_convert_kana("{$i}日間", 'n');;
+            $options[$i] = mb_convert_kana("{$i}日間", 'n');
         }
         return $options;
     }
