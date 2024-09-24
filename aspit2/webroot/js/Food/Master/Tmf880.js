@@ -519,12 +519,22 @@ function asOnClick_loadMeisai() {
 /**
  * 入力検索条件を検証する。
  *
- * TODO 未実装
- *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //TODO 営業所、店舗の必須チェック
+    //・営業所名：必須チェック
+    if ($("#eigyosho :selected").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "営業所名"));
+        aspit.setFocus($("#eigyosho"));
+        return false;
+    }
+
+    //・店舗名：必須チェック
+    if ($("#tenpo :selected").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
+        aspit.setFocus($("#tenpo"));
+        return false;
+    }
 
     //チェックOK
     return true;
