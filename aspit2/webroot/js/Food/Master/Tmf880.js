@@ -118,10 +118,16 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionCheckCalender_loadMeisai":
                 //カレンダー：全選択
                 asOnClick_allCheckCalender(LOAD_TYPE_MEISAI, true);
+                //ボタン活性制御
+                asControlEnableFilter_loadMeisai();
+                asControlLoadLayer_loadMeisai();
                 break;
             case "actionUncheckCalender_loadMeisai":
                 //カレンダー：全選択解除
                 asOnClick_allCheckCalender(LOAD_TYPE_MEISAI, false);
+                //ボタン活性制御
+                asControlEnableFilter_loadMeisai();
+                asControlLoadLayer_loadMeisai();
                 break;
             case "actionPagingPrev6_loadMeisai":
                 //カレンダー：6週前へ
@@ -142,10 +148,16 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionCheckSelection_loadMeisai":
                 //設定対象選択：全選択
                 asOnClick_allCheckSelection(LOAD_TYPE_MEISAI, true);
+                //ボタン活性制御
+                asControlLoadLayer_loadMeisai();
+                asControlDelete_loadMeisai();
                 break;
             case "actionUncheckSelection_loadMeisai":
                 //設定対象選択：全選択解除
                 asOnClick_allCheckSelection(LOAD_TYPE_MEISAI, false);
+                //ボタン活性制御
+                asControlLoadLayer_loadMeisai();
+                asControlDelete_loadMeisai();
                 break;
             case "actionEnableFilter_loadMeisai":
                 //明細画面：選択日で設定を絞り込み
@@ -635,31 +647,54 @@ function asOnClick_filter_loadMeisai(vFilter) {
 /**
  * 「選択日で設定を絞り込み」活性制御処理
  *
- * TODO 未実装
- *
+ * - カレンダーの日付チェックが1件以上の場合、活性する
  */
 function asControlEnableFilter_loadMeisai() {
-
+    const $button = $("#actionEnableFilter_loadMeisai");
+    const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
+    if (xCalenderCount > 0) {
+        //活性クラスを付与
+        $button.removeClass("disabled-button").prop("disabled", false);
+    } else {
+        //活性クラスを除去
+        $button.addClass("disabled-button").prop("disabled", true);
+    }
 }
 
 /**
  * 「休日・追加配送・締時間設定」活性制御処理
  *
- * TODO 未実装
- *
+ * - カレンダーの日付チェックが1件以上の場合、活性する
+ * - 設定対象選択チェックが1件以上の場合、活性する
  */
 function asControlLoadLayer_loadMeisai() {
-
+    const $button = $("#actionLoadLayer_loadMeisai");
+    const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
+    const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
+    if (xSelectionCount > 0 || xCalenderCount > 0) {
+        //活性クラスを付与
+        $button.removeClass("disabled-button").prop("disabled", false);
+    } else {
+        //活性クラスを除去
+        $button.addClass("disabled-button").prop("disabled", true);
+    }
 }
 
 /**
  * 「設定削除」活性制御処理
  *
- * TODO 未実装
- *
+ * - 設定対象選択チェックが1件以上の場合、活性する
  */
 function asControlDelete_loadMeisai() {
-
+    const $button = $("#actionDelete_loadMeisai");
+    const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
+    if (xSelectionCount > 0) {
+        //活性クラスを付与
+        $button.removeClass("disabled-button").prop("disabled", false);
+    } else {
+        //活性クラスを除去
+        $button.addClass("disabled-button").prop("disabled", true);
+    }
 }
 
 //endregion
@@ -921,22 +956,22 @@ function asControlElementToConfirm() {
     //設定操作：ラベル表示
     $obj = $layer.find("input[name=operation]:checked");
     $obj.closest("td").find("label").addClass("display-none");
-    $obj.closest("td").find("span").text($obj.parent().text());
+    $obj.closest("td").find("span").removeClass("display-none").text($obj.parent().text());
     //配送パターン名：ラベル表示
     $obj = $layer.find("select[name=haisouPattern]");
-    $obj.next("span").text($obj.find(":selected").text());
+    $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //休日期間：ラベル表示
     $obj = $layer.find("select[name=holiday]");
-    $obj.next("span").text($obj.find(":selected").text());
+    $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //リードタイム：ラベル表示
     $obj = $layer.find("select[name=leadTime]");
-    $obj.next("span").text($obj.find(":selected").text());
+    $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //締時間：ラベル表示
     $obj = $layer.find("select[name=shimeTime]");
-    $obj.next("span").text($obj.find(":selected").text());
+    $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
 
     //-----------------------------
@@ -997,22 +1032,22 @@ function asControlElementToBack() {
     //設定操作：ラジオボタン表示
     $obj = $layer.find("input[name=operation]:checked");
     $obj.closest("td").find("label").removeClass("display-none");
-    $obj.closest("td").find("span").text("");
+    $obj.closest("td").find("span").addClass("display-none").text("");
     //配送パターン名：セレクトボックス表示
     $obj = $layer.find("select[name=haisouPattern]");
-    $obj.next("span").text("");
+    $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //休日期間：セレクトボックス表示
     $obj = $layer.find("select[name=holiday]");
-    $obj.next("span").text("");
+    $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //リードタイム：セレクトボックス表示
     $obj = $layer.find("select[name=leadTime]");
-    $obj.next("span").text("");
+    $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //締時間：セレクトボックス表示
     $obj = $layer.find("select[name=shimeTime]");
-    $obj.next("span").text("");
+    $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
 
     //-----------------------------
@@ -1076,6 +1111,9 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
         dfd_loadSelection(xType, xData)
     ).then(() => {
         //正常表示
+        asControlEnableFilter_loadMeisai();
+        asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
     }).fail(() => {
         //Ajaxエラー
         //明細Divを非表示・メッセージ表示
