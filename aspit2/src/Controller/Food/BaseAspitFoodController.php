@@ -21,6 +21,7 @@ use App\Common\Enum\Food\FormatOfPage;
 use App\Common\Enum\Food\FormatOfTime;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitSocketException;
 use App\Common\Item\AspitSession;
@@ -283,8 +284,18 @@ abstract class BaseAspitFoodController extends BaseAspitController
 
         //・チャットボット・fullstar用の情報を取得
         $dao = new MntServiceUseByProgramDao($this);
-        $this->addJsBoolParameter('useChatbot', $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::chatbot));
-        $this->addJsBoolParameter('useFullstar', $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::fullstar));
+        try {
+            $useChatbot = $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::chatbot);
+        } catch (AspitDatabaseException $ignore) {
+            $useChatbot = false;
+        }
+        try {
+            $useFullstar = $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::fullstar);
+        } catch (AspitDatabaseException $ignore) {
+            $useFullstar = false;
+        }
+        $this->addJsBoolParameter('useChatbot', $useChatbot);
+        $this->addJsBoolParameter('useFullstar', $useFullstar);
         $this->addJsStringParameter('CHATBOT_ID', Configure::read('Aspit.chatbot.id'));
         $this->addJsStringParameter('CHATBOT_LG_ID', Configure::read('Aspit.chatbot.lg_id', ''));
         $this->addJsStringParameter('FULLSTAR_ID', Configure::read('Aspit.fullstar.id'));
