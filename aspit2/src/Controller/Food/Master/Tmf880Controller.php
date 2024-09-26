@@ -11,6 +11,7 @@ use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -62,6 +63,8 @@ class Tmf880Controller extends BaseAspitMasterController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '24.9.9';
+    /** 検索結果表示件数上限値 */
+    const MEISAI_MAX_COUNT = 10000;
     /** カレンダーに表示する週数 */
     const CALENDER_WEEKS = 6;
     //endregion
@@ -120,6 +123,8 @@ class Tmf880Controller extends BaseAspitMasterController
             ];
 
             //・必須マスタ存在チェック
+            //TODO 未実装
+            //TODO: daoには用意してあるので呼ぶだけ
             //TODO: 企業リストの存在チェック
             //TODO: 店舗リストの存在チェック
             //TODO: 営業所リストの存在チェック
@@ -145,6 +150,7 @@ class Tmf880Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmf880', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmf880', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmf880', 'loadLayerMultiple');
+            $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
@@ -164,34 +170,36 @@ class Tmf880Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmf880Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
-        $meisaiCount = 0;
 
         try {
-            //TODO ！！ワーク登録なし！！
-
-            //TODO 対象期間をもとに42日分のレコードを取得
-            //TODO $pagingData は使わない
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf880Controller->loadMeisai：〇〇データのレコードを取得');
-            $meisaiCount = 1;
-            $resultCode = CODE_SUCCESSFUL;
+            //・検索結果の件数を取得する
+            $this->logger->debug('Tmf880Controller->loadMeisai：検索結果の件数を取得');
+            $rowCount = $dao->selectMeisaiCount($requestData + [
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate()
+                ]);
+            if ($rowCount > 0) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
+            }
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Tmf880Controller->loadMeisai：検索結果最大件数超過エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadMeisai：明細画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'meisaiCount'));
+        $this->set(compact('resultCode', 'requestData'));
     }
 
     /**
