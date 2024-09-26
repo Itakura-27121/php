@@ -523,19 +523,13 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //・営業所名：必須チェック
-    if ($("#eigyosho :selected").length === 0) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "営業所名"));
-        aspit.setFocus($("#eigyosho"));
+    if (!aspit.validateSelected($("#eigyosho"), "営業所名", [])) {
         return false;
     }
-
     //・店舗名：必須チェック
-    if ($("#tenpo :selected").length === 0) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        aspit.setFocus($("#tenpo"));
+    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
         return false;
     }
-
     //チェックOK
     return true;
 }
@@ -868,16 +862,78 @@ function asControlSelectionTable_loadLayer() {
 /**
  * 「更新確認」押下時処理
  *
- * TODO 未実装
+ * - ラジオボタンをラベル表示する
+ * - セレクトボックスをラベル表示する
+ * - 一部のボタンを非表示にする
+ * - 設定対象でチェックした行をラベル表示する
  */
 function asOnClick_confirm_loadLayerMultiple() {
-    //TODO ラジオボタン→ラベル
-    //TODO カレンダーのチェックボックスを非活性
-    //TODO 更新件数を表示
+    const $layer = $("#layerContainer_loadLayerMultiple");
+    //-----------------------------
+    // 設定操作部
+    //-----------------------------
+    let $obj;
+    //設定操作：ラベル表示
+    $obj = $layer.find("input[name=operation]:checked");
+    $obj.closest("td").find("label").addClass("display-none");
+    $obj.closest("td").find("span").text($obj.parent().text());
+    //配送パターン名：ラベル表示
+    $obj = $layer.find("select[name=haisouPattern]");
+    $obj.next("span").text($obj.find(":selected").text());
+    $obj.addClass("display-none");
+    //休日期間：ラベル表示
+    $obj = $layer.find("select[name=holiday]");
+    $obj.next("span").text($obj.find(":selected").text());
+    $obj.addClass("display-none");
+    //リードタイム：ラベル表示
+    $obj = $layer.find("select[name=leadTime]");
+    $obj.next("span").text($obj.find(":selected").text());
+    $obj.addClass("display-none");
+    //締時間：ラベル表示
+    $obj = $layer.find("select[name=shimeTime]");
+    $obj.next("span").text($obj.find(":selected").text());
+    $obj.addClass("display-none");
 
-    $("#selectionContainer_loadLayerMultiple").addClass("display-none");
+    //-----------------------------
+    // 設定対象部
+    //-----------------------------
+    const $container = $("#selectionContainer_loadLayerMultiple");
+    const $listTable = $("#selectedListTable_loadLayerMultiple");
+    const $checked = $container.find("input[type=checkbox]:checked");
+    //設定対象：チェックボックス非表示
+    $container.addClass("display-none");
+    //表示区分：非表示
+    $("#selectionFilterTable_loadLayerMultiple").addClass("display-none");
+    //更新件数：表示・チェック数カウント
+    $("#selectedCountTable_loadLayerMultiple").removeClass("display-none").find("span").text($checked.length);
+    //設定対象：リスト表示
+    $listTable.removeClass("display-none");
+    $checked.each((($table) => {
+        return (index, elem) => {
+            const $checkbox = $(elem);
+            const $tr = $("<tr>").append($("<td>").addClass($checkbox.data("class")).text($checkbox.data("name")));
+            $table.find("tbody").append($tr);
+        };
+    })($listTable));
+    //ボタン：非表示
+    $("#selectionCheckingArea_loadLayerMultiple").addClass("display-none");
 
+    //-----------------------------
+    // カレンダー部
+    //-----------------------------
+    //チェックボックス：非活性
+    $layer.find("div.calender-grid-layout").find("input[type=checkbox]").prop("disabled", true);
+    //セル：押下イベント無効
+    $layer.find("div.calender-grid-layout > div").prop("disabled", true);
+    //ボタン：非表示
+    $("#calenderPagingArea_loadLayerMultiple").addClass("display-none");
+
+    //-----------------------------
+    // コマンド部
+    //-----------------------------
+    //更新確認：非表示
     $("#actionConfirm_loadLayerMultiple").addClass("display-none");
+    //戻る・更新：表示
     $("#actionBack_loadLayerMultiple").removeClass("display-none");
     $("#actionUpdate_loadLayerMultiple").removeClass("display-none");
 }
@@ -885,14 +941,65 @@ function asOnClick_confirm_loadLayerMultiple() {
 /**
  * 「戻る」押下時処理
  *
- * TODO 未実装
+ * - 「更新確認」で表示制御した要素を元に戻す
  */
 function asOnClick_back_loadLayerMultiple() {
-    //TODO 更新確認の逆
+    const $layer = $("#layerContainer_loadLayerMultiple");
+    //-----------------------------
+    // 設定操作部
+    //-----------------------------
+    let $obj;
+    //設定操作：ラジオボタン表示
+    $obj = $layer.find("input[name=operation]:checked");
+    $obj.closest("td").find("label").removeClass("display-none");
+    $obj.closest("td").find("span").text("");
+    //配送パターン名：セレクトボックス表示
+    $obj = $layer.find("select[name=haisouPattern]");
+    $obj.next("span").text("");
+    $obj.removeClass("display-none");
+    //休日期間：セレクトボックス表示
+    $obj = $layer.find("select[name=holiday]");
+    $obj.next("span").text("");
+    $obj.removeClass("display-none");
+    //リードタイム：セレクトボックス表示
+    $obj = $layer.find("select[name=leadTime]");
+    $obj.next("span").text("");
+    $obj.removeClass("display-none");
+    //締時間：セレクトボックス表示
+    $obj = $layer.find("select[name=shimeTime]");
+    $obj.next("span").text("");
+    $obj.removeClass("display-none");
 
+    //-----------------------------
+    // 設定対象部
+    //-----------------------------
+    //設定対象：チェックボックス表示
     $("#selectionContainer_loadLayerMultiple").removeClass("display-none");
+    //表示区分：表示
+    $("#selectionFilterTable_loadLayerMultiple").removeClass("display-none");
+    //更新件数：非表示・カウント初期化
+    $("#selectedCountTable_loadLayerMultiple").addClass("display-none").find("span").text("");
+    //設定対象：リスト非表示
+    $("#selectedListTable_loadLayerMultiple").addClass("display-none").find("tr").remove();
+    //ボタン：表示
+    $("#selectionCheckingArea_loadLayerMultiple").removeClass("display-none");
 
+    //-----------------------------
+    // カレンダー部
+    //-----------------------------
+    //チェックボックス：活性
+    $layer.find("div.calender-grid-layout").find("input[type=checkbox]").prop("disabled", false);
+    //セル：押下イベント有効
+    $layer.find("div.calender-grid-layout > div").prop("disabled", false);
+    //ボタン：表示
+    $("#calenderPagingArea_loadLayerMultiple").removeClass("display-none");
+
+    //-----------------------------
+    // コマンド部
+    //-----------------------------
+    //更新確認：表示
     $("#actionConfirm_loadLayerMultiple").removeClass("display-none");
+    //戻る・更新：非表示
     $("#actionBack_loadLayerMultiple").addClass("display-none");
     $("#actionUpdate_loadLayerMultiple").addClass("display-none");
 }

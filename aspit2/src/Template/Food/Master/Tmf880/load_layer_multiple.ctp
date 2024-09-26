@@ -82,6 +82,7 @@ for ($i = 0; $i < 6; $i++) {
                     <td class="criteria-cell-label">設定操作</td>
                     <td>
                         <?= $this->AspitFood->radio('operation', Tmf880Define::getOperationList123(), ['val' => Tmf880Define::OPERATION_HOLIDAY]); ?>
+                        <span></span>
                     </td>
                 </tr>
                 </tbody>
@@ -92,6 +93,7 @@ for ($i = 0; $i < 6; $i++) {
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
                         <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']) ?>
+                        <span></span>
                     </td>
                 </tr>
                 <tr class="operation-holiday display-none">
@@ -99,18 +101,21 @@ for ($i = 0; $i < 6; $i++) {
                     <td>
                         選択日から
                         <?= $this->AspitFood->select('holiday', $holidayList); ?>
+                        <span></span>
                     </td>
                 </tr>
                 <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
                         <?= $this->AspitFood->select('leadTime', $leadTimeList); ?>
+                        <span></span>
                     </td>
                 </tr>
                 <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
                         <?= $this->AspitFood->select('shimeTime', $shimeTimeList); ?>
+                        <span></span>
                     </td>
                 </tr>
                 </tbody>
@@ -132,7 +137,7 @@ for ($i = 0; $i < 6; $i++) {
                         <div class="sample-color sample-selection-tenpo"></div>
                         <div>：店舗</div>
                     </div>
-                    <div class="flexbox-flex-start">
+                    <div id="selectionCheckingArea_loadLayerMultiple" class="flexbox-flex-start">
                         <div id="actionCheckSelection_loadLayerMultiple" class="toggle-checkbox-button text-button">全選択</div>
                         <div id="actionUncheckSelection_loadLayerMultiple" class="toggle-checkbox-button text-button">全選択解除</div>
                     </div>
@@ -158,7 +163,7 @@ for ($i = 0; $i < 6; $i++) {
                         </tr>
                         </tbody>
                     </table>
-                    <table id="selectedListTable_loadLayerMultiple" class="display-none">
+                    <table id="selectedListTable_loadLayerMultiple" class="criteria-table display-none">
                         <tbody>
                         <?php /* 更新確認押下時、チェックした設定対象をココに追加する */ ?>
                         </tbody>
@@ -183,7 +188,7 @@ for ($i = 0; $i < 6; $i++) {
                         <div class="sample-color sample-calender-public-holiday"></div>
                         <div>：<span>祝日</span>は背景色が日曜と同等になります。</div>
                     </div>
-                    <div class="flexbox-space-between">
+                    <div id="calenderPagingArea_loadLayerMultiple" class="flexbox-space-between">
                         <div class="flexbox-flex-start">
                             <div id="actionPagingPrev6_loadLayerMultiple" class="calender-paging-button text-button">≪ 6週前へ</div>
                             <div id="actionPagingPrev1_loadLayerMultiple" class="calender-paging-button text-button">< 1週前へ</div>

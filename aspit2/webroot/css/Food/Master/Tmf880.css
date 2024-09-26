@@ -105,14 +105,14 @@
 
 /*レイヤ全体*/
 #layerContainer_loadLayerMultiple {
-    width: 1010px;
+    width: 1024px;
     height: auto;
     padding: 10px;
 }
 
 /*設定対象選択領域*/
 #selectionArea_loadLayerMultiple {
-    width: 400px;
+    width: 420px;
 }
 
 #selectionContainer_loadLayerMultiple {
