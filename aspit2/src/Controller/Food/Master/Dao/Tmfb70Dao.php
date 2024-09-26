@@ -1174,9 +1174,9 @@ PARTS;
                 $parts = <<<PARTS
  CASE WHEN 個別配送.[企業CD] > 0
         OR 個別配送_追加.[企業CD] > 0
-        OR 地区配送.[企業CD] > 0 AND 地区配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[納品日$i]
+        OR (地区配送.[企業CD] > 0 AND 地区配送_追加.[企業CD] > 0) THEN 個別配送_追加.[納品日$i]
       WHEN 地区配送_追加.[企業CD] > 0 THEN 地区配送_追加.[納品日$i]
-      ELSE 地区配送_追加.[納品日$i]
+      ELSE 基本配送_追加.[納品日$i]
  END
 PARTS;
             }
