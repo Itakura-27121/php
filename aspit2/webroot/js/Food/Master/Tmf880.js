@@ -866,13 +866,53 @@ function asControlSelectionTable_loadLayer() {
 
 /**
  * 「更新確認」押下時処理
+ */
+function asOnClick_confirm_loadLayerMultiple() {
+    //入力内容を検証する
+    if (!afValidate_confirm_loadLayerMultiple()) {
+        return;
+    }
+    //表示制御
+    asControlElementToConfirm();
+}
+
+/**
+ * 一括設定レイヤ：更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_confirm_loadLayerMultiple() {
+    //設定対象選択：必須チェック
+    if ($("#selectionContainer_loadLayerMultiple").find("input[type=checkbox]:checked").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "設定対象"));
+        return false;
+    }
+    //カレンダーの日付：必須チェック
+    if ($("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "カレンダーの日付"));
+        return false;
+    }
+    // チェックOK
+    return true;
+}
+
+/**
+ * 「戻る」押下時処理
+ */
+function asOnClick_back_loadLayerMultiple() {
+    //表示制御
+    asControlElementToBack();
+}
+
+/**
+ * 確認レイアウト用に表示制御を行う
  *
  * - ラジオボタンをラベル表示する
  * - セレクトボックスをラベル表示する
  * - 一部のボタンを非表示にする
  * - 設定対象でチェックした行をラベル表示する
  */
-function asOnClick_confirm_loadLayerMultiple() {
+function asControlElementToConfirm() {
     const $layer = $("#layerContainer_loadLayerMultiple");
     //-----------------------------
     // 設定操作部
@@ -944,11 +984,11 @@ function asOnClick_confirm_loadLayerMultiple() {
 }
 
 /**
- * 「戻る」押下時処理
+ * 入力レイアウト用に表示制御を行う
  *
- * - 「更新確認」で表示制御した要素を元に戻す
+ * -「更新確認」で表示制御した要素を元に戻す
  */
-function asOnClick_back_loadLayerMultiple() {
+function asControlElementToBack() {
     const $layer = $("#layerContainer_loadLayerMultiple");
     //-----------------------------
     // 設定操作部
