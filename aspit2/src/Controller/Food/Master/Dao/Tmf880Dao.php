@@ -954,29 +954,39 @@ SQL;
     /**
      * 配送パターンリスト取得処理。
      *
-     * TODO 未実装
-     *
      * @param array $requestData 検索条件（画面からのリクエストデータ）
      * @return array 配送パターンリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDeliveryPatternList(array $requestData): array
     {
-        //TODO 基本配送、全配送が必要
-        //TODO 共通Daoを使っているが個別実装が必要かも？
+        //基本配送を追加
+        $data['0'] = '基本配送';
 
-        //仕入先配送パターン
-//        $dao = new SelectboxShiiresakiDeliveryPatternDao($this->info);
-//        $criteria = [
-//            'kigyoCode'      => $requestData['shiiresakiCode'],
-//            'shiiresakiCode' => $this->getAspitSession()->workComCode(),
-//        ];
-//        return $dao->selectList($criteria);
-        //TODO ↓ダミー
-        return [
-            '0'     => '基本配送',
-            '99999' => '全配送',
-        ];
+        //企業指定時、紐づく仕入先配送パターンを取得
+        if ($requestData['kigyo'] > 0) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+ FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [仕入先CD] = :shiiresakiCode
+ORDER BY [配送ﾊﾟﾀｰﾝCD]
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyo']);
+            $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+            //key-value取得
+            $data += $stmt->selectKeyValueData();
+        }
+
+        //全配送を追加
+        $data['99999'] = '全配送';
+
+        return $data;
     }
 
     /**
@@ -1168,9 +1178,6 @@ SQL;
 
             switch ($keyData['operation']) {
                 case Tmf880Define::OPERATION_HOLIDAY:
-                    //M_仕入先ｶﾚﾝﾀﾞの削除
-                    $count += $this->deleteMShiiresakiCalender($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
-                    break;
                 case Tmf880Define::OPERATION_HAISOU:
                     //①M_発注締時間の削除
                     $this->deleteMHacchuShimeTimeByHaisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
@@ -1211,10 +1218,10 @@ SQL;
         //・不正な締時間の存在チェック
         foreach ($groupList as $shiiresakiCode => $haisouPatternList) {
             foreach ($haisouPatternList as $haisouPatternCode => $item) {
-                $kigyoCode = implode(',', array_unique($item['kigyoCodeList']));
-                $eigyoshoCode = implode(',', array_unique($item['eigyoshoCodeList']));
-                $tenpoCode = implode(',', array_unique($item['tenpoCodeList']));
-                $message = $this->validateExistIncorrectShimeTimeAndGetMessage((string)$shiiresakiCode, $kigyoCode, $eigyoshoCode, $tenpoCode, (string)$haisouPatternCode);
+                $kigyoCodes = implode(',', array_unique($item['kigyoCodeList']));
+                $eigyoshoCodes = implode(',', array_unique($item['eigyoshoCodeList']));
+                $tenpoCodes = implode(',', array_unique($item['tenpoCodeList']));
+                $message = $this->validateExistIncorrectShimeTimeAndGetMessage((string)$shiiresakiCode, $kigyoCodes, $eigyoshoCodes, $tenpoCodes, (string)$haisouPatternCode);
                 if ($this->notEmpty($message)) {
                     //チェックNGの場合、ロールバックさせる
                     throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -1302,9 +1309,6 @@ SQL;
         $count = 0;
         switch ($keyData['operation']) {
             case Tmf880Define::OPERATION_HOLIDAY:
-                //M_仕入先ｶﾚﾝﾀﾞの削除
-                $count += $this->deleteMShiiresakiCalender($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
-                break;
             case Tmf880Define::OPERATION_HAISOU:
                 //①M_発注締時間の削除
                 $this->deleteMHacchuShimeTimeByHaisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
@@ -1602,6 +1606,7 @@ DELETE FROM [M_発注締時間]
  AND [店舗CD] = :tenpoCode
  AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
  AND [発注曜日] = 0
+ AND [当日納品区分] = 0
  AND EXISTS
 (SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ]
  WHERE [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = [M_発注締時間].[仕入先CD]

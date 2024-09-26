@@ -23,6 +23,8 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
+/*global FixedMidashi: false */
+
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -328,7 +330,7 @@ function afOnloadOnce() { // jshint ignore:line
     //レイヤ部：設定操作
     $(document).on("change", "input[name=operation]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayer);
+    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayerMultiple);
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input", () => {
         isModified_layerForm = true;
@@ -894,7 +896,7 @@ function asControlOperationTable_loadLayer() {
  * TODO 未実装
  * TODO ['9' => '全て', '2' => '営業所、企業表示', '1' => '営業所のみ表示']
  */
-function asControlSelectionTable_loadLayer() {
+function asControlSelectionTable_loadLayerMultiple() {
     //TODO selection-eigyosho, selection-kigyo, selection-tenpo
     //$(".selection-eigyosho").closest("tr").removeClass("display-none");
 }
