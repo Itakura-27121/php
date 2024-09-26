@@ -365,28 +365,143 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [年月日]
-,0 AS 祝祭日真偽
-,1 AS 配送設定有無
-,1 AS 締時間設定有無
-,1 AS 休日設定有無
-FROM [Z_年月日] WITH(NOLOCK)
-WHERE [年月日] >= :targetDateFrom
-AND [年月日] <= :targetDateTo
-ORDER BY [年月日]
+ [Z_年月日].[年月日]
+,CASE WHEN EXISTS
+(SELECT * FROM [M_祝祭日] WITH(NOLOCK)
+ WHERE [M_祝祭日].[年月日] = [Z_年月日].[年月日]
+) THEN 1 ELSE DATEPART(WEEKDAY, [Z_年月日].[年月日]) END AS 曜日
+,CASE WHEN EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = :shiiresakiCode_0
+ AND SUB.[日付] = [Z_年月日].[年月日]
+ AND SUB.[休日区分] = 1
+ AND EXISTS
+(SELECT * FROM (SELECT 0 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+)
+) THEN 1 ELSE 0 END AS 配送設定有無
+,CASE WHEN EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = :shiiresakiCode_1
+ AND SUB.[日付] = [Z_年月日].[年月日]
+ AND SUB.[休日区分] = 0
+ AND EXISTS
+(SELECT * FROM (SELECT 1 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+)
+) THEN 1 ELSE 0 END AS 休日設定有無
+,CASE WHEN EXISTS
+(SELECT * FROM [M_発注締時間] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = :shiiresakiCode_2
+ AND SUB.[発注日] = [Z_年月日].[年月日]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+ AND EXISTS
+(SELECT * FROM (SELECT 2 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+)
+) THEN 1 ELSE 0 END AS 締時間設定有無
+ FROM [Z_年月日] WITH(NOLOCK)
+ WHERE [年月日] >= :targetDateFrom
+ AND [年月日] <= :targetDateTo
+ ORDER BY [年月日]
 SQL;
-        //TODO 抽出条件
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+
+        //---------------------------------------------------------
+        // サブクエリ分のパラメータを用意する
+        //---------------------------------------------------------
+        for ($i = 0; $i < 3; $i++) {
+            // 仕入先
+            $parameter = ":shiiresakiCode_$i";
+            $where = " SUB.[仕入先CD] = $parameter ";
+            $parameterInfoList->addIntValue($parameter, $aspitSession->workComCode());
+
+            //--------------------
+            // 営業所名
+            //--------------------
+            if (!in_array(0, $criteria['eigyosho'])) {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['eigyosho']); $idx++) {
+                    $parameter = ":eigyoshoCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
+                    $partsList[] = $parameter;
+                }
+                $where .= " AND SUB.[営業所CD] IN (" . implode(',', $partsList) . ') ';
+            }
+
+            //--------------------
+            // 企業名
+            //--------------------
+            if ($criteria['kigyo'] > 0) {
+                $parameter = ":kigyoCode_$i";
+                $where .= " AND SUB.[企業CD] = $parameter ";
+                $parameterInfoList->addIntValue($parameter, $criteria['kigyo']);
+            }
+
+            //--------------------
+            // 店舗名
+            //--------------------
+            if (!in_array(0, $criteria['tenpo'])) {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $parameter = ":tenpoPkey_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addStrValue($parameter, $criteria['tenpo'][$idx]);
+                    $partsList[] = $parameter;
+                }
+                $where .= " AND RIGHT('00000000' + CONVERT(VARCHAR, SUB.[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, SUB.[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+            }
+
+            //--------------------
+            // 配送パターン名
+            //--------------------
+            if ($criteria['haisouPattern'] > '') {
+                $parameter = ":haisouPattern_$i";
+                $where .= " AND SUB.[配送ﾊﾟﾀｰﾝCD] = $parameter ";
+                $parameterInfoList->addIntValue($parameter, $criteria['haisouPattern']);
+            }
+
+            //WHERE句を置換
+            $sql = str_replace("SUB.[仕入先CD] = :shiiresakiCode_$i", $where, $sql);
+
+            //店舗サブクエリの絞り込み
+            $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix_$i", []);
+            $sql = str_replace("SELECT $i AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD", $subQuery, $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('targetDateFrom', $criteria['targetDateFrom']);
-        $stmt->bindStrValue('targetDateTo', $criteria['targetDateTo']);
-        return $stmt->selectArrayData();
+        $stmt->bindParameterInfoList($parameterInfoList);
+        for ($i = 0; $i < 3; $i++) {
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], "prefix_$i", $aspitSession->workComCode(), $aspitSession->workBrcCode());
+        }
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        //$dataの加工
+        foreach ($data as &$row) {
+            $targetDate = date_create_immutable($row['年月日']);
+            if ($row === reset($data) || $targetDate->format('j') === '1') {
+                //カレンダーの最初または月初の場合、月を表示
+                $row['年月日表示'] = $targetDate->format('n/j');
+            } else {
+                $row['年月日表示'] = $targetDate->format('j');
+            }
+        }
+
+        return $data;
     }
 
     //endregion
 
     //region loadSelectionでの利用を想定したメソッド
+
     /**
      * 設定対象選択情報の取得処理。
      *

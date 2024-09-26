@@ -15,76 +15,43 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
-//TODO 1:明細、2:一括設定レイヤ　定数にする？
-$isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 0;
-
-//TODO ダミー daoに記載？
-$tmpDate = date_create_immutable($requestData['targetDateFrom']);
-$calenderData = [];
-for ($i = 0; $i < 42; $i++) {
-    // 日付をフォーマットして配列に追加
-    $data['年月日'] = $tmpDate->format(DateTimeUtility::DATE);
-    if ($i === 0 || $tmpDate->format('j') === '1') {
-        $data['年月日表示'] = $tmpDate->format('n/j');
-    } else {
-        $data['年月日表示'] = $tmpDate->format('j');
+/**
+ * 曜日クラスを返却する
+ * @param string $weekday 曜日(1:日～7:土)
+ * @return string クラス名
+ */
+$getWeekdayClass = function (string $weekday) {
+    switch ($weekday) {
+        case '1': //日曜日
+            return 'sunday';
+        case '7': //土曜日
+            return 'saturday';
+        default:  //月～金曜日
+            return 'normal';
     }
-    $data['祝祭日真偽'] = 0;
-    $data['配送設定有無'] = rand(0, 1);
-    $data['締時間設定有無'] = rand(0, 1);
-    $data['休日設定有無'] = rand(0, 1);
-    $calenderData[] = $data;
-    // 次の日に進める
-    $tmpDate = $tmpDate->modify('+1 day');
-}
-//TODO ↑ダミー daoに記載？
+};
+
+//レイヤ表示判定
+$isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 0;
+//システム日付(yyyy/MM/dd)
+$today = date_create_immutable('today')->format(DateTimeUtility::DATE)
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <div class="calender-grid-layout">
         <?php for ($i = 1; $i <= 7; $i++): ?>
-            <?php switch ($i) {
-                case 1:
-                    $class = 'sunday';
-                    break;
-                case 7:
-                    $class = 'saturday';
-                    break;
-                default:
-                    $class = 'normal';
-                    break;
-            }
-            ?>
-            <div class="calender-header <?= h($class) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
+            <div class="calender-header <?= h($getWeekdayClass($i)) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
                 <?= $this->AspitFood->checkbox('checkHeader[]', ['value' => $i]); ?>
             </div>
         <?php endfor; ?>
         <?php foreach ($calenderData as $key => $row): ?>
-            <?php
-            //TODO ↓ダミー daoに記載？
-            if ($row['祝祭日真偽']) {
-                $class = 'sunday';
-            } else {
-                switch (DateTimeUtility::getWeekdayNumber(date_create_immutable($row['年月日']))) {
-                    case '1':  //日曜日
-                        $class = 'sunday';
-                        break;
-                    case '7':  //土曜日
-                        $class = 'saturday';
-                        break;
-                    default: //月～金曜日
-                        $class = 'normal';
-                        break;
-                }
-            }
-            //TODO ↑ダミー daoに記載？
-            ?>
-            <div class="calender-cell <?= h($class) ?>">
+            <div class="calender-cell <?= h($getWeekdayClass($row['曜日'])) ?>">
                 <div class="date-check">
                     <span><?= h($row['年月日表示']) ?></span>
-                    <?= $this->AspitFood->checkbox('checkCell[]', ['value' => $row['年月日']]); ?>
+                    <?php if ($row['年月日'] >= $today): ?>
+                        <?= $this->AspitFood->checkbox('checkCell[]', ['value' => $row['年月日']]); ?>
+                    <?php endif; ?>
                 </div>
                 <?php if ($row['配送設定有無']): ?>
                     <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>

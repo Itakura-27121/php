@@ -334,16 +334,16 @@ function afOnloadOnce() { // jshint ignore:line
             $checkbox.prop("checked", !$checkbox.prop("checked"));
         }
         //チェック曜日に該当する日付チェックをトグルする
-        const $cells = $checkbox.parents("div.calender-grid-layout").find("input[name='checkCell[]']");
+        const $cells = $checkbox.parents("div.calender-grid-layout").find("div.calender-cell");
         $cells.each(((vCheck, vWeekday) => {
             return (index, elem) => {
                 if (index % 7 === vWeekday - 1) {
-                    elem.checked = vCheck;
+                    $(elem).find("input[name='checkCell[]']").prop("checked", vCheck);
                 }
             };
         })($checkbox.prop("checked"), $checkbox.val()));
         //日付チェックボックス変更時処理
-        $($cells[0]).change();
+        $($cells[0]).find("input[name='checkCell[]']").change();
     });
     //カレンダー：日付セル
     $(document).on("click", "div.calender-grid-layout div.calender-cell", (event) => {

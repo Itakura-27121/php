@@ -281,13 +281,10 @@ class Tmf880Controller extends BaseAspitMasterController
      */
     public function loadCalender()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('カレンダー画面HTML読み込み処理');
         $this->logger->debug('Tmf880Controller->loadCalender：カレンダー画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData() + [
                 'modifiedTargetDate' => '',
                 'addWeek'            => 0,
@@ -297,15 +294,20 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //対象期間の算出
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
-        $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify(self::CALENDER_WEEKS . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
+        //対象期間の上書き
+        $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
 
         try {
-            //TODO 対象期間をもとに42日分のレコードを取得
-            //$calenderData = $dao->selectCalender($requestData);
+            //対象期間をもとにレコード取得
+            $calenderData = $dao->selectCalender($requestData + [
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate()
+                ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadCalender：カレンダー画面HTML読み込み処理エラー', $e);
@@ -335,7 +337,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $targetDate = date_create_immutable($requestData['modifiedTargetDate']);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify(self::CALENDER_WEEKS . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
 
         try {
@@ -644,7 +646,6 @@ class Tmf880Controller extends BaseAspitMasterController
             }
             $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf880Controller->updateMultiple：一括更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
             if ($resultCode === CODE_UPDATE_FAILED) {
