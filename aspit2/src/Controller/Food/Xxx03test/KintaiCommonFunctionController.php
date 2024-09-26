@@ -83,14 +83,16 @@ class KintaiCommonFunctionController extends BaseAspitKintaiController
             'exeStartKubun'  => $this->request->getData('exeStartKubun')
         ]);
 
-        $result = $this->updateKintaiTableBatch($dao, $criteria);
+        $result = $this->kickExeKintai2Batch($dao, $criteria);
 
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
         $this->set([
-            'shoriId'   => $result['shoriId'],
-            'batchId'   => $result['batchId'],
+            'shoriId'       => $result['shoriId'],
+            'resultCode'    => $result['resultCode'],
+            'resultMessage' => $result['resultMessage'],
+            'batchId'       => $result['batchId'],
         ]);
     }
 
@@ -107,18 +109,18 @@ class KintaiCommonFunctionController extends BaseAspitKintaiController
         $batchId = $this->request->getData('batchId');
 
         //バッチ処理終了確認
-        $result = $this->waitBatchFinish($dao,$shoriId, $batchId);
+        $result = $this->waitBatchFinish($dao, $shoriId, $batchId);
 
         //処理終了か判断
-        if (!$result['finishFlag']){
+        if (!$result['finishFlag']) {
             //処理終了していない場合
 
             //返却形式をJSON指定
             $this->response->type('json');
 
             $this->set([
-                'resultCode'      => $result['resultCode'],
-                'resultMessage'   => ''
+                'resultCode'    => $result['resultCode'],
+                'resultMessage' => ''
             ]);
             return;
         }
@@ -174,8 +176,8 @@ class KintaiCommonFunctionController extends BaseAspitKintaiController
         $this->response->type('json');
 
         $this->set([
-            'resultCode'      => $result['resultCode'],
-            'resultMessage'   => $resultMessage
+            'resultCode'    => $result['resultCode'],
+            'resultMessage' => $resultMessage
         ]);
     }
 

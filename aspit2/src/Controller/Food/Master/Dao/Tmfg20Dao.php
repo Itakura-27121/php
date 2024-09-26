@@ -529,8 +529,8 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql, 120);
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepare($sql, 180);
 
         foreach ($params as $key => $value) {
             if ($value['type'] === 'int') {
@@ -635,8 +635,8 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql = str_replace("OR '__DAIBUNRUI__'", "", $sql);
             }
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql, 120);
+            //プリペアドステートメント（※タイムアウトを180秒に指定）
+            $stmt = $this->prepare($sql, 180);
 
             foreach ($params as $key => $value) {
                 if ($value['type'] === 'int') {
@@ -3649,8 +3649,8 @@ SQL;
 
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
 
-        //プリペアドステートメント（※タイムアウトを120秒に指定）
-        $stmt = $this->prepareForBatch($sql, 120);
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepareForBatch($sql, 180);
         foreach ($params as $key => $value) {
             if ($value['type'] === 'int') {
                 $stmt->bindIntValue($key, $value['value']);
