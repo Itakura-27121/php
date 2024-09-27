@@ -69,10 +69,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
             </tr>
             <?php foreach ($eigyoshoRow['rowList'] as $rowData): ?>
                 <tr>
-                    <?php /* １行目の場合、ダミーセル表示 */ ?>
-                    <?php if ($rowData === reset($eigyoshoRow['rowList'])): ?>
-                        <td class="dummy selection-eigyosho" rowspan="<?= h($eigyoshoRow['count']) ?>"></td>
-                    <?php endif; ?>
+                    <td class="dummy selection-eigyosho"></td>
                     <td class="check">
                         <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
                         <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
@@ -88,10 +85,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
             <?php endforeach; ?>
             <?php foreach ($eigyoshoRow['kigyoList'] as $kigyoRow): ?>
                 <tr>
-                    <?php /* 全営業所・全企業の設定済み行が存在せず１行目の場合、ダミーセル表示 */ ?>
-                    <?php if (count($eigyoshoRow['rowList']) === 0 && $kigyoRow === reset($eigyoshoRow['kigyoList'])): ?>
-                        <td class="dummy selection-eigyosho" rowspan="<?= h($eigyoshoRow['count']) ?>"></td>
-                    <?php endif; ?>
+                    <td class="dummy selection-eigyosho"></td>
                     <td class="check selection-kigyo">
                         <?= $this->AspitFood->checkbox('checkSelection[]', [
                             'value'      => $kigyoRow['key'],
@@ -106,6 +100,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 </tr>
                 <?php foreach ($kigyoRow['rowList'] as $rowData): ?>
                     <tr>
+                        <td class="dummy selection-eigyosho"></td>
                         <td class="check">
                             <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
                             <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
@@ -121,6 +116,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php endforeach; ?>
                 <?php foreach ($kigyoRow['tenpoList'] as $tenpoRow): ?>
                     <tr>
+                        <td class="dummy selection-eigyosho"></td>
                         <td class="check selection-tenpo">
                             <?= $this->AspitFood->checkbox('checkSelection[]', [
                                 'value'      => $tenpoRow['key'],
@@ -135,6 +131,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     </tr>
                     <?php foreach ($tenpoRow['rowList'] as $rowData): ?>
                         <tr>
+                            <td class="dummy selection-eigyosho"></td>
                             <td class="check">
                                 <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
                                 <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>

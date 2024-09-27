@@ -12,7 +12,6 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
@@ -100,21 +99,13 @@ use App\View\AspitFoodView;
     /**
      * meisaiFormに含まれる名称かどうか判定
      *
-     * TODO 見直し
-     *
      * @param string $name 名称
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        $nameList = ['aspitDummy', 'targetDateFrom', 'targetDateTo'];
         if (in_array($name, $nameList)) {
             return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
         }
         return false;
     };

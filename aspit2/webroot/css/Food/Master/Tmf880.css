@@ -357,6 +357,7 @@ div.sample-calender-grid-layout div.sample-color {
 /*ボーダーラインを削除*/
 .selection-table tbody tr td.selection-eigyosho.dummy {
     border-top: none;
+    border-bottom: none;
 }
 
 .selection-table tbody tr td.selection-eigyosho.check {

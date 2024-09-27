@@ -67,6 +67,8 @@ class Tmf880Controller extends BaseAspitMasterController
     const MEISAI_MAX_COUNT = 10000;
     /** カレンダーに表示する週数 */
     const CALENDER_WEEKS = 6;
+    /** 休日期間の最大日数 */
+    const HOLIDAY_MAX_DAYS = 31;
     //endregion
 
     /** @var string FCMode。 */
@@ -176,6 +178,13 @@ class Tmf880Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
+
+        //対象期間の算出
+        $targetDate = date_create_immutable($requestData['targetDate']);
+        $requestData += [
+            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+        ];
 
         try {
             //・検索結果の件数を取得する
@@ -334,7 +343,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $selectionData = [];
 
         //対象期間の算出
-        $targetDate = date_create_immutable($requestData['modifiedTargetDate']);
+        $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
             'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),

@@ -23,6 +23,8 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
+/*global FixedMidashi: false */
+
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -317,6 +319,23 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
+    //カレンダー：日付セル
+    $(document).on("change", "#calenderContainer_loadMeisai input[name='checkCell[]']", (event) => {
+        //ボタン活性制御
+        asControlEnableFilter_loadMeisai();
+        asControlLoadLayer_loadMeisai();
+    });
+    //設定対象選択：設定対象行
+    $(document).on("change", "#selectionContainer_loadMeisai input[name='checkSelection[]']", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
+    });
+    //設定対象選択：設定済み行
+    $(document).on("change", "#selectionContainer_loadMeisai input[name='checkRow[]']", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
+    });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -326,9 +345,9 @@ function afOnloadOnce() { // jshint ignore:line
      * レイヤ部イベント割り当て
      */
     //レイヤ部：設定操作
-    $(document).on("change", "input[name=operation]", asControlOperationTable_loadLayer);
+    $(document).on("change", "input[name=operation_loadLayer]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayer);
+    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayerMultiple);
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input", () => {
         isModified_layerForm = true;
@@ -337,7 +356,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * カレンダーイベント割り当て
      */
-    //カレンダー：曜日セル（チェックボックス）
+    //カレンダー：曜日セル（チェックボックスの変更も含む）
     $(document).on("click", "div.calender-grid-layout div.calender-header", (event) => {
         //div上を押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
@@ -355,11 +374,11 @@ function afOnloadOnce() { // jshint ignore:line
             };
         })($checkbox.prop("checked"), $checkbox.val()));
         //日付チェックボックス変更時処理
-        $($cells[0]).find("input[name='checkCell[]']").change();
+        $cells.find("input[name='checkCell[]']").first().change();
     });
-    //カレンダー：日付セル
+    //カレンダー：日付セル（チェックボックスの変更も含む）
     $(document).on("click", "div.calender-grid-layout div.calender-cell", (event) => {
-        //div上を押下してチェックボックスをトグルする
+        //divを押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
             //セル（チェックボックス外）押下時は、チェックを切り替える
@@ -368,34 +387,20 @@ function afOnloadOnce() { // jshint ignore:line
             $checkbox.change();
         }
     });
-    $(document).on("change", "div.calender-grid-layout div.calender-cell input[type=checkbox]", (event) => {
-        //活性制御
-        asControlEnableFilter_loadMeisai();
-        asControlLoadLayer_loadMeisai();
-    });
 
     /*--------------------
      * 設定対象選択テーブルイベント割り当て
      */
-    //設定対象選択テーブル：設定対象行
-    $(document).on("click", "table.selection-table tbody tr:has(td.name)", (event) => {
+    //設定対象選択：設定対象行
+    $(document).on("click", "table.selection-table tbody tr:has(input[name='checkSelection[]'])", (event) => {
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
         //TODO 配下の設定済み行をチェックして非活性
     });
-    $(document).on("change", "table.selection-table tbody tr:has(td.name) input[type=checkbox]", (event) => {
-        //活性制御
-        asControlLoadLayer_loadMeisai();
-    });
-    //設定対象選択テーブル：設定済み行
-    $(document).on("click", "table.selection-table tbody tr:not(:has(td.name))", (event) => {
+    //設定対象選択：設定済み行
+    $(document).on("click", "table.selection-table tbody tr:has(input[name='checkRow[]'])", (event) => {
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
-    });
-    $(document).on("change", "table.selection-table tbody tr:not(:has(td.name)) input[type=checkbox]", (event) => {
-        //活性制御
-        asControlLoadLayer_loadMeisai();
-        asControlDelete_loadMeisai();
     });
 
     return true;
@@ -653,10 +658,10 @@ function asControlEnableFilter_loadMeisai() {
     const $button = $("#actionEnableFilter_loadMeisai");
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xCalenderCount > 0) {
-        //活性クラスを付与
+        //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
-        //活性クラスを除去
+        //非活性クラスを付与
         $button.addClass("disabled-button").prop("disabled", true);
     }
 }
@@ -672,10 +677,10 @@ function asControlLoadLayer_loadMeisai() {
     const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xSelectionCount > 0 || xCalenderCount > 0) {
-        //活性クラスを付与
+        //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
-        //活性クラスを除去
+        //非活性クラスを付与
         $button.addClass("disabled-button").prop("disabled", true);
     }
 }
@@ -689,10 +694,10 @@ function asControlDelete_loadMeisai() {
     const $button = $("#actionDelete_loadMeisai");
     const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
     if (xSelectionCount > 0) {
-        //活性クラスを付与
+        //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
-        //活性クラスを除去
+        //非活性クラスを付与
         $button.addClass("disabled-button").prop("disabled", true);
     }
 }
@@ -727,7 +732,7 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    return $("input[name='checkRow[]']:checked").length === 1;
+    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
 }
 
 /**
@@ -853,7 +858,7 @@ function asControlOperationTable_loadLayer() {
     const $shimeTime = $layer.find(".operation-shime-time");
 
     //個別設定レイヤの締時間の場合はhidden、それ以外radio
-    const $operation = $layer.find("input[name=operation]");
+    const $operation = $layer.find("input[name=operation_loadLayer]");
     let xValue;
     if ($operation.attr("type") === "hidden") {
         xValue = $operation.val();
@@ -894,7 +899,7 @@ function asControlOperationTable_loadLayer() {
  * TODO 未実装
  * TODO ['9' => '全て', '2' => '営業所、企業表示', '1' => '営業所のみ表示']
  */
-function asControlSelectionTable_loadLayer() {
+function asControlSelectionTable_loadLayerMultiple() {
     //TODO selection-eigyosho, selection-kigyo, selection-tenpo
     //$(".selection-eigyosho").closest("tr").removeClass("display-none");
 }
@@ -918,7 +923,7 @@ function asOnClick_confirm_loadLayerMultiple() {
  */
 function afValidate_confirm_loadLayerMultiple() {
     //設定対象選択：必須チェック
-    if ($("#selectionContainer_loadLayerMultiple").find("input[type=checkbox]:checked").length === 0) {
+    if ($("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked").length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "設定対象"));
         return false;
     }
@@ -954,23 +959,23 @@ function asControlElementToConfirm() {
     //-----------------------------
     let $obj;
     //設定操作：ラベル表示
-    $obj = $layer.find("input[name=operation]:checked");
+    $obj = $layer.find("input[name=operation_loadLayer]:checked");
     $obj.closest("td").find("label").addClass("display-none");
     $obj.closest("td").find("span").removeClass("display-none").text($obj.parent().text());
     //配送パターン名：ラベル表示
-    $obj = $layer.find("select[name=haisouPattern]");
+    $obj = $layer.find("select[name=haisouPattern_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //休日期間：ラベル表示
-    $obj = $layer.find("select[name=holiday]");
+    $obj = $layer.find("select[name=holiday_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //リードタイム：ラベル表示
-    $obj = $layer.find("select[name=leadTime]");
+    $obj = $layer.find("select[name=leadTime_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //締時間：ラベル表示
-    $obj = $layer.find("select[name=shimeTime]");
+    $obj = $layer.find("select[name=shimeTime_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
 
@@ -979,7 +984,7 @@ function asControlElementToConfirm() {
     //-----------------------------
     const $container = $("#selectionContainer_loadLayerMultiple");
     const $listTable = $("#selectedListTable_loadLayerMultiple");
-    const $checked = $container.find("input[type=checkbox]:checked");
+    const $checked = $container.find("input[name='checkSelection[]']:checked");
     //設定対象：チェックボックス非表示
     $container.addClass("display-none");
     //表示区分：非表示
@@ -1030,23 +1035,23 @@ function asControlElementToBack() {
     //-----------------------------
     let $obj;
     //設定操作：ラジオボタン表示
-    $obj = $layer.find("input[name=operation]:checked");
+    $obj = $layer.find("input[name=operation_loadLayer]:checked");
     $obj.closest("td").find("label").removeClass("display-none");
     $obj.closest("td").find("span").addClass("display-none").text("");
     //配送パターン名：セレクトボックス表示
-    $obj = $layer.find("select[name=haisouPattern]");
+    $obj = $layer.find("select[name=haisouPattern_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //休日期間：セレクトボックス表示
-    $obj = $layer.find("select[name=holiday]");
+    $obj = $layer.find("select[name=holiday_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //リードタイム：セレクトボックス表示
-    $obj = $layer.find("select[name=leadTime]");
+    $obj = $layer.find("select[name=leadTime_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //締時間：セレクトボックス表示
-    $obj = $layer.find("select[name=shimeTime]");
+    $obj = $layer.find("select[name=shimeTime_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
 
@@ -1091,7 +1096,10 @@ function asControlElementToBack() {
 /**
  * カレンダーのページネーション開始処理。（明細用）
  *
- * TODO 説明コメント書く
+ * - 明細画面表示処理の正常終了時と「6週前へ」ボタン押下時などで呼ばれる。
+ * - "カレンダー画面表示処理"と"設定対象選択画面表示処理"を並列で呼び出す。
+ * - 上記の処理が全て正常終了だったとき表示制御処理を行う。
+ * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
  *
  * @param {numeric} vAddWeek 加算する週
  */
@@ -1106,16 +1114,18 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
     ];
     const xData = aspit.getFormData(meisaiForm, xMergeData, null);
 
+    //並列実行：カレンダー表示処理、設定対象選択画面表示処理
     jQuery.when(
         dfd_loadCalender(xType, xData),
         dfd_loadSelection(xType, xData)
     ).then(() => {
-        //正常表示
+        //・正常終了
+        //ボタン活性制御
         asControlEnableFilter_loadMeisai();
         asControlLoadLayer_loadMeisai();
         asControlDelete_loadMeisai();
     }).fail(() => {
-        //Ajaxエラー
+        //・エラー時
         //明細Divを非表示・メッセージ表示
         $("#resultContainer").empty().hide();
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1130,7 +1140,11 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
 /**
  * カレンダーのページネーション開始処理。（一括設定レイヤ用）
  *
- * TODO 説明コメント書く
+ * - 一括設定レイヤ表示処理の正常終了時（初期表示）と「6週前へ」ボタン押下時など（ページング）で呼ばれる。
+ * - 初期表示時は、"カレンダー画面表示処理"と"設定対象選択画面表示処理"を並列で呼び出す。
+ * - ページング時は、"カレンダー画面表示処理"のみ呼び出す。
+ * - 上記の処理が全て終わったタイミングで表示制御処理を行う。
+ * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
  *
  * @param {number} vAddWeek 加算する週
  */
@@ -1147,15 +1161,16 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
 
     let xPromise;
     if (vAddWeek === 0) {
-        //初期表示時
+        //初期表示：カレンダー表示処理、設定対象選択画面表示処理
         xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
     } else {
+        //ページング：カレンダー表示処理
         xPromise = jQuery.when(dfd_loadCalender(xType, xData));
     }
     xPromise.then(() => {
-        //正常表示
+        //・正常終了
     }).fail(() => {
-        //Ajaxエラー
+        //・エラー時
         //レイヤ本体を非表示・メッセージ表示
         $("#detailArea_loadLayer").empty().hide();
         asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
@@ -1166,14 +1181,15 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
 }
 
 /**
- * カレンダー表示処理。
+ * カレンダー画面表示処理。
  *
- * TODO 説明コメント書く
- * TODO 明細または一括設定レイヤから呼び出される
- * TODO 呼び出し元により色々分岐させる
+ * - 呼び出し元（明細画面 or 一括設定レイヤ）により、処理を分岐させる
+ *   - Ajaxロードするセレクタ
+ *   - ページングにより更新された対象日付をフォームに上書き
  *
  * @param vLoadType 読込タイプ
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise} カレンダー画面表示用のDeferredオブジェクト
  */
 function dfd_loadCalender(vLoadType, vData) {
     const xDeferred = $.Deferred();
@@ -1203,11 +1219,11 @@ function dfd_loadCalender(vLoadType, vData) {
         , data: vData
         , success: () => {
             if ($container.find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
-                //・対象期間の更新
+                //対象期間の更新
                 $modifiedTargetDate.val($container.find(".modified-target-date").val());
-                //・曜日チェックボックス：チェックOFFにする
+                //曜日チェックボックス：チェックOFFにする
                 $container.find("input[name='checkHeader[]']").prop("checked", false);
-                //・日付チェックボックス：チェック状態を保持する
+                //日付チェックボックス：チェック状態を保持する
                 $container.find("input[name='checkCell[]']").filter((index, elem) => xCheckedList.includes(elem.value)).prop("checked", true);
                 xDeferred.resolve();
             } else {
@@ -1222,14 +1238,15 @@ function dfd_loadCalender(vLoadType, vData) {
 }
 
 /**
- * 設定対象テーブル表示処理。
+ * 設定対象選択画面表示処理。
  *
- * TODO 説明コメント書く
- * TODO 明細または一括設定レイヤから呼び出される
- * TODO 呼び出し元により色々分岐させる
+ * - 呼び出し元（明細画面 or 一括設定レイヤ）により、処理を分岐させる
+ *   - Ajaxロードするセレクタ
+ *   - 固定見出しの作成判定
  *
  * @param vLoadType 読込タイプ
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise} 設定対象選択画面表示用のDeferredオブジェクト
  */
 function dfd_loadSelection(vLoadType, vData) {
     const xDeferred = $.Deferred();
@@ -1331,9 +1348,6 @@ function asOnClick_allCheckSelection(vLoadType, vFlg) {
  */
 function asOnClick_delete_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
 
     //入力内容を検証する
     if (!afValidate_deleteMeisai()) {
@@ -1342,6 +1356,8 @@ function asOnClick_delete_loadMeisai() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
+    //一番上にスクロールさせる
+    aspit.scrollTop();
 
     //取得実行
     as_getValidationDeleteMeisai(aspit.getFormData(meisaiForm, null, null));
@@ -1350,16 +1366,15 @@ function asOnClick_delete_loadMeisai() {
 /**
  * 明細画面：削除対象データを検証する。
  *
- * TODO 未実装
- *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_deleteMeisai() {
-    //TODO 必須チェック 設定対象選択テーブル
-    // if (!afValidateMeisai_loadMeisai()) {
-    //     return false;
-    // }
-    //チェックOK
+    //設定済み：必須チェック
+    if ($("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "休日設定／追加配送設定／締時間設定のいずれか"));
+        return false;
+    }
+    // チェックOK
     return true;
 }
 
@@ -1438,32 +1453,15 @@ function asOnClick_update_loadLayerMultiple() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateMultiple()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
 
+    //送信情報に含めるために一時的に活性にする
+    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']").prop("disabled", false);
+
     //取得実行
     as_getValidationUpdateMultiple(aspit.getFormData(layerForm_loadLayer, null, null));
-}
-
-/**
- * 一括設定レイヤ：更新対象データを検証する。
- *
- * TODO 未実装
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateMultiple() {
-    //TODO 必須チェック カレンダー、設定対象選択テーブル
-    // if (!afValidateMeisai_loadMeisai()) {
-    //     return false;
-    // }
-    //チェックOK
-    return true;
 }
 
 //endregion
@@ -1607,6 +1605,10 @@ function as_getValidationUpdateMultiple(vData) {
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
         , error: as_getValidation_error_loadLayer
+        , complete: () => {
+            //ajax通信前に活性したので非活性に戻す
+            $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']").prop("disabled", true);
+        }
     });
 }
 
